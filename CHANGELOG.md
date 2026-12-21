@@ -58,6 +58,13 @@ What each version asks of you beyond regenerating is in the upgrade notes,
   each call, and refuses at compile time a path, status or body the API does not have.
   `rdf_persistence.testkit` gains `serve_on_loopback`, `Loopback` and `LoopbackError` to serve an
   application on a loopback port (the `testkit` extra now carries `uvicorn`).
+- **`feat`: the delete of a root takes the marked dependents with it** (`delete-with-referenced`,
+  #967). A slot of a dependent class marked `rp_delete_with_referenced: true` makes a delete of the
+  root it names remove the records that name it, in the same commit, under the caller's rights: a
+  delete right on each of them, else 403. An unmarked referrer still refuses with 409 `in-use`. The
+  generator refuses a misplaced mark (rules G1 to G4); `DependenceLink` gains `swept_pointers` and
+  `swept_classes`; the OpenAPI document lists the 413 on the delete of the classes a mark ranges
+  over. See `howto/model.adoc#delete-with-referenced`.
 - **A server can host the typed TypeScript client** (`client-for-servers`, stage 1, #982, #983,
   #984; how-to `howto/typescript-client.adoc#server`). `typescript-client` takes `true` or a
   relative folder: the client and `rp_react/` are then written there and import `rp_service` from

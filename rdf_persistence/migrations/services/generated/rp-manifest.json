@@ -19,7 +19,7 @@
     },
     {
       "path": "rdf_persistence/model/rp_core.yaml",
-      "sha256": "a5feb7ae7002366e54e7785ad9baaaca2bbd0cc8f74c7baa74415b11de5254fa"
+      "sha256": "d307229f36bbd066d0e18d1bae10845ddd6b12367e908de1bb71c681e7d024eb"
     },
     {
       "path": "rdf_persistence/model/technical/migrations/rp_migrations_services.yaml",
@@ -39,7 +39,7 @@
     },
     {
       "path": "rdf_persistence/schema/services/schema_families.py",
-      "sha256": "5a617e7df1da05db4ae9610a5f628f43c355ede18e39bc63a386867ffb531c9f"
+      "sha256": "4d79b18b361e65cd8a841fc0526c63a2005efe44ba6d71dc44c9b664e85c878e"
     },
     {
       "path": "rdf_persistence/schema/services/schema_roots.py",
@@ -107,7 +107,7 @@
     },
     {
       "path": "rdf_persistence_generation/checks/dependence.py",
-      "sha256": "d73d382b4964eface157131df24c9e8e55b8aa206d803c089805abe6be22df0f"
+      "sha256": "fca8e1fb585d206b1fd2535f6e6495573724aaff891186d6bf32aece59a279c2"
     },
     {
       "path": "rdf_persistence_generation/checks/file_classes.py",
@@ -123,7 +123,7 @@
     },
     {
       "path": "rdf_persistence_generation/checks/hard/annotations.py",
-      "sha256": "4c6e34aa1c6ef1700b7a475630f8f29a16563bb896eb0869444195f5fb175344"
+      "sha256": "b628339406163e560c76f0bd1c4fa84acb6d124b7b3ff001bf1209b76dbbecc1"
     },
     {
       "path": "rdf_persistence_generation/checks/hard/check.py",
@@ -785,11 +785,11 @@
     },
     {
       "path": "rdf_persistence/migrations/services/generated/context.jsonld",
-      "sha256": "11c3203f3f180984563d2fb4b6c5333011a97d4d4c2cf180c1e1b9814aaddff5"
+      "sha256": "7369363cb9d43e020fc18f3fd356071c7b93bc0bf40e93ae798df023982e51c7"
     },
     {
       "path": "rdf_persistence/migrations/services/generated/openapi-components.json",
-      "sha256": "7ddcb6910d24931e2a9cacb700f5d0e11948c3f367de689cdb7be27193c7ae4d"
+      "sha256": "cb64a1222100f4c0d932be5a9f2b25de9b56b9dbfe7eb9aca17d3da8bbf8bf7f"
     },
     {
       "path": "rdf_persistence/migrations/services/generated/rp_migrations_services.py",
@@ -797,7 +797,7 @@
     },
     {
       "path": "rdf_persistence/migrations/services/generated/shapes.ttl",
-      "sha256": "ce5ffd3458f6e94d494788926b5e7a6ff1356446d3fee808fa403fe7732c7a96"
+      "sha256": "9637fbeed61631abd891f34a8f6a0ecce14a97b495341cc86c54c6152aff2b9e"
     }
   ]
 }

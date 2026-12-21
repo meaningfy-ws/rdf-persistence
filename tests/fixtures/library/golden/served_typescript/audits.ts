@@ -4,6 +4,26 @@
 export interface Audit {
   /** A finding the audit cites, another aggregate outside its own parts, stored as its IRI. */
   cites_finding?: string;
+  /** The auditor who leads an audit, another aggregate, stored as its IRI. */
+  led_by?: string;
+  /** The IRI that identifies the object. */
+  id: string;
+  /** The preferred label of the object. */
+  label: string;
+  /** A free-text description of the object. */
+  description?: string;
+  /** The time the graph was first committed. */
+  created?: string;
+  /** The time the graph was last committed. */
+  modified?: string;
+  /** The principal that first committed the graph. */
+  creator?: string;
+  /** A principal that committed a later version of the graph. */
+  contributor?: string[];
+}
+
+/** A person or body that audits; an aggregate root that cannot be deleted while an audit still names it as its lead, and that takes the results it checked along. */
+export interface Auditor {
   /** The IRI that identifies the object. */
   id: string;
   /** The preferred label of the object. */
@@ -24,6 +44,8 @@ export interface Audit {
 export interface AuditResult {
   /** The audit a result belongs to, another aggregate, stored as its IRI. */
   of_audit: string;
+  /** The auditors who checked a result, other aggregates, stored as their IRIs; a delete of one removes the result. */
+  checked_by?: string[];
   /** The IRI that identifies the object. */
   id: string;
   /** The preferred label of the object. */
@@ -64,6 +86,26 @@ export interface AuditFinding {
 export interface AuditWrite {
   /** A finding the audit cites, another aggregate outside its own parts, stored as its IRI. */
   cites_finding?: string;
+  /** The auditor who leads an audit, another aggregate, stored as its IRI. */
+  led_by?: string;
+  /** The IRI that identifies the object. */
+  id?: string;
+  /** The preferred label of the object. */
+  label: string;
+  /** A free-text description of the object. */
+  description?: string;
+  /** The time the graph was first committed. */
+  created?: string;
+  /** The time the graph was last committed. */
+  modified?: string;
+  /** The principal that first committed the graph. */
+  creator?: string;
+  /** A principal that committed a later version of the graph. */
+  contributor?: string[];
+}
+
+/** The body of a create or replace of a Auditor: the service mints the id. */
+export interface AuditorWrite {
   /** The IRI that identifies the object. */
   id?: string;
   /** The preferred label of the object. */
@@ -84,6 +126,8 @@ export interface AuditWrite {
 export interface AuditResultWrite {
   /** The audit a result belongs to, another aggregate, stored as its IRI. */
   of_audit: string;
+  /** The auditors who checked a result, other aggregates, stored as their IRIs; a delete of one removes the result. */
+  checked_by?: string[];
   /** The IRI that identifies the object. */
   id?: string;
   /** The preferred label of the object. */

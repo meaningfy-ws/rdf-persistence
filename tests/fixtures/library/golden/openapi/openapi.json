@@ -33377,6 +33377,21 @@
             "in": "query"
           },
           {
+            "description": "Only the audits whose led_by is this value. May be repeated: an aggregate holding any of the values matches. A compact IRI with one of the schema's prefixes is read as the full IRI.",
+            "required": false,
+            "style": "form",
+            "explode": true,
+            "schema": {
+              "items": {
+                "format": "uri",
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "name": "led_by",
+            "in": "query"
+          },
+          {
             "description": "Only the audits whose cites_finding.description is this value. May be repeated: an aggregate holding any of the values matches.",
             "required": false,
             "style": "form",
@@ -33437,6 +33452,21 @@
               "type": "array"
             },
             "name": "cites_finding.of_result",
+            "in": "query"
+          },
+          {
+            "description": "Only the audits whose cites_finding.of_result.checked_by is this value. May be repeated: an aggregate holding any of the values matches. A compact IRI with one of the schema's prefixes is read as the full IRI.",
+            "required": false,
+            "style": "form",
+            "explode": true,
+            "schema": {
+              "items": {
+                "format": "uri",
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "name": "cites_finding.of_result.checked_by",
             "in": "query"
           },
           {
@@ -33503,6 +33533,54 @@
             "in": "query"
           },
           {
+            "description": "Only the audits whose cites_finding.of_result.checked_by.description is this value. May be repeated: an aggregate holding any of the values matches.",
+            "required": false,
+            "style": "form",
+            "explode": true,
+            "schema": {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "name": "cites_finding.of_result.checked_by.description",
+            "in": "query"
+          },
+          {
+            "description": "Only the audits whose cites_finding.of_result.checked_by.description contains this text, ignoring case. May be repeated: each must hold.",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            },
+            "name": "cites_finding.of_result.checked_by.description~",
+            "in": "query"
+          },
+          {
+            "description": "Only the audits whose cites_finding.of_result.checked_by.label is this value. May be repeated: an aggregate holding any of the values matches.",
+            "required": false,
+            "style": "form",
+            "explode": true,
+            "schema": {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "name": "cites_finding.of_result.checked_by.label",
+            "in": "query"
+          },
+          {
+            "description": "Only the audits whose cites_finding.of_result.checked_by.label contains this text, ignoring case. May be repeated: each must hold.",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            },
+            "name": "cites_finding.of_result.checked_by.label~",
+            "in": "query"
+          },
+          {
             "description": "Only the audits whose cites_finding.of_result.of_audit.cites_finding is this value. May be repeated: an aggregate holding any of the values matches. A compact IRI with one of the schema's prefixes is read as the full IRI.",
             "required": false,
             "style": "form",
@@ -33563,6 +33641,69 @@
               "minLength": 1
             },
             "name": "cites_finding.of_result.of_audit.label~",
+            "in": "query"
+          },
+          {
+            "description": "Only the audits whose cites_finding.of_result.of_audit.led_by is this value. May be repeated: an aggregate holding any of the values matches. A compact IRI with one of the schema's prefixes is read as the full IRI.",
+            "required": false,
+            "style": "form",
+            "explode": true,
+            "schema": {
+              "items": {
+                "format": "uri",
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "name": "cites_finding.of_result.of_audit.led_by",
+            "in": "query"
+          },
+          {
+            "description": "Only the audits whose led_by.description is this value. May be repeated: an aggregate holding any of the values matches.",
+            "required": false,
+            "style": "form",
+            "explode": true,
+            "schema": {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "name": "led_by.description",
+            "in": "query"
+          },
+          {
+            "description": "Only the audits whose led_by.description contains this text, ignoring case. May be repeated: each must hold.",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            },
+            "name": "led_by.description~",
+            "in": "query"
+          },
+          {
+            "description": "Only the audits whose led_by.label is this value. May be repeated: an aggregate holding any of the values matches.",
+            "required": false,
+            "style": "form",
+            "explode": true,
+            "schema": {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "name": "led_by.label",
+            "in": "query"
+          },
+          {
+            "description": "Only the audits whose led_by.label contains this text, ignoring case. May be repeated: each must hold.",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            },
+            "name": "led_by.label~",
             "in": "query"
           },
           {
@@ -33665,12 +33806,14 @@
                 "cites_finding",
                 "description",
                 "label",
+                "led_by",
                 "created",
                 "modified",
                 "-id",
                 "-cites_finding",
                 "-description",
                 "-label",
+                "-led_by",
                 "-created",
                 "-modified"
               ]
@@ -33687,7 +33830,8 @@
                 "enum": [
                   "cites_finding",
                   "description",
-                  "label"
+                  "label",
+                  "led_by"
                 ]
               },
               "type": "array"
@@ -35270,6 +35414,1790 @@
         ]
       }
     },
+    "/libraries/{t}/auditors": {
+      "get": {
+        "tags": [
+          "auditors"
+        ],
+        "summary": "List the auditors",
+        "description": "Needs: read on the tenant. A filter may go through up to 3 references: `<reference>.<slot>=<value>` or `<reference>.<slot>~=<text>`.",
+        "operationId": "listing_libraries__t__auditors_get",
+        "parameters": [
+          {
+            "name": "t",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "T"
+            }
+          },
+          {
+            "name": "authorization",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          },
+          {
+            "description": "Only the auditors whose description is this value. May be repeated: an aggregate holding any of the values matches.",
+            "required": false,
+            "style": "form",
+            "explode": true,
+            "schema": {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "name": "description",
+            "in": "query"
+          },
+          {
+            "description": "Only the auditors whose description contains this text, ignoring case. May be repeated: each must hold.",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            },
+            "name": "description~",
+            "in": "query"
+          },
+          {
+            "description": "Only the auditors whose label is this value. May be repeated: an aggregate holding any of the values matches.",
+            "required": false,
+            "style": "form",
+            "explode": true,
+            "schema": {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "name": "label",
+            "in": "query"
+          },
+          {
+            "description": "Only the auditors whose label contains this text, ignoring case. May be repeated: each must hold.",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            },
+            "name": "label~",
+            "in": "query"
+          },
+          {
+            "description": "Only the auditors where any slot named in q_in contains this text, ignoring case. Goes with q_in; may be given once.",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            },
+            "name": "q",
+            "in": "query"
+          },
+          {
+            "description": "The slots q looks in. May be repeated or comma-separated. Goes with q.",
+            "required": false,
+            "style": "form",
+            "explode": true,
+            "schema": {
+              "items": {
+                "type": "string",
+                "enum": [
+                  "description",
+                  "label"
+                ]
+              },
+              "type": "array",
+              "minItems": 1
+            },
+            "name": "q_in",
+            "in": "query"
+          },
+          {
+            "description": "The most items on the page.",
+            "required": false,
+            "schema": {
+              "maximum": 200,
+              "minimum": 1,
+              "type": "integer"
+            },
+            "name": "limit",
+            "in": "query"
+          },
+          {
+            "description": "The position of the first item.",
+            "required": false,
+            "schema": {
+              "maximum": 9007199254740991,
+              "minimum": 0,
+              "type": "integer"
+            },
+            "name": "offset",
+            "in": "query"
+          },
+          {
+            "$ref": "#/components/parameters/id"
+          },
+          {
+            "$ref": "#/components/parameters/fields"
+          },
+          {
+            "$ref": "#/components/parameters/cursor"
+          },
+          {
+            "description": "Only the aggregates this collection holds, by name or by rule, that the caller may read.",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "iri"
+            },
+            "name": "held_by",
+            "in": "query"
+          },
+          {
+            "description": "Only the aggregates this collection does not hold. Both filters may be given.",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "iri"
+            },
+            "name": "not_held_by",
+            "in": "query"
+          },
+          {
+            "description": "With `held_by` or `not_held_by`: also count the members of the sub-collections.",
+            "required": false,
+            "schema": {
+              "type": "boolean",
+              "default": false
+            },
+            "name": "deep",
+            "in": "query"
+          },
+          {
+            "description": "The key to order by; a - sign before it orders descending. By IRI if absent.",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "id",
+                "description",
+                "label",
+                "created",
+                "modified",
+                "-id",
+                "-description",
+                "-label",
+                "-created",
+                "-modified"
+              ]
+            },
+            "name": "sort",
+            "in": "query"
+          },
+          {
+            "description": "Only the aggregates with no value for this slot. May be repeated: each must hold.",
+            "required": false,
+            "schema": {
+              "items": {
+                "type": "string",
+                "enum": [
+                  "description",
+                  "label"
+                ]
+              },
+              "type": "array"
+            },
+            "name": "absent",
+            "in": "query"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "A page of the listing. The NDJSON answer (`Accept: application/x-ndjson`) gives every match, one summary to a line, and refuses `limit`, `offset` and `cursor` (400).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "allOf": [
+                        {
+                          "$ref": "#/components/schemas/PagePosition"
+                        }
+                      ],
+                      "properties": {
+                        "items": {
+                          "items": {
+                            "$ref": "#/components/schemas/Auditor"
+                          },
+                          "type": "array"
+                        }
+                      }
+                    },
+                    {
+                      "$ref": "#/components/schemas/AuditorSummaryPage"
+                    }
+                  ]
+                }
+              },
+              "application/ld+json": {
+                "schema": {
+                  "type": "object"
+                }
+              },
+              "application/x-ndjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuditorSummary"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad query",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Invalid token",
+            "headers": {
+              "WWW-Authenticate": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "406": {
+            "description": "Not acceptable",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Service unavailable",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Any other problem",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      },
+      "post": {
+        "tags": [
+          "auditors"
+        ],
+        "summary": "Create a Auditor",
+        "description": "Needs: modify on the tenant.",
+        "operationId": "create_libraries__t__auditors_post",
+        "parameters": [
+          {
+            "name": "t",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "T"
+            }
+          },
+          {
+            "name": "authorization",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Auditor"
+                }
+              },
+              "application/ld+json": {
+                "schema": {
+                  "type": "object"
+                }
+              },
+              "text/turtle": {
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "application/n-triples": {
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "application/n-quads": {
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "application/trig": {
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "application/rdf+xml": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "headers": {
+              "ETag": {
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "Location": {
+                "schema": {
+                  "type": "string",
+                  "format": "uri"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Invalid token",
+            "headers": {
+              "WWW-Authenticate": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "406": {
+            "description": "Not acceptable",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Key conflict",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Payload too large",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "Unsupported media type",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Invalid body",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Service unavailable",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Any other problem",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AuditorWrite"
+              }
+            },
+            "application/ld+json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    "/libraries/{t}/auditors/{aggregate_id}": {
+      "get": {
+        "tags": [
+          "auditors"
+        ],
+        "summary": "Read a Auditor",
+        "description": "Needs: read on it.",
+        "operationId": "read_libraries__t__auditors__aggregate_id__get",
+        "parameters": [
+          {
+            "name": "t",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "T"
+            }
+          },
+          {
+            "name": "aggregate_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Aggregate Id"
+            }
+          },
+          {
+            "name": "authorization",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Auditor"
+                }
+              },
+              "application/ld+json": {
+                "schema": {
+                  "type": "object"
+                }
+              },
+              "text/turtle": {
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "application/n-triples": {
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "application/n-quads": {
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "application/trig": {
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "application/rdf+xml": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "headers": {
+              "ETag": {
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "Allowed-Actions": {
+                "description": "what the caller may do here, comma separated, in the order read, modify, delete, administer, annotate",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "Held-Roles": {
+                "description": "the names of the roles the caller holds here, sorted and comma separated; empty when it holds none",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Invalid token",
+            "headers": {
+              "WWW-Authenticate": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "406": {
+            "description": "Not acceptable",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Service unavailable",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Any other problem",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      },
+      "put": {
+        "tags": [
+          "auditors"
+        ],
+        "summary": "Replace a Auditor",
+        "description": "Needs: modify on it.",
+        "operationId": "replace_libraries__t__auditors__aggregate_id__put",
+        "parameters": [
+          {
+            "name": "t",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "T"
+            }
+          },
+          {
+            "name": "aggregate_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Aggregate Id"
+            }
+          },
+          {
+            "name": "authorization",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          },
+          {
+            "description": "The version of the object being replaced or removed, its ETag.",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "name": "If-Match",
+            "in": "header"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Auditor"
+                }
+              },
+              "application/ld+json": {
+                "schema": {
+                  "type": "object"
+                }
+              },
+              "text/turtle": {
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "application/n-triples": {
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "application/n-quads": {
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "application/trig": {
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "application/rdf+xml": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "headers": {
+              "ETag": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Invalid token",
+            "headers": {
+              "WWW-Authenticate": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "406": {
+            "description": "Not acceptable",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Version conflict or Key conflict",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Payload too large",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "Unsupported media type",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Invalid body",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "428": {
+            "description": "Precondition required",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Service unavailable",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Any other problem",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AuditorWrite"
+              }
+            },
+            "application/ld+json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      },
+      "delete": {
+        "tags": [
+          "auditors"
+        ],
+        "summary": "Delete a Auditor",
+        "description": "Needs: delete on it.",
+        "operationId": "remove_libraries__t__auditors__aggregate_id__delete",
+        "parameters": [
+          {
+            "name": "t",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "T"
+            }
+          },
+          {
+            "name": "aggregate_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Aggregate Id"
+            }
+          },
+          {
+            "name": "authorization",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          },
+          {
+            "description": "The version of the object being replaced or removed, its ETag.",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "name": "If-Match",
+            "in": "header"
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Deleted"
+          },
+          "401": {
+            "description": "Invalid token",
+            "headers": {
+              "WWW-Authenticate": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Version conflict or In use",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InUseProblem"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Payload too large",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "428": {
+            "description": "Precondition required",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Service unavailable",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Any other problem",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    "/libraries/{t}/auditors/{aggregate_id}/referrers": {
+      "get": {
+        "tags": [
+          "auditors"
+        ],
+        "summary": "List what refers to a Auditor",
+        "description": "Needs: read on it. Lists what refers to it, those the caller may read, with the count of those it may not.",
+        "operationId": "referrers_libraries__t__auditors__aggregate_id__referrers_get",
+        "parameters": [
+          {
+            "name": "t",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "T"
+            }
+          },
+          {
+            "name": "aggregate_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Aggregate Id"
+            }
+          },
+          {
+            "name": "authorization",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          },
+          {
+            "description": "Also each referrer's label, read for this page: `referrer_label` on each item, when its root states one.",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "label"
+              ]
+            },
+            "name": "with",
+            "in": "query"
+          },
+          {
+            "description": "The most items on the page.",
+            "required": false,
+            "schema": {
+              "maximum": 200,
+              "minimum": 1,
+              "type": "integer"
+            },
+            "name": "limit",
+            "in": "query"
+          },
+          {
+            "description": "The position of the first item.",
+            "required": false,
+            "schema": {
+              "maximum": 9007199254740991,
+              "minimum": 0,
+              "type": "integer"
+            },
+            "name": "offset",
+            "in": "query"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReferrerPage"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad query",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Invalid token",
+            "headers": {
+              "WWW-Authenticate": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "406": {
+            "description": "Not acceptable",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Service unavailable",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Any other problem",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    "/libraries/{t}/auditors/{aggregate_id}/collections": {
+      "get": {
+        "tags": [
+          "auditors"
+        ],
+        "summary": "List the collections that hold a Auditor",
+        "description": "Needs: read on it. Lists the collections that hold it, by name or by rule, those the caller may read, with the count of those it may not. On every root, service-written ones included, when some served class mixes in `ReferenceCollection`.",
+        "operationId": "collections_libraries__t__auditors__aggregate_id__collections_get",
+        "parameters": [
+          {
+            "name": "t",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "T"
+            }
+          },
+          {
+            "name": "aggregate_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Aggregate Id"
+            }
+          },
+          {
+            "name": "authorization",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          },
+          {
+            "description": "The most items on the page.",
+            "required": false,
+            "schema": {
+              "maximum": 200,
+              "minimum": 1,
+              "type": "integer"
+            },
+            "name": "limit",
+            "in": "query"
+          },
+          {
+            "description": "The position of the first item.",
+            "required": false,
+            "schema": {
+              "maximum": 9007199254740991,
+              "minimum": 0,
+              "type": "integer"
+            },
+            "name": "offset",
+            "in": "query"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CollectionPage"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad query",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Invalid token",
+            "headers": {
+              "WWW-Authenticate": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "406": {
+            "description": "Not acceptable",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Service unavailable",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Any other problem",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    "/libraries/{t}/auditors/{aggregate_id}/comments": {
+      "get": {
+        "tags": [
+          "auditors"
+        ],
+        "summary": "The comments on an aggregate",
+        "description": "Needs: read on it. Oldest first, as a `ThreadPage`, JSON only. On every root when the schema imports `rp_discussion`, unless `declined_routes` names `comments`.",
+        "operationId": "thread_libraries__t__auditors__aggregate_id__comments_get",
+        "parameters": [
+          {
+            "name": "t",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "T"
+            }
+          },
+          {
+            "name": "aggregate_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Aggregate Id"
+            }
+          },
+          {
+            "name": "authorization",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          },
+          {
+            "description": "The most items on the page.",
+            "required": false,
+            "schema": {
+              "maximum": 200,
+              "minimum": 1,
+              "type": "integer"
+            },
+            "name": "limit",
+            "in": "query"
+          },
+          {
+            "description": "The position of the first item.",
+            "required": false,
+            "schema": {
+              "maximum": 9007199254740991,
+              "minimum": 0,
+              "type": "integer"
+            },
+            "name": "offset",
+            "in": "query"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ThreadPage"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad query",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Invalid token",
+            "headers": {
+              "WWW-Authenticate": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Service unavailable",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Any other problem",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      },
+      "post": {
+        "tags": [
+          "auditors"
+        ],
+        "summary": "Comment on an aggregate",
+        "description": "Needs: annotate on it. The aggregate is not written. On every root when the schema imports `rp_discussion`, unless `declined_routes` names `comments`.",
+        "operationId": "comment_libraries__t__auditors__aggregate_id__comments_post",
+        "parameters": [
+          {
+            "name": "t",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "T"
+            }
+          },
+          {
+            "name": "aggregate_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Aggregate Id"
+            }
+          },
+          {
+            "name": "authorization",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "The `Comment`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Comment"
+                }
+              }
+            },
+            "headers": {
+              "Location": {
+                "schema": {
+                  "type": "string",
+                  "format": "uri"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Invalid token",
+            "headers": {
+              "WWW-Authenticate": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Version conflict",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Payload too large",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "Unsupported media type",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Invalid body",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Service unavailable",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Any other problem",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CommentRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
     "/libraries/{t}/audit-results": {
       "get": {
         "tags": [
@@ -35303,6 +37231,21 @@
               ],
               "title": "Authorization"
             }
+          },
+          {
+            "description": "Only the audit-results whose checked_by is this value. May be repeated: an aggregate holding any of the values matches. A compact IRI with one of the schema's prefixes is read as the full IRI.",
+            "required": false,
+            "style": "form",
+            "explode": true,
+            "schema": {
+              "items": {
+                "format": "uri",
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "name": "checked_by",
+            "in": "query"
           },
           {
             "description": "Only the audit-results whose description is this value. May be repeated: an aggregate holding any of the values matches.",
@@ -35365,6 +37308,54 @@
               "type": "array"
             },
             "name": "of_audit",
+            "in": "query"
+          },
+          {
+            "description": "Only the audit-results whose checked_by.description is this value. May be repeated: an aggregate holding any of the values matches.",
+            "required": false,
+            "style": "form",
+            "explode": true,
+            "schema": {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "name": "checked_by.description",
+            "in": "query"
+          },
+          {
+            "description": "Only the audit-results whose checked_by.description contains this text, ignoring case. May be repeated: each must hold.",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            },
+            "name": "checked_by.description~",
+            "in": "query"
+          },
+          {
+            "description": "Only the audit-results whose checked_by.label is this value. May be repeated: an aggregate holding any of the values matches.",
+            "required": false,
+            "style": "form",
+            "explode": true,
+            "schema": {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "name": "checked_by.label",
+            "in": "query"
+          },
+          {
+            "description": "Only the audit-results whose checked_by.label contains this text, ignoring case. May be repeated: each must hold.",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            },
+            "name": "checked_by.label~",
             "in": "query"
           },
           {
@@ -35431,6 +37422,21 @@
             "in": "query"
           },
           {
+            "description": "Only the audit-results whose of_audit.led_by is this value. May be repeated: an aggregate holding any of the values matches. A compact IRI with one of the schema's prefixes is read as the full IRI.",
+            "required": false,
+            "style": "form",
+            "explode": true,
+            "schema": {
+              "items": {
+                "format": "uri",
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "name": "of_audit.led_by",
+            "in": "query"
+          },
+          {
             "description": "Only the audit-results whose of_audit.cites_finding.description is this value. May be repeated: an aggregate holding any of the values matches.",
             "required": false,
             "style": "form",
@@ -35494,6 +37500,21 @@
             "in": "query"
           },
           {
+            "description": "Only the audit-results whose of_audit.cites_finding.of_result.checked_by is this value. May be repeated: an aggregate holding any of the values matches. A compact IRI with one of the schema's prefixes is read as the full IRI.",
+            "required": false,
+            "style": "form",
+            "explode": true,
+            "schema": {
+              "items": {
+                "format": "uri",
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "name": "of_audit.cites_finding.of_result.checked_by",
+            "in": "query"
+          },
+          {
             "description": "Only the audit-results whose of_audit.cites_finding.of_result.description is this value. May be repeated: an aggregate holding any of the values matches.",
             "required": false,
             "style": "form",
@@ -35554,6 +37575,54 @@
               "type": "array"
             },
             "name": "of_audit.cites_finding.of_result.of_audit",
+            "in": "query"
+          },
+          {
+            "description": "Only the audit-results whose of_audit.led_by.description is this value. May be repeated: an aggregate holding any of the values matches.",
+            "required": false,
+            "style": "form",
+            "explode": true,
+            "schema": {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "name": "of_audit.led_by.description",
+            "in": "query"
+          },
+          {
+            "description": "Only the audit-results whose of_audit.led_by.description contains this text, ignoring case. May be repeated: each must hold.",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            },
+            "name": "of_audit.led_by.description~",
+            "in": "query"
+          },
+          {
+            "description": "Only the audit-results whose of_audit.led_by.label is this value. May be repeated: an aggregate holding any of the values matches.",
+            "required": false,
+            "style": "form",
+            "explode": true,
+            "schema": {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "name": "of_audit.led_by.label",
+            "in": "query"
+          },
+          {
+            "description": "Only the audit-results whose of_audit.led_by.label contains this text, ignoring case. May be repeated: each must hold.",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            },
+            "name": "of_audit.led_by.label~",
             "in": "query"
           },
           {
@@ -35653,12 +37722,14 @@
               "type": "string",
               "enum": [
                 "id",
+                "checked_by",
                 "description",
                 "label",
                 "of_audit",
                 "created",
                 "modified",
                 "-id",
+                "-checked_by",
                 "-description",
                 "-label",
                 "-of_audit",
@@ -35676,6 +37747,7 @@
               "items": {
                 "type": "string",
                 "enum": [
+                  "checked_by",
                   "description",
                   "label",
                   "of_audit"
@@ -37359,6 +39431,21 @@
             "in": "query"
           },
           {
+            "description": "Only the audit-findings whose of_result.checked_by is this value. May be repeated: an aggregate holding any of the values matches. A compact IRI with one of the schema's prefixes is read as the full IRI.",
+            "required": false,
+            "style": "form",
+            "explode": true,
+            "schema": {
+              "items": {
+                "format": "uri",
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "name": "of_result.checked_by",
+            "in": "query"
+          },
+          {
             "description": "Only the audit-findings whose of_result.description is this value. May be repeated: an aggregate holding any of the values matches.",
             "required": false,
             "style": "form",
@@ -37419,6 +39506,54 @@
               "type": "array"
             },
             "name": "of_result.of_audit",
+            "in": "query"
+          },
+          {
+            "description": "Only the audit-findings whose of_result.checked_by.description is this value. May be repeated: an aggregate holding any of the values matches.",
+            "required": false,
+            "style": "form",
+            "explode": true,
+            "schema": {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "name": "of_result.checked_by.description",
+            "in": "query"
+          },
+          {
+            "description": "Only the audit-findings whose of_result.checked_by.description contains this text, ignoring case. May be repeated: each must hold.",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            },
+            "name": "of_result.checked_by.description~",
+            "in": "query"
+          },
+          {
+            "description": "Only the audit-findings whose of_result.checked_by.label is this value. May be repeated: an aggregate holding any of the values matches.",
+            "required": false,
+            "style": "form",
+            "explode": true,
+            "schema": {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "name": "of_result.checked_by.label",
+            "in": "query"
+          },
+          {
+            "description": "Only the audit-findings whose of_result.checked_by.label contains this text, ignoring case. May be repeated: each must hold.",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            },
+            "name": "of_result.checked_by.label~",
             "in": "query"
           },
           {
@@ -37485,6 +39620,21 @@
             "in": "query"
           },
           {
+            "description": "Only the audit-findings whose of_result.of_audit.led_by is this value. May be repeated: an aggregate holding any of the values matches. A compact IRI with one of the schema's prefixes is read as the full IRI.",
+            "required": false,
+            "style": "form",
+            "explode": true,
+            "schema": {
+              "items": {
+                "format": "uri",
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "name": "of_result.of_audit.led_by",
+            "in": "query"
+          },
+          {
             "description": "Only the audit-findings whose of_result.of_audit.cites_finding.description is this value. May be repeated: an aggregate holding any of the values matches.",
             "required": false,
             "style": "form",
@@ -37545,6 +39695,54 @@
               "type": "array"
             },
             "name": "of_result.of_audit.cites_finding.of_result",
+            "in": "query"
+          },
+          {
+            "description": "Only the audit-findings whose of_result.of_audit.led_by.description is this value. May be repeated: an aggregate holding any of the values matches.",
+            "required": false,
+            "style": "form",
+            "explode": true,
+            "schema": {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "name": "of_result.of_audit.led_by.description",
+            "in": "query"
+          },
+          {
+            "description": "Only the audit-findings whose of_result.of_audit.led_by.description contains this text, ignoring case. May be repeated: each must hold.",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            },
+            "name": "of_result.of_audit.led_by.description~",
+            "in": "query"
+          },
+          {
+            "description": "Only the audit-findings whose of_result.of_audit.led_by.label is this value. May be repeated: an aggregate holding any of the values matches.",
+            "required": false,
+            "style": "form",
+            "explode": true,
+            "schema": {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "name": "of_result.of_audit.led_by.label",
+            "in": "query"
+          },
+          {
+            "description": "Only the audit-findings whose of_result.of_audit.led_by.label contains this text, ignoring case. May be repeated: each must hold.",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            },
+            "name": "of_result.of_audit.led_by.label~",
             "in": "query"
           },
           {
@@ -39548,6 +41746,11 @@
             "type": "string",
             "description": "The preferred label of the object."
           },
+          "led_by": {
+            "type": "string",
+            "format": "uri",
+            "description": "The auditor who leads an audit, another aggregate, stored as its IRI."
+          },
           "type": {
             "type": "string",
             "description": "The class of the node: its name or IRI. Set by the service on a read; a write may name the class or one of its subclasses."
@@ -39696,6 +41899,14 @@
       },
       "AuditResult": {
         "properties": {
+          "checked_by": {
+            "items": {
+              "type": "string",
+              "format": "uri"
+            },
+            "type": "array",
+            "description": "The auditors who checked a result, other aggregates, stored as their IRIs; a delete of one removes the result."
+          },
           "description": {
             "type": "string",
             "description": "A free-text description of the object."
@@ -39748,6 +41959,13 @@
           "label": {
             "type": "string"
           },
+          "checked_by": {
+            "items": {
+              "type": "string",
+              "format": "uri"
+            },
+            "type": "array"
+          },
           "description": {
             "type": "string"
           },
@@ -39793,6 +42011,14 @@
       },
       "AuditResultWrite": {
         "properties": {
+          "checked_by": {
+            "items": {
+              "type": "string",
+              "format": "uri"
+            },
+            "type": "array",
+            "description": "The auditors who checked a result, other aggregates, stored as their IRIs; a delete of one removes the result."
+          },
           "description": {
             "type": "string",
             "description": "A free-text description of the object."
@@ -39851,6 +42077,10 @@
           "description": {
             "type": "string"
           },
+          "led_by": {
+            "type": "string",
+            "format": "uri"
+          },
           "created": {
             "type": "string",
             "format": "date-time"
@@ -39908,6 +42138,11 @@
             "type": "string",
             "description": "The preferred label of the object."
           },
+          "led_by": {
+            "type": "string",
+            "format": "uri",
+            "description": "The auditor who leads an audit, another aggregate, stored as its IRI."
+          },
           "type": {
             "type": "string",
             "description": "The class of the node: its name or IRI. Set by the service on a read; a write may name the class or one of its subclasses."
@@ -39920,6 +42155,122 @@
         ],
         "title": "Audit (write)",
         "description": "An audit of the library; an aggregate root, the whole that its results depend on."
+      },
+      "Auditor": {
+        "properties": {
+          "description": {
+            "type": "string",
+            "description": "A free-text description of the object."
+          },
+          "id": {
+            "type": "string",
+            "format": "uri",
+            "description": "The IRI that identifies the object.",
+            "readOnly": true
+          },
+          "label": {
+            "type": "string",
+            "description": "The preferred label of the object."
+          },
+          "type": {
+            "type": "string",
+            "description": "The class of the node: its name or IRI. Set by the service on a read; a write may name the class or one of its subclasses."
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "id",
+          "label"
+        ],
+        "title": "Auditor",
+        "description": "A person or body that audits; an aggregate root that cannot be deleted while an audit still names it as its lead, and that takes the results it checked along."
+      },
+      "AuditorSummary": {
+        "properties": {
+          "iri": {
+            "type": "string",
+            "format": "iri"
+          },
+          "type": {
+            "type": "string"
+          },
+          "rp_path": {
+            "type": "string"
+          },
+          "id": {
+            "type": "string"
+          },
+          "label": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string"
+          },
+          "created": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "modified": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "type": "object",
+        "required": [
+          "iri",
+          "type",
+          "rp_path",
+          "id"
+        ]
+      },
+      "AuditorSummaryPage": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/PagePosition"
+          }
+        ],
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/AuditorSummary"
+            },
+            "type": "array"
+          },
+          "next_cursor": {
+            "type": "string",
+            "description": "The cursor of the page that follows; absent on the last page."
+          }
+        }
+      },
+      "AuditorWrite": {
+        "properties": {
+          "description": {
+            "type": "string",
+            "description": "A free-text description of the object."
+          },
+          "id": {
+            "type": "string",
+            "format": "uri",
+            "description": "The IRI that identifies the object.",
+            "readOnly": true
+          },
+          "label": {
+            "type": "string",
+            "description": "The preferred label of the object."
+          },
+          "type": {
+            "type": "string",
+            "description": "The class of the node: its name or IRI. Set by the service on a read; a write may name the class or one of its subclasses."
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "label"
+        ],
+        "title": "Auditor (write)",
+        "description": "A person or body that audits; an aggregate root that cannot be deleted while an audit still names it as its lead, and that takes the results it checked along."
       },
       "Author": {
         "properties": {

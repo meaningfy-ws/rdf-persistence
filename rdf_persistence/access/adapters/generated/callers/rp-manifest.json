@@ -23,7 +23,7 @@
     },
     {
       "path": "rdf_persistence/model/rp_core.yaml",
-      "sha256": "a5feb7ae7002366e54e7785ad9baaaca2bbd0cc8f74c7baa74415b11de5254fa"
+      "sha256": "d307229f36bbd066d0e18d1bae10845ddd6b12367e908de1bb71c681e7d024eb"
     },
     {
       "path": "rdf_persistence/model/rp_tenancy.yaml",
@@ -47,7 +47,7 @@
     },
     {
       "path": "rdf_persistence/schema/services/schema_families.py",
-      "sha256": "5a617e7df1da05db4ae9610a5f628f43c355ede18e39bc63a386867ffb531c9f"
+      "sha256": "4d79b18b361e65cd8a841fc0526c63a2005efe44ba6d71dc44c9b664e85c878e"
     },
     {
       "path": "rdf_persistence/schema/services/schema_roots.py",
@@ -115,7 +115,7 @@
     },
     {
       "path": "rdf_persistence_generation/checks/dependence.py",
-      "sha256": "d73d382b4964eface157131df24c9e8e55b8aa206d803c089805abe6be22df0f"
+      "sha256": "fca8e1fb585d206b1fd2535f6e6495573724aaff891186d6bf32aece59a279c2"
     },
     {
       "path": "rdf_persistence_generation/checks/file_classes.py",
@@ -131,7 +131,7 @@
     },
     {
       "path": "rdf_persistence_generation/checks/hard/annotations.py",
-      "sha256": "4c6e34aa1c6ef1700b7a475630f8f29a16563bb896eb0869444195f5fb175344"
+      "sha256": "b628339406163e560c76f0bd1c4fa84acb6d124b7b3ff001bf1209b76dbbecc1"
     },
     {
       "path": "rdf_persistence_generation/checks/hard/check.py",
@@ -793,7 +793,7 @@
     },
     {
       "path": "rdf_persistence/access/adapters/generated/callers/context.jsonld",
-      "sha256": "835da3ec2db34d76d7b623c8d234ca234650d62de82a9c48b8239318ee830ad6"
+      "sha256": "0df172b2b87de3171e448620d238ef8c12c071edb612f1d7f9d43e8a1fd4e67d"
     },
     {
       "path": "rdf_persistence/access/adapters/generated/callers/openapi-components.json",
@@ -805,7 +805,7 @@
     },
     {
       "path": "rdf_persistence/access/adapters/generated/callers/shapes.ttl",
-      "sha256": "0e3fde7bb1a9c62cffbb16030d767d7917afaee41aef40dd1de6507d29f0178d"
+      "sha256": "bc9a8cce47564f020a1c52c8263c29a13bb0defc72b11cf9c25643423e5fbfb9"
     }
   ]
 }

@@ -16,6 +16,7 @@ Aggregate role:: root; path `audits`; dependents: <<lib_AuditResult,AuditResult>
 |===
 |Slot |IRI |Range |Cardinality |Description
 |`cites_finding` |`lib:citesFinding` |<<lib_AuditFinding,AuditFinding>> |0..1 |A finding the audit cites, another aggregate outside its own parts, stored as its IRI.
+|`led_by` |`lib:ledBy` |<<lib_Auditor,Auditor>> |0..1 |The auditor who leads an audit, another aggregate, stored as its IRI.
 |===
 
 [#lib_AuditFinding]
@@ -48,4 +49,15 @@ Aggregate role:: dependent root; dependent on <<lib_Audit,Audit>> through `lib:o
 |===
 |Slot |IRI |Range |Cardinality |Description
 |`of_audit` |`lib:ofAudit` |<<lib_Audit,Audit>> |1 |The audit a result belongs to, another aggregate, stored as its IRI.
+|`checked_by` |`lib:checkedBy` |<<lib_Auditor,Auditor>> |* |The auditors who checked a result, other aggregates, stored as their IRIs; a delete of one removes the result.
 |===
+
+[#lib_Auditor]
+== Auditor
+
+A person or body that audits; an aggregate root that cannot be deleted while an audit still names it as its lead, and that takes the results it checked along.
+
+[horizontal]
+IRI:: `lib:Auditor`
+Mixins:: `AggregateRoot`, `Described`, `Tracked`
+Aggregate role:: root; path `auditors`; deletion refused while referenced

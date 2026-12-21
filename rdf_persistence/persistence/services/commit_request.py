@@ -178,7 +178,8 @@ class CommitRequest:
     def _kind(self, graph: URIRef, removed: dict[URIRef, str]) -> ChangeKind:
         """What the commit does to the root of ``graph``; a part the cascade added is ``CASCADED`` (DD-31)."""
         if graph in removed:
-            if self._cascade.cascaded_whole(removed[graph]) is not None:
+            root = removed[graph]
+            if self._cascade.cascaded_whole(root) is not None and not self._cascade.is_swept(root):
                 return ChangeKind.CASCADED
             return ChangeKind.REMOVED
         return ChangeKind.CREATED if self._ledger.read_at[graph] is None else ChangeKind.REPLACED
