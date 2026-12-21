@@ -59,6 +59,7 @@ def path_filters(view: SchemaView, cls: ClassDefinition, rp_path: str) -> list[P
             target = classes.get(str(slot.range))
             if (
                 target is None
+                or target.abstract  # shortcut: an abstract root may have no component schema, so its paths are not declared (the route still accepts them)
                 or AGGREGATE_ROOT not in view.class_ancestors(target.name)
                 or is_tenant_root(target)
                 or database_of(view, target) != database
