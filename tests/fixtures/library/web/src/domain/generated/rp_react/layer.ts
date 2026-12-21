@@ -43,6 +43,8 @@ export function byTemplate<P extends object>(client: Client<P, JsonMedia>): RpCl
 
 export interface Layer {
   client: RpClient;
+  /** The app's own typed client, as given to the provider. */
+  app: Client<object, JsonMedia>;
   resources: Resources;
   params: Record<string, string>;
   baseUrl: string;
@@ -60,6 +62,11 @@ export function useLayer(): Layer {
   const layer = useContext(LayerContext);
   if (layer === undefined) throw new Error("RpLayerProvider is missing above this hook");
   return layer;
+}
+
+/** The app's typed client; its paths were checked where the app built the client (`createRpClient<paths>`). */
+export function useRpClient<P extends object>(): Client<P, JsonMedia> {
+  return useLayer().app as unknown as Client<P, JsonMedia>;
 }
 
 const NO_RENDERERS: Renderers = {};
