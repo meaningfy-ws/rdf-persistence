@@ -1,0 +1,154 @@
+"""The extension check (model-extension D-7, rules E1 to E8): a declared extension of a toolkit class is one the toolkit can build.
+
+A class with ``rp_extends: <Toolkit class>`` shares the toolkit class's IRI and only adds optional
+slots, so the toolkit reads it as it reads the class (DEC-8).
+"""
+
+from collections.abc import Iterator
+from pathlib import Path
+
+from linkml_runtime.linkml_model.meta import ClassDefinition
+from linkml_runtime.utils.schemaview import SchemaView
+
+from rdf_persistence.core.domain.generated.rp_core import RpAnnotation
+from rdf_persistence.schema.services.schema_annotations import annotation_text, flag
+from rdf_persistence.schema.services.schema_slots import declared_slot_names
+from rdf_persistence_generation.generated.rp_generation import CheckProblem, HardRule
+from rdf_persistence_generation.problems import rule_problem
+from rdf_persistence_generation.technical_checks import METAMODEL_DIR
+
+
+def _problem(cls: str, rule: str, reason: str) -> CheckProblem:
+    return rule_problem(HardRule.EXTENSION, cls, f"{rule} {reason}")
+
+
+def _toolkit_classes(view: SchemaView) -> set[str]:
+    """The names of the classes the toolkit's metamodel defines."""
+    view.imports_closure()
+    root = METAMODEL_DIR.resolve()
+    return {
+        str(name)
+        for schema in view.schema_map.values()
+        if schema.source_file and root in Path(schema.source_file).resolve().parents
+        for name in schema.classes
+    }
+
+
+def _iri(view: SchemaView, cls: ClassDefinition) -> str:
+    return str(view.get_uri(cls, expand=True))
+
+
+def _identity_problems(
+    view: SchemaView, cls: ClassDefinition, toolkit: set[str]
+) -> list[CheckProblem]:
+    """E1 to E4: the class it extends is a toolkit class that can be extended, is its ``is_a`` and has its IRI."""
+    name, target = str(cls.name), str(annotation_text(cls, RpAnnotation.RP_EXTENDS))
+    if target not in toolkit:
+        return [
+            _problem(
+                name, "E1", f"extends {target}, which is not a class of the toolkit's metamodel"
+            )
+        ]
+    base = view.get_class(target)
+    problems = []
+    if not flag(base, RpAnnotation.RP_EXTENSIBLE):
+        problems.append(_problem(name, "E2", f"extends {target}, which is not rp_extensible"))
+    if cls.is_a != target:
+        problems.append(_problem(name, "E3", f"has is_a {cls.is_a}: it must be {target}"))
+    if _iri(view, cls) != _iri(view, base):
+        problems.append(
+            _problem(
+                name, "E4", f"has the class IRI {_iri(view, cls)}: it must be {_iri(view, base)}"
+            )
+        )
+    return problems
+
+
+def _redefined_problems(
+    view: SchemaView, cls: ClassDefinition, inherited: set[str], inherited_iris: set[str]
+) -> Iterator[CheckProblem]:
+    """E5 for an own ``attributes`` entry named like an inherited slot (a ``slot_usage`` one is reported apart), E6 if its ``slot_uri`` is a slot IRI of the target."""
+    name = str(cls.name)
+    for slot_name in sorted((set(cls.attributes) & inherited) - set(cls.slot_usage)):
+        yield _problem(name, "E5", f"redefines the inherited slot {slot_name} as an attribute")
+        uri = cls.attributes[slot_name].slot_uri
+        if uri and str(view.expand_curie(str(uri))) in inherited_iris:
+            yield _problem(name, "E6", f"gives the own slot {slot_name} the IRI of a slot")
+
+
+def _shape_problems(view: SchemaView, cls: ClassDefinition, target: str) -> Iterator[CheckProblem]:
+    """E5 and E6: only optional own slots of IRIs of their own, no narrowing, mixins, path or abstract."""
+    name = str(cls.name)
+    inherited = {str(slot.name) for slot in view.class_induced_slots(target)}
+    inherited_iris = {
+        str(view.get_uri(slot, expand=True)) for slot in view.class_induced_slots(target)
+    }
+    for slot_name in sorted(set(cls.slot_usage) & inherited):
+        yield _problem(name, "E5", f"narrows the inherited slot {slot_name} with slot_usage")
+    yield from _redefined_problems(view, cls, inherited, inherited_iris)
+    for slot_name in declared_slot_names(cls):
+        if slot_name in inherited:
+            continue
+        slot = view.induced_slot(slot_name, name)
+        if slot.required:
+            yield _problem(name, "E5", f"has the required own slot {slot_name}: make it optional")
+        if str(view.get_uri(slot, expand=True)) in inherited_iris:
+            yield _problem(
+                name, "E6", f"gives the own slot {slot_name} the IRI of a slot of {target}"
+            )
+    for present, what in (
+        (cls.mixins, "mixins"),
+        (annotation_text(cls, RpAnnotation.RP_PATH), "an rp_path"),
+        (cls.abstract, "abstract: true"),
+    ):
+        if present:
+            yield _problem(name, "E5", f"has {what}: an extension has none")
+
+
+def declared_extensions(view: SchemaView) -> dict[str, str]:
+    """Each toolkit class with a declared extension that passes E1 to E4, by name, with the extension's name."""
+    toolkit = _toolkit_classes(view)
+    return {
+        str(annotation_text(cls, RpAnnotation.RP_EXTENDS)): str(cls.name)
+        for cls in view.all_classes().values()
+        if annotation_text(cls, RpAnnotation.RP_EXTENDS)
+        and not _identity_problems(view, cls, toolkit)
+    }
+
+
+def _undeclared(
+    view: SchemaView, cls: ClassDefinition, toolkit: set[str]
+) -> Iterator[CheckProblem]:
+    """E8: a subclass of an extensible toolkit class with its IRI, and no ``rp_extends``."""
+    name = str(cls.name)
+    if name in toolkit or annotation_text(cls, RpAnnotation.RP_EXTENDS):
+        return
+    for ancestor in view.class_ancestors(name, mixins=False)[1:]:
+        base = view.get_class(ancestor)
+        if (
+            ancestor in toolkit
+            and flag(base, RpAnnotation.RP_EXTENSIBLE)
+            and _iri(view, cls) == _iri(view, base)
+        ):
+            yield _problem(
+                name, "E8", f"shares the IRI of {ancestor} and is_a it: add rp_extends: {ancestor}"
+            )
+
+
+def extension_problems(view: SchemaView) -> Iterator[CheckProblem]:
+    """One problem for each rule E1 to E8 an extension in the view breaks: ``E<n> <reason>``, the class as the element."""
+    toolkit = _toolkit_classes(view)
+    classes = sorted(view.all_classes().values(), key=lambda cls: str(cls.name))
+    extenders: dict[str, list[str]] = {}
+    for cls in classes:
+        yield from _undeclared(view, cls, toolkit)
+        target = annotation_text(cls, RpAnnotation.RP_EXTENDS)
+        if target is None:
+            continue
+        extenders.setdefault(target, []).append(str(cls.name))
+        yield from _identity_problems(view, cls, toolkit)
+        if target in toolkit:
+            yield from _shape_problems(view, cls, target)
+    for target, names in extenders.items():
+        for second in names[1:]:
+            yield _problem(second, "E7", f"also extends {target}, which {names[0]} extends")

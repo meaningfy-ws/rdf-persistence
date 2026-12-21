@@ -614,6 +614,7 @@
             "implicit_meaning": "https://meaningfy.ws/ns/rdf-persistence#ReportKindImplicitMeaning",
             "toolkit_filled": "https://meaningfy.ws/ns/rdf-persistence#ReportKindToolkitFilled",
             "toolkit_slot_kept": "https://meaningfy.ws/ns/rdf-persistence#ReportKindToolkitSlotKept",
+            "toolkit_link_not_generated": "https://meaningfy.ws/ns/rdf-persistence#ReportKindToolkitLinkNotGenerated",
             "ignored_tag": "https://meaningfy.ws/ns/rdf-persistence#ReportKindIgnoredTag",
             "ignored_stereotype": "https://meaningfy.ws/ns/rdf-persistence#ReportKindIgnoredStereotype",
             "stale_file": "https://meaningfy.ws/ns/rdf-persistence#ReportKindStaleFile",

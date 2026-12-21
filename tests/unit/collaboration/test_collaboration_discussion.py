@@ -428,7 +428,7 @@ async def test_a_comment_that_references_an_aggregate_is_one_of_its_referrers(ad
     c = await ada.comment(B1, "see b2", references=[B2])
     [found] = (await ada.referrers(B2)).referrers or []
     assert found.referrer == c, "the referrer is the comment"
-    assert found.referrer_class == "Comment", "of the class Comment"
+    assert found.referrer_class == "ReviewComment", "of the toy's extension of Comment"
     assert found.referrer_slot == "comment_references", "by the slot of its references"
 
 

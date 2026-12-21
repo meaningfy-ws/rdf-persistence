@@ -10,7 +10,7 @@ library only through the kit.
 
 from collections.abc import Mapping
 from http import HTTPMethod, HTTPStatus
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, cast
 
 from fastapi import APIRouter, Depends, Request, Response
 
@@ -51,6 +51,7 @@ from rdf_persistence.api.services.paging import ListRequest, page_request
 from rdf_persistence.collaboration.domain.generated.rp_discussion import Comment, Motivation
 from rdf_persistence.core.domain.exceptions import NotFound
 from rdf_persistence.core.domain.media import JSON
+from rdf_persistence.schema.services.schema_families import extension_of
 
 if TYPE_CHECKING:
     from rdf_persistence.api.entrypoints.document_api import DocumentApi
@@ -154,7 +155,7 @@ class ThreadApi:
             audience_roles=self._kit.policy.roles_at(RoleLevel.TENANT, RoleLevel.AGGREGATE),
             caller_roles=sorted(held),
         )
-        return model_response(page)
+        return model_response(page, as_any=True)
 
     async def comment(self, request: Request, checked: Authorised, location: str) -> Response:
         """Store the comment of the body on the aggregate ``checked`` names; answer it, with ``location``.
@@ -167,7 +168,8 @@ class ThreadApi:
             UnsupportedMediaType: The body is not JSON.
             ValidationError: The body does not fit ``CommentRequest``, an abstract selector in its
                 anchor included.
-            InvalidBody: The library refuses the anchor (its source, property or selector).
+            InvalidBody: The library refuses the anchor (its source, property or selector) or
+                ``fields`` (no extension, a key the extension does not add, a value it refuses).
             NotFound: No aggregate of the route's class is stored at the IRI.
         """
         sent = await read_model(request, CommentRequest, self._kit.max_body_bytes)
@@ -181,9 +183,16 @@ class ThreadApi:
                 references=sent.comment_references or (),
                 reply_to=sent.replies_to,
                 anchor=sent.anchor,
+                fields=sent.fields,
             )
             listed = {c.id: c for c in await collaboration.thread(target)}
-        posted = listed.get(iri) or Comment(
+        # The library has accepted ``fields``, so the extension's class takes them as they are.
+        extension = cast(
+            type[Comment],
+            self._kit.models.named(extension_of(self._kit.view, Comment.__name__)),
+        )
+        posted = listed.get(iri) or extension(
+            **(sent.fields or {}),
             id=iri,
             has_target=target,
             body_value=sent.body_value,
@@ -193,7 +202,7 @@ class ThreadApi:
             replies_to=sent.replies_to,
             anchor=sent.anchor,
         )
-        return model_response(posted, status=HTTPStatus.CREATED, location=location)
+        return model_response(posted, status=HTTPStatus.CREATED, location=location, as_any=True)
 
 
 def _paging(request: Request) -> "ListRequest":

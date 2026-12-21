@@ -92,6 +92,24 @@ async def test_a_referrer_the_caller_may_not_read_is_counted_and_not_named(
     assert B2 not in found.model_dump_json(), "and never named"
 
 
+@pytest.mark.spec(
+    "rp-discussion",
+    "A declared extension of the comment adds the consumer's slots",
+    "a severity on a comment",
+)
+async def test_a_referrer_that_is_an_extended_comment_is_named_as_the_extension(
+    toy_session, collaboration
+):  # TC-3.4-7
+    await put_book(toy_session, B1)
+    await put_book(toy_session, B2)
+    ada = as_ada(collaboration)
+    comment = await ada.comment(B1, "x", references=[B2], fields={"severity": "major"})
+    found = await ada.referrers(B2)
+    assert [(r.referrer, r.referrer_class) for r in found.referrers] == [
+        (comment, "ReviewComment")
+    ], "one row, named by the extension"
+
+
 B2_ABOUT, B3_SEQUEL = (B2, "Book", "about"), (B3, "Book", "sequel_of")
 
 

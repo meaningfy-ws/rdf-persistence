@@ -348,9 +348,16 @@ classes:
       - comment_references
       - replies_to
       - anchor
+      - fields
     slot_usage:
       body_value:
         required: true
+      fields:
+        range: Any
+        multivalued: false
+        description: >-
+          The values of the slots the schema's declared extension of the comment adds, as a JSON
+          object; a key the extension does not add is refused.
 
   ThreadPage:
     title: Thread page

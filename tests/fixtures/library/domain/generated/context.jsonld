@@ -507,6 +507,14 @@
          "@type": "@id",
          "@id": "rp:serviceAgent"
       },
+      "severity": {
+         "@id": "severity",
+         "@type": "@vocab",
+         "@context": {
+            "minor": "https://example.org/ns/library#minor",
+            "major": "https://example.org/ns/library#major"
+         }
+      },
       "sha256": {
          "@id": "rp:sha256"
       },
@@ -838,6 +846,9 @@
       },
       "Review": {
          "@id": "Review"
+      },
+      "ReviewComment": {
+         "@id": "oa:Annotation"
       },
       "RoleDefinition": {
          "@id": "rp:RoleDefinition"

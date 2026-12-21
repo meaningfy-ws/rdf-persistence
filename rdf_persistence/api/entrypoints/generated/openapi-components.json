@@ -672,6 +672,10 @@
           },
           "type": "array"
         },
+        "fields": {
+          "$ref": "#/components/schemas/Any",
+          "description": "The values of the slots the schema's declared extension of the comment adds, as a JSON object; a key the extension does not add is refused."
+        },
         "replies_to": {
           "description": "The IRI of the comment this one answers.",
           "format": "uri",

@@ -290,6 +290,7 @@ LAYOUT: tuple[Move, ...] = (
             "comment_checks",  # split-the-themes D-6
             "referrer_reads",  # split-the-themes D-6
             "aggregate_activities",  # model-extension D-6, D-20
+            "comment_fields",  # model-extension D-9
         ),
     ),
     *_rows("messaging", "services", "messagebus", created=("binding", "bus_work")),

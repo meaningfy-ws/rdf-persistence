@@ -173,6 +173,7 @@ SCHEMA_STRUCTURE_FUNCTIONS = _functions(
     in_system_database=_VIEW_CLASS,
     keyed_roots=_VIEW_CLASSES,
     family=(*_VIEW_NAME, ("concrete", K, "False")),
+    extension_of=_VIEW_NAME,
     concrete_members=_VIEW_NAME,
     concrete_class_names=_VIEW_NAME,
     own_pointer=_VIEW_NAME,

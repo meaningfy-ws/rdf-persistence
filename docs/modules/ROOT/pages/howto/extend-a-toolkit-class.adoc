@@ -1,0 +1,124 @@
+= Add your own slots to the toolkit's comment
+:description: How to declare an extension of the toolkit's Comment with rp_extends, the rules E1 to E8 the generator checks, how to post and read the extra slots, what is refused, and the one shape the extension leaves in the SHACL.
+:page-quadrant: how-to
+:page-checked: 2026-12-21
+
+_Can I add a field to a comment? How do I declare it? What does the generator refuse? How do I post the value and read it back?_
+
+The toolkit's `Comment` (the W3C Web Annotation of xref:howto/discussion.adoc[Comment on a resource
+without editing it]) is the one toolkit class a schema may extend today. A *declared extension* is
+a class of your schema that shares the comment's class IRI, `oa:Annotation`, and adds optional slots
+of your own. The toolkit then builds, stores and reads your class wherever it handled `Comment`. The
+running example is the toy's `ReviewComment`, in `tests/fixtures/library/library.yaml`, which adds a
+`severity`.
+
+== Declare the extension
+
+The schema imports `rp_discussion` (xref:howto/discussion.adoc#add-comments-to-your-schema[Add comments to your schema]) and
+declares the class. Two annotation tags carry the idea: `rp_extensible: true` on the toolkit class
+that allows it (`Comment` has it; the toolkit sets it, you do not) and `rp_extends: <Toolkit class>`
+on yours.
+
+[source,yaml]
+----
+classes:
+  ReviewComment:
+    title: Review comment
+    is_a: Comment
+    class_uri: oa:Annotation
+    slots: [severity]
+    annotations:
+      rp_extends: Comment
+
+slots:
+  severity:
+    title: Severity
+    slot_uri: lib:severity
+    range: Severity
+----
+
+`Severity` is an enum of the toy (`minor`, `major`). Then run `rp-generate`
+(xref:howto/generate.adoc[Generate the code]): it writes `ReviewComment(Comment)` in your package.
+The class keeps `Comment`'s IRI, so comments stored before the extension are still `oa:Annotation`
+and still comments.
+
+== The rules the generator checks
+
+`rp-generate` fails on a declaration the toolkit cannot build. A problem prints as
+`[extension] <Class>: E<n> <reason>`, `<Class>` the extension (for E8, the undeclared class), and
+every broken rule is one line.
+
+[cols="1,3,3",options="header"]
+|===
+|Rule |Refused when |Message
+|E1 |`rp_extends` names a class that is not in the toolkit's metamodel. |`E1 extends <name>, which is not a class of the toolkit's metamodel`
+|E2 |The class it names is not `rp_extensible`. |`E2 extends <name>, which is not rp_extensible`
+|E3 |Its `is_a` is not the class it names. |`E3 has is_a <class>: it must be <name>`
+|E4 |Its class IRI differs from the named class's. |`E4 has the class IRI <iri>: it must be <iri>`
+|E5 |It narrows an inherited slot with `slot_usage`; an own slot is required; it has mixins, an `rp_path` or `abstract: true`. |`E5 narrows the inherited slot <slot> with slot_usage`, `E5 has the required own slot <slot>: make it optional`, `E5 has mixins: an extension has none` (likewise `an rp_path`, `abstract: true`)
+|E6 |An own slot has the IRI of a slot of the named class. |`E6 gives the own slot <slot> the IRI of a slot of <name>`
+|E7 |A second class extends the same toolkit class. |`E7 also extends <name>, which <first> extends`
+|E8 |A class shares the IRI of an extensible toolkit class and is a subclass of it, without `rp_extends`. |`E8 shares the IRI of <name> and is_a it: add rp_extends: <name>`
+|===
+
+The slots an extension adds are optional, so a comment stored without them is still valid.
+
+== Post the extra values
+
+`Collaboration.comment` takes `fields`, a mapping of your slot names to values:
+
+[source,python]
+----
+iri = await collab.comment(book_iri, "x", fields={"severity": "major"})
+----
+
+The values are checked by building your class in the same call. `fields` is not stored as a
+mapping: each value becomes the slot's triple on the comment (`lib:severity lib:major` on the toy).
+
+Over HTTP, `POST {member}/comments` takes the same mapping as `fields` of the body, and so does the
+route by the target's IRI (`POST {tenant}/rp-comments?target=<iri>`):
+
+[source,json]
+----
+{"body_value": "Cite this", "fields": {"severity": "major"}}
+----
+
+The `201` answer is the comment with `severity: "major"`. When the schema has an extension, the
+OpenAPI document gives `fields` a `$ref` to your class's component (`ReviewComment`); with none, no
+`fields` is documented. See xref:howto/serve-collaboration-routes.adoc#comments[Serve the collaboration routes].
+
+== Read them back
+
+The thread reads each comment as your class (`type(read) is ReviewComment`), and
+`GET {member}/comments` dumps each by its own class, so `severity` appears on a comment that has
+one and is absent from one that has none. A comment stored before the extension, or one a workflow
+transition posts, reads as your class with its own slots empty (`severity` is `None`).
+
+== What is refused
+
+[cols="2,3",options="header"]
+|===
+|Sent |Answer
+|A toolkit key in `fields` (`{"body_value": "y"}`) |`InvalidBody`, `422 invalid-body` over HTTP, naming the key: `fields.body_value: not a slot that ReviewComment adds`. Nothing is stored.
+|A key the extension does not have (`{"nope": 1}`) |The same refusal, naming `nope`.
+|A value the slot refuses (`{"severity": "bogus"}`) |`InvalidBody` naming `fields.severity` and the reason.
+|`fields` when the schema declares no extension |`InvalidBody`: `the schema declares no extension of Comment`.
+|===
+
+== One shape for the annotation
+
+The generated `shapes.ttl` has one closed shape targeting `oa:Annotation`: yours. The toolkit class
+you extend gets no node shape of its own in a schema that holds an extension, so a comment with
+your slots does not meet a second, closed shape that refuses them. The toy's file has
+`lib:ReviewComment a sh:NodeShape` with `sh:targetClass oa:Annotation`, and no shape for `Comment`.
+A schema with no extension produces its shapes as before.
+
+== Limits
+
+* Only `Comment` is extensible: `rp_extends` names a class of the toolkit's metamodel (E1), never one of your own.
+* Another application class typed `oa:Annotation` that is not a subclass of `Comment` is not a
+  comment, and E8 does not apply to it.
+
+The generator side of the same change is in
+xref:howto/uml-to-linkml.adoc#report[the UML report]: a link drawn from a toolkit class is
+reported, not generated.

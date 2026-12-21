@@ -46043,6 +46043,10 @@
             "type": "array",
             "description": "The IRIs of other aggregates the comment points to."
           },
+          "fields": {
+            "$ref": "#/components/schemas/ReviewComment",
+            "description": "The values of the slots the schema's declared extension of the comment adds, as a JSON object; a key the extension does not add is refused."
+          },
           "replies_to": {
             "type": "string",
             "format": "uri",
@@ -47986,6 +47990,81 @@
         "title": "Review",
         "description": "A review of a book, kept as a root that is also an activity (the guard of DEC-4)."
       },
+      "ReviewComment": {
+        "properties": {
+          "anchor": {
+            "$ref": "#/components/schemas/Anchor",
+            "description": "The part of the target the comment is about; none means the target as a whole."
+          },
+          "body_value": {
+            "type": "string",
+            "description": "The text of the comment."
+          },
+          "comment_audience": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "description": "The names of the roles that may see the comment; none means everyone who may read the aggregate."
+          },
+          "comment_references": {
+            "items": {
+              "type": "string",
+              "format": "uri"
+            },
+            "type": "array",
+            "description": "The IRIs of other aggregates the comment points to."
+          },
+          "from_state_iri": {
+            "type": "string",
+            "format": "uri",
+            "description": "The IRI of the state an aggregate left, on the comment a transition posted and on the transition's record. Defined here, so that the workflow module, which imports this one, uses it too. A state name in a workflow file is another thing: it has no IRI."
+          },
+          "has_target": {
+            "type": "string",
+            "format": "uri",
+            "description": "The IRI of the aggregate the comment is about."
+          },
+          "id": {
+            "type": "string",
+            "format": "uri",
+            "description": "The IRI that identifies the object.",
+            "readOnly": true
+          },
+          "motivated_by": {
+            "$ref": "#/components/schemas/Motivation",
+            "description": "Why the comment was made, a remark or a reply."
+          },
+          "replies_to": {
+            "type": "string",
+            "format": "uri",
+            "description": "The IRI of the comment this one answers."
+          },
+          "severity": {
+            "$ref": "#/components/schemas/Severity",
+            "description": "How serious the remark is; optional."
+          },
+          "to_state_iri": {
+            "type": "string",
+            "format": "uri",
+            "description": "The IRI of the state an aggregate entered, on the comment a transition posted and on the transition's record. Defined here beside from_state_iri."
+          },
+          "type": {
+            "type": "string",
+            "description": "The class of the node: its name or IRI. Set by the service on a read; a write may name the class or one of its subclasses."
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "id",
+          "has_target",
+          "body_value",
+          "motivated_by"
+        ],
+        "title": "ReviewComment",
+        "description": "A comment with a severity; the toy's declared extension of the toolkit's Comment (model-extension D-9)."
+      },
       "ReviewSummary": {
         "properties": {
           "iri": {
@@ -48317,6 +48396,15 @@
         "type": "object",
         "title": "ServedWorkflows",
         "description": "The workflows of the service, as the files define them, and the served root classes that follow each, sorted by class name; published at ``workflows.json`` beside the context."
+      },
+      "Severity": {
+        "type": "string",
+        "enum": [
+          "minor",
+          "major"
+        ],
+        "title": "Severity",
+        "description": "How serious a review remark is."
       },
       "Shelf": {
         "properties": {

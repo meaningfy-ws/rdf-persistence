@@ -39,7 +39,7 @@ from rdf_persistence.collaboration.services.discussion import COMMENT
 from rdf_persistence.collaboration.services.prefixes import DECLARATION
 from rdf_persistence.core.domain.media import PROBLEM_JSON
 from rdf_persistence.core.services.artifacts import COMPONENT_REFERENCES, PROPERTIES, REF
-from rdf_persistence.schema.services.schema_families import family_kinds, write_form
+from rdf_persistence.schema.services.schema_families import extension_of, family_kinds, write_form
 from rdf_persistence.schema.services.served_structure import DESCRIPTION, refusing_classes
 
 
@@ -89,7 +89,9 @@ def component_roots(kit: ServiceKit, publish_behaviour: bool = True) -> list[str
     )
     prefixes = PREFIX_BODIES if kit.view.get_class(DECLARATION) is not None else ()
     discussing = (
-        [CommentRequest.__name__, ThreadPage.__name__] if kit.view.get_class(COMMENT) else []
+        [CommentRequest.__name__, ThreadPage.__name__, extension_of(kit.view, COMMENT)]
+        if kit.view.get_class(COMMENT)
+        else []
     )
     return [
         *_class_names(kit),
@@ -105,6 +107,25 @@ def component_roots(kit: ServiceKit, publish_behaviour: bool = True) -> list[str
         ReferrerPage.__name__,
         *([ServedWorkflows.__name__] if publish_behaviour else []),
     ]
+
+
+def comment_request_fields(kit: ServiceKit, raw: dict[str, JsonSchema]) -> None:
+    """Describe, in place, the ``fields`` of ``CommentRequest`` in ``raw``: the schema's extension of ``Comment``, else none.
+
+    Without an extension the library refuses any ``fields``, so the property is not documented.
+    """
+    request = raw.get(CommentRequest.__name__)
+    if request is None:
+        return
+    extension = extension_of(kit.view, COMMENT)
+    properties = request["properties"]
+    if extension == COMMENT:
+        del properties["fields"]
+    else:
+        properties["fields"] = {
+            REF: f"{COMPONENT_REFERENCES}{extension}",
+            DESCRIPTION: properties["fields"][DESCRIPTION],
+        }
 
 
 def _target_in(raw: dict[str, JsonSchema], pointer: str) -> JsonSchema:

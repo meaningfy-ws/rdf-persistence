@@ -233,6 +233,11 @@ async def test_the_gate_refuses_before_the_body_is_read(commenting: Scene) -> No
     assert_problem(refused, 403, "forbidden")
 
 
+def without_review_comment(library: str) -> str:
+    """The toy's ``library.yaml`` without its declared extension of ``Comment`` (a subclass of the module a copy may drop)."""
+    return re.sub(r"classes:\n  ReviewComment:.*?\n(?=slots:)", "", library, flags=re.S)
+
+
 async def test_a_schema_without_the_discussion_module_has_no_thread_route(tmp_path: Path) -> None:
     """The workflow module imports the discussion module, so a copy of the toy drops both, and what names them."""
     project = tmp_path / "library"
@@ -255,10 +260,97 @@ async def test_a_schema_without_the_discussion_module_has_no_thread_route(tmp_pa
         (project / name).write_text(text)
     library = (project / "library.yaml").read_text()
     (project / "library.yaml").write_text(
-        re.sub(r"  rp_workflows:\n.*?(?=imports:)", "", library, flags=re.S)
+        without_review_comment(re.sub(r"  rp_workflows:\n.*?(?=imports:)", "", library, flags=re.S))
     )
     async with served(schema=project / "library.yaml", workflows=()) as scene:
         absent = await scene.http.get(f"{scene.book}/comments", headers=scene.headers("ada"))
         listed = await scene.http.get("/openapi.json")
     assert absent.status_code == 404, "the router mounts no thread route"
     assert [p for p in listed.json()["paths"] if p.endswith("/comments")] == [], "no operation"
+
+
+EXTENSION = ("rp-discussion", "A declared extension of the comment adds the consumer's slots")
+MAJOR = {"body_value": "Cite this", "fields": {"severity": "major"}}
+
+
+@pytest.mark.spec(*EXTENSION, "a severity on a comment")
+async def test_a_comment_posted_with_fields_is_answered_with_them(commenting: Scene) -> None:
+    """TC-3.5-1: worked example 3's ``POST``."""
+    answer = await post(commenting, MAJOR)
+    assert answer.status_code == 201, answer.text
+    assert answer.json()["severity"] == "major", "the answer carries the extension's value"
+
+
+@pytest.mark.spec(*EXTENSION, "a severity on a comment")
+async def test_a_comment_posted_by_its_targets_iri_takes_fields(commenting: Scene) -> None:
+    """TC-3.5-1, through the route that names the aggregate by its IRI: the same ``ThreadApi.comment``."""
+    answer = await commenting.http.post(
+        f"{commenting.tenant}/rp-comments?target={commenting.book_iri}",
+        json=MAJOR,
+        headers=commenting.headers("pat"),
+    )
+    assert answer.status_code == 201, answer.text
+    assert answer.json()["severity"] == "major", "the answer carries the extension's value"
+
+
+@pytest.mark.spec(*EXTENSION, "a severity on a comment")
+async def test_the_thread_lists_the_severity_of_a_comment_that_has_one(commenting: Scene) -> None:
+    """TC-3.5-2: the page is dumped by each comment's own class."""
+    assert (await post(commenting, MAJOR)).status_code == 201
+    assert (await post(commenting, {"body_value": "Plain"})).status_code == 201
+    items = (await thread(commenting)).json()["comments"]
+    assert [i.get("severity") for i in items] == ["major", None], "only the first has a severity"
+    assert "severity" not in items[1], "the other has no such key"
+
+
+@pytest.mark.spec(*EXTENSION, "a severity on a comment")
+async def test_an_author_outside_the_audience_is_answered_with_the_fields_sent(
+    commenting: Scene,
+) -> None:
+    """The answer rebuilt from the body is the extension's class too."""
+    answer = await post(commenting, {**MAJOR, "comment_audience": ["librarian"]})
+    assert answer.status_code == 201, answer.text
+    assert answer.json()["severity"] == "major", "the rebuilt answer keeps the value"
+
+
+@pytest.mark.spec(*EXTENSION, "a toolkit field sent as an extension value")
+async def test_a_toolkit_key_in_fields_is_refused_by_name(commenting: Scene) -> None:
+    """TC-3.5-4."""
+    answer = await post(commenting, {"body_value": "hi", "fields": {"body_value": "y"}})
+    assert_problem(answer, 422, "invalid-body")
+    assert "body_value" in answer.text, "the refusal names the key"
+    page = ThreadPage.model_validate((await thread(commenting)).json())
+    assert page.total == 0, "nothing was stored"
+
+
+def _fields_of(document: dict) -> dict | None:
+    return document["components"]["schemas"]["CommentRequest"]["properties"].get("fields")
+
+
+@pytest.mark.spec(*EXTENSION, "a severity on a comment")
+async def test_the_openapi_refers_fields_to_the_extension_component(commenting: Scene) -> None:
+    """TC-3.5-3, with the extension."""
+    document = (await commenting.http.get("/openapi.json")).json()
+    assert _fields_of(document)["$ref"] == "#/components/schemas/ReviewComment", "its component"
+    assert "ReviewComment" in document["components"]["schemas"], "the component is published"
+
+
+@pytest.mark.spec(*EXTENSION, "a toolkit field sent as an extension value")
+async def test_a_schema_without_the_extension_documents_no_fields(tmp_path: Path) -> None:
+    """TC-3.5-3, without: a copy of the toy that drops ``ReviewComment``."""
+    project = tmp_path / "library"
+    ignored = shutil.ignore_patterns("generated", "web", "golden", "__pycache__", "pyproject.toml")
+    shutil.copytree(TOY_SCHEMA.parent, project, ignore=ignored)
+    text = (project / "library.yaml").read_text()
+    text = without_review_comment(text)
+    assert "ReviewComment" not in text, "the copy declares no extension"
+    (project / "library.yaml").write_text(text)
+    async with served(schema=project / "library.yaml") as scene:
+        document = (await scene.http.get("/openapi.json")).json()
+        sent = await scene.http.post(
+            f"{scene.book}/comments",
+            json=MAJOR,
+            headers=scene.headers("ada", **{"Content-Type": JSON}),
+        )
+    assert _fields_of(document) is None, "no fields documented"
+    assert_problem(sent, 422, "invalid-body")

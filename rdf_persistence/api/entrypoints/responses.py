@@ -83,15 +83,19 @@ def model_response(
     status: HTTPStatus = HTTPStatus.OK,
     version: str | None = None,
     location: str | None = None,
+    as_any: bool = False,
 ) -> Response:
-    """``model`` as a JSON answer, with the ``ETag`` of ``version`` and the ``Location`` it has, if given."""
+    """``model`` as a JSON answer, with the ``ETag`` of ``version`` and the ``Location`` it has, if given.
+
+    ``as_any`` dumps each nested model by its own class, not the declared one (a comment of an extension keeps its slots).
+    """
     headers = {}
     if version is not None:
         headers[ETAG] = etag_of(version)
     if location is not None:
         headers[LOCATION] = location
     return Response(
-        model.model_dump_json(exclude_none=True),
+        model.model_dump_json(exclude_none=True, serialize_as_any=as_any),
         status_code=status,
         media_type=JSON,
         headers=headers,

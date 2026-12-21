@@ -493,6 +493,18 @@ enums:
           Class annotation, `true` or `false`, on a class that is or derives from `StoredFile`: an
           upload is also loaded as an RDF graph. The service reads it at start-up.
         meaning: rp:AnnotationLoadAsGraph
+      rp_extensible:
+        title: Extensible
+        description: >-
+          Class annotation, `true` on a toolkit class: the toolkit builds a declared extension of this
+          class where it would the class.
+        meaning: rp:AnnotationExtensible
+      rp_extends:
+        title: Extends
+        description: >-
+          Class annotation, the name of a toolkit class: this class is the declared extension of the
+          toolkit class named.
+        meaning: rp:AnnotationExtends
       media_type:
         title: Media type
         description: >-

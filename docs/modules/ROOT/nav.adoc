@@ -41,6 +41,7 @@
 * xref:howto/access.adoc[Control access]
 * xref:howto/enforce-access-on-a-new-surface.adoc[Enforce access on a new surface]
 * xref:howto/discussion.adoc[Comment on a resource]
+* xref:howto/extend-a-toolkit-class.adoc[Add your own slots to the toolkit's comment]
 * xref:howto/workflow.adoc[Give a resource a workflow]
 * xref:howto/event-driven.adoc[React to changes]
 

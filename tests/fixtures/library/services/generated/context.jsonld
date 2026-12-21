@@ -1146,7 +1146,13 @@
          "@id": "oa:Annotation"
       },
       "CommentRequest": {
-         "@id": "rp:CommentRequest"
+         "@id": "rp:CommentRequest",
+         "@context": {
+            "fields": {
+               "@id": "rp:field",
+               "@type": "@id"
+            }
+         }
       },
       "CommitChange": {
          "@id": "rp:CommitChange"

@@ -52,6 +52,17 @@ What each version asks of you beyond regenerating is in the upgrade notes,
   removes, directly or through the cascade of a delete, does not (upgrade notes).
 
 ### Added
+- **A schema can extend the toolkit's `Comment` with slots of its own** (`model-extension` stage 3,
+  D-7 to D-10). `RpAnnotation` gains `rp_extensible` (set on `Comment`) and `rp_extends`; a class
+  with `rp_extends: Comment`, `is_a: Comment` and `class_uri: oa:Annotation` adds optional slots, and
+  `rp-generate` checks it by the rules E1 to E8 (`[extension] <Class>: E<n> ...`). The extension's
+  closed shape stands for `Comment`'s in the generated `shapes.ttl`, so one shape targets
+  `oa:Annotation`. `Collaboration.comment` takes `fields`, and so does the body of `POST
+  {member}/comments` (`CommentRequest.fields`); the thread reads and dumps each comment as its own
+  class, and a comment stored before the extension reads with its own slots empty. A toolkit or
+  unknown key, or `fields` with no extension, is refused by name (422). `rp-uml2linkml` reports a
+  link drawn from a toolkit class as `toolkit-link-not-generated`, which does not change the exit.
+  Guide: `howto/extend-a-toolkit-class.adoc`.
 - **The React layer hands an app its client, a refresh helper, and a live stream that backs off**
   (`react-layer-follow-ups`, stage 1, #1012, #1017, #1018). `useRpClient()` returns the typed client
   the provider was given and `useRefresh()` rereads a class or one member, so an app builds no second

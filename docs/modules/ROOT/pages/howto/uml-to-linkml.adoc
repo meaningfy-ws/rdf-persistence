@@ -321,6 +321,16 @@ or is named for another package (<<diagram-kinds>>).
 `rp_mixins=<Class>` on the class.
 |`tenant-required-pointer` |A required pointer from the tenant root or its parts to a class outside
 the tenant's aggregate: the tenant cannot be created before its target exists.
+|`toolkit-link-not-generated` |A connector is drawn from a toolkit class that the model draws (the
+diagram's `oa:Annotation` for `Comment`): the toolkit class is not generated, so the link makes no
+slot. The line is `toolkit-link-not-generated <toolkit class>.<role> matches <slot>|none`, the
+toolkit class by its toolkit name, `<slot>` the toolkit slot that role stands for, or `none` when
+the role has no prefix, its prefix is unknown or no toolkit slot has its IRI: `Comment.severity
+matches none` for a role `severity`, `Comment.hasTarget matches has_target` for `oa:hasTarget`.
+A `none` is a field you may want as an extension of the comment
+(xref:howto/extend-a-toolkit-class.adoc[Add your own slots to the toolkit's comment]). A class left
+out by a stereotype of the `--not-generated` list gives no line. Informational: it never fails the
+run or `--check`, and the output files do not change.
 |===
 
 Under `--check` (<<check-model>>), these kinds fail the check: `no-note`,

@@ -303,7 +303,7 @@ the `most_specific` impact to the developer (D-9); O-1 is answered (a) (D-20).
 
 Wave A: 3.1. Wave B: 3.2. Wave C: 3.3. Wave D: 3.4. Wave E: 3.5. Wave F: 3.6. Wave G: 3.7.
 
-- [ ] 3.1 The tags ([D-7](design.md#d-7), DEC-9). Layer: model. Files: `rp_core.yaml`
+- [x] 3.1 The tags ([D-7](design.md#d-7), DEC-9). Layer: model. Files: `rp_core.yaml`
   (`RpAnnotation` `rp_extensible`, `rp_extends`), `rp_discussion.yaml` (`Comment`
   `rp_extensible: true`). Own worktree, `make generate`. Tests: the existing `RpAnnotation` test,
   `tests/unit/core/test_annotations.py` (unit). Test first: TC-3.1-1 red. Accept: green.
@@ -313,7 +313,7 @@ Wave A: 3.1. Wave B: 3.2. Wave C: 3.3. Wave D: 3.4. Wave E: 3.5. Wave F: 3.6. Wa
   | TC-3.1-1 | `RpAnnotation.RP_EXTENDS`, `RP_EXTENSIBLE` | `"rp_extends"`, `"rp_extensible"`, each with a description |
   | TC-3.1-2 | the metamodel's classes with `rp_extensible` | exactly `Comment` |
 
-- [ ] 3.2 The extension check ([D-7](design.md#d-7)), after 3.1. Layer: generator. Files: new
+- [x] 3.2 The extension check ([D-7](design.md#d-7)), after 3.1. Layer: generator. Files: new
   `rdf_persistence_generation/checks/extension.py`, `checks/hard.py` (the call beside
   `toolkit_filled_problems` in `_class_problems`; its ceiling per O-1), `checks/project_iris.py`
   (`_is_clash` exemption), `rdf_persistence/schema/services/schema_families.py` (the
@@ -338,7 +338,7 @@ Wave A: 3.1. Wave B: 3.2. Wave C: 3.3. Wave D: 3.4. Wave E: 3.5. Wave F: 3.6. Wa
   | TC-3.2-10 | `project_iri_problems` on worked example 3's schema | no problem |
   | TC-3.2-11 | the same plus a third class with `class_uri: oa:Annotation` | a clash naming the three |
 
-- [ ] 3.3 The extension's shape ([D-8](design.md#d-8)), after 3.2. Layer: generator. Files:
+- [x] 3.3 The extension's shape ([D-8](design.md#d-8)), after 3.2. Layer: generator. Files:
   `rdf_persistence_generation/extensions/shacl.py`. Own worktree, `make generate`. Tests:
   `tests/generator/unit/test_ext_shacl.py` (generator). Test first: TC-3.3-1 red. Accept: table
   green; the toy's shapes byte-identical (no extension there until 3.4).
@@ -349,7 +349,7 @@ Wave A: 3.1. Wave B: 3.2. Wave C: 3.3. Wave D: 3.4. Wave E: 3.5. Wave F: 3.6. Wa
   | TC-3.3-2 | that shape and a comment graph with `ex:severity` | conforms |
   | TC-3.3-3 | a schema without an extension | today's shapes, byte-identical |
 
-- [ ] 3.4 The extension at run time ([D-9](design.md#d-9)), after 3.3. Layer: schema services,
+- [x] 3.4 The extension at run time ([D-9](design.md#d-9)), after 3.3. Layer: schema services,
   services, test fixture. Files: `schema/services/specificity.py` (`most_specific` `:43`);
   `collaboration/services/discussion.py` (`__init__` takes `models`; `_model` builds the extension;
   `_decode` reads with it; `comment(..., fields=)`); `collaboration.py` (passes `models` to
@@ -388,7 +388,7 @@ Wave A: 3.1. Wave B: 3.2. Wave C: 3.3. Wave D: 3.4. Wave E: 3.5. Wave F: 3.6. Wa
   | TC-3.4-7 | the referrers of `b1` holding an extended comment | one row, named `ReviewComment` |
   | TC-3.4-8 | the toy with `ReviewComment`: a transition of `b1` posted with a comment (`transitions.py:220` builds `Comment`) | `thread(b1)` returns it as a `ReviewComment`, `severity` `None` (D-9) |
 
-- [ ] 3.5 The comment route carries `fields` ([D-9](design.md#d-9)), after 3.4. Layer:
+- [x] 3.5 The comment route carries `fields` ([D-9](design.md#d-9)), after 3.4. Layer:
   entrypoints, model (technical). Files: `rp_api_entrypoints.yaml` (`CommentRequest` `:306` gains
   `fields`), `api/entrypoints/thread_routes.py` (`ThreadApi.comment` `:101` passes `fields=`; the
   rebuilt answer `:128-137`; `comment_docs` `:60`, the OpenAPI operation; `ThreadApi.thread` and
@@ -408,7 +408,7 @@ Wave A: 3.1. Wave B: 3.2. Wave C: 3.3. Wave D: 3.4. Wave E: 3.5. Wave F: 3.6. Wa
   | TC-3.5-3 | the OpenAPI of a schema with the extension; without | `fields` refers to the extension's component; no `fields` documented |
   | TC-3.5-4 | `fields` with a toolkit key | 422 naming it |
 
-- [ ] 3.6 The converter reports a toolkit link ([D-10](design.md#d-10), DEC-10). Layer: generator
+- [x] 3.6 The converter reports a toolkit link ([D-10](design.md#d-10), DEC-10). Layer: generator
   (UML). Files: `rdf_persistence_generation/model/rp_generation.yaml` (`ReportKind` `:2933`),
   `uml/services/links/link_slots.py` (`_end_usage` `:111-122`; the role read with `resolve_name`,
   not `_end_name` nor `ctx.resolve`, D-10).
@@ -424,7 +424,7 @@ Wave A: 3.1. Wave B: 3.2. Wave C: 3.3. Wave D: 3.4. Wave E: 3.5. Wave F: 3.6. Wa
   | TC-3.6-4 | a link held by a class left out by a not-generated stereotype | no line of that kind |
   | TC-3.6-5 | a drawn `oa:Annotation` role `zz:severity`, `zz` not in the prefixes file | `toolkit-link-not-generated Comment.severity matches none`; no unknown-prefix problem; exit 0 under `--check` if nothing else fails |
 
-- [ ] 3.7 Docs, stage 3 ([D-7](design.md#d-7) to [D-10](design.md#d-10)). Files: new
+- [x] 3.7 Docs, stage 3 ([D-7](design.md#d-7) to [D-10](design.md#d-10)). Files: new
   `docs/modules/ROOT/pages/howto/extend-a-toolkit-class.adoc` (with its question in
   `questions.adoc`; the toy's `ReviewComment` of 3.4 as its example), `howto/uml-to-linkml.adoc`
   (the report kind), `CHANGELOG.md`. No schema edit (the toy extension is 3.4's). Check:

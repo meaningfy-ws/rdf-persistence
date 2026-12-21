@@ -44,6 +44,7 @@ def test_one_diagram_per_module_of_the_application(staged: Path) -> None:
         "audits.mmd",
         "books.mmd",
         "books_activities.mmd",
+        "library.mmd",  # the root schema now defines the toy's ReviewComment extension
         "library_access.mmd",
         "library_tenant.mmd",
         "scans.mmd",

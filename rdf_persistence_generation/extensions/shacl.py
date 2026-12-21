@@ -20,7 +20,9 @@ The stock generator lacks eight things:
   engine reads loosely. XPath regular expressions lack the
   look-ahead; the shape consumers of the toolkit, pyshacl and Jena, are not XPath engines;
 * each property shape carries the non-validating form hints of ``form_hints`` (group, read-only,
-  editor, viewer; the enums ``FormEditor`` and ``FormViewer``).
+  editor, viewer; the enums ``FormEditor`` and ``FormViewer``);
+* the shape of a declared extension stands in for its toolkit class's, which is dropped, so one
+  closed shape targets the shared IRI (``_stand_in_for_extended``, model-extension D-8).
 """
 
 from dataclasses import dataclass
@@ -37,6 +39,7 @@ from rdf_persistence.schema.services.schema import metamodel_importmap
 from rdf_persistence.schema.services.schema_annotations import is_bookkeeping, is_internal, is_owned
 from rdf_persistence.schema.services.schema_structure import apply_defaults
 from rdf_persistence.schema.services.vocabulary import BOOKKEEPING_PREDICATES
+from rdf_persistence_generation.checks.extension import declared_extensions
 from rdf_persistence_generation.config import toolkit_roots
 from rdf_persistence_generation.extensions.form_hints import add_form_hints
 from rdf_persistence_generation.extensions.shacl_constraints import (
@@ -135,6 +138,21 @@ class RpShaclGenerator(ShaclGenerator):
             g.remove((shape, SH.pattern, pattern))
             g.add((shape, SH.pattern, Literal(whole_value(str(pattern)))))
 
+    def _stand_in_for_extended(self, g: Graph) -> None:
+        """Drop the node shape of each toolkit class that has a declared extension (D-8).
+
+        The extension shares its IRI, so its shape takes the place: what pointed at the toolkit
+        class's shape (``sh:node``) points at the extension's.
+        """
+        sv = self.schemaview
+        for base, extension in declared_extensions(sv).items():
+            old = shape_uri(sv, sv.get_class(base))
+            new = shape_uri(sv, sv.get_class(extension))
+            for subject, predicate in list(g.subject_predicates(old)):
+                g.add((subject, predicate, new))
+            g.remove((None, None, old))
+            g -= g.cbd(old)
+
     def as_graph(self) -> Graph:
         g: Graph = super().as_graph()
         self._match_whole_values(g)
@@ -143,6 +161,7 @@ class RpShaclGenerator(ShaclGenerator):
         self._relax_internal_slots(g)
         add_form_hints(g, self.schemaview)
         g += constraints_graph(self.schemaview)
+        self._stand_in_for_extended(g)
         return g
 
 

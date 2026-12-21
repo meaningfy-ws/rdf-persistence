@@ -258,7 +258,9 @@ def _one_query_more(world: World) -> None:
 @then("the comment is listed without a label")
 def _comment_unlabelled(world: World) -> None:
     item = world.listed()["comment"]
-    assert (item.referrer_class, item.referrer_label) == ("Comment", None), "a comment has no label"
+    assert (item.referrer_class, item.referrer_label) == ("ReviewComment", None), (
+        "a comment has no label, and reads as the toy's extension of Comment"
+    )
 
 
 @then("the books keep their labels")

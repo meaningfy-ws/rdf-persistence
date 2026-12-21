@@ -94,6 +94,7 @@ PAGES = (
     "audits",
     "books",
     "books_activities",
+    "library",  # the root schema now defines the toy's ReviewComment extension
     "library_access",
     "library_tenant",
     "scans",

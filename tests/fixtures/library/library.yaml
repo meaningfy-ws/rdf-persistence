@@ -6,6 +6,7 @@ description: The root schema of the toy library application used to test the too
 prefixes:
   lib: https://example.org/ns/library#
   linkml: https://w3id.org/linkml/
+  oa: http://www.w3.org/ns/oa#
   rp: https://meaningfy.ws/ns/rdf-persistence#
 default_prefix: lib
 default_range: string
@@ -43,3 +44,34 @@ imports:
   - rdf_persistence/model/rp_discussion
   - rdf_persistence/model/rp_prefixes
   - rdf_persistence/model/rp_workflow
+
+classes:
+  ReviewComment:
+    title: Review comment
+    description: A comment with a severity; the toy's declared extension of the toolkit's Comment (model-extension D-9).
+    is_a: Comment
+    class_uri: oa:Annotation
+    slots: [severity]
+    annotations:
+      rp_extends: Comment
+
+slots:
+  severity:
+    title: Severity
+    description: How serious the remark is; optional.
+    slot_uri: lib:severity
+    range: Severity
+
+enums:
+  Severity:
+    title: Severity
+    description: How serious a review remark is.
+    permissible_values:
+      minor:
+        title: Minor
+        description: A remark that may wait.
+        meaning: lib:minor
+      major:
+        title: Major
+        description: A remark to settle before acceptance.
+        meaning: lib:major

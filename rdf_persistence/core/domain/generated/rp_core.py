@@ -97,6 +97,10 @@ class RpAnnotation(str, _Enum):
     "Class annotation, `true` or `false`, on a class that is or derives from `StoredFile`: an upload takes its media type from the file name\u0027s extension. The service reads it at start-up."
     RP_LOAD_AS_GRAPH = "rp_load_as_graph"
     "Class annotation, `true` or `false`, on a class that is or derives from `StoredFile`: an upload is also loaded as an RDF graph. The service reads it at start-up."
+    RP_EXTENSIBLE = "rp_extensible"
+    "Class annotation, `true` on a toolkit class: the toolkit builds a declared extension of this class where it would the class."
+    RP_EXTENDS = "rp_extends"
+    "Class annotation, the name of a toolkit class: this class is the declared extension of the toolkit class named."
     MEDIA_TYPE = "media_type"
     "Permissible value annotation: the IANA media type of a serialisation."
 
