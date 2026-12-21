@@ -176,8 +176,9 @@ of the application, never refusals of the service.
 
 A mutation rejects with the `ApiError` of `rp_client.ts` on a refusal, and on success rereads only
 what it can have changed, then resolves: a create the class's lists, a replace that member and the
-lists, a delete every read of the class, a move that member, its workflow reads and the lists, and a
-comment that member and its thread. A refusal by 401 also calls `onUnauthorised`.
+lists, a delete every read of every class but the behaviour files, a move that member, its workflow
+reads and the lists (and its thread when the move carries a comment), and a comment that member and
+its thread. A refusal by 401 also calls `onUnauthorised`.
 
 Two more hooks give the application what it needs for a page of its own:
 
