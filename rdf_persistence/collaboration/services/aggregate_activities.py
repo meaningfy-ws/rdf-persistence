@@ -11,6 +11,8 @@ from collections.abc import Callable, Mapping
 from linkml_runtime.utils.schemaview import SchemaView
 from rdflib import Graph
 
+from rdf_persistence.core.adapters.generated.rp_core_adapters import LogContext
+from rdf_persistence.core.adapters.telemetry import log_extra
 from rdf_persistence.core.domain.exceptions import StoredDataInvalid
 from rdf_persistence.provenance.domain.generated.rp_provenance import Activity
 from rdf_persistence.provenance.services.activity_reads import (
@@ -52,6 +54,9 @@ def aggregate_history(graphs: Mapping[str, Graph], iri: str, decode: Decode) -> 
             StoredDataInvalid,
         ):  # pydantic's refusal of the triples, or the mapper's
             log.warning(
-                "the activity %s of the history of %s is unreadable and left out", root, iri
+                "an activity of the history is unreadable and left out",
+                extra=log_extra(
+                    LogContext(step="history-activity-skipped", activity_id=root, resource=iri)
+                ),
             )
     return sorted(found, key=lambda a: (moment_of(a.started_at_time), a.id))

@@ -87,7 +87,9 @@ async def test_a_filled_page_names_its_next_offset_even_when_an_activity_is_left
     assert broken not in [a.id for a in page.history_activities], "the refused activity is skipped"
     assert len(page.history_activities) == 1, "the page holds one item"
     assert page.history_next_offset == 2, "and still names the next page"
-    assert [r for r in caplog.records if broken in r.getMessage()], "a warning names it"
+    named = [r for r in caplog.records if r.__dict__.get("rp.activity.id") == broken]
+    assert len(named) == 1, "one warning names it"
+    assert named[0].__dict__.get("rp.resource") == B1, "and the aggregate"
 
 
 async def test_each_activity_is_read_as_its_own_class_with_its_own_slots(session, ada, now):
