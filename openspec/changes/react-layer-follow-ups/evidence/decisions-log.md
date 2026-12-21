@@ -40,3 +40,7 @@
   no follow-up issue is opened (nothing leaves the repository): (a) `live.ts` has no test that the 2 s reset
   follows the first chunk (D-5 example 1); (b) no test that the reconnect refresh and replayed events share one
   debounce; (c) `reference/react-layer.adoc` line 179 omits the thread for a move that carries a comment.
+- **D-7 (2026-12-21, lead, stage 1 checker).** `result: stage=1 role=checker verdict=fail findings=1 accepted=1`:
+  item 8, the reference page still says a delete rereads "every read of the class" after D-6. Fixed by one docs
+  fixer (this also closes floor line (c)), then `make check-all` once more on the head commit. The
+  gate run started on `385de9e76` was stopped by PID before the docs commit, to avoid a second full run.
