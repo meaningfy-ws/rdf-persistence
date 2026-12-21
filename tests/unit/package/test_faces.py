@@ -6,6 +6,7 @@ from pathlib import Path
 
 import pytest
 
+import rdf_persistence as root_face
 import rdf_persistence.api as api_face
 
 SERVICE_NAMES = (
@@ -50,3 +51,34 @@ def test_service_face_block_equals_table():
 def test_service_face_unknown_name_raises():
     with pytest.raises(AttributeError, match="rdf_persistence.api"):
         api_face.nope  # noqa: B018
+
+
+ROOT = Path(root_face.__file__)
+
+
+def _eager_pairs(path: Path) -> set[tuple[str, str]]:
+    """The (module, name) pairs of the root's run-time imports, asserting each is in alias form."""
+    pairs = set()
+    for node in ast.parse(path.read_text()).body:
+        if isinstance(node, ast.ImportFrom) and (node.module or "").startswith("rdf_persistence"):
+            for alias in node.names:
+                assert alias.asname == alias.name, f"{node.module}.{alias.name} not in alias form"
+                pairs.add((node.module, alias.name))
+    return pairs
+
+
+def test_root_all_is_eager_names_plus_table():
+    eager = {name for _, name in _eager_pairs(ROOT)}
+    assert not eager & set(root_face._LAZY_MODULES)
+    assert set(root_face.__all__) == eager | set(root_face._LAZY_MODULES)
+    assert len(root_face.__all__) == len(set(root_face.__all__))
+
+
+def test_root_block_equals_table():
+    table = {(module, name) for name, module in root_face._LAZY_MODULES.items()}
+    assert _block_pairs(ROOT) == table
+
+
+@pytest.mark.parametrize("name", ["access", "collaboration", "core", "files", "provenance"])
+def test_root_all_has_no_subpackage(name):
+    assert name not in root_face.__all__

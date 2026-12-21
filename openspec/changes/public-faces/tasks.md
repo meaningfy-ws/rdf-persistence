@@ -92,7 +92,7 @@ GitNexus `impact` was read before writing (read-only, index 14 commits behind HE
     `test_streams.py` unchanged and green.
   - Done when: the layout test and both kept tests green; `make lint check-quality`.
 
-- [ ] 1.5 **The testkit's kit type and the public-import check** (builder; after 1.2).
+- [x] 1.5 **The testkit's kit type and the public-import check** (builder; after 1.2).
   [D-3](design.md#d-3), [D-4](design.md#d-4) · DEC-3 · small 40
   - Test first (unit) `tests/unit/testkit/test_public_imports.py`: a file with
     `from rdf_persistence.api import install_service` passes; one with
@@ -102,7 +102,7 @@ GitNexus `impact` was read before writing (read-only, index 14 commits behind HE
   - Done when: the test green; `grep -rn "rdf_persistence.api" rdf_persistence/testkit/` finds
     only `public_imports.py`'s strings; `make lint check-quality`.
 
-- [ ] 1.6 **The root derives its lists** (builder; after 1.2). [D-1](design.md#d-1) · DEC-2 · small 250
+- [x] 1.6 **The root derives its lists** (builder; after 1.2). [D-1](design.md#d-1) · DEC-2 · small 250
   - Test first (unit) `test_faces.py`: the root's `__all__` equals its eager names plus its table;
     the root's `TYPE_CHECKING` pairs equal its table; every eager and block import in alias form;
     no subpackage (`access`, `core`, ...) is in `__all__` (D-1's module test). Red: the root's
