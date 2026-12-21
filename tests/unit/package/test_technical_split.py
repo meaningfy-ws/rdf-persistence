@@ -514,12 +514,41 @@ CONTRACT_NEVER_IMPORTS_TEST_CONTROL = "library-never-imports-the-test-control"
 TEST_CONTROL_PACKAGE = "rdf_persistence_test_control"
 
 
-def _lint_the_test_control(tmp_path: Path, package: str, source: str) -> list[str]:
-    """The contracts broken when ``package`` has a module with ``source``, on three scratch packages."""
+CONTRACT_TEST_CONTROL_READS_RECORDS = "test-control-reads-only-the-testkit-records"
+
+
+def _lint_the_test_control(
+    tmp_path: Path,
+    package: str,
+    source: str,
+    contract: str = CONTRACT_NEVER_IMPORTS_TEST_CONTROL,
+    module: str = "module.py",
+) -> list[str]:
+    """The ``contract`` broken when ``package`` has a module with ``source``, on three scratch packages."""
     for name in ("rdf_persistence", GENERATOR_PACKAGE, TEST_CONTROL_PACKAGE):
         write_package(tmp_path, {"__init__.py": ""}, root_package=name)
-    write_package(tmp_path, {"module.py": source}, root_package=package)
-    config = scratch_config((CONTRACT_NEVER_IMPORTS_TEST_CONTROL,))
+    write_package(
+        tmp_path,
+        {
+            "testkit/__init__.py": "",
+            "testkit/generated/__init__.py": "",
+            "testkit/generated/rp_testkit.py": "",
+            "other.py": "",
+        },
+        root_package="rdf_persistence",
+    )
+    write_package(tmp_path, {module: source}, root_package=package)
+    kept = _lines(_contract(contract), "ignore_imports")
+    config = scratch_config(
+        (contract,),
+        # a scratch module need not import what the real ignore names
+        {
+            contract: {
+                "ignore_imports": "\n".join(kept),
+                "unmatched_ignore_imports_alerting": "none",
+            }
+        },
+    )
     config["importlinter"]["root_packages"] = (
         f"\nrdf_persistence\n{GENERATOR_PACKAGE}\n{TEST_CONTROL_PACKAGE}"
     )
@@ -533,7 +562,7 @@ def _lint_the_test_control(tmp_path: Path, package: str, source: str) -> list[st
         text=True,
         check=False,
     )
-    return broken_in(done.stdout, (CONTRACT_NEVER_IMPORTS_TEST_CONTROL,))
+    return broken_in(done.stdout, (contract,))
 
 
 @pytest.mark.parametrize(
@@ -563,12 +592,29 @@ def test_the_library_never_imports_the_test_control(tmp_path, package, source, b
 @pytest.mark.spec(
     "rp-testkit", "The test-control tools are their own distribution", confidence="medium"
 )
-def test_the_test_control_contract_ignores_only_the_shims():
+def test_the_test_control_contract_ignores_nothing():
     contract = _contract(CONTRACT_NEVER_IMPORTS_TEST_CONTROL)
-    shims = ("run_queue", "selection_data", "changed_tests", "wide_run")
-    assert sorted(_lines(contract, "ignore_imports")) == sorted(
-        f"rdf_persistence.testkit.{m} -> rdf_persistence_test_control.{m}" for m in shims
-    ), "DD-9: the contract ignores the four shims' edges and no other"
+    assert _lines(contract, "ignore_imports") == [], "the shims are gone: no edge is ignored"
+
+
+@pytest.mark.parametrize(
+    ("source", "module", "broken"),
+    [
+        ("from rdf_persistence.testkit.generated.rp_testkit import x\n", "module.py", False),
+        ("from rdf_persistence.testkit import x\n", "module.py", True),
+        ("import rdf_persistence.other\n", "module.py", True),
+    ],
+    ids=["records", "testkit-root", "other-module"],
+)
+@pytest.mark.spec(
+    "rp-testkit", "The test-control tools are their own distribution", confidence="medium"
+)
+def test_the_test_control_reads_only_the_testkit_records(tmp_path, source, module, broken):
+    assert _lint_the_test_control(
+        tmp_path, TEST_CONTROL_PACKAGE, source, CONTRACT_TEST_CONTROL_READS_RECORDS, module
+    ) == ([CONTRACT_TEST_CONTROL_READS_RECORDS] if broken else []), (
+        f"`{source.strip()}`: the contract is {'broken' if broken else 'kept'}"
+    )
 
 
 WITHOUT_GENERATE_EXTRA_SOURCES = {
