@@ -424,7 +424,7 @@ Wave A: 3.1. Wave B: 3.2. Wave C: 3.3. Wave D: 3.4. Wave E: 3.5. Wave F: 3.6. Wa
   | TC-3.6-4 | a link held by a class left out by a not-generated stereotype | no line of that kind |
   | TC-3.6-5 | a drawn `oa:Annotation` role `zz:severity`, `zz` not in the prefixes file | `toolkit-link-not-generated Comment.severity matches none`; no unknown-prefix problem; exit 0 under `--check` if nothing else fails |
 
-- [ ] 3.7 Docs, stage 3 ([D-7](design.md#d-7) to [D-10](design.md#d-10)). Files: new
+- [x] 3.7 Docs, stage 3 ([D-7](design.md#d-7) to [D-10](design.md#d-10)). Files: new
   `docs/modules/ROOT/pages/howto/extend-a-toolkit-class.adoc` (with its question in
   `questions.adoc`; the toy's `ReviewComment` of 3.4 as its example), `howto/uml-to-linkml.adoc`
   (the report kind), `CHANGELOG.md`. No schema edit (the toy extension is 3.4's). Check:

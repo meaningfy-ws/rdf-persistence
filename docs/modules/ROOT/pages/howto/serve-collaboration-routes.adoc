@@ -97,6 +97,7 @@ Content-Type: application/json
 |`comment_references` |The IRIs of other aggregates of the tenant the comment points at.
 |`replies_to` |For a reply, the IRI of the comment it answers, in the thread as the caller sees it.
 |`anchor` |The part of the aggregate the comment is about and the text it selects (`has_source`, `anchored_property`, `has_selector`); see the example below. Not on a reply.
+|`fields` |The values of the slots your schema's declared extension of `Comment` adds, by slot name; a toolkit or unknown key, or any `fields` with no extension, is a `422`. See xref:howto/extend-a-toolkit-class.adoc[Add your own slots to the toolkit's comment].
 |===
 
 An anchored comment:
