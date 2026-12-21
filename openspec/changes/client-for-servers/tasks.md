@@ -36,7 +36,7 @@ GitNexus `impact` on the stage's edited symbols (stage 1: `_write_typescript`, `
 
 ## 1. Stage 1: a server can host the client (#982, #983, #984)
 
-- [ ] 1.1 The key takes `true` or a folder ([D-2](design.md#d-2); Q-1 answered) *(manifest
+- [x] 1.1 The key takes `true` or a folder ([D-2](design.md#d-2); Q-1 answered) *(manifest
   input)*. Tier generator unit. Files: `rdf_persistence_generation/model/rp_generation.yaml`
   (`typescript_client`: `any_of` boolean or string, description names the folder form);
   `rdf_persistence_generation/config.py` (`_refuse_client_folder`, checking every string, `""`
@@ -56,7 +56,7 @@ GitNexus `impact` on the stage's edited symbols (stage 1: `_write_typescript`, `
 
   Spec: `rp-generation` "A TypeScript target may hold the client runtime", scenario "a folder that
   is not a relative path".
-- [ ] 1.2 The client and the layer in the folder ([D-3](design.md#d-3)), after 1.1 *(manifest
+- [x] 1.2 The client and the layer in the folder ([D-3](design.md#d-3)), after 1.1 *(manifest
   input)*. Tier generator unit. Files: `rdf_persistence_generation/steps.py` (`_client_folder`,
   `_write_typescript`); `rdf_persistence_generation/extensions/typescript.py` (`client_file(service)`,
   `react_files(service)`); `templates/typescript/rp_client.ts.jinja` line 3 (`{{ service }}`).
@@ -83,7 +83,7 @@ GitNexus `impact` on the stage's edited symbols (stage 1: `_write_typescript`, `
   TypeScript folder"; "A TypeScript target may hold the React layer", scenario "the layer follows
   the client's folder"; `rp-typescript-client` "The client is written to the folder its entry
   names" (both scenarios; the fake joins TC-1.2g in 2.1).
-- [ ] 1.3 A streamed raw body ([D-4](design.md#d-4); Q-2 answered) *(manifest input: the
+- [x] 1.3 A streamed raw body ([D-4](design.md#d-4); Q-2 answered) *(manifest input: the
   template)*. Tier client lane. Files: the template (`bytesBody` overloads). Tests:
   `tests/client/types/misuse.ts`, `tests/client/run/tenant-dump.test.ts`,
   `tests/client/run/files.test.ts`; markers on the Python test that runs them. Test first: TC-1.3c
@@ -98,7 +98,7 @@ GitNexus `impact` on the stage's edited symbols (stage 1: `_write_typescript`, `
   | TC-1.3e | a stream of 3 chunks with length 300, sent through the client to a `node:http` loopback server the run test starts, which records the request headers | `content-length: 300` received and no `transfer-encoding: chunked`; if not, the task stops (design error matrix) |
 
   Spec: `rp-typescript-client` "A raw body may be streamed" (all three scenarios).
-- [ ] 1.4 Server options and `maybeVersionOf` ([D-5](design.md#d-5); Q-4 to Q-6 answered), after
+- [x] 1.4 Server options and `maybeVersionOf` ([D-5](design.md#d-5); Q-4 to Q-6 answered), after
   1.3 (same template) *(manifest input: the template)*. Tier client lane and generator unit. Files:
   the template (`RpClientOptions`, `createRpClient`, `ApiError` constructor, `maybeVersionOf`);
   `tests/generator/unit/test_typescript_client_module.py` (`EXPORTS` gains `maybeVersionOf`).
@@ -118,7 +118,7 @@ GitNexus `impact` on the stage's edited symbols (stage 1: `_write_typescript`, `
   Spec: `rp-typescript-client` "A server may ask the client for a refusal instead of a network
   error or a call without a token" (all scenarios); "The client keeps the service's version rules",
   scenario "an answer without a version".
-- [ ] 1.5 Docs, after 1.1 to 1.4 ([D-8](design.md#d-8)). Files:
+- [x] 1.5 Docs, after 1.1 to 1.4 ([D-8](design.md#d-8)). Files:
   `docs/modules/ROOT/pages/howto/typescript-client.adoc` (§ "Call the client from a server": the
   two options, a `fetch` with `cache: "no-store"`, `maybeVersionOf`, the stream and the multipart
   pass-through, `duplex: "half"` on Node 18 or later or a current browser, no polyfill; § "Put the
@@ -126,7 +126,7 @@ GitNexus `impact` on the stage's edited symbols (stage 1: `_write_typescript`, `
   where `rp_client.ts` is written; `questions.adoc` if a new question is answered; `:page-checked:`
   moved on each. The keys partial comes from `make docs-reference` (lead). Accept: `make check-docs`
   green.
-- [ ] 1.6 Close stage 1 (lead): as "Each stage ends"; PR `feat: let a server host the typed client`.
+- [x] 1.6 Close stage 1 (lead): as "Each stage ends"; PR `feat: let a server host the typed client`.
 
 ## 2. Stage 2: a consumer tests against the API's own types (#985, #986)
 

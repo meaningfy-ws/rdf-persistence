@@ -1,12 +1,15 @@
 """Helpers that write a small generated project and import or type-check what it generates."""
 
 import importlib
+import re
+import shutil
 import subprocess
 import sys
 from pathlib import Path
 from types import ModuleType
 
 from rdf_persistence_generation.checks.importable import MYPY_CONFIG
+from rdf_persistence_generation.cli import main
 
 PACKAGE = "imports_app"
 HEADER = """\
@@ -78,6 +81,45 @@ def write_project(folder: Path, modules: dict[str, str]) -> Path:
     for name, text in modules.items():
         (folder / f"{name}.yaml").write_text(text)
     return pyproject
+
+
+TOY = Path(__file__).parents[2] / "fixtures" / "library"
+CLIENT_KEY = "typescript-client = true\n"
+EXAMPLE_1_CLIENT = "web/src/adapters/api/generated"  # client-for-servers D-3, Example 1
+EXAMPLE_1_TYPES = "web/src/domain/generated"
+
+
+def toy_copy(folder: Path) -> Path:
+    """A copy of the toy library without its generated files; returns its pyproject."""
+    shutil.copytree(TOY, folder, ignore=shutil.ignore_patterns("__pycache__", "generated", "web"))
+    return folder / "pyproject.toml"
+
+
+def set_client_key(pyproject: Path, value: str) -> None:
+    """Rewrite the toy's ``typescript-client = true`` to ``typescript-client = <value>`` (TOML)."""
+    text = pyproject.read_text(encoding="utf-8")
+    pyproject.write_text(
+        re.sub(
+            r"^typescript-client = .*\n",
+            f"typescript-client = {value}\n",
+            text,
+            count=1,
+            flags=re.M,
+        ),
+        encoding="utf-8",
+    )
+
+
+def generate_project(pyproject: Path) -> None:
+    assert main(["--project", str(pyproject)]) == 0, "the project must generate"
+
+
+def example_1_project(folder: Path) -> Path:
+    """The toy generated with the client in ``EXAMPLE_1_CLIENT``; returns the project's folder."""
+    pyproject = toy_copy(folder)
+    set_client_key(pyproject, f'"{EXAMPLE_1_CLIENT}"')
+    generate_project(pyproject)
+    return folder
 
 
 def generated(name: str) -> ModuleType:

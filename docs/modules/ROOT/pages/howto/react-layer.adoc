@@ -1,7 +1,7 @@
 = Build a React application on the layer
 :description: Generate the React layer, register the served classes, mount the provider, write the layout and the list, detail and form pages around its components, add a page of your own, and build and serve the app.
 :page-quadrant: how-to
-:page-checked: 2026-12-09
+:page-checked: 2026-12-21
 
 _How do I build a React application on the generated React layer?_
 
@@ -58,8 +58,8 @@ The example's `pyproject.toml` has several entries, so each is an `\[[tool.rp-ge
 a list. The tutorial's single `[tool.rp-generate]` table is the same setting with one entry: the
 generator reads a table as a list of one, and the key goes in it the same way.
 
-Run `uv run rp-generate`. It writes the folder `rp_react/` into the entry's `typescript` folder,
-here `web/src/domain/generated/rp_react/`, beside `rp_client.ts`. Import the layer from that folder.
+Run `uv run rp-generate`. It writes the folder `rp_react/` beside `rp_client.ts`: into the entry's `typescript` folder,
+here `web/src/domain/generated/rp_react/`, or into the folder `typescript-client` names. Import the layer from that folder.
 The head of each of its files names the versions it was tested with. A project that followed the
 tutorial already has those packages, the types of `n3` and the `tsconfig.json` setting below, so it
 skips the rest of this step but for the router. Any other project installs the packages; for this
