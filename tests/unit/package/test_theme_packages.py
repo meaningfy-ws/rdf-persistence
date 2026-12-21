@@ -44,7 +44,12 @@ def init_problems(package: Path, themes: frozenset[str] = THEMES) -> list[str]:
 def test_every_init_of_a_theme_is_a_docstring_alone():
     assert _inits(PACKAGE), "no theme folder found: the scan reads nothing"
 
-    assert init_problems(PACKAGE) == [], "theme packages that are not docstring-only"
+    # rdf_persistence.api is the service face, not a docstring alone (public-faces design.md D-1, DEC-1).
+    problems = [
+        p for p in init_problems(PACKAGE) if not p.startswith("rdf_persistence/api/__init__.py:")
+    ]
+
+    assert problems == [], "theme packages that are not docstring-only"
 
 
 def test_the_core_theme_and_its_three_layers_have_an_init():
