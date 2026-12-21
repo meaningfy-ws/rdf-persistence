@@ -491,7 +491,7 @@
     },
     {
       "path": "rdf_persistence_generation/templates/typescript/rp_react/hooks.ts",
-      "sha256": "15f9fc2755818a2073c3c27f53b8ebae91a2c140afbac4cb96c577e27067b041"
+      "sha256": "b2f35f2487e0cc94b243b6303b5a7bdf872dd3fe81e05c5ce1347209229ba130"
     },
     {
       "path": "rdf_persistence_generation/templates/typescript/rp_react/index.ts",

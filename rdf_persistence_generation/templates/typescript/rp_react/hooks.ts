@@ -207,6 +207,11 @@ function refreshReads(queries: QueryClient, className: string, kinds: ReadKind[]
   });
 }
 
+/** Rereads every read of every class but the behaviour files: the same predicate as the live refresh. */
+function refreshEverything(queries: QueryClient): Promise<void> {
+  return queries.invalidateQueries({ predicate: ({ queryKey: key }) => key[0] === "rp" && key[1] !== "behaviour" });
+}
+
 const LISTS = { kinds: ["list" as ReadKind] };
 
 /** `refresh(className)` rereads every read of the class; `refresh(className, id)` that member's reads, not the lists. */
@@ -221,7 +226,7 @@ export function useRefresh(): (className: string, id?: string) => Promise<void> 
 function useWrite<V, R = unknown>(
   className: string,
   send: (layer: Layer, routes: ResourceRoutes, input: V) => Promise<R>,
-  refreshes: (input: V, result: R) => { kinds: ReadKind[]; id?: string }[],
+  refreshes: (input: V, result: R) => { kinds: ReadKind[]; id?: string }[] | "everything",
 ) {
   const layer = useLayer();
   const routes = useRoutes(className);
@@ -229,7 +234,9 @@ function useWrite<V, R = unknown>(
   return useMutation({
     mutationFn: (input: V) => layer.guard(() => send(layer, routes, input)),
     onSuccess: async (result, input) => {
-      await Promise.all(refreshes(input, result).map(({ kinds, id }) => refreshReads(queries, className, kinds, id)));
+      const what = refreshes(input, result);
+      if (what === "everything") await refreshEverything(queries);
+      else await Promise.all(what.map(({ kinds, id }) => refreshReads(queries, className, kinds, id)));
     },
   });
 }
@@ -262,7 +269,7 @@ export function useRemove(className: string) {
     className,
     async (layer, routes, input) =>
       answer(await layer.client.DELETE(fillPath(routes.member, layer.params, input.id), { headers: ifMatch(input.version) })),
-    () => [{ kinds: ALL_KINDS }], // every read of the class but the behaviour files
+    () => "everything", // a removed member may be referenced from any class's reads
   );
 }
 

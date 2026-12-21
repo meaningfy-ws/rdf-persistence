@@ -405,6 +405,34 @@ describe("what each write refreshes", () => {
   });
 });
 
+describe("a remove refreshes the reads of every class", () => {
+  it("rereads a Book member and the Authors list after an author is removed", async () => {
+    const AUTHORS = "/libraries/t1/authors";
+    const service = fakeService({
+      [AUTHORS]: () => Response.json({ items: [] }),
+      [`${AUTHORS}/a1`]: () => new Response(null, { status: 204 }),
+      "/libraries/t1/books/b1": () => Response.json({}, { headers: { ETag: '"v1"' } }),
+    });
+    vi.stubGlobal("fetch", service.fetchFn);
+    const resources = defineResources<paths>({
+      ...RESOURCES,
+      Author: { collection: "/libraries/{t}/authors", member: "/libraries/{t}/authors/{aggregate_id}" },
+    });
+    const { wrapper } = harness(service.fetchFn, { resources });
+    const { result } = renderHook(
+      () => [useResourceList("Author", {}), useResource("Book", "b1"), useRemove("Author")] as const,
+      { wrapper },
+    );
+    await waitFor(() => expect(result.current[0].status === "ready" && result.current[1].status === "ready").toBe(true));
+    await act(async () => {
+      await result.current[2].mutateAsync({ id: "a1", version: '"v3"' });
+    });
+    const gets = (path: string) => service.calls(path).filter((r) => r.method === "GET").length;
+    await waitFor(() => expect(gets("/libraries/t1/books/b1"), "the Book member is read again").toBe(2));
+    await waitFor(() => expect(gets(AUTHORS), "the Authors list is read again").toBe(2));
+  });
+});
+
 describe("useRefresh", () => {
   it.each([
     ["a member", "b1", 1, 2],
