@@ -29,15 +29,14 @@ none
 
 ## Next
 
-Accept performance-assessment by the owner (`accept performance-assessment` on the close PR), then
-archive. On accept the lead adds `evidence/acceptance.md`, merges the close PR after the local gates,
-writes `evidence/docs-owed.md` ("no docs owed": no use case, architecture or user-facing behaviour
-changed), archives the change per `spec-stewardship` and runs the close-out.
+Accepted 2026-12-21: the owner merged the close PR #1154, read as `accept performance-assessment`
+under the standing accept; `evidence/acceptance.md` is written. Remaining, one step per session:
+write `evidence/docs-owed.md` ("no docs owed": no use case, architecture or user-facing behaviour
+changed), archive the change per `spec-stewardship`, run the close-out.
 
 ## Prompt
 
 Act as the team lead (epic-delivery); read docs/modules/ROOT/pages/develop/agents.adoc. Close
-openspec/changes/performance-assessment from handover.md: on the owner's `accept
-performance-assessment`, add evidence/acceptance.md, merge the close PR after the local gates, then
-archive the change and run the close-out. On `reject performance-assessment: <text>`, log it in
-evidence/decisions-log.md and plan a fix stage.
+openspec/changes/performance-assessment from handover.md: it is accepted (evidence/acceptance.md);
+write evidence/docs-owed.md ("no docs owed"), then archive the change and run the close-out, one
+step per session.
