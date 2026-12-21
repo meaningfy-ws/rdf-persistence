@@ -112,17 +112,10 @@ none
 
 ## Next
 
-**The archive of `split-the-themes`**, spec sync per `spec-stewardship`: merge the four spec deltas
-(`rp-developer-checks`, `rp-messages`, `rp-package-boundaries`, `rp-tenancy`) into `openspec/specs/`,
-archive the change, then the close-out. The acceptance is written (`evidence/acceptance.md`, every
-criterion pass, the owner's standing accept of 2026-12-20). Task 6.2's remaining part (close issues
-#819 to #822 and #1054, tell the first consumer's owner the moved paths and the `Tenancy` break)
-needs the owner's yes: raise it as a Needs-you item, send nothing. Carried: DD-13 W1 cuts of the
-`comment`, `delete_cascade` and `readable_referrers` docstrings of `Collaboration`;
-`develop/generator.adoc` lines 31 and 33 still list the old READING modules.
-
-## Prompt
-
-Lead the archive of the change `split-the-themes` of meaningfy-ws/rdf-persistence, per
-`spec-stewardship`: read `openspec/changes/split-the-themes/handover.md`; one step per session; work
-in a new worktree under `.worktrees/`.
+No stage of `split-the-themes` remains: the change is archived (2026-12-21) and its four spec
+deltas are merged into `openspec/specs/`. The next work is a new EPIC, **`public-faces`**, which is
+ready: its `starts_after` is empty and its proposal says `Starts after: none`. Carried, not done
+here: DD-13 W1 cuts of the `comment`, `delete_cascade` and `readable_referrers` docstrings of
+`Collaboration`; `develop/generator.adoc` lines 31 and 33 still list the old READING modules; the
+message to the first consumer's owner about the moved paths and the `Tenancy` break stays with the
+owner.
