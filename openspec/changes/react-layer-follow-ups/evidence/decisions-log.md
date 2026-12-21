@@ -69,3 +69,9 @@
   duplicate reference; (g) typo "stream:its" and a dead `fillPath(route ?? "")` fallback in `hooks.ts`; (h)
   two new 403 tests assert before the answer is handled, and no test that Download is disabled while
   pending (INV-4's second half).
+- **D-11 (2026-12-21, lead, last-stage `check-map`).** `make check-map CHANGE=react-layer-follow-ups` failed:
+  14 ADDED scenarios (9 of stage 1, 5 of stage 2) had no marking test; neither stage's builders nor the
+  checker had run it. One builder added 14 spec-marked pytest tests in `test_react_layer.py`, each running one
+  existing Vitest test by exact title, and regenerated `scenario-map.csv`. Weak maps, accepted: "the service
+  comes back" uses the five-failure backoff test (the spec says three failures); "a state served as an IRI"
+  uses the fragment-IRI case of the `it.each`. Undo: revert the commit.
