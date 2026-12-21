@@ -50,3 +50,10 @@
   `ResourceDetail` no callers resolved (UNKNOWN, a component; the toy and tests use it). No HIGH or CRITICAL.
   Boxes 1.0 to 1.10 ticked here, at the stage's start, so the merge guard sees no change after the gates.
   Builders run one at a time in the stage worktree (as D-2).
+- **D-9 (2026-12-21, lead, stage 2 build).** Tasks 2.1 to 2.7 built one builder each, committed one by one.
+  `reindex-graph` then `detect_changes` vs `origin/develop` (uptime load 13.3): risk "high", 34 symbols, 15
+  flows, all in the planned files (`detail.tsx`, `hooks.ts`, `layer.ts`, `panels.tsx`, `routes.ts`). Tests that
+  were green before their code (characterization or absence checks, accepted): 2.2 no-route, 2.3 the 403
+  case, 2.4 no Download without `content`, 2.6 no checkboxes without roles. Review and checker run before the
+  one full-gates run of the stage, so a fix does not cost a second run; the epic-end set (correctness, design)
+  runs here because this is the last stage.
