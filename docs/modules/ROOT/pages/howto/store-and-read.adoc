@@ -2,7 +2,7 @@
 :description: Store and read aggregates in a domain service with a session and a unit of work; commit several at once; handle conflicts.
 :page-aliases: user-manual/store-and-read.adoc
 :page-quadrant: how-to
-:page-checked: 2026-12-20
+:page-checked: 2026-12-21
 
 _How do I store and read an aggregate?_
 
@@ -29,11 +29,11 @@ with the parts it owns, its chapters.
 # library/services/books.py
 from rdf_persistence import (
     Mapper,
-    ServiceKit,
     UnitOfWork,
     generated_models,
     new_part,
 )
+from rdf_persistence.api import ServiceKit
 
 from library.domain.generated import books
 from library.domain.generated.books import Book, Chapter
@@ -145,7 +145,8 @@ create a tenant to work in:
 
 [source,python]
 ----
-from rdf_persistence import AccessRules, Principal, ServiceKit, load_role_definitions
+from rdf_persistence import AccessRules, Principal, load_role_definitions
+from rdf_persistence.api import ServiceKit
 
 ADA = "https://example.org/people/ada"          # the principal who acts, named by an IRI
 kit = ServiceKit(                               # the keywords above, without app

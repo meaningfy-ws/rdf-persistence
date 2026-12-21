@@ -1,7 +1,7 @@
 = A lightweight API over a triple store
 :description: How the toolkit serves CRUD and access control over a triple store from the schema alone: one generic router, the contract a client meets, one request traced through the code, and why it is built this way.
 :page-quadrant: explanation
-:page-checked: 2026-12-20
+:page-checked: 2026-12-21
 
 An application on this toolkit controls three things: its *model* (LinkML), how the model is
 *served* (an HTTP API), and *who may do what* (access control). Everything else is generic: one
@@ -417,7 +417,7 @@ xref:architecture/access-control.adoc#check[the check].
 |Match `If-Match` to the one version the write takes: `*`, or a list of entity tags, by strong
 comparison. A single strong tag is that version with no read; `*` or a list reads the current version
 once. A weak tag names no version. A consumer's own route takes one strong tag with `expected_version`.
-|`negotiation.py`, `matched_version` (`expected_version` for a consumer's route); both import from the top level, `from rdf_persistence import expected_version, matched_version`
+|`negotiation.py`, `matched_version` (`expected_version` for a consumer's route); both import from the service face, `from rdf_persistence.api import expected_version, matched_version`
 |428 (missing or malformed), 409 (weak, or none names the current version)
 
 |7

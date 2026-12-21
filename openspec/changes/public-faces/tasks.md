@@ -135,7 +135,7 @@ GitNexus `impact` was read before writing (read-only, index 14 commits behind HE
   - Marks: `rp-package-boundaries` "a service name at the root", "the library alone", "the
     testkit and the api", "the public names", "a name used by the toy library".
 
-- [ ] 1.8 **Docs** (builder; after 1.7). [D-7](design.md#d-7) · DEC-1 · DEC-9
+- [x] 1.8 **Docs** (builder; after 1.7). [D-7](design.md#d-7) · DEC-1 · DEC-9
   - Files: `docs/tools/reference.py` (third section, `rdf_persistence.api`); then
     `make docs-reference`; the pages `howto/{access,files,mcp,serve,settings,store-and-read,tenant-stores,test,typescript-client,uml-to-linkml,workflow}.adoc`,
     `architecture/{api,index}.adoc`, `reference/python-api.adoc` (import lines and the

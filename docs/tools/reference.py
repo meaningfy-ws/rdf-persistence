@@ -1,7 +1,7 @@
 """Write the generated reference partials of the docs (documentation-improvements DEC-6).
 
 `settings-groups.adoc` and `iri-policy-fields.adoc` are the fields of `ToolkitSettings` and
-`IriPolicy`. `public-api.adoc` lists `rdf_persistence.__all__` and `rdf_persistence.testkit.__all__`, one row per
+`IriPolicy`. `public-api.adoc` lists `rdf_persistence.__all__`, `rdf_persistence.testkit.__all__` and `rdf_persistence.api.__all__`, one row per
 name with its kind and the first sentence of its docstring; `rp-generate-usage.adoc` and
 `rp-uml2linkml-usage.adoc` are the options of the two commands. The root `llms.txt` is the docs'
 index for a coding agent (`llms_index.py`); `http-routes.adoc` is the routes table of the served OpenAPI
@@ -26,6 +26,7 @@ from pydantic import BaseModel
 from pydantic.fields import FieldInfo
 
 import rdf_persistence
+import rdf_persistence.api
 import rdf_persistence.testkit
 from rdf_persistence.api.entrypoints import problems
 from rdf_persistence.api.entrypoints.generated.rp_api_entrypoints import ProblemKind
@@ -501,14 +502,18 @@ def render() -> dict[str, str]:
         + api_table(rdf_persistence)
         + "\n=== `rdf_persistence.testkit`\n\n"
         + api_table(rdf_persistence.testkit)
+        + "\n=== `rdf_persistence.api`\n\n"
+        + api_table(rdf_persistence.api)
     )
     partials = "docs/modules/ROOT/partials/reference/"
     anchors = model_anchors(ROOT)
-    public = public_classes(rdf_persistence, rdf_persistence.testkit)
+    public = public_classes(rdf_persistence, rdf_persistence.testkit, rdf_persistence.api)
     sections = (
         api_sections(rdf_persistence, None, anchors, public)
         + "\n"
         + api_sections(rdf_persistence.testkit, None, anchors, public)
+        + "\n"
+        + api_sections(rdf_persistence.api, None, anchors, public)
     )
     return {
         f"{partials}public-api.adoc": api,

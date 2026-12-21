@@ -1,7 +1,7 @@
 = Configure the toolkit's deployment values
 :description: The toolkit's timeouts, caches, limits and event settings as generated groups with defaults, how to pass them from the composition root, how to read them from environment variables, and the replacement of each removed keyword.
 :page-quadrant: how-to
-:page-checked: 2026-12-05
+:page-checked: 2026-12-21
 
 _Which values of the toolkit can I tune: the HTTP timeouts, the key cache of the token verifier, the
 size limits, the event stream? Where do I set them, and can I read them from the environment?_
@@ -39,9 +39,9 @@ from rdf_persistence import (
     JwksTokenVerifier,
     LimitSettings,
     S3FileStore,
-    ToolkitSettings,
     ZitadelIdentity,
 )
+from rdf_persistence.api import ToolkitSettings
 
 settings = ToolkitSettings(
     http=HttpSettings(read_timeout_seconds=60),
@@ -71,7 +71,7 @@ its `sse`):
 
 [source,python]
 ----
-from rdf_persistence import install_service
+from rdf_persistence.api import install_service
 
 kit = install_service(
     app,
@@ -151,7 +151,7 @@ uv add 'rdf-persistence[settings]'      # pydantic-settings
 
 [source,python]
 ----
-from rdf_persistence import ToolkitSettings, settings_from_env
+from rdf_persistence.api import ToolkitSettings, settings_from_env
 
 settings = settings_from_env(ToolkitSettings)
 ----

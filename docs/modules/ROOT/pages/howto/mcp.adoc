@@ -1,7 +1,7 @@
 = Let a user's assistant use your service over MCP
 :description: Serve your schema over the Model Context Protocol with install_mcp: the extra, the settings, the verifier for the MCP audience, the agent's ceiling, the install call, the identity provider's part, the read, write and delete tools, prompt injection and the audit.
 :page-quadrant: how-to
-:page-checked: 2026-12-20
+:page-checked: 2026-12-21
 
 _How do I let a user's assistant use my service over MCP?_
 
@@ -134,7 +134,7 @@ Call it once, after `install_service`, with the kit it returned and the verifier
 
 [source,python]
 ----
-from rdf_persistence import install_mcp
+from rdf_persistence.api import install_mcp
 
 kit = install_service(app, ..., rules=policy_file, toolkit=toolkit_settings)
 install_mcp(app, kit, verifier=mcp_verifier)

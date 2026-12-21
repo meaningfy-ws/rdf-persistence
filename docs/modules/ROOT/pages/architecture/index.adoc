@@ -563,10 +563,12 @@ of xref:questions.adoc#what-could-strengthen-it-in-the-future[possible future wo
 [#public-api]
 == Public API and theme map
 
-Everything a consumer uses is exported from the top-level package `rdf_persistence`; nothing else
-may be imported (capability `rp-package-boundaries`). Generated consumer code imports `RpModel` and
-the metamodel classes from the top level too: in a consumer's run, `rp-generate` writes
-`from rdf_persistence import ...`.
+Everything a consumer uses is exported from two faces: the service face `rdf_persistence.api` (the
+service kit, its settings and the request and response models) and the top-level package
+`rdf_persistence` (the rest); nothing else may be imported (capability `rp-package-boundaries`).
+Generated consumer code imports a toolkit class from the face that exports it: in a consumer's run,
+`rp-generate` writes `from rdf_persistence.api import ...` for a name the service face lists and
+`from rdf_persistence import ...` for the others, `RpModel` and the metamodel classes included.
 
 [#themes]
 === Where a module lives
