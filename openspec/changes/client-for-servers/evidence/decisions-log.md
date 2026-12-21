@@ -56,3 +56,17 @@
 - **D-13 (stage 2, task 2.3). `reference/upgrade-notes.adoc` and `questions.adoc` unchanged.** The
   new `uvicorn` in the `testkit` extra breaks nothing; the section extends the existing TypeScript
   how-to question. Undo: add a line.
+- **D-14 (stage 2). Review: no Critical; the Warnings are under the floor, not fixed** (no
+  follow-up issue opened; the lines stay here for the owner). Correctness: (1) `fake.test.ts`
+  TC-2.1d proves the segment-count rule only, not "most literals wins" between two same-length
+  templates; (2) no test for re-answer replaces, URI-decoded params, query ignored, header shapes,
+  `application/problem+json` from 400; (3) `fake-misuse.ts` has no case for a method the path lacks;
+  (4) `rp_client_fake.ts.jinja:68` `decodeURIComponent` throws `URIError` on a malformed `%` before
+  the call is recorded. Design: (5) `Loopback.app` is `Any`, D-7 said `Loopback[A]` (the wrapper
+  keeps a side list for the typed `ToyService`); (6) the success path does not close the listening
+  socket explicitly and a `LoopbackError` in teardown replaces the body's exception (chained).
+  Nits: `SystemExit` from uvicorn on a bind error is not caught; two classes named `Loopback`.
+  Undo: none; each is a later fix.
+- **D-15 (stage 2). Gate restarted once after the tick of 2.4.** `merge-ready.sh` refuses any file
+  but the note changed after the gate commit, so `tasks.md` and this log were committed before the
+  gates were started again. Undo: none.

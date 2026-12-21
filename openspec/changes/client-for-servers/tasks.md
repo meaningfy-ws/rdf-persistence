@@ -176,7 +176,7 @@ GitNexus `impact` on the stage's edited symbols (stage 1: `_write_typescript`, `
   tests); `develop/testing.adoc:32` (the testkit's launcher); `reference/upgrade-notes.adoc` only
   if the `testkit` extra's new dependency needs a line; `:page-checked:` moved. Accept:
   `make check-docs` green.
-- [ ] 2.4 Close stage 2 (lead): as "Each stage ends", with `make test-containers`; PR
+- [x] 2.4 Close stage 2 (lead): as "Each stage ends", with `make test-containers`; PR
   `feat: a generated fake and a loopback launcher for consumer tests`.
 
 ## Open issues
