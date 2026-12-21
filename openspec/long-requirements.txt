@@ -8,9 +8,9 @@ spec:rp-service-api:The router serves a thread by its target's IRI
 spec:rp-service-api:The router serves taking and dropping an aggregate
 spec:rp-service-api:The router serves the principals a tenant may assign
 spec:rp-workflow:A tenant lists the principals who may be assigned
-change:delete-with-referenced:rp-metamodel/spec.md:A dependent's reference slot may go with the root it names
-change:delete-with-referenced:rp-reverse-references/spec.md:A marked dependent goes with the root it references
-change:delete-with-referenced:rp-service-api/spec.md:The generic delete takes the marked dependents along
+spec:rp-metamodel:A dependent's reference slot may go with the root it names
+spec:rp-reverse-references:A marked dependent goes with the root it references
+spec:rp-service-api:The generic delete takes the marked dependents along
 spec:rp-developer-checks:Every docs link resolves to a page and an anchor
 spec:rp-developer-checks:The docs carry an index for agents
 spec:rp-developer-checks:The generated reference is fresh
@@ -27,11 +27,11 @@ change:gated-sparql-graphql:rp-sparql-surface/spec.md:A gated SPARQL endpoint an
 change:ldes-view:rp-events/spec.md:A tenant's history can be harvested as a Linked Data Event Stream
 change:mcp-surface:rp-mcp-surface/spec.md:Every MCP call is checked as REST checks it
 change:mcp-surface:rp-mcp-surface/spec.md:The MCP surface is a protected resource that acts through an agent
-change:model-extension:rp-aggregate-store/spec.md:A compact IRI in an IRI slot is expanded on write
-change:model-extension:rp-discussion/spec.md:A comment may be anchored to part of its target
-change:model-extension:rp-generation/spec.md:A declared extension of a toolkit class is checked
-change:model-extension:rp-metamodel/spec.md:The metamodel holds the Web Annotation anchor
-change:model-extension:rp-service-api/spec.md:An aggregate's history is served in PROV-O
+spec:rp-aggregate-store:A compact IRI in an IRI slot is expanded on write
+spec:rp-discussion:A comment may be anchored to part of its target
+spec:rp-generation:A declared extension of a toolkit class is checked
+spec:rp-metamodel:The metamodel holds the Web Annotation anchor
+spec:rp-service-api:An aggregate's history is served in PROV-O
 spec:rp-service-api:A listing matches a text in any of several string slots
 change:search:rp-catalogue/spec.md:Search finds aggregates by the words in their text
 change:search:rp-metamodel/spec.md:A class marks its search slots
