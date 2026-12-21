@@ -32,3 +32,11 @@
   `uv.lock` on `develop` still pinned `uvicorn==0.55.0` after #1147 dropped the pin, so `uv sync --locked`
   refused. Nothing in this EPIC touches it. The gate cannot pass without it, so one commit runs `uv lock`
   in `examples/toy-library` (one line removed). Undo: revert that commit.
+- **D-6 (2026-12-21, lead, stage 1 review, PR #1152).** Review result lines: `result: stage=1 role=reviewer
+  lens=correctness findings=4 accepted=1 critical=1`; `result: stage=1 role=reviewer lens=design findings=0
+  accepted=0`. Accepted (Critical): `useRemove` refreshes only its own class, where D-4, the spec and the
+  CHANGELOG say every `["rp", …]` read but behaviour; the fixer applies the live-refresh predicate and adds a
+  read of another class to the remove test. Undo: revert the fix commit. Under the floor, listed here because
+  no follow-up issue is opened (nothing leaves the repository): (a) `live.ts` has no test that the 2 s reset
+  follows the first chunk (D-5 example 1); (b) no test that the reconnect refresh and replayed events share one
+  debounce; (c) `reference/react-layer.adoc` line 179 omits the thread for a move that carries a comment.
