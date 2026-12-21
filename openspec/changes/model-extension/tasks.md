@@ -388,7 +388,7 @@ Wave A: 3.1. Wave B: 3.2. Wave C: 3.3. Wave D: 3.4. Wave E: 3.5. Wave F: 3.6. Wa
   | TC-3.4-7 | the referrers of `b1` holding an extended comment | one row, named `ReviewComment` |
   | TC-3.4-8 | the toy with `ReviewComment`: a transition of `b1` posted with a comment (`transitions.py:220` builds `Comment`) | `thread(b1)` returns it as a `ReviewComment`, `severity` `None` (D-9) |
 
-- [ ] 3.5 The comment route carries `fields` ([D-9](design.md#d-9)), after 3.4. Layer:
+- [x] 3.5 The comment route carries `fields` ([D-9](design.md#d-9)), after 3.4. Layer:
   entrypoints, model (technical). Files: `rp_api_entrypoints.yaml` (`CommentRequest` `:306` gains
   `fields`), `api/entrypoints/thread_routes.py` (`ThreadApi.comment` `:101` passes `fields=`; the
   rebuilt answer `:128-137`; `comment_docs` `:60`, the OpenAPI operation; `ThreadApi.thread` and

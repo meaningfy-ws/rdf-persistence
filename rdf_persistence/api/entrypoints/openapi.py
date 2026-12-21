@@ -21,6 +21,7 @@ from rdf_persistence.api.entrypoints.kit import ServiceKit
 from rdf_persistence.api.entrypoints.openapi_components import (
     absent_not_null,
     accepting_refusals,
+    comment_request_fields,
     component_roots,
     inline_property_refs,
     listed_refusals,
@@ -51,6 +52,7 @@ def install_openapi(app: FastAPI, kit: ServiceKit, publish_behaviour: bool = Tru
     raw = component_schemas(
         served_folders(), kit.generated_folder, component_roots(kit, publish_behaviour)
     )
+    comment_request_fields(kit, raw)
     listed = listed_refusals(kit.refusal_problems)
     refusals = refusal_components(listed, taken=raw)
     refs = [{REF: f"{COMPONENT_REFERENCES}{cls.__name__}"} for cls in listed]

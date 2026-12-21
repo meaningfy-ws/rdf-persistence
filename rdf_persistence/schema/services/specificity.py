@@ -47,6 +47,17 @@ def _extends(view: SchemaView, iris: dict[str, URIRef], name: str, other: str) -
     return iris[name] == iris[other] and extension_of(view, other) == name
 
 
+def _is_leaf(
+    view: SchemaView, iris: dict[str, URIRef], families: dict[str, set[URIRef]], name: str
+) -> bool:
+    """Whether the family of ``name`` holds no other of ``iris``, a class it is the declared extension of aside."""
+    return not any(
+        iris[other] in families[name] and not _extends(view, iris, name, other)
+        for other in iris
+        if other != name
+    )
+
+
 def most_specific(
     view: SchemaView,
     names: Iterable[str],
@@ -68,15 +79,7 @@ def most_specific(
     lookup = family_iris or partial(_family_iris, view)
     iris = {name: _iri_of(view, view.get_class(name)) for name in dict.fromkeys(names)}
     families = {name: lookup(name) for name in iris}
-    leaves = [
-        name
-        for name in iris
-        if not any(
-            iris[other] in families[name] and not _extends(view, iris, name, other)
-            for other in iris
-            if other != name
-        )
-    ]
+    leaves = [name for name in iris if _is_leaf(view, iris, families, name)]
     if unrelated == _STRICT and len(leaves) > 1:
         return None
     return min(leaves, default=None)
