@@ -113,12 +113,14 @@ node shape, as `Book`):
 |`member` |The read, replace and delete, with `{aggregate_id}`, such as `/libraries/{t}/books/{aggregate_id}`.
 |`comments`, optional |The member's thread, `…/{aggregate_id}/comments`. Without it, `Discussion` renders nothing and the history shows no comment text.
 |`transitions`, optional |The member's moves, `…/{aggregate_id}/transitions`. Without it, `Transitions` renders nothing.
+|`referrers`, optional |The member's referrers, `…/{aggregate_id}/referrers`. It lets the delete dialog show each referrer's label. Without it, the dialog lists the referrers by class and id.
+|`content`, optional |The member's file content, `…/{aggregate_id}/content`. It switches on the Download button of `ResourceDetail`. Without it, there is no button.
 |===
 
-The served document says which classes have the two optional routes: a class has `comments` when
+The served document says which classes have the `comments` and `transitions` routes: a class has `comments` when
 the service serves the collaboration routes, and `transitions` when it follows a workflow
 (xref:howto/serve-collaboration-routes.adoc[Serve the collaboration routes]). The registry has no
-other key: the assignee, file, referrer and dump routes are called through the typed client
+other key: the assignee, file upload and dump routes are called through the typed client
 (<<app-owns>>).
 
 `Resources` is `Record<string, ResourceRoutes>`.
@@ -286,15 +288,17 @@ a `dt` (its title) and a `dd`, with `data-testid="rp-field-<key>"`; a field with
 out. A viewer the application registered for the field's viewer name renders the value. A viewer
 name that is neither registered nor one of the layer's draws one console warning, and the default
 is used: a language-tagged text shows as `text (language)`, a part as "<count>: <labels>", a reference as a
-button named by the target's id (or the IRI as text when its class is not registered), and any
+button named by the target's label when the target's class has a form and its read gives a label,
+else by its id (or the IRI as text when its class is not registered), and any
 other value as text. The field `workflow_status` shows the state's name, the last part of the
 served CURIE or IRI (`draft` for `review:draft`); a viewer the application registered for that
 field still wins.
 
 Edit shows when `Allowed-Actions` holds `modify`, Delete when it holds `delete`. Delete opens a
 dialog "Delete <label>?" (the member's `label`, else its id) with Confirm and Cancel. A delete
-refused as in use lists the referrers, each a button named by its label when the service gives
-one, else "<class> <id>", then "and <n> more" and "<n> you cannot see"; a 403 says "You may not
+refused as in use lists the referrers, each a button named by its label (read with
+`?with=label`) when the service gives one; a refused read falls back to "<class> <id>", then to the
+IRI; then "and <n> more" and "<n> you cannot see"; a 403 says "You may not
 delete this."; a changed version says "This was changed since you opened it. Reloading discards
 your edits." with Reload.
 
@@ -302,8 +306,10 @@ The refusal is drawn by one component of the layer, internal and not exported, s
 the same in the form, the panels and the dialog: an alert with the text, and after a conflict a
 Reload button where the screen has a refetch to run.
 
-ResourceDetail does not offer a file's content: a page of the application reads it through the
-typed client (xref:howto/typescript-client.adoc#upload[Upload a file]).
+When the class has a `content` route, the detail shows a Download button. It reads the content with
+the bearer token, saves it under the member's `file_name` (else its id) and revokes the object URL
+afterwards. A refusal shows as an alert, without Reload. Without the route there is no button; the
+upload stays a call of the typed client (xref:howto/typescript-client.adoc#upload[Upload a file]).
 
 [#form]
 == ResourceForm and useResourceForm
@@ -440,8 +446,10 @@ version.
 `Discussion` renders nothing unless the class has a `comments` route. Otherwise it renders a
 section named "Discussion": the comments, oldest first and flat, each with Reply; "Show more" while
 a full page of 50 came back; a text area "Comment" and Post; "Replying to: <text>" with "Cancel
-reply" while a reply is open. A 403 says "You may not comment here." The service serves no author
-and no time for a comment, so none shows.
+reply" while a reply is open. A 403 says "You may not comment here." Each comment shows the author's
+name (else the creator IRI), its time, its audience and its references. The composer offers one
+checkbox per role of the thread's `audience_roles` that the caller holds, and a text area
+"References (one IRI per line)"; each is sent only when it is not empty.
 
 [#app-owns]
 == What the application owns
