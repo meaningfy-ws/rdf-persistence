@@ -89,7 +89,7 @@ so no GitNexus `impact` is run.
   - Done when: the first bad commit and its parent's run medians, or "no single commit", are in
     #971's draft in `evidence/profile.md`.
 
-- [ ] 1.10 **Ranked list and issue drafts** (lead) · D-5 · D-6 · DEC-4 · DEC-5
+- [x] 1.10 **Ranked list and issue drafts** (lead) · D-5 · D-6 · DEC-4 · DEC-5
   - Steps: apply D-5 to the figures; check `openspec/changes/split-the-themes/tasks.md` for each
     finding's module; write the drafts. The owner approves, then the lead opens each new issue and
     posts each comment, and adds the links to `evidence/profile.md`.
@@ -104,7 +104,7 @@ so no GitNexus `impact` is run.
 
 ## Roadmap
 
-- [x] 1.1 · [x] 1.2 · [x] 1.3 · [x] 1.5 (parallel) · [x] 1.4 · [x] 1.6 · [x] 1.7 · [x] 1.8 · [x] 1.9 · [ ] 1.10 (drafts written; owner approval pending) · [x] 1.11
+- [x] 1.1 · [x] 1.2 · [x] 1.3 · [x] 1.5 (parallel) · [x] 1.4 · [x] 1.6 · [x] 1.7 · [x] 1.8 · [x] 1.9 · [x] 1.10 · [x] 1.11
 
 ## Verification
 
