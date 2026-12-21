@@ -86,6 +86,7 @@ LAYOUT: tuple[Move, ...] = (
         "sparql_parsing",
         "sparql_patterns",
         "generated",
+        created=("lifespan",),
     ),
     *_rows("core", "services", "artifacts", "yaml_files"),
     *_rows("core", "adapters", "_http", "telemetry"),

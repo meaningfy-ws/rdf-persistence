@@ -51,7 +51,7 @@ GitNexus `impact` was read before writing (read-only, index 14 commits behind HE
   - Done when: each anchor holds, or its drift (a claim that no longer holds) is back with the
     planner; the numbers named in every brief of 1.2 to 1.8.
 
-- [ ] 1.2 **The service face** (builder; after 1.1). [D-1](design.md#d-1) · DEC-1 · DEC-2 · small 60
+- [x] 1.2 **The service face** (builder; after 1.1). [D-1](design.md#d-1) · DEC-1 · DEC-2 · small 60
   - Test first (unit) `tests/unit/package/test_faces.py` (new): `rdf_persistence.api.__all__` is
     the 21 names, sorted; each resolves to the object at its defining module; the
     `TYPE_CHECKING` block's (module, name) pairs equal `_LAZY_MODULES`, every import in alias form;
@@ -82,7 +82,7 @@ GitNexus `impact` was read before writing (read-only, index 14 commits behind HE
   - Marks: `rp-generation` "a consumer problem"; `rp-package-boundaries` "a facade reader reads
     the service face".
 
-- [ ] 1.4 **`LIFESPAN_STARTED` below `api`** (builder; after 1.1; parallel to 1.2).
+- [x] 1.4 **`LIFESPAN_STARTED` below `api`** (builder; after 1.1; parallel to 1.2).
   [D-2](design.md#d-2) · DEC-3 · small 10
   - Test first (unit) `tests/unit/layout_table.py` gains the row (core, domain, `lifespan`); the
     layout test reds until the module exists.
