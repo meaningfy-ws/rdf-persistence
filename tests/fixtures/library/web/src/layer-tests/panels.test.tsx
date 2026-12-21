@@ -323,6 +323,29 @@ describe("the discussion", () => {
     await waitFor(() => expect((screen.getByRole("textbox", { name: "Comment" }) as HTMLTextAreaElement).value).toBe(""));
   });
 
+  it("shows who said what, when, to whom, and about which references", async () => {
+    const created = "2026-12-01T10:00:00Z";
+    mount({
+      [`GET ${BOOK_PATH}`]: read("reviewer"),
+      [`GET ${BOOK_PATH}/transitions`]: () => Response.json({ transitions: [] }),
+      [`GET ${BOOK_PATH}/comments`]: () =>
+        Response.json({
+          comments: [
+            { id: "https://x.test/c/1", body_value: "First thought", motivated_by: "commenting", creator: "https://id.test/ann", created, comment_audience: ["editor", "reviewer"], comment_references: ["https://x.test/books/b9"] },
+            { id: "https://x.test/c/2", body_value: "Unknown hand", motivated_by: "commenting", creator: "https://id.test/zed" },
+          ],
+          authors: [{ principal: "https://id.test/ann", display_name: "Ann Author" }],
+        }),
+    });
+    const first = (await screen.findByText("First thought")).closest("li") as HTMLElement;
+    expect(within(first).getByText("Ann Author")).toBeTruthy();
+    expect(within(first).getByText(new Date(created).toLocaleString())).toBeTruthy();
+    expect(within(first).getByText("editor, reviewer")).toBeTruthy();
+    expect(within(first).getByText("b9")).toBeTruthy();
+    const second = screen.getByText("Unknown hand").closest("li") as HTMLElement;
+    expect(within(second).getByText("https://id.test/zed")).toBeTruthy();
+  });
+
   it("posts a top-level comment with no replies_to", async () => {
     const { of } = mount({
       [`GET ${BOOK_PATH}`]: read("reviewer"),
@@ -333,6 +356,35 @@ describe("the discussion", () => {
     await userEvent.click(screen.getByRole("button", { name: "Post" }));
     await waitFor(() => expect(of("POST", `${BOOK_PATH}/comments`)).toHaveLength(1));
     expect(of("POST", `${BOOK_PATH}/comments`)[0]?.body).toEqual({ body_value: "Hello" });
+  });
+
+  it("offers the roles of audience_roles held by the caller, and posts the checked roles and typed references", async () => {
+    const { of } = mount({
+      [`GET ${BOOK_PATH}`]: read("reviewer"),
+      [`GET ${BOOK_PATH}/transitions`]: () => Response.json({ transitions: [] }),
+      [`GET ${BOOK_PATH}/comments`]: () => Response.json({ comments: [], audience_roles: ["editor", "reviewer", "owner"], caller_roles: ["reviewer", "editor"] }),
+      [`POST ${BOOK_PATH}/comments`]: () => new Response(null, { status: 201 }),
+    });
+    await screen.findByRole("checkbox", { name: "editor" });
+    expect(screen.getAllByRole("checkbox").map((c) => c.getAttribute("aria-label") ?? c.parentElement?.textContent)).toEqual(["editor", "reviewer"]);
+    await userEvent.click(screen.getByRole("checkbox", { name: "reviewer" }));
+    await userEvent.type(screen.getByRole("textbox", { name: "References (one IRI per line)" }), "https://x.test/b/1{enter}{enter}https://x.test/b/2");
+    await userEvent.type(screen.getByRole("textbox", { name: "Comment" }), "Hello");
+    await userEvent.click(screen.getByRole("button", { name: "Post" }));
+    await waitFor(() => expect(of("POST", `${BOOK_PATH}/comments`)).toHaveLength(1));
+    expect(of("POST", `${BOOK_PATH}/comments`)[0]?.body).toEqual({
+      body_value: "Hello",
+      comment_audience: ["reviewer"],
+      comment_references: ["https://x.test/b/1", "https://x.test/b/2"],
+    });
+    await waitFor(() => expect((screen.getByRole("checkbox", { name: "reviewer" }) as HTMLInputElement).checked).toBe(false));
+    expect((screen.getByRole("textbox", { name: "References (one IRI per line)" }) as HTMLTextAreaElement).value).toBe("");
+  });
+
+  it("shows no audience checkbox when the page names no roles", async () => {
+    mount({ [`GET ${BOOK_PATH}`]: read("reviewer"), ...quiet });
+    await screen.findByRole("textbox", { name: "Comment" });
+    expect(screen.queryAllByRole("checkbox")).toHaveLength(0);
   });
 
   it("tells a caller who may not comment", async () => {

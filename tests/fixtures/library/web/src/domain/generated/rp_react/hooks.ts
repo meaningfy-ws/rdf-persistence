@@ -3,7 +3,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import type { QueryClient } from "@tanstack/react-query";
 
 import { ApiError, memberIdOf, orThrow, versionOf } from "../rp_client";
-import type { Problem, ThreadPage, TransitionPage } from "../rp_service";
+import type { Problem, ReferrerList, ThreadPage, TransitionPage } from "../rp_service";
 import { useBehaviour } from "./behaviour";
 import { toStatus } from "./common";
 import type { Json, Status } from "./common";
@@ -148,6 +148,8 @@ export type SubItem<N extends keyof SubPages> = SubPages[N][N & keyof SubPages[N
 
 export interface SubList<T> {
   items: T[];
+  /** The page bodies read, in order. */
+  pages: SubPages[keyof SubPages][];
   /** Whether the last page asked for was full, so that another may exist. */
   more: boolean;
   status: Status;
@@ -169,23 +171,44 @@ export function useSubList<N extends keyof SubPages>(
     queryFn: () =>
       layer.guard(async () => {
         const all: SubItem<N>[] = [];
+        const bodies: SubPages[N][] = [];
         for (let page = 0; page < pages; page += 1) {
           const body = answer<SubPages[N]>(await layer.client.GET(path, { params: { query: { limit, offset: page * limit } } }));
+          bodies.push(body);
           const got = ((body as unknown as Record<N, SubItem<N>[] | undefined>)[name] ?? []) as SubItem<N>[];
           all.push(...got);
           if (got.length < limit) break;
         }
-        return all;
+        return { items: all, bodies };
       }),
   });
-  const items = query.data ?? ([] as SubItem<N>[]);
-  const result: SubList<SubItem<N>> = { items, more: items.length === limit * pages, status: toStatus(query.status) };
+  const items = query.data?.items ?? ([] as SubItem<N>[]);
+  const result: SubList<SubItem<N>> = { items, pages: query.data?.bodies ?? [], more: items.length === limit * pages, status: toStatus(query.status) };
   const problem = problemOf(query.error);
   if (problem !== undefined) result.problem = problem;
   return result;
 }
 
-/** The tenant's event stream: its URL and the token, or nothing when the app gave no `events` path. */
+const NO_LABELS = new Map<string, string>();
+
+/** The labels of up to `n` referrers of a member, by their IRI; none when the class has no `referrers` route or the read is refused. */
+export function useReferrerLabels(className: string, id: string, n: number): Map<string, string> {
+  const layer = useLayer();
+  const route = useRoutes(className).referrers;
+  const query = useQuery({
+    enabled: route !== undefined && n > 0,
+    retry: false, // a refused read just leaves the referrers unlabelled
+    queryKey: ["rp", className, "referrers", id, n, layer.params],
+    queryFn: () =>
+      layer.guard(async () => {
+        const body = answer<ReferrerList>(await layer.client.GET(fillPath(route ?? "", layer.params, id), { params: { query: { with: "label", limit: n } } }));
+        return new Map((body.referrers ?? []).flatMap((r) => (r.referrer_label === undefined ? [] : [[r.referrer, r.referrer_label] as const])));
+      }),
+  });
+  return query.data ?? NO_LABELS;
+}
+
+/** The tenant's event stream:its URL and the token, or nothing when the app gave no `events` path. */
 export function useEventsTarget(): { url: string; token: () => string | undefined } | undefined {
   const { events, params, baseUrl, token } = useLayer();
   if (events === undefined) return undefined;
@@ -290,10 +313,16 @@ export function useMove(className: string) {
 }
 
 export function useComment(className: string) {
-  return useWrite<{ id: string; body_value: string; replies_to?: string }>(
+  return useWrite<{ id: string; body_value: string; replies_to?: string; comment_audience?: string[]; comment_references?: string[] }>(
     className,
-    async (layer, routes, { id, ...body }) =>
-      answer(await layer.client.POST(fillPath(subPath(routes, "comments", className), layer.params, id), { body })),
+    async (layer, routes, { id, comment_audience, comment_references, ...rest }) => {
+      const body = {
+        ...rest,
+        ...(comment_audience?.length ? { comment_audience } : {}),
+        ...(comment_references?.length ? { comment_references } : {}),
+      };
+      return answer(await layer.client.POST(fillPath(subPath(routes, "comments", className), layer.params, id), { body }));
+    },
     ({ id }) => [{ kinds: ["member", "comments"], id }],
   );
 }

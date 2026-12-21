@@ -68,6 +68,12 @@ What each version asks of you beyond regenerating is in the upgrade notes,
   the provider was given and `useRefresh()` rereads a class or one member, so an app builds no second
   client and copies no key. After a failure the live stream waits 2, 4, 8, 16, 32 and then 60 seconds
   before it tries again, and refreshes once when it reopens. A refusal reads the same on every screen.
+- **The React layer names referrers and references, downloads a file, and shows who wrote a comment**
+  (`react-layer-follow-ups`, stage 2, #1008, #1009, #1011). The delete dialog names the aggregates in
+  the way by their label, and a reference shows its target's label. With a `content` route a detail
+  offers Download. Each comment shows its author's name, its time, its audience and its references,
+  and the composer lets the caller pick the audience roles and add references. The `referrers` and
+  `content` routes are optional in `defineResources`.
 - **A consumer tests against the API's own types** (`client-for-servers`, stage 2, #985, #986;
   how-to `howto/typescript-client.adoc#test`). With `typescript-client` set, `rp_client_fake.ts` is
   written beside the client: `createRpFake<paths>` answers by path, method and status, records

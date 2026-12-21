@@ -1,17 +1,17 @@
-# Hand-over: react-layer-follow-ups, after stage 1
+# Hand-over: react-layer-follow-ups, after stage 2
 
 ## Done
-Stage 1, PR #1152 (merged by the merge command after this note).
-Merged PRs of this EPIC: none before it.
+Stage 2, PR #1158 (merged by the merge command after this note).
+Merged PRs of this EPIC: #1152 (stage 1).
 
 ## Decided since the PLAN
-D-1 to D-7 (evidence/decisions-log.md, Delivery decisions).
+Twelve delivery decisions (evidence/decisions-log.md, Delivery decisions). Findings under the floor of both stages are in the stage 1 review entry and the epic-end review entry there.
 
 ## Open
 none
 
 ## Next
-Stage 2, task 2.0; first tick boxes 1.0 to 1.10 of tasks.md (they stayed unticked so the merge guard sees no file changed since the gates). Read first: tasks.md §2, design.md D-8 to D-11, specs/rp-react-layer/spec.md. Stage 2 builders run one at a time in the stage worktree (D-2); the reference page's `#registry` and `#panels` are still to write.
+Close, step 1: write `evidence/acceptance-report.md` (eight sections) and open the PR `docs: react-layer-follow-ups acceptance report`; the standing accept applies only if every criterion reads pass and that report is merged. Then, one step at a time: the docs stage if `evidence/docs-owed.md` owes one, the archive (`spec-stewardship`; every box of tasks.md is ticked; run `make check-map CHANGE=react-layer-follow-ups` first, it passes), the close-out (`scripts/closeout.py react-layer-follow-ups`). Answering the eight issues (#1008, #1009, #1011, #1012, #1015, #1017, #1018, #1022) waits for the release: send nothing outside the repository. Never merge PR #1041; no release.
 
 ## Prompt
-On feat/react-layer-follow-ups-2 (from origin/develop): Start on sonnet (guardrails §5). Act as the team lead. Deliver stage 2 of openspec/changes/react-layer-follow-ups from handover.md.
+On develop: Start on sonnet (guardrails §5). Act as the team lead. Close openspec/changes/react-layer-follow-ups from handover.md: the acceptance report first.

@@ -19,6 +19,8 @@ export interface Call {
   params?: { query?: Record<string, unknown> };
   body?: unknown;
   headers?: Record<string, string>;
+  /** Reads the answer as a blob (a file), not as JSON. */
+  parseAs?: "blob";
 }
 
 /** What the layer needs of the app's client: the four verbs, by path template. */

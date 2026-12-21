@@ -44,3 +44,39 @@
   item 8, the reference page still says a delete rereads "every read of the class" after D-6. Fixed by one docs
   fixer (this also closes floor line (c)), then `make check-all` once more on the head commit. The
   gate run started on `385de9e76` was stopped by PID before the docs commit, to avoid a second full run.
+- **D-8 (2026-12-21, lead, stage 2 start).** Task 2.0 holds: `ThreadPage` in the toy's `rp_service.ts` has
+  `authors` (`PersonName`: `principal`, `display_name`), `audience_roles`, `caller_roles` (RISK-3 clear).
+  `impact` (upstream, after `make reindex-graph`, uptime load 13.4): `useSubList` LOW (7 impacted, 3 direct),
+  `ResourceDetail` no callers resolved (UNKNOWN, a component; the toy and tests use it). No HIGH or CRITICAL.
+  Boxes 1.0 to 1.10 ticked here, at the stage's start, so the merge guard sees no change after the gates.
+  Builders run one at a time in the stage worktree (as D-2).
+- **D-9 (2026-12-21, lead, stage 2 build).** Tasks 2.1 to 2.7 built one builder each, committed one by one.
+  `reindex-graph` then `detect_changes` vs `origin/develop` (uptime load 13.3): risk "high", 34 symbols, 15
+  flows, all in the planned files (`detail.tsx`, `hooks.ts`, `layer.ts`, `panels.tsx`, `routes.ts`). Tests that
+  were green before their code (characterization or absence checks, accepted): 2.2 no-route, 2.3 the 403
+  case, 2.4 no Download without `content`, 2.6 no checkboxes without roles. Review and checker run before the
+  one full-gates run of the stage, so a fix does not cost a second run; the epic-end set (correctness, design)
+  runs here because this is the last stage.
+- **D-10 (2026-12-21, lead, epic-end review).** `result: stage=2 role=reviewer lens=correctness findings=5
+  critical=0 accepted=0`; `result: stage=2 role=reviewer lens=design findings=6 critical=0 accepted=0`. No
+  Critical, so no fix pass. Under the floor, kept here since nothing leaves the repository: (a) `DownloadButton`
+  in `detail.tsx` calls `orThrow` outside `layer.guard`, so a 401 on Download does not reach `onUnauthorised`;
+  (b) `revokeObjectURL` runs right after `link.click()`, which some browsers may abort before the save starts;
+  (c) the toy's own `ScanContent` page and its comment "the layer's detail offers none" now duplicate and
+  contradict the layer's Download; (d) `DownloadButton` reads the registry and calls the client in
+  `detail.tsx`, the only component that does; (e) `SubList.pages` is typed as a union, so `panels.tsx`
+  narrows with `in`; (f) references render as adjacent spans with no separator; `key={ref}` repeats for a
+  duplicate reference; (g) typo "stream:its" and a dead `fillPath(route ?? "")` fallback in `hooks.ts`; (h)
+  two new 403 tests assert before the answer is handled, and no test that Download is disabled while
+  pending (INV-4's second half).
+- **D-11 (2026-12-21, lead, last-stage `check-map`).** `make check-map CHANGE=react-layer-follow-ups` failed:
+  14 ADDED scenarios (9 of stage 1, 5 of stage 2) had no marking test; neither stage's builders nor the
+  checker had run it. One builder added 14 spec-marked pytest tests in `test_react_layer.py`, each running one
+  existing Vitest test by exact title, and regenerated `scenario-map.csv`. Weak maps, accepted: "the service
+  comes back" uses the five-failure backoff test (the spec says three failures); "a state served as an IRI"
+  uses the fragment-IRI case of the `it.each`. Undo: revert the commit.
+- **D-12 (2026-12-21, lead, stage 2 gate).** The first `make check-all` on `ae93b89d0` failed in `test-ui`:
+  `test_s1_screens.py::test_an_author_two_books_name_is_not_deleted` looked for referrer buttons named
+  `^Book `, the class-and-id text that task 2.2 replaces with the label (a second site of RISK-6's kind:
+  a UI test reading text the layer now changes). Fixed by selecting the dialog's list-item buttons; `make
+  test-ui` alone passes (28). The whole gate runs again on the fix commit. Undo: revert the commit.

@@ -1911,11 +1911,25 @@ tests/integration/api/test_router.py::test_one_isbn_is_free_in_each_tenant_and_t
 tests/integration/api/test_router.py::test_referrers_hide_what_the_reader_may_not_read_and_count_it,scenario,rp-service-api,The router serves an aggregate's referrers,a hidden referrer,high,marker
 tests/integration/api/test_router.py::test_two_replaces_in_flight_leave_exactly_one_winner,scenario,rp-aggregate-store,Stale writes are refused,two editors,high,marker
 tests/integration/client/test_client_folder.py::test_the_client_in_its_folder_compiles_strictly,scenario,rp-typescript-client,The client is written to the folder its entry names,the client in its folder compiles,high,marker
+tests/integration/client/test_react_layer.py::test_a_class_without_a_content_route_offers_no_download,scenario,rp-react-layer,The detail offers a file's content,a class without a content route,high,marker
+tests/integration/client/test_react_layer.py::test_a_comment_refreshes_its_member_and_thread_only,scenario,rp-react-layer,App pages write and refresh through the layer,a comment refreshes its member and thread only,high,marker
+tests/integration/client/test_react_layer.py::test_a_comment_shows_its_author_time_and_audience,scenario,rp-react-layer,"The Discussion panel shows who said what, when and to whom",a comment with an audience,high,marker
+tests/integration/client/test_react_layer.py::test_a_conflict_on_the_form_offers_reload,scenario,rp-react-layer,Refused writes render through one component,a conflict on the form,high,marker
+tests/integration/client/test_react_layer.py::test_a_delete_refused_as_in_use_names_the_referrer_by_label,scenario,rp-react-layer,References and referrers show labels,a delete refused as in use,high,marker
 tests/integration/client/test_react_layer.py::test_a_field_added_to_the_model_shows_an_input,scenario,rp-react-layer,The layer reads the model from the service,a field added to the model,high,marker
+tests/integration/client/test_react_layer.py::test_a_file_is_downloaded_with_the_token,scenario,rp-react-layer,The detail offers a file's content,a file downloaded,high,marker
 tests/integration/client/test_react_layer.py::test_a_missing_node_is_a_failure_that_says_to_install_it,requirement,rp-react-layer,The layer reads the model from the service,,high,marker
+tests/integration/client/test_react_layer.py::test_a_move_refreshes_what_a_state_change_can_show,scenario,rp-react-layer,App pages write and refresh through the layer,a move refreshes what a state change can show,high,marker
 tests/integration/client/test_react_layer.py::test_a_reader_is_offered_neither_edit_nor_delete,scenario,rp-react-layer,Screens show only what the caller may do,a reader opens a book,high,marker
+tests/integration/client/test_react_layer.py::test_a_reference_is_shown_by_its_targets_label,scenario,rp-react-layer,References and referrers show labels,a reference shown by its target's label,high,marker
+tests/integration/client/test_react_layer.py::test_a_refused_token_ends_live_refresh,scenario,rp-react-layer,Live refresh recovers from a lost stream,a refused token ends live refresh,high,marker
+tests/integration/client/test_react_layer.py::test_a_state_served_as_a_curie_shows_its_name,scenario,rp-react-layer,The detail shows a workflow state by its name,a state served as a CURIE,high,marker
+tests/integration/client/test_react_layer.py::test_a_state_served_as_an_iri_shows_its_name,scenario,rp-react-layer,The detail shows a workflow state by its name,a state served as an IRI,high,marker
 tests/integration/client/test_react_layer.py::test_a_vitest_test_that_does_not_exist_fails_the_narrow_run,none,,,,none,tooling; marker
+tests/integration/client/test_react_layer.py::test_an_app_page_refreshes_without_a_key,scenario,rp-react-layer,App pages write and refresh through the layer,an app page refreshes without a key,high,marker
 tests/integration/client/test_react_layer.py::test_an_edit_keeps_what_the_form_does_not_show,scenario,rp-react-layer,Forms keep the service's rules,an edit keeps what the form does not show,high,marker
+tests/integration/client/test_react_layer.py::test_live_refresh_reconnects_at_once_after_the_routine_close,scenario,rp-react-layer,Live refresh recovers from a lost stream,the routine close,high,marker
+tests/integration/client/test_react_layer.py::test_live_refresh_refreshes_once_when_the_service_comes_back,scenario,rp-react-layer,Live refresh recovers from a lost stream,the service comes back,high,marker
 tests/integration/client/test_react_layer.py::test_the_component_tests_pass,requirement,rp-react-layer,The layer reads the model from the service,,high,marker
 tests/integration/client/test_react_layer.py::test_the_toys_book_is_read_in_the_models_order,scenario,rp-react-layer,The layer reads the model from the service,the toy's book,high,marker
 tests/integration/client/test_react_layer.py::test_two_terms_for_one_property_are_refused,scenario,rp-react-layer,The layer reads the model from the service,two terms for one property,high,marker
