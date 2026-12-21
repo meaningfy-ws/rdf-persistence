@@ -3532,6 +3532,10 @@ tests/unit/api/test_problems.py::test_every_error_class_of_the_toolkit_has_a_pro
 tests/unit/api/test_problems.py::test_the_kinds_are_exactly_the_slugs_and_titles_of_pd_15,requirement,rp-service-api,Writes are versioned,,medium,marker
 tests/unit/api/test_problems.py::test_the_operation_index_header_is_sent_only_when_a_batch_marked_an_operation,requirement,rp-service-api,Several aggregates are written in one transaction,,high,marker
 tests/unit/api/test_problems.py::test_the_table_has_a_row_for_every_error_class,requirement,rp-service-api,Writes are versioned,,medium,marker
+tests/unit/api/test_query_surface_models.py::test_a_limit_outside_its_range_is_refused,none,,,,none,tooling; the generated models of the query surfaces; marker
+tests/unit/api/test_query_surface_models.py::test_a_request_without_a_query_object_is_refused,none,,,,none,tooling; the generated models of the query surfaces; marker
+tests/unit/api/test_query_surface_models.py::test_the_default_settings_leave_both_surfaces_off,none,,,,none,tooling; the generated models of the query surfaces; marker
+tests/unit/api/test_query_surface_models.py::test_the_operation_name_is_read_from_its_json_key,none,,,,none,tooling; the generated models of the query surfaces; marker
 tests/unit/api/test_read_body_round_trip.py::test_a_body_typed_as_an_unrelated_class_is_refused,scenario,rp-service-api,A read body goes back unchanged,a type of another class,high,marker
 tests/unit/api/test_read_body_round_trip.py::test_a_read_body_is_accepted_as_the_only_operation_of_a_batch,scenario,rp-service-api,A read body goes back unchanged,in a batch,high,marker
 tests/unit/api/test_read_body_round_trip.py::test_a_read_body_put_back_is_accepted_and_stores_the_same_triples,scenario,rp-service-api,A read body goes back unchanged,every class written by clients,high,marker
