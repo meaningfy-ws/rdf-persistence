@@ -79,43 +79,43 @@ re-runs it at each stage start).
 
 ## 2. Stage 2: the panels (#1008, #1009, #1011)
 
-- [ ] 2.0 **Stage start (lead).** `collaboration-for-clients` delivered; branch
+- [x] 2.0 **Stage start (lead).** `collaboration-for-clients` delivered; branch
   `feat/react-layer-follow-ups-2`; `make generate`; confirm in the toy's `rp_service.ts` that
   `ThreadPage` has `authors` (`PersonName`: `principal`, `display_name`), `audience_roles`,
   `caller_roles` (D-11, RISK-3); `make reindex-graph`; `impact` on `useSubList`, `ResourceDetail`.
   Done when: the fields hold, or the drift is with the planner.
-- [ ] 2.1 **`referrers` and `content` routes** · D-8 · DEC-7 · DEC-8 · small 4. Files: `T/routes.ts`,
+- [x] 2.1 **`referrers` and `content` routes** · D-8 · DEC-7 · DEC-8 · small 4. Files: `T/routes.ts`,
   `tests/fixtures/library/web/src/app/resources.ts` (`content` for Scan, `referrers` for each class
   whose path `paths.ts` holds). Done when: `make typecheck-web` is green.
-- [ ] 2.2 **Referrers' labels in the delete dialog** · D-8 · DEC-7 · small 30 (after 2.1). Files:
+- [x] 2.2 **Referrers' labels in the delete dialog** · D-8 · DEC-7 · small 30 (after 2.1). Files:
   `T/hooks.ts`, `T/detail.tsx`. Test first `detail.test.tsx`: after an in-use 409, the dialog names
   a referrer by its label from `?with=label`; with the read refused, by class and id; with no
   `referrers` route, no read. Done when: the cases are green.
-- [ ] 2.3 **A reference's label** · D-9 · DEC-7 · small 25 (after 2.2). Files: `T/detail.tsx`. Test
+- [x] 2.3 **A reference's label** · D-9 · DEC-7 · small 25 (after 2.2). Files: `T/detail.tsx`. Test
   first `detail.test.tsx`: a reference to a labelled book shows the label; to a 403 target, the id
   and no alert. Done when: both are green.
-- [ ] 2.4 **Download** · D-10 · DEC-8 · small 30 (after 2.3). Files: `T/layer.ts`, `T/detail.tsx`.
+- [x] 2.4 **Download** · D-10 · DEC-8 · small 30 (after 2.3). Files: `T/layer.ts`, `T/detail.tsx`.
   Test first `detail.test.tsx`: Download sends the bearer token, saves under `file_name` and
   revokes the URL; a failing click revokes it too (INV-4); a 404 shows the refusal; a class without
   `content` shows no Download. Done when: the cases are green.
-- [ ] 2.5 **Who said what, when, to whom** · D-11 · DEC-9 · DEC-13 · small 30 (after 2.1). Files:
+- [x] 2.5 **Who said what, when, to whom** · D-11 · DEC-9 · DEC-13 · small 30 (after 2.1). Files:
   `T/hooks.ts` (`pages`), `T/panels.tsx`. Test first `panels.test.tsx`: a comment shows the author's
   name, its time, its audience and its references; without `authors`, the creator's IRI. Done when:
   the cases are green.
-- [ ] 2.6 **The composer's audience and references** · D-11 · DEC-9 · DEC-13 · small 30 (after
+- [x] 2.6 **The composer's audience and references** · D-11 · DEC-9 · DEC-13 · small 30 (after
   2.5). Files: `T/hooks.ts` (`useComment` input), `T/panels.tsx`. Test first `panels.test.tsx`: the
   checkboxes are `audience_roles ∩ caller_roles`; Post sends the checked roles and the typed IRIs;
   none checked sends no `comment_audience`. Done when: the cases are green.
-- [ ] 2.7 **Docs, stage 2** · D-12. Files: `reference/react-layer.adoc` (`#registry`, `#detail`,
+- [x] 2.7 **Docs, stage 2** · D-12. Files: `reference/react-layer.adoc` (`#registry`, `#detail`,
   `#panels`). Done when: `make check-docs` is green (checker).
-- [ ] 2.8 **Close (lead)** · D-8 to D-11 · DEC-7 to DEC-9. CHANGELOG *Added*: the labels, Download, comment metadata. `make
+- [x] 2.8 **Close (lead)** · D-8 to D-11 · DEC-7 to DEC-9. CHANGELOG *Added*: the labels, Download, comment metadata. `make
   reindex-graph`, `detect_changes`; `make check-all`; `make test-client`; `make test-ui`; review set
   and checker; PR into `develop`; answer the eight issues with the release.
 
 ## Roadmap
 
 - [x] 1.0 · [x] 1.1 · [x] 1.2 · [x] 1.3 · [x] 1.4 · [x] 1.5 · [x] 1.6 · [x] 1.7 · [x] 1.8 · [x] 1.9 · [x] 1.10
-- [ ] 2.0 · [ ] 2.1 · [ ] 2.2 · [ ] 2.3 · [ ] 2.4 · [ ] 2.5 · [ ] 2.6 · [ ] 2.7 · [ ] 2.8
+- [x] 2.0 · [x] 2.1 · [x] 2.2 · [x] 2.3 · [x] 2.4 · [x] 2.5 · [x] 2.6 · [x] 2.7 · [x] 2.8
 
 Parallel lanes: stage 1 {1.1 → 1.2 → 1.3, 1.8}, {1.4}, {1.5 → 1.6 → 1.7}; stage 2 {2.2 → 2.3 → 2.4},
 {2.5 → 2.6} after 2.1, but 2.2 and 2.5 both edit `T/hooks.ts`: the second to land rebases.
