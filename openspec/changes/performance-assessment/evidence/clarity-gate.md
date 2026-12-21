@@ -8,6 +8,12 @@ of `clarity-gate`, appetite SMALL. Run 1 by a fresh read-only reader who did not
 run 1, 2026-12-19, 8.9/10, accepted (fresh reader; rule R-0005: 8.8 or above is good enough, the
 small gaps are folded in and the gate is not run again)
 
+## Owner acceptance
+
+2026-12-21, the owner accepts the PLAN at 8.9/10 and no re-gate runs: "do not replan, 8.9 is fine, i
+accept that gate". The gate stands as passed. Q-7 (the Fuseki heap) was not answered; delivery
+proceeds on its recommendation (a), the test compose's 512 MB, named in the profile.
+
 ## Run 1 gaps and their fold-in
 
 | # | Gap | Fold-in |
