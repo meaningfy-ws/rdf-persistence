@@ -74,6 +74,9 @@ def test_importing_the_domain_or_a_generated_module_loads_nothing_heavy(module: 
     assert result.stdout.strip() == "", f"importing {module} also loaded: {result.stdout.strip()}"
 
 
+@pytest.mark.spec(
+    "rp-package-boundaries", "The service kit has its own face", "the library alone"
+)
 def test_importing_the_service_face_loads_no_fastapi() -> None:
     probe = "import sys, rdf_persistence.api; print('fastapi' in sys.modules)"
     result = subprocess.run(

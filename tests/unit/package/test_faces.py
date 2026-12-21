@@ -9,6 +9,10 @@ import pytest
 import rdf_persistence as root_face
 import rdf_persistence.api as api_face
 
+pytestmark = pytest.mark.spec(
+    "rp-package-boundaries", "The service kit has its own face", confidence="medium"
+)
+
 SERVICE_NAMES = (
     "Authorised", "LabelUpdate", "MemberPage", "Problem", "ProblemKind", "ReferrerPage",
     "ServiceKit", "SseSettings", "TenantCreate", "ToolkitSettings", "WriteBatch",
@@ -71,6 +75,9 @@ def test_no_name_is_on_both_faces():
     assert not set(SERVICE_NAMES) & set(root_face.__all__)
 
 
+@pytest.mark.spec(
+    "rp-package-boundaries", "The service kit has its own face", "a service name at the root"
+)
 def test_a_moved_name_is_not_on_the_root():
     with pytest.raises(AttributeError):
         root_face.install_service  # noqa: B018
