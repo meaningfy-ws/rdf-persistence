@@ -972,6 +972,8 @@ tests/generator/unit/test_generate_cli_help.py::test_every_override_flag_help_na
 tests/generator/unit/test_generate_cli_help.py::test_the_schema_flag_help_names_the_schema_key,requirement,rp-generation,Each artefact goes to its declared place,,medium,marker
 tests/generator/unit/test_generate_config.py::test_a_bad_configuration_is_an_error_naming_the_problem,capability,rp-generation,,,medium,marker
 tests/generator/unit/test_generate_config.py::test_a_bad_regenerate_command_names_the_alias_not_the_field,requirement,rp-generation,A target's kind is derived from its modules,,medium,marker
+tests/generator/unit/test_generate_config.py::test_a_client_folder_off_the_owner_gets_the_owner_refusal,scenario,rp-generation,A TypeScript target may hold the client runtime,the key on the wrong entry,high,marker
+tests/generator/unit/test_generate_config.py::test_a_client_folder_that_is_not_a_relative_path_is_refused,scenario,rp-generation,A TypeScript target may hold the client runtime,a folder that is not a relative path,high,marker
 tests/generator/unit/test_generate_config.py::test_a_flag_overrides_the_only_entry,requirement,rp-generation,Each artefact goes to its declared place,,high,marker
 tests/generator/unit/test_generate_config.py::test_a_flag_with_several_entries_is_an_error_naming_it,capability,rp-generation,,,medium,marker
 tests/generator/unit/test_generate_config.py::test_a_kind_spelt_target_kind_is_refused_naming_the_key,requirement,rp-generation,A target's kind is derived from its modules,,medium,marker
@@ -994,7 +996,9 @@ tests/generator/unit/test_generate_config.py::test_t13_docs_is_read_from_its_tom
 tests/generator/unit/test_generate_config.py::test_t13_docs_out_sets_the_docs_folder_of_the_only_entry,scenario,rp-generation,Each artefact goes to its declared place,the docs flag,high,marker
 tests/generator/unit/test_generate_config.py::test_t13_docs_out_with_several_entries_is_an_error_naming_the_flag,requirement,rp-generation,Each artefact goes to its declared place,,medium,marker
 tests/generator/unit/test_generate_config.py::test_the_client_key_is_checked_across_entries,scenario,rp-generation,A TypeScript target may hold the client runtime,the key on the wrong entry,high,marker
+tests/generator/unit/test_generate_config.py::test_the_client_key_reads_a_folder_path,scenario,rp-generation,A TypeScript target may hold the client runtime,the runtime in a folder of its own,high,marker
 tests/generator/unit/test_generate_config.py::test_the_components_are_written_unless_an_entry_switches_them_off,capability,rp-generation,,,medium,marker
+tests/generator/unit/test_generate_config.py::test_the_react_layer_rides_on_a_client_folder,scenario,rp-generation,A TypeScript target may hold the client runtime,the runtime in a folder of its own,high,marker
 tests/generator/unit/test_generate_config.py::test_the_regenerate_command_flag_is_refused_by_the_parser,capability,rp-generation,,,medium,marker
 tests/generator/unit/test_generate_config.py::test_the_regenerate_command_is_not_a_flag,capability,rp-generation,,,medium,marker
 tests/generator/unit/test_generate_config.py::test_the_regenerate_command_is_read_from_its_toml_key,requirement,rp-generation,Stale or edited generated output is detected,,high,marker

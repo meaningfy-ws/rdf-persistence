@@ -453,6 +453,62 @@ def test_the_client_key_is_checked_across_entries(
     )
 
 
+FOLDER = "web/src/adapters/api/generated"
+ONE_WRITER = (
+    '[[tool.rp-generate]]\nschema = "a.yaml"\npackage = "app.a.generated"\ntypescript = "web/a"\n'
+)
+TWO_WRITERS = _entries(("a.yaml", "web/a", True), ("b.yaml", "web/b", False))
+
+
+@pytest.mark.spec(
+    "rp-generation",
+    "A TypeScript target may hold the client runtime",
+    "the runtime in a folder of its own",
+)
+def test_the_client_key_reads_a_folder_path(tmp_path: Path) -> None:
+    """TC-1.1a: the key is `true` or a folder, read as given."""
+    [target] = read(tmp_path, ONE_WRITER + f'typescript-client = "{FOLDER}"\n')
+    assert target.typescript_client == FOLDER, "the folder was not read as that string"
+
+
+@pytest.mark.spec(
+    "rp-generation",
+    "A TypeScript target may hold the client runtime",
+    "a folder that is not a relative path",
+)
+@pytest.mark.parametrize("folder", ["/abs/folder", "../outside", "", "a\\\\b"])
+def test_a_client_folder_that_is_not_a_relative_path_is_refused(
+    tmp_path: Path, folder: str
+) -> None:
+    """TC-1.1c, and TC-1.1f for the empty string beside `react-layer`."""
+    with pytest.raises(ConfigError) as refused:
+        read(tmp_path, ONE_WRITER + f'typescript-client = "{folder}"\nreact-layer = true\n')
+    message = str(refused.value)
+    assert "a.yaml" in message, f"the refusal does not name the entry: {message}"
+    assert "typescript-client" in message, f"the refusal does not name the key: {message}"
+    assert "react-layer" not in message, f"the react-layer refusal came first: {message}"
+
+
+@pytest.mark.spec(
+    "rp-generation", "A TypeScript target may hold the client runtime", "the key on the wrong entry"
+)
+def test_a_client_folder_off_the_owner_gets_the_owner_refusal(tmp_path: Path) -> None:
+    """TC-1.1d."""
+    with pytest.raises(ConfigError, match="toolkit-typescript"):
+        read(tmp_path, TWO_WRITERS + f'typescript-client = "{FOLDER}"\n')
+
+
+@pytest.mark.spec(
+    "rp-generation",
+    "A TypeScript target may hold the client runtime",
+    "the runtime in a folder of its own",
+)
+def test_the_react_layer_rides_on_a_client_folder(tmp_path: Path) -> None:
+    """TC-1.1e."""
+    [target] = read(tmp_path, ONE_WRITER + f'typescript-client = "{FOLDER}"\nreact-layer = true\n')
+    assert target.react_layer, "react-layer was not read"
+
+
 # What read_targets gave before the key existed: each target's non-default fields.
 BEFORE_THE_KEY = {
     "tests/fixtures/library/pyproject.toml": [

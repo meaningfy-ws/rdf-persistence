@@ -1178,13 +1178,17 @@ slots:
   typescript_client:
     title: TypeScript client runtime
     description: >-
-      Whether this entry's TypeScript folder also receives the typed client's runtime module
-      (TOML key `typescript-client`). It needs `typescript` on the same entry and goes on the
-      entry with `toolkit-typescript = true` when two or more entries write TypeScript; set on
-      one entry only.
+      Whether this entry also receives the typed client's runtime module and its test fake (TOML
+      key `typescript-client`): `true` puts them in its TypeScript folder, a folder path (relative,
+      with the form of `typescript`) puts them in that folder instead. It needs `typescript` on the
+      same entry and goes on the entry with `toolkit-typescript = true` when two or more entries
+      write TypeScript; set on one entry only.
     slot_uri: rp:typescriptClient
     alias: typescript-client
     range: boolean
+    any_of:
+      - range: boolean
+      - range: string
     ifabsent: "false"
   react_layer:
     title: React layer

@@ -179,7 +179,7 @@
     },
     {
       "path": "rdf_persistence_generation/config.py",
-      "sha256": "5f0495bdf28c3198d86ad648a240657a0fb7c82081a24806ee0b932da6392263"
+      "sha256": "323df3c6e4dd5180ed1651a0f7c319e0be3408e2e43fccb0e67418c1c70c8232"
     },
     {
       "path": "rdf_persistence_generation/exceptions.py",
@@ -327,7 +327,7 @@
     },
     {
       "path": "rdf_persistence_generation/model/rp_generation.yaml",
-      "sha256": "2813ae5089a8c1523beb92dd3d943cca8f538a671d802094f29ef3d95da41766"
+      "sha256": "e01d1ece4c640e700cc8e7b5ae6d24ede5d7d2094c4f0416c05c28751b717eca"
     },
     {
       "path": "rdf_persistence_generation/model_behaviour.py",
@@ -777,11 +777,11 @@
     },
     {
       "path": "rdf_persistence_generation/generated/rp_generation.py",
-      "sha256": "6c07d54629478431121603c165f17f6f477fe273a9980cfb18d5ea1f8089cf54"
+      "sha256": "b46d491e8e2acbccf8dc50cb73183172dabddb95fccad10a2168e9b0afe074bd"
     },
     {
       "path": "rdf_persistence_generation/generated/shapes.ttl",
-      "sha256": "5e89f26e68fd7fe5458bfb5a792e8a395002dcc28a5eee5f880bde349ff3b69c"
+      "sha256": "680340c20e4d17bc1e40dfbdf099343faf0912b26d957af32244d25b743fa288"
     }
   ]
 }
