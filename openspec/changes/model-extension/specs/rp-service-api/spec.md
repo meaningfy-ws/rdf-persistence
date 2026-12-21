@@ -23,5 +23,5 @@ NOT be listed. An absent aggregate SHALL be answered 404, a limit or offset out 
   | member | query | status |
   |---|---|---|
   | a book that does not exist | no query | 404 |
-  | a book | a limit of 501 | 422 |
-  | a book | an offset of -1 | 422 |
+  | a book | a limit of 201 | 400 |
+  | a book | an offset of -1 | 400 |
