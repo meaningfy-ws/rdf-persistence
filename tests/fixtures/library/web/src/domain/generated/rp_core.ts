@@ -59,6 +59,10 @@ export type RpAnnotation =
   | "rp_media_type_from_extension"
   /** Class annotation, `true` or `false`, on a class that is or derives from `StoredFile`: an upload is also loaded as an RDF graph. The service reads it at start-up. */
   | "rp_load_as_graph"
+  /** Class annotation, `true` on a toolkit class: the toolkit builds a declared extension of this class where it would the class. */
+  | "rp_extensible"
+  /** Class annotation, the name of a toolkit class: this class is the declared extension of the toolkit class named. */
+  | "rp_extends"
   /** Permissible value annotation: the IANA media type of a serialisation. */
   | "media_type";
 

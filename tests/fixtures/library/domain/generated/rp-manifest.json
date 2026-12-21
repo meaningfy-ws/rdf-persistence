@@ -55,11 +55,11 @@
     },
     {
       "path": "rdf_persistence/model/rp_core.yaml",
-      "sha256": "d307229f36bbd066d0e18d1bae10845ddd6b12367e908de1bb71c681e7d024eb"
+      "sha256": "7cd6b503e35ecca616bb116f06ffd1bb110325c7c59c2ff85f342534c9ff5677"
     },
     {
       "path": "rdf_persistence/model/rp_discussion.yaml",
-      "sha256": "15a17b6a0105d637408c70b3b547dc9fcb68a3accb0bdafd52b72a3ccba4bc37"
+      "sha256": "9c6f9b1f5eb5bcccbcc5946e610899c3a202b7f6cf21ec43b27ebfc8f6996fec"
     },
     {
       "path": "rdf_persistence/model/rp_files.yaml",
@@ -1101,7 +1101,7 @@
     },
     {
       "path": "domain/generated/openapi-components.json",
-      "sha256": "c4a9c92074a7f7788732323b3d8ea9d678f45a7e6909c479cb56055016354d77"
+      "sha256": "9fde90e0ea2942a5431ba75ab60f3967bcbe469ffd61a6948d0ac0c995f06992"
     },
     {
       "path": "domain/generated/scans.py",
@@ -1161,7 +1161,7 @@
     },
     {
       "path": "web/src/domain/generated/rp_core.ts",
-      "sha256": "9fa213e59f78f724cac4bbeb20fbde4b92b3ee204cd41d32fb5b4b117271377e"
+      "sha256": "947f370e9a67173fd925c68c1972d991f8c155b398b954faa8d8ac4d3b91dbdc"
     },
     {
       "path": "web/src/domain/generated/rp_discussion.ts",

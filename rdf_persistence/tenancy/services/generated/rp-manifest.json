@@ -23,7 +23,7 @@
     },
     {
       "path": "rdf_persistence/model/rp_core.yaml",
-      "sha256": "d307229f36bbd066d0e18d1bae10845ddd6b12367e908de1bb71c681e7d024eb"
+      "sha256": "7cd6b503e35ecca616bb116f06ffd1bb110325c7c59c2ff85f342534c9ff5677"
     },
     {
       "path": "rdf_persistence/model/rp_tenancy.yaml",

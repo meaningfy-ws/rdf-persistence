@@ -23,11 +23,11 @@
     },
     {
       "path": "rdf_persistence/model/rp_core.yaml",
-      "sha256": "d307229f36bbd066d0e18d1bae10845ddd6b12367e908de1bb71c681e7d024eb"
+      "sha256": "7cd6b503e35ecca616bb116f06ffd1bb110325c7c59c2ff85f342534c9ff5677"
     },
     {
       "path": "rdf_persistence/model/rp_discussion.yaml",
-      "sha256": "15a17b6a0105d637408c70b3b547dc9fcb68a3accb0bdafd52b72a3ccba4bc37"
+      "sha256": "9c6f9b1f5eb5bcccbcc5946e610899c3a202b7f6cf21ec43b27ebfc8f6996fec"
     },
     {
       "path": "rdf_persistence/model/rp_prefixes.yaml",

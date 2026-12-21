@@ -485,6 +485,8 @@
         "rp_max_file_bytes",
         "rp_media_type_from_extension",
         "rp_load_as_graph",
+        "rp_extensible",
+        "rp_extends",
         "media_type"
       ],
       "title": "RpAnnotation",

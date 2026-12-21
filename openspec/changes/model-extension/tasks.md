@@ -303,7 +303,7 @@ the `most_specific` impact to the developer (D-9); O-1 is answered (a) (D-20).
 
 Wave A: 3.1. Wave B: 3.2. Wave C: 3.3. Wave D: 3.4. Wave E: 3.5. Wave F: 3.6. Wave G: 3.7.
 
-- [ ] 3.1 The tags ([D-7](design.md#d-7), DEC-9). Layer: model. Files: `rp_core.yaml`
+- [x] 3.1 The tags ([D-7](design.md#d-7), DEC-9). Layer: model. Files: `rp_core.yaml`
   (`RpAnnotation` `rp_extensible`, `rp_extends`), `rp_discussion.yaml` (`Comment`
   `rp_extensible: true`). Own worktree, `make generate`. Tests: the existing `RpAnnotation` test,
   `tests/unit/core/test_annotations.py` (unit). Test first: TC-3.1-1 red. Accept: green.
