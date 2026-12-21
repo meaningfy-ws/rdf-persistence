@@ -11,7 +11,7 @@ D-14 to D-18 (evidence/decisions-log.md, Delivery decisions).
 none
 
 ## Next
-Accepted by the owner on 2026-12-21 (`evidence/acceptance.md`); close PR #1167 is merged. Criterion 13 (issue ticks) is recorded there as unverified, accepted knowingly. One step per session: next, write `evidence/docs-owed.md` ("no docs owed" is expected); then archive; then close-out.
+Accepted by the owner on 2026-12-21 (`evidence/acceptance.md`); close PR #1167 is merged. Criterion 13 (issue ticks) is recorded there as unverified, accepted knowingly. Docs stage done: `evidence/docs-owed.md` says none owed. One step per session: next, archive the change (its session merges the archive PR after the local gates); then close-out.
 
 ## Prompt
-Act as the team lead. Run the next step of the accepted change openspec/changes/review-floor-sweep-two from this note (roadmap-lead.md): write `evidence/docs-owed.md`, one step only.
+Act as the team lead. Run the next step of the accepted change openspec/changes/review-floor-sweep-two from this note (roadmap-lead.md): archive it, one step only.
