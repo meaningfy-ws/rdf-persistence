@@ -182,17 +182,21 @@ length in bytes, and SHALL send it unbuffered with that `Content-Type` and `Cont
 ### Requirement: A server may ask the client for a refusal instead of a network error or a call without a token
 
 `createRpClient` SHALL take two options, both off by default, which leave today's behaviour
-unchanged when absent: `networkErrorsAs: "api-error"` SHALL turn a network failure (the `TypeError`
-`fetch` rejects with) into an `ApiError` of status 503 whose `cause` is the original error, and
-SHALL let any other rejection (an abort) through unchanged; `requireToken: true` SHALL refuse a
-call that carries no `Authorization` header and gets no token from `token`, with an `ApiError` of
-status 401, before any request is sent. `fetch` SHALL stay injectable, so a server can pass one that
-sets `cache: "no-store"` (DEC-3).
+unchanged when absent: `networkErrorsAs: "api-error"` SHALL turn a network failure into an
+`ApiError` of status 503 whose `cause` is the original error and let any other rejection through
+unchanged; `requireToken: true` SHALL refuse a call with no token with an `ApiError` of status 401,
+before any request is sent. `fetch` SHALL stay injectable (DEC-3).
 
 #### Scenario: a network failure becomes a refusal
 - **GIVEN** a client with `networkErrorsAs: "api-error"` over a loopback port nothing listens on
 - **WHEN** it reads a book
-- **THEN** the call throws an `ApiError` with status 503 whose `cause` is a `TypeError`
+- **THEN** the call throws an `ApiError` with status 503 whose `cause` is a `TypeError`, the error
+  `fetch` rejects with on a network failure
+
+#### Scenario: fetch stays injectable
+- **GIVEN** a server that passes a `fetch` setting `cache: "no-store"`
+- **WHEN** the client calls through it
+- **THEN** the injected `fetch` carries the call
 
 #### Scenario: a network failure stays an error by default
 - **GIVEN** the same client without `networkErrorsAs`
@@ -217,22 +221,19 @@ sets `cache: "no-store"` (DEC-3).
 
 ### Requirement: A consumer fakes the service with a fake typed by its paths
 
-`rp_client_fake.ts`, written with `rp_client.ts`, SHALL export `createRpFake<Paths>({ baseUrl })`,
-whose `fetch` is given to `createRpClient` in a test. `answer(path, method, status, body, headers?)`
-SHALL accept only a path template of `Paths`, a method of that path, a status that operation
-documents, and a body of the type documented for that status (a problem document included; none
-for a status without content); it SHALL answer every later matching call with that status and body
-as JSON, with `ETag` set from `headers.version` and `Location` from `headers.location` as the
-service's routes set them. The fake SHALL record each call (method, template, path parameters, the
-request), SHALL throw an `Error` naming the method and path for a call no answer matches, and SHALL
-keep no other state between calls (DEC-4).
+`rp_client_fake.ts` SHALL export `createRpFake<Paths>({ baseUrl })`, whose `fetch` goes to
+`createRpClient` in a test. `answer(path, method, status, body, headers?)`
+SHALL accept only a documented path template, method, status and body type; it SHALL answer every
+later matching call with that status and body as JSON and the `headers` the routes set. The fake
+SHALL record each call, throw an `Error` naming the method and path for an unanswered call, and
+keep no other state (DEC-4).
 
 #### Scenario: a documented answer through the client
 - **GIVEN** a fake over the toy's `paths` answering `GET /libraries/{t}/books/{aggregate_id}` with 200, a
   book and the version `v1`
 - **WHEN** a client over the fake's `fetch` reads book `b1` of tenant `t1`
-- **THEN** `orThrow` gives the book, `versionOf` gives `"v1"` quoted, and the fake recorded one call
-  with template `/libraries/{t}/books/{aggregate_id}` and parameters `t1`, `b1`
+- **THEN** `orThrow` gives the book, `versionOf` gives `"v1"` quoted (`ETag` from `headers.version`),
+  and the fake recorded one call (method, template, path parameters, the request) with template `/libraries/{t}/books/{aggregate_id}` and parameters `t1`, `b1`
 
 #### Scenario: a create answers its member id
 - **GIVEN** a fake answering `POST /libraries/{t}/books` with 201, a book and the location `b9`

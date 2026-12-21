@@ -1576,12 +1576,9 @@ to.
 
 An entry that sets `typescript-client = true` SHALL get `rp_client.ts`, the client runtime, and
 `rp_client_fake.ts`, its test fake, in its TypeScript folder; an entry that sets `typescript-client`
-to a folder path, relative to the folder of the `pyproject.toml` with the form of `typescript`,
-SHALL get them in that folder instead. Both files SHALL be written the same on every run and not
-exported from `index.ts`. The key SHALL be refused, before any step runs, on an entry without
-`typescript`, on an entry that does not hold `rp_service.ts` when several entries write TypeScript,
-on more than one entry, and when its folder path is not a relative path. Without the key nothing a
-target writes SHALL change. The module names `rp_client` and `rp_client_fake` SHALL be reserved.
+to a relative folder path SHALL get them in that folder instead. The key SHALL be refused, before any step runs, where it
+cannot be honoured (the scenarios name the cases). Without the key nothing a target writes SHALL
+change. The module names `rp_client` and `rp_client_fake` SHALL be reserved.
 
 #### Scenario: the toy asks for the runtime
 - **GIVEN** the toy's domain entry with `typescript-client = true`
@@ -1594,6 +1591,18 @@ target writes SHALL change. The module names `rp_client` and `rp_client_fake` SH
 - **WHEN** the second sets `typescript-client = true` and `rp-generate` runs
 - **THEN** it fails before writing anything, naming the second entry and `toolkit-typescript`
 
+#### Scenario: the key where it cannot be honoured
+- **GIVEN** an entry without `typescript` that sets `typescript-client`, or `typescript-client` set
+  on more than one entry
+- **WHEN** `rp-generate` runs
+- **THEN** it fails before any step runs, naming the entry and `typescript-client`
+
+#### Scenario: the files are the same and unexported
+- **GIVEN** an entry with `typescript-client` set
+- **WHEN** `rp-generate` runs on every run
+- **THEN** `rp_client.ts` and `rp_client_fake.ts` are written the same each time and `index.ts`
+  exports neither
+
 #### Scenario: no key, no change
 - **GIVEN** a consumer that does not set `typescript-client`
 - **WHEN** `rp-generate` runs
@@ -1601,7 +1610,8 @@ target writes SHALL change. The module names `rp_client` and `rp_client_fake` SH
 
 #### Scenario: the runtime in a folder of its own
 - **GIVEN** an entry with `typescript = "web/src/domain/generated"` and
-  `typescript-client = "web/src/adapters/api/generated"`
+  `typescript-client = "web/src/adapters/api/generated"`, a path relative to the folder of the
+  `pyproject.toml` with the form of `typescript`
 - **WHEN** `rp-generate` runs
 - **THEN** `rp_client.ts` and `rp_client_fake.ts` are in `web/src/adapters/api/generated`, the
   TypeScript folder holds neither, and the entry's manifest lists both at their new place
