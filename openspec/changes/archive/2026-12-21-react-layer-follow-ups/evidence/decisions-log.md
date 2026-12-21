@@ -80,3 +80,10 @@
   `^Book `, the class-and-id text that task 2.2 replaces with the label (a second site of RISK-6's kind:
   a UI test reading text the layer now changes). Fixed by selecting the dialog's list-item buttons; `make
   test-ui` alone passes (28). The whole gate runs again on the fix commit. Undo: revert the commit.
+- **D-13 (2026-12-21, lead, close).** Acceptance report merged as PR #1159 and the standing accept applied:
+  every criterion reads pass (the demo was offered and not run by hand, below LARGE; `make test-ui` stood in).
+  No docs owed. Archived by the lead after the review-cost record below. Undo: none needed.
+
+## Review cost
+
+Recorded in [review-cost.md](review-cost.md) (counts only).
