@@ -5,7 +5,7 @@ Stage 2, PR #1158 (merged by the merge command after this note).
 Merged PRs of this EPIC: #1152 (stage 1).
 
 ## Decided since the PLAN
-D-1 to D-12 (evidence/decisions-log.md, Delivery decisions). Findings under the floor of both stages are in D-6 and D-10.
+Twelve delivery decisions (evidence/decisions-log.md, Delivery decisions). Findings under the floor of both stages are in the stage 1 review entry and the epic-end review entry there.
 
 ## Open
 none
