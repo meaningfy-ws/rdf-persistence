@@ -551,7 +551,7 @@
     },
     {
       "path": "rdf_persistence_generation/templates/typescript/rp_react/detail.tsx",
-      "sha256": "6f640abb2c201a538df002fd7c45296349ef9ac66de749690e3372e931001438"
+      "sha256": "1a3be2948f66876d87230034e4285d467def1bb7ba1a16c21582226cf5d53d35"
     },
     {
       "path": "rdf_persistence_generation/templates/typescript/rp_react/fields.tsx",
@@ -583,7 +583,7 @@
     },
     {
       "path": "rdf_persistence_generation/templates/typescript/rp_react/panels.tsx",
-      "sha256": "8d27b59c873df3cc5a587fbacf91de91bc356a9195a7f675fd72b68aa3c929d2"
+      "sha256": "8334d0585031b693a45861d7175ec33ff9aff18b0762f51ee130f9e04faee2eb"
     },
     {
       "path": "rdf_persistence_generation/templates/typescript/rp_react/provider.tsx",
@@ -1201,7 +1201,7 @@
     },
     {
       "path": "web/src/domain/generated/rp_react/detail.tsx",
-      "sha256": "c62754b568e1cddceb296acc1fb0a1c4c31870fdd13d1d3a249359ab4e824bf4"
+      "sha256": "7f7d1967e17e5732b1fd8490db052863ba11c7edd7ff2d40305285ed585047fc"
     },
     {
       "path": "web/src/domain/generated/rp_react/fields.tsx",
@@ -1233,7 +1233,7 @@
     },
     {
       "path": "web/src/domain/generated/rp_react/panels.tsx",
-      "sha256": "e1a05bedab42bb9eaf6801bf520b7db90f5da85f3a23e6a136ae973d8c3de56c"
+      "sha256": "e4f7dbac3ae5267f29c8ed3efa854e10882880009c3f46c05150c3ec38265911"
     },
     {
       "path": "web/src/domain/generated/rp_react/provider.tsx",

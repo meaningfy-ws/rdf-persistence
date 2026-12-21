@@ -11,6 +11,7 @@ import { SILENT, asText, knownViewer, referenceId, refusalOf } from "./common";
 import type { Json } from "./common";
 import { useRemove, useResource } from "./hooks";
 import { useRegistered, useRenderers } from "./layer";
+import { Refusal } from "./refusal";
 import { itemId } from "./routes";
 import type { Field, Group } from "./shapes";
 
@@ -183,18 +184,7 @@ function DeleteDialog({ className, id, name, version, onOpen, onDeleted, onCance
   };
   let refusal: ReactNode = null;
   if (refused?.kind === "in-use") refusal = <InUseList problem={refused.problem} onOpen={onOpen} />;
-  else if (refused !== undefined) {
-    refusal = (
-      <>
-        <p role="alert">{refused.text || SILENT}</p>
-        {refused.conflict && (
-          <button type="button" onClick={() => void reload()}>
-            Reload
-          </button>
-        )}
-      </>
-    );
-  }
+  else if (refused !== undefined) refusal = <Refusal refused={refused} onReload={() => void reload()} />;
   return (
     <div role="dialog" aria-label={`Delete ${name}?`}>
       <p>{`Delete ${name}?`}</p>

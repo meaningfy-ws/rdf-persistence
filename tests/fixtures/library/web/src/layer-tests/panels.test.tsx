@@ -346,6 +346,20 @@ describe("the discussion", () => {
     expect((await screen.findByRole("alert")).textContent).toBe("You may not comment here.");
   });
 
+  it("shows a comment refused as a conflict as an alert, with no Reload", async () => {
+    mount({
+      [`GET ${BOOK_PATH}`]: read("reviewer"),
+      ...quiet,
+      [`POST ${BOOK_PATH}/comments`]: () => problem(409, "https://x.test/problems/conflict", "Conflict"),
+    });
+    await userEvent.type(await screen.findByRole("textbox", { name: "Comment" }), "Hello");
+    await userEvent.click(screen.getByRole("button", { name: "Post" }));
+    expect((await screen.findByRole("alert")).textContent, "the conflict text").toBe(
+      "This was changed since you opened it. Reloading discards your edits.",
+    );
+    expect(screen.queryByRole("button", { name: "Reload" }), "the composer cannot reload").toBeNull();
+  });
+
   it("adds the next page with Show more when a page is full", async () => {
     const page = (from: number) => ({
       comments: Array.from({ length: 50 }, (_, i) => ({ id: `https://x.test/c/${from + i}`, body_value: `Remark ${from + i}` })),
