@@ -60,9 +60,6 @@ initiatives:
     title: Clean, maintainable code
     group: structure
     epics:
-      - id: split-the-themes
-        summary: Split the twenty-two big modules into themes; next the breaking Tenancy bundle, then stage 3.
-        starts_after: []
       - id: generator-layers
         summary: The generator's eight oversized modules split, in two stages; the layers stay on #818 (#695, #698).
         starts_after: []
@@ -107,7 +104,7 @@ initiatives:
     epics:
       - id: public-faces
         summary: One face for the library, one for the service kit, and a default for rules (#860, #782); the rest of #946 stays there.
-        starts_after: [split-the-themes]
+        starts_after: []
       - id: performance-assessment
         summary: A load profile on Fuseki and a ranked list of costs; fixes follow as changes of their own (#1052, #971, #963, #252, #125).
         starts_after: []
