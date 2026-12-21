@@ -29,8 +29,10 @@ from rdf_persistence.api.entrypoints.kit_arguments import (
     workflows_of,
 )
 from rdf_persistence.api.entrypoints.kit_arguments import write_transformers as transformers_of
+from rdf_persistence.api.entrypoints.kit_sparql import gated_sparql
 from rdf_persistence.api.services.aggregates import Aggregates
 from rdf_persistence.api.services.documents import Documents
+from rdf_persistence.api.services.gated_sparql import GatedSparql
 from rdf_persistence.collaboration.domain.generated import (
     rp_collections,
     rp_discussion,
@@ -122,6 +124,7 @@ class KitParts:
     event_bus: EventBus | None
     hub: EventHub
     relay: Relay
+    sparql: GatedSparql
 
 
 def _wrapped_stores(
@@ -264,6 +267,7 @@ def wire(
     )
     hub = EventHub(events=toolkit_settings.events)
     return KitParts(
+        sparql=gated_sparql(view, documents, tenancy, iris, toolkit_settings),
         refusal_problems=checked_problems,
         view=view,
         toolkit=toolkit_settings,

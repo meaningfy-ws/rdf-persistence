@@ -323,6 +323,7 @@ LAYOUT: tuple[Move, ...] = (
             "file_hooks",  # file-routes-per-class D-6
             "multipart_upload",  # split-the-api-kit D-9 (its fallback: file_upload was over 300)
             "multipart_stream",  # file-routes-per-class D-10
+            "gated_sparql",  # gated-sparql-graphql D-4
         ),
     ),
     *_rows(
@@ -352,6 +353,7 @@ LAYOUT: tuple[Move, ...] = (
             "kit_access",  # split-the-api-kit D-2
             "kit_tenants",  # split-the-api-kit D-2
             "kit_files",  # split-the-api-kit D-2
+            "kit_sparql",  # gated-sparql-graphql D-4 (kit_wiring was at its ceiling)
             "file_commit",  # file-routes-per-class D-8
             "kit_lookup",  # split-the-api-kit D-2
             "kit_collaboration",  # split-the-api-kit D-2

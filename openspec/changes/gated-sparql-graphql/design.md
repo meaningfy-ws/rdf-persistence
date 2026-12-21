@@ -640,6 +640,27 @@ Undo: none, a record.
   records 0.00 s for the 14 KiB nested text). Upstream (external, rdflib): no issue filed, it is
   parser depth, not a defect for us. Undo: none.
 
+### D-17
+
+**Task 1.5: where the built `GatedSparql` differs from D-4.** Accepted, each as the smallest way
+to keep the layers:
+
+1. `GatedSparql` takes a `SparqlBounds` Protocol, not the generated `SparqlSettings` (a service
+   may not import `api.entrypoints`); `SparqlSettings` satisfies it. Generating the class into a
+   services layer (as `LimitSettings`) was the alternative; not done, the Protocol is smaller.
+2. A fifth constructor argument, `targets: frozenset[str]` (the served classes' IRIs and their
+   descendants), since D-4's four cannot carry them.
+3. The database name is `tenancy.database_of(tenant)` (what `migration_runner` and the sessions
+   use, `iris.resource_name`), not `access.database_name`: `CallerAccess` has no such field.
+4. `Accept` is read with `mimeparse.quality` (`negotiation.py` is an entrypoint module); no header
+   is "anything", a malformed one `NotAcceptable`.
+5. An empty tenant (no readable aggregate graph) gives `[EMPTY_GRAPH]` without provenance (TC-1.5-3).
+6. The wiring is `api/entrypoints/kit_sparql.py` (`kit_wiring.py` is at its size ceiling, raised by
+   4); `kit.sparql.refused_predicates` is a public attribute. On the toy schema it holds
+   `fileKey`, `databaseName`, `storeName`, `pendingSince`, `relayedAt`, `publicationFailed`.
+
+Undo: none.
+
 ### D-13
 
 **Task 0.3: the archive of `graphql-read-api`.** Already done: `openspec/changes/archive/2026-12-05-graphql-read-api`

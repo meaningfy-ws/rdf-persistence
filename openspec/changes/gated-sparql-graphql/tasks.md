@@ -146,7 +146,7 @@ changed); the review set and the checker; GitNexus `detect_changes`; PR into `de
   | TC-1.4-5 | `ToolkitStore` over a store raising `BadQuery` | `BadQuery`, not `SparqlError` |
   | TC-1.4-6 | `TracedStore`, graphs of three | one span; `rp.sparql.graphs == 3`; no graph IRI in any attribute |
 
-- [ ] 1.5 The gated call ([D-4](design.md#d-4)), after 1.2, 1.3, 1.4. Tier unit. Layer services.
+- [x] 1.5 The gated call ([D-4](design.md#d-4)), after 1.2, 1.3, 1.4. Tier unit. Layer services.
   Files: `api/services/gated_sparql.py` (new), the kit's constructor (`kit.sparql`,
   `refused_predicates`), `tests/unit/api/test_gated_sparql.py` (new). Test first: TC-1.5-1, red
   with `ModuleNotFoundError`. A `FakeStore` holds the toy tenant of the worked example; the policy
