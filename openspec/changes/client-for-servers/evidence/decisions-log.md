@@ -35,3 +35,24 @@
 - **D-8 (stage 1, task 1.5). Two how-to pages outside the task's list corrected.** `howto/generate`
   and `howto/react-layer` said the client lands in the TypeScript folder; they now say "or the
   client folder". A docs claim that the change made false, so in scope. Undo: revert the two edits.
+- **D-9 (stage 2). Builders one after another in the stage worktree; GitNexus not run.** 2.1 edits
+  a manifest input (stops pytest until `make generate`), so 2.1, 2.2 and 2.3 ran in order in the
+  stage's own worktree, each builder running `make generate` there; the lead did `uv lock` and
+  `uv sync` once. Index stale and reindex slot is the coordinator's, as D-4 of stage 1; impact by
+  reading callers (`start_on_loopback`, `serve_on_loopback` of `tests/loopback.py`: client and `ui`
+  lanes only; signatures kept). Nothing HIGH. Undo: none.
+- **D-10 (stage 2, task 2.1). Fake details D-6 leaves open.** `StatusOf` takes numeric statuses
+  only (not `default`); an unmatched call is recorded with `template: ""` and empty `params` before
+  the throw. TC-2.1a red was seen on the Python side (`ImportError`), not as a TypeScript run
+  against the old template. Undo: widen `StatusOf` if a consumer needs `default`.
+- **D-11 (stage 2, task 2.2). `LoopbackError` imported eagerly in `rdf_persistence.testkit`**, like
+  `TokenRefusedError` (no heavy import); `serve_on_loopback` and `Loopback` are lazy and uvicorn
+  loads only inside `loopback.py`. TC-2.2c builds a bare `FastAPI()` after the sleep, since a
+  `ToyService` build overran the join window. Undo: make the name lazy.
+- **D-12 (stage 2). The `dev` group keeps its `uvicorn` line.** The open item asks whether `dev`
+  installs the `testkit` extra; it was not verified that it does, and the toy's tests need uvicorn
+  either way, so the line stays (same pin in both places). Undo: delete the `dev` line once `dev`
+  installs the extra.
+- **D-13 (stage 2, task 2.3). `reference/upgrade-notes.adoc` and `questions.adoc` unchanged.** The
+  new `uvicorn` in the `testkit` extra breaks nothing; the section extends the existing TypeScript
+  how-to question. Undo: add a line.
