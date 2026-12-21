@@ -896,13 +896,13 @@ selects or its coverage floor.
 
 ### Requirement: A module holds at most 300 lines
 
-Every Python module of `rdf_persistence/` and `rdf_persistence_generation/` SHALL hold at most 300
-lines, counted as the lines of its text. A module under a `generated` package SHALL NOT be
-counted, since it is written by the generator. A module MAY be exempt only when it holds one
-concern that cannot be split, with the reason written beside the exemption. A module over the
-limit MAY be listed with a ceiling, the number of lines it may not pass, until it is split; a
-listed module at or under the limit, or no longer present, SHALL be dropped from the list. The
-unit tests SHALL check every rule of this requirement.
+Every Python module of `rdf_persistence/`, `rdf_persistence_generation/` and the toolkit's
+test-control distribution SHALL hold at most 300 lines, counted as the lines of its text. A module
+under a `generated` package SHALL NOT be counted, since it is written by the generator. A module MAY
+be exempt only when it holds one concern that cannot be split, with the reason written beside the
+exemption. A module over the limit MAY be listed with a ceiling, the number of lines it may not
+pass, until it is split; a listed module at or under the limit, or no longer present, SHALL be
+dropped from the list. The unit tests SHALL check every rule of this requirement.
 
 #### Scenario: a new module over the limit
 - **WHEN** a module of 301 lines that is not listed is added to `rdf_persistence/`
@@ -911,6 +911,10 @@ unit tests SHALL check every rule of this requirement.
 #### Scenario: a module at the limit
 - **WHEN** a module of `rdf_persistence_generation/` holds exactly 300 lines
 - **THEN** the size check passes
+
+#### Scenario: a module of the test-control distribution over the limit
+- **WHEN** a module of 301 lines that is not listed is added to the test-control distribution's package
+- **THEN** the unit tests fail and name the module and its line count
 
 #### Scenario: a listed module grows past its ceiling
 - **GIVEN** a module listed with a ceiling of 2188 lines

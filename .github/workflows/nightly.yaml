@@ -1,10 +1,10 @@
 # Nightly workflow for RDF Persistence: the full test suite on develop
 # ============================================================================
-# The PR gate (ci.yaml) runs the static checks and the feature tests only
-# (ci-minimal-gate DEC-2); the unit shards, the feature shards (as in the PR gate,
-# here recording their durations), the generator's tests, the durations job that
-# merges every lane's durations for the next run, and the SonarCloud scan run
-# here, once a day on develop and by hand
+# The PR gate (ci.yaml) runs the static checks only; every test lane runs
+# here: the unit and feature shards (recording their durations), the generator's
+# tests, the typed client, the UI, the example, the durations job that
+# merges every lane's durations for the next run, and the SonarCloud scan,
+# once a day on develop and by hand
 # (`gh workflow run nightly.yaml --ref develop`). Locally, `make check-all`
 # runs them before every PR, slow tests included. Thin workflow (D12): every
 # step calls a `make` target. No container, e2e or Fuseki work runs here.
@@ -17,8 +17,8 @@ name: Nightly
 
 on:
   schedule:
-    # 02:00 UTC. GitHub runs a schedule from the default branch, main, so this file must be on
-    # main and every job checks out develop; a dispatch checks out the ref it was given.
+    # 02:00 UTC. GitHub runs a schedule from the default branch, develop, and every job checks
+    # out develop; a dispatch checks out the ref it was given.
     - cron: "0 2 * * *"
   workflow_dispatch:
 
@@ -73,7 +73,7 @@ jobs:
           path: temp/durations/
           if-no-files-found: ignore
 
-  # The feature tests, sharded as in the PR gate (ci.yaml), so the nightly records their durations.
+  # The feature tests, sharded; the nightly records their durations.
   feature-shard:
     name: Feature tests ${{ matrix.group }}/3
     runs-on: ubuntu-latest
@@ -235,6 +235,60 @@ jobs:
         with:
           node-version: "22"
       - run: make check-example-release
+
+  # The three lanes moved here from the PR gate: the typed client, the React app in Chromium, and
+  # the toy-library tutorial built from the working tree.
+  client:
+    name: Client (typed TypeScript client tests)
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event_name == 'schedule' && 'develop' || github.ref }}
+      - uses: ./.github/actions/setup
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: tests/client/package-lock.json
+      - run: make test-client
+
+  ui:
+    name: UI (the React app in Chromium)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event_name == 'schedule' && 'develop' || github.ref }}
+      - uses: ./.github/actions/setup
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: tests/fixtures/library/web/package-lock.json
+      - run: make ui-browsers build-web test-ui
+
+  example:
+    name: Example (the toy-library tutorial)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event_name == 'schedule' && 'develop' || github.ref }}
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: astral-sh/setup-uv@v6
+        with:
+          enable-cache: true
+          cache-suffix: example
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - run: make check-example
 
   # The generator's own pyramid (tests/generator), measured against rdf_persistence_generation
   # alone. Node is for the tests that run tsc on the generated TypeScript.
