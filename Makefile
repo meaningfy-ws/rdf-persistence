@@ -598,7 +598,14 @@ install-antora: ## Install the Antora doc toolchain (npm) in docs/
 
 build-docs: ## Build the documentation site to docs/build/site/
 	@ echo -e "$(BUILD_PRINT)$(ICON_PROGRESS) Building docs$(END_BUILD_PRINT)"
-	@ cd $(DOCS_DIR) && npx antora --fetch --log-failure-level=warn antora-playbook.local.yml
+	@ playbook=antora-playbook.local.yml; \
+	if [ -f $(REPO_ROOT)/.git ]; then \
+		playbook=.playbook.worktree.yml; \
+		main=$$(dirname "$$(git rev-parse --path-format=absolute --git-common-dir)"); \
+		sed -e "s|url: ./..|url: $$main|" -e "s|branches: \[HEAD\]|branches: [$$(git branch --show-current)]|" \
+			$(DOCS_DIR)/antora-playbook.local.yml > $(DOCS_DIR)/$$playbook; \
+	fi; \
+	cd $(DOCS_DIR) && npx antora --fetch --log-failure-level=warn $$playbook; code=$$?; rm -f .playbook.worktree.yml; exit $$code
 	@ echo -e "$(BUILD_PRINT)$(ICON_DONE) Docs built at $(DOCS_SITE)$(END_BUILD_PRINT)"
 
 preview-docs: build-docs ## Build then serve docs at http://localhost:$(DOCS_PORT) (47381 by default)

@@ -8054,6 +8054,7 @@ tests/unit/testkit/test_testkit_lazy_import.py::test_assert_isomorphic_is_a_publ
 tests/unit/testkit/test_testkit_lazy_import.py::test_assert_isomorphic_loads_without_a_warning_or_the_generator,scenario,rp-testkit,The generator's test helpers live with the generator,the testkit alone,high,marker
 tests/unit/testkit/test_testkit_lazy_import.py::test_every_name_of_all_resolves,capability,rp-testkit,,,medium,marker
 tests/unit/testkit/test_testkit_lazy_import.py::test_file_key_is_a_public_lazily_loaded_testkit_name,requirement,rp-testkit,A test signer's key can be kept in a file,,medium,marker
+tests/unit/testkit/test_testkit_lazy_import.py::test_issuer_is_the_public_issuer_the_signer_signs_for,capability,rp-testkit,,,medium,marker
 tests/unit/testkit/test_testkit_lazy_import.py::test_missing_extra_names_the_extra,requirement,rp-testkit,Adapters are tested against real containers,,high,marker
 tests/unit/testkit/test_testkit_lazy_import.py::test_prohibit_is_a_public_lazily_loaded_testkit_name,requirement,rp-testkit,A test prohibits one aggregate for one principal,,medium,marker
 tests/unit/testkit/test_testkit_lazy_import.py::test_testkit_root_does_not_import_testcontainers,requirement,rp-testkit,Adapters are tested against real containers,,high,marker
@@ -8297,6 +8298,7 @@ tests/unit/tooling/test_lanes.py::test_a_recording_lane_copies_a_file_it_wrote_a
 tests/unit/tooling/test_lanes.py::test_a_run_without_workers_holds_one_slot,requirement,rp-developer-checks,The heavy lanes run through the testkit's queue,,high,marker
 tests/unit/tooling/test_lanes.py::test_a_scheduled_nightly_run_checks_out_develop,requirement,rp-developer-checks,"CI runs the static checks and the tests in parallel jobs, without containers",,high,marker
 tests/unit/tooling/test_lanes.py::test_a_shard_runs_one_balanced_group_without_the_floor,requirement,rp-developer-checks,"CI runs the static checks and the tests in parallel jobs, without containers",,medium,marker
+tests/unit/tooling/test_lanes.py::test_build_docs_builds_from_a_linked_worktree,requirement,rp-developer-checks,"CI runs the static checks and the tests in parallel jobs, without containers",,high,marker
 tests/unit/tooling/test_lanes.py::test_check_all_stops_a_lane_after_five_failures_and_a_plain_lane_runs_to_the_end,capability,rp-developer-checks,,,medium,marker
 tests/unit/tooling/test_lanes.py::test_check_quality_runs_the_cheap_checks_before_the_type_checks,capability,rp-developer-checks,,,medium,marker
 tests/unit/tooling/test_lanes.py::test_durations_combine_merges_the_lane_files_onto_the_committed_file,scenario,rp-developer-checks,Shards are balanced on durations the nightly keeps fresh,a failed shard,high,marker
