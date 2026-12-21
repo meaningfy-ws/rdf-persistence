@@ -126,7 +126,7 @@ goes back to the planner. Expected, and not drift (additive, from
     `docs/modules/ROOT/pages/questions.adoc` (the question), `:page-checked:` moved on each.
   - Done: `make check-docs` green (the checker).
 
-- [ ] 1.7 **Close (lead).** CHANGELOG *Unreleased* *Added* (the filter; the `q`/`q_in` reserved
+- [x] 1.7 **Close (lead).** CHANGELOG *Unreleased* *Added* (the filter; the `q`/`q_in` reserved
   names, RISK-3). Scenario-map rows, every ADDED scenario named (`make check-map`). `make reindex-graph`,
   GitNexus `detect_changes`; `make check-all`; `make test-containers`; review set and checker;
   PR into `develop`. Answer #992 with the link to `#list-screen` and #880 with the release.

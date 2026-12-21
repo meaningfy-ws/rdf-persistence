@@ -1,4 +1,4 @@
-# Hand-over: search-in-list-screens, stage 1 closed, the close is next
+# Hand-over: search-in-list-screens, archived 2026-12-21, nothing next
 
 ## Done
 
@@ -31,12 +31,9 @@ none
 
 ## Next
 
-The archive of `search-in-list-screens`, spec sync per `spec-stewardship`: merge the spec delta
-(`rp-service-api`) into `openspec/specs/`, archive the change, then the close-out. The acceptance is
-written (`evidence/acceptance.md`, every criterion pass, the owner's standing accept of 2026-12-20);
-no docs stage is owed (stage 1 wrote the docs). Answering #992 (link to `#list-screen`) and #880 (in
-the next release) and closing both needs the owner's yes: raise it as a Needs-you item, send nothing.
-A release is never part of the close.
+None. The delta of `rp-service-api` is merged into `openspec/specs/` and the change is archived
+(the archive PR carries `Closes #880` and `Closes #992`, both served in full per the acceptance
+report). Answering the two issues and any release wait on the owner; nothing was sent.
 
 ## Prompt
 
