@@ -36,10 +36,9 @@ change:search-in-list-screens:rp-service-api/spec.md:A listing matches a text in
 change:search:rp-catalogue/spec.md:Search finds aggregates by the words in their text
 change:search:rp-metamodel/spec.md:A class marks its search slots
 change:search:rp-service-api/spec.md:The router serves a search across types
-change:split-the-themes:rp-developer-checks/spec.md:A module holds at most 300 lines
-change:split-the-themes:rp-messages/spec.md:An activity id is minted in one place
-change:split-the-themes:rp-package-boundaries/spec.md:A theme module's concerns live in parts behind its face
-change:split-the-themes:rp-tenancy/spec.md:Tenancy is built from the session invariants and one options bundle
+spec:rp-messages:An activity id is minted in one place
+spec:rp-package-boundaries:A theme module's concerns live in parts behind its face
+spec:rp-tenancy:Tenancy is built from the session invariants and one options bundle
 spec:rp-access:A caller learns the roles it holds on an aggregate
 spec:rp-access:Access is checked below every surface
 spec:rp-access:Application data is decided by global roles

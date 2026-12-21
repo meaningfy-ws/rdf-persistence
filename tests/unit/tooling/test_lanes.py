@@ -965,15 +965,11 @@ def test_the_pr_gate_runs_the_static_checks_and_the_feature_tests_only() -> None
     assert _jobs(ci) == [
         "style",
         "types",
-        "client",
-        "ui",
         "architecture",
         "spec-docs-generation",
-        "feature-shard",
-        "feature",
-        "example",
     ]
     assert "make test-unit" not in ci, "the PR gate runs no unit lane"
+    assert "make test-feature" not in ci, "the PR gate runs no feature lane"
     assert "make test-generator" not in ci, "the PR gate runs no generator tests"
 
 
@@ -985,9 +981,7 @@ def test_the_pr_gate_runs_the_static_checks_and_the_feature_tests_only() -> None
 def test_the_example_job_stands_alone_and_a_change_to_the_example_runs_it() -> None:
     """toy-library-example T8: no setup action, its own cache, its own target; examples/ is not ignored."""
     ci = _workflow("ci.yaml")
-    match = re.search(r"^  example:\n(.*?)(?=^  \S|\Z)", ci, re.DOTALL | re.MULTILINE)
-    assert match, "ci.yaml has no job example"
-    job = match.group(1)
+    job = _ci_job("example")
     ignored = re.search(r"paths-ignore:\n((?:\s+- .*\n)+)", ci)
     assert ignored, "ci.yaml has no paths-ignore"
 
@@ -1009,9 +1003,9 @@ def test_the_example_job_stands_alone_and_a_change_to_the_example_runs_it() -> N
 )
 def test_the_jobs_that_run_node_tools_set_up_node_22_first(job: str, command: str) -> None:
     """typed-ts-client D-7: the client job and the types job set up Node 22 before their target."""
-    ci = _workflow("ci.yaml")
-    match = re.search(rf"^  {job}:\n(.*?)(?=^  \S|\Z)", ci, re.DOTALL | re.MULTILINE)
-    assert match, f"ci.yaml has no job {job}"
+    file = "ci.yaml" if job == "types" else "nightly.yaml"
+    match = re.search(rf"^  {job}:\n(.*?)(?=^  \S|\Z)", _workflow(file), re.DOTALL | re.MULTILINE)
+    assert match, f"{file} has no job {job}"
     steps = re.split(r"^      - ", match.group(1), flags=re.MULTILINE)[1:]
     setup = [
         i for i, s in enumerate(steps) if "actions/setup-node" in s and 'node-version: "22"' in s
@@ -1038,6 +1032,15 @@ def test_the_docs_build_fails_on_a_warning_and_the_example_runs_the_docs_workflo
         assert '"examples/**"' in paths, "a change under examples/ must run the docs workflow"
 
 
+def test_build_docs_builds_from_a_linked_worktree() -> None:
+    """Antora refuses a linked worktree (`.git` is a file): the target points it at the main repository."""
+    build = " ".join(recipe_of("build-docs"))
+
+    assert "-f $(REPO_ROOT)/.git" in build, "build-docs must detect a linked worktree"
+    assert "--git-common-dir" in build, "build-docs must read the main repository from a worktree"
+    assert "rm -f .playbook.worktree.yml" in build, "the throwaway playbook must not stay behind"
+
+
 def test_the_pr_gate_runs_on_pull_requests_only() -> None:
     """ci-minimal-gate DEC-1: the merge into develop does not run the gate again."""
     assert _triggers(_workflow("ci.yaml")) == ["pull_request"]
@@ -1049,12 +1052,15 @@ def test_the_full_suite_runs_nightly_and_by_hand() -> None:
 
     assert sorted(_triggers(nightly)) == ["schedule", "workflow_dispatch"]
     assert sorted(_jobs(nightly)) == [
+        "client",
         "durations",
+        "example",
         "example-release",
         "feature",
         "feature-shard",
         "sonar",
         "test-generator",
+        "ui",
         "unit",
         "unit-shard",
     ]
@@ -1065,7 +1071,7 @@ def test_a_scheduled_nightly_run_checks_out_develop() -> None:
     nightly = _workflow("nightly.yaml")
     ref = "ref: ${{ github.event_name == 'schedule' && 'develop' || github.ref }}"
 
-    assert nightly.count("uses: actions/checkout@v4") == nightly.count(ref) == 8
+    assert nightly.count("uses: actions/checkout@v4") == nightly.count(ref) == 11
 
 
 def _ci_job(name: str) -> str:

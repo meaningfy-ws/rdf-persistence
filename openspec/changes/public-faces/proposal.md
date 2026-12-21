@@ -21,7 +21,7 @@ role definitions); toolkit critical review findings F-P0-004, F-P1A-007, F-P7-01
 `split-the-api-kit` DEC-3, DEC-10, DEC-11 (archived); `generator-boundary` (archived, it decided
 what the schema configures).
 
-**Starts after:** `split-the-themes` archived
+**Starts after:** none (its one wait, split-the-themes, was archived 2026-12-21)
 
 ## Appetite
 
@@ -124,7 +124,7 @@ Cut, not in the stages: the two bundles (DEC-4) and the router (DEC-6); see No-g
 - **DEC-7: what #946 gives this EPIC, and what it keeps.** Taken: the name lists (DEC-2). Not
   taken: the keywords (DEC-4), the router items (DEC-6) and the items named under No-gos; #946
   stays open for them, its taken box ticked when this EPIC archives.
-- **DEC-8: waits and release.** Starts after `split-the-themes` in whole, because its task 2.5
+- **DEC-8: waits and release.** Waits for `split-the-themes` in whole (archived 2026-12-21), because its task 2.5
   breaks `Tenancy`'s constructor and edits the root lists and the kit's construction, and its
   stage 3 changes the module rows of the root names. Both stages ship in one release, with
   one migration note, so a composition root changes once. `mcp-surface` stage 3 and later
