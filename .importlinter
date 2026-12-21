@@ -243,6 +243,7 @@ layers =
     render
     generator
     fields
+    faces
     overrides | modules | aliases
 exhaustive = true
 

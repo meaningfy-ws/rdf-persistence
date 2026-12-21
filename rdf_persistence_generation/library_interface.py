@@ -13,10 +13,12 @@ import-linter contract.
   refuse what start-up would refuse and shape no output, so they are not inputs.
 - ``TESTKIT_ONLY``: modules allowed only under ``rdf_persistence_generation/testkit/``, where the
   conformance kit must read a body exactly as the server does.
-- ``FACADE_READERS``: importers allowed to import the ``rdf_persistence`` facade itself.
+- ``FACADE_READERS``: importers allowed to import the two faces themselves: ``rdf_persistence``
+  and the service face, ``SERVICE_FACE``.
 """
 
 LIBRARY = "rdf_persistence"
+SERVICE_FACE = f"{LIBRARY}.api"
 
 READING: tuple[str, ...] = (
     "rdf_persistence.schema.services.schema",
@@ -65,7 +67,7 @@ def is_generated(module: str) -> bool:
 
 def is_allowed(importer: str, module: str) -> bool:
     """True when ``importer`` may import ``module`` across the interface."""
-    if module == LIBRARY:
+    if module in (LIBRARY, SERVICE_FACE):
         return importer in FACADE_READERS
     if not module.startswith(LIBRARY + "."):
         return True
