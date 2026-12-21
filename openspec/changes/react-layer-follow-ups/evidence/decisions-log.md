@@ -57,3 +57,15 @@
   case, 2.4 no Download without `content`, 2.6 no checkboxes without roles. Review and checker run before the
   one full-gates run of the stage, so a fix does not cost a second run; the epic-end set (correctness, design)
   runs here because this is the last stage.
+- **D-10 (2026-12-21, lead, epic-end review).** `result: stage=2 role=reviewer lens=correctness findings=5
+  critical=0 accepted=0`; `result: stage=2 role=reviewer lens=design findings=6 critical=0 accepted=0`. No
+  Critical, so no fix pass. Under the floor, kept here since nothing leaves the repository: (a) `DownloadButton`
+  in `detail.tsx` calls `orThrow` outside `layer.guard`, so a 401 on Download does not reach `onUnauthorised`;
+  (b) `revokeObjectURL` runs right after `link.click()`, which some browsers may abort before the save starts;
+  (c) the toy's own `ScanContent` page and its comment "the layer's detail offers none" now duplicate and
+  contradict the layer's Download; (d) `DownloadButton` reads the registry and calls the client in
+  `detail.tsx`, the only component that does; (e) `SubList.pages` is typed as a union, so `panels.tsx`
+  narrows with `in`; (f) references render as adjacent spans with no separator; `key={ref}` repeats for a
+  duplicate reference; (g) typo "stream:its" and a dead `fillPath(route ?? "")` fallback in `hooks.ts`; (h)
+  two new 403 tests assert before the answer is handled, and no test that Download is disabled while
+  pending (INV-4's second half).
