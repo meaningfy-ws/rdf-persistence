@@ -833,12 +833,10 @@ import the new package outside these shims.
 
 `rdf_persistence.testkit.serve_on_loopback(build, ceiling=10.0)` SHALL be a context manager that
 calls `build` in a server thread, serves the ASGI application it returns with uvicorn on a free
-port of 127.0.0.1, gives a handle with the `base_url` and the built `app` once the server has
-started, and stops the server and joins its thread on exit. It SHALL raise `LoopbackError` naming
-the port when the server does not start within `ceiling` seconds, naming the error when `build` or
-the server raises, and naming the thread when it is still alive after the stop, which it waits for at least 10 seconds, or `ceiling` if longer.
-uvicorn SHALL come with the extra `rdf-persistence[testkit]`, and importing
-`rdf_persistence.testkit` SHALL not import uvicorn (DEC-5).
+port of 127.0.0.1, gives a handle with `base_url` and `app`, and stops the server and joins its
+thread on exit. It SHALL raise `LoopbackError` on a failure, naming what its
+scenarios name. uvicorn SHALL come with the extra `rdf-persistence[testkit]`, never imported by
+`rdf_persistence.testkit` (DEC-5).
 
 #### Scenario: an installed service over HTTP
 - **GIVEN** a `build` that returns a FastAPI application made with `install_service` over the
@@ -846,6 +844,11 @@ uvicorn SHALL come with the extra `rdf-persistence[testkit]`, and importing
 - **WHEN** a test enters `serve_on_loopback(build)` and reads `/openapi.json` from its `base_url`
 - **THEN** the answer is 200 with the application's document, and after the exit nothing listens on
   the port and the server thread is gone
+
+#### Scenario: a server that raises
+- **GIVEN** a server that raises while running
+- **WHEN** a test enters `serve_on_loopback(build)`
+- **THEN** it raises `LoopbackError` naming the error
 
 #### Scenario: an application that fails to build
 - **GIVEN** a `build` that raises `ValueError("bad")`
@@ -857,6 +860,12 @@ uvicorn SHALL come with the extra `rdf-persistence[testkit]`, and importing
   seconds and shorter than twice it
 - **WHEN** a test enters `serve_on_loopback(build, ceiling=0.2)`
 - **THEN** it raises `LoopbackError` naming `127.0.0.1` and the port
+
+#### Scenario: a thread still alive after the stop
+- **GIVEN** a server thread that is still alive after the stop, which the launcher waits for at
+  least 10 seconds, or `ceiling` if longer
+- **WHEN** the test exits `serve_on_loopback`
+- **THEN** it raises `LoopbackError` naming the thread
 
 #### Scenario: the testkit loads without the server
 - **WHEN** a fresh interpreter imports `rdf_persistence.testkit`
