@@ -193,9 +193,9 @@ GitNexus `impact` on the stage's edited symbols (stage 1: `_write_typescript`, `
   the runtime is "written beside a target's types"; a delta cannot change a Purpose. At archive,
   `spec-stewardship` rewrites it to "in the folder its entry names" and adds the fake. Why: the
   truth must not contradict D-3.
-- [ ] **uvicorn in the `dev` group.** Once the `testkit` extra carries it, the `dev` group's line
+- [x] **uvicorn in the `dev` group.** Once the `testkit` extra carries it, the `dev` group's line
   (`pyproject.toml:95`) may go if `dev` installs the extra; the lead checks at task 2.2. Why: one pin
-  in one place.
+  in one place. Done at the close: the line is dropped, [D-19](evidence/decisions-log.md).
 
 ## Roadmap
 
