@@ -1,4 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import type { QueryClient } from "@tanstack/react-query";
 
 import { ApiError, memberIdOf, orThrow, versionOf } from "../rp_client";
 import type { Problem, ThreadPage, TransitionPage } from "../rp_service";
@@ -188,6 +189,28 @@ export function useEventsTarget(): { url: string; token: () => string | undefine
   const { events, params, baseUrl, token } = useLayer();
   if (events === undefined) return undefined;
   return { url: `${baseUrl.replace(/\/+$/, "")}${fillPath(events, params)}`, token };
+}
+
+// ---- refreshing
+
+type ReadKind = "list" | "member" | "comments" | "transitions" | "referrers";
+const ALL_KINDS: ReadKind[] = ["list", "member", "comments", "transitions", "referrers"];
+
+/** Rereads the class's reads of these kinds; with an `id`, every kind but `list` only for that member. Never the behaviour files. */
+function refreshReads(queries: QueryClient, className: string, kinds: ReadKind[], id?: string): Promise<void> {
+  return queries.invalidateQueries({
+    predicate: ({ queryKey: key }) =>
+      key[0] === "rp" &&
+      key[1] === className &&
+      kinds.includes(key[2] as ReadKind) &&
+      (id === undefined || key[2] === "list" || key[3] === id),
+  });
+}
+
+/** `refresh(className)` rereads every read of the class; `refresh(className, id)` that member's reads, not the lists. */
+export function useRefresh(): (className: string, id?: string) => Promise<void> {
+  const queries = useQueryClient();
+  return (className, id) => refreshReads(queries, className, id === undefined ? ALL_KINDS : ALL_KINDS.filter((kind) => kind !== "list"), id);
 }
 
 // ---- writes

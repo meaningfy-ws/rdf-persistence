@@ -14,7 +14,7 @@ export type { ResourceDetailProps } from "./detail";
 export { useBehaviour } from "./behaviour";
 export type { Behaviour } from "./behaviour";
 export type { Status } from "./common";
-export { useComment, useCreate, useMove, useRemove, useReplace, useResource, useResourceList } from "./hooks";
+export { useComment, useCreate, useMove, useRefresh, useRemove, useReplace, useResource, useResourceList } from "./hooks";
 export type { Item, ListOptions, ListResult, ResourceResult } from "./hooks";
 export { useRpClient } from "./layer";
 export { RpLayerProvider } from "./provider";

@@ -15,6 +15,7 @@ import {
   useComment,
   useCreate,
   useMove,
+  useRefresh,
   useRemove,
   useReplace,
   useResource,
@@ -323,5 +324,27 @@ describe("the mutations", () => {
       await result.current[1].mutateAsync({ id: "b1", body: BODY, version: '"v3"' });
     });
     await waitFor(() => expect(service.calls("/libraries/t1/books"), "the list is read again").toHaveLength(2));
+  });
+});
+
+describe("useRefresh", () => {
+  it.each([
+    ["a member", "b1", 1, 2],
+    ["a class", undefined, 2, 2],
+  ] as const)("refreshing %s rereads the right reads", async (_name, id, lists, members) => {
+    const service = fakeService({
+      "/libraries/t1/books": () => Response.json({ items: [] }),
+      "/libraries/t1/books/b1": () => Response.json({}, { headers: { ETag: '"v1"' } }),
+    });
+    vi.stubGlobal("fetch", service.fetchFn);
+    const { wrapper } = harness(service.fetchFn);
+    const { result } = renderHook(() => [useResourceList("Book", {}), useResource("Book", "b1"), useRefresh()] as const, { wrapper });
+    await waitFor(() => expect(result.current[1].status).toBe("ready"));
+    await waitFor(() => expect(result.current[0].status).toBe("ready"));
+    await act(async () => {
+      await result.current[2]("Book", id);
+    });
+    await waitFor(() => expect(service.calls("/libraries/t1/books/b1"), "the member is read again").toHaveLength(members));
+    expect(service.calls("/libraries/t1/books"), "the list reads").toHaveLength(lists);
   });
 });
