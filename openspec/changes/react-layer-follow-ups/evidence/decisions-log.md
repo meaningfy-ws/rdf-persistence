@@ -44,3 +44,9 @@
   item 8, the reference page still says a delete rereads "every read of the class" after D-6. Fixed by one docs
   fixer (this also closes floor line (c)), then `make check-all` once more on the head commit. The
   gate run started on `385de9e76` was stopped by PID before the docs commit, to avoid a second full run.
+- **D-8 (2026-12-21, lead, stage 2 start).** Task 2.0 holds: `ThreadPage` in the toy's `rp_service.ts` has
+  `authors` (`PersonName`: `principal`, `display_name`), `audience_roles`, `caller_roles` (RISK-3 clear).
+  `impact` (upstream, after `make reindex-graph`, uptime load 13.4): `useSubList` LOW (7 impacted, 3 direct),
+  `ResourceDetail` no callers resolved (UNKNOWN, a component; the toy and tests use it). No HIGH or CRITICAL.
+  Boxes 1.0 to 1.10 ticked here, at the stage's start, so the merge guard sees no change after the gates.
+  Builders run one at a time in the stage worktree (as D-2).
