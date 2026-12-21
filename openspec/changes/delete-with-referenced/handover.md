@@ -1,5 +1,10 @@
 # Hand-over: delete-with-referenced, after stage 1
 
+**Close, step 1 (accept):** `evidence/acceptance.md` written under the standing accept; every
+criterion of the report reads pass. Next: the docs decision (`reference/rules-and-checks.adoc` has
+no row for the delete's referrer refusal or the mark: owed), then archive with spec sync, then
+closeout.
+
 ## Done
 
 - **Stage 1, the only stage** (tasks 1.1 to 1.7, branch `feat/delete-with-referenced-1`): the
