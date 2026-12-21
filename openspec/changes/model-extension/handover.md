@@ -12,7 +12,7 @@ Review (design and spec, one pass, no Critical) and the stage check ran. Fixed: 
 limit and status (200 and 400), the class fallback that hid a mapper `KeyError`, the drift record,
 the module in the `collaboration-layers` contract. Under the floor, in issue #1133: the feature
 scenarios are thinner than the spec's, a docstring, private `DocumentApi` access.
-Gates on the head before this note: `make check-all` passed (13.5k tests); `make test-containers`
+Gates on the head before this note (`feaadd337`, develop merged): `make check-all` passed (13.5k tests); `make test-containers`
 passed earlier in the stage (the adapter-facing integration test of `Session.history`).
 `develop` was red at the start of the session (stale workflow tests after the CI cut); it was fixed
 in PR #1135, the stage branch carries the deletion of the orphan test only because that fix landed
