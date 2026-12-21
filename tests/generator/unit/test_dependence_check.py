@@ -123,8 +123,122 @@ def test_a_refusal_is_lost_when_its_check_is_removed(
     assert lines == [], f"{refusal.check} is not what refuses {refusal.fixture}: {lines}"
 
 
+METAMODEL = "rp-metamodel"
+REQUIREMENT = "A dependent's reference slot may go with the root it names"
+MARK_CHECK = "_marked_problems"
+MARK_REFUSALS = (
+    (
+        Refusal(
+            "refused_mark_without_pointer",
+            "Result",
+            ("run", "rp_delete_with_referenced", "no rp_dependent_on"),
+            MARK_CHECK,
+        ),
+        "a mark on a class that depends on nothing",
+    ),
+    (
+        Refusal(
+            "refused_mark_owned",
+            "Result",
+            ("detail", "no reference to a served root", "owned"),
+            MARK_CHECK,
+        ),
+        "a mark on a slot that is no reference",
+    ),
+    (
+        Refusal(
+            "refused_mark_inlined",
+            "Result",
+            ("checker", "no reference to a served root", "inlined"),
+            MARK_CHECK,
+        ),
+        "a mark on a slot that is no reference",
+    ),
+    (
+        Refusal(
+            "refused_mark_not_class",
+            "Result",
+            ("tag", "no reference to a served root", "string is not a class"),
+            MARK_CHECK,
+        ),
+        "a mark on a slot that is no reference",
+    ),
+    (
+        Refusal(
+            "refused_mark_pointer",
+            "Result",
+            ("run", "pointer slot", "already goes with"),
+            MARK_CHECK,
+        ),
+        "a mark on the pointer slot",
+    ),
+    (
+        Refusal("refused_mark_subclass", "Metric", ("Output", "batch", "unlike"), MARK_CHECK),
+        "a subclass marks unlike its base",
+    ),
+)
+
+
+def refusals_of(scenario: str) -> list[Refusal]:
+    return [r for r, s in MARK_REFUSALS if s == scenario]
+
+
+def refused_with_one_problem(refusal: Refusal, monkeypatch: pytest.MonkeyPatch) -> None:
+    lines = dependence_lines(refusal.fixture)
+    assert len(lines) == 1, f"one planted fault, one dependence problem: {lines}"
+    assert lines[0].startswith(f"{RULE} {refusal.element}:"), f"wrong element: {lines[0]}"
+    for word in refusal.mentions:
+        assert word in lines[0], f"{word!r} is not named in {lines[0]}"
+    assert hasattr(dependence, refusal.check), f"no check named {refusal.check}"
+    monkeypatch.setattr(dependence, refusal.check, lambda *args, **kwargs: iter(()))  # X3
+    assert dependence_lines(refusal.fixture) == [], f"{refusal.check} is not what refuses it"
+
+
+@pytest.mark.spec(METAMODEL, REQUIREMENT, "a mark on a class that depends on nothing")
+@pytest.mark.parametrize(
+    "refusal", refusals_of("a mark on a class that depends on nothing"), ids=lambda r: r.fixture
+)
+def test_a_mark_on_a_class_that_depends_on_nothing_is_refused(refusal, monkeypatch) -> None:
+    refused_with_one_problem(refusal, monkeypatch)
+
+
+@pytest.mark.spec(METAMODEL, REQUIREMENT, "a mark on a slot that is no reference")
+@pytest.mark.parametrize(
+    "refusal", refusals_of("a mark on a slot that is no reference"), ids=lambda r: r.fixture
+)
+def test_a_mark_on_a_slot_that_is_no_reference_is_refused(refusal, monkeypatch) -> None:
+    refused_with_one_problem(refusal, monkeypatch)
+
+
+@pytest.mark.spec(METAMODEL, REQUIREMENT, "a mark on the pointer slot")
+@pytest.mark.parametrize(
+    "refusal", refusals_of("a mark on the pointer slot"), ids=lambda r: r.fixture
+)
+def test_a_mark_on_the_pointer_slot_is_refused(refusal, monkeypatch) -> None:
+    refused_with_one_problem(refusal, monkeypatch)
+
+
+@pytest.mark.spec(METAMODEL, REQUIREMENT, "a subclass marks unlike its base")
+@pytest.mark.parametrize(
+    "refusal", refusals_of("a subclass marks unlike its base"), ids=lambda r: r.fixture
+)
+def test_a_subclass_that_marks_unlike_its_base_is_refused(refusal, monkeypatch) -> None:
+    refused_with_one_problem(refusal, monkeypatch)
+
+
+@pytest.mark.spec(METAMODEL, REQUIREMENT, "a marked reference", confidence="medium")
+def test_a_mark_on_a_multivalued_reference_passes_the_boundary_check() -> None:
+    found = boundary_problems(FIXTURES / "ok_mark_multivalued.yaml")
+    assert found == [], f"a marked multivalued reference must pass: {found}"
+
+
 @pytest.mark.spec(none="test helper")
 def test_every_fixture_on_disk_has_a_row() -> None:
     on_disk = {path.stem for path in FIXTURES.glob("*.yaml")}
-    rows = {r.fixture for r in REFUSALS} | set(ACCEPTED) | {MIXIN_FIXTURE}
+    rows = (
+        {r.fixture for r in REFUSALS}
+        | {r.fixture for r, _ in MARK_REFUSALS}
+        | set(ACCEPTED)
+        | {MIXIN_FIXTURE, "ok_mark_multivalued"}
+    )
     assert on_disk == rows, f"fixtures without a row, or rows without a fixture: {on_disk ^ rows}"

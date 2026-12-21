@@ -17,7 +17,8 @@ from collections.abc import Iterator
 from linkml_runtime.linkml_model.meta import ClassDefinition, SlotDefinition
 from linkml_runtime.utils.schemaview import SchemaView
 
-from rdf_persistence.schema.services.schema_annotations import is_tenant_root
+from rdf_persistence.core.domain.generated.rp_core import RpAnnotation
+from rdf_persistence.schema.services.schema_annotations import flag, is_owned, is_tenant_root
 from rdf_persistence.schema.services.schema_families import (
     concrete_class_names,
     inherited_pointer,
@@ -170,6 +171,55 @@ def _cycle_problems(view: SchemaView, parts: list[str]) -> Iterator[CheckProblem
         )
 
 
+def _marks(view: SchemaView, name: str) -> set[str]:
+    """The slots of ``name`` that carry ``rp_delete_with_referenced: true``, own and inherited."""
+    return {
+        str(s.name)
+        for s in view.class_induced_slots(name)
+        if flag(s, RpAnnotation.RP_DELETE_WITH_REFERENCED)
+    }
+
+
+def _not_a_reference(view: SchemaView, slot: SlotDefinition, served: set[str]) -> str | None:
+    """Why a marked slot is no reference to a served root; None when it is one."""
+    if is_owned(slot):
+        return "it is owned"
+    if slot.inlined or slot.inlined_as_list:
+        return "it is inlined"
+    range_ = str(slot.range)
+    if range_ not in view.all_classes():
+        return f"{range_} is not a class"
+    return _why_not_servable(view, range_, served)
+
+
+def _mark_fault(view: SchemaView, name: str, slot: str, served: set[str]) -> str | None:
+    """Rows G1 to G3: what is wrong with ``slot`` marked on the concrete class ``name``; None when nothing."""
+    pointer = pointer_of(view, name)
+    if not pointer:
+        return f"marks {slot} rp_delete_with_referenced but has no rp_dependent_on"
+    if slot == pointer:
+        return f"marks its pointer slot {slot}: a part already goes with its whole"
+    why = _not_a_reference(view, view.induced_slot(slot, name), served)
+    return f"marked slot {slot} is no reference to a served root: {why}" if why else None
+
+
+def _marked_problems(
+    view: SchemaView, classes: list[ClassDefinition], served: set[str]
+) -> Iterator[CheckProblem]:
+    """Rows G1 to G4 (delete-with-referenced D-2, D-6): where ``rp_delete_with_referenced`` may sit."""
+    for cls in sorted(classes, key=lambda c: str(c.name)):
+        name, marks = str(cls.name), _marks(view, str(cls.name))
+        base = cls.is_a
+        if base and inherited_pointer(view, name):
+            for slot in sorted(marks ^ _marks(view, str(base))):
+                text = f"marks {slot} unlike {base}: mark it on {base}"
+                yield rule_problem(BoundaryRule.DEPENDENCE, name, text)
+        if name in concrete_class_names(view, name):
+            faults = (_mark_fault(view, name, slot, served) for slot in sorted(marks))
+            for text in filter(None, faults):
+                yield rule_problem(BoundaryRule.DEPENDENCE, name, text)
+
+
 def dependence_problems(view: SchemaView, classes: list[ClassDefinition]) -> list[CheckProblem]:
     """Every problem of the dependent classes among ``classes``, in a stable order."""
     served = {str(root.name) for root in served_roots(view)}
@@ -189,4 +239,5 @@ def dependence_problems(view: SchemaView, classes: list[ClassDefinition]) -> lis
         *_cardinality_problems(view, parts),
         *_range_problems(view, parts, served),
         *_cycle_problems(view, parts),
+        *_marked_problems(view, classes, served),
     ]

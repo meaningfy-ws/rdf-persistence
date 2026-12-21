@@ -1,0 +1,42 @@
+id: https://example.org/ns/dependence/refused_mark_not_class
+name: refused_mark_not_class
+title: Refused, a mark on a slot whose range is no class
+description: A dependent marks a slot of a plain string range, no reference to a root.
+prefixes:
+  dep: https://example.org/ns/dependence#
+  linkml: https://w3id.org/linkml/
+default_prefix: dep
+default_range: string
+imports:
+  - linkml:types
+  - rdf_persistence/model/rp_core
+  - rdf_persistence/model/rp_annotations
+annotations:
+  module_kind: domain
+
+classes:
+  Run:
+    description: The whole, a served root.
+    mixins: [AggregateRoot]
+    annotations:
+      rp_path: runs
+  Result:
+    description: A dependent that marks a string slot.
+    mixins: [AggregateRoot]
+    slots: [run, tag]
+    slot_usage:
+      tag:
+        annotations:
+          rp_delete_with_referenced: true
+    annotations:
+      rp_path: results
+      rp_dependent_on: run
+
+slots:
+  run:
+    description: The run the result belongs to.
+    range: Run
+    required: true
+  tag:
+    description: A plain string.
+    range: string

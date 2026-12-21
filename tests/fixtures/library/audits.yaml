@@ -21,19 +21,31 @@ classes:
     description: An audit of the library; an aggregate root, the whole that its results depend on.
     class_uri: lib:Audit
     mixins: [AggregateRoot, Described, Tracked]
-    slots: [cites_finding]
+    slots: [cites_finding, led_by]
     annotations:
       rp_path: audits
       database: tenant
+  Auditor:
+    title: Auditor
+    description: A person or body that audits; an aggregate root that cannot be deleted while an audit still names it as its lead, and that takes the results it checked along.
+    class_uri: lib:Auditor
+    mixins: [AggregateRoot, Described, Tracked]
+    annotations:
+      rp_path: auditors
+      database: tenant
+      rp_on_referenced_delete: refuse
   AuditResult:
     title: Audit result
     description: The result of an audit; an aggregate root stored apart from its audit, which cannot exist without it.
     class_uri: lib:AuditResult
     mixins: [AggregateRoot, Described, Tracked]
-    slots: [of_audit]
+    slots: [of_audit, checked_by]
     slot_usage:
       of_audit:
         required: true
+      checked_by:
+        annotations:
+          rp_delete_with_referenced: true
     annotations:
       rp_path: audit-results
       database: tenant
@@ -64,6 +76,17 @@ slots:
     description: The audit result a finding belongs to, another aggregate, stored as its IRI.
     slot_uri: lib:ofResult
     range: AuditResult
+  led_by:
+    title: Led by
+    description: The auditor who leads an audit, another aggregate, stored as its IRI.
+    slot_uri: lib:ledBy
+    range: Auditor
+  checked_by:
+    title: Checked by
+    description: The auditors who checked a result, other aggregates, stored as their IRIs; a delete of one removes the result.
+    slot_uri: lib:checkedBy
+    range: Auditor
+    multivalued: true
   cites_finding:
     title: Cites finding
     description: A finding the audit cites, another aggregate outside its own parts, stored as its IRI.

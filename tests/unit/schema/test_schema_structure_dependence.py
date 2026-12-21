@@ -222,10 +222,39 @@ def test_concrete_class_names(tmp_path: Path, schema: str, name: str, expected: 
             ],
             frozenset({"a", "b", "c"}),
         ),
+        (
+            [
+                DependenceLink(
+                    part_classes=["p"], pointer="x", whole_classes=["a"], swept_classes=["B"]
+                ),
+            ],
+            frozenset({"a", "B"}),
+        ),
     ],
-    ids=["no-links-no-wholes", "union-of-whole-classes"],
+    ids=["no-links-no-wholes", "classes-whose-delete-cascades", "swept-class-cascades"],
 )
 def test_whole_class_iris(links: list[DependenceLink], expected: frozenset[str]) -> None:
     assert whole_class_iris(links) == expected, (
-        "PD-4: the union of the whole classes of every link; a part class is no whole"
+        "PD-4, D-8: the whole classes and the swept classes of every link; a part class is no whole"
+    )
+
+
+@pytest.mark.spec(
+    "rp-metamodel",
+    "A dependent's reference slot may go with the root it names",
+    "a marked reference",
+)
+def test_the_toy_links_list_the_marked_pointer_and_class_of_the_marked_slot() -> None:
+    lib = "https://example.org/ns/library#"
+    links = {
+        tuple(link.part_classes): link
+        for link in dependence_links(load_schema(Path("tests/fixtures/library/library.yaml")))
+    }
+    result = links[(f"{lib}AuditResult",)]
+    assert result.swept_pointers == [f"{lib}checkedBy"], "the marked slot's predicate"
+    assert result.swept_classes == [f"{lib}Auditor"], "the class the marked slot ranges over"
+    others = [link for part, link in links.items() if part != (f"{lib}AuditResult",)]
+    assert others, "the toy has other links"
+    assert all(not link.swept_pointers and not link.swept_classes for link in others), (
+        "no other link is marked"
     )

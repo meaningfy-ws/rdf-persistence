@@ -123,6 +123,11 @@
          "@type": "@id",
          "@id": "charter"
       },
+      "checked_by": {
+         "@type": "@id",
+         "@container": "@set",
+         "@id": "checkedBy"
+      },
       "checksums": {
          "@type": "@id",
          "@container": "@set",
@@ -311,6 +316,10 @@
       },
       "label": {
          "@id": "skos:prefLabel"
+      },
+      "led_by": {
+         "@type": "@id",
+         "@id": "ledBy"
       },
       "lends": {
          "@type": "@id",
@@ -542,6 +551,16 @@
       "suffix_text": {
          "@id": "oa:suffix"
       },
+      "swept_classes": {
+         "@type": "@id",
+         "@container": "@set",
+         "@id": "rp:sweptClass"
+      },
+      "swept_pointers": {
+         "@type": "@id",
+         "@container": "@set",
+         "@id": "rp:sweptPointer"
+      },
       "target": {
          "@type": "@id",
          "@id": "ODRL:target"
@@ -674,6 +693,9 @@
       },
       "AuditFinding": {
          "@id": "AuditFinding"
+      },
+      "Auditor": {
+         "@id": "Auditor"
       },
       "AuditResult": {
          "@id": "AuditResult"

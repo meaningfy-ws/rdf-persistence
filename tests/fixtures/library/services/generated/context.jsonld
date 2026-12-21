@@ -964,6 +964,16 @@
       "suffix_text": {
          "@id": "oa:suffix"
       },
+      "swept_classes": {
+         "@type": "@id",
+         "@container": "@set",
+         "@id": "rp:sweptClass"
+      },
+      "swept_pointers": {
+         "@type": "@id",
+         "@container": "@set",
+         "@id": "rp:sweptPointer"
+      },
       "target_state": {
          "@id": "rp:targetState"
       },

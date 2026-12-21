@@ -3,7 +3,7 @@
   "inputs": [
     {
       "path": "audits.yaml",
-      "sha256": "78656ce3bbac359090e2368c186652a8d3f5858f96f7a4caabc5c339674619a5"
+      "sha256": "039533dced139bbf4ee9893c32a6e71ab64701fc530efa6035a24a72501ff174"
     },
     {
       "path": "books.yaml",
@@ -55,7 +55,7 @@
     },
     {
       "path": "rdf_persistence/model/rp_core.yaml",
-      "sha256": "a5feb7ae7002366e54e7785ad9baaaca2bbd0cc8f74c7baa74415b11de5254fa"
+      "sha256": "d307229f36bbd066d0e18d1bae10845ddd6b12367e908de1bb71c681e7d024eb"
     },
     {
       "path": "rdf_persistence/model/rp_discussion.yaml",
@@ -127,7 +127,7 @@
     },
     {
       "path": "rdf_persistence/schema/services/schema_families.py",
-      "sha256": "5a617e7df1da05db4ae9610a5f628f43c355ede18e39bc63a386867ffb531c9f"
+      "sha256": "4d79b18b361e65cd8a841fc0526c63a2005efe44ba6d71dc44c9b664e85c878e"
     },
     {
       "path": "rdf_persistence/schema/services/schema_roots.py",
@@ -195,7 +195,7 @@
     },
     {
       "path": "rdf_persistence_generation/checks/dependence.py",
-      "sha256": "d73d382b4964eface157131df24c9e8e55b8aa206d803c089805abe6be22df0f"
+      "sha256": "fca8e1fb585d206b1fd2535f6e6495573724aaff891186d6bf32aece59a279c2"
     },
     {
       "path": "rdf_persistence_generation/checks/file_classes.py",
@@ -211,7 +211,7 @@
     },
     {
       "path": "rdf_persistence_generation/checks/hard/annotations.py",
-      "sha256": "4c6e34aa1c6ef1700b7a475630f8f29a16563bb896eb0869444195f5fb175344"
+      "sha256": "b628339406163e560c76f0bd1c4fa84acb6d124b7b3ff001bf1209b76dbbecc1"
     },
     {
       "path": "rdf_persistence_generation/checks/hard/check.py",
@@ -889,7 +889,7 @@
     },
     {
       "path": "domain/generated/Audit.frame.jsonld",
-      "sha256": "306edb0d4723af7c057e08fcdecb865f6696dc10df4d2ec329ecf1d83b1182fd"
+      "sha256": "1a5443bfb1592291d4684ac33b2e5f8ff1e012e07d809c0e76e8a3db1f4e9d90"
     },
     {
       "path": "domain/generated/AuditFinding.frame.jsonld",
@@ -897,7 +897,11 @@
     },
     {
       "path": "domain/generated/AuditResult.frame.jsonld",
-      "sha256": "df7d54153e4ad4ba5aae57fa4d0618b68a79453bd17e37ecfc796d4cb9ca2e37"
+      "sha256": "63665f0ab536fa1c0e0c7f74cff894d43531dcd7673ea0244ea0b5f63eea4eec"
+    },
+    {
+      "path": "domain/generated/Auditor.frame.jsonld",
+      "sha256": "aab47540f244f1bc90471c74f3dc421d8d563150522e73490968f2bfea44e81a"
     },
     {
       "path": "domain/generated/Author.frame.jsonld",
@@ -1005,7 +1009,7 @@
     },
     {
       "path": "domain/generated/audits.py",
-      "sha256": "7fce219debb489e51717c438332a44c94c236e9afc1c9d459dd3fa18e6cc253b"
+      "sha256": "62a71a8bf514fabf7bad3bbab0577c96af20982dda116e648b2372e19ea80be2"
     },
     {
       "path": "domain/generated/books.py",
@@ -1017,11 +1021,11 @@
     },
     {
       "path": "domain/generated/context.jsonld",
-      "sha256": "85721e6089328fa09cca22d76723ee164ad9ed4f7ebb4ab4ac13a572774ab2d7"
+      "sha256": "bf05e2c089b93aebf23a1b100420d4dd78d20475338d2b7459f49f0d0ade13c7"
     },
     {
       "path": "domain/generated/diagrams/audits.mmd",
-      "sha256": "060df7e4d964e3aca6a2cdbc34d9d28a619e41f29369f4f015fa57cbb2a72a5c"
+      "sha256": "252f7e80ad8f590fad43ec9109471e547b397464be230b372bc10f08f8845008"
     },
     {
       "path": "domain/generated/diagrams/books.mmd",
@@ -1053,7 +1057,7 @@
     },
     {
       "path": "domain/generated/docs/audits.adoc",
-      "sha256": "29d85da0c6ec2acc68ded375178e28ca0df678bb7cae845faaae22c55b14be8b"
+      "sha256": "21ce3675735ffa348ae8662b68c48c9b4d5fb21d2e0352046d8fd75bce028f21"
     },
     {
       "path": "domain/generated/docs/books.adoc",
@@ -1081,7 +1085,7 @@
     },
     {
       "path": "domain/generated/library.py",
-      "sha256": "4f802b0fc3c2f81c67d49c14e38230dd00e4fb4354251a1474df10f94a94d19b"
+      "sha256": "ea6ab229ef1d207e7315aff6f018271df10503a04f4bb5b28107f99b9f466836"
     },
     {
       "path": "domain/generated/library.roles.yaml",
@@ -1097,7 +1101,7 @@
     },
     {
       "path": "domain/generated/openapi-components.json",
-      "sha256": "7e90903878965b9139ffdb2e0734f985452314cba1539c92b7f1060915d2969f"
+      "sha256": "c4a9c92074a7f7788732323b3d8ea9d678f45a7e6909c479cb56055016354d77"
     },
     {
       "path": "domain/generated/scans.py",
@@ -1105,7 +1109,7 @@
     },
     {
       "path": "domain/generated/shapes.ttl",
-      "sha256": "309c71b6fd0bb66719a39dee9f1551816ecb0e3103514d234a5d983e832db499"
+      "sha256": "5bcc2348bd6155c26df6a568595a4400a864671d6537aa2f1f5e1825ae8820c1"
     },
     {
       "path": "domain/generated/templates.py",
@@ -1117,11 +1121,11 @@
     },
     {
       "path": "migrations/schema.lock.json",
-      "sha256": "dab2b87130f41eadc826c952845485e19fb4fd4647c6e66604ae6143328ea556"
+      "sha256": "ca3b0c1c4df8fa1db9243688bae2080912928e62fb332bf0fc302e2ec6c9feb7"
     },
     {
       "path": "web/src/domain/generated/audits.ts",
-      "sha256": "89a8bb26c7f05bcecc0f917c5f15c1d08f1891edcd1eb386c4e7aea3059d68b0"
+      "sha256": "50d289ea5a315548862f07fb3e7aaf49df6ecb9e11ea188681bf331f871a529e"
     },
     {
       "path": "web/src/domain/generated/books.ts",
@@ -1157,7 +1161,7 @@
     },
     {
       "path": "web/src/domain/generated/rp_core.ts",
-      "sha256": "21356b0d5b906089be3b59c56dc13b6658a560dab7140ad8230fb00f56f0b2da"
+      "sha256": "9fa213e59f78f724cac4bbeb20fbde4b92b3ee204cd41d32fb5b4b117271377e"
     },
     {
       "path": "web/src/domain/generated/rp_discussion.ts",

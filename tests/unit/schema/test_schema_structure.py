@@ -551,11 +551,14 @@ R = "https://example.org/ns/r#"
 
 
 @pytest.mark.spec("rp-reverse-references", "A class may refuse deletion while referenced")
-def test_the_refusing_classes_of_the_toy_are_the_authors_and_the_audit_findings() -> None:
+def test_the_refusing_classes_of_the_toy_are_the_authors_the_auditors_and_the_audit_findings() -> (
+    None
+):
     assert refusing_classes(load_schema(TOY)) == frozenset(
         {
             URIRef("https://example.org/ns/library#Author"),
             URIRef("https://example.org/ns/library#AuditFinding"),
+            URIRef("https://example.org/ns/library#Auditor"),
         }
     )
 
