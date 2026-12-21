@@ -271,6 +271,7 @@ async def test_a_replace_of_the_tenant_root_is_vetted_and_answered(scene, monkey
     response = await put_root(scene, "Ghent", scene.root_etag)
     assert response.status_code == 200, response.text
     assert vetted == [scene.tenant_iri], "vet_root ran once, for the tenant"
+    assert response.json()["label"] == "Ghent", "the answer is the replaced root"
 
 
 @pytest.mark.spec("rp-service-api", TITLE, BATCH)
@@ -394,3 +395,68 @@ async def test_a_replace_under_slot_rules_opens_one_session_and_keeps_the_hidden
     own = reads_of(fake, B1) - before - guard_reads[0]
     assert own == 2, "one read before the update, one after, besides the guard's own"
     assert list((await stored(B1)).triples((None, NOTES, None))), "the hidden notes are kept"
+
+
+PLAIN_POLICY = AccessPolicy.from_document(
+    load_policy(FIXTURES / "library.slots.policy.yaml").model_copy(update={"slots": []})
+).with_slot_rules(load_schema(TOY_SCHEMA))
+
+
+@pytest.mark.spec("rp-service-api", TITLE, BATCH)
+@pytest.mark.parametrize(
+    ("policy", "slot_rules", "planning_reads"),
+    [(POLICY, True, 1), (PLAIN_POLICY, False, 0)],
+    ids=["slot-rules", "no-slot-rules"],
+)
+async def test_a_batch_put_reads_the_stored_aggregate_in_planning_only_for_slot_rules(
+    documents: Documents, policy: AccessPolicy, slot_rules: bool, planning_reads: int
+) -> None:
+    """R-22: a lone class with no transformer is read in the planning pass only when the guard has slot rules."""
+    assert policy.has_slot_rules is slot_rules, "the policy under test"
+    fake = FakeStore()
+    clock = lambda: datetime(2026, 11, 9, tzinfo=UTC)  # noqa: E731
+
+    def open_session(guard: CallerGuard | None) -> Session:
+        return Session(
+            fake,
+            database=FAKE_DATABASE,
+            tenant_iri=TENANT,
+            principal=ADA,
+            clock=clock,
+            iris=DEFAULT_IRIS,
+            guard=guard,
+        )
+
+    guard_reads = [0]  # the guard's own reads of the stored graph are not the planning read
+
+    async def stored(root: str) -> Graph:
+        guard_reads[0] += 1
+        return (await open_session(None).stored_graph(root))[0]
+
+    await fake.create_dataset(FAKE_DATABASE)
+    await open_session(None).add_graph(
+        B1, toy_mapper().to_triples(dune(B1, published="2020-01-01", chapters=1))
+    )
+    guard = CallerGuard(policy, caller(), EDITOR, stored=stored)
+    tenancy = CountingTenancy(lambda: open_session(guard))
+    cls = documents.aggregates["books"]
+    graph, gname, version = await open_session(guard).get_graph(B1)
+    body = await documents.render(graph, gname, cls, JSON)
+    put = PlannedWrite(
+        planned_method=WriteMethod.PUT,
+        planned_rp_path="books",
+        planned_iri=B1,
+        planned_version=version,
+        planned_body=body,
+    )
+    start = reads_of(fake, B1)
+    reads: list[int] = []
+
+    def at(i: int | None) -> None:
+        reads.append(reads_of(fake, B1) - start - guard_reads[0])
+
+    await Aggregates(documents, tenancy).write_all(  # type: ignore[arg-type]
+        TENANT, ADA, [put], at=at, guard=guard, readable=None
+    )
+
+    assert reads[1] == planning_reads, "stored reads before the commit pass starts"

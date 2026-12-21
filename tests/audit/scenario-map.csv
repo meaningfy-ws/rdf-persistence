@@ -3977,6 +3977,7 @@ tests/unit/api/test_thread_routes.py::test_a_caller_who_sees_nothing_is_told_not
 tests/unit/api/test_thread_routes.py::test_a_comment_posted_by_its_targets_iri_takes_fields,scenario,rp-discussion,A declared extension of the comment adds the consumer's slots,a severity on a comment,high,marker
 tests/unit/api/test_thread_routes.py::test_a_comment_posted_with_fields_is_answered_with_them,scenario,rp-discussion,A declared extension of the comment adds the consumer's slots,a severity on a comment,high,marker
 tests/unit/api/test_thread_routes.py::test_a_comment_the_library_refuses_stores_nothing,requirement,rp-service-api,The router serves an aggregate's thread,,high,marker
+tests/unit/api/test_thread_routes.py::test_a_query_other_than_limit_and_offset_in_range_is_refused,requirement,rp-service-api,The router serves an aggregate's thread,,high,marker
 tests/unit/api/test_thread_routes.py::test_a_reply_names_the_comment_it_answers,requirement,rp-service-api,The router serves an aggregate's thread,,high,marker
 tests/unit/api/test_thread_routes.py::test_a_schema_without_the_discussion_module_has_no_thread_route,requirement,rp-service-api,The router serves an aggregate's thread,,high,marker
 tests/unit/api/test_thread_routes.py::test_a_schema_without_the_extension_documents_no_fields,scenario,rp-discussion,A declared extension of the comment adds the consumer's slots,a toolkit field sent as an extension value,high,marker
@@ -4085,6 +4086,7 @@ tests/unit/api/test_write_batch.py::test_an_operation_takes_only_json_and_json_l
 tests/unit/api/test_write_batch.py::test_an_operation_without_content_type_reads_it_as_none,requirement,rp-service-api,A batch operation carries a JSON-LD body,,high,marker
 tests/unit/api/test_write_forms.py::test_a_derived_slot_with_no_write_transformer_stops_the_start_up_naming_it,scenario,rp-service-api,A create or replace body asks only what the client sends,a derived slot with no transformer,high,marker
 tests/unit/api/test_write_round_trips.py::test_a_batch_opens_one_session_and_reads_each_replaced_aggregate_once,scenario,rp-service-api,A generic write reads the aggregate once,a batch of writes,high,marker
+tests/unit/api/test_write_round_trips.py::test_a_batch_put_reads_the_stored_aggregate_in_planning_only_for_slot_rules,scenario,rp-service-api,A generic write reads the aggregate once,a batch of writes,high,marker
 tests/unit/api/test_write_round_trips.py::test_a_create_with_a_transformer_opens_one_session,scenario,rp-service-api,A generic write reads the aggregate once,a create with a write transformer,high,marker
 tests/unit/api/test_write_round_trips.py::test_a_lone_class_with_a_transformer_checks_the_stored_class_before_any_rule_runs,scenario,rp-service-api,A generic write reads the aggregate once,an aggregate of another class,high,marker
 tests/unit/api/test_write_round_trips.py::test_a_replace_at_a_stale_version_conflicts_and_changes_nothing,scenario,rp-service-api,A generic write reads the aggregate once,an aggregate of another class,high,marker
@@ -5104,6 +5106,7 @@ tests/unit/core/test_http.py::test_a_request_goes_through_the_given_transport,no
 tests/unit/core/test_http.py::test_a_transport_error_becomes_the_adapters_unavailable_error,none,,,,none,design decision PD-28a; marker
 tests/unit/core/test_http.py::test_an_all_proxy_is_not_replaced_by_the_retrying_mount,requirement,rp-aggregate-store,An HTTP adapter tries a connection again,,high,marker
 tests/unit/core/test_http.py::test_an_environment_proxy_is_kept,scenario,rp-aggregate-store,An HTTP adapter tries a connection again,an environment proxy is kept,high,marker
+tests/unit/core/test_http.py::test_httpx_reads_its_environment_proxies_from_urllib_getproxies,scenario,rp-aggregate-store,An HTTP adapter tries a connection again,an environment proxy is kept,high,marker
 tests/unit/core/test_http.py::test_leaving_the_context_closes_the_client,none,,,,none,design decision PD-28a; marker
 tests/unit/core/test_http.py::test_the_timeouts_come_from_the_http_settings_given,requirement,rp-settings,Deployment values are generated settings with today's defaults,,medium,marker
 tests/unit/core/test_http.py::test_the_timeouts_default_to_five_seconds_to_connect_and_thirty_to_read,requirement,rp-settings,Deployment values are generated settings with today's defaults,,medium,marker
@@ -8373,6 +8376,7 @@ tests/unit/tooling/test_ci_workflows.py::test_the_durations_job_merges_after_eve
 tests/unit/tooling/test_ci_workflows.py::test_the_nightly_shards_every_lane_and_records_each_one,scenario,rp-developer-checks,Shards are balanced on durations the nightly keeps fresh,the nightly refreshes the durations,high,marker
 tests/unit/tooling/test_ci_workflows.py::test_the_nightly_uploads_the_durations_of_every_lane_and_merges_them,scenario,rp-developer-checks,Shards are balanced on durations the nightly keeps fresh,the nightly refreshes the durations,high,marker
 tests/unit/tooling/test_ci_workflows.py::test_the_pr_gate_ignores_the_spine_and_never_code,scenario,rp-developer-checks,"CI runs the static checks and the tests in parallel jobs, without containers",a PR that changes the spine and the code,high,marker
+tests/unit/tooling/test_ci_workflows.py::test_the_release_build_checks_both_wheels_and_uploads_dist,scenario,rp-release,The version lives in one file and the release matches the tag,a release carries its wheel,high,marker
 tests/unit/tooling/test_ci_workflows.py::test_the_shard_matrix_lists_every_group_of_feature_splits,scenario,rp-developer-checks,"CI runs the static checks and the tests in parallel jobs, without containers",the feature tests in shards,high,marker
 tests/unit/tooling/test_container_selection.py::test_a_generator_folder_stamps_its_test_type_and_containers,requirement,rp-generation,The generator has its own test pyramid,,high,marker
 tests/unit/tooling/test_docs_llms.py::test_a_nav_anchor_is_kept_in_the_link,requirement,rp-developer-checks,The generated reference is fresh,,high,marker

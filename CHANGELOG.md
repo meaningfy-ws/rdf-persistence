@@ -181,6 +181,9 @@ What each version asks of you beyond regenerating is in the upgrade notes,
   file through `reader.file_content`.
 
 ### Changed
+- **A bare string as `declined_routes` is refused by name** (`review-floor-sweep-two`, #949). A
+  non-empty string used to fail naming its first letter; it now fails saying it is a string, not
+  names. The empty string is still accepted.
 - **The React layer's query keys are internal, and each write refreshes what it can change**
   (`react-layer-follow-ups`, stage 1, #1012, #1015, #1022). The keys keep their shape but are no
   longer part of what an app may copy: use `useRefresh()`. A comment rereads that member and its

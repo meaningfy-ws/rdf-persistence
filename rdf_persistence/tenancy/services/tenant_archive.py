@@ -39,7 +39,7 @@ _DAMAGED = (tarfile.TarError, gzip.BadGzipFile, EOFError, zlib.error)
 
 
 @dataclass
-class _Writer:
+class Writer:
     """The tar a dump writes, once its opening step has set it: a holder of an open object, not data.
 
     The step that opens the tar stores it here, so a caller cancelled during that step still names the tar to close.
@@ -48,13 +48,13 @@ class _Writer:
     tar: tarfile.TarFile | None = None
 
 
-def _open_writer(holder: _Writer, out: BinaryIO) -> None:
+def open_writer(holder: Writer, out: BinaryIO) -> None:
     """Open the gzipped tar stream on ``out`` (writes the gzip header) into ``holder``; runs in a worker thread."""
-    holder.tar = tarfile.open(fileobj=out, mode="w|gz")  # noqa: SIM115  # closed by ``_close_writer``
+    holder.tar = tarfile.open(fileobj=out, mode="w|gz")  # noqa: SIM115  # closed by ``close_writer``
 
 
-async def _close_writer(
-    holder: _Writer,
+async def close_writer(
+    holder: Writer,
     exc_info: tuple[type[BaseException], BaseException, TracebackType | None]
     | tuple[None, None, None],
 ) -> None:
@@ -67,13 +67,19 @@ async def _close_writer(
         await anyio.to_thread.run_sync(holder.tar.__exit__, *exc_info)
 
 
-def _add(tar: tarfile.TarFile, name: str, payload: bytes, mtime: float) -> None:
+def add_member(tar: tarfile.TarFile, name: str, payload: bytes, mtime: float) -> None:
     member = tarfile.TarInfo(name)
     member.size, member.mtime = len(payload), int(mtime)
     tar.addfile(member, io.BytesIO(payload))
 
 
-class _Budget:
+def _over_budget(limit: int) -> InvalidBody:
+    return InvalidBody(
+        f"the archive holds more than {limit} bytes once decompressed, more than this service restores"
+    )
+
+
+class Budget:
     """The bytes a restore may still read: each member costs its header block plus its size padded to a block (PD-13, PD-14).
 
     A gzip bomb is a few kilobytes that decompress to gigabytes; the header of each member says its size before
@@ -86,9 +92,7 @@ class _Budget:
     def charge(self, size: int) -> None:
         self.left -= size
         if self.left < 0:
-            raise InvalidBody(
-                f"the archive holds more than {self._limit} bytes once decompressed, more than this service restores"
-            )
+            raise _over_budget(self._limit)
 
 
 def _block_cost(size: int) -> int:
@@ -96,7 +100,7 @@ def _block_cost(size: int) -> int:
     return tarfile.BLOCKSIZE + -(-size // tarfile.BLOCKSIZE) * tarfile.BLOCKSIZE
 
 
-class _Counted:
+class Counted:
     """A read-only view of ``stream`` that refuses once more than ``limit`` bytes have been read from it (PD-13).
 
     ``tarfile`` holds a GNU long name or a pax header whole before the member is seen, so the per-member charge
@@ -110,14 +114,12 @@ class _Counted:
         chunk = self._stream.read(size)
         self._seen += len(chunk)
         if self._seen > self._limit:
-            raise InvalidBody(
-                f"the archive holds more than {self._limit} bytes once decompressed, more than this service restores"
-            )
+            raise _over_budget(self._limit)
         return chunk
 
 
 @dataclass
-class _Head:
+class Head:
     """What the head step of a restore opens and reads, each field ``None`` until it is set: a holder of open
     objects, not data.
 
@@ -133,7 +135,7 @@ class _Head:
     parsed: Dataset | None = None
 
 
-async def _close_reader(head: _Head) -> None:
+async def close_reader(head: Head) -> None:
     """Close the tar, in a worker thread and shielded: a thread call in a cancelled scope would raise and skip it."""
     if head.tar is None:
         return
@@ -144,7 +146,7 @@ async def _close_reader(head: _Head) -> None:
 _DONE = object()
 
 
-async def _blobs_async(head: _Head, budget: _Budget) -> AsyncGenerator[tuple[str, bytes]]:
+async def blobs_async(head: Head, budget: Budget) -> AsyncGenerator[tuple[str, bytes]]:
     """The blobs of the archive, each read in a worker thread when it is asked for, one step at a time."""
     tar, members, stream = head.tar, head.members, head.stream
     assert tar is not None, "the head step sets the tar"
@@ -159,7 +161,7 @@ async def _blobs_async(head: _Head, budget: _Budget) -> AsyncGenerator[tuple[str
 
 
 @contextmanager
-def _readable(what: str = "") -> Iterator[None]:
+def readable(what: str = "") -> Iterator[None]:
     """Turn what a damaged gzip or tar stream raises into ``InvalidBody``."""
     try:
         yield
@@ -169,9 +171,9 @@ def _readable(what: str = "") -> Iterator[None]:
         ) from error
 
 
-def _member(members: Iterator[tarfile.TarInfo], name: str) -> tarfile.TarInfo:
+def next_member(members: Iterator[tarfile.TarInfo], name: str) -> tarfile.TarInfo:
     """The next archive member, which must be the regular file ``name``."""
-    with _readable():
+    with readable():
         member = next(members, None)
     if member is None or member.name != name:
         found = f"the member {member.name!r}" if member else "the end of the archive"
@@ -185,7 +187,7 @@ def _read(
     tar: tarfile.TarFile,
     member: tarfile.TarInfo,
     what: str,
-    budget: _Budget,
+    budget: Budget,
     cap: int | None = None,
 ) -> bytes:
     """The content of ``member``, once its size (from the header) is within ``cap`` and the ``budget``."""
@@ -194,23 +196,23 @@ def _read(
             f"{what} holds {member.size} bytes, more than the {cap // 1024} KiB allowed"
         )
     budget.charge(_block_cost(member.size))
-    with _readable(what):
+    with readable(what):
         file = tar.extractfile(member)
         assert file is not None, "a regular file has content"
         return file.read()
 
 
-def _manifest(
-    tar: tarfile.TarFile, members: Iterator[tarfile.TarInfo], budget: _Budget, cap: int
+def read_manifest(
+    tar: tarfile.TarFile, members: Iterator[tarfile.TarInfo], budget: Budget, cap: int
 ) -> TenantDump:
-    text = _read(tar, _member(members, MANIFEST), MANIFEST, budget, cap=cap)
+    text = _read(tar, next_member(members, MANIFEST), MANIFEST, budget, cap=cap)
     try:
         return TenantDump.model_validate_json(text)
     except ValueError as error:  # pydantic's ValidationError, or bytes that are not JSON
         raise InvalidBody(f"{MANIFEST} is not a tenant dump manifest: {error}") from error
 
 
-def _parsed(tar: tarfile.TarFile, member: tarfile.TarInfo, budget: _Budget) -> Dataset:
+def read_graphs(tar: tarfile.TarFile, member: tarfile.TarInfo, budget: Budget) -> Dataset:
     """The quads of the archive parsed; their bytes are let go when this returns."""
     quads = _read(tar, member, GRAPHS, budget)
     parsed = Dataset()
@@ -225,7 +227,7 @@ def _blobs(
     tar: tarfile.TarFile,
     members: Iterator[tarfile.TarInfo],
     stream: gzip.GzipFile,
-    budget: _Budget,
+    budget: Budget,
 ) -> Generator[tuple[str, bytes]]:
     """The ``(key, bytes)`` of each blob member, read as it is asked for; ends once the ``end`` member is checked.
 
@@ -235,7 +237,7 @@ def _blobs(
     """
     seen: set[str] = set()
     while True:
-        with _readable():
+        with readable():
             member = next(members, None)
         if member is None:
             raise InvalidBody(f"the archive has no {END} member after its blobs: it is cut short")
@@ -266,19 +268,19 @@ def _finish(
     members: Iterator[tarfile.TarInfo],
     stream: gzip.GzipFile,
     end: tarfile.TarInfo,
-    budget: _Budget,
+    budget: Budget,
 ) -> None:
     """The ``end`` member is an empty regular file and the last one; then the gzip stream is read to its trailer."""
     if not end.isfile() or end.size:
         raise InvalidBody(f"the archive member {END} must be an empty regular file")
     budget.charge(_block_cost(0))
-    with _readable():
+    with readable():
         after = next(members, None)
     if after is not None:
         raise InvalidBody(f"the archive holds the member {after.name!r} after {END}")
     # what is left is the tar's zero blocks and its padding to a record; a bomb hides in more than that
     allowed = budget.left + tarfile.RECORDSIZE
-    with _readable("the gzip stream does not end properly"):
+    with readable("the gzip stream does not end properly"):
         while chunk := stream.read(1 << 16):  # verifies the CRC and the length at the end
             allowed -= len(chunk)
             if allowed < 0:

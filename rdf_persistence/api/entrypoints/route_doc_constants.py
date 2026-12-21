@@ -35,6 +35,8 @@ from rdf_persistence.tenancy.services.generated.rp_tenancy_services import Tenan
 
 BEARER_AUTH = "bearerAuth"
 DEEP = "deep"  # the query parameter that reads a collection's members through its nested ones
+WITH = "with"  # the query parameter that adds to a listed item what it names
+WITH_LABEL = "label"
 # the query parameter that deletes a collection's members too, and its one value
 CASCADE, MEMBERS = "cascade", "members"
 CASCADE_NOTE = (

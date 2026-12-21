@@ -187,6 +187,19 @@ async def test_an_environment_proxy_is_kept(
     )
 
 
+@pytest.mark.spec(
+    "rp-aggregate-store", "An HTTP adapter tries a connection again", "an environment proxy is kept"
+)
+async def test_httpx_reads_its_environment_proxies_from_urllib_getproxies(
+    monkeypatch: pytest.MonkeyPatch, no_proxy_environment: None
+) -> None:
+    """R-38b: ``_http`` reads ``urllib.request.getproxies`` on the assumption that httpx does too."""
+    monkeypatch.setattr(httpx._utils, "getproxies", lambda: {"https": "http://proxy.invalid:3128"})
+    async with httpx.AsyncClient() as client:
+        chosen = client._transport_for_url(httpx.URL("https://example.invalid/x"))
+    assert type(chosen._pool).__name__ == "AsyncHTTPProxy", "httpx took the proxy from getproxies"
+
+
 @pytest.mark.spec("rp-aggregate-store", "An HTTP adapter tries a connection again")
 async def test_a_no_proxy_host_without_a_proxy_is_retried(
     monkeypatch: pytest.MonkeyPatch, no_proxy_environment: None, transport_calls: list

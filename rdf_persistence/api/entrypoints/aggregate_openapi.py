@@ -39,6 +39,8 @@ from rdf_persistence.api.entrypoints.route_doc_constants import (
     MEMBERS,
     PATH_FILTER_DESCRIPTION,
     READS,
+    WITH,
+    WITH_LABEL,
     WRITES,
 )
 from rdf_persistence.api.entrypoints.route_docs import (
@@ -96,9 +98,7 @@ class AggregateOpenApi:
         the classes that have a write form, the body of a create or replace (D-8).
         """
         self._view, self._cls, self._tag = view, cls, rp_path
-        self._cascades = cascades
-        self._collections = collections
-        self._wholes = wholes
+        self._cascades, self._collections, self._wholes = cascades, collections, wholes
         self._kinds = family_kinds(view, cls)
         self._schema = (
             ref(cls.name)
@@ -208,7 +208,7 @@ class AggregateOpenApi:
             need=need,
             description=notes.REFERRERS_DESCRIPTION,
             parameters=[
-                query("with", Schema(type="string", enum=["label"]), notes.REFERRER_LABEL),
+                query(WITH, Schema(type="string", enum=[WITH_LABEL]), notes.REFERRER_LABEL),
                 *PAGING,
             ],
         )

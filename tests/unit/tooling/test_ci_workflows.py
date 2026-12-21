@@ -529,3 +529,18 @@ def test_the_nightly_uploads_the_durations_of_every_lane_and_merges_them() -> No
 )
 def test_every_run_step_of_the_nightly_is_a_make_target() -> None:
     assert run_step_problems(load_workflow("nightly.yaml")) == [], "nightly.yaml runs a tool"
+
+
+@pytest.mark.spec(
+    "rp-release",
+    "The version lives in one file and the release matches the tag",
+    "a release carries its wheel",
+)
+def test_the_release_build_checks_both_wheels_and_uploads_dist() -> None:  # R-13
+    runs = [step.get("run", "") for step in steps_of(load_workflow("release.yaml"), "build")]
+    built = next(i for i, run in enumerate(runs) if "uv build --all-packages" in run)
+
+    for wheel in ("rdf_persistence", "rdf_persistence_test_control"):
+        assert f'test -f "dist/{wheel}-${{VERSION}}-py3-none-any.whl"' in runs[built + 1], wheel
+    assert "gh release upload" in runs[-1], "the build uploads"
+    assert "dist/*" in runs[-1], "the build uploads dist"
