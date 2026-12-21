@@ -128,6 +128,14 @@ xref:architecture/api.adoc#anatomy[Anatomy of a request]
 |No `If-Match` (`PreconditionRequired`, 428); a stale one (`Conflict`, 409; nothing changed)
 |428, 409
 
+|*Referrers on delete.* A root that other aggregates point at is not removed. A referrer whose slot is
+marked `rp_delete_with_referenced: true` is removed with it, in the same commit, all or nothing
+|Delete (`Session.remove`; xref:howto/store-and-read.adoc#refuse-referenced[Refuse to delete an aggregate that others refer to])
+|An unmarked referrer (`InUse`, naming only it); a marked record the caller may not delete (`Forbidden`,
+nothing removed); a marked record written after the read (`Conflict`); root and swept records over
+`limits.max_roots` (`CommitTooLarge`)
+|409, 403, 413
+
 |*One aggregate per IRI*
 |Create (`Session.add_graph`)
 |A graph that already holds triples (`Conflict`)
