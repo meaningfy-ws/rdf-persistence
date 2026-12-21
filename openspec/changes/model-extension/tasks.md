@@ -432,8 +432,9 @@ Wave A: 3.1. Wave B: 3.2. Wave C: 3.3. Wave D: 3.4. Wave E: 3.5. Wave F: 3.6. Wa
 
 ## 4. After merge
 
-- [ ] 4.1 The lead closes the questions in `inputs/qa.md`, records any re-shape, and hands the
-  change to `spec-stewardship` for the archive when stage 3 merges.
+- [x] 4.1 The lead closes the questions in `inputs/qa.md`, records any re-shape, and hands the
+  change to `spec-stewardship` for the archive when stage 3 merges. Questions closed, no re-shape
+  (2026-12-21); the archive follows the owner's `accept` (`evidence/acceptance-report.md`).
 
 ## Open issues
 
