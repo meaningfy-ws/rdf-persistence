@@ -9,9 +9,10 @@ import logging
 from datetime import timedelta
 
 import pytest
-from rdflib import Graph, URIRef
+from rdflib import RDF, Graph, URIRef
 from rdflib.namespace import PROV
 
+from rdf_persistence import generated_models
 from rdf_persistence.access.services.access import AccessRules
 from rdf_persistence.access.services.policy_file import load_role_definitions
 from rdf_persistence.collaboration.services.aggregate_activities import activity_decoder
@@ -22,8 +23,16 @@ from rdf_persistence.provenance.services.activity_ids import new_activity_id
 from rdf_persistence.schema.services import vocabulary as v
 from rdf_persistence.testkit import FakeStore
 from rdf_persistence.testkit.fakes import FAKE_DATABASE
-from tests.toy import ADA, BOB, ROLES, ApproveBook, ShelveBooks, dune, role, toy_mapper
-from tests.unit.collaboration.collaboration_data import B1, B2, PROVENANCE, collab, put, version
+from tests.toy import ADA, BOB, MODULES, ROLES, ApproveBook, ShelveBooks, dune, role, toy_mapper
+from tests.unit.collaboration.collaboration_data import (
+    B1,
+    B2,
+    PROVENANCE,
+    VIEW,
+    collab,
+    put,
+    version,
+)
 
 pytestmark = pytest.mark.spec("rp-service-api", "An aggregate's history is served in PROV-O")
 
@@ -181,26 +190,22 @@ class _Mapper:
 
 
 @pytest.mark.parametrize(
-    ("lookup", "error", "read"),
-    [(LookupError("no class"), None, Activity), (None, KeyError("slot"), KeyError)],
-    ids=["no class: Activity", "mapper error: not hidden"],
+    ("typed", "error", "read"),
+    [(UNKNOWN, None, Activity), ("Add", None, Add), ("Add", KeyError("slot"), KeyError)],
+    ids=["no class: Activity", "a class: its own", "mapper error: not hidden"],
 )
-def test_only_a_missing_class_falls_back_to_activity(monkeypatch, lookup, error, read):
-    # review F4: the mapper's own LookupError subclass is not a missing class
-    def found(view, models, types):
-        if lookup:
-            raise lookup
-        return Add
-
-    monkeypatch.setattr(
-        "rdf_persistence.collaboration.services.aggregate_activities.activity_class_of", found
-    )
-    decode = activity_decoder(None, None, _Mapper(error))
+def test_only_a_missing_class_falls_back_to_activity(typed, error, read):
+    # review F4: a KeyError of the mapper is a LookupError too, but not a missing class
+    view = VIEW
+    iri = typed if isinstance(typed, URIRef) else URIRef(view.get_uri(typed, expand=True))
+    graph = Graph()
+    graph.add((URIRef(B1), RDF.type, iri))
+    decode = activity_decoder(view, generated_models(*MODULES), _Mapper(error))
     if read is KeyError:
         with pytest.raises(KeyError):
-            decode(B1, Graph())
+            decode(B1, graph)
     else:
-        assert decode(B1, Graph()) is read, "the class lookup failed: read as Activity"
+        assert decode(B1, graph) is read, "the class the types name, else Activity"
 
 
 async def test_a_comment_is_not_in_the_history_of_its_aggregate(session, rules, now):
