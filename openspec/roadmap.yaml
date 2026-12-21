@@ -96,9 +96,6 @@ initiatives:
       - id: public-faces
         summary: One face for the library, one for the service kit, and a default for rules (#860, #782); the rest of #946 stays there.
         starts_after: []
-      - id: performance-assessment
-        summary: A load profile on Fuseki and a ranked list of costs; accepted (PR #1154); fixes follow as changes of their own (#1052, #971, #963, #252, #125).
-        starts_after: []
   - id: surfaces
     title: Further surfaces and stores
     group: backlog
