@@ -9,7 +9,7 @@ Nothing is built yet: the change is planned and gated (`design.md`, `tasks.md`, 
 Nothing. Owner questions Q-1 to Q-6 are each taken as recommended.
 
 ## Open
-none
+Task 1.1 re-ground found drift (evidence/re-ground-1-1.md): NAMES is 202 not 197; importers 43 not 39; pydantic_split is now a package, so the task 1.3 file list is stale (RISK-7 fired); core/domain also holds sparql_check and sparql_patterns. Question for the owner: send the drift to the planner to amend design.md and tasks.md (recommended), or deliver with the amended numbers taken as a D-n? Answer with `answer public-faces: <text>`.
 
 ## Next
 Task 1.1 re-grounds the anchors and the **Assumed:** rows on the `split-the-themes` merge
