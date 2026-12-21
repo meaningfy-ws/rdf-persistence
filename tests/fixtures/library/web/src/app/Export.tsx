@@ -2,16 +2,13 @@ import { useState } from "react";
 import { useParams } from "react-router";
 
 import type { paths } from "../api/paths";
-import { ApiError, createRpClient, orThrow } from "../domain/generated/rp_client";
-
-const client = createRpClient<paths>({
-  baseUrl: location.origin,
-  token: () => sessionStorage.getItem("rp-token") ?? undefined,
-});
+import { ApiError, orThrow } from "../domain/generated/rp_client";
+import { useRpClient } from "../domain/generated/rp_react";
 
 // S6: an administrator exports the library as one archive.
 export function Export() {
   const { t = "" } = useParams();
+  const client = useRpClient<paths>();
   const [problem, setProblem] = useState<string | undefined>();
 
   const download = async () => {

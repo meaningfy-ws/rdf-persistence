@@ -55,7 +55,7 @@ def moved(run: Run, who: str, state: str, comment: str) -> None:
     page = run.open_app(who, below(run, f"books/{run.book}"))
     page.get_by_role("textbox", name=f"Comment for {state}", exact=True).fill(comment)
     page.get_by_role("button", name=f"Move to {state}", exact=True).click()
-    expect(page.get_by_role("definition").get_by_text(re.compile(f":{state}$"))).to_be_visible()
+    expect(page.get_by_role("definition").get_by_text(state, exact=True)).to_be_visible()
 
 
 @given(parsers.parse('a book "{label}" assigned to the reviewer'))

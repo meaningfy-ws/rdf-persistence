@@ -84,8 +84,8 @@ export function RpLayerProvider<P extends object>(props: RpLayerProps<P>) {
     [onUnauthorised],
   );
   const layer = useMemo<Layer>(
-    () => ({ client, resources, params, baseUrl, token, events, renderers, keys, guard }),
-    [client, resources, params, baseUrl, token, events, renderers, keys, guard],
+    () => ({ client, app: props.client as unknown as Client<object, JsonMedia>, resources, params, baseUrl, token, events, renderers, keys, guard }),
+    [client, props.client, resources, params, baseUrl, token, events, renderers, keys, guard],
   );
   return (
     <LayerContext.Provider value={layer}>

@@ -6,9 +6,10 @@ import { useMemo, useState } from "react";
 import { ApiError } from "../rp_client";
 import type { ServedWorkflows, ThreadPage, TransitionPage } from "../rp_service";
 import { useBehaviour } from "./behaviour";
-import { SILENT, refusalOf } from "./common";
+import { SILENT, refusalOf, stateName } from "./common";
 import type { Refused } from "./common";
 import { useComment, useHasRoute, useMove, useResource, useSubList } from "./hooks";
+import { Refusal } from "./refusal";
 
 // The panels (react-layer D-9): the moves a caller may make on a member and their history, and the discussion
 // on it. No class name, state or role is written here: the workflow comes from the service's `workflows.json`.
@@ -19,10 +20,6 @@ const THREAD_LIMIT = 50;
 /** The last segment of an IRI, after `/` or `#`: the name of a workflow state. */
 const lastSegment = (iri: unknown): string =>
   typeof iri === "string" ? (iri.split(/[/#]/).filter((part) => part.length > 0).pop() ?? "") : "";
-
-/** The name of a workflow state as served: an IRI, a fragment IRI or a CURIE (`review:draft`) all give `draft`. */
-const stateName = (served: unknown): string =>
-  typeof served === "string" ? (served.split(/[/#:]/).filter((part) => part.length > 0).pop() ?? "") : "";
 
 type Edge = NonNullable<NonNullable<ServedWorkflows["workflows"]>[number]["workflow_transitions"]>[number];
 
@@ -144,16 +141,7 @@ function Moves({ className, id, followed }: PanelProps & { followed: Followed })
           </div>
         );
       })}
-      {refused !== undefined && (
-        <>
-          <p role="alert">{refused.text || SILENT}</p>
-          {refused.conflict && (
-            <button type="button" onClick={() => void reload()}>
-              Reload
-            </button>
-          )}
-        </>
-      )}
+      {refused !== undefined && <Refusal refused={refused} onReload={() => void reload()} />}
     </div>
   );
 }
@@ -181,7 +169,7 @@ function Thread({ className, id }: PanelProps) {
   const post = useComment(className);
   const [text, setText] = useState("");
   const [replyTo, setReplyTo] = useState<CommentItem | undefined>();
-  const [refused, setRefused] = useState<string | undefined>();
+  const [refused, setRefused] = useState<Refused | undefined>();
 
   const send = async () => {
     setRefused(undefined);
@@ -190,7 +178,7 @@ function Thread({ className, id }: PanelProps) {
       setText("");
       setReplyTo(undefined);
     } catch (error) {
-      setRefused(error instanceof ApiError && error.status === 403 ? "You may not comment here." : refusalOf(error).text || SILENT);
+      setRefused(error instanceof ApiError && error.status === 403 ? { text: "You may not comment here.", conflict: false } : refusalOf(error));
     }
   };
 
@@ -221,7 +209,7 @@ function Thread({ className, id }: PanelProps) {
         </p>
       )}
       <textarea aria-label="Comment" value={text} onChange={(event) => setText(event.target.value)} />
-      {refused !== undefined && <p role="alert">{refused}</p>}
+      {refused !== undefined && <Refusal refused={refused} />}
       <button type="button" disabled={post.isPending || text.trim() === ""} onClick={() => void send()}>
         Post
       </button>

@@ -52,6 +52,11 @@ What each version asks of you beyond regenerating is in the upgrade notes,
   removes, directly or through the cascade of a delete, does not (upgrade notes).
 
 ### Added
+- **The React layer hands an app its client, a refresh helper, and a live stream that backs off**
+  (`react-layer-follow-ups`, stage 1, #1012, #1017, #1018). `useRpClient()` returns the typed client
+  the provider was given and `useRefresh()` rereads a class or one member, so an app builds no second
+  client and copies no key. After a failure the live stream waits 2, 4, 8, 16, 32 and then 60 seconds
+  before it tries again, and refreshes once when it reopens. A refusal reads the same on every screen.
 - **A consumer tests against the API's own types** (`client-for-servers`, stage 2, #985, #986;
   how-to `howto/typescript-client.adoc#test`). With `typescript-client` set, `rp_client_fake.ts` is
   written beside the client: `createRpFake<paths>` answers by path, method and status, records
@@ -159,6 +164,11 @@ What each version asks of you beyond regenerating is in the upgrade notes,
   file through `reader.file_content`.
 
 ### Changed
+- **The React layer's query keys are internal, and each write refreshes what it can change**
+  (`react-layer-follow-ups`, stage 1, #1012, #1015, #1022). The keys keep their shape but are no
+  longer part of what an app may copy: use `useRefresh()`. A comment rereads that member and its
+  thread, not the lists; a create rereads the lists; a delete rereads every read but the behaviour
+  files. The detail shows a workflow state by its name, not its CURIE or IRI.
 - **Four generator modules are packages** (`generator-layers`, stage 1). `checks/hard.py`,
   `checks/boundary.py`, `steps.py` and `lock.py` of `rdf_persistence_generation` became
   `checks/hard/`, `checks/boundary/`, `steps/` and `lock/`; the public functions moved to their
