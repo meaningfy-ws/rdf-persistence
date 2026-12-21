@@ -11,7 +11,7 @@ from fastapi.openapi.models import Parameter, Reference, Schema
 from linkml_runtime.linkml_model.meta import ClassDefinition, SlotDefinition
 from linkml_runtime.utils.schemaview import SchemaView
 
-from rdf_persistence.api.entrypoints import problems
+from rdf_persistence.api.entrypoints import filter_openapi, problems
 from rdf_persistence.api.entrypoints import route_doc_constants as notes
 from rdf_persistence.api.entrypoints.catalogue_openapi import (
     LISTING_ANSWER,
@@ -129,6 +129,7 @@ class AggregateOpenApi:
         )
         return [
             *(p for name, slot in sorted(slots.items()) for p in self._filters(name, slot)),
+            *filter_openapi.path_filters(self._view, self._cls, self._tag),
             *text_match_parameters(self._view, self._tag, slots),
             *PAGING,
             parameter_ref(ID),

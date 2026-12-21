@@ -3757,6 +3757,1134 @@
             "in": "query"
           },
           {
+            "description": "Only the books whose sequel_of.assigned_to is this value. May be repeated: an aggregate holding any of the values matches. A compact IRI with one of the schema's prefixes is read as the full IRI.",
+            "required": false,
+            "style": "form",
+            "explode": true,
+            "schema": {
+              "items": {
+                "format": "uri",
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "name": "sequel_of.assigned_to",
+            "in": "query"
+          },
+          {
+            "description": "Only the books whose sequel_of.authors is this value. May be repeated: an aggregate holding any of the values matches.",
+            "required": false,
+            "style": "form",
+            "explode": true,
+            "schema": {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "name": "sequel_of.authors",
+            "in": "query"
+          },
+          {
+            "description": "Only the books whose sequel_of.authors contains this text, ignoring case. May be repeated: each must hold.",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            },
+            "name": "sequel_of.authors~",
+            "in": "query"
+          },
+          {
+            "description": "Only the books whose sequel_of.description is this value. May be repeated: an aggregate holding any of the values matches.",
+            "required": false,
+            "style": "form",
+            "explode": true,
+            "schema": {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "name": "sequel_of.description",
+            "in": "query"
+          },
+          {
+            "description": "Only the books whose sequel_of.description contains this text, ignoring case. May be repeated: each must hold.",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            },
+            "name": "sequel_of.description~",
+            "in": "query"
+          },
+          {
+            "description": "Only the books whose sequel_of.genre is this value. May be repeated: an aggregate holding any of the values matches.",
+            "required": false,
+            "style": "form",
+            "explode": true,
+            "schema": {
+              "items": {
+                "$ref": "#/components/schemas/Genre"
+              },
+              "type": "array"
+            },
+            "name": "sequel_of.genre",
+            "in": "query"
+          },
+          {
+            "description": "Only the books whose sequel_of.isbn is this value. May be repeated: an aggregate holding any of the values matches.",
+            "required": false,
+            "style": "form",
+            "explode": true,
+            "schema": {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "name": "sequel_of.isbn",
+            "in": "query"
+          },
+          {
+            "description": "Only the books whose sequel_of.isbn contains this text, ignoring case. May be repeated: each must hold.",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            },
+            "name": "sequel_of.isbn~",
+            "in": "query"
+          },
+          {
+            "description": "Only the books whose sequel_of.label is this value. May be repeated: an aggregate holding any of the values matches.",
+            "required": false,
+            "style": "form",
+            "explode": true,
+            "schema": {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "name": "sequel_of.label",
+            "in": "query"
+          },
+          {
+            "description": "Only the books whose sequel_of.label contains this text, ignoring case. May be repeated: each must hold.",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            },
+            "name": "sequel_of.label~",
+            "in": "query"
+          },
+          {
+            "description": "Only the books whose sequel_of.published is this value. May be repeated: an aggregate holding any of the values matches.",
+            "required": false,
+            "style": "form",
+            "explode": true,
+            "schema": {
+              "items": {
+                "format": "date",
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "name": "sequel_of.published",
+            "in": "query"
+          },
+          {
+            "description": "Only the books whose sequel_of.sequel_of is this value. May be repeated: an aggregate holding any of the values matches. A compact IRI with one of the schema's prefixes is read as the full IRI.",
+            "required": false,
+            "style": "form",
+            "explode": true,
+            "schema": {
+              "items": {
+                "format": "uri",
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "name": "sequel_of.sequel_of",
+            "in": "query"
+          },
+          {
+            "description": "Only the books whose sequel_of.shelf is this value. May be repeated: an aggregate holding any of the values matches. A compact IRI with one of the schema's prefixes is read as the full IRI.",
+            "required": false,
+            "style": "form",
+            "explode": true,
+            "schema": {
+              "items": {
+                "format": "uri",
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "name": "sequel_of.shelf",
+            "in": "query"
+          },
+          {
+            "description": "Only the books whose sequel_of.titles is this value. May be repeated: an aggregate holding any of the values matches.",
+            "required": false,
+            "style": "form",
+            "explode": true,
+            "schema": {
+              "items": {
+                "additionalProperties": false,
+                "properties": {
+                  "@language": {
+                    "type": "string"
+                  },
+                  "@value": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "@value",
+                  "@language"
+                ],
+                "type": "object"
+              },
+              "type": "array"
+            },
+            "name": "sequel_of.titles",
+            "in": "query"
+          },
+          {
+            "description": "Only the books whose sequel_of.workflow_status is this value. May be repeated: an aggregate holding any of the values matches. A compact IRI with one of the schema's prefixes is read as the full IRI.",
+            "required": false,
+            "style": "form",
+            "explode": true,
+            "schema": {
+              "items": {
+                "format": "uri",
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "name": "sequel_of.workflow_status",
+            "in": "query"
+          },
+          {
+            "description": "Only the books whose sequel_of.written_by is this value. May be repeated: an aggregate holding any of the values matches. A compact IRI with one of the schema's prefixes is read as the full IRI.",
+            "required": false,
+            "style": "form",
+            "explode": true,
+            "schema": {
+              "items": {
+                "format": "uri",
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "name": "sequel_of.written_by",
+            "in": "query"
+          },
+          {
+            "description": "Only the books whose sequel_of.sequel_of.assigned_to is this value. May be repeated: an aggregate holding any of the values matches. A compact IRI with one of the schema's prefixes is read as the full IRI.",
+            "required": false,
+            "style": "form",
+            "explode": true,
+            "schema": {
+              "items": {
+                "format": "uri",
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "name": "sequel_of.sequel_of.assigned_to",
+            "in": "query"
+          },
+          {
+            "description": "Only the books whose sequel_of.sequel_of.authors is this value. May be repeated: an aggregate holding any of the values matches.",
+            "required": false,
+            "style": "form",
+            "explode": true,
+            "schema": {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "name": "sequel_of.sequel_of.authors",
+            "in": "query"
+          },
+          {
+            "description": "Only the books whose sequel_of.sequel_of.authors contains this text, ignoring case. May be repeated: each must hold.",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            },
+            "name": "sequel_of.sequel_of.authors~",
+            "in": "query"
+          },
+          {
+            "description": "Only the books whose sequel_of.sequel_of.description is this value. May be repeated: an aggregate holding any of the values matches.",
+            "required": false,
+            "style": "form",
+            "explode": true,
+            "schema": {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "name": "sequel_of.sequel_of.description",
+            "in": "query"
+          },
+          {
+            "description": "Only the books whose sequel_of.sequel_of.description contains this text, ignoring case. May be repeated: each must hold.",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            },
+            "name": "sequel_of.sequel_of.description~",
+            "in": "query"
+          },
+          {
+            "description": "Only the books whose sequel_of.sequel_of.genre is this value. May be repeated: an aggregate holding any of the values matches.",
+            "required": false,
+            "style": "form",
+            "explode": true,
+            "schema": {
+              "items": {
+                "$ref": "#/components/schemas/Genre"
+              },
+              "type": "array"
+            },
+            "name": "sequel_of.sequel_of.genre",
+            "in": "query"
+          },
+          {
+            "description": "Only the books whose sequel_of.sequel_of.isbn is this value. May be repeated: an aggregate holding any of the values matches.",
+            "required": false,
+            "style": "form",
+            "explode": true,
+            "schema": {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "name": "sequel_of.sequel_of.isbn",
+            "in": "query"
+          },
+          {
+            "description": "Only the books whose sequel_of.sequel_of.isbn contains this text, ignoring case. May be repeated: each must hold.",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            },
+            "name": "sequel_of.sequel_of.isbn~",
+            "in": "query"
+          },
+          {
+            "description": "Only the books whose sequel_of.sequel_of.label is this value. May be repeated: an aggregate holding any of the values matches.",
+            "required": false,
+            "style": "form",
+            "explode": true,
+            "schema": {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "name": "sequel_of.sequel_of.label",
+            "in": "query"
+          },
+          {
+            "description": "Only the books whose sequel_of.sequel_of.label contains this text, ignoring case. May be repeated: each must hold.",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            },
+            "name": "sequel_of.sequel_of.label~",
+            "in": "query"
+          },
+          {
+            "description": "Only the books whose sequel_of.sequel_of.published is this value. May be repeated: an aggregate holding any of the values matches.",
+            "required": false,
+            "style": "form",
+            "explode": true,
+            "schema": {
+              "items": {
+                "format": "date",
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "name": "sequel_of.sequel_of.published",
+            "in": "query"
+          },
+          {
+            "description": "Only the books whose sequel_of.sequel_of.sequel_of is this value. May be repeated: an aggregate holding any of the values matches. A compact IRI with one of the schema's prefixes is read as the full IRI.",
+            "required": false,
+            "style": "form",
+            "explode": true,
+            "schema": {
+              "items": {
+                "format": "uri",
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "name": "sequel_of.sequel_of.sequel_of",
+            "in": "query"
+          },
+          {
+            "description": "Only the books whose sequel_of.sequel_of.shelf is this value. May be repeated: an aggregate holding any of the values matches. A compact IRI with one of the schema's prefixes is read as the full IRI.",
+            "required": false,
+            "style": "form",
+            "explode": true,
+            "schema": {
+              "items": {
+                "format": "uri",
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "name": "sequel_of.sequel_of.shelf",
+            "in": "query"
+          },
+          {
+            "description": "Only the books whose sequel_of.sequel_of.titles is this value. May be repeated: an aggregate holding any of the values matches.",
+            "required": false,
+            "style": "form",
+            "explode": true,
+            "schema": {
+              "items": {
+                "additionalProperties": false,
+                "properties": {
+                  "@language": {
+                    "type": "string"
+                  },
+                  "@value": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "@value",
+                  "@language"
+                ],
+                "type": "object"
+              },
+              "type": "array"
+            },
+            "name": "sequel_of.sequel_of.titles",
+            "in": "query"
+          },
+          {
+            "description": "Only the books whose sequel_of.sequel_of.workflow_status is this value. May be repeated: an aggregate holding any of the values matches. A compact IRI with one of the schema's prefixes is read as the full IRI.",
+            "required": false,
+            "style": "form",
+            "explode": true,
+            "schema": {
+              "items": {
+                "format": "uri",
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "name": "sequel_of.sequel_of.workflow_status",
+            "in": "query"
+          },
+          {
+            "description": "Only the books whose sequel_of.sequel_of.written_by is this value. May be repeated: an aggregate holding any of the values matches. A compact IRI with one of the schema's prefixes is read as the full IRI.",
+            "required": false,
+            "style": "form",
+            "explode": true,
+            "schema": {
+              "items": {
+                "format": "uri",
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "name": "sequel_of.sequel_of.written_by",
+            "in": "query"
+          },
+          {
+            "description": "Only the books whose sequel_of.sequel_of.sequel_of.assigned_to is this value. May be repeated: an aggregate holding any of the values matches. A compact IRI with one of the schema's prefixes is read as the full IRI.",
+            "required": false,
+            "style": "form",
+            "explode": true,
+            "schema": {
+              "items": {
+                "format": "uri",
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "name": "sequel_of.sequel_of.sequel_of.assigned_to",
+            "in": "query"
+          },
+          {
+            "description": "Only the books whose sequel_of.sequel_of.sequel_of.authors is this value. May be repeated: an aggregate holding any of the values matches.",
+            "required": false,
+            "style": "form",
+            "explode": true,
+            "schema": {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "name": "sequel_of.sequel_of.sequel_of.authors",
+            "in": "query"
+          },
+          {
+            "description": "Only the books whose sequel_of.sequel_of.sequel_of.authors contains this text, ignoring case. May be repeated: each must hold.",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            },
+            "name": "sequel_of.sequel_of.sequel_of.authors~",
+            "in": "query"
+          },
+          {
+            "description": "Only the books whose sequel_of.sequel_of.sequel_of.description is this value. May be repeated: an aggregate holding any of the values matches.",
+            "required": false,
+            "style": "form",
+            "explode": true,
+            "schema": {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "name": "sequel_of.sequel_of.sequel_of.description",
+            "in": "query"
+          },
+          {
+            "description": "Only the books whose sequel_of.sequel_of.sequel_of.description contains this text, ignoring case. May be repeated: each must hold.",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            },
+            "name": "sequel_of.sequel_of.sequel_of.description~",
+            "in": "query"
+          },
+          {
+            "description": "Only the books whose sequel_of.sequel_of.sequel_of.genre is this value. May be repeated: an aggregate holding any of the values matches.",
+            "required": false,
+            "style": "form",
+            "explode": true,
+            "schema": {
+              "items": {
+                "$ref": "#/components/schemas/Genre"
+              },
+              "type": "array"
+            },
+            "name": "sequel_of.sequel_of.sequel_of.genre",
+            "in": "query"
+          },
+          {
+            "description": "Only the books whose sequel_of.sequel_of.sequel_of.isbn is this value. May be repeated: an aggregate holding any of the values matches.",
+            "required": false,
+            "style": "form",
+            "explode": true,
+            "schema": {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "name": "sequel_of.sequel_of.sequel_of.isbn",
+            "in": "query"
+          },
+          {
+            "description": "Only the books whose sequel_of.sequel_of.sequel_of.isbn contains this text, ignoring case. May be repeated: each must hold.",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            },
+            "name": "sequel_of.sequel_of.sequel_of.isbn~",
+            "in": "query"
+          },
+          {
+            "description": "Only the books whose sequel_of.sequel_of.sequel_of.label is this value. May be repeated: an aggregate holding any of the values matches.",
+            "required": false,
+            "style": "form",
+            "explode": true,
+            "schema": {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "name": "sequel_of.sequel_of.sequel_of.label",
+            "in": "query"
+          },
+          {
+            "description": "Only the books whose sequel_of.sequel_of.sequel_of.label contains this text, ignoring case. May be repeated: each must hold.",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            },
+            "name": "sequel_of.sequel_of.sequel_of.label~",
+            "in": "query"
+          },
+          {
+            "description": "Only the books whose sequel_of.sequel_of.sequel_of.published is this value. May be repeated: an aggregate holding any of the values matches.",
+            "required": false,
+            "style": "form",
+            "explode": true,
+            "schema": {
+              "items": {
+                "format": "date",
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "name": "sequel_of.sequel_of.sequel_of.published",
+            "in": "query"
+          },
+          {
+            "description": "Only the books whose sequel_of.sequel_of.sequel_of.sequel_of is this value. May be repeated: an aggregate holding any of the values matches. A compact IRI with one of the schema's prefixes is read as the full IRI.",
+            "required": false,
+            "style": "form",
+            "explode": true,
+            "schema": {
+              "items": {
+                "format": "uri",
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "name": "sequel_of.sequel_of.sequel_of.sequel_of",
+            "in": "query"
+          },
+          {
+            "description": "Only the books whose sequel_of.sequel_of.sequel_of.shelf is this value. May be repeated: an aggregate holding any of the values matches. A compact IRI with one of the schema's prefixes is read as the full IRI.",
+            "required": false,
+            "style": "form",
+            "explode": true,
+            "schema": {
+              "items": {
+                "format": "uri",
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "name": "sequel_of.sequel_of.sequel_of.shelf",
+            "in": "query"
+          },
+          {
+            "description": "Only the books whose sequel_of.sequel_of.sequel_of.titles is this value. May be repeated: an aggregate holding any of the values matches.",
+            "required": false,
+            "style": "form",
+            "explode": true,
+            "schema": {
+              "items": {
+                "additionalProperties": false,
+                "properties": {
+                  "@language": {
+                    "type": "string"
+                  },
+                  "@value": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "@value",
+                  "@language"
+                ],
+                "type": "object"
+              },
+              "type": "array"
+            },
+            "name": "sequel_of.sequel_of.sequel_of.titles",
+            "in": "query"
+          },
+          {
+            "description": "Only the books whose sequel_of.sequel_of.sequel_of.workflow_status is this value. May be repeated: an aggregate holding any of the values matches. A compact IRI with one of the schema's prefixes is read as the full IRI.",
+            "required": false,
+            "style": "form",
+            "explode": true,
+            "schema": {
+              "items": {
+                "format": "uri",
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "name": "sequel_of.sequel_of.sequel_of.workflow_status",
+            "in": "query"
+          },
+          {
+            "description": "Only the books whose sequel_of.sequel_of.sequel_of.written_by is this value. May be repeated: an aggregate holding any of the values matches. A compact IRI with one of the schema's prefixes is read as the full IRI.",
+            "required": false,
+            "style": "form",
+            "explode": true,
+            "schema": {
+              "items": {
+                "format": "uri",
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "name": "sequel_of.sequel_of.sequel_of.written_by",
+            "in": "query"
+          },
+          {
+            "description": "Only the books whose sequel_of.sequel_of.shelf.description is this value. May be repeated: an aggregate holding any of the values matches.",
+            "required": false,
+            "style": "form",
+            "explode": true,
+            "schema": {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "name": "sequel_of.sequel_of.shelf.description",
+            "in": "query"
+          },
+          {
+            "description": "Only the books whose sequel_of.sequel_of.shelf.description contains this text, ignoring case. May be repeated: each must hold.",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            },
+            "name": "sequel_of.sequel_of.shelf.description~",
+            "in": "query"
+          },
+          {
+            "description": "Only the books whose sequel_of.sequel_of.shelf.has_part is this value. May be repeated: an aggregate holding any of the values matches. A compact IRI with one of the schema's prefixes is read as the full IRI.",
+            "required": false,
+            "style": "form",
+            "explode": true,
+            "schema": {
+              "items": {
+                "format": "uri",
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "name": "sequel_of.sequel_of.shelf.has_part",
+            "in": "query"
+          },
+          {
+            "description": "Only the books whose sequel_of.sequel_of.shelf.label is this value. May be repeated: an aggregate holding any of the values matches.",
+            "required": false,
+            "style": "form",
+            "explode": true,
+            "schema": {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "name": "sequel_of.sequel_of.shelf.label",
+            "in": "query"
+          },
+          {
+            "description": "Only the books whose sequel_of.sequel_of.shelf.label contains this text, ignoring case. May be repeated: each must hold.",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            },
+            "name": "sequel_of.sequel_of.shelf.label~",
+            "in": "query"
+          },
+          {
+            "description": "Only the books whose sequel_of.sequel_of.shelf.member_class is this value. May be repeated: an aggregate holding any of the values matches.",
+            "required": false,
+            "style": "form",
+            "explode": true,
+            "schema": {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "name": "sequel_of.sequel_of.shelf.member_class",
+            "in": "query"
+          },
+          {
+            "description": "Only the books whose sequel_of.sequel_of.shelf.member_class contains this text, ignoring case. May be repeated: each must hold.",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            },
+            "name": "sequel_of.sequel_of.shelf.member_class~",
+            "in": "query"
+          },
+          {
+            "description": "Only the books whose sequel_of.sequel_of.shelf.nests is this value. May be repeated: an aggregate holding any of the values matches.",
+            "required": false,
+            "style": "form",
+            "explode": true,
+            "schema": {
+              "items": {
+                "type": "boolean"
+              },
+              "type": "array"
+            },
+            "name": "sequel_of.sequel_of.shelf.nests",
+            "in": "query"
+          },
+          {
+            "description": "Only the books whose sequel_of.sequel_of.written_by.description is this value. May be repeated: an aggregate holding any of the values matches.",
+            "required": false,
+            "style": "form",
+            "explode": true,
+            "schema": {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "name": "sequel_of.sequel_of.written_by.description",
+            "in": "query"
+          },
+          {
+            "description": "Only the books whose sequel_of.sequel_of.written_by.description contains this text, ignoring case. May be repeated: each must hold.",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            },
+            "name": "sequel_of.sequel_of.written_by.description~",
+            "in": "query"
+          },
+          {
+            "description": "Only the books whose sequel_of.sequel_of.written_by.label is this value. May be repeated: an aggregate holding any of the values matches.",
+            "required": false,
+            "style": "form",
+            "explode": true,
+            "schema": {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "name": "sequel_of.sequel_of.written_by.label",
+            "in": "query"
+          },
+          {
+            "description": "Only the books whose sequel_of.sequel_of.written_by.label contains this text, ignoring case. May be repeated: each must hold.",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            },
+            "name": "sequel_of.sequel_of.written_by.label~",
+            "in": "query"
+          },
+          {
+            "description": "Only the books whose sequel_of.shelf.description is this value. May be repeated: an aggregate holding any of the values matches.",
+            "required": false,
+            "style": "form",
+            "explode": true,
+            "schema": {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "name": "sequel_of.shelf.description",
+            "in": "query"
+          },
+          {
+            "description": "Only the books whose sequel_of.shelf.description contains this text, ignoring case. May be repeated: each must hold.",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            },
+            "name": "sequel_of.shelf.description~",
+            "in": "query"
+          },
+          {
+            "description": "Only the books whose sequel_of.shelf.has_part is this value. May be repeated: an aggregate holding any of the values matches. A compact IRI with one of the schema's prefixes is read as the full IRI.",
+            "required": false,
+            "style": "form",
+            "explode": true,
+            "schema": {
+              "items": {
+                "format": "uri",
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "name": "sequel_of.shelf.has_part",
+            "in": "query"
+          },
+          {
+            "description": "Only the books whose sequel_of.shelf.label is this value. May be repeated: an aggregate holding any of the values matches.",
+            "required": false,
+            "style": "form",
+            "explode": true,
+            "schema": {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "name": "sequel_of.shelf.label",
+            "in": "query"
+          },
+          {
+            "description": "Only the books whose sequel_of.shelf.label contains this text, ignoring case. May be repeated: each must hold.",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            },
+            "name": "sequel_of.shelf.label~",
+            "in": "query"
+          },
+          {
+            "description": "Only the books whose sequel_of.shelf.member_class is this value. May be repeated: an aggregate holding any of the values matches.",
+            "required": false,
+            "style": "form",
+            "explode": true,
+            "schema": {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "name": "sequel_of.shelf.member_class",
+            "in": "query"
+          },
+          {
+            "description": "Only the books whose sequel_of.shelf.member_class contains this text, ignoring case. May be repeated: each must hold.",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            },
+            "name": "sequel_of.shelf.member_class~",
+            "in": "query"
+          },
+          {
+            "description": "Only the books whose sequel_of.shelf.nests is this value. May be repeated: an aggregate holding any of the values matches.",
+            "required": false,
+            "style": "form",
+            "explode": true,
+            "schema": {
+              "items": {
+                "type": "boolean"
+              },
+              "type": "array"
+            },
+            "name": "sequel_of.shelf.nests",
+            "in": "query"
+          },
+          {
+            "description": "Only the books whose sequel_of.written_by.description is this value. May be repeated: an aggregate holding any of the values matches.",
+            "required": false,
+            "style": "form",
+            "explode": true,
+            "schema": {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "name": "sequel_of.written_by.description",
+            "in": "query"
+          },
+          {
+            "description": "Only the books whose sequel_of.written_by.description contains this text, ignoring case. May be repeated: each must hold.",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            },
+            "name": "sequel_of.written_by.description~",
+            "in": "query"
+          },
+          {
+            "description": "Only the books whose sequel_of.written_by.label is this value. May be repeated: an aggregate holding any of the values matches.",
+            "required": false,
+            "style": "form",
+            "explode": true,
+            "schema": {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "name": "sequel_of.written_by.label",
+            "in": "query"
+          },
+          {
+            "description": "Only the books whose sequel_of.written_by.label contains this text, ignoring case. May be repeated: each must hold.",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            },
+            "name": "sequel_of.written_by.label~",
+            "in": "query"
+          },
+          {
+            "description": "Only the books whose shelf.description is this value. May be repeated: an aggregate holding any of the values matches.",
+            "required": false,
+            "style": "form",
+            "explode": true,
+            "schema": {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "name": "shelf.description",
+            "in": "query"
+          },
+          {
+            "description": "Only the books whose shelf.description contains this text, ignoring case. May be repeated: each must hold.",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            },
+            "name": "shelf.description~",
+            "in": "query"
+          },
+          {
+            "description": "Only the books whose shelf.has_part is this value. May be repeated: an aggregate holding any of the values matches. A compact IRI with one of the schema's prefixes is read as the full IRI.",
+            "required": false,
+            "style": "form",
+            "explode": true,
+            "schema": {
+              "items": {
+                "format": "uri",
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "name": "shelf.has_part",
+            "in": "query"
+          },
+          {
+            "description": "Only the books whose shelf.label is this value. May be repeated: an aggregate holding any of the values matches.",
+            "required": false,
+            "style": "form",
+            "explode": true,
+            "schema": {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "name": "shelf.label",
+            "in": "query"
+          },
+          {
+            "description": "Only the books whose shelf.label contains this text, ignoring case. May be repeated: each must hold.",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            },
+            "name": "shelf.label~",
+            "in": "query"
+          },
+          {
+            "description": "Only the books whose shelf.member_class is this value. May be repeated: an aggregate holding any of the values matches.",
+            "required": false,
+            "style": "form",
+            "explode": true,
+            "schema": {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "name": "shelf.member_class",
+            "in": "query"
+          },
+          {
+            "description": "Only the books whose shelf.member_class contains this text, ignoring case. May be repeated: each must hold.",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            },
+            "name": "shelf.member_class~",
+            "in": "query"
+          },
+          {
+            "description": "Only the books whose shelf.nests is this value. May be repeated: an aggregate holding any of the values matches.",
+            "required": false,
+            "style": "form",
+            "explode": true,
+            "schema": {
+              "items": {
+                "type": "boolean"
+              },
+              "type": "array"
+            },
+            "name": "shelf.nests",
+            "in": "query"
+          },
+          {
+            "description": "Only the books whose written_by.description is this value. May be repeated: an aggregate holding any of the values matches.",
+            "required": false,
+            "style": "form",
+            "explode": true,
+            "schema": {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "name": "written_by.description",
+            "in": "query"
+          },
+          {
+            "description": "Only the books whose written_by.description contains this text, ignoring case. May be repeated: each must hold.",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            },
+            "name": "written_by.description~",
+            "in": "query"
+          },
+          {
+            "description": "Only the books whose written_by.label is this value. May be repeated: an aggregate holding any of the values matches.",
+            "required": false,
+            "style": "form",
+            "explode": true,
+            "schema": {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "name": "written_by.label",
+            "in": "query"
+          },
+          {
+            "description": "Only the books whose written_by.label contains this text, ignoring case. May be repeated: each must hold.",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            },
+            "name": "written_by.label~",
+            "in": "query"
+          },
+          {
             "description": "Only the books where any slot named in q_in contains this text, ignoring case. Goes with q_in; may be given once.",
             "required": false,
             "schema": {
@@ -13572,6 +14700,985 @@
               "minLength": 1
             },
             "name": "label~",
+            "in": "query"
+          },
+          {
+            "description": "Only the displays whose features.assigned_to is this value. May be repeated: an aggregate holding any of the values matches. A compact IRI with one of the schema's prefixes is read as the full IRI.",
+            "required": false,
+            "style": "form",
+            "explode": true,
+            "schema": {
+              "items": {
+                "format": "uri",
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "name": "features.assigned_to",
+            "in": "query"
+          },
+          {
+            "description": "Only the displays whose features.authors is this value. May be repeated: an aggregate holding any of the values matches.",
+            "required": false,
+            "style": "form",
+            "explode": true,
+            "schema": {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "name": "features.authors",
+            "in": "query"
+          },
+          {
+            "description": "Only the displays whose features.authors contains this text, ignoring case. May be repeated: each must hold.",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            },
+            "name": "features.authors~",
+            "in": "query"
+          },
+          {
+            "description": "Only the displays whose features.description is this value. May be repeated: an aggregate holding any of the values matches.",
+            "required": false,
+            "style": "form",
+            "explode": true,
+            "schema": {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "name": "features.description",
+            "in": "query"
+          },
+          {
+            "description": "Only the displays whose features.description contains this text, ignoring case. May be repeated: each must hold.",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            },
+            "name": "features.description~",
+            "in": "query"
+          },
+          {
+            "description": "Only the displays whose features.genre is this value. May be repeated: an aggregate holding any of the values matches.",
+            "required": false,
+            "style": "form",
+            "explode": true,
+            "schema": {
+              "items": {
+                "$ref": "#/components/schemas/Genre"
+              },
+              "type": "array"
+            },
+            "name": "features.genre",
+            "in": "query"
+          },
+          {
+            "description": "Only the displays whose features.isbn is this value. May be repeated: an aggregate holding any of the values matches.",
+            "required": false,
+            "style": "form",
+            "explode": true,
+            "schema": {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "name": "features.isbn",
+            "in": "query"
+          },
+          {
+            "description": "Only the displays whose features.isbn contains this text, ignoring case. May be repeated: each must hold.",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            },
+            "name": "features.isbn~",
+            "in": "query"
+          },
+          {
+            "description": "Only the displays whose features.label is this value. May be repeated: an aggregate holding any of the values matches.",
+            "required": false,
+            "style": "form",
+            "explode": true,
+            "schema": {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "name": "features.label",
+            "in": "query"
+          },
+          {
+            "description": "Only the displays whose features.label contains this text, ignoring case. May be repeated: each must hold.",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            },
+            "name": "features.label~",
+            "in": "query"
+          },
+          {
+            "description": "Only the displays whose features.published is this value. May be repeated: an aggregate holding any of the values matches.",
+            "required": false,
+            "style": "form",
+            "explode": true,
+            "schema": {
+              "items": {
+                "format": "date",
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "name": "features.published",
+            "in": "query"
+          },
+          {
+            "description": "Only the displays whose features.sequel_of is this value. May be repeated: an aggregate holding any of the values matches. A compact IRI with one of the schema's prefixes is read as the full IRI.",
+            "required": false,
+            "style": "form",
+            "explode": true,
+            "schema": {
+              "items": {
+                "format": "uri",
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "name": "features.sequel_of",
+            "in": "query"
+          },
+          {
+            "description": "Only the displays whose features.shelf is this value. May be repeated: an aggregate holding any of the values matches. A compact IRI with one of the schema's prefixes is read as the full IRI.",
+            "required": false,
+            "style": "form",
+            "explode": true,
+            "schema": {
+              "items": {
+                "format": "uri",
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "name": "features.shelf",
+            "in": "query"
+          },
+          {
+            "description": "Only the displays whose features.titles is this value. May be repeated: an aggregate holding any of the values matches.",
+            "required": false,
+            "style": "form",
+            "explode": true,
+            "schema": {
+              "items": {
+                "additionalProperties": false,
+                "properties": {
+                  "@language": {
+                    "type": "string"
+                  },
+                  "@value": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "@value",
+                  "@language"
+                ],
+                "type": "object"
+              },
+              "type": "array"
+            },
+            "name": "features.titles",
+            "in": "query"
+          },
+          {
+            "description": "Only the displays whose features.workflow_status is this value. May be repeated: an aggregate holding any of the values matches. A compact IRI with one of the schema's prefixes is read as the full IRI.",
+            "required": false,
+            "style": "form",
+            "explode": true,
+            "schema": {
+              "items": {
+                "format": "uri",
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "name": "features.workflow_status",
+            "in": "query"
+          },
+          {
+            "description": "Only the displays whose features.written_by is this value. May be repeated: an aggregate holding any of the values matches. A compact IRI with one of the schema's prefixes is read as the full IRI.",
+            "required": false,
+            "style": "form",
+            "explode": true,
+            "schema": {
+              "items": {
+                "format": "uri",
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "name": "features.written_by",
+            "in": "query"
+          },
+          {
+            "description": "Only the displays whose features.sequel_of.assigned_to is this value. May be repeated: an aggregate holding any of the values matches. A compact IRI with one of the schema's prefixes is read as the full IRI.",
+            "required": false,
+            "style": "form",
+            "explode": true,
+            "schema": {
+              "items": {
+                "format": "uri",
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "name": "features.sequel_of.assigned_to",
+            "in": "query"
+          },
+          {
+            "description": "Only the displays whose features.sequel_of.authors is this value. May be repeated: an aggregate holding any of the values matches.",
+            "required": false,
+            "style": "form",
+            "explode": true,
+            "schema": {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "name": "features.sequel_of.authors",
+            "in": "query"
+          },
+          {
+            "description": "Only the displays whose features.sequel_of.authors contains this text, ignoring case. May be repeated: each must hold.",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            },
+            "name": "features.sequel_of.authors~",
+            "in": "query"
+          },
+          {
+            "description": "Only the displays whose features.sequel_of.description is this value. May be repeated: an aggregate holding any of the values matches.",
+            "required": false,
+            "style": "form",
+            "explode": true,
+            "schema": {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "name": "features.sequel_of.description",
+            "in": "query"
+          },
+          {
+            "description": "Only the displays whose features.sequel_of.description contains this text, ignoring case. May be repeated: each must hold.",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            },
+            "name": "features.sequel_of.description~",
+            "in": "query"
+          },
+          {
+            "description": "Only the displays whose features.sequel_of.genre is this value. May be repeated: an aggregate holding any of the values matches.",
+            "required": false,
+            "style": "form",
+            "explode": true,
+            "schema": {
+              "items": {
+                "$ref": "#/components/schemas/Genre"
+              },
+              "type": "array"
+            },
+            "name": "features.sequel_of.genre",
+            "in": "query"
+          },
+          {
+            "description": "Only the displays whose features.sequel_of.isbn is this value. May be repeated: an aggregate holding any of the values matches.",
+            "required": false,
+            "style": "form",
+            "explode": true,
+            "schema": {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "name": "features.sequel_of.isbn",
+            "in": "query"
+          },
+          {
+            "description": "Only the displays whose features.sequel_of.isbn contains this text, ignoring case. May be repeated: each must hold.",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            },
+            "name": "features.sequel_of.isbn~",
+            "in": "query"
+          },
+          {
+            "description": "Only the displays whose features.sequel_of.label is this value. May be repeated: an aggregate holding any of the values matches.",
+            "required": false,
+            "style": "form",
+            "explode": true,
+            "schema": {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "name": "features.sequel_of.label",
+            "in": "query"
+          },
+          {
+            "description": "Only the displays whose features.sequel_of.label contains this text, ignoring case. May be repeated: each must hold.",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            },
+            "name": "features.sequel_of.label~",
+            "in": "query"
+          },
+          {
+            "description": "Only the displays whose features.sequel_of.published is this value. May be repeated: an aggregate holding any of the values matches.",
+            "required": false,
+            "style": "form",
+            "explode": true,
+            "schema": {
+              "items": {
+                "format": "date",
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "name": "features.sequel_of.published",
+            "in": "query"
+          },
+          {
+            "description": "Only the displays whose features.sequel_of.sequel_of is this value. May be repeated: an aggregate holding any of the values matches. A compact IRI with one of the schema's prefixes is read as the full IRI.",
+            "required": false,
+            "style": "form",
+            "explode": true,
+            "schema": {
+              "items": {
+                "format": "uri",
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "name": "features.sequel_of.sequel_of",
+            "in": "query"
+          },
+          {
+            "description": "Only the displays whose features.sequel_of.shelf is this value. May be repeated: an aggregate holding any of the values matches. A compact IRI with one of the schema's prefixes is read as the full IRI.",
+            "required": false,
+            "style": "form",
+            "explode": true,
+            "schema": {
+              "items": {
+                "format": "uri",
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "name": "features.sequel_of.shelf",
+            "in": "query"
+          },
+          {
+            "description": "Only the displays whose features.sequel_of.titles is this value. May be repeated: an aggregate holding any of the values matches.",
+            "required": false,
+            "style": "form",
+            "explode": true,
+            "schema": {
+              "items": {
+                "additionalProperties": false,
+                "properties": {
+                  "@language": {
+                    "type": "string"
+                  },
+                  "@value": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "@value",
+                  "@language"
+                ],
+                "type": "object"
+              },
+              "type": "array"
+            },
+            "name": "features.sequel_of.titles",
+            "in": "query"
+          },
+          {
+            "description": "Only the displays whose features.sequel_of.workflow_status is this value. May be repeated: an aggregate holding any of the values matches. A compact IRI with one of the schema's prefixes is read as the full IRI.",
+            "required": false,
+            "style": "form",
+            "explode": true,
+            "schema": {
+              "items": {
+                "format": "uri",
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "name": "features.sequel_of.workflow_status",
+            "in": "query"
+          },
+          {
+            "description": "Only the displays whose features.sequel_of.written_by is this value. May be repeated: an aggregate holding any of the values matches. A compact IRI with one of the schema's prefixes is read as the full IRI.",
+            "required": false,
+            "style": "form",
+            "explode": true,
+            "schema": {
+              "items": {
+                "format": "uri",
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "name": "features.sequel_of.written_by",
+            "in": "query"
+          },
+          {
+            "description": "Only the displays whose features.sequel_of.sequel_of.assigned_to is this value. May be repeated: an aggregate holding any of the values matches. A compact IRI with one of the schema's prefixes is read as the full IRI.",
+            "required": false,
+            "style": "form",
+            "explode": true,
+            "schema": {
+              "items": {
+                "format": "uri",
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "name": "features.sequel_of.sequel_of.assigned_to",
+            "in": "query"
+          },
+          {
+            "description": "Only the displays whose features.sequel_of.sequel_of.authors is this value. May be repeated: an aggregate holding any of the values matches.",
+            "required": false,
+            "style": "form",
+            "explode": true,
+            "schema": {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "name": "features.sequel_of.sequel_of.authors",
+            "in": "query"
+          },
+          {
+            "description": "Only the displays whose features.sequel_of.sequel_of.authors contains this text, ignoring case. May be repeated: each must hold.",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            },
+            "name": "features.sequel_of.sequel_of.authors~",
+            "in": "query"
+          },
+          {
+            "description": "Only the displays whose features.sequel_of.sequel_of.description is this value. May be repeated: an aggregate holding any of the values matches.",
+            "required": false,
+            "style": "form",
+            "explode": true,
+            "schema": {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "name": "features.sequel_of.sequel_of.description",
+            "in": "query"
+          },
+          {
+            "description": "Only the displays whose features.sequel_of.sequel_of.description contains this text, ignoring case. May be repeated: each must hold.",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            },
+            "name": "features.sequel_of.sequel_of.description~",
+            "in": "query"
+          },
+          {
+            "description": "Only the displays whose features.sequel_of.sequel_of.genre is this value. May be repeated: an aggregate holding any of the values matches.",
+            "required": false,
+            "style": "form",
+            "explode": true,
+            "schema": {
+              "items": {
+                "$ref": "#/components/schemas/Genre"
+              },
+              "type": "array"
+            },
+            "name": "features.sequel_of.sequel_of.genre",
+            "in": "query"
+          },
+          {
+            "description": "Only the displays whose features.sequel_of.sequel_of.isbn is this value. May be repeated: an aggregate holding any of the values matches.",
+            "required": false,
+            "style": "form",
+            "explode": true,
+            "schema": {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "name": "features.sequel_of.sequel_of.isbn",
+            "in": "query"
+          },
+          {
+            "description": "Only the displays whose features.sequel_of.sequel_of.isbn contains this text, ignoring case. May be repeated: each must hold.",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            },
+            "name": "features.sequel_of.sequel_of.isbn~",
+            "in": "query"
+          },
+          {
+            "description": "Only the displays whose features.sequel_of.sequel_of.label is this value. May be repeated: an aggregate holding any of the values matches.",
+            "required": false,
+            "style": "form",
+            "explode": true,
+            "schema": {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "name": "features.sequel_of.sequel_of.label",
+            "in": "query"
+          },
+          {
+            "description": "Only the displays whose features.sequel_of.sequel_of.label contains this text, ignoring case. May be repeated: each must hold.",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            },
+            "name": "features.sequel_of.sequel_of.label~",
+            "in": "query"
+          },
+          {
+            "description": "Only the displays whose features.sequel_of.sequel_of.published is this value. May be repeated: an aggregate holding any of the values matches.",
+            "required": false,
+            "style": "form",
+            "explode": true,
+            "schema": {
+              "items": {
+                "format": "date",
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "name": "features.sequel_of.sequel_of.published",
+            "in": "query"
+          },
+          {
+            "description": "Only the displays whose features.sequel_of.sequel_of.sequel_of is this value. May be repeated: an aggregate holding any of the values matches. A compact IRI with one of the schema's prefixes is read as the full IRI.",
+            "required": false,
+            "style": "form",
+            "explode": true,
+            "schema": {
+              "items": {
+                "format": "uri",
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "name": "features.sequel_of.sequel_of.sequel_of",
+            "in": "query"
+          },
+          {
+            "description": "Only the displays whose features.sequel_of.sequel_of.shelf is this value. May be repeated: an aggregate holding any of the values matches. A compact IRI with one of the schema's prefixes is read as the full IRI.",
+            "required": false,
+            "style": "form",
+            "explode": true,
+            "schema": {
+              "items": {
+                "format": "uri",
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "name": "features.sequel_of.sequel_of.shelf",
+            "in": "query"
+          },
+          {
+            "description": "Only the displays whose features.sequel_of.sequel_of.titles is this value. May be repeated: an aggregate holding any of the values matches.",
+            "required": false,
+            "style": "form",
+            "explode": true,
+            "schema": {
+              "items": {
+                "additionalProperties": false,
+                "properties": {
+                  "@language": {
+                    "type": "string"
+                  },
+                  "@value": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "@value",
+                  "@language"
+                ],
+                "type": "object"
+              },
+              "type": "array"
+            },
+            "name": "features.sequel_of.sequel_of.titles",
+            "in": "query"
+          },
+          {
+            "description": "Only the displays whose features.sequel_of.sequel_of.workflow_status is this value. May be repeated: an aggregate holding any of the values matches. A compact IRI with one of the schema's prefixes is read as the full IRI.",
+            "required": false,
+            "style": "form",
+            "explode": true,
+            "schema": {
+              "items": {
+                "format": "uri",
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "name": "features.sequel_of.sequel_of.workflow_status",
+            "in": "query"
+          },
+          {
+            "description": "Only the displays whose features.sequel_of.sequel_of.written_by is this value. May be repeated: an aggregate holding any of the values matches. A compact IRI with one of the schema's prefixes is read as the full IRI.",
+            "required": false,
+            "style": "form",
+            "explode": true,
+            "schema": {
+              "items": {
+                "format": "uri",
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "name": "features.sequel_of.sequel_of.written_by",
+            "in": "query"
+          },
+          {
+            "description": "Only the displays whose features.sequel_of.shelf.description is this value. May be repeated: an aggregate holding any of the values matches.",
+            "required": false,
+            "style": "form",
+            "explode": true,
+            "schema": {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "name": "features.sequel_of.shelf.description",
+            "in": "query"
+          },
+          {
+            "description": "Only the displays whose features.sequel_of.shelf.description contains this text, ignoring case. May be repeated: each must hold.",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            },
+            "name": "features.sequel_of.shelf.description~",
+            "in": "query"
+          },
+          {
+            "description": "Only the displays whose features.sequel_of.shelf.has_part is this value. May be repeated: an aggregate holding any of the values matches. A compact IRI with one of the schema's prefixes is read as the full IRI.",
+            "required": false,
+            "style": "form",
+            "explode": true,
+            "schema": {
+              "items": {
+                "format": "uri",
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "name": "features.sequel_of.shelf.has_part",
+            "in": "query"
+          },
+          {
+            "description": "Only the displays whose features.sequel_of.shelf.label is this value. May be repeated: an aggregate holding any of the values matches.",
+            "required": false,
+            "style": "form",
+            "explode": true,
+            "schema": {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "name": "features.sequel_of.shelf.label",
+            "in": "query"
+          },
+          {
+            "description": "Only the displays whose features.sequel_of.shelf.label contains this text, ignoring case. May be repeated: each must hold.",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            },
+            "name": "features.sequel_of.shelf.label~",
+            "in": "query"
+          },
+          {
+            "description": "Only the displays whose features.sequel_of.shelf.member_class is this value. May be repeated: an aggregate holding any of the values matches.",
+            "required": false,
+            "style": "form",
+            "explode": true,
+            "schema": {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "name": "features.sequel_of.shelf.member_class",
+            "in": "query"
+          },
+          {
+            "description": "Only the displays whose features.sequel_of.shelf.member_class contains this text, ignoring case. May be repeated: each must hold.",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            },
+            "name": "features.sequel_of.shelf.member_class~",
+            "in": "query"
+          },
+          {
+            "description": "Only the displays whose features.sequel_of.shelf.nests is this value. May be repeated: an aggregate holding any of the values matches.",
+            "required": false,
+            "style": "form",
+            "explode": true,
+            "schema": {
+              "items": {
+                "type": "boolean"
+              },
+              "type": "array"
+            },
+            "name": "features.sequel_of.shelf.nests",
+            "in": "query"
+          },
+          {
+            "description": "Only the displays whose features.sequel_of.written_by.description is this value. May be repeated: an aggregate holding any of the values matches.",
+            "required": false,
+            "style": "form",
+            "explode": true,
+            "schema": {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "name": "features.sequel_of.written_by.description",
+            "in": "query"
+          },
+          {
+            "description": "Only the displays whose features.sequel_of.written_by.description contains this text, ignoring case. May be repeated: each must hold.",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            },
+            "name": "features.sequel_of.written_by.description~",
+            "in": "query"
+          },
+          {
+            "description": "Only the displays whose features.sequel_of.written_by.label is this value. May be repeated: an aggregate holding any of the values matches.",
+            "required": false,
+            "style": "form",
+            "explode": true,
+            "schema": {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "name": "features.sequel_of.written_by.label",
+            "in": "query"
+          },
+          {
+            "description": "Only the displays whose features.sequel_of.written_by.label contains this text, ignoring case. May be repeated: each must hold.",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            },
+            "name": "features.sequel_of.written_by.label~",
+            "in": "query"
+          },
+          {
+            "description": "Only the displays whose features.shelf.description is this value. May be repeated: an aggregate holding any of the values matches.",
+            "required": false,
+            "style": "form",
+            "explode": true,
+            "schema": {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "name": "features.shelf.description",
+            "in": "query"
+          },
+          {
+            "description": "Only the displays whose features.shelf.description contains this text, ignoring case. May be repeated: each must hold.",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            },
+            "name": "features.shelf.description~",
+            "in": "query"
+          },
+          {
+            "description": "Only the displays whose features.shelf.has_part is this value. May be repeated: an aggregate holding any of the values matches. A compact IRI with one of the schema's prefixes is read as the full IRI.",
+            "required": false,
+            "style": "form",
+            "explode": true,
+            "schema": {
+              "items": {
+                "format": "uri",
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "name": "features.shelf.has_part",
+            "in": "query"
+          },
+          {
+            "description": "Only the displays whose features.shelf.label is this value. May be repeated: an aggregate holding any of the values matches.",
+            "required": false,
+            "style": "form",
+            "explode": true,
+            "schema": {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "name": "features.shelf.label",
+            "in": "query"
+          },
+          {
+            "description": "Only the displays whose features.shelf.label contains this text, ignoring case. May be repeated: each must hold.",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            },
+            "name": "features.shelf.label~",
+            "in": "query"
+          },
+          {
+            "description": "Only the displays whose features.shelf.member_class is this value. May be repeated: an aggregate holding any of the values matches.",
+            "required": false,
+            "style": "form",
+            "explode": true,
+            "schema": {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "name": "features.shelf.member_class",
+            "in": "query"
+          },
+          {
+            "description": "Only the displays whose features.shelf.member_class contains this text, ignoring case. May be repeated: each must hold.",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            },
+            "name": "features.shelf.member_class~",
+            "in": "query"
+          },
+          {
+            "description": "Only the displays whose features.shelf.nests is this value. May be repeated: an aggregate holding any of the values matches.",
+            "required": false,
+            "style": "form",
+            "explode": true,
+            "schema": {
+              "items": {
+                "type": "boolean"
+              },
+              "type": "array"
+            },
+            "name": "features.shelf.nests",
+            "in": "query"
+          },
+          {
+            "description": "Only the displays whose features.written_by.description is this value. May be repeated: an aggregate holding any of the values matches.",
+            "required": false,
+            "style": "form",
+            "explode": true,
+            "schema": {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "name": "features.written_by.description",
+            "in": "query"
+          },
+          {
+            "description": "Only the displays whose features.written_by.description contains this text, ignoring case. May be repeated: each must hold.",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            },
+            "name": "features.written_by.description~",
+            "in": "query"
+          },
+          {
+            "description": "Only the displays whose features.written_by.label is this value. May be repeated: an aggregate holding any of the values matches.",
+            "required": false,
+            "style": "form",
+            "explode": true,
+            "schema": {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "name": "features.written_by.label",
+            "in": "query"
+          },
+          {
+            "description": "Only the displays whose features.written_by.label contains this text, ignoring case. May be repeated: each must hold.",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            },
+            "name": "features.written_by.label~",
             "in": "query"
           },
           {
@@ -27412,6 +29519,985 @@
             "in": "query"
           },
           {
+            "description": "Only the scans whose scan_of.assigned_to is this value. May be repeated: an aggregate holding any of the values matches. A compact IRI with one of the schema's prefixes is read as the full IRI.",
+            "required": false,
+            "style": "form",
+            "explode": true,
+            "schema": {
+              "items": {
+                "format": "uri",
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "name": "scan_of.assigned_to",
+            "in": "query"
+          },
+          {
+            "description": "Only the scans whose scan_of.authors is this value. May be repeated: an aggregate holding any of the values matches.",
+            "required": false,
+            "style": "form",
+            "explode": true,
+            "schema": {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "name": "scan_of.authors",
+            "in": "query"
+          },
+          {
+            "description": "Only the scans whose scan_of.authors contains this text, ignoring case. May be repeated: each must hold.",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            },
+            "name": "scan_of.authors~",
+            "in": "query"
+          },
+          {
+            "description": "Only the scans whose scan_of.description is this value. May be repeated: an aggregate holding any of the values matches.",
+            "required": false,
+            "style": "form",
+            "explode": true,
+            "schema": {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "name": "scan_of.description",
+            "in": "query"
+          },
+          {
+            "description": "Only the scans whose scan_of.description contains this text, ignoring case. May be repeated: each must hold.",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            },
+            "name": "scan_of.description~",
+            "in": "query"
+          },
+          {
+            "description": "Only the scans whose scan_of.genre is this value. May be repeated: an aggregate holding any of the values matches.",
+            "required": false,
+            "style": "form",
+            "explode": true,
+            "schema": {
+              "items": {
+                "$ref": "#/components/schemas/Genre"
+              },
+              "type": "array"
+            },
+            "name": "scan_of.genre",
+            "in": "query"
+          },
+          {
+            "description": "Only the scans whose scan_of.isbn is this value. May be repeated: an aggregate holding any of the values matches.",
+            "required": false,
+            "style": "form",
+            "explode": true,
+            "schema": {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "name": "scan_of.isbn",
+            "in": "query"
+          },
+          {
+            "description": "Only the scans whose scan_of.isbn contains this text, ignoring case. May be repeated: each must hold.",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            },
+            "name": "scan_of.isbn~",
+            "in": "query"
+          },
+          {
+            "description": "Only the scans whose scan_of.label is this value. May be repeated: an aggregate holding any of the values matches.",
+            "required": false,
+            "style": "form",
+            "explode": true,
+            "schema": {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "name": "scan_of.label",
+            "in": "query"
+          },
+          {
+            "description": "Only the scans whose scan_of.label contains this text, ignoring case. May be repeated: each must hold.",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            },
+            "name": "scan_of.label~",
+            "in": "query"
+          },
+          {
+            "description": "Only the scans whose scan_of.published is this value. May be repeated: an aggregate holding any of the values matches.",
+            "required": false,
+            "style": "form",
+            "explode": true,
+            "schema": {
+              "items": {
+                "format": "date",
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "name": "scan_of.published",
+            "in": "query"
+          },
+          {
+            "description": "Only the scans whose scan_of.sequel_of is this value. May be repeated: an aggregate holding any of the values matches. A compact IRI with one of the schema's prefixes is read as the full IRI.",
+            "required": false,
+            "style": "form",
+            "explode": true,
+            "schema": {
+              "items": {
+                "format": "uri",
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "name": "scan_of.sequel_of",
+            "in": "query"
+          },
+          {
+            "description": "Only the scans whose scan_of.shelf is this value. May be repeated: an aggregate holding any of the values matches. A compact IRI with one of the schema's prefixes is read as the full IRI.",
+            "required": false,
+            "style": "form",
+            "explode": true,
+            "schema": {
+              "items": {
+                "format": "uri",
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "name": "scan_of.shelf",
+            "in": "query"
+          },
+          {
+            "description": "Only the scans whose scan_of.titles is this value. May be repeated: an aggregate holding any of the values matches.",
+            "required": false,
+            "style": "form",
+            "explode": true,
+            "schema": {
+              "items": {
+                "additionalProperties": false,
+                "properties": {
+                  "@language": {
+                    "type": "string"
+                  },
+                  "@value": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "@value",
+                  "@language"
+                ],
+                "type": "object"
+              },
+              "type": "array"
+            },
+            "name": "scan_of.titles",
+            "in": "query"
+          },
+          {
+            "description": "Only the scans whose scan_of.workflow_status is this value. May be repeated: an aggregate holding any of the values matches. A compact IRI with one of the schema's prefixes is read as the full IRI.",
+            "required": false,
+            "style": "form",
+            "explode": true,
+            "schema": {
+              "items": {
+                "format": "uri",
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "name": "scan_of.workflow_status",
+            "in": "query"
+          },
+          {
+            "description": "Only the scans whose scan_of.written_by is this value. May be repeated: an aggregate holding any of the values matches. A compact IRI with one of the schema's prefixes is read as the full IRI.",
+            "required": false,
+            "style": "form",
+            "explode": true,
+            "schema": {
+              "items": {
+                "format": "uri",
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "name": "scan_of.written_by",
+            "in": "query"
+          },
+          {
+            "description": "Only the scans whose scan_of.sequel_of.assigned_to is this value. May be repeated: an aggregate holding any of the values matches. A compact IRI with one of the schema's prefixes is read as the full IRI.",
+            "required": false,
+            "style": "form",
+            "explode": true,
+            "schema": {
+              "items": {
+                "format": "uri",
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "name": "scan_of.sequel_of.assigned_to",
+            "in": "query"
+          },
+          {
+            "description": "Only the scans whose scan_of.sequel_of.authors is this value. May be repeated: an aggregate holding any of the values matches.",
+            "required": false,
+            "style": "form",
+            "explode": true,
+            "schema": {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "name": "scan_of.sequel_of.authors",
+            "in": "query"
+          },
+          {
+            "description": "Only the scans whose scan_of.sequel_of.authors contains this text, ignoring case. May be repeated: each must hold.",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            },
+            "name": "scan_of.sequel_of.authors~",
+            "in": "query"
+          },
+          {
+            "description": "Only the scans whose scan_of.sequel_of.description is this value. May be repeated: an aggregate holding any of the values matches.",
+            "required": false,
+            "style": "form",
+            "explode": true,
+            "schema": {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "name": "scan_of.sequel_of.description",
+            "in": "query"
+          },
+          {
+            "description": "Only the scans whose scan_of.sequel_of.description contains this text, ignoring case. May be repeated: each must hold.",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            },
+            "name": "scan_of.sequel_of.description~",
+            "in": "query"
+          },
+          {
+            "description": "Only the scans whose scan_of.sequel_of.genre is this value. May be repeated: an aggregate holding any of the values matches.",
+            "required": false,
+            "style": "form",
+            "explode": true,
+            "schema": {
+              "items": {
+                "$ref": "#/components/schemas/Genre"
+              },
+              "type": "array"
+            },
+            "name": "scan_of.sequel_of.genre",
+            "in": "query"
+          },
+          {
+            "description": "Only the scans whose scan_of.sequel_of.isbn is this value. May be repeated: an aggregate holding any of the values matches.",
+            "required": false,
+            "style": "form",
+            "explode": true,
+            "schema": {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "name": "scan_of.sequel_of.isbn",
+            "in": "query"
+          },
+          {
+            "description": "Only the scans whose scan_of.sequel_of.isbn contains this text, ignoring case. May be repeated: each must hold.",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            },
+            "name": "scan_of.sequel_of.isbn~",
+            "in": "query"
+          },
+          {
+            "description": "Only the scans whose scan_of.sequel_of.label is this value. May be repeated: an aggregate holding any of the values matches.",
+            "required": false,
+            "style": "form",
+            "explode": true,
+            "schema": {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "name": "scan_of.sequel_of.label",
+            "in": "query"
+          },
+          {
+            "description": "Only the scans whose scan_of.sequel_of.label contains this text, ignoring case. May be repeated: each must hold.",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            },
+            "name": "scan_of.sequel_of.label~",
+            "in": "query"
+          },
+          {
+            "description": "Only the scans whose scan_of.sequel_of.published is this value. May be repeated: an aggregate holding any of the values matches.",
+            "required": false,
+            "style": "form",
+            "explode": true,
+            "schema": {
+              "items": {
+                "format": "date",
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "name": "scan_of.sequel_of.published",
+            "in": "query"
+          },
+          {
+            "description": "Only the scans whose scan_of.sequel_of.sequel_of is this value. May be repeated: an aggregate holding any of the values matches. A compact IRI with one of the schema's prefixes is read as the full IRI.",
+            "required": false,
+            "style": "form",
+            "explode": true,
+            "schema": {
+              "items": {
+                "format": "uri",
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "name": "scan_of.sequel_of.sequel_of",
+            "in": "query"
+          },
+          {
+            "description": "Only the scans whose scan_of.sequel_of.shelf is this value. May be repeated: an aggregate holding any of the values matches. A compact IRI with one of the schema's prefixes is read as the full IRI.",
+            "required": false,
+            "style": "form",
+            "explode": true,
+            "schema": {
+              "items": {
+                "format": "uri",
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "name": "scan_of.sequel_of.shelf",
+            "in": "query"
+          },
+          {
+            "description": "Only the scans whose scan_of.sequel_of.titles is this value. May be repeated: an aggregate holding any of the values matches.",
+            "required": false,
+            "style": "form",
+            "explode": true,
+            "schema": {
+              "items": {
+                "additionalProperties": false,
+                "properties": {
+                  "@language": {
+                    "type": "string"
+                  },
+                  "@value": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "@value",
+                  "@language"
+                ],
+                "type": "object"
+              },
+              "type": "array"
+            },
+            "name": "scan_of.sequel_of.titles",
+            "in": "query"
+          },
+          {
+            "description": "Only the scans whose scan_of.sequel_of.workflow_status is this value. May be repeated: an aggregate holding any of the values matches. A compact IRI with one of the schema's prefixes is read as the full IRI.",
+            "required": false,
+            "style": "form",
+            "explode": true,
+            "schema": {
+              "items": {
+                "format": "uri",
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "name": "scan_of.sequel_of.workflow_status",
+            "in": "query"
+          },
+          {
+            "description": "Only the scans whose scan_of.sequel_of.written_by is this value. May be repeated: an aggregate holding any of the values matches. A compact IRI with one of the schema's prefixes is read as the full IRI.",
+            "required": false,
+            "style": "form",
+            "explode": true,
+            "schema": {
+              "items": {
+                "format": "uri",
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "name": "scan_of.sequel_of.written_by",
+            "in": "query"
+          },
+          {
+            "description": "Only the scans whose scan_of.sequel_of.sequel_of.assigned_to is this value. May be repeated: an aggregate holding any of the values matches. A compact IRI with one of the schema's prefixes is read as the full IRI.",
+            "required": false,
+            "style": "form",
+            "explode": true,
+            "schema": {
+              "items": {
+                "format": "uri",
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "name": "scan_of.sequel_of.sequel_of.assigned_to",
+            "in": "query"
+          },
+          {
+            "description": "Only the scans whose scan_of.sequel_of.sequel_of.authors is this value. May be repeated: an aggregate holding any of the values matches.",
+            "required": false,
+            "style": "form",
+            "explode": true,
+            "schema": {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "name": "scan_of.sequel_of.sequel_of.authors",
+            "in": "query"
+          },
+          {
+            "description": "Only the scans whose scan_of.sequel_of.sequel_of.authors contains this text, ignoring case. May be repeated: each must hold.",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            },
+            "name": "scan_of.sequel_of.sequel_of.authors~",
+            "in": "query"
+          },
+          {
+            "description": "Only the scans whose scan_of.sequel_of.sequel_of.description is this value. May be repeated: an aggregate holding any of the values matches.",
+            "required": false,
+            "style": "form",
+            "explode": true,
+            "schema": {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "name": "scan_of.sequel_of.sequel_of.description",
+            "in": "query"
+          },
+          {
+            "description": "Only the scans whose scan_of.sequel_of.sequel_of.description contains this text, ignoring case. May be repeated: each must hold.",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            },
+            "name": "scan_of.sequel_of.sequel_of.description~",
+            "in": "query"
+          },
+          {
+            "description": "Only the scans whose scan_of.sequel_of.sequel_of.genre is this value. May be repeated: an aggregate holding any of the values matches.",
+            "required": false,
+            "style": "form",
+            "explode": true,
+            "schema": {
+              "items": {
+                "$ref": "#/components/schemas/Genre"
+              },
+              "type": "array"
+            },
+            "name": "scan_of.sequel_of.sequel_of.genre",
+            "in": "query"
+          },
+          {
+            "description": "Only the scans whose scan_of.sequel_of.sequel_of.isbn is this value. May be repeated: an aggregate holding any of the values matches.",
+            "required": false,
+            "style": "form",
+            "explode": true,
+            "schema": {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "name": "scan_of.sequel_of.sequel_of.isbn",
+            "in": "query"
+          },
+          {
+            "description": "Only the scans whose scan_of.sequel_of.sequel_of.isbn contains this text, ignoring case. May be repeated: each must hold.",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            },
+            "name": "scan_of.sequel_of.sequel_of.isbn~",
+            "in": "query"
+          },
+          {
+            "description": "Only the scans whose scan_of.sequel_of.sequel_of.label is this value. May be repeated: an aggregate holding any of the values matches.",
+            "required": false,
+            "style": "form",
+            "explode": true,
+            "schema": {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "name": "scan_of.sequel_of.sequel_of.label",
+            "in": "query"
+          },
+          {
+            "description": "Only the scans whose scan_of.sequel_of.sequel_of.label contains this text, ignoring case. May be repeated: each must hold.",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            },
+            "name": "scan_of.sequel_of.sequel_of.label~",
+            "in": "query"
+          },
+          {
+            "description": "Only the scans whose scan_of.sequel_of.sequel_of.published is this value. May be repeated: an aggregate holding any of the values matches.",
+            "required": false,
+            "style": "form",
+            "explode": true,
+            "schema": {
+              "items": {
+                "format": "date",
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "name": "scan_of.sequel_of.sequel_of.published",
+            "in": "query"
+          },
+          {
+            "description": "Only the scans whose scan_of.sequel_of.sequel_of.sequel_of is this value. May be repeated: an aggregate holding any of the values matches. A compact IRI with one of the schema's prefixes is read as the full IRI.",
+            "required": false,
+            "style": "form",
+            "explode": true,
+            "schema": {
+              "items": {
+                "format": "uri",
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "name": "scan_of.sequel_of.sequel_of.sequel_of",
+            "in": "query"
+          },
+          {
+            "description": "Only the scans whose scan_of.sequel_of.sequel_of.shelf is this value. May be repeated: an aggregate holding any of the values matches. A compact IRI with one of the schema's prefixes is read as the full IRI.",
+            "required": false,
+            "style": "form",
+            "explode": true,
+            "schema": {
+              "items": {
+                "format": "uri",
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "name": "scan_of.sequel_of.sequel_of.shelf",
+            "in": "query"
+          },
+          {
+            "description": "Only the scans whose scan_of.sequel_of.sequel_of.titles is this value. May be repeated: an aggregate holding any of the values matches.",
+            "required": false,
+            "style": "form",
+            "explode": true,
+            "schema": {
+              "items": {
+                "additionalProperties": false,
+                "properties": {
+                  "@language": {
+                    "type": "string"
+                  },
+                  "@value": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "@value",
+                  "@language"
+                ],
+                "type": "object"
+              },
+              "type": "array"
+            },
+            "name": "scan_of.sequel_of.sequel_of.titles",
+            "in": "query"
+          },
+          {
+            "description": "Only the scans whose scan_of.sequel_of.sequel_of.workflow_status is this value. May be repeated: an aggregate holding any of the values matches. A compact IRI with one of the schema's prefixes is read as the full IRI.",
+            "required": false,
+            "style": "form",
+            "explode": true,
+            "schema": {
+              "items": {
+                "format": "uri",
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "name": "scan_of.sequel_of.sequel_of.workflow_status",
+            "in": "query"
+          },
+          {
+            "description": "Only the scans whose scan_of.sequel_of.sequel_of.written_by is this value. May be repeated: an aggregate holding any of the values matches. A compact IRI with one of the schema's prefixes is read as the full IRI.",
+            "required": false,
+            "style": "form",
+            "explode": true,
+            "schema": {
+              "items": {
+                "format": "uri",
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "name": "scan_of.sequel_of.sequel_of.written_by",
+            "in": "query"
+          },
+          {
+            "description": "Only the scans whose scan_of.sequel_of.shelf.description is this value. May be repeated: an aggregate holding any of the values matches.",
+            "required": false,
+            "style": "form",
+            "explode": true,
+            "schema": {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "name": "scan_of.sequel_of.shelf.description",
+            "in": "query"
+          },
+          {
+            "description": "Only the scans whose scan_of.sequel_of.shelf.description contains this text, ignoring case. May be repeated: each must hold.",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            },
+            "name": "scan_of.sequel_of.shelf.description~",
+            "in": "query"
+          },
+          {
+            "description": "Only the scans whose scan_of.sequel_of.shelf.has_part is this value. May be repeated: an aggregate holding any of the values matches. A compact IRI with one of the schema's prefixes is read as the full IRI.",
+            "required": false,
+            "style": "form",
+            "explode": true,
+            "schema": {
+              "items": {
+                "format": "uri",
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "name": "scan_of.sequel_of.shelf.has_part",
+            "in": "query"
+          },
+          {
+            "description": "Only the scans whose scan_of.sequel_of.shelf.label is this value. May be repeated: an aggregate holding any of the values matches.",
+            "required": false,
+            "style": "form",
+            "explode": true,
+            "schema": {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "name": "scan_of.sequel_of.shelf.label",
+            "in": "query"
+          },
+          {
+            "description": "Only the scans whose scan_of.sequel_of.shelf.label contains this text, ignoring case. May be repeated: each must hold.",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            },
+            "name": "scan_of.sequel_of.shelf.label~",
+            "in": "query"
+          },
+          {
+            "description": "Only the scans whose scan_of.sequel_of.shelf.member_class is this value. May be repeated: an aggregate holding any of the values matches.",
+            "required": false,
+            "style": "form",
+            "explode": true,
+            "schema": {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "name": "scan_of.sequel_of.shelf.member_class",
+            "in": "query"
+          },
+          {
+            "description": "Only the scans whose scan_of.sequel_of.shelf.member_class contains this text, ignoring case. May be repeated: each must hold.",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            },
+            "name": "scan_of.sequel_of.shelf.member_class~",
+            "in": "query"
+          },
+          {
+            "description": "Only the scans whose scan_of.sequel_of.shelf.nests is this value. May be repeated: an aggregate holding any of the values matches.",
+            "required": false,
+            "style": "form",
+            "explode": true,
+            "schema": {
+              "items": {
+                "type": "boolean"
+              },
+              "type": "array"
+            },
+            "name": "scan_of.sequel_of.shelf.nests",
+            "in": "query"
+          },
+          {
+            "description": "Only the scans whose scan_of.sequel_of.written_by.description is this value. May be repeated: an aggregate holding any of the values matches.",
+            "required": false,
+            "style": "form",
+            "explode": true,
+            "schema": {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "name": "scan_of.sequel_of.written_by.description",
+            "in": "query"
+          },
+          {
+            "description": "Only the scans whose scan_of.sequel_of.written_by.description contains this text, ignoring case. May be repeated: each must hold.",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            },
+            "name": "scan_of.sequel_of.written_by.description~",
+            "in": "query"
+          },
+          {
+            "description": "Only the scans whose scan_of.sequel_of.written_by.label is this value. May be repeated: an aggregate holding any of the values matches.",
+            "required": false,
+            "style": "form",
+            "explode": true,
+            "schema": {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "name": "scan_of.sequel_of.written_by.label",
+            "in": "query"
+          },
+          {
+            "description": "Only the scans whose scan_of.sequel_of.written_by.label contains this text, ignoring case. May be repeated: each must hold.",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            },
+            "name": "scan_of.sequel_of.written_by.label~",
+            "in": "query"
+          },
+          {
+            "description": "Only the scans whose scan_of.shelf.description is this value. May be repeated: an aggregate holding any of the values matches.",
+            "required": false,
+            "style": "form",
+            "explode": true,
+            "schema": {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "name": "scan_of.shelf.description",
+            "in": "query"
+          },
+          {
+            "description": "Only the scans whose scan_of.shelf.description contains this text, ignoring case. May be repeated: each must hold.",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            },
+            "name": "scan_of.shelf.description~",
+            "in": "query"
+          },
+          {
+            "description": "Only the scans whose scan_of.shelf.has_part is this value. May be repeated: an aggregate holding any of the values matches. A compact IRI with one of the schema's prefixes is read as the full IRI.",
+            "required": false,
+            "style": "form",
+            "explode": true,
+            "schema": {
+              "items": {
+                "format": "uri",
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "name": "scan_of.shelf.has_part",
+            "in": "query"
+          },
+          {
+            "description": "Only the scans whose scan_of.shelf.label is this value. May be repeated: an aggregate holding any of the values matches.",
+            "required": false,
+            "style": "form",
+            "explode": true,
+            "schema": {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "name": "scan_of.shelf.label",
+            "in": "query"
+          },
+          {
+            "description": "Only the scans whose scan_of.shelf.label contains this text, ignoring case. May be repeated: each must hold.",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            },
+            "name": "scan_of.shelf.label~",
+            "in": "query"
+          },
+          {
+            "description": "Only the scans whose scan_of.shelf.member_class is this value. May be repeated: an aggregate holding any of the values matches.",
+            "required": false,
+            "style": "form",
+            "explode": true,
+            "schema": {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "name": "scan_of.shelf.member_class",
+            "in": "query"
+          },
+          {
+            "description": "Only the scans whose scan_of.shelf.member_class contains this text, ignoring case. May be repeated: each must hold.",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            },
+            "name": "scan_of.shelf.member_class~",
+            "in": "query"
+          },
+          {
+            "description": "Only the scans whose scan_of.shelf.nests is this value. May be repeated: an aggregate holding any of the values matches.",
+            "required": false,
+            "style": "form",
+            "explode": true,
+            "schema": {
+              "items": {
+                "type": "boolean"
+              },
+              "type": "array"
+            },
+            "name": "scan_of.shelf.nests",
+            "in": "query"
+          },
+          {
+            "description": "Only the scans whose scan_of.written_by.description is this value. May be repeated: an aggregate holding any of the values matches.",
+            "required": false,
+            "style": "form",
+            "explode": true,
+            "schema": {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "name": "scan_of.written_by.description",
+            "in": "query"
+          },
+          {
+            "description": "Only the scans whose scan_of.written_by.description contains this text, ignoring case. May be repeated: each must hold.",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            },
+            "name": "scan_of.written_by.description~",
+            "in": "query"
+          },
+          {
+            "description": "Only the scans whose scan_of.written_by.label is this value. May be repeated: an aggregate holding any of the values matches.",
+            "required": false,
+            "style": "form",
+            "explode": true,
+            "schema": {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "name": "scan_of.written_by.label",
+            "in": "query"
+          },
+          {
+            "description": "Only the scans whose scan_of.written_by.label contains this text, ignoring case. May be repeated: each must hold.",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            },
+            "name": "scan_of.written_by.label~",
+            "in": "query"
+          },
+          {
             "description": "Only the scans where any slot named in q_in contains this text, ignoring case. Goes with q_in; may be given once.",
             "required": false,
             "schema": {
@@ -32267,6 +35353,195 @@
             "in": "query"
           },
           {
+            "description": "Only the audits whose cites_finding.description is this value. May be repeated: an aggregate holding any of the values matches.",
+            "required": false,
+            "style": "form",
+            "explode": true,
+            "schema": {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "name": "cites_finding.description",
+            "in": "query"
+          },
+          {
+            "description": "Only the audits whose cites_finding.description contains this text, ignoring case. May be repeated: each must hold.",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            },
+            "name": "cites_finding.description~",
+            "in": "query"
+          },
+          {
+            "description": "Only the audits whose cites_finding.label is this value. May be repeated: an aggregate holding any of the values matches.",
+            "required": false,
+            "style": "form",
+            "explode": true,
+            "schema": {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "name": "cites_finding.label",
+            "in": "query"
+          },
+          {
+            "description": "Only the audits whose cites_finding.label contains this text, ignoring case. May be repeated: each must hold.",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            },
+            "name": "cites_finding.label~",
+            "in": "query"
+          },
+          {
+            "description": "Only the audits whose cites_finding.of_result is this value. May be repeated: an aggregate holding any of the values matches. A compact IRI with one of the schema's prefixes is read as the full IRI.",
+            "required": false,
+            "style": "form",
+            "explode": true,
+            "schema": {
+              "items": {
+                "format": "uri",
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "name": "cites_finding.of_result",
+            "in": "query"
+          },
+          {
+            "description": "Only the audits whose cites_finding.of_result.description is this value. May be repeated: an aggregate holding any of the values matches.",
+            "required": false,
+            "style": "form",
+            "explode": true,
+            "schema": {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "name": "cites_finding.of_result.description",
+            "in": "query"
+          },
+          {
+            "description": "Only the audits whose cites_finding.of_result.description contains this text, ignoring case. May be repeated: each must hold.",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            },
+            "name": "cites_finding.of_result.description~",
+            "in": "query"
+          },
+          {
+            "description": "Only the audits whose cites_finding.of_result.label is this value. May be repeated: an aggregate holding any of the values matches.",
+            "required": false,
+            "style": "form",
+            "explode": true,
+            "schema": {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "name": "cites_finding.of_result.label",
+            "in": "query"
+          },
+          {
+            "description": "Only the audits whose cites_finding.of_result.label contains this text, ignoring case. May be repeated: each must hold.",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            },
+            "name": "cites_finding.of_result.label~",
+            "in": "query"
+          },
+          {
+            "description": "Only the audits whose cites_finding.of_result.of_audit is this value. May be repeated: an aggregate holding any of the values matches. A compact IRI with one of the schema's prefixes is read as the full IRI.",
+            "required": false,
+            "style": "form",
+            "explode": true,
+            "schema": {
+              "items": {
+                "format": "uri",
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "name": "cites_finding.of_result.of_audit",
+            "in": "query"
+          },
+          {
+            "description": "Only the audits whose cites_finding.of_result.of_audit.cites_finding is this value. May be repeated: an aggregate holding any of the values matches. A compact IRI with one of the schema's prefixes is read as the full IRI.",
+            "required": false,
+            "style": "form",
+            "explode": true,
+            "schema": {
+              "items": {
+                "format": "uri",
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "name": "cites_finding.of_result.of_audit.cites_finding",
+            "in": "query"
+          },
+          {
+            "description": "Only the audits whose cites_finding.of_result.of_audit.description is this value. May be repeated: an aggregate holding any of the values matches.",
+            "required": false,
+            "style": "form",
+            "explode": true,
+            "schema": {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "name": "cites_finding.of_result.of_audit.description",
+            "in": "query"
+          },
+          {
+            "description": "Only the audits whose cites_finding.of_result.of_audit.description contains this text, ignoring case. May be repeated: each must hold.",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            },
+            "name": "cites_finding.of_result.of_audit.description~",
+            "in": "query"
+          },
+          {
+            "description": "Only the audits whose cites_finding.of_result.of_audit.label is this value. May be repeated: an aggregate holding any of the values matches.",
+            "required": false,
+            "style": "form",
+            "explode": true,
+            "schema": {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "name": "cites_finding.of_result.of_audit.label",
+            "in": "query"
+          },
+          {
+            "description": "Only the audits whose cites_finding.of_result.of_audit.label contains this text, ignoring case. May be repeated: each must hold.",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            },
+            "name": "cites_finding.of_result.of_audit.label~",
+            "in": "query"
+          },
+          {
             "description": "Only the audits where any slot named in q_in contains this text, ignoring case. Goes with q_in; may be given once.",
             "required": false,
             "schema": {
@@ -34221,6 +37496,195 @@
             "in": "query"
           },
           {
+            "description": "Only the audit-results whose of_audit.cites_finding is this value. May be repeated: an aggregate holding any of the values matches. A compact IRI with one of the schema's prefixes is read as the full IRI.",
+            "required": false,
+            "style": "form",
+            "explode": true,
+            "schema": {
+              "items": {
+                "format": "uri",
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "name": "of_audit.cites_finding",
+            "in": "query"
+          },
+          {
+            "description": "Only the audit-results whose of_audit.description is this value. May be repeated: an aggregate holding any of the values matches.",
+            "required": false,
+            "style": "form",
+            "explode": true,
+            "schema": {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "name": "of_audit.description",
+            "in": "query"
+          },
+          {
+            "description": "Only the audit-results whose of_audit.description contains this text, ignoring case. May be repeated: each must hold.",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            },
+            "name": "of_audit.description~",
+            "in": "query"
+          },
+          {
+            "description": "Only the audit-results whose of_audit.label is this value. May be repeated: an aggregate holding any of the values matches.",
+            "required": false,
+            "style": "form",
+            "explode": true,
+            "schema": {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "name": "of_audit.label",
+            "in": "query"
+          },
+          {
+            "description": "Only the audit-results whose of_audit.label contains this text, ignoring case. May be repeated: each must hold.",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            },
+            "name": "of_audit.label~",
+            "in": "query"
+          },
+          {
+            "description": "Only the audit-results whose of_audit.cites_finding.description is this value. May be repeated: an aggregate holding any of the values matches.",
+            "required": false,
+            "style": "form",
+            "explode": true,
+            "schema": {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "name": "of_audit.cites_finding.description",
+            "in": "query"
+          },
+          {
+            "description": "Only the audit-results whose of_audit.cites_finding.description contains this text, ignoring case. May be repeated: each must hold.",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            },
+            "name": "of_audit.cites_finding.description~",
+            "in": "query"
+          },
+          {
+            "description": "Only the audit-results whose of_audit.cites_finding.label is this value. May be repeated: an aggregate holding any of the values matches.",
+            "required": false,
+            "style": "form",
+            "explode": true,
+            "schema": {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "name": "of_audit.cites_finding.label",
+            "in": "query"
+          },
+          {
+            "description": "Only the audit-results whose of_audit.cites_finding.label contains this text, ignoring case. May be repeated: each must hold.",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            },
+            "name": "of_audit.cites_finding.label~",
+            "in": "query"
+          },
+          {
+            "description": "Only the audit-results whose of_audit.cites_finding.of_result is this value. May be repeated: an aggregate holding any of the values matches. A compact IRI with one of the schema's prefixes is read as the full IRI.",
+            "required": false,
+            "style": "form",
+            "explode": true,
+            "schema": {
+              "items": {
+                "format": "uri",
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "name": "of_audit.cites_finding.of_result",
+            "in": "query"
+          },
+          {
+            "description": "Only the audit-results whose of_audit.cites_finding.of_result.description is this value. May be repeated: an aggregate holding any of the values matches.",
+            "required": false,
+            "style": "form",
+            "explode": true,
+            "schema": {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "name": "of_audit.cites_finding.of_result.description",
+            "in": "query"
+          },
+          {
+            "description": "Only the audit-results whose of_audit.cites_finding.of_result.description contains this text, ignoring case. May be repeated: each must hold.",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            },
+            "name": "of_audit.cites_finding.of_result.description~",
+            "in": "query"
+          },
+          {
+            "description": "Only the audit-results whose of_audit.cites_finding.of_result.label is this value. May be repeated: an aggregate holding any of the values matches.",
+            "required": false,
+            "style": "form",
+            "explode": true,
+            "schema": {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "name": "of_audit.cites_finding.of_result.label",
+            "in": "query"
+          },
+          {
+            "description": "Only the audit-results whose of_audit.cites_finding.of_result.label contains this text, ignoring case. May be repeated: each must hold.",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            },
+            "name": "of_audit.cites_finding.of_result.label~",
+            "in": "query"
+          },
+          {
+            "description": "Only the audit-results whose of_audit.cites_finding.of_result.of_audit is this value. May be repeated: an aggregate holding any of the values matches. A compact IRI with one of the schema's prefixes is read as the full IRI.",
+            "required": false,
+            "style": "form",
+            "explode": true,
+            "schema": {
+              "items": {
+                "format": "uri",
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "name": "of_audit.cites_finding.of_result.of_audit",
+            "in": "query"
+          },
+          {
             "description": "Only the audit-results where any slot named in q_in contains this text, ignoring case. Goes with q_in; may be given once.",
             "required": false,
             "schema": {
@@ -36172,6 +39636,195 @@
               "type": "array"
             },
             "name": "of_result",
+            "in": "query"
+          },
+          {
+            "description": "Only the audit-findings whose of_result.description is this value. May be repeated: an aggregate holding any of the values matches.",
+            "required": false,
+            "style": "form",
+            "explode": true,
+            "schema": {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "name": "of_result.description",
+            "in": "query"
+          },
+          {
+            "description": "Only the audit-findings whose of_result.description contains this text, ignoring case. May be repeated: each must hold.",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            },
+            "name": "of_result.description~",
+            "in": "query"
+          },
+          {
+            "description": "Only the audit-findings whose of_result.label is this value. May be repeated: an aggregate holding any of the values matches.",
+            "required": false,
+            "style": "form",
+            "explode": true,
+            "schema": {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "name": "of_result.label",
+            "in": "query"
+          },
+          {
+            "description": "Only the audit-findings whose of_result.label contains this text, ignoring case. May be repeated: each must hold.",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            },
+            "name": "of_result.label~",
+            "in": "query"
+          },
+          {
+            "description": "Only the audit-findings whose of_result.of_audit is this value. May be repeated: an aggregate holding any of the values matches. A compact IRI with one of the schema's prefixes is read as the full IRI.",
+            "required": false,
+            "style": "form",
+            "explode": true,
+            "schema": {
+              "items": {
+                "format": "uri",
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "name": "of_result.of_audit",
+            "in": "query"
+          },
+          {
+            "description": "Only the audit-findings whose of_result.of_audit.cites_finding is this value. May be repeated: an aggregate holding any of the values matches. A compact IRI with one of the schema's prefixes is read as the full IRI.",
+            "required": false,
+            "style": "form",
+            "explode": true,
+            "schema": {
+              "items": {
+                "format": "uri",
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "name": "of_result.of_audit.cites_finding",
+            "in": "query"
+          },
+          {
+            "description": "Only the audit-findings whose of_result.of_audit.description is this value. May be repeated: an aggregate holding any of the values matches.",
+            "required": false,
+            "style": "form",
+            "explode": true,
+            "schema": {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "name": "of_result.of_audit.description",
+            "in": "query"
+          },
+          {
+            "description": "Only the audit-findings whose of_result.of_audit.description contains this text, ignoring case. May be repeated: each must hold.",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            },
+            "name": "of_result.of_audit.description~",
+            "in": "query"
+          },
+          {
+            "description": "Only the audit-findings whose of_result.of_audit.label is this value. May be repeated: an aggregate holding any of the values matches.",
+            "required": false,
+            "style": "form",
+            "explode": true,
+            "schema": {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "name": "of_result.of_audit.label",
+            "in": "query"
+          },
+          {
+            "description": "Only the audit-findings whose of_result.of_audit.label contains this text, ignoring case. May be repeated: each must hold.",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            },
+            "name": "of_result.of_audit.label~",
+            "in": "query"
+          },
+          {
+            "description": "Only the audit-findings whose of_result.of_audit.cites_finding.description is this value. May be repeated: an aggregate holding any of the values matches.",
+            "required": false,
+            "style": "form",
+            "explode": true,
+            "schema": {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "name": "of_result.of_audit.cites_finding.description",
+            "in": "query"
+          },
+          {
+            "description": "Only the audit-findings whose of_result.of_audit.cites_finding.description contains this text, ignoring case. May be repeated: each must hold.",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            },
+            "name": "of_result.of_audit.cites_finding.description~",
+            "in": "query"
+          },
+          {
+            "description": "Only the audit-findings whose of_result.of_audit.cites_finding.label is this value. May be repeated: an aggregate holding any of the values matches.",
+            "required": false,
+            "style": "form",
+            "explode": true,
+            "schema": {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "name": "of_result.of_audit.cites_finding.label",
+            "in": "query"
+          },
+          {
+            "description": "Only the audit-findings whose of_result.of_audit.cites_finding.label contains this text, ignoring case. May be repeated: each must hold.",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            },
+            "name": "of_result.of_audit.cites_finding.label~",
+            "in": "query"
+          },
+          {
+            "description": "Only the audit-findings whose of_result.of_audit.cites_finding.of_result is this value. May be repeated: an aggregate holding any of the values matches. A compact IRI with one of the schema's prefixes is read as the full IRI.",
+            "required": false,
+            "style": "form",
+            "explode": true,
+            "schema": {
+              "items": {
+                "format": "uri",
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "name": "of_result.of_audit.cites_finding.of_result",
             "in": "query"
           },
           {

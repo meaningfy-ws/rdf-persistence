@@ -319,8 +319,9 @@ page.
 A filter may go through references, to the slots of the aggregates they point to:
 `<reference>.<slot>=<value>` is an equality filter and `<reference>.<slot>~=<text>` a contains
 filter, as in `author.name~=le` on a listing of books. A path holds up to three references and ends
-in a slot: `a.b.c.slot`. The OpenAPI document gives one sentence about it on each aggregate listing
-and no parameter, because the paths are as many as the model allows.
+in a slot: `a.b.c.slot`. The OpenAPI document declares each such path the route accepts as a query
+parameter of the aggregate listing (`author.name` an array, `author.name~` a string), typed as the
+last slot's own filter, so a typed client sends them without a cast.
 
 * Each reference of the path is a listable reference to an aggregate root in the same database.
 * The segment after a reference is a listable slot of the reference's range class. A slot that only

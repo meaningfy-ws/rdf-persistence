@@ -168,7 +168,7 @@ PUBLIC_FILES = {
     ),
 }
 
-# What an aggregate listing says of its filters beyond the one parameter per slot (no parameter is added).
+# What an aggregate listing says of its filters through references, which it also declares one parameter each for.
 PATH_FILTER_DESCRIPTION = (
     f"A filter may go through up to {MAX_HOPS} references: "
     f"`<reference>{PATH}<slot>=<value>` or `<reference>{PATH}<slot>{CONTAINS}=<text>`."
