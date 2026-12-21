@@ -44,7 +44,8 @@ function fakeFetch(answers: Answer[]) {
   return calls;
 }
 
-function mount(events: string | null = "/libraries/{t}/rp-events") {
+function mount(first: string | null = "/libraries/{t}/rp-events") {
+  let events = first;
   const queries = new QueryClient({ defaultOptions: { queries: { retry: false } } });
   const invalidate = vi.spyOn(queries, "invalidateQueries");
   const client = createRpClient<paths>({ baseUrl: BASE, fetch: vi.fn() });
@@ -54,8 +55,15 @@ function mount(events: string | null = "/libraries/{t}/rp-events") {
       { client: queries },
       createElement(RpLayerProvider, { client, resources: RESOURCES, params: { t: "t1" }, baseUrl: BASE, token: () => "tok", ...(events === null ? {} : { events }) }, children),
     );
-  return { ...renderHook(() => useLiveRefresh(), { wrapper }), invalidate, queries };
+  const rendered = renderHook(() => useLiveRefresh(), { wrapper });
+  const moveTo = (path: string) => {
+    events = path;
+    rendered.rerender();
+  };
+  return { ...rendered, invalidate, queries, moveTo };
 }
+
+const down = () => new Response("down", { status: 503 });
 
 /** Moves the fake clock and lets React apply the state the stream set. */
 const advance = (ms: number) =>
@@ -115,33 +123,109 @@ describe("the live refresh", () => {
   });
 
   // TC-2.6-6
-  it("retries once after 2 seconds with the last event id, then goes offline", async () => {
+  it("keeps retrying after 2 seconds with the last event id when the resumed request fails", async () => {
     const first = openStream();
-    const calls = fakeFetch([first.response, () => Promise.reject(new TypeError("network down"))]);
+    const calls = fakeFetch([first.response, () => Promise.reject(new TypeError("network down")), down]);
     const { result } = mount();
     await settle();
     first.send("id: 9\ndata: {}\n\n");
     await settle();
     first.end();
     await settle();
-    expect(calls, "no retry before 2 seconds").toHaveLength(1);
-    expect(result.current).toBe("connecting");
-    await advance(2000);
-    expect(calls).toHaveLength(2);
+    expect(calls, "a clean end after a chunk reconnects at once").toHaveLength(2);
     expect(calls[1]?.headers.get("Last-Event-ID")).toBe("9");
-    expect(result.current).toBe("offline");
-    await advance(10000);
-    expect(calls, "one retry only").toHaveLength(2);
+    expect(result.current).toBe("connecting");
+    await advance(1999);
+    expect(calls, "no retry before 2 seconds").toHaveLength(2);
+    await advance(1);
+    expect(calls).toHaveLength(3);
+    expect(calls[2]?.headers.get("Last-Event-ID")).toBe("9");
+    expect(result.current, "never offline for a failure").toBe("connecting");
   });
 
-  it("goes offline after a second failure of a stream that never opened, with no Last-Event-ID", async () => {
-    const calls = fakeFetch([() => new Response("down", { status: 503 }), () => new Response("down", { status: 503 })]);
+  it("retries a stream that never opened with no Last-Event-ID and does not go offline", async () => {
+    const calls = fakeFetch([down, down]);
     const { result } = mount();
     await settle();
     await advance(2000);
     expect(calls).toHaveLength(2);
     expect(calls[1]?.headers.has("Last-Event-ID")).toBe(false);
+    expect(result.current).toBe("connecting");
+  });
+
+  // D-5 example 1
+  it("waits 2, 4, 8, 16 and 32 seconds after five failures, then 60, and refreshes once when the stream opens", async () => {
+    const stream = openStream();
+    const calls = fakeFetch([down, down, down, down, down, down, stream.response]);
+    const { result, invalidate } = mount();
+    await settle();
+    let expected = 1;
+    for (const wait of [2000, 4000, 8000, 16000, 32000, 60000]) {
+      await advance(wait - 1);
+      expect(calls, `no request before ${wait} ms`).toHaveLength(expected);
+      await advance(1);
+      expected += 1;
+      expect(calls, `a request after ${wait} ms`).toHaveLength(expected);
+      expect(result.current).toBe(wait === 60000 ? "live" : "connecting");
+    }
+    expect(invalidate, "debounced: nothing yet").not.toHaveBeenCalled();
+    await advance(250);
+    expect(invalidate, "the reconnect refreshes once").toHaveBeenCalledExactlyOnceWith(expect.objectContaining({ queryKey: ["rp"] }));
+  });
+
+  // D-5 example 2
+  it("reconnects at once after a clean end that followed a chunk, with the last event id and no refresh", async () => {
+    const first = openStream();
+    const second = openStream();
+    const calls = fakeFetch([first.response, second.response]);
+    const { result, invalidate } = mount();
+    await settle();
+    first.send("id: 5\ndata: {}\n\n");
+    await advance(250);
+    invalidate.mockClear();
+    first.end();
+    await settle();
+    expect(calls).toHaveLength(2);
+    expect(calls[1]?.headers.get("Last-Event-ID")).toBe("5");
+    expect(result.current).toBe("live");
+    await advance(1000);
+    expect(invalidate, "no refresh for a stream that never failed").not.toHaveBeenCalled();
+  });
+
+  it("backs off after a clean end with no chunk", async () => {
+    const first = openStream();
+    const calls = fakeFetch([first.response, down]);
+    const { result } = mount();
+    await settle();
+    first.end();
+    await settle();
+    expect(calls, "no immediate reconnect").toHaveLength(1);
+    expect(result.current).toBe("connecting");
+    await advance(2000);
+    expect(calls).toHaveLength(2);
+  });
+
+  it("goes offline on a 401 that follows failures, with no further request", async () => {
+    const calls = fakeFetch([down, () => new Response("no", { status: 401 })]);
+    const { result } = mount();
+    await settle();
+    await advance(2000);
     expect(result.current).toBe("offline");
+    await advance(100000);
+    expect(calls).toHaveLength(2);
+  });
+
+  // INV-3
+  it("aborts the old request when the events path changes", async () => {
+    const calls = fakeFetch([openStream().response, openStream().response]);
+    const { moveTo } = mount();
+    await settle();
+    moveTo("/libraries/{t}/other-events");
+    await settle();
+    expect(calls[0]?.signal?.aborted, "the old request").toBe(true);
+    expect(calls).toHaveLength(2);
+    expect(calls[1]?.url).toBe(`${BASE}/libraries/t1/other-events`);
+    expect(calls[1]?.signal?.aborted).toBe(false);
   });
 
   // TC-2.6-7
