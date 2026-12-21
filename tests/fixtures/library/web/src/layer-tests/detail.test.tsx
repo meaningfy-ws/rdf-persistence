@@ -202,6 +202,22 @@ describe("the fields", () => {
     expect(onOpen).toHaveBeenCalledExactlyOnceWith("Author", "a1");
   });
 
+  // react-layer-follow-ups D-9
+  it("labels a reference button with the target's label", async () => {
+    mount({ [`GET ${BOOK_PATH}`]: read({ written_by: `${BASE}/libraries/t1/authors/a1` }), [`GET ${AUTHOR_PATH}`]: read({ label: "Tolkien" }) });
+    expect(await screen.findByRole("button", { name: "Tolkien" })).toBeTruthy();
+  });
+
+  it("shows the id, with no alert, when the target's read is forbidden", async () => {
+    const { of } = mount({
+      [`GET ${BOOK_PATH}`]: read({ written_by: `${BASE}/libraries/t1/authors/a1` }),
+      [`GET ${AUTHOR_PATH}`]: () => problem(403, "https://x.test/problems/forbidden", "Forbidden"),
+    });
+    await waitFor(() => expect(of("GET").some((s) => s.path === AUTHOR_PATH)).toBe(true));
+    expect(await screen.findByRole("button", { name: "a1" })).toBeTruthy();
+    expect(screen.queryByRole("alert")).toBeNull();
+  });
+
   it("shows a reference to a class the application did not register as its IRI", async () => {
     const iri = `${BASE}/libraries/t1/authors/a1`;
     mount({ [`GET ${BOOK_PATH}`]: read({ written_by: iri }) }, { resources: BOOKS_ONLY });

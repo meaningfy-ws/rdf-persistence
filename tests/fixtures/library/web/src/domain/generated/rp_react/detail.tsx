@@ -45,6 +45,18 @@ function langText(entry: unknown): string {
   return language === undefined ? asText(text) : `${asText(text)} (${asText(language)})`;
 }
 
+/** A reference's button: the target's label when its read gives one (the cache the target's detail shares), else the id. */
+function ReferenceButton({ target, id, onOpen }: { target: string; id: string; onOpen: ResourceDetailProps["onOpen"] }) {
+  const known = useBehaviour().forms.has(target);
+  const { body } = useResource(target, known ? id : undefined);
+  const label = body?.label;
+  return (
+    <button type="button" onClick={() => onOpen(target, id)}>
+      {typeof label === "string" ? label : id}
+    </button>
+  );
+}
+
 /** One field's value: the application's viewer for it, else by its kind. */
 function Value({ field, value, onOpen }: { field: Field; value: unknown; onOpen: ResourceDetailProps["onOpen"] }) {
   const renderers = useRenderers();
@@ -74,9 +86,7 @@ function Value({ field, value, onOpen }: { field: Field; value: unknown; onOpen:
               <span key={index}>
                 {index > 0 && ", "}
                 {target !== undefined && id !== undefined ? (
-                  <button type="button" onClick={() => onOpen(target, id)}>
-                    {id}
-                  </button>
+                  <ReferenceButton target={target} id={id} onOpen={onOpen} />
                 ) : (
                   asText(typeof entry === "object" && entry !== null ? (entry as Json)["@id"] : entry)
                 )}

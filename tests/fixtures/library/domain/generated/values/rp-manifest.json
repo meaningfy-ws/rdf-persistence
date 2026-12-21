@@ -515,7 +515,7 @@
     },
     {
       "path": "rdf_persistence_generation/templates/typescript/rp_react/detail.tsx",
-      "sha256": "cd8c78a0e56f24277e2b3ece0fb89de25e2c1f5fd2b58b781897901e69eb43eb"
+      "sha256": "a402257e4098ef76dd03f293cb55b218bf71f42600e99b18a43154fa8eadf520"
     },
     {
       "path": "rdf_persistence_generation/templates/typescript/rp_react/fields.tsx",
