@@ -25,9 +25,8 @@ the lead runs `make generate` or `uv sync` in a shared worktree; stop a process 
 | `tests/generator/unit/test_ext_pydantic_split.py` (consumer-run imports) | generator | an api-theme technical class is imported from `rdf_persistence.api`, any other from `rdf_persistence` |
 | `tests/unit/package/test_public_api.py`, `test_public_surface.py` | unit | the root lists the library names only; the 21 moved rows are gone from `public-surface.json` |
 | `tests/unit/package/test_lazy_exports.py` | unit | neither face loads `fastapi` on import |
-| `tests/unit/api/test_environment.py` | unit | `ToolkitSettings`, `SseSettings`, `settings_from_env` are names of `rdf_persistence.api` |
 | `tests/unit/testkit/test_public_imports.py` | unit | `from rdf_persistence.api import X` is public, `rdf_persistence.api.entrypoints` is not |
-| the 37 importers by rewrite, `test_mcp_install.py`'s probe string, the 2 generated fixtures by `make generate` (D-6) | unit, feature, generator, e2e, perf, and integration in `make test-containers` | unchanged behaviour; only import lines change |
+| the 41 importers by rewrite, `test_mcp_install.py`'s probe string, the 2 generated fixtures by `make generate` (D-6) | unit, feature, generator, e2e, perf, and integration in `make test-containers` | unchanged behaviour; only import lines change |
 
 **Scenario map.** Builders list their new test ids with the scenario each marks
 (`@pytest.mark.spec("<capability>", "<requirement>", "<scenario>")`); the lead adds the rows to
@@ -39,13 +38,15 @@ GitNexus `impact` was read before writing (read-only, index 14 commits behind HE
 
 ## 1. Stage 1: two faces
 
-- [ ] 1.1 **Re-ground (lead).** `split-the-themes` merged into `develop`; branch
+- [x] 1.1 **Re-ground (lead).** Done 2026-12-21 on develop 2b8be4b16: `evidence/re-ground-1-1.md`;
+  its drift is folded into this PLAN (NAMES 202, 43 importers, `pydantic_split/` package). The
+  reindex and `impact` calls stay with the lead. `split-the-themes` merged into `develop`; branch
   `feat/public-faces-1`. `make reindex-graph` once the coordinating session grants the slot, then
   GitNexus `impact` on `install_service`, `_exported_names`, `generate_module_import`,
   `assert_public_imports`, `prohibit`; HIGH or CRITICAL goes to the owner. Re-read each anchor row
   of design.md on the merge commit; check the **Assumed:** rows: the root's rows for
   `TenantSessionOptions`, `rule_types`, `workflow_states`, `bus_work`, `policy_file`,
-  `caller_access`; the AST scan of root importers of the 21 names (39 files today); `NAMES` (197
+  `caller_access`; the AST scan of root importers of the 21 names (43 files today); `NAMES` (202
   today). · D-1 · DEC-8
   - Done when: each anchor holds, or its drift (a claim that no longer holds) is back with the
     planner; the numbers named in every brief of 1.2 to 1.8.
@@ -68,7 +69,9 @@ GitNexus `impact` was read before writing (read-only, index 14 commits behind HE
     `library_problems.py` holds `from rdf_persistence.api import`, and `HeldKeyProblem` subclasses
     `rdf_persistence.api.Problem`; a class neither face exports is refused with the new text.
   - Files: `rdf_persistence_generation/library_interface.py`, `technical_checks.py`,
-    `extensions/pydantic_split.py`.
+    `extensions/pydantic_split/generator.py` (`generate_module_import`, `before_render_template`),
+    `extensions/pydantic_split/modules.py` (`public_package`, `target_module`, read only unless the
+    face name needs a helper there).
   - Done when: the three test files green; `make generate` run in the worktree (the two fixtures
     `library_problems.py`, `loan_checks_response.py` import from `rdf_persistence.api`);
     `make lint check-quality`.
@@ -105,13 +108,13 @@ GitNexus `impact` was read before writing (read-only, index 14 commits behind HE
     no subpackage (`access`, `core`, ...) is in `__all__` (D-1's module test). Red: the root's
     imports are plain.
   - Files: `rdf_persistence/__init__.py`.
-  - Keep: the same 197 names (or the 1.1 count), `public-surface.json` unchanged; `EXEMPT` row
+  - Keep: the same 202 names (or the 1.1 count), `public-surface.json` unchanged; `EXEMPT` row
     stays.
   - Done when: `test_faces.py`, `test_public_api.py`, `test_public_surface.py`,
     `test_lazy_exports.py` green; `make lint check-quality`.
 
 - [ ] 1.7 **The 21 names leave the root** (builder; after 1.3 to 1.6). [D-6](design.md#d-6),
-  [D-3](design.md#d-3) · DEC-1 · Q-2. The one stated exception to `task_max_files`: 37 importers
+  [D-3](design.md#d-3) · DEC-1 · Q-2. The one stated exception to `task_max_files`: 41 importers
   change an import line each, in one reviewed diff; the 2 generated fixtures changed in 1.3 by
   `make generate`, never by hand.
   - Test first (unit) `test_faces.py`: no name is on both faces; `rdf_persistence.install_service`
@@ -120,10 +123,10 @@ GitNexus `impact` was read before writing (read-only, index 14 commits behind HE
     on the root.
   - Files: `rdf_persistence/__init__.py` (21 rows and block lines out), `.importlinter` (forbidden
     contract `rdf_persistence.testkit` → `rdf_persistence.api`, indirect imports checked); then the
-    37 importers by one ast-grep rewrite, `ruff` after; the string hit
+    41 importers by one ast-grep rewrite, `ruff` after; the string hit
     `tests/unit/api/test_mcp_install.py` (`"rdf_persistence.install_mcp;"` →
     `"rdf_persistence.api.install_mcp;"`); the guards `public-surface.json` (its 21 rows out, on
-    purpose, D-6), `NAMES` (1.1 count minus 21), `INDEXED_NAMES`, `test_environment.py`.
+    purpose, D-6), `NAMES` (1.1 count minus 21), `INDEXED_NAMES` (`test_environment.py` asserts no root name: no edit).
   - Keep: no `allow_indirect_imports`, no allow-list entry, no skip; a chain the contract finds
     goes to the lead.
   - Done when: every edited test file green by `uv run pytest <file>`; both parts of D-6's scan

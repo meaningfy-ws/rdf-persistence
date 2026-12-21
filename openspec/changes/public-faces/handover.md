@@ -9,13 +9,15 @@ Nothing is built yet: the change is planned and gated (`design.md`, `tasks.md`, 
 Nothing. Owner questions Q-1 to Q-6 are each taken as recommended.
 
 ## Open
-Task 1.1 re-ground found drift (evidence/re-ground-1-1.md): NAMES is 202 not 197; importers 43 not 39; pydantic_split is now a package, so the task 1.3 file list is stale (RISK-7 fired); core/domain also holds sparql_check and sparql_patterns. Question for the owner: send the drift to the planner to amend design.md and tasks.md (recommended), or deliver with the amended numbers taken as a D-n? Answer with `answer public-faces: <text>`.
+None.
 
 ## Next
-Task 1.1 re-grounds the anchors and the **Assumed:** rows on the `split-the-themes` merge
-commit; any drift goes back to the planner.
+Task 1.1 is done (ticked; `evidence/re-ground-1-1.md`); the planner folded its drift into
+`design.md` and `tasks.md` (NAMES 202, 43 importers, 41 by rewrite, `pydantic_split/` package,
+`core/domain` rows, line counts, `test_environment.py` has no root assert). Stage 1 building starts
+from 1.2; the lead still runs `make reindex-graph` and GitNexus `impact` before briefing.
 
-Stage 1: two faces (tasks 1.1 to 1.12 of `tasks.md`), branch `feat/public-faces-1`, then stage 2:
+Stage 1: two faces (tasks 1.2 to 1.12 of `tasks.md`), branch `feat/public-faces-1`, then stage 2:
 the default for `rules`. Both stages ship in one release (DEC-8).
 
 ## Prompt
