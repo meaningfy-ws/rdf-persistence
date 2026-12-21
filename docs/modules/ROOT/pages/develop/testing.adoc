@@ -29,8 +29,9 @@ _What makes a test acceptable here?_
   carry the `ui` marker, `make test-containers` leaves them out, and `make test-ui` runs them (CI's
   `ui` job) on two workers after `make build-web` has built the page into `web/dist/`. Run
   `make ui-browsers` once to install Chromium; without it the lane fails saying so. Each worker
-  serves the toy with `tests/loopback.py` `serve_on_loopback` (the client lane's server, shared),
-  plus the built page at `/app/` and `/app/assets`, and drives Chromium through pytest-playwright
+  serves the toy with `tests/loopback.py` `serve_on_loopback` (the client lane's server, shared; it
+  wraps the testkit's launcher `rdf_persistence.testkit.serve_on_loopback`, which a consumer's
+  tests use too), plus the built page at `/app/` and `/app/assets`, and drives Chromium through pytest-playwright
   (Playwright for Python; headless, 1280 by 720, no retries: a flaky test is quarantined). A
   journey is a Gherkin feature beside its test module (`s1_screens.feature` and
   `test_s1_screens.py`); it puts the token in `sessionStorage` before the page loads (the

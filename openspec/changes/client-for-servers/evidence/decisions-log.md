@@ -35,3 +35,53 @@
 - **D-8 (stage 1, task 1.5). Two how-to pages outside the task's list corrected.** `howto/generate`
   and `howto/react-layer` said the client lands in the TypeScript folder; they now say "or the
   client folder". A docs claim that the change made false, so in scope. Undo: revert the two edits.
+- **D-9 (stage 2). Builders one after another in the stage worktree; GitNexus not run.** 2.1 edits
+  a manifest input (stops pytest until `make generate`), so 2.1, 2.2 and 2.3 ran in order in the
+  stage's own worktree, each builder running `make generate` there; the lead did `uv lock` and
+  `uv sync` once. Index stale and reindex slot is the coordinator's, as D-4 of stage 1; impact by
+  reading callers (`start_on_loopback`, `serve_on_loopback` of `tests/loopback.py`: client and `ui`
+  lanes only; signatures kept). Nothing HIGH. Undo: none.
+- **D-10 (stage 2, task 2.1). Fake details D-6 leaves open.** `StatusOf` takes numeric statuses
+  only (not `default`); an unmatched call is recorded with `template: ""` and empty `params` before
+  the throw. TC-2.1a red was seen on the Python side (`ImportError`), not as a TypeScript run
+  against the old template. Undo: widen `StatusOf` if a consumer needs `default`.
+- **D-11 (stage 2, task 2.2). `LoopbackError` imported eagerly in `rdf_persistence.testkit`**, like
+  `TokenRefusedError` (no heavy import); `serve_on_loopback` and `Loopback` are lazy and uvicorn
+  loads only inside `loopback.py`. TC-2.2c builds a bare `FastAPI()` after the sleep, since a
+  `ToyService` build overran the join window. Undo: make the name lazy.
+- **D-12 (stage 2). The `dev` group keeps its `uvicorn` line.** The open item asks whether `dev`
+  installs the `testkit` extra; it was not verified that it does, and the toy's tests need uvicorn
+  either way, so the line stays (same pin in both places). Undo: delete the `dev` line once `dev`
+  installs the extra.
+- **D-13 (stage 2, task 2.3). `reference/upgrade-notes.adoc` and `questions.adoc` unchanged.** The
+  new `uvicorn` in the `testkit` extra breaks nothing; the section extends the existing TypeScript
+  how-to question. Undo: add a line.
+- **D-14 (stage 2). Review: no Critical; the Warnings are under the floor, not fixed** (no
+  follow-up issue opened; the lines stay here for the owner). Correctness: (1) `fake.test.ts`
+  TC-2.1d proves the segment-count rule only, not "most literals wins" between two same-length
+  templates; (2) no test for re-answer replaces, URI-decoded params, query ignored, header shapes,
+  `application/problem+json` from 400; (3) `fake-misuse.ts` has no case for a method the path lacks;
+  (4) `rp_client_fake.ts.jinja:68` `decodeURIComponent` throws `URIError` on a malformed `%` before
+  the call is recorded. Design: (5) `Loopback.app` is `Any`, D-7 said `Loopback[A]` (the wrapper
+  keeps a side list for the typed `ToyService`); (6) the success path does not close the listening
+  socket explicitly and a `LoopbackError` in teardown replaces the body's exception (chained).
+  Nits: `SystemExit` from uvicorn on a bind error is not caught; two classes named `Loopback`.
+  Undo: none; each is a later fix.
+- **D-15 (stage 2). Gate restarted once after the tick of 2.4.** `merge-ready.sh` refuses any file
+  but the note changed after the gate commit, so `tasks.md` and this log were committed before the
+  gates were started again. Undo: none.
+- **D-16 (stage 2, task 2.2). `Loopback` is a plain read-only class, not a dataclass.** The full
+  gate's model guard refused the `@dataclass` (AGENTS.md principle 2); `app` is an arbitrary ASGI
+  object, which LinkML cannot express, and the guard accepts a plain class. Same names and
+  attributes (`base_url`, `app`); read-only through `__setattr__`; equality is by identity, not by
+  value as D-7's frozen dataclass. Gates run again on the fixed head. Undo: none.
+- **D-17 (stage 2, task 2.2). The join after the stop waits `max(ceiling, 10)` seconds.** The
+  PLAN's "alive `ceiling` seconds after the stop" shrank the old fixture's fixed 10 s join to the
+  start ceiling; `test_a_server_that_never_starts_fails_naming_the_port` (short ceiling) then failed
+  under load with the thread message. A scope-free fix that keeps the old behaviour; the
+  `rp-testkit` spec sentence follows. Gates run again on the fixed head (second restart after the
+  merge of develop). Undo: join with `ceiling` again.
+- **D-18 (stage 2). Develop merged into the branch twice, the gates re-run each time.** Sibling
+  merges edited the same `CHANGELOG.md` hunk, so GitHub could not merge; each resolution kept both
+  entries. `merge-ready.sh` refuses a file change after the gate commit, so each merge commit is a
+  new gate commit. Undo: none.

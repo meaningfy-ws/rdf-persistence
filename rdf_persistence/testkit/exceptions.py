@@ -5,6 +5,10 @@ class ProvisioningError(RuntimeError):
     """The test Zitadel refused a provisioning call or answered with something unreadable; the message holds the status, never a secret."""
 
 
+class LoopbackError(RuntimeError):
+    """The loopback server did not start in time, its thread raised, or the thread outlived the stop."""
+
+
 class TokenRefusedError(RuntimeError):
     """Zitadel refused a token request (a disabled account, an unknown key, ...)."""
 

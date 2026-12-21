@@ -9,7 +9,7 @@ from importlib import import_module
 from typing import TYPE_CHECKING, Any
 
 from rdf_persistence.testkit.bootstrap import wait_until, wait_until_async
-from rdf_persistence.testkit.exceptions import TokenRefusedError
+from rdf_persistence.testkit.exceptions import LoopbackError, TokenRefusedError
 from rdf_persistence.testkit.fake_event_bus import InMemoryBroker, InMemoryEventBus
 from rdf_persistence.testkit.fake_ports import FakeFileStore, FakeIdentity
 from rdf_persistence.testkit.fake_reader import FakeAggregateReader
@@ -32,6 +32,7 @@ from rdf_persistence.testkit.shape_snapshot import (
 if TYPE_CHECKING:  # what the lazy names are, for type checkers and editors
     from rdf_persistence.testkit.access import prohibit
     from rdf_persistence.testkit.graphs import assert_isomorphic
+    from rdf_persistence.testkit.loopback import Loopback, serve_on_loopback
     from rdf_persistence.testkit.prefixes import declare_prefixes
     from rdf_persistence.testkit.streams import open_event_stream
     from rdf_persistence.testkit.tokens import ISSUER, TokenSigner, file_key, new_key, shared_key
@@ -52,6 +53,8 @@ _LAZY_NAMES = {
     "open_event_stream": ("rdf_persistence.testkit.streams", "open_event_stream"),
     "prohibit": ("rdf_persistence.testkit.access", "prohibit"),
     "declare_prefixes": ("rdf_persistence.testkit.prefixes", "declare_prefixes"),
+    "Loopback": ("rdf_persistence.testkit.loopback", "Loopback"),
+    "serve_on_loopback": ("rdf_persistence.testkit.loopback", "serve_on_loopback"),
 }
 
 
@@ -77,6 +80,8 @@ __all__ = [
     "FakeStore",
     "InMemoryBroker",
     "InMemoryEventBus",
+    "Loopback",
+    "LoopbackError",
     "OpenedStream",
     "RecordingObserver",
     "StreamEvent",
@@ -97,6 +102,7 @@ __all__ = [
     "provision_project",
     "read_snapshot",
     "release_memory",
+    "serve_on_loopback",
     "shared_key",
     "snapshot_diff",
     "wait_until",

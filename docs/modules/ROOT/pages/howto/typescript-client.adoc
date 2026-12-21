@@ -451,6 +451,71 @@ async function passScanOn(request: Request, t: string): Promise<void> {
   upload itself reads the bytes into a `Blob`; one that passes a received upload on uses
   `bytesBody` as above.
 
+[#test]
+== Test against the API's own types
+
+With `typescript-client` set, `rp-generate` also writes `rp_client_fake.ts` beside `rp_client.ts`
+(in the same folder, <<own-folder>>). It is a fake of the service for a front end's unit tests: no
+server runs, and the compiler checks each planned answer against the same `paths` type as the
+client. Give the fake's `fetch` to the client:
+
+[source,typescript]
+----
+import { createRpClient, orThrow } from "./domain/generated/rp_client.js";
+import { createRpFake } from "./domain/generated/rp_client_fake.js";
+import type { paths } from "./api/paths.js";
+
+const BOOK = "/libraries/{t}/books/{aggregate_id}" as const;
+const baseUrl = "http://fake.test";
+
+const fake = createRpFake<paths>({ baseUrl });
+const api = createRpClient<paths>({ baseUrl, fetch: fake.fetch });
+
+fake.answer(BOOK, "get", 200, { id: "b1", label: "Dune" }, { version: "v1" });
+fake.answer("/libraries/{t}/books", "post", 201, { id: "b9", label: "Dune" }, { location: "b9" });
+
+const read = await api.GET(BOOK, { params: { path: { t: "t1", aggregate_id: "b1" } } });
+orThrow(read); // the book; versionOf(read.response) is '"v1"'
+fake.calls[0]?.params; // { t: "t1", aggregate_id: "b1" }
+----
+
+* `answer(path, method, status, body, headers?)` answers every later call that matches the path
+  template and the method. A later answer for the same pair replaces the earlier one; when several
+  templates match a call, the one with the most literal segments answers.
+* `headers.version` is sent as the quoted `ETag`, which `versionOf` reads; `headers.location` is
+  the id of the new member, sent as a `Location` made of the call's path and that id, which
+  `memberIdOf` reads.
+* A status of 400 or more is sent as `application/problem+json`, so `orThrow` gives an `ApiError`
+  with the `problem`; a lower one as `application/json`. A status the document gives no content
+  for takes `undefined` as its body.
+* `calls` lists each call the fake received, in order: its `method`, the path `template` that
+  matched (empty when none did), the path `params` and a copy of the `request`.
+* A call no answer matches is recorded, then throws `rp fake: no answer for <METHOD> <path>`.
+* The compiler refuses a path the service does not serve, a method the path does not have, a
+  status its document does not list, and a body of another type than the one documented for that
+  status.
+
+=== Test through a real server
+
+A front end's integration tests may prefer the real service over its in-memory fakes. The
+`testkit` extra (`uv add --dev 'rdf-persistence[testkit]'`, which brings uvicorn) has
+`serve_on_loopback`, a context manager that serves an ASGI application on a free port of
+`127.0.0.1`, in a thread of the test, and stops it on exit:
+
+[source,python]
+----
+from rdf_persistence.testkit import serve_on_loopback
+
+with serve_on_loopback(build_app) as loopback:  # build_app() makes your FastAPI application
+    run_front_end_tests(loopback.base_url)  # http://127.0.0.1:<port>
+----
+
+* `build` is called inside the server's thread, so the application's fakes and the server share one
+  event loop; `loopback.app` is what it built.
+* The server must start within `ceiling` seconds (10 by default), and its thread must be gone that
+  long after the stop. Otherwise, or when `build` or the server raises, `LoopbackError` is raised,
+  naming the cause.
+
 [#own-folder]
 == Put the client in its own folder
 

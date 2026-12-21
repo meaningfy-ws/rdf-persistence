@@ -211,11 +211,11 @@ def test_without_a_toolkit_the_domain_render_is_the_committed_domain_tree() -> N
     rendered = _files(
         DOMAIN_SCHEMA, OWNER_FOLDER, owners={VALUE_PACKAGE: VALUE_FOLDER}, toolkit=None
     )
-    # rp_client.ts is left out: the TypeScript step adds it, render() does not (typescript-client, D-2)
+    # rp_client.ts and rp_client_fake.ts are left out: the TypeScript step adds them, render() does not
     committed = {
         f.name: f.read_text(encoding="utf-8")
         for f in COMMITTED.glob("*.ts")
-        if f.name != "rp_client.ts"
+        if f.name not in {"rp_client.ts", "rp_client_fake.ts"}
     }
     assert sorted(rendered) == sorted(committed), "the same files, none of the values folder's"
     for name, text in committed.items():

@@ -130,7 +130,7 @@ GitNexus `impact` on the stage's edited symbols (stage 1: `_write_typescript`, `
 
 ## 2. Stage 2: a consumer tests against the API's own types (#985, #986)
 
-- [ ] 2.1 The generated fake ([D-6](design.md#d-6); Q-7 answered) *(manifest input)*. Tier client
+- [x] 2.1 The generated fake ([D-6](design.md#d-6); Q-7 answered) *(manifest input)*. Tier client
   lane and generator unit. Files: `templates/typescript/rp_client_fake.ts.jinja` (new);
   `extensions/typescript.py` (`FAKE_MODULE`, reserved at `:377`, `fake_file()`); `steps.py`
   (`_write_typescript` stages it with the client); `Makefile:240` (`TOY_TS` also leaves out
@@ -154,7 +154,7 @@ GitNexus `impact` on the stage's edited symbols (stage 1: `_write_typescript`, `
   Spec: `rp-typescript-client` "A consumer fakes the service with a fake typed by its paths" (all
   scenarios); `rp-generation` "A TypeScript target may hold the client runtime", scenario "the toy
   asks for the runtime".
-- [ ] 2.2 The loopback launcher ([D-7](design.md#d-7); Q-3 answered). Tier integration (network
+- [x] 2.2 The loopback launcher ([D-7](design.md#d-7); Q-3 answered). Tier integration (network
   folder) and unit. Files: `rdf_persistence/testkit/loopback.py` (new); `testkit/exceptions.py`
   (`LoopbackError`); `testkit/__init__.py` (lazy names, `__all__`); `pyproject.toml` `testkit`
   extra gains `uvicorn==0.55.0` (lead: `uv lock`, `uv sync`); the public-surface record if its
@@ -171,12 +171,12 @@ GitNexus `impact` on the stage's edited symbols (stage 1: `_write_typescript`, `
   | TC-2.2e | the client lane and the `ui` lane over the delegating `tests/loopback.py` | green, run by the lead's `make check-all` |
 
   Spec: `rp-testkit` "The testkit serves an application on a loopback port" (all scenarios).
-- [ ] 2.3 Docs, after 2.1, 2.2 ([D-8](design.md#d-8)). Files: `howto/typescript-client.adoc`
+- [x] 2.3 Docs, after 2.1, 2.2 ([D-8](design.md#d-8)). Files: `howto/typescript-client.adoc`
   (§ "Test against the API's own types": the fake, then the launcher for a front end's integration
   tests); `develop/testing.adoc:32` (the testkit's launcher); `reference/upgrade-notes.adoc` only
   if the `testkit` extra's new dependency needs a line; `:page-checked:` moved. Accept:
   `make check-docs` green.
-- [ ] 2.4 Close stage 2 (lead): as "Each stage ends", with `make test-containers`; PR
+- [x] 2.4 Close stage 2 (lead): as "Each stage ends", with `make test-containers`; PR
   `feat: a generated fake and a loopback launcher for consumer tests`.
 
 ## Open issues

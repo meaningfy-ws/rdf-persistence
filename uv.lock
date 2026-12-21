@@ -3000,6 +3000,7 @@ settings = [
 ]
 testkit = [
     { name = "testcontainers" },
+    { name = "uvicorn" },
 ]
 
 [package.dev-dependencies]
@@ -3057,6 +3058,7 @@ requires-dist = [
     { name = "pyyaml", specifier = "==6.0.3" },
     { name = "rdflib", specifier = "==7.6.0" },
     { name = "testcontainers", marker = "extra == 'testkit'", specifier = "==4.14.2" },
+    { name = "uvicorn", marker = "extra == 'testkit'", specifier = "==0.55.0" },
 ]
 provides-extras = ["generate", "testkit", "events", "settings", "mcp"]
 

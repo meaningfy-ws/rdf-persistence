@@ -9,6 +9,7 @@ from rdf_persistence_generation.extensions.typescript.files import (
     REACT_MODULE,
     SERVICE_MODULE,
     client_file,
+    fake_file,
     react_files,
 )
 from rdf_persistence_generation.extensions.typescript.render import render as typescript_render
@@ -82,7 +83,7 @@ def write_typescript(run: Run) -> None:
     stage(run, folder, files)
     if run.target.typescript_client:
         client = _client_folder(run, folder)
-        stage(run, client, [client_file(_service_path(folder, client))])
+        stage(run, client, [client_file(_service_path(folder, client)), fake_file()])
         if run.target.react_layer:
             layer = client / REACT_MODULE
             stage(run, layer, react_files(_service_path(folder, layer)))

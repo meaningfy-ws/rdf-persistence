@@ -52,6 +52,12 @@ What each version asks of you beyond regenerating is in the upgrade notes,
   removes, directly or through the cascade of a delete, does not (upgrade notes).
 
 ### Added
+- **A consumer tests against the API's own types** (`client-for-servers`, stage 2, #985, #986;
+  how-to `howto/typescript-client.adoc#test`). With `typescript-client` set, `rp_client_fake.ts` is
+  written beside the client: `createRpFake<paths>` answers by path, method and status, records
+  each call, and refuses at compile time a path, status or body the API does not have.
+  `rdf_persistence.testkit` gains `serve_on_loopback`, `Loopback` and `LoopbackError` to serve an
+  application on a loopback port (the `testkit` extra now carries `uvicorn`).
 - **`GET {member}/history`: the activities that changed an aggregate** (`model-extension` stage 2,
   D-6). `Session.history` and `Collaboration.history` read them oldest first, paged; the route
   answers a `HistoryPage` on every served root, under `read`, and `declined_routes` cannot decline
