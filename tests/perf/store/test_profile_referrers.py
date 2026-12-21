@@ -17,13 +17,12 @@ from rdf_persistence import FusekiStore, ToolkitSettings
 from rdf_persistence.events.adapters.generated.settings.rp_events_settings import EventSettings
 from rdf_persistence.schema.services import vocabulary as v
 from tests.perf.store import catalogue_fixture as fx
-from tests.perf.store.test_catalogue_budgets import Timing, timed
+from tests.perf.store.profile_support import Timing, timed
 from tests.toy_service import ADA, TENANT_BODY, ToyService, drop_databases, unique_prefix
 
 pytestmark = [
     pytest.mark.spec(none="design decision D-1"),
     pytest.mark.slow,
-    pytest.mark.timeout(600),
 ]
 
 SIZES = [pytest.param(n, id=f"n{n}") for n in (1000, 10_000, 100_000)]  # DEC-11
@@ -102,6 +101,8 @@ def path_of(tenant: Tenant, entry: fx.Entry, rp_path: str) -> str:
     return f"{tenant.path}/{rp_path}/{str(entry.root).rsplit('/', 1)[1]}"
 
 
+@pytest.mark.slow
+@pytest.mark.timeout(600)
 @pytest.mark.parametrize("size", SIZES)
 async def test_a_delete(
     store: FusekiStore,
@@ -143,6 +144,8 @@ async def test_a_delete(
     print(f"delete collaboration_ms={sum(opened[3:]) * 1000:.1f} over 20 runs (open only)")
 
 
+@pytest.mark.slow
+@pytest.mark.timeout(600)
 @pytest.mark.parametrize("size", SIZES)
 async def test_a_referrers_page(store: FusekiStore, toy, record_property, size: int) -> None:
     """#252 d: the first page of the referrers of one author that ``size`` books are written by."""
@@ -161,6 +164,8 @@ async def test_a_referrers_page(store: FusekiStore, toy, record_property, size: 
     report("referrers", size, 20, timing)
 
 
+@pytest.mark.slow
+@pytest.mark.timeout(600)
 @pytest.mark.parametrize("members", CASCADE_SIZES)
 async def test_a_refused_cascade(store: FusekiStore, toy, record_property, members: int) -> None:
     """#252 c: ``DELETE`` of a shelf of ``members`` authors with ``cascade=members``, each author written a book of."""

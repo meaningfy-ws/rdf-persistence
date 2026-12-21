@@ -11,15 +11,14 @@ from rdflib import Literal as Lit
 from rdf_persistence import FusekiStore
 from rdf_persistence.schema.services import vocabulary as v
 from tests.perf.store import catalogue_fixture as fx
-from tests.perf.store import test_catalogue_budgets as budgets
+from tests.perf.store import profile_support
 from tests.toy_service import ADA, TENANT_BODY
 
-Served, timed = budgets.Served, budgets.timed
-toy = budgets.toy  # the fixture, found by name
+Served, timed = profile_support.Served, profile_support.timed
+toy = profile_support.toy  # the fixture, found by name
 
 pytestmark = [
     pytest.mark.slow,
-    pytest.mark.timeout(600),
     pytest.mark.spec(none="design decision D-1"),
 ]
 
@@ -78,11 +77,15 @@ async def measure(
     )
 
 
+@pytest.mark.slow
+@pytest.mark.timeout(600)
 @pytest.mark.parametrize("held", SIZES)
 async def test_a_held_page(store: FusekiStore, toy, held: int, record_property):
     await measure(store, toy, held, "held_by", held, record_property)
 
 
+@pytest.mark.slow
+@pytest.mark.timeout(600)
 @pytest.mark.parametrize("held", SIZES)
 async def test_an_excluded_page(store: FusekiStore, toy, held: int, record_property):
     await measure(store, toy, held, "not_held_by", held, record_property)

@@ -16,13 +16,11 @@ import pytest
 from rdf_persistence import FusekiStore, ToolkitSettings
 from rdf_persistence.events.adapters.generated.settings.rp_events_settings import EventSettings
 from rdf_persistence.testkit import InMemoryBroker, InMemoryEventBus, open_event_stream
-from tests.perf.store.test_catalogue_budgets import Timing, timed
-from tests.perf.test_write_costs import book_of
+from tests.perf.store.profile_support import Timing, book_of, timed
 from tests.toy_service import ADA, TENANT_BODY, ToyService, drop_databases, unique_prefix
 
 pytestmark = [
     pytest.mark.slow,
-    pytest.mark.timeout(600),
     pytest.mark.spec(none="design decision D-1"),
 ]
 
@@ -91,6 +89,8 @@ async def without_a_bus(store: FusekiStore) -> AsyncIterator[World]:
         yield world
 
 
+@pytest.mark.slow
+@pytest.mark.timeout(600)
 @pytest.mark.parametrize("size", SIZES)
 async def test_a_relay_round_behind_a_down_bus(
     behind_a_down_bus: World, size: int, record_property
@@ -110,6 +110,8 @@ async def test_a_relay_round_behind_a_down_bus(
     report("relay-backlog", size, timing)
 
 
+@pytest.mark.slow
+@pytest.mark.timeout(600)
 @pytest.mark.parametrize("size", SIZES)
 async def test_a_resume(without_a_bus: World, size: int, record_property):
     world = without_a_bus
@@ -128,6 +130,8 @@ async def test_a_resume(without_a_bus: World, size: int, record_property):
     report("resume", size, timing)
 
 
+@pytest.mark.slow
+@pytest.mark.timeout(600)
 @pytest.mark.parametrize("size", SIZES)
 async def test_a_commit_reaches_n_open_streams(without_a_bus: World, size: int):
     world = without_a_bus

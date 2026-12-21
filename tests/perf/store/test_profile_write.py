@@ -14,13 +14,11 @@ import pytest
 
 from rdf_persistence import FusekiStore, ToolkitSettings
 from rdf_persistence.events.adapters.generated.settings.rp_events_settings import EventSettings
-from tests.perf.store.test_catalogue_budgets import timed
-from tests.perf.test_write_costs import book_of
+from tests.perf.store.profile_support import book_of, timed
 from tests.toy_service import ADA, TENANT_BODY, ToyService, drop_databases, unique_prefix
 
 pytestmark = [
     pytest.mark.slow,
-    pytest.mark.timeout(600),
     pytest.mark.spec(none="design decision D-1"),
 ]
 
@@ -52,6 +50,8 @@ async def a_tenant_path(http: httpx.AsyncClient, headers: dict[str, str]) -> str
     return made.headers["location"]
 
 
+@pytest.mark.slow
+@pytest.mark.timeout(600)
 @pytest.mark.parametrize("size", [pytest.param(n, id=f"n{n}") for n in SIZES])
 async def test_a_book_write(served, size: int, record_property):
     kind, service, http = served
@@ -73,6 +73,8 @@ async def test_a_book_write(served, size: int, record_property):
     )
 
 
+@pytest.mark.slow
+@pytest.mark.timeout(600)
 @pytest.mark.parametrize("size", [pytest.param(n, id=f"n{n}") for n in (100, 1000)])
 async def test_where_a_book_write_spends_its_time(store: FusekiStore, size: int):
     """One write on Fuseki under ``cProfile``, after the warm-up; its times are no figure (D-3)."""
