@@ -5095,6 +5095,9 @@ tests/unit/core/test_annotations.py::test_only_comment_is_extensible,scenario,rp
 tests/unit/core/test_annotations.py::test_rp_delete_with_referenced_is_an_annotation_the_toolkit_reads,requirement,rp-metamodel,A root may depend on another root,,high,marker
 tests/unit/core/test_annotations.py::test_rp_dependent_on_is_an_annotation_the_toolkit_reads,requirement,rp-metamodel,A root may depend on another root,,high,marker
 tests/unit/core/test_annotations.py::test_the_extension_tags_are_annotations_the_toolkit_reads,requirement,rp-metamodel,A toolkit class says whether a consumer may extend it,,high,marker
+tests/unit/core/test_client_query.py::test_an_exception_of_the_parser_is_one_message_without_its_text,requirement,rp-sparql-surface,a refused query,,high,marker
+tests/unit/core/test_client_query.py::test_the_corpus_is_answered_or_refused_as_the_table_says,requirement,rp-sparql-surface,a refused query,,high,marker
+tests/unit/core/test_client_query.py::test_the_worst_text_of_16_kib_is_answered_in_time,requirement,rp-sparql-surface,a refused query,,high,marker
 tests/unit/core/test_exceptions.py::test_a_conflict_names_the_roots_that_conflict_and_defaults_to_none,requirement,rp-aggregate-store,Several aggregates of one tenant commit atomically,,medium,marker
 tests/unit/core/test_exceptions.py::test_a_failed_migration_keeps_the_schema_the_migration_and_the_cause_apart,capability,rp-schema-migrations,,,medium,marker
 tests/unit/core/test_exceptions.py::test_a_failed_migration_with_nothing_named_holds_empty_strings,capability,rp-schema-migrations,,,medium,marker

@@ -78,6 +78,7 @@ LAYOUT: tuple[Move, ...] = (
         "core",
         "domain",
         "base",
+        "client_query",  # gated-sparql-graphql D-2
         "exceptions",
         "lang_string",
         "media",
