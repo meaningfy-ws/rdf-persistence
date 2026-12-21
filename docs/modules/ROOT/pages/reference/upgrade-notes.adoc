@@ -49,6 +49,11 @@ changes. From 0.15.0 on, a version with no note needs nothing beyond regeneratin
 * An aggregate that already stores a reference the check would refuse keeps it until its next
   replace, which must drop or fix it.
 
+*What breaks in the test-control tools* (#1055): the shims at `rdf_persistence.testkit.run_queue`,
+`.selection_data`, `.changed_tests` and `.wide_run`, which warned since the tools moved, are removed; an import
+or a `python -m` of an old path raises `ModuleNotFoundError`. Use `rdf_persistence_test_control`
+(distribution `rdf-persistence-test-control`) instead.
+
 *What breaks in the themes* (`split-the-themes`, stages 2, 3, 4a and 4b):
 
 * `Tenancy` takes two bundles, `invariants` and `sessions`, in place of eight session keywords,
