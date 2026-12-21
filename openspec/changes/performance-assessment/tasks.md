@@ -24,7 +24,7 @@ of the anchors table ([design.md#context](design.md#context)) on that commit;
 an anchor whose claim no longer holds goes back to the planner. No production symbol is edited,
 so no GitNexus `impact` is run.
 
-- [ ] 1.1 **Write path, #1052** (builder) · D-1 · D-3 rows W, W-phase · DEC-2 · small 90
+- [x] 1.1 **Write path, #1052** (builder) · D-1 · D-3 rows W, W-phase · DEC-2 · small 90
   - Files: new `tests/perf/store/test_profile_write.py`.
   - Steps: `test_a_book_write[<store>-n<size>]` over Fuseki (unique prefix, databases dropped) and
     the fake store, sizes 1, 10, 100, 1,000, runs per D-2, asserts 201;
@@ -32,7 +32,7 @@ so no GitNexus `impact` is run.
     after the warm-up, the top 25 by cumulative time printed (`pstats`).
   - Done when: `[fuseki-n1]`, `[fake-n1]` and `[n100]` are green and print D-1's line; `make lint check-quality`.
 
-- [ ] 1.2 **Held and excluded listing, #963** (builder) · D-1 · D-3 rows H, X · D-4 · DEC-6 · small 80
+- [x] 1.2 **Held and excluded listing, #963** (builder) · D-1 · D-3 rows H, X · D-4 · DEC-6 · small 80
   - Files: new `tests/perf/store/test_profile_listing.py`.
   - Steps: a tenant through the API, 2N books imported as quads (`entries` with a count, `dataset`),
     one shelf holding the first N added to the same dataset (the builder reads `Shelf`'s
@@ -40,7 +40,7 @@ so no GitNexus `impact` is run.
     `test_a_held_page[n<N>]` and `test_an_excluded_page[n<N>]`, asserting 50 items and total N.
   - Done when: both `[n1000]` green and printing; `make lint check-quality`.
 
-- [ ] 1.3 **Delete and referrers page, #252 b and d** (builder) · D-1 · D-3 rows D, R · DEC-8 · DEC-11 · small 90
+- [x] 1.3 **Delete and referrers page, #252 b and d** (builder) · D-1 · D-3 rows D, R · DEC-8 · DEC-11 · small 90
   - Files: new `tests/perf/store/test_profile_referrers.py`.
   - Steps: `test_a_delete[n<N>]`: N books imported, the first 23 of them (none on a shelf, none referenced) deleted one each (3 warm-ups, 20 runs),
     the time inside `kit.collaboration` summed by a wrapper set with `monkeypatch` on the kit
@@ -49,7 +49,7 @@ so no GitNexus `impact` is run.
     author's `…/referrers` route (`aggregate_routes.py`); asserts the page is full.
   - Done when: both `[n1000]` green and printing; `make lint check-quality`.
 
-- [ ] 1.4 **Refused cascade, #252 c** (builder; after 1.3) · D-1 · D-3 row C · DEC-8 · DEC-11 · small 50
+- [x] 1.4 **Refused cascade, #252 c** (builder; after 1.3) · D-1 · D-3 row C · DEC-8 · DEC-11 · small 50
   - Files: `tests/perf/store/test_profile_referrers.py`.
   - Steps: `test_a_refused_cascade[n<M>]`, M = 10, 100, 499: a shelf of M authors, each referred to
     by one book, set up as the refused cascades of `tests/integration/store/test_collaboration.py`
@@ -57,7 +57,7 @@ so no GitNexus `impact` is run.
     `cascade=members`; asserts the `InUse` refusal and that the shelf is still stored.
   - Done when: `[n10]` green and printing; `make lint check-quality`.
 
-- [ ] 1.5 **Relay backlog and resume, #125 h1 and h2** (builder) · D-1 · D-3 rows E1, E2 · DEC-7 · DEC-11 · small 90
+- [x] 1.5 **Relay backlog and resume, #125 h1 and h2** (builder) · D-1 · D-3 rows E1, E2 · DEC-7 · DEC-11 · small 90
   - Files: new `tests/perf/store/test_profile_events.py`.
   - Steps: `test_a_relay_round_behind_a_down_bus[n<N>]`: a local bus in the `DownBus` form, N
     commits of `book_of(1)` under `kit.relay.paused()`, then one `run_once()` as the warm-up and
@@ -66,26 +66,26 @@ so no GitNexus `impact` is run.
     events.
   - Done when: both `[n10]` green and printing; `make lint check-quality`.
 
-- [ ] 1.6 **Open streams, #125 h3** (builder; after 1.5) · D-1 · D-3 row E3 · DEC-7 · DEC-11 · small 50
+- [x] 1.6 **Open streams, #125 h3** (builder; after 1.5) · D-1 · D-3 row E3 · DEC-7 · DEC-11 · small 50
   - Files: `tests/perf/store/test_profile_events.py`.
   - Steps: `test_a_commit_reaches_n_open_streams[n<N>]`: N `open_event_stream` tasks with
     `events=1` and `timeout=600`, wait until `kit.hub.followers(tenant)` is N, wait 1 s more, then one `POST`; time
     until every task returns; asserts each holds the event.
   - Done when: `[n10]` green and printing; `make lint check-quality`.
 
-- [ ] 1.7 **Probes h4 and h5** (lead) · D-3 rows E4, E5 · DEC-7
+- [x] 1.7 **Probes h4 and h5** (lead) · D-3 rows E4, E5 · DEC-7
   - Steps: read `relay.py` `_drain` (offer after publish) and the hub's shutdown path; write
     `temp/test_event_probes.py` (not committed), run it once with `uv run pytest temp/test_event_probes.py -s`.
   - Done when: `evidence/profile.md` *Notes* holds each probe's outcome (holds or fails) and the code read.
 
-- [ ] 1.8 **Idle runs** (lead; after 1.1 to 1.6) · D-2 · D-6 · DEC-3 · DEC-12
+- [x] 1.8 **Idle runs (loaded-machine figures by owner decision 2026-12-21)** (lead; after 1.1 to 1.6) · D-2 · D-6 · DEC-3 · DEC-12
   - Steps: per window, one file three times by D-2, and the stream test S three times
     (`uv run pytest "tests/perf/store/test_catalogue_budgets.py::test_the_stream_of_all_1226_has_a_median_within_the_budget" -m perf -s -p no:randomly`);
     a discarded run is repeated (error matrix).
   - Done when: `evidence/profile.md` holds *Method*, *Machine*, *Figures* and *W-phase*, every D-3
     row with three clean runs or a note per size.
 
-- [ ] 1.9 **#971 bisect** (lead; only if S is a finding by D-5) · D-7 · DEC-14
+- [x] 1.9 **#971 bisect** (lead; only if S is a finding by D-5) · D-7 · DEC-14
   - Done when: the first bad commit and its parent's run medians, or "no single commit", are in
     #971's draft in `evidence/profile.md`.
 
@@ -95,7 +95,7 @@ so no GitNexus `impact` is run.
     posts each comment, and adds the links to `evidence/profile.md`.
   - Done when: *Ranked findings* and *Issue drafts* complete; the owner's approval and the issue links recorded.
 
-- [ ] 1.11 **Close** (lead) · DEC-13 · DEC-14
+- [x] 1.11 **Close** (lead) · DEC-13 · DEC-14
   - Steps: `git diff develop --stat` lists only the four new files and this change's folder;
     `git diff develop -- tests/perf/store/test_catalogue_budgets.py tests/perf/test_write_costs.py`
     is empty; `make lint check-quality`, `make check-all`; `openspec validate performance-assessment --strict`;
@@ -104,7 +104,7 @@ so no GitNexus `impact` is run.
 
 ## Roadmap
 
-- [ ] 1.1 · [ ] 1.2 · [ ] 1.3 · [ ] 1.5 (parallel) · [ ] 1.4 · [ ] 1.6 · [ ] 1.7 · [ ] 1.8 · [ ] 1.9 · [ ] 1.10 · [ ] 1.11
+- [x] 1.1 · [x] 1.2 · [x] 1.3 · [x] 1.5 (parallel) · [x] 1.4 · [x] 1.6 · [x] 1.7 · [x] 1.8 · [x] 1.9 · [ ] 1.10 (drafts written; owner approval pending) · [x] 1.11
 
 ## Verification
 

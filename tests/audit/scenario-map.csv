@@ -2192,6 +2192,16 @@ tests/perf/store/test_catalogue_budgets.py::test_the_stream_of_all_1226_has_a_me
 tests/perf/store/test_catalogue_fixture.py::test_a_quarter_of_the_descriptions_hold_the_searched_words,requirement,rp-catalogue,Search meets its budget,,high,marker
 tests/perf/store/test_catalogue_fixture.py::test_a_scale_of_ten_holds_ten_times_each_class_with_distinct_iris,requirement,rp-catalogue,Search meets its budget,,high,marker
 tests/perf/store/test_dependents_cost.py::test_removing_a_book_of_a_tenant_without_comments_with_and_without_the_drop,capability,rp-discussion,,,medium,marker
+tests/perf/store/test_profile_events.py::test_a_commit_reaches_n_open_streams,none,,,,none,design decision D-1; marker
+tests/perf/store/test_profile_events.py::test_a_relay_round_behind_a_down_bus,none,,,,none,design decision D-1; marker
+tests/perf/store/test_profile_events.py::test_a_resume,none,,,,none,design decision D-1; marker
+tests/perf/store/test_profile_listing.py::test_a_held_page,none,,,,none,design decision D-1; marker
+tests/perf/store/test_profile_listing.py::test_an_excluded_page,none,,,,none,design decision D-1; marker
+tests/perf/store/test_profile_referrers.py::test_a_delete,none,,,,none,design decision D-1; marker
+tests/perf/store/test_profile_referrers.py::test_a_referrers_page,none,,,,none,design decision D-1; marker
+tests/perf/store/test_profile_referrers.py::test_a_refused_cascade,none,,,,none,design decision D-1; marker
+tests/perf/store/test_profile_write.py::test_a_book_write,none,,,,none,design decision D-1; marker
+tests/perf/store/test_profile_write.py::test_where_a_book_write_spends_its_time,none,,,,none,design decision D-1; marker
 tests/perf/store/test_store_budgets.py::test_a_commit_of_the_default_limit_of_new_books_stays_within_30_s,requirement,rp-aggregate-store,A commit has a size limit and an explicit batch mode,,high,marker
 tests/perf/store/test_store_budgets.py::test_a_keyed_add_stays_under_half_a_second_in_a_tenant_of_a_thousand_books,requirement,rp-aggregate-store,Unique keys hold across the aggregates of a tenant,,high,marker
 tests/perf/store/test_store_budgets.py::test_replace_and_remove_cost_the_size_of_the_graphs_not_their_product,capability,rp-aggregate-store,,,medium,marker
