@@ -2982,6 +2982,10 @@ enums:
         title: Toolkit slot kept
         description: An attribute that stood for a toolkit slot and was replaced by it.
         meaning: rp:ReportKindToolkitSlotKept
+      toolkit_link_not_generated:
+        title: Toolkit link not generated
+        description: A link drawn from a toolkit class, which the converter does not generate; the line names the toolkit slot the role matches, or none.
+        meaning: rp:ReportKindToolkitLinkNotGenerated
       ignored_tag:
         title: Ignored tag
         description: A tagged value no rule uses.

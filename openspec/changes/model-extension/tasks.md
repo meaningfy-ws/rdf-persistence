@@ -408,7 +408,7 @@ Wave A: 3.1. Wave B: 3.2. Wave C: 3.3. Wave D: 3.4. Wave E: 3.5. Wave F: 3.6. Wa
   | TC-3.5-3 | the OpenAPI of a schema with the extension; without | `fields` refers to the extension's component; no `fields` documented |
   | TC-3.5-4 | `fields` with a toolkit key | 422 naming it |
 
-- [ ] 3.6 The converter reports a toolkit link ([D-10](design.md#d-10), DEC-10). Layer: generator
+- [x] 3.6 The converter reports a toolkit link ([D-10](design.md#d-10), DEC-10). Layer: generator
   (UML). Files: `rdf_persistence_generation/model/rp_generation.yaml` (`ReportKind` `:2933`),
   `uml/services/links/link_slots.py` (`_end_usage` `:111-122`; the role read with `resolve_name`,
   not `_end_name` nor `ctx.resolve`, D-10).

@@ -299,6 +299,8 @@ class ReportKind(str, _Enum):
     "An element the converter took from the toolkit\u0027s classes, not from the drawing."
     TOOLKIT_SLOT_KEPT = "toolkit_slot_kept"
     "An attribute that stood for a toolkit slot and was replaced by it."
+    TOOLKIT_LINK_NOT_GENERATED = "toolkit_link_not_generated"
+    "A link drawn from a toolkit class, which the converter does not generate; the line names the toolkit slot the role matches, or none."
     IGNORED_TAG = "ignored_tag"
     "A tagged value no rule uses."
     IGNORED_STEREOTYPE = "ignored_stereotype"

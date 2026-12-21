@@ -11,11 +11,12 @@ from rdf_persistence_generation.generated.rp_generation import (
     UmlClass,
     UmlElement,
     UmlName,
+    UmlPrefix,
 )
 from rdf_persistence_generation.uml.adapters.toolkit import Toolkit, load_toolkit
 from rdf_persistence_generation.uml.services.context import Context
 from rdf_persistence_generation.uml.services.mixins import compose
-from tests.generator.uml_model import settings
+from tests.generator.uml_model import PREFIXES, klass, link, model, run, settings
 
 pytestmark = pytest.mark.spec("rp-uml-import", "The toolkit is reused, not redefined")
 
@@ -37,6 +38,8 @@ CLASS_ANNOTATIONS = {
     "rp_max_file_bytes",
     "rp_media_type_from_extension",
     "rp_load_as_graph",
+    "rp_extensible",
+    "rp_extends",
 }
 
 
@@ -149,6 +152,46 @@ def test_convert_uses_the_toolkit_it_is_given(monkeypatch: pytest.MonkeyPatch) -
     convert(model(klass(BOOK, "Book")), settings(), given)
 
     assert loads == [], "convert read the metamodel again instead of using the toolkit it was given"
+
+
+ANNOTATION, SEVERITY = 20, 21
+OA = "http://www.w3.org/ns/oa#"
+
+
+def _toolkit_link_report(
+    role: str | None, *, holder_stereotype: str | None = None, drawn: bool = True
+) -> tuple[list[str], list[str]]:
+    """The ``toolkit-link-not-generated`` lines and the problems of a model with one link end on a class."""
+    name = "oa:Annotation" if drawn else "Annotation"
+    holder = klass(ANNOTATION, name, stereotype=holder_stereotype)
+    links = (link(30, ANNOTATION, SEVERITY, target_role=role),) if role is not None else ()
+    prefixes = [UmlPrefix(prefix_name=p, namespace=ns) for p, ns in {**PREFIXES, "oa": OA}.items()]
+    out = run(
+        model(holder, klass(SEVERITY, "Severity"), links=links),
+        prefixes=prefixes,
+        not_generated_stereotypes=["loaded graph", "external"],
+    )
+    return out.report_lines("toolkit_link_not_generated"), out.problem_texts()
+
+
+@pytest.mark.spec("rp-uml-import", "a consumer link from the annotation")
+@pytest.mark.spec("rp-uml-import", "a link the toolkit already has")
+@pytest.mark.parametrize(
+    ("case", "role", "kwargs", "expected"),
+    [
+        ("TC-3.6-1", "severity", {}, ["Comment.severity: matches none"]),
+        ("TC-3.6-2", "oa:hasTarget", {}, ["Comment.hasTarget: matches has_target"]),
+        ("TC-3.6-3", None, {}, []),
+        ("TC-3.6-4", "severity", {"drawn": False, "holder_stereotype": "external"}, []),
+        ("TC-3.6-5", "zz:severity", {}, ["Comment.severity: matches none"]),
+    ],
+)
+def test_a_link_held_by_a_drawn_toolkit_class_is_reported(
+    case: str, role: str | None, kwargs: dict[str, object], expected: list[str]
+) -> None:
+    lines, problems = _toolkit_link_report(role, **kwargs)  # type: ignore[arg-type]
+    assert lines == expected, f"{case}: the report lines of kind toolkit-link-not-generated"
+    assert not any("zz" in text for text in problems), f"{case}: an unknown prefix is no problem"
 
 
 def test_compose_returns_the_generated_bases_in_order(toolkit: Toolkit) -> None:
