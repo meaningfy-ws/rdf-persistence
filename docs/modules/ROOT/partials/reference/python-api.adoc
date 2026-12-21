@@ -306,6 +306,8 @@ audience  (property)
 verify(token: str) -> VerifiedCaller
 # Send a request; a transport error raises the adapter's ``unavailable`` error.
 request(method: HTTPMethod | str, url: str, **kwargs: Any) -> Response
+# Send a request and read the body as a stream; past ``max_bytes`` the stream is closed.
+stream_bytes(method: HTTPMethod | str, path: str, *, max_bytes: int, **kwargs: Any) -> tuple[int, Headers, bytes]
 # Close the HTTP client.
 aclose() -> None
 ----
@@ -656,6 +658,8 @@ grant_global_role(account_id: str, role: str) -> None
 remove_global_role(account_id: str, role: str) -> None
 # Send a request; a transport error raises the adapter's ``unavailable`` error.
 request(method: HTTPMethod | str, url: str, **kwargs: Any) -> Response
+# Send a request and read the body as a stream; past ``max_bytes`` the stream is closed.
+stream_bytes(method: HTTPMethod | str, path: str, *, max_bytes: int, **kwargs: Any) -> tuple[int, Headers, bytes]
 # Close the HTTP client.
 aclose() -> None
 ----
@@ -3319,10 +3323,14 @@ list_datasets() -> list[str]
 # The message of an answer that cannot be read.
 unreadable  (property)
 query(dataset: str, sparql: str) -> Result
+# Run a client's read with the dataset ``graphs`` names; answer the store's bytes and media type.
+query_within(dataset: str, sparql: str, *, graphs: Sequence[str], accept: str, timeout_seconds: int, max_bytes: int) -> tuple[bytes, str]
 update(dataset: str, sparql: str) -> None
 put_graph(dataset: str, graph_iri: URIRef, graph: Graph) -> None
 # Send a request; a transport error raises the adapter's ``unavailable`` error.
 request(method: HTTPMethod | str, url: str, **kwargs: Any) -> Response
+# Send a request and read the body as a stream; past ``max_bytes`` the stream is closed.
+stream_bytes(method: HTTPMethod | str, path: str, *, max_bytes: int, **kwargs: Any) -> tuple[int, Headers, bytes]
 # Close the HTTP client.
 aclose() -> None
 ----

@@ -54,7 +54,7 @@ changed); the review set and the checker; GitNexus `detect_changes`; PR into `de
 
 ## 1. Stage 1: gated SPARQL
 
-- [ ] 1.1 The port on Fuseki, proved first ([D-3](design.md#d-3), RISK-1, RISK-3, RISK-4). Tier
+- [x] 1.1 The port on Fuseki, proved first ([D-3](design.md#d-3), RISK-1, RISK-3, RISK-4). Tier
   integration (containers lane). Layer adapters. Files: `persistence/adapters/sparql_protocol.py`
   (`SparqlProtocolStore.query_within`; the `Store` protocol is not edited here, task 1.4 edits it
   with its other implementations, so pyright stays green between tasks), `core/adapters/_http.py`

@@ -7,7 +7,9 @@ listing datasets, and the dataset-level N-Quads.
 """
 
 import logging
+import time
 from abc import ABC, abstractmethod
+from collections.abc import Sequence
 from http import HTTPMethod, HTTPStatus
 from io import BytesIO
 from typing import ClassVar, Self
@@ -24,6 +26,7 @@ from rdf_persistence.core.domain.exceptions import (
     Conflict,
     DatabaseGone,
     PersistenceError,
+    QueryRefused,
     StoreUnavailable,
 )
 from rdf_persistence.core.domain.media import ACCEPT, CONTENT_TYPE, TURTLE
@@ -32,6 +35,7 @@ SPARQL_QUERY = "application/sparql-query"
 SPARQL_UPDATE = "application/sparql-update"
 RESULTS_JSON = "application/sparql-results+json"
 GRAPH_PARAM = "graph"
+DEFAULT_GRAPH_URI, NAMED_GRAPH_URI = "default-graph-uri", "named-graph-uri"
 
 log = logging.getLogger(__name__)
 
@@ -142,6 +146,66 @@ class SparqlProtocolStore(HttpAdapter, ABC):
             return self._read_result(response)
         except Exception as error:  # rdflib's parsers raise many types; none is the caller's
             raise StoreUnavailable(f"{self.unreadable}: {type(error).__name__}") from error
+
+    async def query_within(  # noqa: PLR0913 - the port of D-3: the text, its dataset and the three limits
+        self,
+        dataset: str,
+        sparql: str,
+        *,
+        graphs: Sequence[str],
+        accept: str,
+        timeout_seconds: int,
+        max_bytes: int,
+    ) -> tuple[bytes, str]:
+        """Run a client's read with the dataset ``graphs`` names; answer the store's bytes and media type.
+
+        The protocol's dataset (its default graph the merge of ``graphs``, its named graphs those)
+        is what the query reads, whatever it says.
+
+        Raises:
+            ValueError: ``graphs`` is empty (an empty protocol dataset would mean the whole database).
+            DatabaseGone, StoreUnavailable: As ``query``; also an answer that breaks off.
+            BadQuery: The store refused the text.
+            QueryRefused: The query ran past ``timeout_seconds`` or its answer past ``max_bytes``.
+        """
+        if not graphs:
+            raise ValueError("graphs is empty: an empty dataset would mean the whole database")
+        form = {
+            "query": sparql,
+            "timeout": str(timeout_seconds),
+            DEFAULT_GRAPH_URI: list(graphs),
+            NAMED_GRAPH_URI: list(graphs),
+        }
+        ran_past = f"the query ran past {timeout_seconds} s"
+        started = time.monotonic()
+        try:
+            status, headers, body = await self.stream_bytes(
+                HTTPMethod.POST,
+                self.query_path(dataset),
+                max_bytes=max_bytes,
+                data=form,
+                headers={ACCEPT: accept},
+                timeout=timeout_seconds + 2,
+            )
+        except self.unavailable as error:
+            if isinstance(error.__cause__, httpx.TimeoutException):
+                raise QueryRefused(ran_past) from error
+            raise
+        if (
+            status == HTTPStatus.SERVICE_UNAVAILABLE
+            and time.monotonic() - started >= timeout_seconds
+        ):
+            raise QueryRefused(ran_past)
+        path = self.query_path(dataset)
+        self._raise_for_status(
+            httpx.Response(
+                status, headers=headers, content=body, request=httpx.Request(HTTPMethod.POST, path)
+            ),
+            on_missing=DatabaseGone,
+        )
+        if len(body) > max_bytes:
+            raise QueryRefused(f"the answer passed {max_bytes} bytes")
+        return body, headers.get(CONTENT_TYPE, "")
 
     async def update(self, dataset: str, sparql: str) -> None:
         await self._send(

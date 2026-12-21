@@ -586,6 +586,40 @@ names exists. What differs, and where the PLAN reads it:
 No drift moves a task's scope; stage 2's items (`read_in`, `page_in`) are re-read when stage 2
 starts. Undo: none needed, the table is a record.
 
+### D-14
+
+**Stage 1 impact.** GitNexus (index 480 commits behind, no re-index run: the edits are additive)
+shows `SparqlProtocolStore` CRITICAL (245 reached, 3 direct) and `HttpAdapter` CRITICAL (384, 8
+direct), `build_router` LOW. The reach is the classes' own; stage 1 adds methods and one
+exception subclass and changes no existing signature, so no caller breaks. The one breaking
+surface, a third-party `Store` lacking `query_within` (task 1.4), is RISK-10 and DEC-12, already
+accepted. Not split, not sent to the developer. Undo: none.
+
+### D-15
+
+**Task 1.1 findings (Fuseki, TDB2 database made by `FusekiStore.create_dataset`).**
+
+- TC-1.1-1 to -6 pass: a query reads only the protocol dataset, the registry graph never shows,
+  and the empty dataset (`urn:rp:gated-sparql:no-graph`) gives no rows. RISK-1 does not bite.
+- **Timeout form:** `timeout` is read in seconds (`timeout=1` ended the query at 1.0 s with 503
+  `Query timed out`); Fuseki stops the query itself (RISK-4 answered). The container sets no
+  `arq:queryTimeout`, so a cap by it is not measured. `query_within` takes a 503 after at least
+  `timeout_seconds` as `QueryRefused`, and the transport timeout (`timeout_seconds + 2`) as the same.
+- **TC-1.1-4:** `urn:x-arq:UnionGraph` and `urn:x-arq:DefaultGraph` answer only the listed graphs'
+  merge (`v1` for `[g1]`): neither escapes the dataset. Row 8 of D-2 refuses them anyway.
+- **TC-1.1-9:** the runaway self-join is refused as `QueryRefused` naming 1 s within 3 s.
+- **TC-1.1-12, `max_graphs`:** graph IRIs `urn:uuid:<uuid>/graph`, each sent as `default-graph-uri`
+  and `named-graph-uri`: 1000 graphs 0.03 to 0.05 s; 5000 0.14 to 0.47 s; 10000 0.49 to 0.60 s;
+  20000 2.2 s; 50000 9.0 s; 100000 27 s (form body about 21 MB); 200000 breaks the connection. No
+  form-size limit shows below 100000. The default of 5000 in D-1 stands; TC-1.2-1 expects 5000.
+- **TC-1.1-13:** `SERVICE <http://localhost:1/>` sent straight to Fuseki is **attempted** (502 in
+  0.3 s). Only the subset check keeps `SERVICE` out; the how-to must tell deployments to turn it
+  off in the store (RISK-2).
+- `stream_bytes` cuts the body at the first chunk past `max_bytes`, so it may hold more; callers
+  compare its length (`query_within` does).
+
+Undo: none, a record.
+
 ### D-13
 
 **Task 0.3: the archive of `graphql-read-api`.** Already done: `openspec/changes/archive/2026-12-05-graphql-read-api`

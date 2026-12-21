@@ -10,3 +10,5 @@ in delivery; the full text of each is under `## Delivery decisions` in `design.m
 | sign-off | 1 | The owner's instruction of 2026-12-21 signs off the scenarios of `specs/` (quoted in design.md) | none |
 | D-12 | 1 | Task 0.3: drift of names against `develop` folded into D-2 to D-9 (settings are `kit.toolkit.sparql`/`graphql`, not `kit.settings`; `Visibility.hidden` is `list \| None`; module paths) | none, a record |
 | D-13 | 1 | `graphql-read-api` was already archived as superseded on 2026-12-05 | none |
+| D-14 | 1 | Stage 1 impact: CRITICAL by class reach, edits additive, not split | none |
+| D-15 | 1 | Task 1.1 findings: `timeout` in seconds, Fuseki stops the query; `max_graphs` stays 5000; SERVICE attempted by Fuseki | none, a record |
