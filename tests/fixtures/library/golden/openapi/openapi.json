@@ -33377,6 +33377,21 @@
             "in": "query"
           },
           {
+            "description": "Only the audits whose led_by is this value. May be repeated: an aggregate holding any of the values matches. A compact IRI with one of the schema's prefixes is read as the full IRI.",
+            "required": false,
+            "style": "form",
+            "explode": true,
+            "schema": {
+              "items": {
+                "format": "uri",
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "name": "led_by",
+            "in": "query"
+          },
+          {
             "description": "Only the audits whose cites_finding.description is this value. May be repeated: an aggregate holding any of the values matches.",
             "required": false,
             "style": "form",
@@ -33437,6 +33452,21 @@
               "type": "array"
             },
             "name": "cites_finding.of_result",
+            "in": "query"
+          },
+          {
+            "description": "Only the audits whose cites_finding.of_result.checked_by is this value. May be repeated: an aggregate holding any of the values matches. A compact IRI with one of the schema's prefixes is read as the full IRI.",
+            "required": false,
+            "style": "form",
+            "explode": true,
+            "schema": {
+              "items": {
+                "format": "uri",
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "name": "cites_finding.of_result.checked_by",
             "in": "query"
           },
           {
@@ -33503,6 +33533,54 @@
             "in": "query"
           },
           {
+            "description": "Only the audits whose cites_finding.of_result.checked_by.description is this value. May be repeated: an aggregate holding any of the values matches.",
+            "required": false,
+            "style": "form",
+            "explode": true,
+            "schema": {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "name": "cites_finding.of_result.checked_by.description",
+            "in": "query"
+          },
+          {
+            "description": "Only the audits whose cites_finding.of_result.checked_by.description contains this text, ignoring case. May be repeated: each must hold.",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            },
+            "name": "cites_finding.of_result.checked_by.description~",
+            "in": "query"
+          },
+          {
+            "description": "Only the audits whose cites_finding.of_result.checked_by.label is this value. May be repeated: an aggregate holding any of the values matches.",
+            "required": false,
+            "style": "form",
+            "explode": true,
+            "schema": {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "name": "cites_finding.of_result.checked_by.label",
+            "in": "query"
+          },
+          {
+            "description": "Only the audits whose cites_finding.of_result.checked_by.label contains this text, ignoring case. May be repeated: each must hold.",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            },
+            "name": "cites_finding.of_result.checked_by.label~",
+            "in": "query"
+          },
+          {
             "description": "Only the audits whose cites_finding.of_result.of_audit.cites_finding is this value. May be repeated: an aggregate holding any of the values matches. A compact IRI with one of the schema's prefixes is read as the full IRI.",
             "required": false,
             "style": "form",
@@ -33563,6 +33641,69 @@
               "minLength": 1
             },
             "name": "cites_finding.of_result.of_audit.label~",
+            "in": "query"
+          },
+          {
+            "description": "Only the audits whose cites_finding.of_result.of_audit.led_by is this value. May be repeated: an aggregate holding any of the values matches. A compact IRI with one of the schema's prefixes is read as the full IRI.",
+            "required": false,
+            "style": "form",
+            "explode": true,
+            "schema": {
+              "items": {
+                "format": "uri",
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "name": "cites_finding.of_result.of_audit.led_by",
+            "in": "query"
+          },
+          {
+            "description": "Only the audits whose led_by.description is this value. May be repeated: an aggregate holding any of the values matches.",
+            "required": false,
+            "style": "form",
+            "explode": true,
+            "schema": {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "name": "led_by.description",
+            "in": "query"
+          },
+          {
+            "description": "Only the audits whose led_by.description contains this text, ignoring case. May be repeated: each must hold.",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            },
+            "name": "led_by.description~",
+            "in": "query"
+          },
+          {
+            "description": "Only the audits whose led_by.label is this value. May be repeated: an aggregate holding any of the values matches.",
+            "required": false,
+            "style": "form",
+            "explode": true,
+            "schema": {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "name": "led_by.label",
+            "in": "query"
+          },
+          {
+            "description": "Only the audits whose led_by.label contains this text, ignoring case. May be repeated: each must hold.",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            },
+            "name": "led_by.label~",
             "in": "query"
           },
           {
@@ -37170,6 +37311,54 @@
             "in": "query"
           },
           {
+            "description": "Only the audit-results whose checked_by.description is this value. May be repeated: an aggregate holding any of the values matches.",
+            "required": false,
+            "style": "form",
+            "explode": true,
+            "schema": {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "name": "checked_by.description",
+            "in": "query"
+          },
+          {
+            "description": "Only the audit-results whose checked_by.description contains this text, ignoring case. May be repeated: each must hold.",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            },
+            "name": "checked_by.description~",
+            "in": "query"
+          },
+          {
+            "description": "Only the audit-results whose checked_by.label is this value. May be repeated: an aggregate holding any of the values matches.",
+            "required": false,
+            "style": "form",
+            "explode": true,
+            "schema": {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "name": "checked_by.label",
+            "in": "query"
+          },
+          {
+            "description": "Only the audit-results whose checked_by.label contains this text, ignoring case. May be repeated: each must hold.",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            },
+            "name": "checked_by.label~",
+            "in": "query"
+          },
+          {
             "description": "Only the audit-results whose of_audit.cites_finding is this value. May be repeated: an aggregate holding any of the values matches. A compact IRI with one of the schema's prefixes is read as the full IRI.",
             "required": false,
             "style": "form",
@@ -37230,6 +37419,21 @@
               "minLength": 1
             },
             "name": "of_audit.label~",
+            "in": "query"
+          },
+          {
+            "description": "Only the audit-results whose of_audit.led_by is this value. May be repeated: an aggregate holding any of the values matches. A compact IRI with one of the schema's prefixes is read as the full IRI.",
+            "required": false,
+            "style": "form",
+            "explode": true,
+            "schema": {
+              "items": {
+                "format": "uri",
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "name": "of_audit.led_by",
             "in": "query"
           },
           {
@@ -37296,6 +37500,21 @@
             "in": "query"
           },
           {
+            "description": "Only the audit-results whose of_audit.cites_finding.of_result.checked_by is this value. May be repeated: an aggregate holding any of the values matches. A compact IRI with one of the schema's prefixes is read as the full IRI.",
+            "required": false,
+            "style": "form",
+            "explode": true,
+            "schema": {
+              "items": {
+                "format": "uri",
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "name": "of_audit.cites_finding.of_result.checked_by",
+            "in": "query"
+          },
+          {
             "description": "Only the audit-results whose of_audit.cites_finding.of_result.description is this value. May be repeated: an aggregate holding any of the values matches.",
             "required": false,
             "style": "form",
@@ -37356,6 +37575,54 @@
               "type": "array"
             },
             "name": "of_audit.cites_finding.of_result.of_audit",
+            "in": "query"
+          },
+          {
+            "description": "Only the audit-results whose of_audit.led_by.description is this value. May be repeated: an aggregate holding any of the values matches.",
+            "required": false,
+            "style": "form",
+            "explode": true,
+            "schema": {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "name": "of_audit.led_by.description",
+            "in": "query"
+          },
+          {
+            "description": "Only the audit-results whose of_audit.led_by.description contains this text, ignoring case. May be repeated: each must hold.",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            },
+            "name": "of_audit.led_by.description~",
+            "in": "query"
+          },
+          {
+            "description": "Only the audit-results whose of_audit.led_by.label is this value. May be repeated: an aggregate holding any of the values matches.",
+            "required": false,
+            "style": "form",
+            "explode": true,
+            "schema": {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "name": "of_audit.led_by.label",
+            "in": "query"
+          },
+          {
+            "description": "Only the audit-results whose of_audit.led_by.label contains this text, ignoring case. May be repeated: each must hold.",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            },
+            "name": "of_audit.led_by.label~",
             "in": "query"
           },
           {
@@ -39164,6 +39431,21 @@
             "in": "query"
           },
           {
+            "description": "Only the audit-findings whose of_result.checked_by is this value. May be repeated: an aggregate holding any of the values matches. A compact IRI with one of the schema's prefixes is read as the full IRI.",
+            "required": false,
+            "style": "form",
+            "explode": true,
+            "schema": {
+              "items": {
+                "format": "uri",
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "name": "of_result.checked_by",
+            "in": "query"
+          },
+          {
             "description": "Only the audit-findings whose of_result.description is this value. May be repeated: an aggregate holding any of the values matches.",
             "required": false,
             "style": "form",
@@ -39224,6 +39506,54 @@
               "type": "array"
             },
             "name": "of_result.of_audit",
+            "in": "query"
+          },
+          {
+            "description": "Only the audit-findings whose of_result.checked_by.description is this value. May be repeated: an aggregate holding any of the values matches.",
+            "required": false,
+            "style": "form",
+            "explode": true,
+            "schema": {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "name": "of_result.checked_by.description",
+            "in": "query"
+          },
+          {
+            "description": "Only the audit-findings whose of_result.checked_by.description contains this text, ignoring case. May be repeated: each must hold.",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            },
+            "name": "of_result.checked_by.description~",
+            "in": "query"
+          },
+          {
+            "description": "Only the audit-findings whose of_result.checked_by.label is this value. May be repeated: an aggregate holding any of the values matches.",
+            "required": false,
+            "style": "form",
+            "explode": true,
+            "schema": {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "name": "of_result.checked_by.label",
+            "in": "query"
+          },
+          {
+            "description": "Only the audit-findings whose of_result.checked_by.label contains this text, ignoring case. May be repeated: each must hold.",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            },
+            "name": "of_result.checked_by.label~",
             "in": "query"
           },
           {
@@ -39290,6 +39620,21 @@
             "in": "query"
           },
           {
+            "description": "Only the audit-findings whose of_result.of_audit.led_by is this value. May be repeated: an aggregate holding any of the values matches. A compact IRI with one of the schema's prefixes is read as the full IRI.",
+            "required": false,
+            "style": "form",
+            "explode": true,
+            "schema": {
+              "items": {
+                "format": "uri",
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "name": "of_result.of_audit.led_by",
+            "in": "query"
+          },
+          {
             "description": "Only the audit-findings whose of_result.of_audit.cites_finding.description is this value. May be repeated: an aggregate holding any of the values matches.",
             "required": false,
             "style": "form",
@@ -39350,6 +39695,54 @@
               "type": "array"
             },
             "name": "of_result.of_audit.cites_finding.of_result",
+            "in": "query"
+          },
+          {
+            "description": "Only the audit-findings whose of_result.of_audit.led_by.description is this value. May be repeated: an aggregate holding any of the values matches.",
+            "required": false,
+            "style": "form",
+            "explode": true,
+            "schema": {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "name": "of_result.of_audit.led_by.description",
+            "in": "query"
+          },
+          {
+            "description": "Only the audit-findings whose of_result.of_audit.led_by.description contains this text, ignoring case. May be repeated: each must hold.",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            },
+            "name": "of_result.of_audit.led_by.description~",
+            "in": "query"
+          },
+          {
+            "description": "Only the audit-findings whose of_result.of_audit.led_by.label is this value. May be repeated: an aggregate holding any of the values matches.",
+            "required": false,
+            "style": "form",
+            "explode": true,
+            "schema": {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "name": "of_result.of_audit.led_by.label",
+            "in": "query"
+          },
+          {
+            "description": "Only the audit-findings whose of_result.of_audit.led_by.label contains this text, ignoring case. May be repeated: each must hold.",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            },
+            "name": "of_result.of_audit.led_by.label~",
             "in": "query"
           },
           {
