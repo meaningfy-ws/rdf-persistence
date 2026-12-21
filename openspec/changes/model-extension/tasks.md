@@ -235,6 +235,8 @@ Wave A: 2.1. Wave B: 2.2. Wave C: 2.3. Wave D: 2.4.
   - if (b) or (c): `collaboration.py` holds the whole body; `aggregate_activities.py` is only
     imported (`_decode` `:43`, `_about` `:55`).
 
+  As built: [D-21](design.md#d-21) (a new module, `about` public, the list returned).
+
   Tests: new `tests/unit/collaboration/test_collaboration_history.py` (unit; the table through
   `Collaboration.history` either way). Test first: TC-2.2-1 red. Accept: table green;
   `make check-architecture` green.

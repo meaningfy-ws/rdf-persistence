@@ -9,19 +9,14 @@ import logging
 from collections.abc import Callable, Mapping
 
 from linkml_runtime.utils.schemaview import SchemaView
-from rdflib import Graph
+from rdflib import RDF, Graph, URIRef
 
 from rdf_persistence.core.adapters.generated.rp_core_adapters import LogContext
 from rdf_persistence.core.adapters.telemetry import log_extra
 from rdf_persistence.core.domain.exceptions import StoredDataInvalid
 from rdf_persistence.provenance.domain.generated.rp_provenance import Activity
-from rdf_persistence.provenance.services.activity_reads import (
-    GraphDecoder,
-    about,
-    decode_activity,
-    moment_of,
-)
-from rdf_persistence.provenance.services.provenance import ClassFinder
+from rdf_persistence.provenance.services.activity_reads import GraphDecoder, about, moment_of
+from rdf_persistence.provenance.services.provenance import ClassFinder, activity_class_of
 
 log = logging.getLogger(__name__)
 
@@ -33,9 +28,10 @@ def activity_decoder(view: SchemaView, models: ClassFinder, mapper: GraphDecoder
 
     def decode(root: str, graph: Graph) -> Activity:
         try:
-            return decode_activity(view, models, mapper, root, graph)
-        except LookupError:
-            return mapper.from_graph(Activity, root, graph, None)
+            cls = activity_class_of(view, models, graph.objects(URIRef(root), RDF.type))
+        except LookupError:  # only the class lookup: the mapper's own errors are not this
+            cls = Activity
+        return mapper.from_graph(cls, root, graph, None)
 
     return decode
 

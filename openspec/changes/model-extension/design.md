@@ -814,3 +814,15 @@ coordinator).
 - **O-2 (a):** the history route cannot be switched off: it is not a family in
   `declined_routes`, like `GET {member}/referrers`. Task 2.3 adds no decline test and no docs for
   declining it.
+
+### D-21
+
+**The history's body, as built** (stage 2, 2026-12-21; the review of PR 1132, F3). D-6 names
+`aggregate_activities.py` as an existing file; on `develop` its code had moved to
+`provenance/services/activity_reads.py`. Stage 2 therefore created
+`collaboration/services/aggregate_activities.py` (`activity_decoder` and `aggregate_history`),
+made `_about` public as `about` in `activity_reads.py`, and listed the new module in the
+`collaboration-layers` contract of `.importlinter`. `aggregate_history(graphs, iri, decode)`
+returns the sorted list, not a `History`: ruff PLR0913 forbids the eight arguments the `History`
+needed, so `Collaboration.history` builds the `History` (the page's `history_next_offset` included).
+The skipped-activity `WARNING` carries its IRIs in `extra`, as the package's log style demands.

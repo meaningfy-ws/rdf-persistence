@@ -330,6 +330,7 @@ layers =
     rdf_persistence.messaging.services.bus_work
     rdf_persistence.collaboration.services.collaboration
     rdf_persistence.collaboration.services.referrer_reads
+    rdf_persistence.collaboration.services.aggregate_activities
     rdf_persistence.collaboration.services.transitions | rdf_persistence.collaboration.services.assignments | rdf_persistence.collaboration.services.write_guards | rdf_persistence.collaboration.services.referenced_removals
     rdf_persistence.collaboration.services.assignee_release
     rdf_persistence.collaboration.services.collection_guard

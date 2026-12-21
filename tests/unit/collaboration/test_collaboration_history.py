@@ -9,11 +9,12 @@ import logging
 from datetime import timedelta
 
 import pytest
-from rdflib import URIRef
+from rdflib import Graph, URIRef
 from rdflib.namespace import PROV
 
 from rdf_persistence.access.services.access import AccessRules
 from rdf_persistence.access.services.policy_file import load_role_definitions
+from rdf_persistence.collaboration.services.aggregate_activities import activity_decoder
 from rdf_persistence.core.domain.exceptions import InvalidBody, NotFound
 from rdf_persistence.persistence.services.session import Session
 from rdf_persistence.provenance.domain.generated.rp_provenance import Activity, Add, Replace
@@ -165,6 +166,41 @@ async def test_an_activity_of_a_class_the_schema_lacks_is_read_as_activity(
     )
     found = (await ada.history(B1)).history_activities
     assert [type(a) for a in found] == [Activity], "read as Activity itself"
+
+
+class _Mapper:
+    """A mapper that answers the class it is asked for, or raises ``error``."""
+
+    def __init__(self, error: Exception | None) -> None:
+        self.error = error
+
+    def from_graph(self, cls, iri, graph, _none):
+        if self.error:
+            raise self.error
+        return cls
+
+
+@pytest.mark.parametrize(
+    ("lookup", "error", "read"),
+    [(LookupError("no class"), None, Activity), (None, KeyError("slot"), KeyError)],
+    ids=["no class: Activity", "mapper error: not hidden"],
+)
+def test_only_a_missing_class_falls_back_to_activity(monkeypatch, lookup, error, read):
+    # review F4: the mapper's own LookupError subclass is not a missing class
+    def found(view, models, types):
+        if lookup:
+            raise lookup
+        return Add
+
+    monkeypatch.setattr(
+        "rdf_persistence.collaboration.services.aggregate_activities.activity_class_of", found
+    )
+    decode = activity_decoder(None, None, _Mapper(error))
+    if read is KeyError:
+        with pytest.raises(KeyError):
+            decode(B1, Graph())
+    else:
+        assert decode(B1, Graph()) is read, "the class lookup failed: read as Activity"
 
 
 async def test_a_comment_is_not_in_the_history_of_its_aggregate(session, rules, now):
