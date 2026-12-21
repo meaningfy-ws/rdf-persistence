@@ -965,13 +965,8 @@ def test_the_pr_gate_runs_the_static_checks_and_the_feature_tests_only() -> None
     assert _jobs(ci) == [
         "style",
         "types",
-        "client",
-        "ui",
         "architecture",
         "spec-docs-generation",
-        "feature-shard",
-        "feature",
-        "example",
     ]
     assert "make test-unit" not in ci, "the PR gate runs no unit lane"
     assert "make test-generator" not in ci, "the PR gate runs no generator tests"
@@ -984,34 +979,33 @@ def test_the_pr_gate_runs_the_static_checks_and_the_feature_tests_only() -> None
 )
 def test_the_example_job_stands_alone_and_a_change_to_the_example_runs_it() -> None:
     """toy-library-example T8: no setup action, its own cache, its own target; examples/ is not ignored."""
-    ci = _workflow("ci.yaml")
-    match = re.search(r"^  example:\n(.*?)(?=^  \S|\Z)", ci, re.DOTALL | re.MULTILINE)
-    assert match, "ci.yaml has no job example"
+    nightly = _workflow("nightly.yaml")
+    match = re.search(r"^  example:\n(.*?)(?=^  \S|\Z)", nightly, re.DOTALL | re.MULTILINE)
+    assert match, "nightly.yaml has no job example"
     job = match.group(1)
-    ignored = re.search(r"paths-ignore:\n((?:\s+- .*\n)+)", ci)
-    assert ignored, "ci.yaml has no paths-ignore"
 
     assert "./.github/actions/setup" not in job, "the example job installs no toolkit extras"
     assert "make install" not in job, "the example job runs no make install"
     assert "cache-suffix: example" in job, "the job's cache must not be the other jobs'"
     assert "run: make check-example" in job, "the job runs the example's check"
-    assert "examples" not in ignored.group(1), "a change to the example must run the PR gate"
 
 
 @pytest.mark.parametrize(
-    ("job", "command"),
+    ("file", "job", "command"),
     [
-        ("client", "make test-client"),
-        ("types", "make check-types"),
-        ("ui", "make ui-browsers build-web test-ui"),
+        ("nightly.yaml", "client", "make test-client"),
+        ("ci.yaml", "types", "make check-types"),
+        ("nightly.yaml", "ui", "make ui-browsers build-web test-ui"),
     ],
     ids=["TC-1.5-1-client", "TC-1.5-2-types", "TC-3.1-3-ui"],
 )
-def test_the_jobs_that_run_node_tools_set_up_node_22_first(job: str, command: str) -> None:
+def test_the_jobs_that_run_node_tools_set_up_node_22_first(
+    file: str, job: str, command: str
+) -> None:
     """typed-ts-client D-7: the client job and the types job set up Node 22 before their target."""
-    ci = _workflow("ci.yaml")
-    match = re.search(rf"^  {job}:\n(.*?)(?=^  \S|\Z)", ci, re.DOTALL | re.MULTILINE)
-    assert match, f"ci.yaml has no job {job}"
+    workflow = _workflow(file)
+    match = re.search(rf"^  {job}:\n(.*?)(?=^  \S|\Z)", workflow, re.DOTALL | re.MULTILINE)
+    assert match, f"{file} has no job {job}"
     steps = re.split(r"^      - ", match.group(1), flags=re.MULTILINE)[1:]
     setup = [
         i for i, s in enumerate(steps) if "actions/setup-node" in s and 'node-version: "22"' in s
@@ -1049,12 +1043,15 @@ def test_the_full_suite_runs_nightly_and_by_hand() -> None:
 
     assert sorted(_triggers(nightly)) == ["schedule", "workflow_dispatch"]
     assert sorted(_jobs(nightly)) == [
+        "client",
         "durations",
+        "example",
         "example-release",
         "feature",
         "feature-shard",
         "sonar",
         "test-generator",
+        "ui",
         "unit",
         "unit-shard",
     ]
@@ -1065,7 +1062,7 @@ def test_a_scheduled_nightly_run_checks_out_develop() -> None:
     nightly = _workflow("nightly.yaml")
     ref = "ref: ${{ github.event_name == 'schedule' && 'develop' || github.ref }}"
 
-    assert nightly.count("uses: actions/checkout@v4") == nightly.count(ref) == 8
+    assert nightly.count("uses: actions/checkout@v4") == nightly.count(ref) == 11
 
 
 def _ci_job(name: str) -> str:
