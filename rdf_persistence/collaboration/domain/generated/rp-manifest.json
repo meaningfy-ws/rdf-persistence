@@ -303,7 +303,7 @@
     },
     {
       "path": "rdf_persistence_generation/extensions/typescript/files.py",
-      "sha256": "1ea910e52afa8fe3c2d5f61e8c58f2597b750290ea1684835302cac57043546c"
+      "sha256": "6be767adba44f0ffe22eda22b4f407315cb4b1ca268dcad5ba8b720dbce9d754"
     },
     {
       "path": "rdf_persistence_generation/extensions/typescript/generator.py",
@@ -323,7 +323,7 @@
     },
     {
       "path": "rdf_persistence_generation/extensions/typescript/served.py",
-      "sha256": "0428a26e0278dfbbed29f69675cfba5216724be34e8e9ecbfbb9a39de9727349"
+      "sha256": "8e9e8bd3919c98f1a071978eea9cd0f337669270a7845b2d2f1512023ed20446"
     },
     {
       "path": "rdf_persistence_generation/extensions/typescript/types.py",
@@ -407,7 +407,7 @@
     },
     {
       "path": "rdf_persistence_generation/steps/writes.py",
-      "sha256": "10e159fe3d5367a27d0ca235894d8e462b11d85e5d5b3ea93b2bbb0bfda85b8e"
+      "sha256": "8dfe2dc4b33c53bcb0a47f466a42ac7975888b1109be54c7def5a22cf91c0826"
     },
     {
       "path": "rdf_persistence_generation/strays.py",
@@ -474,16 +474,20 @@
       "sha256": "5c98dae4f3f37e868cbcd1536e623ef9c0285b47216eb666d4b8dbbf8c98050f"
     },
     {
+      "path": "rdf_persistence_generation/templates/typescript/rp_client_fake.ts.jinja",
+      "sha256": "cf6e219a3eefe92a00cb299792de4183468afd42d1c224e109c619dd8853f629"
+    },
+    {
       "path": "rdf_persistence_generation/templates/typescript/rp_react/behaviour.ts",
       "sha256": "085ed797ca8e7a758319d87e5f8dfa37e750068c3dba3ccefa60d17c400da5a3"
     },
     {
       "path": "rdf_persistence_generation/templates/typescript/rp_react/common.ts",
-      "sha256": "1c7e5100f82ec3c9e61911778d26c2521215873ad240124da3b97d7a9c5a9ae9"
+      "sha256": "c2f03c21aed4ce40a68dc0e19b4b727b9e28a4f1aef8ba0866c5d6ec528fb2db"
     },
     {
       "path": "rdf_persistence_generation/templates/typescript/rp_react/detail.tsx",
-      "sha256": "c5bf85c9c0860f3efcb6accd1f41d854563f318ac9071cd213200349f650572f"
+      "sha256": "e29131b6ff7024eaa2dc43559804d15ad6a2758d525df2ca64f4da06624a2da3"
     },
     {
       "path": "rdf_persistence_generation/templates/typescript/rp_react/fields.tsx",
@@ -491,19 +495,19 @@
     },
     {
       "path": "rdf_persistence_generation/templates/typescript/rp_react/form.tsx",
-      "sha256": "ea2882f1965d7e14ba3e6e2aa101c785be186bae30df1763ff55fa7bfb622e1f"
+      "sha256": "bb728bd3044837a18cfac235db368dea7217e38cf4917d58f1a14543c4b23c04"
     },
     {
       "path": "rdf_persistence_generation/templates/typescript/rp_react/hooks.ts",
-      "sha256": "84c5cf8dd8d34ef56f346caf0b369d59c99f91b51f396ad9b71840e8c99ad5d3"
+      "sha256": "b2f35f2487e0cc94b243b6303b5a7bdf872dd3fe81e05c5ce1347209229ba130"
     },
     {
       "path": "rdf_persistence_generation/templates/typescript/rp_react/index.ts",
-      "sha256": "814607d0f115667e193488f6a444cefc016f0b2e20c7c148164007543ab851a2"
+      "sha256": "4953ff0b7d735b5e646306edf26722eb84d4ad8d5f441d28aae436df3ac61397"
     },
     {
       "path": "rdf_persistence_generation/templates/typescript/rp_react/layer.ts",
-      "sha256": "10fbf706272809010094f9d571cc19d8a1069c2e4d7d7352aba7f9528a7f602d"
+      "sha256": "d285a2b8cf884dda0b94147967da97577f1e18b33be14f651c05bec4e09a8cd1"
     },
     {
       "path": "rdf_persistence_generation/templates/typescript/rp_react/list.tsx",
@@ -511,15 +515,19 @@
     },
     {
       "path": "rdf_persistence_generation/templates/typescript/rp_react/live.ts",
-      "sha256": "c550a674aba3d35f457f467199e96e06b407df74cf4220d935d9d0fdfcbffb3e"
+      "sha256": "20fd873f589eacec593528eec29dc89be64979bd25363bc0f5c0c0b1b2153e90"
     },
     {
       "path": "rdf_persistence_generation/templates/typescript/rp_react/panels.tsx",
-      "sha256": "8d27b59c873df3cc5a587fbacf91de91bc356a9195a7f675fd72b68aa3c929d2"
+      "sha256": "2b2f95a5b27a21ab67d871e9a4edb6cb452a3bc42232f97bf1073c661b426a78"
     },
     {
       "path": "rdf_persistence_generation/templates/typescript/rp_react/provider.tsx",
-      "sha256": "0f7f7150a6ccc6be20be9e2a20edc7d73f6b3dd9903e1efb4740e43964ccdd50"
+      "sha256": "b073c7582c1aad016d5a4de0a84c603f4fdf59ebe3e2918cf3636b7eff453a95"
+    },
+    {
+      "path": "rdf_persistence_generation/templates/typescript/rp_react/refusal.tsx",
+      "sha256": "f09c349830f941ffabb4aa9000f8611e73f8a411f202855de0437ba436793dba"
     },
     {
       "path": "rdf_persistence_generation/templates/typescript/rp_react/routes.ts",

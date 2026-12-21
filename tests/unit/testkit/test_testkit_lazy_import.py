@@ -110,6 +110,24 @@ def test_prohibit_is_a_public_lazily_loaded_testkit_name() -> None:
     )
 
 
+@pytest.mark.spec(
+    "rp-testkit",
+    "The testkit serves an application on a loopback port",
+    "the testkit loads without the server",
+)
+def test_the_loopback_names_are_public_and_load_without_uvicorn() -> None:
+    code = (
+        "import sys, rdf_persistence.testkit as t; "
+        "assert 'uvicorn' not in sys.modules; "
+        "assert 'serve_on_loopback' in t.__all__ and 'LoopbackError' in t.__all__ "
+        "and 'Loopback' in t.__all__; "
+        "assert callable(t.serve_on_loopback)"
+    )
+    assert subprocess.run([sys.executable, "-I", "-c", code], check=False).returncode == 0, (
+        "the names are public and importing the root does not import uvicorn"
+    )
+
+
 @pytest.mark.spec("rp-testkit", "A test signer's key can be kept in a file", confidence="medium")
 def test_file_key_is_a_public_lazily_loaded_testkit_name() -> None:
     code = (

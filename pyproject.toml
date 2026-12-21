@@ -66,9 +66,11 @@ generate = [
     # The schema cache pickles hbreader's `Pathilizer` (write-rules-followups DEC-5).
     "hbreader>=0.9.1",
 ]
-# The container fixtures of `rdf_persistence.testkit.containers` (PD-16).
+# The container fixtures of `rdf_persistence.testkit.containers` (PD-16) and the loopback launcher
+# of `rdf_persistence.testkit.loopback` (client-for-servers D-7).
 testkit = [
     "testcontainers==4.14.2",
+    "uvicorn==0.55.0",
 ]
 # The Redis Streams event bus of `rdf_persistence.events.adapters.redis_events` (aggregate-events PD-8).
 events = [
@@ -92,8 +94,6 @@ dev = [
     "uv-build>=0.10,<0.11",
     # Bodies checked against generated write forms (generic-api-client-types T7, 2.6).
     "jsonschema==4.26.0",
-    # Serves the toy on loopback for the TypeScript client's run tests (typed-ts-client D-7).
-    "uvicorn==0.55.0",
     "pytest-playwright==0.7.2",
 ]
 test = [

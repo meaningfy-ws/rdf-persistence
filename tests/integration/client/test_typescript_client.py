@@ -129,6 +129,11 @@ def test_a_missing_node_is_a_failure_that_says_to_install_it(
 )
 @pytest.mark.spec(
     "rp-typescript-client",
+    "A consumer fakes the service with a fake typed by its paths",
+    "an answer the document does not allow does not compile",
+)
+@pytest.mark.spec(
+    "rp-typescript-client",
     "Listings are read page by page",
     "an offset-paged listing does not compile in `pages`",
 )
@@ -210,6 +215,26 @@ def test_the_toy_client_compiles() -> None:
     "rp-typescript-client",
     "A raw body may be streamed",
     "a browser's multipart upload passed on as a stream",
+)
+@pytest.mark.spec(
+    "rp-typescript-client",
+    "A consumer fakes the service with a fake typed by its paths",
+    "a documented answer through the client",
+)
+@pytest.mark.spec(
+    "rp-typescript-client",
+    "A consumer fakes the service with a fake typed by its paths",
+    "a create answers its member id",
+)
+@pytest.mark.spec(
+    "rp-typescript-client",
+    "A consumer fakes the service with a fake typed by its paths",
+    "a problem answer",
+)
+@pytest.mark.spec(
+    "rp-typescript-client",
+    "A consumer fakes the service with a fake typed by its paths",
+    "a call without an answer",
 )
 def test_the_client_runs_against_the_toy(toy_server: RunningToy) -> None:
     write_paths()

@@ -63,6 +63,17 @@ What each version asks of you beyond regenerating is in the upgrade notes,
   unknown key, or `fields` with no extension, is refused by name (422). `rp-uml2linkml` reports a
   link drawn from a toolkit class as `toolkit-link-not-generated`, which does not change the exit.
   Guide: `howto/extend-a-toolkit-class.adoc`.
+- **The React layer hands an app its client, a refresh helper, and a live stream that backs off**
+  (`react-layer-follow-ups`, stage 1, #1012, #1017, #1018). `useRpClient()` returns the typed client
+  the provider was given and `useRefresh()` rereads a class or one member, so an app builds no second
+  client and copies no key. After a failure the live stream waits 2, 4, 8, 16, 32 and then 60 seconds
+  before it tries again, and refreshes once when it reopens. A refusal reads the same on every screen.
+- **A consumer tests against the API's own types** (`client-for-servers`, stage 2, #985, #986;
+  how-to `howto/typescript-client.adoc#test`). With `typescript-client` set, `rp_client_fake.ts` is
+  written beside the client: `createRpFake<paths>` answers by path, method and status, records
+  each call, and refuses at compile time a path, status or body the API does not have.
+  `rdf_persistence.testkit` gains `serve_on_loopback`, `Loopback` and `LoopbackError` to serve an
+  application on a loopback port (the `testkit` extra now carries `uvicorn`).
 - **`GET {member}/history`: the activities that changed an aggregate** (`model-extension` stage 2,
   D-6). `Session.history` and `Collaboration.history` read them oldest first, paged; the route
   answers a `HistoryPage` on every served root, under `read`, and `declined_routes` cannot decline
@@ -164,6 +175,11 @@ What each version asks of you beyond regenerating is in the upgrade notes,
   file through `reader.file_content`.
 
 ### Changed
+- **The React layer's query keys are internal, and each write refreshes what it can change**
+  (`react-layer-follow-ups`, stage 1, #1012, #1015, #1022). The keys keep their shape but are no
+  longer part of what an app may copy: use `useRefresh()`. A comment rereads that member and its
+  thread, not the lists; a create rereads the lists; a delete rereads every read but the behaviour
+  files. The detail shows a workflow state by its name, not its CURIE or IRI.
 - **Four generator modules are packages** (`generator-layers`, stage 1). `checks/hard.py`,
   `checks/boundary.py`, `steps.py` and `lock.py` of `rdf_persistence_generation` became
   `checks/hard/`, `checks/boundary/`, `steps/` and `lock/`; the public functions moved to their

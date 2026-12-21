@@ -6,16 +6,17 @@ import type { ReactNode } from "react";
 import { ApiError } from "../rp_client";
 import type { InUseProblem, Referrer } from "../rp_service";
 import { useBehaviour } from "./behaviour";
-import { SILENT, asText, knownViewer, referenceId, refusalOf } from "./common";
+import { SILENT, asText, knownViewer, referenceId, refusalOf, stateName } from "./common";
 import type { Json } from "./common";
 import { useRemove, useResource } from "./hooks";
 import { useRegistered, useRenderers } from "./layer";
+import { Refusal } from "./refusal";
 import { itemId } from "./routes";
 import type { Field, Group } from "./shapes";
 
 // The detail (react-layer D-8): a member's fields by group, viewers honoured, with Edit and Delete as the
 // caller's `Allowed-Actions` allow. A delete refused as in use lists the referrers. No class name, key or role
-// is written here.
+// is written here, except the one toolkit key `workflow_status`, shown as its state's name.
 
 export interface ResourceDetailProps {
   className: string;
@@ -54,6 +55,7 @@ function Value({ field, value, onOpen }: { field: Field; value: unknown; onOpen:
     if (unknown) console.warn(`${field.key}: the viewer ${field.viewer} is not one of the layer's; using the default`);
   }, [unknown, field.key, field.viewer]);
   if (viewer !== undefined) return createElement(viewer, { field, value });
+  if (field.key === "workflow_status") return <>{stateName(value)}</>;
   const list = items(value);
   switch (field.kind) {
     case "langText":
@@ -146,9 +148,9 @@ function InUseList({ problem, onOpen }: { problem: InUseProblem; onOpen: Resourc
   );
 }
 
-type Refusal = { kind: "text"; text: string; conflict: boolean } | { kind: "in-use"; problem: InUseProblem };
+type DeleteRefusal = { kind: "text"; text: string; conflict: boolean } | { kind: "in-use"; problem: InUseProblem };
 
-function deleteRefusal(error: unknown): Refusal {
+function deleteRefusal(error: unknown): DeleteRefusal {
   if (error instanceof ApiError && error.status === 409 && IN_USE.test(error.problem?.type ?? "")) {
     return { kind: "in-use", problem: error.problem as InUseProblem };
   }
@@ -166,7 +168,7 @@ interface DeleteProps extends Pick<ResourceDetailProps, "className" | "id" | "on
 function DeleteDialog({ className, id, name, version, onOpen, onDeleted, onCancel }: DeleteProps) {
   const remove = useRemove(className);
   const queries = useQueryClient();
-  const [refused, setRefused] = useState<Refusal | undefined>();
+  const [refused, setRefused] = useState<DeleteRefusal | undefined>();
   const confirm = async () => {
     setRefused(undefined);
     try {
@@ -182,18 +184,7 @@ function DeleteDialog({ className, id, name, version, onOpen, onDeleted, onCance
   };
   let refusal: ReactNode = null;
   if (refused?.kind === "in-use") refusal = <InUseList problem={refused.problem} onOpen={onOpen} />;
-  else if (refused !== undefined) {
-    refusal = (
-      <>
-        <p role="alert">{refused.text || SILENT}</p>
-        {refused.conflict && (
-          <button type="button" onClick={() => void reload()}>
-            Reload
-          </button>
-        )}
-      </>
-    );
-  }
+  else if (refused !== undefined) refusal = <Refusal refused={refused} onReload={() => void reload()} />;
   return (
     <div role="dialog" aria-label={`Delete ${name}?`}>
       <p>{`Delete ${name}?`}</p>

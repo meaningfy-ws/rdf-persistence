@@ -224,9 +224,11 @@ These four pages name no class: one set serves every class in the registry.
 == 7. Add a page of your own
 
 A route the registry does not hold, such as a book's assignees, a file's content or a tenant's
-dump, gets a page of the app's own. It calls the route through the typed client and reads the
-member through the layer's hooks. The assignees page reads the book with `useResource`, for the
-version it sends as `If-Match`, and the assignment history with a query of its own. It keeps the
+dump, gets a page of the app's own. It takes the typed client from `useRpClient` and calls the
+route through it, and it reads the member through the layer's hooks. The assignees page reads the
+book with `useResource`, for the version it sends as `If-Match`, and the assignment history with a
+query of its own. The first block holds the imports, among them the layer's hooks; the second is the
+page. It keeps the
 version the book had when the assignees were read and the text the user types, so a book read
 again meanwhile neither changes the version it saves against nor resets the text:
 
@@ -238,12 +240,10 @@ include::example$react-app/Assignees.tsx[tag=client,indent=0]
 include::example$react-app/Assignees.tsx[tag=save,indent=0]
 ----
 
-After its own write the page refreshes its own query and the layer's read of the book, the key
-`["rp", "Book", "member", id]`: every query of the layer has a key that starts with `"rp"` and the
-class name (the layer's keys end with the path parameters, so two tenants never share an entry), so
-`["rp", "Book"]` would refresh every read of books. The example makes a second
-client because the provider does not hand its own out; in your app, move the client of step 4 into
-a module of its own and import it in both places.
+After its own write the page refreshes its own query and then calls `refresh("Book", id)` from
+`useRefresh`, which rereads that book's own reads in the layer (`refresh("Book")` would reread every
+read of books). The page writes no query key of the layer and builds no second client: both come
+from the layer.
 
 The detail of a `Book` links to this page through the `links.detail` entry of step 3.
 
