@@ -2,7 +2,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import type { QueryClient } from "@tanstack/react-query";
 
 import { ApiError, memberIdOf, orThrow, versionOf } from "../rp_client";
-import type { Problem, ThreadPage, TransitionPage } from "../rp_service";
+import type { Problem, ReferrerList, ThreadPage, TransitionPage } from "../rp_service";
 import { useBehaviour } from "./behaviour";
 import { toStatus } from "./common";
 import type { Json, Status } from "./common";
@@ -184,7 +184,26 @@ export function useSubList<N extends keyof SubPages>(
   return result;
 }
 
-/** The tenant's event stream: its URL and the token, or nothing when the app gave no `events` path. */
+const NO_LABELS = new Map<string, string>();
+
+/** The labels of up to `n` referrers of a member, by their IRI; none when the class has no `referrers` route or the read is refused. */
+export function useReferrerLabels(className: string, id: string, n: number): Map<string, string> {
+  const layer = useLayer();
+  const route = useRoutes(className).referrers;
+  const query = useQuery({
+    enabled: route !== undefined && n > 0,
+    retry: false, // a refused read just leaves the referrers unlabelled
+    queryKey: ["rp", className, "referrers", id, n, layer.params],
+    queryFn: () =>
+      layer.guard(async () => {
+        const body = answer<ReferrerList>(await layer.client.GET(fillPath(route ?? "", layer.params, id), { params: { query: { with: "label", limit: n } } }));
+        return new Map((body.referrers ?? []).flatMap((r) => (r.referrer_label === undefined ? [] : [[r.referrer, r.referrer_label] as const])));
+      }),
+  });
+  return query.data ?? NO_LABELS;
+}
+
+/** The tenant's event stream:its URL and the token, or nothing when the app gave no `events` path. */
 export function useEventsTarget(): { url: string; token: () => string | undefined } | undefined {
   const { events, params, baseUrl, token } = useLayer();
   if (events === undefined) return undefined;

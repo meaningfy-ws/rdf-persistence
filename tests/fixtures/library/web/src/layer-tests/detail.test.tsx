@@ -304,6 +304,54 @@ describe("the delete", () => {
     expect(within(dialog).queryByText(/and \d+ more|cannot see/), "no counts of zero").toBeNull();
   });
 
+  describe("the referrers' labels (D-8)", () => {
+    const AUTHOR_REFERRERS = `${AUTHOR_PATH}/referrers`;
+    const WITH_REFERRERS = defineResources<paths>({
+      Book: { collection: "/libraries/{t}/books", member: "/libraries/{t}/books/{aggregate_id}" },
+      Author: {
+        collection: "/libraries/{t}/authors",
+        member: "/libraries/{t}/authors/{aggregate_id}",
+        referrers: "/libraries/{t}/authors/{aggregate_id}/referrers",
+      },
+    });
+    const entry = (id: string) => ({ referrer: `${BASE}/libraries/t1/books/${id}`, referrer_class: "Book", referrer_slot: "written_by", referrer_id: id });
+    const inUse = () => problem(409, "https://x.test/problems/in-use", "In use", { referrers: [entry("b1"), entry("b2")], more_count: 0, hidden_count: 0 });
+    const refuse = async (handlers: Record<string, Handler>, resources: ReturnType<typeof defineResources>) => {
+      const service = mount({ [`GET ${AUTHOR_PATH}`]: read({}), [`DELETE ${AUTHOR_PATH}`]: inUse, ...handlers }, { className: "Author", id: "a1", resources });
+      const dialog = await confirm();
+      await userEvent.click(within(dialog).getByRole("button", { name: "Confirm" }));
+      return { ...service, dialog };
+    };
+
+    it("names a referrer by the label the referrers read gives, matched on its IRI", async () => {
+      const { dialog, fetchFn } = await refuse(
+        {
+          [`GET ${AUTHOR_REFERRERS}`]: () => Response.json({ referrers: [{ ...entry("b2"), referrer_label: "Emma" }, { ...entry("b1"), referrer_label: "Dune" }], hidden_count: 0 }),
+        },
+        WITH_REFERRERS,
+      );
+      await within(dialog).findByRole("button", { name: "Dune" });
+      expect(within(dialog).getByRole("button", { name: "Emma" })).toBeTruthy();
+      const asked = fetchFn.mock.calls.map(([input]) => new URL(String(input instanceof Request ? input.url : input))).find((u) => u.pathname === AUTHOR_REFERRERS);
+      expect(asked?.search).toContain("with=label");
+      expect(asked?.search).toContain("limit=2");
+    });
+
+    it("falls back to class and id, with no alert, when the referrers read is refused", async () => {
+      const { dialog, of } = await refuse({ [`GET ${AUTHOR_REFERRERS}`]: () => problem(403, "https://x.test/problems/forbidden", "Forbidden") }, WITH_REFERRERS);
+      await within(dialog).findByRole("button", { name: "Book b1" });
+      await waitFor(() => expect(of("GET").some((s) => s.path === AUTHOR_REFERRERS)).toBe(true));
+      expect(within(dialog).getByRole("button", { name: "Book b2" })).toBeTruthy();
+      expect(screen.queryByText("Forbidden")).toBeNull();
+    });
+
+    it("makes no referrers read for a class with no referrers route", async () => {
+      const { dialog, of } = await refuse({}, BOTH);
+      await within(dialog).findByRole("button", { name: "Book b1" });
+      expect(of("GET").some((s) => s.path.endsWith("/referrers"))).toBe(false);
+    });
+  });
+
   it.each([
     ["409 conflict", 409, "https://x.test/problems/conflict"],
     ["412", 412, "https://x.test/problems/precondition-failed"],

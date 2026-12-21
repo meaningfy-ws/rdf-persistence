@@ -8,7 +8,7 @@ import type { InUseProblem, Referrer } from "../rp_service";
 import { useBehaviour } from "./behaviour";
 import { SILENT, asText, knownViewer, referenceId, refusalOf, stateName } from "./common";
 import type { Json } from "./common";
-import { useRemove, useResource } from "./hooks";
+import { useReferrerLabels, useRemove, useResource } from "./hooks";
 import { useRegistered, useRenderers } from "./layer";
 import { Refusal } from "./refusal";
 import { itemId } from "./routes";
@@ -120,10 +120,10 @@ function runsOf(fields: Field[]): { group?: Group; fields: Field[] }[] {
 
 // ---- the delete
 
-function ReferrerRow({ referrer, onOpen }: { referrer: Referrer; onOpen: ResourceDetailProps["onOpen"] }) {
+function ReferrerRow({ referrer, label, onOpen }: { referrer: Referrer; label: string | undefined; onOpen: ResourceDetailProps["onOpen"] }) {
   const registered = useRegistered(referrer.referrer_class);
   const id = referrer.referrer_id;
-  const text = referrer.referrer_label ?? (id === undefined ? referrer.referrer : `${referrer.referrer_class} ${id}`);
+  const text = label ?? referrer.referrer_label ?? (id === undefined ? referrer.referrer : `${referrer.referrer_class} ${id}`);
   if (id === undefined || !registered) return <li>{text}</li>;
   return (
     <li>
@@ -134,12 +134,14 @@ function ReferrerRow({ referrer, onOpen }: { referrer: Referrer; onOpen: Resourc
   );
 }
 
-function InUseList({ problem, onOpen }: { problem: InUseProblem; onOpen: ResourceDetailProps["onOpen"] }) {
+function InUseList({ className, id, problem, onOpen }: { className: string; id: string; problem: InUseProblem; onOpen: ResourceDetailProps["onOpen"] }) {
+  const referrers = problem.referrers ?? [];
+  const labels = useReferrerLabels(className, id, referrers.length);
   return (
     <>
       <ul>
-        {(problem.referrers ?? []).map((referrer) => (
-          <ReferrerRow key={`${referrer.referrer}|${referrer.referrer_slot}`} referrer={referrer} onOpen={onOpen} />
+        {referrers.map((referrer) => (
+          <ReferrerRow key={`${referrer.referrer}|${referrer.referrer_slot}`} referrer={referrer} label={labels.get(referrer.referrer)} onOpen={onOpen} />
         ))}
       </ul>
       {(problem.more_count ?? 0) > 0 && <p>{`and ${problem.more_count} more`}</p>}
@@ -183,7 +185,7 @@ function DeleteDialog({ className, id, name, version, onOpen, onDeleted, onCance
     await queries.refetchQueries({ queryKey: ["rp", className, "member", id] });
   };
   let refusal: ReactNode = null;
-  if (refused?.kind === "in-use") refusal = <InUseList problem={refused.problem} onOpen={onOpen} />;
+  if (refused?.kind === "in-use") refusal = <InUseList className={className} id={id} problem={refused.problem} onOpen={onOpen} />;
   else if (refused !== undefined) refusal = <Refusal refused={refused} onReload={() => void reload()} />;
   return (
     <div role="dialog" aria-label={`Delete ${name}?`}>
