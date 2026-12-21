@@ -196,7 +196,9 @@ def test_the_fresh_typescript_compiles_strictly(fresh_toy: Path) -> None:
 
 
 @pytest.mark.spec(
-    "rp-generation", "A TypeScript target may hold the client runtime", "a server-only folder"
+    "rp-typescript-client",
+    "The client is written to the folder its entry names",
+    "a server-only folder",
 )
 @pytest.mark.slow
 def test_the_typescript_folder_holds_no_client_and_compiles_bare(tmp_path: Path) -> None:  # TC-1.2f

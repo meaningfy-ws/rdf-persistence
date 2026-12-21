@@ -195,7 +195,7 @@ def test_the_toy_client_compiles() -> None:
 @pytest.mark.spec(
     "rp-typescript-client",
     "A server may ask the client for a refusal instead of a network error or a call without a token",
-    "a token given, the call is sent",
+    "a token given, the call sent",
 )
 @pytest.mark.spec(
     "rp-typescript-client",
