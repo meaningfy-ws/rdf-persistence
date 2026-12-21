@@ -11,7 +11,7 @@ from linkml_runtime.utils.schemaview import SchemaView
 from rdflib import URIRef
 
 from rdf_persistence.api.entrypoints.generated.rp_api_entrypoints import CollectionRef
-from rdf_persistence.api.entrypoints.route_doc_constants import DEEP
+from rdf_persistence.api.entrypoints.route_doc_constants import DEEP, WITH, WITH_LABEL
 from rdf_persistence.collaboration.services.collection_shape import collection_classes
 from rdf_persistence.collaboration.services.generated.rp_collaboration_services import MemberList
 from rdf_persistence.collaboration.services.referrer_naming import located
@@ -27,8 +27,6 @@ from rdf_persistence.schema.services.specificity import most_specific
 CASCADE = "cascade"
 CASCADE_MEMBERS = "members"
 REFERRERS_REFUSAL = "the referrers of an aggregate are listed by IRI and slot; only with, limit and offset are taken"
-WITH = "with"  # the query parameter that adds to a listed item what it names
-WITH_LABEL = "label"
 
 
 def collection_items(
