@@ -1,39 +1,25 @@
-# Hand-over: model-extension, after stage 2
+# Hand-over: model-extension, after stage 3
 
 ## Done
-Stage 2 (the history, tasks 2.1 to 2.4), PR #1132 (merged by the merge command after this note).
-Stage 1 was PR #972. `Session.history` and `Outbox.history` read the activity graphs that changed an
-aggregate; `Collaboration.history` decodes them into `History` (oldest first, paged, an activity its
-class refuses skipped with one `WARNING`); `GET {member}/history` answers `HistoryPage` on every
-served root. Docs: a history section in `howto/serve-collaboration-routes.adoc`, the HTTP reference,
-the CHANGELOG.
-Merged PRs of this EPIC: #972, #1132.
-Review (design and spec, one pass, no Critical) and the stage check ran. Fixed: the spec delta's
-limit and status (200 and 400), the class fallback that hid a mapper `KeyError`, the drift record,
-the module in the `collaboration-layers` contract. Under the floor, in issue #1133: the feature
-scenarios are thinner than the spec's, a docstring, private `DocumentApi` access.
-Gates on the head before this note (`feaadd337`, develop merged): `make check-all` passed (13.5k tests); `make test-containers`
-passed earlier in the stage (the adapter-facing integration test of `Session.history`).
-`develop` was red at the start of the session (stale workflow tests after the CI cut); it was fixed
-in PR #1135, the stage branch carries the deletion of the orphan test only because that fix landed
-later.
+Stage 3 (a declared extension of a toolkit class, tasks 3.1 to 3.7), PR #1155 (merged by the merge command after this note). Every build box of `tasks.md` is ticked.
+Merged PRs of this EPIC: #972, #1132, #1155.
+What shipped: the `rp_extensible` / `rp_extends` tags; the extension check E1 to E8 (`checks/extension.py`) and the project IRI exemption; the extension's SHACL shape standing in for `Comment`'s; `most_specific` preferring a declared extension on a shared IRI; `Discussion` building and reading the extension (`comment_fields.py`), `fields` on `Collaboration.comment` and the comment route (`CommentRequest.fields`, `model_response(as_any=)`, OpenAPI `$ref`); the toy's `ReviewComment`; the converter's `toolkit-link-not-generated` report; the how-to `extend-a-toolkit-class.adoc`, the CHANGELOG entry.
+Review (epic-end set: correctness and design, one pass each, no Critical; the adversarial tester on the `fields` security surface) and the stage check ran. Fixed in the one pass: a non-object `fields` (a 500 or silently accepted) and an `attributes` entry redefining an inherited slot escaping E5 and E6. Under the floor, in issue #1156: nine lines (an untested `sh:node` redirect, `fields.<x>` blaming, two readers of `rp_extends`, duplicated rebuild in `thread_routes.py`, `extension_of`'s "none" as the name itself, `discussion.py` at its limit, a docstring, E6 on `rdf:type`, TC-3.4-6 only at `with_fields`).
+Gates: `make check-all` passed on the head before this note (`cc7f64686`, after the fix pass); `make test-containers` not run: no non-generated adapter file changed. The stage ran with no reindex slot, so no GitNexus run at its start or end.
 
 ## Decided since the PLAN
-The history module is a new file `collaboration/services/aggregate_activities.py` because the old
-one moved on `develop` (recorded as the last decision of design.md, with the signature change);
-`aggregate_history` returns the sorted list and `Collaboration.history` builds the page (a linter
-limit of 7 arguments). Delivery decisions of the stage are in this note only; no decisions log is
-kept for this EPIC.
+Delivery decisions of the stage are in this note only; no decisions log is kept for this EPIC.
+- The `most_specific` CRITICAL impact (52 dependents) was taken as built, not asked: the change is a tie rule that cannot alter a schema without a declared extension (the design review traced it), and is neither a scope change nor a breaking interface.
+- Tasks ran one after the other, each in its own worktree off the stage branch and fast-forwarded in (no task PRs): sequential builders on generator inputs.
+- A toy comment now reads back as `ReviewComment` (D-9, TC-3.4-7): the expectations of `test_collaboration_discussion.py`, `test_referenced_removals.py` and `test_referrer_labels.py` changed with it, plus the public-face, shape snapshot, `extension_of` face, expected-module-list tests the additions require; `Discussion.__init__` takes a required keyword `models` (built only by `Collaboration`).
+- Deviations from the PLAN, as built: the check's problem line is `[extension] <Class>: E<n> ...` (a new `HardRule.EXTENSION`); `declared_extensions` feeds the check and the shapes, `extension_of` the library; the converter's report call sits in `_end_name`, not `_end_usage` (xenon rank); the rebuilt answer in `thread_routes.py` builds the class through `kit.models.named(extension_of(...))` (import contract `toolkit-route-modules`); `rp_extends` has a class-name pattern and `rp_extensible` is boolean in the annotation checks; the TypeScript conformance test narrows `CommentRequest.fields` (`NARROWED`); `schema_families.py` ceiling 309 and `collaboration.py` 329 (D-20), `discussion.py` stays at 300.
+- The `sh:node` redirect in `extensions/shacl.py` (references to a replaced class's shape) was added by the builder beyond D-8 and has no test (issue #1156).
 
 ## Open
 none
 
 ## Next
-Stage 3 (a declared extension of a toolkit class), task 3.1. Read first: tasks.md section 3,
-design.md decisions 7 to 10 and the "At 0.2" notes, specs/rp-discussion, rp-generation,
-rp-metamodel and rp-uml-import. Stage 3 owns the `most_specific` CRITICAL impact; its tasks edit
-generator inputs, so each builder works in its own worktree and runs `make generate`.
+The close of `model-extension` (stage-loop *The close*): the acceptance report, `evidence/acceptance-report.md`, with the demo of the toy's `ReviewComment` through `POST .../comments` (`fields`), then the close PR, never merged by the lead, which ends the session. Read first: `proposal.md`, `tasks.md` (§4.1: close the questions in `inputs/qa.md`, hand to `spec-stewardship` for the archive), the "At 0.2" notes and D-19 to D-21 of `design.md`, this note. Open items for the owner's reading: the unchecked boxes of `tasks.md` "Open issues" are follow-ups, not blockers.
 
 ## Prompt
-On branch feat/model-extension-3 (off develop). Start on sonnet. Act as the team lead. Deliver stage 3
-of openspec/changes/model-extension from handover.md (the roadmap lead's loop, roadmap-lead.md).
+On branch feat/model-extension-3 (off develop; the branch for the close is the one the roadmap precheck names). Start on sonnet. Act as the team lead. Run the close of openspec/changes/model-extension from handover.md (the roadmap lead's loop, roadmap-lead.md, item kind `close`): the acceptance report first.
