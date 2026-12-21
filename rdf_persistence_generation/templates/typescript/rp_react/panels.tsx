@@ -171,14 +171,27 @@ function Thread({ className, id }: PanelProps) {
     [thread.pages],
   );
   const [text, setText] = useState("");
+  const [roles, setRoles] = useState<string[]>([]);
+  const [references, setReferences] = useState("");
+  const firstPage = thread.pages[0];
+  const callerRoles = firstPage !== undefined && "caller_roles" in firstPage ? (firstPage.caller_roles ?? []) : [];
+  const audienceRoles = (firstPage !== undefined && "audience_roles" in firstPage ? (firstPage.audience_roles ?? []) : []).filter((r) => callerRoles.includes(r));
   const [replyTo, setReplyTo] = useState<CommentItem | undefined>();
   const [refused, setRefused] = useState<Refused | undefined>();
 
   const send = async () => {
     setRefused(undefined);
     try {
-      await post.mutateAsync({ id, body_value: text, ...(replyTo === undefined ? {} : { replies_to: replyTo.id }) });
+      await post.mutateAsync({
+        id,
+        body_value: text,
+        ...(replyTo === undefined ? {} : { replies_to: replyTo.id }),
+        comment_audience: roles,
+        comment_references: references.split("\n").map((line) => line.trim()).filter((line) => line !== ""),
+      });
       setText("");
+      setRoles([]);
+      setReferences("");
       setReplyTo(undefined);
     } catch (error) {
       setRefused(error instanceof ApiError && error.status === 403 ? { text: "You may not comment here.", conflict: false } : refusalOf(error));
@@ -218,6 +231,17 @@ function Thread({ className, id }: PanelProps) {
         </p>
       )}
       <textarea aria-label="Comment" value={text} onChange={(event) => setText(event.target.value)} />
+      {audienceRoles.map((role) => (
+        <label key={role}>
+          <input
+            type="checkbox"
+            checked={roles.includes(role)}
+            onChange={(event) => setRoles(event.target.checked ? [...roles, role] : roles.filter((r) => r !== role))}
+          />
+          {role}
+        </label>
+      ))}
+      <textarea aria-label="References (one IRI per line)" value={references} onChange={(event) => setReferences(event.target.value)} />
       {refused !== undefined && <Refusal refused={refused} />}
       <button type="button" disabled={post.isPending || text.trim() === ""} onClick={() => void send()}>
         Post

@@ -358,6 +358,35 @@ describe("the discussion", () => {
     expect(of("POST", `${BOOK_PATH}/comments`)[0]?.body).toEqual({ body_value: "Hello" });
   });
 
+  it("offers the roles of audience_roles held by the caller, and posts the checked roles and typed references", async () => {
+    const { of } = mount({
+      [`GET ${BOOK_PATH}`]: read("reviewer"),
+      [`GET ${BOOK_PATH}/transitions`]: () => Response.json({ transitions: [] }),
+      [`GET ${BOOK_PATH}/comments`]: () => Response.json({ comments: [], audience_roles: ["editor", "reviewer", "owner"], caller_roles: ["reviewer", "editor"] }),
+      [`POST ${BOOK_PATH}/comments`]: () => new Response(null, { status: 201 }),
+    });
+    await screen.findByRole("checkbox", { name: "editor" });
+    expect(screen.getAllByRole("checkbox").map((c) => c.getAttribute("aria-label") ?? c.parentElement?.textContent)).toEqual(["editor", "reviewer"]);
+    await userEvent.click(screen.getByRole("checkbox", { name: "reviewer" }));
+    await userEvent.type(screen.getByRole("textbox", { name: "References (one IRI per line)" }), "https://x.test/b/1{enter}{enter}https://x.test/b/2");
+    await userEvent.type(screen.getByRole("textbox", { name: "Comment" }), "Hello");
+    await userEvent.click(screen.getByRole("button", { name: "Post" }));
+    await waitFor(() => expect(of("POST", `${BOOK_PATH}/comments`)).toHaveLength(1));
+    expect(of("POST", `${BOOK_PATH}/comments`)[0]?.body).toEqual({
+      body_value: "Hello",
+      comment_audience: ["reviewer"],
+      comment_references: ["https://x.test/b/1", "https://x.test/b/2"],
+    });
+    await waitFor(() => expect((screen.getByRole("checkbox", { name: "reviewer" }) as HTMLInputElement).checked).toBe(false));
+    expect((screen.getByRole("textbox", { name: "References (one IRI per line)" }) as HTMLTextAreaElement).value).toBe("");
+  });
+
+  it("shows no audience checkbox when the page names no roles", async () => {
+    mount({ [`GET ${BOOK_PATH}`]: read("reviewer"), ...quiet });
+    await screen.findByRole("textbox", { name: "Comment" });
+    expect(screen.queryAllByRole("checkbox")).toHaveLength(0);
+  });
+
   it("tells a caller who may not comment", async () => {
     mount({
       [`GET ${BOOK_PATH}`]: read("reviewer"),

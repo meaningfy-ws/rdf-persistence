@@ -312,10 +312,16 @@ export function useMove(className: string) {
 }
 
 export function useComment(className: string) {
-  return useWrite<{ id: string; body_value: string; replies_to?: string }>(
+  return useWrite<{ id: string; body_value: string; replies_to?: string; comment_audience?: string[]; comment_references?: string[] }>(
     className,
-    async (layer, routes, { id, ...body }) =>
-      answer(await layer.client.POST(fillPath(subPath(routes, "comments", className), layer.params, id), { body })),
+    async (layer, routes, { id, comment_audience, comment_references, ...rest }) => {
+      const body = {
+        ...rest,
+        ...(comment_audience?.length ? { comment_audience } : {}),
+        ...(comment_references?.length ? { comment_references } : {}),
+      };
+      return answer(await layer.client.POST(fillPath(subPath(routes, "comments", className), layer.params, id), { body }));
+    },
     ({ id }) => [{ kinds: ["member", "comments"], id }],
   );
 }
