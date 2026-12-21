@@ -6,9 +6,10 @@ import { useMemo, useState } from "react";
 import { ApiError } from "../rp_client";
 import type { ServedWorkflows, ThreadPage, TransitionPage } from "../rp_service";
 import { useBehaviour } from "./behaviour";
-import { SILENT, refusalOf } from "./common";
+import { SILENT, referenceId, refusalOf, stateName } from "./common";
 import type { Refused } from "./common";
 import { useComment, useHasRoute, useMove, useResource, useSubList } from "./hooks";
+import { Refusal } from "./refusal";
 
 // The panels (react-layer D-9): the moves a caller may make on a member and their history, and the discussion
 // on it. No class name, state or role is written here: the workflow comes from the service's `workflows.json`.
@@ -19,10 +20,6 @@ const THREAD_LIMIT = 50;
 /** The last segment of an IRI, after `/` or `#`: the name of a workflow state. */
 const lastSegment = (iri: unknown): string =>
   typeof iri === "string" ? (iri.split(/[/#]/).filter((part) => part.length > 0).pop() ?? "") : "";
-
-/** The name of a workflow state as served: an IRI, a fragment IRI or a CURIE (`review:draft`) all give `draft`. */
-const stateName = (served: unknown): string =>
-  typeof served === "string" ? (served.split(/[/#:]/).filter((part) => part.length > 0).pop() ?? "") : "";
 
 type Edge = NonNullable<NonNullable<ServedWorkflows["workflows"]>[number]["workflow_transitions"]>[number];
 
@@ -144,16 +141,7 @@ function Moves({ className, id, followed }: PanelProps & { followed: Followed })
           </div>
         );
       })}
-      {refused !== undefined && (
-        <>
-          <p role="alert">{refused.text || SILENT}</p>
-          {refused.conflict && (
-            <button type="button" onClick={() => void reload()}>
-              Reload
-            </button>
-          )}
-        </>
-      )}
+      {refused !== undefined && <Refusal refused={refused} onReload={() => void reload()} />}
     </div>
   );
 }
@@ -179,18 +167,35 @@ function Thread({ className, id }: PanelProps) {
   const [pages, setPages] = useState(1);
   const thread = useSubList(className, "comments", id, THREAD_LIMIT, pages);
   const post = useComment(className);
+  const names = useMemo(
+    () => new Map(thread.pages.flatMap((page) => ("authors" in page ? (page.authors ?? []) : [])).map((a) => [a.principal, a.display_name ?? a.principal])),
+    [thread.pages],
+  );
   const [text, setText] = useState("");
+  const [roles, setRoles] = useState<string[]>([]);
+  const [references, setReferences] = useState("");
+  const firstPage = thread.pages[0];
+  const callerRoles = firstPage !== undefined && "caller_roles" in firstPage ? (firstPage.caller_roles ?? []) : [];
+  const audienceRoles = (firstPage !== undefined && "audience_roles" in firstPage ? (firstPage.audience_roles ?? []) : []).filter((r) => callerRoles.includes(r));
   const [replyTo, setReplyTo] = useState<CommentItem | undefined>();
-  const [refused, setRefused] = useState<string | undefined>();
+  const [refused, setRefused] = useState<Refused | undefined>();
 
   const send = async () => {
     setRefused(undefined);
     try {
-      await post.mutateAsync({ id, body_value: text, ...(replyTo === undefined ? {} : { replies_to: replyTo.id }) });
+      await post.mutateAsync({
+        id,
+        body_value: text,
+        ...(replyTo === undefined ? {} : { replies_to: replyTo.id }),
+        comment_audience: roles,
+        comment_references: references.split("\n").map((line) => line.trim()).filter((line) => line !== ""),
+      });
       setText("");
+      setRoles([]);
+      setReferences("");
       setReplyTo(undefined);
     } catch (error) {
-      setRefused(error instanceof ApiError && error.status === 403 ? "You may not comment here." : refusalOf(error).text || SILENT);
+      setRefused(error instanceof ApiError && error.status === 403 ? { text: "You may not comment here.", conflict: false } : refusalOf(error));
     }
   };
 
@@ -200,6 +205,12 @@ function Thread({ className, id }: PanelProps) {
       <ul>
         {thread.items.map((comment) => (
           <li key={comment.id}>
+            {comment.creator !== undefined && <span>{names.get(comment.creator) ?? comment.creator}</span>}{" "}
+            {comment.created !== undefined && <span>{whenOf(comment.created)}</span>}{" "}
+            {comment.comment_audience !== undefined && comment.comment_audience.length > 0 && <span>{comment.comment_audience.join(", ")}</span>}{" "}
+            {(comment.comment_references ?? []).map((ref) => (
+              <span key={ref}>{referenceId(ref) ?? ref}</span>
+            ))}{" "}
             <span>{comment.body_value}</span>{" "}
             <button type="button" onClick={() => setReplyTo(comment)}>
               Reply
@@ -221,7 +232,18 @@ function Thread({ className, id }: PanelProps) {
         </p>
       )}
       <textarea aria-label="Comment" value={text} onChange={(event) => setText(event.target.value)} />
-      {refused !== undefined && <p role="alert">{refused}</p>}
+      {audienceRoles.map((role) => (
+        <label key={role}>
+          <input
+            type="checkbox"
+            checked={roles.includes(role)}
+            onChange={(event) => setRoles(event.target.checked ? [...roles, role] : roles.filter((r) => r !== role))}
+          />
+          {role}
+        </label>
+      ))}
+      <textarea aria-label="References (one IRI per line)" value={references} onChange={(event) => setReferences(event.target.value)} />
+      {refused !== undefined && <Refusal refused={refused} />}
       <button type="button" disabled={post.isPending || text.trim() === ""} onClick={() => void send()}>
         Post
       </button>

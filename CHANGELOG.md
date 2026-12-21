@@ -52,6 +52,28 @@ What each version asks of you beyond regenerating is in the upgrade notes,
   removes, directly or through the cascade of a delete, does not (upgrade notes).
 
 ### Added
+- **A schema can extend the toolkit's `Comment` with slots of its own** (`model-extension` stage 3,
+  D-7 to D-10). `RpAnnotation` gains `rp_extensible` (set on `Comment`) and `rp_extends`; a class
+  with `rp_extends: Comment`, `is_a: Comment` and `class_uri: oa:Annotation` adds optional slots, and
+  `rp-generate` checks it by the rules E1 to E8 (`[extension] <Class>: E<n> ...`). The extension's
+  closed shape stands for `Comment`'s in the generated `shapes.ttl`, so one shape targets
+  `oa:Annotation`. `Collaboration.comment` takes `fields`, and so does the body of `POST
+  {member}/comments` (`CommentRequest.fields`); the thread reads and dumps each comment as its own
+  class, and a comment stored before the extension reads with its own slots empty. A toolkit or
+  unknown key, or `fields` with no extension, is refused by name (422). `rp-uml2linkml` reports a
+  link drawn from a toolkit class as `toolkit-link-not-generated`, which does not change the exit.
+  Guide: `howto/extend-a-toolkit-class.adoc`.
+- **The React layer hands an app its client, a refresh helper, and a live stream that backs off**
+  (`react-layer-follow-ups`, stage 1, #1012, #1017, #1018). `useRpClient()` returns the typed client
+  the provider was given and `useRefresh()` rereads a class or one member, so an app builds no second
+  client and copies no key. After a failure the live stream waits 2, 4, 8, 16, 32 and then 60 seconds
+  before it tries again, and refreshes once when it reopens. A refusal reads the same on every screen.
+- **The React layer names referrers and references, downloads a file, and shows who wrote a comment**
+  (`react-layer-follow-ups`, stage 2, #1008, #1009, #1011). The delete dialog names the aggregates in
+  the way by their label, and a reference shows its target's label. With a `content` route a detail
+  offers Download. Each comment shows its author's name, its time, its audience and its references,
+  and the composer lets the caller pick the audience roles and add references. The `referrers` and
+  `content` routes are optional in `defineResources`.
 - **A consumer tests against the API's own types** (`client-for-servers`, stage 2, #985, #986;
   how-to `howto/typescript-client.adoc#test`). With `typescript-client` set, `rp_client_fake.ts` is
   written beside the client: `createRpFake<paths>` answers by path, method and status, records
@@ -159,6 +181,11 @@ What each version asks of you beyond regenerating is in the upgrade notes,
   file through `reader.file_content`.
 
 ### Changed
+- **The React layer's query keys are internal, and each write refreshes what it can change**
+  (`react-layer-follow-ups`, stage 1, #1012, #1015, #1022). The keys keep their shape but are no
+  longer part of what an app may copy: use `useRefresh()`. A comment rereads that member and its
+  thread, not the lists; a create rereads the lists; a delete rereads every read but the behaviour
+  files. The detail shows a workflow state by its name, not its CURIE or IRI.
 - **Four generator modules are packages** (`generator-layers`, stage 1). `checks/hard.py`,
   `checks/boundary.py`, `steps.py` and `lock.py` of `rdf_persistence_generation` became
   `checks/hard/`, `checks/boundary/`, `steps/` and `lock/`; the public functions moved to their

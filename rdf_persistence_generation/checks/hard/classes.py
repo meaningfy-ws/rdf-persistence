@@ -38,6 +38,7 @@ from rdf_persistence.schema.services.schema_roots import (
     served_roots,
 )
 from rdf_persistence_generation.checks.application import application_problems
+from rdf_persistence_generation.checks.extension import extension_problems
 from rdf_persistence_generation.checks.hard.annotations import (
     SEGMENT_ANNOTATIONS,
     SLOT_NAMES_PATTERN,
@@ -273,6 +274,7 @@ def class_problems(
     keyed = keyed_roots(view, classes)
     written = _client_written(view)
     yield from toolkit_filled_problems(view, classes)
+    yield from extension_problems(view)
     if classes:
         yield from _write_form_problems(view, folder, classes)
     for cls in classes:

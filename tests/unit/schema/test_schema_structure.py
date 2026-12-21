@@ -25,7 +25,7 @@ from rdf_persistence.schema.services.schema_annotations import (
     json_name,
     workflow_name_of,
 )
-from rdf_persistence.schema.services.schema_families import concrete_members, family
+from rdf_persistence.schema.services.schema_families import concrete_members, extension_of, family
 from rdf_persistence.schema.services.schema_roots import (
     iri_type_of,
     is_service_written,
@@ -680,3 +680,29 @@ def test_a_root_under_a_system_database_ancestor_is_no_served_root() -> None:
     """F-5: the database annotation is inherited, as in_system_database reads it."""
     view = SchemaView(SYSTEM_BASE)
     assert [root.name for root in served_roots(view)] == ["Book"], "only the book is a served root"
+
+
+EXTENDED = (
+    FAMILY
+    + """  ReviewChild:
+    title: Review child
+    description: The declared extension of Child.
+    is_a: Child
+    class_uri: r:Child
+    annotations: {rp_extends: Child}
+"""
+)
+
+
+@pytest.mark.spec("rp-generation", "A declared extension of a toolkit class is checked")
+@pytest.mark.parametrize(
+    ("schema", "expected"),
+    [
+        pytest.param(EXTENDED, "ReviewChild", id="TC-3.4-1-extended"),
+        pytest.param(FAMILY, "Child", id="TC-3.4-1-not-extended"),
+    ],
+)
+def test_the_extension_of_a_class_is_its_declared_extension_else_itself(
+    schema: str, expected: str
+) -> None:
+    assert extension_of(SchemaView(schema), "Child") == expected, "the extension, else the name"

@@ -143,6 +143,8 @@ class HardRule(str, _Enum):
     "The `python_package` of a schema module of the toolkit\u0027s own targets equals the `package` of the `[[tool.rp-generate]]` entry that generates it."
     PROJECT_IRI = "project_iri"
     "One expanded IRI names one element across the targets of a run: two classes or enums, a class or enum and a slot or value, a slot and a value, or slots of two ranges on one IRI are refused. Checked once over every target\u0027s schemas, technical modules left out."
+    EXTENSION = "extension"
+    "A class with `rp_extends` extends a class of the toolkit\u0027s metamodel that is `rp_extensible`, has it as its `is_a` and its class IRI, adds only optional slots whose IRIs are not the toolkit class\u0027s, and has no `slot_usage` on an inherited slot, mixins, path or `abstract`; no other class extends the same toolkit class; and a class that shares an extensible toolkit class\u0027s IRI and is a subclass of it declares `rp_extends`. A problem line names the class and the rule `E1` to `E8`."
     BEHAVIOUR = "behaviour"
     "The `rp_policy` and `rp_workflows` annotations of the root schema are valid: a policy document and a list of workflows that the library\u0027s models accept, no two workflows of one name, each annotation on one schema only (the root schema, or else one module in its folder), and no roles or workflow file of the same kind beside the root schema that the generator did not write."
 
@@ -297,6 +299,8 @@ class ReportKind(str, _Enum):
     "An element the converter took from the toolkit\u0027s classes, not from the drawing."
     TOOLKIT_SLOT_KEPT = "toolkit_slot_kept"
     "An attribute that stood for a toolkit slot and was replaced by it."
+    TOOLKIT_LINK_NOT_GENERATED = "toolkit_link_not_generated"
+    "A link drawn from a toolkit class, which the converter does not generate; the line names the toolkit slot the role matches, or none."
     IGNORED_TAG = "ignored_tag"
     "A tagged value no rule uses."
     IGNORED_STEREOTYPE = "ignored_stereotype"

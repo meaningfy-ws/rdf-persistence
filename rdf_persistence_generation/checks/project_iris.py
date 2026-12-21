@@ -16,6 +16,7 @@ from linkml_runtime.utils.schemaview import SchemaView
 from rdf_persistence.core.domain.generated.rp_core import ModuleKind, RpAnnotation
 from rdf_persistence.schema.services.schema import slot_iri
 from rdf_persistence.schema.services.schema_annotations import annotation
+from rdf_persistence_generation.checks.extension import declared_extensions
 from rdf_persistence_generation.generated.rp_generation import CheckProblem, HardRule
 from rdf_persistence_generation.problems import rule_problem
 
@@ -31,7 +32,8 @@ class Entry(NamedTuple):
 
 LINKML_NAMESPACE = "https://w3id.org/linkml/"
 HINT = "give each its own IRI, or import one module from the other"
-TERMS = ("class", "enum")
+CLASS = "class"
+TERMS = (CLASS, "enum")
 SLOT = "slot"
 VALUE = "value"
 
@@ -93,13 +95,18 @@ def iri_index(views: Sequence[SchemaView]) -> dict[str, set[Entry]]:
     return index
 
 
-def _is_clash(entries: set[Entry]) -> bool:
+def _is_clash(
+    entries: set[Entry], *, allowed_pairs: frozenset[frozenset[str]] = frozenset()
+) -> bool:
     """Two classes or enums; one of them with a slot or value; a slot with a value; or slots of two ranges.
 
     With ``n`` the classes and enums and ``k`` how many of "a slot", "a value" are present, that is
-    ``n + k >= 2``.
+    ``n + k >= 2``. Exactly the two classes of an allowed pair (a toolkit class and its declared
+    extension, D-7) count as one.
     """
     terms = sum(1 for entry in entries if entry.kind in TERMS)
+    if frozenset(entry.name for entry in entries if entry.kind == CLASS) in allowed_pairs:
+        terms -= 1
     kinds = {entry.kind for entry in entries}
     ranges = {entry.slot_range for entry in entries if entry.kind == SLOT}
     return terms + len(kinds & {SLOT, VALUE}) > 1 or len(ranges) > 1
@@ -109,6 +116,9 @@ def project_iri_problems(views: Sequence[SchemaView], base: Path) -> list[CheckP
     """One problem per IRI that names more than one thing; ``base`` is the folder file names are shown from."""
     ids = {_file_of(schema): str(schema.id) for _, schema in _own_schemas(views)}
     root = base.resolve()
+    pairs = frozenset(
+        frozenset(pair) for view in views for pair in declared_extensions(view).items()
+    )
 
     def where(file: str) -> str:
         path = Path(file)
@@ -130,5 +140,5 @@ def project_iri_problems(views: Sequence[SchemaView], base: Path) -> list[CheckP
             + HINT,
         )
         for iri, entries in sorted(iri_index(views).items())
-        if _is_clash(entries)
+        if _is_clash(entries, allowed_pairs=pairs)
     ]

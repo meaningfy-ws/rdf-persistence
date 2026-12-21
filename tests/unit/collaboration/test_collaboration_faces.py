@@ -49,6 +49,7 @@ _COMMENT = _async(
     ("reply_to", K, "None"),
     ("command", K, "None"),
     ("anchor", K, "None"),
+    ("fields", K, "None"),
     ("transaction", K, "None"),
 )
 _ASSIGN = _async(SELF, *_req("iri", "principals"), *_kw("if_version"), ("command", K, "None"))
@@ -82,7 +83,9 @@ ASSIGNMENTS_FACE = {
 }
 DISCUSSION_FACE = {
     "__init__": _method(
-        SELF, *_req("session"), *_kw("view", "policy", "iris", "mapper", "caller", "access")
+        SELF,
+        *_req("session"),
+        *_kw("view", "policy", "iris", "mapper", "models", "caller", "access"),
     ),
     "comment": _COMMENT,
     "thread": _async(SELF, *_req("iri")),

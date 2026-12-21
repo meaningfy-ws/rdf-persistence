@@ -6,7 +6,7 @@ unit of work, which bypass this class, are unaffected. The reads and the cascade
 collections are ``ReferenceCollections``'s; this class hands them over, so the public face is one.
 """
 
-from collections.abc import Sequence
+from collections.abc import Mapping, Sequence
 
 from linkml_runtime.utils.schemaview import SchemaView
 
@@ -91,6 +91,7 @@ class Collaboration:
             policy=policy,
             iris=iris,
             mapper=mapper,
+            models=models,
             caller=caller,
             access=access,
         )
@@ -191,6 +192,7 @@ class Collaboration:
         reply_to: str | None = None,
         command: PostComment | None = None,
         anchor: Anchor | None = None,
+        fields: Mapping[str, object] | None = None,
         transaction: Transaction | None = None,
     ) -> str:
         """Post a comment on the aggregate ``iri`` and return its IRI.
@@ -205,6 +207,7 @@ class Collaboration:
             reply_to=reply_to,
             command=command,
             anchor=anchor,
+            fields=fields,
             transaction=transaction,
         )
 

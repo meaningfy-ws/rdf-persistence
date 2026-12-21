@@ -89,6 +89,7 @@ classes:
     annotations:
       rp_path: rp-comments
       rp_iri_type: rp-comment
+      rp_extensible: true
       rp_writes: toolkit
   Anchor:
     title: Anchor

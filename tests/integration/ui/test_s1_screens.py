@@ -167,9 +167,9 @@ def _gone(run: Run, label: str) -> None:
 @then("the dialog lists the two books, each a button that opens its detail")
 def _dialog(run: Run) -> None:
     dialog = run.page.get_by_role("dialog")
-    # the service names a referrer by class and id: its label is not served (design DD-5)
+    # the layer names a referrer by its label, or by class and id when the label is not served (react-layer-follow-ups D-8)
     expect(dialog.get_by_role("listitem")).to_have_count(2)
-    books = dialog.get_by_role("button", name=re.compile("^Book "))
+    books = dialog.get_by_role("listitem").get_by_role("button")
     expect(books).to_have_count(2)
     assert_accessible(run.page)
     books.first.click()

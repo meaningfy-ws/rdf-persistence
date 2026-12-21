@@ -2,6 +2,7 @@
 export * from "./audits";
 export * from "./books";
 export * from "./books_activities";
+export * from "./library";
 export * from "./library_access";
 export * from "./library_tenant";
 export * from "./rp_access";

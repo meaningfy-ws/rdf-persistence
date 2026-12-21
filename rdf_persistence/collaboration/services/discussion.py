@@ -7,7 +7,7 @@ the aggregate it is about, and a reply also names the comment it answers. ``Disc
 """
 
 from collections import defaultdict
-from collections.abc import Sequence
+from collections.abc import Mapping, Sequence
 
 from linkml_runtime.utils.schemaview import SchemaView
 from pydantic import BaseModel
@@ -28,6 +28,7 @@ from rdf_persistence.collaboration.domain.generated.rp_discussion import (
     PostReply,
 )
 from rdf_persistence.collaboration.services.comment_checks import CommentChecks, collected_in
+from rdf_persistence.collaboration.services.comment_fields import comment_class, with_fields
 from rdf_persistence.collaboration.services.comment_visibility import visible
 from rdf_persistence.collaboration.services.toolkit_writes import (
     mint_iri,
@@ -43,6 +44,7 @@ from rdf_persistence.core.domain.exceptions import (
 from rdf_persistence.iris.domain.layout import graph_iri
 from rdf_persistence.iris.services.iris import Iris
 from rdf_persistence.persistence.services.generated.rows.rp_persistence_rows import ReferrerRow
+from rdf_persistence.persistence.services.generated_models import GeneratedModels
 from rdf_persistence.persistence.services.mapper import Mapper
 from rdf_persistence.persistence.services.referrers import DependentRecords
 from rdf_persistence.persistence.services.session import Session
@@ -85,10 +87,12 @@ class Discussion:
         policy: AccessPolicy,
         iris: Iris,
         mapper: Mapper,
+        models: GeneratedModels,
         caller: VerifiedCaller,
         access: CallerAccess,
     ) -> None:
         self._session = session
+        self._comment = comment_class(view, models) if view.get_class(COMMENT) else Comment
         self._view = view
         self._policy = policy
         self._iris = iris
@@ -107,9 +111,12 @@ class Discussion:
         reply_to: str | None = None,
         command: PostComment | None = None,
         anchor: Anchor | None = None,
+        fields: Mapping[str, object] | None = None,
         transaction: Transaction | None = None,
     ) -> str:
         """Post a comment on the aggregate ``iri``; returns the comment's IRI.
+
+        ``fields``: values of the slots the schema's extension of ``Comment`` adds (``with_fields``).
 
         ``audience`` names the roles that may see it (none: everyone who may read ``iri``);
         ``references`` are aggregates of the tenant it points to; ``reply_to`` is a comment of the
@@ -144,7 +151,8 @@ class Discussion:
                 is neither ``iri`` nor an IRI subject of its graph (a blank node or its skolem IRI
                 is none), a selector without an anchored property, an anchored property that holds
                 no text on its source, a position selector that starts after its end, or a blank
-                quote.
+                quote; or ``fields`` is given and the schema declares no extension, holds a key that
+                is not a slot of the extension, or holds a value it refuses.
             UnknownRole: An audience role is not defined by the roles file at tenant or
                 aggregate level (a role defined at system level only is refused too).
             Conflict: ``iri`` was removed meanwhile; nothing was stored (``iris`` names it).
@@ -168,7 +176,7 @@ class Discussion:
             raise NotFound(f"no comment {reply_to} in the thread of {iri}")
         if anchor is not None:
             await self._checks.require_anchor(iri, anchor, reply_to, collected)
-        model = self._model(iri, text, audience, references, reply_to, anchor)
+        model = self._model(iri, text, audience, references, reply_to, anchor, fields)
         if transaction is not None:
             return await self._join(transaction, model, collected is not None)
         return await self._store(model, command)
@@ -239,9 +247,12 @@ class Discussion:
         references: Sequence[str],
         reply_to: str | None,
         anchor: Anchor | None,
+        fields: Mapping[str, object] | None,
     ) -> Comment:
-        """The comment to store, with a fresh IRI."""
-        return Comment(
+        """The comment to store, with a fresh IRI, as the schema's extension of ``Comment`` if it has one."""
+        return with_fields(
+            self._comment,
+            fields,
             id=mint_iri(self._view.get_class(COMMENT), self._iris, self._access.tenant),
             has_target=iri,
             body_value=text,
@@ -286,4 +297,4 @@ class Discussion:
     def _decode(self, iri: str, graph: Graph) -> Comment | None:
         """The comment at ``iri``, or None for a root that is not one: not typed as a web annotation,
         or another's annotation that the comment class refuses (no text, no motivation; PD-29)."""
-        return decode_typed(self._mapper, Comment, v.ANNOTATION, iri, graph)
+        return decode_typed(self._mapper, self._comment, v.ANNOTATION, iri, graph)

@@ -7,16 +7,18 @@ import { useEffect, useRef, useState } from "react";
 import { useEventsTarget } from "./hooks";
 
 // The live refresh (react-layer D-9): the tenant's event stream, read with `fetch` because `EventSource` cannot
-// send the token header. Each event invalidates the layer's queries; one retry after a failure, then offline.
+// send the token header. Each event invalidates the layer's queries; a failure retries with backoff.
 
 export type LiveStatus = "live" | "connecting" | "offline";
 
 const DEBOUNCE_MS = 250;
 const RETRY_MS = 2000;
+const MAX_RETRY_MS = 60000;
 
 /**
  * Keeps the layer's data fresh from the provider's `events` path. `connecting` until the stream answers, `live`
- * while it is read, `offline` when it failed twice, was refused with a 401, or the provider gave no path.
+ * while it is read, `offline` when it was refused with a 401 or the provider gave no path. A failure retries with a
+ * doubling wait (2 s to 60 s); a stream that opens after a failure refreshes the layer once.
  */
 export function useLiveRefresh(): LiveStatus {
   const target = useEventsTarget();
@@ -38,7 +40,8 @@ export function useLiveRefresh(): LiveStatus {
     let retry: ReturnType<typeof setTimeout> | undefined;
     let debounce: ReturnType<typeof setTimeout> | undefined;
     let lastId: string | undefined;
-    let retried = false;
+    let delay = RETRY_MS;
+    let failedBefore = false;
 
     const refresh = () => {
       clearTimeout(debounce);
@@ -50,17 +53,15 @@ export function useLiveRefresh(): LiveStatus {
     };
 
     const failed = () => {
-      if (retried) {
-        setStatus("offline");
-        return;
-      }
-      retried = true;
+      failedBefore = true;
       setStatus("connecting");
-      retry = setTimeout(() => void connect(), RETRY_MS);
+      retry = setTimeout(() => void connect(), delay);
+      delay = Math.min(delay * 2, MAX_RETRY_MS);
     };
 
     async function connect(): Promise<void> {
       setStatus("connecting");
+      let got = false;
       try {
         const headers: Record<string, string> = { Accept: "text/event-stream" };
         const bearer = token.current?.();
@@ -72,8 +73,12 @@ export function useLiveRefresh(): LiveStatus {
           return;
         }
         if (!response.ok || response.body === null) throw new Error(`the event stream answered ${response.status}`);
-        retried = false;
         setStatus("live");
+        if (failedBefore) {
+          // The events missed while down are not replayed: reread once, sharing the debounce with replayed events.
+          failedBefore = false;
+          refresh();
+        }
         const parser = createParser({
           onEvent: (event) => {
             if (event.id !== undefined) lastId = event.id;
@@ -84,12 +89,18 @@ export function useLiveRefresh(): LiveStatus {
         for (;;) {
           const { done, value } = await reader.read();
           if (done) break;
+          if (!got) {
+            got = true;
+            delay = RETRY_MS;
+          }
           parser.feed(value);
         }
       } catch {
         if (controller.signal.aborted) return;
       }
-      if (!controller.signal.aborted) failed();
+      if (controller.signal.aborted) return;
+      if (got) void connect();
+      else failed();
     }
 
     void connect();

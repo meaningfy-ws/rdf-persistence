@@ -24,7 +24,8 @@ from rdf_persistence_generation.generated.rp_generation import (
     UmlRule,
 )
 from rdf_persistence_generation.uml.models.definitions import description_of
-from rdf_persistence_generation.uml.services.context import Context, literals_of
+from rdf_persistence_generation.uml.models.naming import local_of, resolve_name
+from rdf_persistence_generation.uml.services.context import PREFIXES_FILE, Context, literals_of
 from rdf_persistence_generation.uml.services.links.dependent_parts import (
     dependent_parts,
     is_part_end,
@@ -93,10 +94,40 @@ def _enum_holder(ctx: Context, holder: UmlElement, element: str) -> bool:
 
 
 def _end_name(ctx: Context, end: UmlLinkEnd, holder: UmlElement | None) -> UmlName | None:
-    """The resolved role of an end whose holder is generated; None for an end with no role."""
-    if holder is None or not end.end_role:
+    """The resolved role of an end whose holder is generated; None for an end with no role.
+
+    A holder that is not generated may be a drawn toolkit class: its role is reported (D-10).
+    """
+    if holder is None:
+        _report_toolkit_link(ctx, end)
+        return None
+    if not end.end_role:
         return None
     return ctx.resolve(end.end_role, name_of(ctx, end.holder_id))
+
+
+def _report_toolkit_link(ctx: Context, end: UmlLinkEnd) -> None:
+    """A role drawn on a toolkit class is not generated: one report line, no problem (D-10)."""
+    toolkit_class = ctx.classified.drawn_toolkit.get(end.holder_id)
+    if toolkit_class is None or not end.end_role:
+        return
+    resolved = resolve_name(
+        end.end_role,
+        name_of(ctx, end.holder_id),
+        ctx.prefixes,
+        ctx.metamodel_prefixes,
+        PREFIXES_FILE,
+    )
+    if isinstance(resolved, UmlName):
+        role = resolved.name
+        found = ctx.toolkit.slot_by_uri(resolved.iri) if resolved.iri else None
+    else:  # an unknown prefix: the problem is dropped, the role is the text after it
+        role, found = local_of(end.end_role), None
+    ctx.findings.note(
+        ReportKind.TOOLKIT_LINK_NOT_GENERATED,
+        f"{toolkit_class}.{role}",
+        f"matches {found.name if found is not None else 'none'}",
+    )
 
 
 def _end_bounds(

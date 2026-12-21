@@ -100,7 +100,9 @@ async def test_a_comment_seen_in_its_thread_is_named_and_one_not_seen_is_hidden(
     )
     rows = [row(seen, comment, on), row(unseen, comment, on)]
     refused = await removals().in_use([A1], A1, rows, only([seen]))
-    assert refused.referrers == ((seen, "Comment", "comment_references"),)
+    assert refused.referrers == ((seen, "ReviewComment", "comment_references"),), (
+        "named by the toy's extension of Comment, the leaf (D-9)"
+    )
     assert refused.hidden_count == 1, "the comment the thread hides is counted"
 
 

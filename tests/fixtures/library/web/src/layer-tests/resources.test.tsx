@@ -15,6 +15,7 @@ import {
   useComment,
   useCreate,
   useMove,
+  useRefresh,
   useRemove,
   useReplace,
   useResource,
@@ -323,5 +324,133 @@ describe("the mutations", () => {
       await result.current[1].mutateAsync({ id: "b1", body: BODY, version: '"v3"' });
     });
     await waitFor(() => expect(service.calls("/libraries/t1/books"), "the list is read again").toHaveLength(2));
+  });
+});
+
+describe("what each write refreshes", () => {
+  const LIST = "/libraries/t1/books";
+  const MEMBER = "/libraries/t1/books/b1";
+  const THREAD = "/libraries/t1/books/b1/comments";
+  const HISTORY = "/libraries/t1/books/b1/transitions";
+  const READS = { list: LIST, member: MEMBER, thread: THREAD, history: HISTORY };
+  const VERSION = '"v3"';
+
+  /** A list, a member, a thread and a history mounted, one write hook, and a count of the GETs each read has answered. */
+  type Write = () => { mutateAsync: (v: unknown) => Promise<unknown> };
+  async function mounted(hook: Write) {
+    const body = (page: unknown) => () => Response.json(page, { headers: { ETag: '"v1"', Location: "/libraries/t1/books/b9" } });
+    const service = fakeService({
+      [LIST]: body({ items: [] }),
+      [MEMBER]: body({}),
+      [THREAD]: body({ comments: [] }),
+      [HISTORY]: body({ transitions: [] }),
+    });
+    vi.stubGlobal("fetch", service.fetchFn);
+    const { wrapper } = harness(service.fetchFn);
+    const { result } = renderHook(
+      () =>
+        [
+          useResourceList("Book", {}),
+          useResource("Book", "b1"),
+          useSubList("Book", "comments", "b1", 10),
+          useSubList("Book", "transitions", "b1", 10),
+          hook(),
+          useRefresh(),
+        ] as const,
+      { wrapper },
+    );
+    await waitFor(() => expect(result.current.slice(0, 4).every((r) => (r as { status: string }).status === "ready")).toBe(true));
+    const reads = (path: string) => service.calls(path).filter((r) => r.method === "GET").length;
+    return { result, service, reads };
+  }
+
+  it.each([
+    ["comment", () => useComment("Book"), { id: "b1", body_value: "hi" }, { member: 1, thread: 1 }],
+    ["move", () => useMove("Book"), { id: "b1", version: VERSION, target_state: "done" }, { member: 1, history: 1, list: 1 }],
+    [
+      "move with a comment",
+      () => useMove("Book"),
+      { id: "b1", version: VERSION, target_state: "done", comment: "why" },
+      { member: 1, history: 1, list: 1, thread: 1 },
+    ],
+    ["create", () => useCreate("Book"), { label: "Dune" }, { list: 1 }],
+    ["replace", () => useReplace("Book"), { id: "b1", body: {}, version: VERSION }, { member: 1, list: 1 }],
+    ["remove", () => useRemove("Book"), { id: "b1", version: VERSION }, { member: 1, history: 1, list: 1, thread: 1 }],
+  ] as const)("%s rereads exactly the reads it can change", async (_name, hook, input, rereads: Partial<Record<keyof typeof READS, number>>) => {
+    const { result, reads } = await mounted(hook as () => { mutateAsync: (v: unknown) => Promise<unknown> });
+    await act(async () => {
+      await result.current[4].mutateAsync(input);
+    });
+    for (const [kind, path] of Object.entries(READS)) {
+      const expected = 1 + (rereads[kind as keyof typeof READS] ?? 0);
+      await waitFor(() => expect(reads(path), `${kind} reads after ${_name}`).toBe(expected));
+    }
+  });
+
+  it.each([
+    ["create", () => useCreate("Book"), { label: "Dune" }],
+    ["replace", () => useReplace("Book"), { id: "b1", body: {}, version: VERSION }],
+    ["remove", () => useRemove("Book"), { id: "b1", version: VERSION }],
+    ["move", () => useMove("Book"), { id: "b1", version: VERSION, target_state: "done" }],
+    ["comment", () => useComment("Book"), { id: "b1", body_value: "hi" }],
+  ] as const)("%s, then refresh(behaviour), does not read the behaviour files again", async (name, hook, input) => {
+    const { result, service } = await mounted(hook as () => { mutateAsync: (v: unknown) => Promise<unknown> });
+    await act(async () => {
+      await result.current[4].mutateAsync(input);
+      await result.current[5]("behaviour");
+    });
+    for (const file of ["/shapes.ttl", "/context.jsonld", "/workflows.json"]) {
+      expect(service.calls(file), `${file} after ${name}`).toHaveLength(1);
+    }
+  });
+});
+
+describe("a remove refreshes the reads of every class", () => {
+  it("rereads a Book member and the Authors list after an author is removed", async () => {
+    const AUTHORS = "/libraries/t1/authors";
+    const service = fakeService({
+      [AUTHORS]: () => Response.json({ items: [] }),
+      [`${AUTHORS}/a1`]: () => new Response(null, { status: 204 }),
+      "/libraries/t1/books/b1": () => Response.json({}, { headers: { ETag: '"v1"' } }),
+    });
+    vi.stubGlobal("fetch", service.fetchFn);
+    const resources = defineResources<paths>({
+      ...RESOURCES,
+      Author: { collection: "/libraries/{t}/authors", member: "/libraries/{t}/authors/{aggregate_id}" },
+    });
+    const { wrapper } = harness(service.fetchFn, { resources });
+    const { result } = renderHook(
+      () => [useResourceList("Author", {}), useResource("Book", "b1"), useRemove("Author")] as const,
+      { wrapper },
+    );
+    await waitFor(() => expect(result.current[0].status === "ready" && result.current[1].status === "ready").toBe(true));
+    await act(async () => {
+      await result.current[2].mutateAsync({ id: "a1", version: '"v3"' });
+    });
+    const gets = (path: string) => service.calls(path).filter((r) => r.method === "GET").length;
+    await waitFor(() => expect(gets("/libraries/t1/books/b1"), "the Book member is read again").toBe(2));
+    await waitFor(() => expect(gets(AUTHORS), "the Authors list is read again").toBe(2));
+  });
+});
+
+describe("useRefresh", () => {
+  it.each([
+    ["a member", "b1", 1, 2],
+    ["a class", undefined, 2, 2],
+  ] as const)("refreshing %s rereads the right reads", async (_name, id, lists, members) => {
+    const service = fakeService({
+      "/libraries/t1/books": () => Response.json({ items: [] }),
+      "/libraries/t1/books/b1": () => Response.json({}, { headers: { ETag: '"v1"' } }),
+    });
+    vi.stubGlobal("fetch", service.fetchFn);
+    const { wrapper } = harness(service.fetchFn);
+    const { result } = renderHook(() => [useResourceList("Book", {}), useResource("Book", "b1"), useRefresh()] as const, { wrapper });
+    await waitFor(() => expect(result.current[1].status).toBe("ready"));
+    await waitFor(() => expect(result.current[0].status).toBe("ready"));
+    await act(async () => {
+      await result.current[2]("Book", id);
+    });
+    await waitFor(() => expect(service.calls("/libraries/t1/books/b1"), "the member is read again").toHaveLength(members));
+    expect(service.calls("/libraries/t1/books"), "the list reads").toHaveLength(lists);
   });
 });

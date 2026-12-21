@@ -397,6 +397,13 @@ aggregate keeps its own current state, and its assignees, as statements on its r
 transition or an assignment changes. See
 xref:architecture/index.adoc#parts-together[How the parts work together].
 
+*Can I add a field of my own to a comment, such as a severity?*::
+Yes: declare a class with `is_a: Comment`, `class_uri: oa:Annotation` and `rp_extends: Comment`,
+whose own slots are optional, and post the values as `fields` (`collab.comment(..., fields=...)`
+or the `fields` of the comment route's body). The generator checks the declaration (rules E1 to
+E8); a toolkit or unknown key is refused by name. See
+xref:howto/extend-a-toolkit-class.adoc[Add your own slots to the toolkit's comment].
+
 *Which routes does the service serve for comments and assignees, and how do I decline one?*::
 `GET` and `POST …/{aggregate_id}/comments` when the schema imports `rp_discussion`;
 `GET …/assignments` on a class under a workflow, and `PUT …/assignees` when that workflow is

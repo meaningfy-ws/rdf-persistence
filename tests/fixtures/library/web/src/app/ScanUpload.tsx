@@ -3,15 +3,14 @@ import type { FormEvent } from "react";
 import { useNavigate, useParams } from "react-router";
 
 import type { paths } from "../api/paths";
-import { ApiError, createRpClient, memberIdOf, orThrow, upload } from "../domain/generated/rp_client";
-import { useResource, useResourceList } from "../domain/generated/rp_react";
+import { ApiError, memberIdOf, orThrow, upload } from "../domain/generated/rp_client";
+import { useResource, useResourceList, useRpClient } from "../domain/generated/rp_react";
 import { libraryPath } from "./pages";
-
-const client = createRpClient<paths>({ baseUrl: location.origin, token: () => sessionStorage.getItem("rp-token") ?? undefined });
 
 /** The content of a scan, fetched with the token and offered as a download (the layer's detail offers none). */
 export function ScanContent() {
   const { t = "", id = "" } = useParams();
+  const client = useRpClient<paths>();
   const name = useResource("Scan", id).body?.file_name;
   const [url, setUrl] = useState<string>();
   const [error, setError] = useState<string>();
@@ -51,6 +50,7 @@ export function ScanContent() {
 export function ScanUpload() {
   const { t = "" } = useParams();
   const open = useNavigate();
+  const client = useRpClient<paths>();
   const books = useResourceList("Book");
   const [label, setLabel] = useState("");
   const [book, setBook] = useState("");

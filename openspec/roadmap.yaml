@@ -81,16 +81,13 @@ initiatives:
     group: consumer
     epics:
       - id: search-in-list-screens
-        summary: A list screen with a search box keeps its count and its sort; built, waits for its archive (PR #1131).
+        summary: A list screen with a search box keeps its count and its sort.
         starts_after: []
       - id: delete-with-referenced
-        summary: A dependent goes with a root it references; built, waits for its acceptance report (PR #1141).
+        summary: A dependent goes with a root it references.
         starts_after: []
       - id: client-for-servers
         summary: The typed client in servers and in consumer tests.
-        starts_after: []
-      - id: react-layer-follow-ups
-        summary: The React layer's follow-ups, so app pages stop working around it; stage 1 merged (#1152), stage 2 built (22 of 22 tasks) and needs its PR.
         starts_after: []
   - id: clean-code-next
     title: Clean code from the open issues, then performance
@@ -100,7 +97,7 @@ initiatives:
         summary: One face for the library, one for the service kit, and a default for rules (#860, #782); the rest of #946 stays there.
         starts_after: []
       - id: performance-assessment
-        summary: A load profile on Fuseki and a ranked list of costs; built, waits for its acceptance report (PR #1154); fixes follow as changes of their own (#1052, #971, #963, #252, #125).
+        summary: A load profile on Fuseki and a ranked list of costs; accepted (PR #1154); fixes follow as changes of their own (#1052, #971, #963, #252, #125).
         starts_after: []
   - id: surfaces
     title: Further surfaces and stores

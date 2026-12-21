@@ -46,7 +46,9 @@ SLOT_NAMES_PATTERN = (
     "^[a-z][a-z0-9_]*( [a-z][a-z0-9_]*)*$"  # snake_case slot names, one space apart: rp_derived
 )
 POSITIVE_INTEGER_PATTERN = "^[1-9][0-9]*$"  # rp_max_file_bytes
+CLASS_NAME_PATTERN = "^[A-Z][A-Za-z0-9]*$"  # a CamelCase LinkML class name, the value of rp_extends
 PATTERNED_ANNOTATIONS = (
+    RpAnnotation.RP_EXTENDS,
     *SEGMENT_ANNOTATIONS,
     RpAnnotation.WORKFLOW,
     RpAnnotation.RP_DEPENDENT_ON,
@@ -77,6 +79,7 @@ ALLOWED_ANNOTATIONS = {
     RpAnnotation.RP_MEDIA_TYPE_FROM_EXTENSION: BOOLEAN,
     RpAnnotation.RP_LOAD_AS_GRAPH: BOOLEAN,
     RpAnnotation.RP_DELETE_WITH_REFERENCED: BOOLEAN,
+    RpAnnotation.RP_EXTENSIBLE: BOOLEAN,
 }
 
 
@@ -108,6 +111,8 @@ def pattern_of(tag: Enum) -> str:
         return SLOT_NAMES_PATTERN
     if tag == RpAnnotation.RP_MAX_FILE_BYTES:
         return POSITIVE_INTEGER_PATTERN
+    if tag == RpAnnotation.RP_EXTENDS:
+        return CLASS_NAME_PATTERN
     return SLOT_NAME_PATTERN if tag == RpAnnotation.RP_DEPENDENT_ON else segment_pattern()
 
 

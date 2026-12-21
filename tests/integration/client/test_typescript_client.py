@@ -36,6 +36,10 @@ ONE_WAY = {
     "GrantSet": "it holds Grant",
 }
 
+# One field per name left out of the comparison: the served OpenAPI narrows it to the schema's
+# extension component (rp-discussion), which the toolkit's own LinkML type cannot name (Any).
+NARROWED = {"CommentRequest": "fields"}
+
 # The lines of conformance.gen.ts: a name checked both ways, one way, and a one-way name that must
 # still differ (its line fails when the two are equal).
 COMPONENT_LINE = re.compile(
@@ -266,6 +270,9 @@ def conformance_source(shared: list[str]) -> str:
     lines = []
     for name in shared:
         pair = f'components["schemas"]["{name}"], G.{name}'
+        if name in NARROWED:
+            field = NARROWED[name]
+            pair = f'Omit<components["schemas"]["{name}"], "{field}">, Omit<G.{name}, "{field}">'
         if name in ONE_WAY:
             lines.append(
                 f'const _{name}_one_way: OneWay<G.{name}, components["schemas"]["{name}"]> = true;'

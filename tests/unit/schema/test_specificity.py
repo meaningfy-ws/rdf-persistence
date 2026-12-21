@@ -86,6 +86,12 @@ def test_most_specific_inline(inline: SchemaView, names: list[str], expected: st
     assert most_specific(inline, names) == expected, f"most specific of {names}"
 
 
+@pytest.mark.spec("rp-discussion", "A declared extension of the comment adds the consumer's slots")
+def test_a_declared_extension_is_the_leaf_of_its_toolkit_class(toy: SchemaView) -> None:  # TC-3.4-2
+    assert most_specific(toy, ["Comment", "ReviewComment"]) == "ReviewComment", "the extension wins"
+    assert most_specific(toy, ["ReviewComment", "Comment"]) == "ReviewComment", "whatever the order"
+
+
 @pytest.mark.spec(none="design decision D-8")
 @pytest.mark.parametrize(
     ("unrelated", "expected"),

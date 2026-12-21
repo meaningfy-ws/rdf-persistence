@@ -23,7 +23,7 @@
     },
     {
       "path": "rdf_persistence/model/rp_core.yaml",
-      "sha256": "d307229f36bbd066d0e18d1bae10845ddd6b12367e908de1bb71c681e7d024eb"
+      "sha256": "7cd6b503e35ecca616bb116f06ffd1bb110325c7c59c2ff85f342534c9ff5677"
     },
     {
       "path": "rdf_persistence/model/rp_tenancy.yaml",
@@ -47,7 +47,7 @@
     },
     {
       "path": "rdf_persistence/schema/services/schema_families.py",
-      "sha256": "4d79b18b361e65cd8a841fc0526c63a2005efe44ba6d71dc44c9b664e85c878e"
+      "sha256": "b00b03eecc325c552a91bcf0864ce25c451da6633ace24b7fb273ec64361d2f0"
     },
     {
       "path": "rdf_persistence/schema/services/schema_roots.py",
@@ -118,6 +118,10 @@
       "sha256": "fca8e1fb585d206b1fd2535f6e6495573724aaff891186d6bf32aece59a279c2"
     },
     {
+      "path": "rdf_persistence_generation/checks/extension.py",
+      "sha256": "365c770ee51fe35fa0f49a07df729505b3ca202394217c0905e7601ccb4354a2"
+    },
+    {
       "path": "rdf_persistence_generation/checks/file_classes.py",
       "sha256": "04a2744b3be4e525d072d673a278a1a5ded71239d54ef8eab43984dd3d59527b"
     },
@@ -131,7 +135,7 @@
     },
     {
       "path": "rdf_persistence_generation/checks/hard/annotations.py",
-      "sha256": "b628339406163e560c76f0bd1c4fa84acb6d124b7b3ff001bf1209b76dbbecc1"
+      "sha256": "00366e973fb384d9a01533f6577b2ed7722e49536e543cbf71fa8cad60629271"
     },
     {
       "path": "rdf_persistence_generation/checks/hard/check.py",
@@ -139,7 +143,7 @@
     },
     {
       "path": "rdf_persistence_generation/checks/hard/classes.py",
-      "sha256": "e3b5a2a4414d08896d081bede3df43512bb3c5731d09d44538fc4dfca716c4b2"
+      "sha256": "6e1b0724743919ae5d8c10ac54ba8347d7a7c6e5e6a275fec57d47a81870176a"
     },
     {
       "path": "rdf_persistence_generation/checks/hard/elements.py",
@@ -159,7 +163,7 @@
     },
     {
       "path": "rdf_persistence_generation/checks/project_iris.py",
-      "sha256": "0772b32f848af579e59c9ef895abc1847f79403b9e621154018c55514c9cb83f"
+      "sha256": "874092654600791c3e27018e2431fe7911712aa24c7c5baf557bcad1f383f889"
     },
     {
       "path": "rdf_persistence_generation/checks/provenance.py",
@@ -275,7 +279,7 @@
     },
     {
       "path": "rdf_persistence_generation/extensions/shacl.py",
-      "sha256": "8504b7ea627c397636a70c74d73a265979d88d7f4ec5d518f7f2e202df621a8e"
+      "sha256": "6118944522eac1a1064cec79a147cb4f1462fedeabef2c26d03eff96d997bea6"
     },
     {
       "path": "rdf_persistence_generation/extensions/shacl_constraints.py",
@@ -467,11 +471,11 @@
     },
     {
       "path": "rdf_persistence_generation/templates/typescript/rp_react/common.ts",
-      "sha256": "1c7e5100f82ec3c9e61911778d26c2521215873ad240124da3b97d7a9c5a9ae9"
+      "sha256": "c2f03c21aed4ce40a68dc0e19b4b727b9e28a4f1aef8ba0866c5d6ec528fb2db"
     },
     {
       "path": "rdf_persistence_generation/templates/typescript/rp_react/detail.tsx",
-      "sha256": "c5bf85c9c0860f3efcb6accd1f41d854563f318ac9071cd213200349f650572f"
+      "sha256": "73a4c65eb5b7931309f74c309f311c6b7fe653987671cc2803cf6a668bd0dd2d"
     },
     {
       "path": "rdf_persistence_generation/templates/typescript/rp_react/fields.tsx",
@@ -479,19 +483,19 @@
     },
     {
       "path": "rdf_persistence_generation/templates/typescript/rp_react/form.tsx",
-      "sha256": "ea2882f1965d7e14ba3e6e2aa101c785be186bae30df1763ff55fa7bfb622e1f"
+      "sha256": "bb728bd3044837a18cfac235db368dea7217e38cf4917d58f1a14543c4b23c04"
     },
     {
       "path": "rdf_persistence_generation/templates/typescript/rp_react/hooks.ts",
-      "sha256": "84c5cf8dd8d34ef56f346caf0b369d59c99f91b51f396ad9b71840e8c99ad5d3"
+      "sha256": "ac85de803c74c72947995e2c234c83721d580490e5a79bec40d59c410ea5f437"
     },
     {
       "path": "rdf_persistence_generation/templates/typescript/rp_react/index.ts",
-      "sha256": "814607d0f115667e193488f6a444cefc016f0b2e20c7c148164007543ab851a2"
+      "sha256": "4953ff0b7d735b5e646306edf26722eb84d4ad8d5f441d28aae436df3ac61397"
     },
     {
       "path": "rdf_persistence_generation/templates/typescript/rp_react/layer.ts",
-      "sha256": "10fbf706272809010094f9d571cc19d8a1069c2e4d7d7352aba7f9528a7f602d"
+      "sha256": "8220430c4abc9142f8ba2b10198903b73b857ba1212e00b85ab3c18028f28705"
     },
     {
       "path": "rdf_persistence_generation/templates/typescript/rp_react/list.tsx",
@@ -499,19 +503,23 @@
     },
     {
       "path": "rdf_persistence_generation/templates/typescript/rp_react/live.ts",
-      "sha256": "c550a674aba3d35f457f467199e96e06b407df74cf4220d935d9d0fdfcbffb3e"
+      "sha256": "20fd873f589eacec593528eec29dc89be64979bd25363bc0f5c0c0b1b2153e90"
     },
     {
       "path": "rdf_persistence_generation/templates/typescript/rp_react/panels.tsx",
-      "sha256": "8d27b59c873df3cc5a587fbacf91de91bc356a9195a7f675fd72b68aa3c929d2"
+      "sha256": "757d6cdd888567df5ad187a1682a287f8562c2e8315b76990e8f369775760383"
     },
     {
       "path": "rdf_persistence_generation/templates/typescript/rp_react/provider.tsx",
-      "sha256": "0f7f7150a6ccc6be20be9e2a20edc7d73f6b3dd9903e1efb4740e43964ccdd50"
+      "sha256": "b073c7582c1aad016d5a4de0a84c603f4fdf59ebe3e2918cf3636b7eff453a95"
+    },
+    {
+      "path": "rdf_persistence_generation/templates/typescript/rp_react/refusal.tsx",
+      "sha256": "f09c349830f941ffabb4aa9000f8611e73f8a411f202855de0437ba436793dba"
     },
     {
       "path": "rdf_persistence_generation/templates/typescript/rp_react/routes.ts",
-      "sha256": "67641d13d1da4799d060263072e80f090232d503886a8002bf3f18a4c540f13f"
+      "sha256": "acbe82219d35cdcfe9c772db1647aaa1b8223ce05ff41fe5066156d73d092550"
     },
     {
       "path": "rdf_persistence_generation/templates/typescript/rp_react/shapes.ts",
@@ -719,7 +727,7 @@
     },
     {
       "path": "rdf_persistence_generation/uml/services/links/link_slots.py",
-      "sha256": "5b52c547c53349cf1ca5071aeafa40b9ef19edbfb79442b104cdb4e5e8df265c"
+      "sha256": "c10c900fc05f58c1c2eb19981428e1548f08debadb1258b04c6ad37563b77cb0"
     },
     {
       "path": "rdf_persistence_generation/uml/services/links/refusals.py",

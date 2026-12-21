@@ -254,6 +254,28 @@ FAULTS = (
         "graph: meta\n      workflow: review",
         "Library",
     ),
+    # model-extension D-7: the toy's ReviewComment extends the toolkit's Comment (rules E1 to E8)
+    Fault(
+        HardRule.EXTENSION,
+        "library.yaml",
+        "rp_extends: Comment",
+        "rp_extends: Ghost",
+        "ReviewComment",
+    ),
+    Fault(
+        HardRule.EXTENSION,
+        "library.yaml",
+        "class_uri: oa:Annotation",
+        "class_uri: lib:ReviewComment",
+        "ReviewComment",
+    ),
+    Fault(  # a bad class name is an annotation fault too
+        HardRule.ANNOTATION,
+        "library.yaml",
+        "rp_extends: Comment",
+        "rp_extends: not a class",
+        "ReviewComment",
+    ),
     Fault(  # a role of the root schema's policy with a level that is none
         HardRule.BEHAVIOUR,
         "library.yaml",

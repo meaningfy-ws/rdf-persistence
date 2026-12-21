@@ -49,8 +49,8 @@ def assign_reviewer_a(page: Page) -> None:
 
 
 def status(page: Page, state: str) -> Locator:
-    """The detail's workflow status, shown as `<workflow>:<state>` (friction.md)."""
-    return page.get_by_role("definition").get_by_text(re.compile(f":{state}$"))
+    """The detail's workflow status, shown as the state's name."""
+    return page.get_by_role("definition").get_by_text(state, exact=True)
 
 
 def move(page: Page, state: str, comment: str) -> None:

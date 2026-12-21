@@ -3,19 +3,20 @@ import { useQueryClient } from "@tanstack/react-query";
 import { createElement, useEffect, useState } from "react";
 import type { ReactNode } from "react";
 
-import { ApiError } from "../rp_client";
+import { ApiError, orThrow } from "../rp_client";
 import type { InUseProblem, Referrer } from "../rp_service";
 import { useBehaviour } from "./behaviour";
-import { SILENT, asText, knownViewer, referenceId, refusalOf } from "./common";
-import type { Json } from "./common";
-import { useRemove, useResource } from "./hooks";
-import { useRegistered, useRenderers } from "./layer";
-import { itemId } from "./routes";
+import { SILENT, asText, knownViewer, referenceId, refusalOf, stateName } from "./common";
+import type { Json, Refused } from "./common";
+import { useReferrerLabels, useRemove, useResource } from "./hooks";
+import { useLayer, useRegistered, useRenderers } from "./layer";
+import { Refusal } from "./refusal";
+import { fillPath, itemId } from "./routes";
 import type { Field, Group } from "./shapes";
 
 // The detail (react-layer D-8): a member's fields by group, viewers honoured, with Edit and Delete as the
 // caller's `Allowed-Actions` allow. A delete refused as in use lists the referrers. No class name, key or role
-// is written here.
+// is written here, except the one toolkit key `workflow_status`, shown as its state's name.
 
 export interface ResourceDetailProps {
   className: string;
@@ -43,6 +44,18 @@ function langText(entry: unknown): string {
   return language === undefined ? asText(text) : `${asText(text)} (${asText(language)})`;
 }
 
+/** A reference's button: the target's label when its read gives one (the cache the target's detail shares), else the id. */
+function ReferenceButton({ target, id, onOpen }: { target: string; id: string; onOpen: ResourceDetailProps["onOpen"] }) {
+  const known = useBehaviour().forms.has(target);
+  const { body } = useResource(target, known ? id : undefined);
+  const label = body?.label;
+  return (
+    <button type="button" onClick={() => onOpen(target, id)}>
+      {typeof label === "string" ? label : id}
+    </button>
+  );
+}
+
 /** One field's value: the application's viewer for it, else by its kind. */
 function Value({ field, value, onOpen }: { field: Field; value: unknown; onOpen: ResourceDetailProps["onOpen"] }) {
   const renderers = useRenderers();
@@ -54,6 +67,7 @@ function Value({ field, value, onOpen }: { field: Field; value: unknown; onOpen:
     if (unknown) console.warn(`${field.key}: the viewer ${field.viewer} is not one of the layer's; using the default`);
   }, [unknown, field.key, field.viewer]);
   if (viewer !== undefined) return createElement(viewer, { field, value });
+  if (field.key === "workflow_status") return <>{stateName(value)}</>;
   const list = items(value);
   switch (field.kind) {
     case "langText":
@@ -71,9 +85,7 @@ function Value({ field, value, onOpen }: { field: Field; value: unknown; onOpen:
               <span key={index}>
                 {index > 0 && ", "}
                 {target !== undefined && id !== undefined ? (
-                  <button type="button" onClick={() => onOpen(target, id)}>
-                    {id}
-                  </button>
+                  <ReferenceButton target={target} id={id} onOpen={onOpen} />
                 ) : (
                   asText(typeof entry === "object" && entry !== null ? (entry as Json)["@id"] : entry)
                 )}
@@ -118,10 +130,10 @@ function runsOf(fields: Field[]): { group?: Group; fields: Field[] }[] {
 
 // ---- the delete
 
-function ReferrerRow({ referrer, onOpen }: { referrer: Referrer; onOpen: ResourceDetailProps["onOpen"] }) {
+function ReferrerRow({ referrer, label, onOpen }: { referrer: Referrer; label: string | undefined; onOpen: ResourceDetailProps["onOpen"] }) {
   const registered = useRegistered(referrer.referrer_class);
   const id = referrer.referrer_id;
-  const text = referrer.referrer_label ?? (id === undefined ? referrer.referrer : `${referrer.referrer_class} ${id}`);
+  const text = label ?? referrer.referrer_label ?? (id === undefined ? referrer.referrer : `${referrer.referrer_class} ${id}`);
   if (id === undefined || !registered) return <li>{text}</li>;
   return (
     <li>
@@ -132,12 +144,14 @@ function ReferrerRow({ referrer, onOpen }: { referrer: Referrer; onOpen: Resourc
   );
 }
 
-function InUseList({ problem, onOpen }: { problem: InUseProblem; onOpen: ResourceDetailProps["onOpen"] }) {
+function InUseList({ className, id, problem, onOpen }: { className: string; id: string; problem: InUseProblem; onOpen: ResourceDetailProps["onOpen"] }) {
+  const referrers = problem.referrers ?? [];
+  const labels = useReferrerLabels(className, id, referrers.length);
   return (
     <>
       <ul>
-        {(problem.referrers ?? []).map((referrer) => (
-          <ReferrerRow key={`${referrer.referrer}|${referrer.referrer_slot}`} referrer={referrer} onOpen={onOpen} />
+        {referrers.map((referrer) => (
+          <ReferrerRow key={`${referrer.referrer}|${referrer.referrer_slot}`} referrer={referrer} label={labels.get(referrer.referrer)} onOpen={onOpen} />
         ))}
       </ul>
       {(problem.more_count ?? 0) > 0 && <p>{`and ${problem.more_count} more`}</p>}
@@ -146,9 +160,9 @@ function InUseList({ problem, onOpen }: { problem: InUseProblem; onOpen: Resourc
   );
 }
 
-type Refusal = { kind: "text"; text: string; conflict: boolean } | { kind: "in-use"; problem: InUseProblem };
+type DeleteRefusal = { kind: "text"; text: string; conflict: boolean } | { kind: "in-use"; problem: InUseProblem };
 
-function deleteRefusal(error: unknown): Refusal {
+function deleteRefusal(error: unknown): DeleteRefusal {
   if (error instanceof ApiError && error.status === 409 && IN_USE.test(error.problem?.type ?? "")) {
     return { kind: "in-use", problem: error.problem as InUseProblem };
   }
@@ -166,7 +180,7 @@ interface DeleteProps extends Pick<ResourceDetailProps, "className" | "id" | "on
 function DeleteDialog({ className, id, name, version, onOpen, onDeleted, onCancel }: DeleteProps) {
   const remove = useRemove(className);
   const queries = useQueryClient();
-  const [refused, setRefused] = useState<Refusal | undefined>();
+  const [refused, setRefused] = useState<DeleteRefusal | undefined>();
   const confirm = async () => {
     setRefused(undefined);
     try {
@@ -181,19 +195,8 @@ function DeleteDialog({ className, id, name, version, onOpen, onDeleted, onCance
     await queries.refetchQueries({ queryKey: ["rp", className, "member", id] });
   };
   let refusal: ReactNode = null;
-  if (refused?.kind === "in-use") refusal = <InUseList problem={refused.problem} onOpen={onOpen} />;
-  else if (refused !== undefined) {
-    refusal = (
-      <>
-        <p role="alert">{refused.text || SILENT}</p>
-        {refused.conflict && (
-          <button type="button" onClick={() => void reload()}>
-            Reload
-          </button>
-        )}
-      </>
-    );
-  }
+  if (refused?.kind === "in-use") refusal = <InUseList className={className} id={id} problem={refused.problem} onOpen={onOpen} />;
+  else if (refused !== undefined) refusal = <Refusal refused={refused} onReload={() => void reload()} />;
   return (
     <div role="dialog" aria-label={`Delete ${name}?`}>
       <p>{`Delete ${name}?`}</p>
@@ -205,6 +208,43 @@ function DeleteDialog({ className, id, name, version, onOpen, onDeleted, onCance
         Cancel
       </button>
     </div>
+  );
+}
+
+// ---- the download
+
+/** Reads the class's content and saves it under the aggregate's file name (else its id); the object URL is revoked either way. */
+function DownloadButton({ className, id, fileName }: { className: string; id: string; fileName: string }) {
+  const layer = useLayer();
+  const content = layer.resources[className]?.content;
+  const [pending, setPending] = useState(false);
+  const [refused, setRefused] = useState<Refused | undefined>();
+  if (content === undefined) return null;
+  const download = async () => {
+    setPending(true);
+    setRefused(undefined);
+    let url: string | undefined;
+    try {
+      const blob = orThrow(await layer.guard(() => layer.client.GET(fillPath(content, layer.params, id), { parseAs: "blob" }))) as Blob;
+      url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = fileName;
+      link.click();
+    } catch (error) {
+      setRefused(refusalOf(error));
+    } finally {
+      if (url !== undefined) URL.revokeObjectURL(url);
+      setPending(false);
+    }
+  };
+  return (
+    <>
+      <button type="button" disabled={pending} onClick={() => void download()}>
+        Download
+      </button>
+      {refused !== undefined && <Refusal refused={refused} />}
+    </>
   );
 }
 
@@ -238,6 +278,7 @@ export function ResourceDetail({ className, id, onOpen, onEdit, onDeleted }: Res
           Delete
         </button>
       )}
+      <DownloadButton className={className} id={id} fileName={typeof body.file_name === "string" ? body.file_name : id} />
       {deleting && (
         <DeleteDialog
           className={className}

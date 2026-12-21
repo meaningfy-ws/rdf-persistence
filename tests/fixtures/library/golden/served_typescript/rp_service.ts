@@ -857,6 +857,8 @@ export interface CommentRequest {
   replies_to?: string;
   /** The part of the target the comment is about; none means the target as a whole. */
   anchor?: Anchor;
+  /** The values of the slots the schema's declared extension of the comment adds, as a JSON object; a key the extension does not add is refused. */
+  fields?: unknown;
 }
 
 /** One page of the comments on an aggregate, oldest first. */

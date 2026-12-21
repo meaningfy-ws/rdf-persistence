@@ -2,7 +2,7 @@
 
 ## Delivery decisions
 
-- **D-1 (stage 1 close, 2026-12-21): how stage 1 was delivered.**
+- **stage 1 close · D-1 · 2026-12-21: how stage 1 was delivered.**
   - Seven builder commits plus a fix pass (review findings, then one test per misplaced-mark
     scenario), then the closer's fixes of the stale toy expectations: the toy gained `Auditor`,
     `Audit.led_by` and `AuditResult.checked_by` in task 1.1, and the frame list, the read-body

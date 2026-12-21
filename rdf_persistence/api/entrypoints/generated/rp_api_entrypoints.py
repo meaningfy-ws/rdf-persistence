@@ -387,6 +387,7 @@ class CommentRequest(ConfiguredBaseModel):
     comment_references: _Optional[list[str]] = _Field(default=None, title="Comment references", description="The IRIs of other aggregates the comment points to.")
     replies_to: _Optional[str] = _Field(default=None, title="Replies to", description="The IRI of the comment this one answers.")
     anchor: _Optional[Anchor] = _Field(default=None, title="Anchor", description="The part of the target the comment is about; none means the target as a whole.")
+    fields: _Optional[_Any] = _Field(default=None, title="Fields", description="The values of the slots the schema\u0027s declared extension of the comment adds, as a JSON object; a key the extension does not add is refused.")
 
 
 class ThreadPage(ConfiguredBaseModel):

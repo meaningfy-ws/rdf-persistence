@@ -6,7 +6,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { paths } from "../api/paths";
 import { createRpClient } from "../domain/generated/rp_client";
 import type { Renderers } from "../domain/generated/rp_react/fields";
-import { RpLayerProvider, defineResources } from "../domain/generated/rp_react/index";
+import { RpLayerProvider, defineResources, useRpClient } from "../domain/generated/rp_react/index";
 import { useLayer } from "../domain/generated/rp_react/layer";
 import type { Layer } from "../domain/generated/rp_react/layer";
 
@@ -48,6 +48,24 @@ afterEach(() => {
   cleanup();
   vi.unstubAllGlobals();
   vi.restoreAllMocks();
+});
+
+describe("the client hook", () => {
+  it("returns the client the provider was given", () => {
+    let seen: unknown;
+    function Probe() {
+      seen = useRpClient<paths>();
+      return null;
+    }
+    render(
+      <QueryClientProvider client={queries}>
+        <RpLayerProvider client={client} resources={RESOURCES} params={{ t: "t1" }} baseUrl={BASE} token={token}>
+          <Probe />
+        </RpLayerProvider>
+      </QueryClientProvider>,
+    );
+    expect(seen, "the very client of the app").toBe(client);
+  });
 });
 
 describe("the context of the provider", () => {

@@ -155,6 +155,8 @@ tests/feature/test_collections_of_route.py::test_each_holder_says_where_to_read_
 tests/feature/test_collections_of_route.py::test_every_page_tells_the_same_counts,scenario,rp-service-api,The router serves the collections that hold an aggregate,pages keep their counts,high,marker
 tests/feature/test_collections_of_route.py::test_only_paging_is_taken,scenario,rp-service-api,The router serves the collections that hold an aggregate,a refused query,high,marker
 tests/feature/test_collections_of_route.py::test_something_that_is_no_book_has_no_books_collections,scenario,rp-service-api,The router serves the collections that hold an aggregate,no aggregate of the route's class,high,marker
+tests/feature/test_comment_extension.py::test_a_severity_on_a_comment,scenario,rp-discussion,A declared extension of the comment adds the consumer's slots,a severity on a comment,high,marker
+tests/feature/test_comment_extension.py::test_a_toolkit_field_sent_as_an_extension_value,scenario,rp-discussion,A declared extension of the comment adds the consumer's slots,a toolkit field sent as an extension value,high,marker
 tests/feature/test_concurrent_reads.py::test_parallel_creates_written_as_jsonld_all_succeed,scenario,rp-service-api,Concurrent requests never fail on the JSON-LD processor,parallel JSON-LD writes all succeed,high,marker
 tests/feature/test_concurrent_reads.py::test_parallel_pages_of_a_listing_all_answer,scenario,rp-service-api,Concurrent requests never fail on the JSON-LD processor,parallel pages of a listing all answer,high,marker
 tests/feature/test_concurrent_reads.py::test_parallel_reads_of_one_book_all_answer_the_same_book,scenario,rp-service-api,Concurrent requests never fail on the JSON-LD processor,parallel reads of one book all answer,high,marker
@@ -605,6 +607,12 @@ tests/generator/unit/test_boundary_check.py::test_the_toolkit_targets_pass_the_b
 tests/generator/unit/test_boundary_check.py::test_the_toolkits_own_schemas_pass,requirement,rp-generation,Generation fails on boundary violations,,high,marker
 tests/generator/unit/test_boundary_check.py::test_the_toy_generates_a_frame_for_each_activity_class,capability,rp-generation,,,medium,marker
 tests/generator/unit/test_boundary_check.py::test_the_toy_library_passes,requirement,rp-generation,Generation fails on boundary violations,,high,marker
+tests/generator/unit/test_check_extension.py::test_an_extension_that_breaks_a_rule_is_refused_naming_class_and_rule,scenario,rp-generation,A declared extension of a toolkit class is checked,an extension the generator refuses,high,marker
+tests/generator/unit/test_check_extension.py::test_tc_3_2_10_a_toolkit_class_and_its_extension_on_one_iri_are_no_clash,scenario,rp-generation,One IRI names one element across a project's targets,a module shared by two targets,high,marker
+tests/generator/unit/test_check_extension.py::test_tc_3_2_11_a_third_class_on_the_iri_still_clashes_naming_the_three,scenario,rp-generation,One IRI names one element across a project's targets,a module shared by two targets,high,marker
+tests/generator/unit/test_check_extension.py::test_tc_3_2_1_a_valid_extension_has_no_problem,scenario,rp-generation,A declared extension of a toolkit class is checked,a valid extension,high,marker
+tests/generator/unit/test_check_extension.py::test_tc_3_2_8_a_second_extension_in_another_module_is_e7_naming_both,scenario,rp-generation,A declared extension of a toolkit class is checked,an extension the generator refuses,high,marker
+tests/generator/unit/test_check_extension_adversarial.py::test_a_hostile_extension_is_answered_with_its_problems_never_an_exception,scenario,rp-generation,A declared extension of a toolkit class is checked,an extension the generator refuses,high,marker
 tests/generator/unit/test_check_problem_replaced.py::test_a_check_problem_replaced_keeps_what_it_does_not_name,capability,rp-generation,,,medium,marker
 tests/generator/unit/test_client_pin.py::test_the_pin_in_the_generated_header_is_the_version_in_the_lock,requirement,rp-typescript-client,A typed client calls every JSON operation the service serves,,high,marker
 tests/generator/unit/test_components_served.py::test_a_class_declared_by_two_served_schemas_makes_the_merge_raise_naming_both_files,scenario,rp-generation,"A module of another target is imported, not generated again",one theme's technical schema uses another's,medium,marker
@@ -843,8 +851,11 @@ tests/generator/unit/test_ext_pydantic_validators.py::test_the_message_names_the
 tests/generator/unit/test_ext_pydantic_validators.py::test_two_absent_key_values_are_equal,requirement,rp-generation,LinkML is the single source of every model artefact,,medium,marker
 tests/generator/unit/test_ext_pydantic_validators.py::test_unique_keys_refuse_two_entries_with_equal_keys,requirement,rp-generation,LinkML is the single source of every model artefact,,medium,marker
 tests/generator/unit/test_ext_shacl.py::test_a_closed_shape_ignores_the_bookkeeping_predicates,requirement,rp-generation,LinkML is the single source of every model artefact,,medium,marker
+tests/generator/unit/test_ext_shacl.py::test_a_comment_graph_with_the_extension_slot_conforms,scenario,rp-generation,An extension's shape stands in for its toolkit class's,one shape for the annotation,high,marker
 tests/generator/unit/test_ext_shacl.py::test_a_mixin_shape_is_left_open_and_without_bookkeeping,requirement,rp-generation,LinkML is the single source of every model artefact,,medium,marker
+tests/generator/unit/test_ext_shacl.py::test_a_schema_without_the_declaration_keeps_the_toolkit_class_shape,scenario,rp-generation,An extension's shape stands in for its toolkit class's,one shape for the annotation,high,marker
 tests/generator/unit/test_ext_shacl.py::test_a_slot_that_refers_to_another_aggregate_is_not_checked_for_a_class,requirement,rp-generation,LinkML is the single source of every model artefact,,medium,marker
+tests/generator/unit/test_ext_shacl.py::test_an_extension_is_the_one_closed_shape_of_its_toolkit_class_iri,scenario,rp-generation,An extension's shape stands in for its toolkit class's,one shape for the annotation,high,marker
 tests/generator/unit/test_ext_shacl.py::test_an_internal_slot_is_optional_in_the_shape_though_the_class_requires_it,requirement,rp-generation,LinkML is the single source of every model artefact,,medium,marker
 tests/generator/unit/test_ext_shacl.py::test_an_owned_part_is_checked_against_its_own_shape,requirement,rp-generation,LinkML is the single source of every model artefact,,medium,marker
 tests/generator/unit/test_ext_shacl.py::test_shapes_are_written_next_to_the_python_output,requirement,rp-generation,LinkML is the single source of every model artefact,,medium,marker
@@ -1772,6 +1783,8 @@ tests/generator/unit/test_uml_rules.py::test_the_path_form_and_the_name_form_of_
 tests/generator/unit/test_uml_rules.py::test_the_schemas_dump_to_yaml_the_way_the_toolkit_writes_them,requirement,rp-uml-import,A UML class model converts to toolkit-conformant LinkML,,medium,marker
 tests/generator/unit/test_uml_rules.py::test_the_xsd_ranges_table_is_the_one_the_rows_exercise,requirement,rp-uml-import,A UML class model converts to toolkit-conformant LinkML,,medium,marker
 tests/generator/unit/test_uml_toolkit.py::test_a_class_annotation_is_not_one_that_goes_on_a_module_or_a_slot,requirement,rp-uml-import,"The toolkit is reused, not redefined",,high,marker
+tests/generator/unit/test_uml_toolkit.py::test_a_link_held_by_a_drawn_toolkit_class_is_reported,scenario,rp-uml-import,A drawn link from a toolkit class is reported,a consumer link from the annotation,high,marker
+tests/generator/unit/test_uml_toolkit.py::test_a_link_held_by_a_drawn_toolkit_class_is_reported,scenario,rp-uml-import,A drawn link from a toolkit class is reported,a link the toolkit already has,high,marker
 tests/generator/unit/test_uml_toolkit.py::test_a_name_that_is_no_toolkit_class_finds_nothing,requirement,rp-uml-import,"The toolkit is reused, not redefined",,high,marker
 tests/generator/unit/test_uml_toolkit.py::test_a_slot_that_no_toolkit_slot_has_the_uri_of_finds_nothing,requirement,rp-uml-import,"The toolkit is reused, not redefined",,high,marker
 tests/generator/unit/test_uml_toolkit.py::test_a_slot_the_toolkit_does_not_have_is_not_filled,requirement,rp-uml-import,"The toolkit is reused, not redefined",,high,marker
@@ -1898,11 +1911,25 @@ tests/integration/api/test_router.py::test_one_isbn_is_free_in_each_tenant_and_t
 tests/integration/api/test_router.py::test_referrers_hide_what_the_reader_may_not_read_and_count_it,scenario,rp-service-api,The router serves an aggregate's referrers,a hidden referrer,high,marker
 tests/integration/api/test_router.py::test_two_replaces_in_flight_leave_exactly_one_winner,scenario,rp-aggregate-store,Stale writes are refused,two editors,high,marker
 tests/integration/client/test_client_folder.py::test_the_client_in_its_folder_compiles_strictly,scenario,rp-typescript-client,The client is written to the folder its entry names,the client in its folder compiles,high,marker
+tests/integration/client/test_react_layer.py::test_a_class_without_a_content_route_offers_no_download,scenario,rp-react-layer,The detail offers a file's content,a class without a content route,high,marker
+tests/integration/client/test_react_layer.py::test_a_comment_refreshes_its_member_and_thread_only,scenario,rp-react-layer,App pages write and refresh through the layer,a comment refreshes its member and thread only,high,marker
+tests/integration/client/test_react_layer.py::test_a_comment_shows_its_author_time_and_audience,scenario,rp-react-layer,"The Discussion panel shows who said what, when and to whom",a comment with an audience,high,marker
+tests/integration/client/test_react_layer.py::test_a_conflict_on_the_form_offers_reload,scenario,rp-react-layer,Refused writes render through one component,a conflict on the form,high,marker
+tests/integration/client/test_react_layer.py::test_a_delete_refused_as_in_use_names_the_referrer_by_label,scenario,rp-react-layer,References and referrers show labels,a delete refused as in use,high,marker
 tests/integration/client/test_react_layer.py::test_a_field_added_to_the_model_shows_an_input,scenario,rp-react-layer,The layer reads the model from the service,a field added to the model,high,marker
+tests/integration/client/test_react_layer.py::test_a_file_is_downloaded_with_the_token,scenario,rp-react-layer,The detail offers a file's content,a file downloaded,high,marker
 tests/integration/client/test_react_layer.py::test_a_missing_node_is_a_failure_that_says_to_install_it,requirement,rp-react-layer,The layer reads the model from the service,,high,marker
+tests/integration/client/test_react_layer.py::test_a_move_refreshes_what_a_state_change_can_show,scenario,rp-react-layer,App pages write and refresh through the layer,a move refreshes what a state change can show,high,marker
 tests/integration/client/test_react_layer.py::test_a_reader_is_offered_neither_edit_nor_delete,scenario,rp-react-layer,Screens show only what the caller may do,a reader opens a book,high,marker
+tests/integration/client/test_react_layer.py::test_a_reference_is_shown_by_its_targets_label,scenario,rp-react-layer,References and referrers show labels,a reference shown by its target's label,high,marker
+tests/integration/client/test_react_layer.py::test_a_refused_token_ends_live_refresh,scenario,rp-react-layer,Live refresh recovers from a lost stream,a refused token ends live refresh,high,marker
+tests/integration/client/test_react_layer.py::test_a_state_served_as_a_curie_shows_its_name,scenario,rp-react-layer,The detail shows a workflow state by its name,a state served as a CURIE,high,marker
+tests/integration/client/test_react_layer.py::test_a_state_served_as_an_iri_shows_its_name,scenario,rp-react-layer,The detail shows a workflow state by its name,a state served as an IRI,high,marker
 tests/integration/client/test_react_layer.py::test_a_vitest_test_that_does_not_exist_fails_the_narrow_run,none,,,,none,tooling; marker
+tests/integration/client/test_react_layer.py::test_an_app_page_refreshes_without_a_key,scenario,rp-react-layer,App pages write and refresh through the layer,an app page refreshes without a key,high,marker
 tests/integration/client/test_react_layer.py::test_an_edit_keeps_what_the_form_does_not_show,scenario,rp-react-layer,Forms keep the service's rules,an edit keeps what the form does not show,high,marker
+tests/integration/client/test_react_layer.py::test_live_refresh_reconnects_at_once_after_the_routine_close,scenario,rp-react-layer,Live refresh recovers from a lost stream,the routine close,high,marker
+tests/integration/client/test_react_layer.py::test_live_refresh_refreshes_once_when_the_service_comes_back,scenario,rp-react-layer,Live refresh recovers from a lost stream,the service comes back,high,marker
 tests/integration/client/test_react_layer.py::test_the_component_tests_pass,requirement,rp-react-layer,The layer reads the model from the service,,high,marker
 tests/integration/client/test_react_layer.py::test_the_toys_book_is_read_in_the_models_order,scenario,rp-react-layer,The layer reads the model from the service,the toy's book,high,marker
 tests/integration/client/test_react_layer.py::test_two_terms_for_one_property_are_refused,scenario,rp-react-layer,The layer reads the model from the service,two terms for one property,high,marker
@@ -2644,6 +2671,12 @@ tests/unit/api/test_collections_route.py::test_a_service_written_class_has_the_r
 tests/unit/api/test_collections_route.py::test_collection_items_name_the_heads_and_leave_out_the_rest,requirement,rp-service-api,The router serves the collections that hold an aggregate,,high,marker
 tests/unit/api/test_collections_route.py::test_the_queries_of_a_request_grow_by_one_for_each_ruled_collection_of_the_class,requirement,rp-service-api,The router serves the collections that hold an aggregate,,high,marker
 tests/unit/api/test_collections_route.py::test_the_read_right_on_the_aggregate,requirement,rp-service-api,The router serves the collections that hold an aggregate,,high,marker
+tests/unit/api/test_comment_fields_adversarial.py::test_a_deeply_nested_fields_is_refused_not_a_crash,scenario,rp-discussion,A declared extension of the comment adds the consumer's slots,a toolkit field sent as an extension value,high,marker
+tests/unit/api/test_comment_fields_adversarial.py::test_a_good_value_or_a_null_one_is_answered_and_listed,scenario,rp-discussion,A declared extension of the comment adds the consumer's slots,a toolkit field sent as an extension value,high,marker
+tests/unit/api/test_comment_fields_adversarial.py::test_a_hostile_fields_is_answered_422_and_stores_nothing,scenario,rp-discussion,A declared extension of the comment adds the consumer's slots,a toolkit field sent as an extension value,high,marker
+tests/unit/api/test_comment_fields_adversarial.py::test_a_nonstandard_json_constant_in_fields_is_refused,scenario,rp-discussion,A declared extension of the comment adds the consumer's slots,a toolkit field sent as an extension value,high,marker
+tests/unit/api/test_comment_fields_adversarial.py::test_a_null_or_empty_fields_is_a_plain_comment,scenario,rp-discussion,A declared extension of the comment adds the consumer's slots,a toolkit field sent as an extension value,high,marker
+tests/unit/api/test_comment_fields_adversarial.py::test_hostile_text_sent_with_a_value_reads_back_as_sent,scenario,rp-discussion,A declared extension of the comment adds the consumer's slots,a toolkit field sent as an extension value,high,marker
 tests/unit/api/test_comment_routes_adversarial.py::test_the_generic_router_has_no_route_for_comments_whatever_the_method,requirement,rp-discussion,A thread shows only what the caller's roles may see,,high,marker
 tests/unit/api/test_comment_routes_adversarial.py::test_the_kit_remove_with_files_drops_the_comments,requirement,rp-discussion,Comments are found through what they reference,,high,marker
 tests/unit/api/test_components_folder.py::test_the_toolkit_components_files_are_found_under_the_generated_service_models,capability,rp-service-api,,,medium,marker
@@ -3941,17 +3974,24 @@ tests/unit/api/test_tenant_write_validators_adversarial.py::test_a_root_put_with
 tests/unit/api/test_tenant_write_validators_adversarial.py::test_a_toolkit_validation_error_on_rename_is_still_a_422_with_validators_installed,requirement,rp-service-api,A consumer enforces its own rules on tenant writes,,high,marker
 tests/unit/api/test_thread_routes.py::test_a_body_that_is_not_json_is_unsupported,requirement,rp-service-api,The router serves an aggregate's thread,,high,marker
 tests/unit/api/test_thread_routes.py::test_a_caller_who_sees_nothing_is_told_not_found,requirement,rp-service-api,The router serves an aggregate's thread,,high,marker
+tests/unit/api/test_thread_routes.py::test_a_comment_posted_by_its_targets_iri_takes_fields,scenario,rp-discussion,A declared extension of the comment adds the consumer's slots,a severity on a comment,high,marker
+tests/unit/api/test_thread_routes.py::test_a_comment_posted_with_fields_is_answered_with_them,scenario,rp-discussion,A declared extension of the comment adds the consumer's slots,a severity on a comment,high,marker
 tests/unit/api/test_thread_routes.py::test_a_comment_the_library_refuses_stores_nothing,requirement,rp-service-api,The router serves an aggregate's thread,,high,marker
 tests/unit/api/test_thread_routes.py::test_a_reply_names_the_comment_it_answers,requirement,rp-service-api,The router serves an aggregate's thread,,high,marker
 tests/unit/api/test_thread_routes.py::test_a_schema_without_the_discussion_module_has_no_thread_route,requirement,rp-service-api,The router serves an aggregate's thread,,high,marker
+tests/unit/api/test_thread_routes.py::test_a_schema_without_the_extension_documents_no_fields,scenario,rp-discussion,A declared extension of the comment adds the consumer's slots,a toolkit field sent as an extension value,high,marker
 tests/unit/api/test_thread_routes.py::test_a_target_written_by_the_toolkit_takes_no_comment,requirement,rp-service-api,The router serves an aggregate's thread,,high,marker
+tests/unit/api/test_thread_routes.py::test_a_toolkit_key_in_fields_is_refused_by_name,scenario,rp-discussion,A declared extension of the comment adds the consumer's slots,a toolkit field sent as an extension value,high,marker
 tests/unit/api/test_thread_routes.py::test_an_anchor_that_is_refused_stores_nothing,requirement,rp-discussion,A comment may be anchored to part of its target,,high,marker
 tests/unit/api/test_thread_routes.py::test_an_anchored_comment_the_author_cannot_list_is_answered_with_its_anchor,requirement,rp-discussion,A comment may be anchored to part of its target,,high,marker
+tests/unit/api/test_thread_routes.py::test_an_author_outside_the_audience_is_answered_with_the_fields_sent,scenario,rp-discussion,A declared extension of the comment adds the consumer's slots,a severity on a comment,high,marker
 tests/unit/api/test_thread_routes.py::test_an_author_outside_the_audience_is_still_answered_with_the_comment,requirement,rp-service-api,The router serves an aggregate's thread,,high,marker
 tests/unit/api/test_thread_routes.py::test_an_iri_of_another_class_is_not_found_and_takes_no_comment,requirement,rp-service-api,The router serves an aggregate's thread,,high,marker
 tests/unit/api/test_thread_routes.py::test_the_answer_to_an_anchored_comment_carries_its_anchor,requirement,rp-discussion,A comment may be anchored to part of its target,,high,marker
 tests/unit/api/test_thread_routes.py::test_the_gate_refuses_before_the_body_is_read,requirement,rp-service-api,The router serves an aggregate's thread,,high,marker
+tests/unit/api/test_thread_routes.py::test_the_openapi_refers_fields_to_the_extension_component,scenario,rp-discussion,A declared extension of the comment adds the consumer's slots,a severity on a comment,high,marker
 tests/unit/api/test_thread_routes.py::test_the_thread_is_paged_oldest_first_with_the_whole_total,requirement,rp-service-api,The router serves an aggregate's thread,,high,marker
+tests/unit/api/test_thread_routes.py::test_the_thread_lists_the_severity_of_a_comment_that_has_one,scenario,rp-discussion,A declared extension of the comment adds the consumer's slots,a severity on a comment,high,marker
 tests/unit/api/test_toolkit_wiring_adversarial.py::test_the_events_route_gets_every_slot_of_the_sse_group,requirement,rp-settings,Deployment values are generated settings with today's defaults,,medium,marker
 tests/unit/api/test_toolkit_wiring_adversarial.py::test_the_kit_keeps_the_toolkit_it_was_given_and_hands_each_group_on,requirement,rp-settings,Deployment values are generated settings with today's defaults,,medium,marker
 tests/unit/api/test_toolkit_wiring_adversarial.py::test_the_restore_gets_the_limits_group_of_the_kit,requirement,rp-settings,Deployment values are generated settings with today's defaults,,medium,marker
@@ -4613,6 +4653,7 @@ tests/unit/collaboration/test_collaboration_referrers.py::test_a_caller_prohibit
 tests/unit/collaboration/test_collaboration_referrers.py::test_a_class_and_a_slot_keep_only_the_referrers_that_match,scenario,rp-reverse-references,A session lists the referrers of a resource,narrowed by slot,high,marker
 tests/unit/collaboration/test_collaboration_referrers.py::test_a_class_or_slot_the_schema_does_not_have_is_a_bad_query,requirement,rp-reverse-references,A session lists the referrers of a resource,,medium,marker
 tests/unit/collaboration/test_collaboration_referrers.py::test_a_link_is_dropped_only_for_the_class_a_dependent_pair_names,requirement,rp-reverse-references,A session lists the referrers of a resource,,medium,marker
+tests/unit/collaboration/test_collaboration_referrers.py::test_a_referrer_that_is_an_extended_comment_is_named_as_the_extension,scenario,rp-discussion,A declared extension of the comment adds the consumer's slots,a severity on a comment,high,marker
 tests/unit/collaboration/test_collaboration_referrers.py::test_a_referrer_that_refers_by_two_slots_is_listed_twice_and_hidden_once,requirement,rp-reverse-references,"Referrers the caller may not read are counted, not listed",,high,marker
 tests/unit/collaboration/test_collaboration_referrers.py::test_a_referrer_the_caller_may_not_read_is_counted_and_not_named,scenario,rp-reverse-references,"Referrers the caller may not read are counted, not listed",a hidden referrer,high,marker
 tests/unit/collaboration/test_collaboration_referrers.py::test_a_resource_lists_the_aggregates_that_point_at_it_by_slot,scenario,rp-reverse-references,A session lists the referrers of a resource,two books on the same shelf,high,marker
@@ -4779,6 +4820,22 @@ tests/unit/collaboration/test_collection_class.py::test_the_collection_class_is_
 tests/unit/collaboration/test_collections_of_slots.py::test_a_collection_whose_rule_reads_a_protected_slot_is_not_named,requirement,rp-access,Protected slots are hidden from callers without access,,high,marker
 tests/unit/collaboration/test_collections_slots.py::test_a_cascade_reaches_every_member_though_the_caller_may_not_read_has_part,requirement,rp-access,Protected slots are hidden from callers without access,,high,marker
 tests/unit/collaboration/test_collections_slots.py::test_members_shows_the_named_members_only_to_a_reader_of_has_part,requirement,rp-access,Protected slots are hidden from callers without access,,high,marker
+tests/unit/collaboration/test_comment_extension.py::test_a_comment_stored_before_the_extension_reads_with_no_severity,scenario,rp-discussion,A declared extension of the comment adds the consumer's slots,a severity on a comment,high,marker
+tests/unit/collaboration/test_comment_extension.py::test_a_comment_with_a_reference_posts_with_fields,scenario,rp-discussion,A declared extension of the comment adds the consumer's slots,a severity on a comment,high,marker
+tests/unit/collaboration/test_comment_extension.py::test_a_comment_with_fields_is_stored_and_read_as_the_extension,scenario,rp-discussion,A declared extension of the comment adds the consumer's slots,a severity on a comment,high,marker
+tests/unit/collaboration/test_comment_extension.py::test_a_toolkit_field_sent_as_an_extension_value_is_refused_by_name,scenario,rp-discussion,A declared extension of the comment adds the consumer's slots,a toolkit field sent as an extension value,high,marker
+tests/unit/collaboration/test_comment_extension.py::test_a_transition_comment_reads_back_as_the_extension,scenario,rp-discussion,A declared extension of the comment adds the consumer's slots,a severity on a comment,high,marker
+tests/unit/collaboration/test_comment_fields.py::test_a_bad_value_is_refused_with_its_location,scenario,rp-discussion,A declared extension of the comment adds the consumer's slots,a toolkit field sent as an extension value,high,marker
+tests/unit/collaboration/test_comment_fields.py::test_a_key_that_is_not_an_own_slot_is_refused_by_name,scenario,rp-discussion,A declared extension of the comment adds the consumer's slots,a toolkit field sent as an extension value,high,marker
+tests/unit/collaboration/test_comment_fields.py::test_a_value_of_the_extension_is_built,scenario,rp-discussion,A declared extension of the comment adds the consumer's slots,a toolkit field sent as an extension value,high,marker
+tests/unit/collaboration/test_comment_fields.py::test_fields_without_an_extension_are_refused,scenario,rp-discussion,A declared extension of the comment adds the consumer's slots,a toolkit field sent as an extension value,high,marker
+tests/unit/collaboration/test_comment_fields.py::test_no_fields_build_the_plain_class,scenario,rp-discussion,A declared extension of the comment adds the consumer's slots,a toolkit field sent as an extension value,high,marker
+tests/unit/collaboration/test_comment_fields.py::test_the_class_is_the_declared_extension_else_comment,scenario,rp-discussion,A declared extension of the comment adds the consumer's slots,a toolkit field sent as an extension value,high,marker
+tests/unit/collaboration/test_comment_fields_adversarial.py::test_a_key_the_extension_does_not_add_is_refused_naming_it,scenario,rp-discussion,A declared extension of the comment adds the consumer's slots,a toolkit field sent as an extension value,high,marker
+tests/unit/collaboration/test_comment_fields_adversarial.py::test_a_value_outside_the_enum_is_refused_naming_the_place,scenario,rp-discussion,A declared extension of the comment adds the consumer's slots,a toolkit field sent as an extension value,high,marker
+tests/unit/collaboration/test_comment_fields_adversarial.py::test_fields_that_are_no_object_are_refused_as_a_bad_body,scenario,rp-discussion,A declared extension of the comment adds the consumer's slots,a toolkit field sent as an extension value,high,marker
+tests/unit/collaboration/test_comment_fields_adversarial.py::test_hostile_text_is_stored_as_one_literal_and_adds_no_triple,scenario,rp-discussion,A declared extension of the comment adds the consumer's slots,a toolkit field sent as an extension value,high,marker
+tests/unit/collaboration/test_comment_fields_adversarial.py::test_null_for_the_one_slot_is_stored_as_no_value,scenario,rp-discussion,A declared extension of the comment adds the consumer's slots,a toolkit field sent as an extension value,high,marker
 tests/unit/collaboration/test_comment_in_transaction.py::test_a_block_that_raises_after_the_comment_stores_neither,requirement,rp-discussion,A comment may be committed with the aggregate it comments on,,high,marker
 tests/unit/collaboration/test_comment_in_transaction.py::test_a_book_another_session_removes_meanwhile_is_a_conflict,requirement,rp-discussion,A comment may be committed with the aggregate it comments on,,high,marker
 tests/unit/collaboration/test_comment_in_transaction.py::test_a_book_neither_stored_nor_collected_is_not_found,requirement,rp-discussion,A comment may be committed with the aggregate it comments on,,high,marker
@@ -5022,8 +5079,10 @@ tests/unit/core/test_access_model.py::test_tenant_access_accepts_a_known_state,c
 tests/unit/core/test_access_model.py::test_tenant_access_refuses_an_unknown_state,capability,rp-tenancy,,,medium,marker
 tests/unit/core/test_access_model.py::test_tenant_label_inside_the_pattern_is_accepted,capability,rp-tenancy,,,medium,marker
 tests/unit/core/test_access_model.py::test_tenant_label_outside_the_pattern_is_refused,capability,rp-tenancy,,,medium,marker
+tests/unit/core/test_annotations.py::test_only_comment_is_extensible,scenario,rp-metamodel,A toolkit class says whether a consumer may extend it,the extensible classes,high,marker
 tests/unit/core/test_annotations.py::test_rp_delete_with_referenced_is_an_annotation_the_toolkit_reads,requirement,rp-metamodel,A root may depend on another root,,high,marker
 tests/unit/core/test_annotations.py::test_rp_dependent_on_is_an_annotation_the_toolkit_reads,requirement,rp-metamodel,A root may depend on another root,,high,marker
+tests/unit/core/test_annotations.py::test_the_extension_tags_are_annotations_the_toolkit_reads,requirement,rp-metamodel,A toolkit class says whether a consumer may extend it,,high,marker
 tests/unit/core/test_exceptions.py::test_a_conflict_names_the_roots_that_conflict_and_defaults_to_none,requirement,rp-aggregate-store,Several aggregates of one tenant commit atomically,,medium,marker
 tests/unit/core/test_exceptions.py::test_a_failed_migration_keeps_the_schema_the_migration_and_the_cause_apart,capability,rp-schema-migrations,,,medium,marker
 tests/unit/core/test_exceptions.py::test_a_failed_migration_with_nothing_named_holds_empty_strings,capability,rp-schema-migrations,,,medium,marker
@@ -6937,6 +6996,7 @@ tests/unit/schema/test_schema_structure.py::test_the_comment_is_a_root_the_gener
 tests/unit/schema/test_schema_structure.py::test_the_comment_still_has_an_iri_type_the_policy_mints_and_recognises,capability,rp-discussion,,,medium,marker
 tests/unit/schema/test_schema_structure.py::test_the_concrete_members_of_a_range_are_the_range_first_then_its_concrete_descendants,requirement,rp-generation,A slot over a class family is typed as its concrete classes,,high,marker
 tests/unit/schema/test_schema_structure.py::test_the_defaults_leave_a_root_description_slot_usage_alone,capability,rp-service-api,,,medium,marker
+tests/unit/schema/test_schema_structure.py::test_the_extension_of_a_class_is_its_declared_extension_else_itself,requirement,rp-generation,A declared extension of a toolkit class is checked,,high,marker
 tests/unit/schema/test_schema_structure.py::test_the_generation_view_has_the_defaults_applied,capability,rp-service-api,,,medium,marker
 tests/unit/schema/test_schema_structure.py::test_the_iri_type_is_the_annotation_else_the_kebab_case_name,capability,rp-iri-policy,,,medium,marker
 tests/unit/schema/test_schema_structure.py::test_the_iri_types_of_the_toy_library_are_its_roots_and_its_owned_classes,capability,rp-iri-policy,,,medium,marker
@@ -6978,11 +7038,14 @@ tests/unit/schema/test_slot_name_resolution.py::test_the_application_slot_wins_i
 tests/unit/schema/test_slot_name_resolution.py::test_the_application_slot_wins_in_the_view_and_in_the_merged_schema,scenario,rp-generation,A slot name resolves to the application's slot over an internal toolkit slot,a module's own version,high,marker
 tests/unit/schema/test_slot_name_resolution.py::test_the_toolkit_keeps_its_own_version,requirement,rp-generation,A slot name resolves to the application's slot over an internal toolkit slot,,high,marker
 tests/unit/schema/test_slot_name_resolution.py::test_the_toolkit_keeps_its_own_version,requirement,rp-generation,LinkML is the single source of every model artefact,,high,marker
+tests/unit/schema/test_specificity.py::test_a_declared_extension_is_the_leaf_of_its_toolkit_class,requirement,rp-discussion,A declared extension of the comment adds the consumer's slots,,high,marker
 tests/unit/schema/test_specificity.py::test_family_root_of_the_toy,requirement,rp-service-api,A referrer says where to read it,,high,marker
 tests/unit/schema/test_specificity.py::test_most_specific_inline,requirement,rp-service-api,The router serves the collections that hold an aggregate,,high,marker
 tests/unit/schema/test_specificity.py::test_most_specific_of_the_toy,requirement,rp-service-api,The router serves the collections that hold an aggregate,,high,marker
 tests/unit/schema/test_specificity.py::test_served_elsewhere_names_the_path_of_a_root_type_the_route_does_not_serve,scenario,rp-service-api,A route serves its class's subclasses as themselves,a subclass with a path of its own created through its parent's path,high,marker
 tests/unit/schema/test_specificity.py::test_two_unrelated_types_answer_by_the_unrelated_mode,none,,,,none,design decision D-8; marker
+tests/unit/schema/test_specificity_adversarial.py::test_the_answer_is_the_same_in_every_order,scenario,rp-discussion,A declared extension of the comment adds the consumer's slots,a severity on a comment,high,marker
+tests/unit/schema/test_specificity_adversarial.py::test_the_strict_mode_refuses_what_it_cannot_order,scenario,rp-discussion,A declared extension of the comment adds the consumer's slots,a severity on a comment,high,marker
 tests/unit/schema/test_summary_slots.py::test_a_mark_adds_to_the_lookup_slots_once,scenario,rp-metamodel,A class marks its search slots,a mark adds a search slot to the lookup slots,high,marker
 tests/unit/schema/test_summary_slots.py::test_a_subclass_inherits_the_search_marks_of_its_parent,scenario,rp-metamodel,A class marks its search slots,a mark adds a search slot to the lookup slots,high,marker
 tests/unit/schema/test_summary_slots.py::test_no_mark_adds_nothing_to_the_lookup_slots,scenario,rp-metamodel,A class marks its search slots,no mark,high,marker

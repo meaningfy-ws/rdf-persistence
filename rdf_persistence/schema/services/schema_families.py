@@ -54,6 +54,22 @@ def family(view: SchemaView, name: str, *, concrete: bool = False) -> list[Class
     return [view.get_class(name), *kinds]
 
 
+def extension_of(view: SchemaView, name: str) -> str:
+    """The name of the class with ``rp_extends: <name>`` in the view (the first by name), else ``name`` (D-9).
+
+    The one shared reading of a declared extension: the generator's check and shapes and the
+    library's specificity rule all ask it.
+    """
+    return next(
+        (
+            found
+            for found in sorted(view.all_classes())
+            if annotation_text(view.get_class(found), RpAnnotation.RP_EXTENDS) == name
+        ),
+        name,
+    )
+
+
 def concrete_members(view: SchemaView, name: str) -> list[str]:
     """The classes a part ranging over ``name`` may be (D-1): the one definition of its concrete family.
 

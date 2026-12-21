@@ -162,6 +162,26 @@ describe("the fields", () => {
     expect(warnings(), "a later render does not warn again").toHaveLength(1);
   });
 
+  // react-layer-follow-ups D-7
+  it.each([
+    ["a CURIE", "review:in_review"],
+    ["a fragment IRI", "https://ex.org/wf/review#in_review"],
+    ["a path IRI", "https://ex.org/wf/review/in_review"],
+  ])("shows the workflow status as the state's name, served as %s", async (_form, served) => {
+    mount({ [`GET ${BOOK_PATH}`]: read({ ...BOOK, workflow_status: served }) });
+    const state = await screen.findByTestId("rp-field-workflow_status");
+    expect(within(state).getByText("in_review").tagName, "the name alone").toBe("DD");
+  });
+
+  it("lets the application's viewer win over the state's name", async () => {
+    const shapes = SHAPES.replaceAll('sh:name "Workflow status" ;', `sh:name "Workflow status" ; <${SHUI}viewer> <${SHUI}LabelViewer> ;`);
+    mount(
+      { [`GET ${BOOK_PATH}`]: read({ ...BOOK, workflow_status: "review:in_review" }) },
+      { model: { shapes, context: CONTEXT }, renderers: { byViewer: { label: ({ value }) => <em data-testid="viewed">{String(value)}</em> } } },
+    );
+    expect((await screen.findByTestId("viewed")).textContent, "the viewer's output, whole").toBe("review:in_review");
+  });
+
   // TC-2.5-6
   it("shows a language text with its language, and a part as its count and labels", async () => {
     const body = {
@@ -180,6 +200,22 @@ describe("the fields", () => {
     const { onOpen } = mount({ [`GET ${BOOK_PATH}`]: read({ written_by: `${BASE}/libraries/t1/authors/a1` }) });
     await userEvent.click(await screen.findByRole("button", { name: "a1" }));
     expect(onOpen).toHaveBeenCalledExactlyOnceWith("Author", "a1");
+  });
+
+  // react-layer-follow-ups D-9
+  it("labels a reference button with the target's label", async () => {
+    mount({ [`GET ${BOOK_PATH}`]: read({ written_by: `${BASE}/libraries/t1/authors/a1` }), [`GET ${AUTHOR_PATH}`]: read({ label: "Tolkien" }) });
+    expect(await screen.findByRole("button", { name: "Tolkien" })).toBeTruthy();
+  });
+
+  it("shows the id, with no alert, when the target's read is forbidden", async () => {
+    const { of } = mount({
+      [`GET ${BOOK_PATH}`]: read({ written_by: `${BASE}/libraries/t1/authors/a1` }),
+      [`GET ${AUTHOR_PATH}`]: () => problem(403, "https://x.test/problems/forbidden", "Forbidden"),
+    });
+    await waitFor(() => expect(of("GET").some((s) => s.path === AUTHOR_PATH)).toBe(true));
+    expect(await screen.findByRole("button", { name: "a1" })).toBeTruthy();
+    expect(screen.queryByRole("alert")).toBeNull();
   });
 
   it("shows a reference to a class the application did not register as its IRI", async () => {
@@ -284,6 +320,54 @@ describe("the delete", () => {
     expect(within(dialog).queryByText(/and \d+ more|cannot see/), "no counts of zero").toBeNull();
   });
 
+  describe("the referrers' labels (D-8)", () => {
+    const AUTHOR_REFERRERS = `${AUTHOR_PATH}/referrers`;
+    const WITH_REFERRERS = defineResources<paths>({
+      Book: { collection: "/libraries/{t}/books", member: "/libraries/{t}/books/{aggregate_id}" },
+      Author: {
+        collection: "/libraries/{t}/authors",
+        member: "/libraries/{t}/authors/{aggregate_id}",
+        referrers: "/libraries/{t}/authors/{aggregate_id}/referrers",
+      },
+    });
+    const entry = (id: string) => ({ referrer: `${BASE}/libraries/t1/books/${id}`, referrer_class: "Book", referrer_slot: "written_by", referrer_id: id });
+    const inUse = () => problem(409, "https://x.test/problems/in-use", "In use", { referrers: [entry("b1"), entry("b2")], more_count: 0, hidden_count: 0 });
+    const refuse = async (handlers: Record<string, Handler>, resources: ReturnType<typeof defineResources>) => {
+      const service = mount({ [`GET ${AUTHOR_PATH}`]: read({}), [`DELETE ${AUTHOR_PATH}`]: inUse, ...handlers }, { className: "Author", id: "a1", resources });
+      const dialog = await confirm();
+      await userEvent.click(within(dialog).getByRole("button", { name: "Confirm" }));
+      return { ...service, dialog };
+    };
+
+    it("names a referrer by the label the referrers read gives, matched on its IRI", async () => {
+      const { dialog, fetchFn } = await refuse(
+        {
+          [`GET ${AUTHOR_REFERRERS}`]: () => Response.json({ referrers: [{ ...entry("b2"), referrer_label: "Emma" }, { ...entry("b1"), referrer_label: "Dune" }], hidden_count: 0 }),
+        },
+        WITH_REFERRERS,
+      );
+      await within(dialog).findByRole("button", { name: "Dune" });
+      expect(within(dialog).getByRole("button", { name: "Emma" })).toBeTruthy();
+      const asked = fetchFn.mock.calls.map(([input]) => new URL(String(input instanceof Request ? input.url : input))).find((u) => u.pathname === AUTHOR_REFERRERS);
+      expect(asked?.search).toContain("with=label");
+      expect(asked?.search).toContain("limit=2");
+    });
+
+    it("falls back to class and id, with no alert, when the referrers read is refused", async () => {
+      const { dialog, of } = await refuse({ [`GET ${AUTHOR_REFERRERS}`]: () => problem(403, "https://x.test/problems/forbidden", "Forbidden") }, WITH_REFERRERS);
+      await within(dialog).findByRole("button", { name: "Book b1" });
+      await waitFor(() => expect(of("GET").some((s) => s.path === AUTHOR_REFERRERS)).toBe(true));
+      expect(within(dialog).getByRole("button", { name: "Book b2" })).toBeTruthy();
+      expect(screen.queryByText("Forbidden")).toBeNull();
+    });
+
+    it("makes no referrers read for a class with no referrers route", async () => {
+      const { dialog, of } = await refuse({}, BOTH);
+      await within(dialog).findByRole("button", { name: "Book b1" });
+      expect(of("GET").some((s) => s.path.endsWith("/referrers"))).toBe(false);
+    });
+  });
+
   it.each([
     ["409 conflict", 409, "https://x.test/problems/conflict"],
     ["412", 412, "https://x.test/problems/precondition-failed"],
@@ -309,5 +393,73 @@ describe("the delete", () => {
     const dialog = await confirm();
     await userEvent.click(within(dialog).getByRole("button", { name: "Confirm" }));
     expect((await within(dialog).findByRole("alert")).textContent).toBe("You may not delete this.");
+  });
+});
+
+describe("the download (D-10)", () => {
+  const SCAN_PATH = "/libraries/t1/scans/s1";
+  const SCAN_MEMBER = "/libraries/{t}/scans/{aggregate_id}";
+  const WITH_CONTENT = defineResources<paths>({ Scan: { collection: "/libraries/{t}/scans", member: SCAN_MEMBER, content: `${SCAN_MEMBER}/content` } });
+  const NO_CONTENT = defineResources<paths>({ Scan: { collection: "/libraries/{t}/scans", member: SCAN_MEMBER } });
+  const MADE = "blob:made-1";
+  let create: ReturnType<typeof vi.fn>;
+  let revoke: ReturnType<typeof vi.fn>;
+  let clicked: { download: string; href: string }[];
+  let clickFails: boolean;
+
+  beforeEach(() => {
+    create = vi.fn(() => MADE);
+    revoke = vi.fn();
+    clicked = [];
+    clickFails = false;
+    URL.createObjectURL = create as unknown as typeof URL.createObjectURL;
+    URL.revokeObjectURL = revoke as unknown as typeof URL.revokeObjectURL;
+    vi.spyOn(HTMLAnchorElement.prototype, "click").mockImplementation(function (this: HTMLAnchorElement) {
+      clicked.push({ download: this.download, href: this.href });
+      if (clickFails) throw new Error("click failed");
+    });
+  });
+
+  const open = (handlers: Record<string, Handler>, resources = WITH_CONTENT, body: Record<string, unknown> = { file_name: "dune.pdf" }) =>
+    mount({ [`GET ${SCAN_PATH}`]: read(body), ...handlers }, { className: "Scan", id: "s1", resources });
+  const bytes = () => new Response("scan bytes", { headers: { "Content-Type": "application/pdf" } });
+  const press = async () => userEvent.click(await screen.findByRole("button", { name: "Download" }));
+
+  it("sends the token, saves the blob under the file name through a download link and revokes its URL once", async () => {
+    const { fetchFn } = open({ [`GET ${SCAN_PATH}/content`]: bytes });
+    await press();
+    await waitFor(() => expect(revoke).toHaveBeenCalledExactlyOnceWith(MADE));
+    expect(clicked, "one click, on a link to the made URL").toEqual([{ download: "dune.pdf", href: MADE }]);
+    const sent = fetchFn.mock.calls.map(([input, init]) => new Request(input, init)).find((r) => new URL(r.url).pathname === `${SCAN_PATH}/content`);
+    expect(sent?.headers.get("Authorization")).toBe("Bearer tok");
+  });
+
+  it("saves under the id when the aggregate has no file name", async () => {
+    open({ [`GET ${SCAN_PATH}/content`]: bytes }, WITH_CONTENT, {});
+    await press();
+    await waitFor(() => expect(clicked).toHaveLength(1));
+    expect(clicked[0]?.download).toBe("s1");
+  });
+
+  it("revokes the URL when the click throws", async () => {
+    clickFails = true;
+    open({ [`GET ${SCAN_PATH}/content`]: bytes });
+    await press();
+    await waitFor(() => expect(revoke).toHaveBeenCalledExactlyOnceWith(MADE));
+    expect((await screen.findByRole("alert")).textContent, "the failure is shown").toBeTruthy();
+  });
+
+  it("shows the refusal of a 404, with no Reload and no URL made", async () => {
+    open({ [`GET ${SCAN_PATH}/content`]: () => problem(404, "https://x.test/problems/not-found", "Not found") });
+    await press();
+    expect((await screen.findByRole("alert")).textContent).toBeTruthy();
+    expect(screen.queryByRole("button", { name: "Reload" })).toBeNull();
+    expect(create).not.toHaveBeenCalled();
+  });
+
+  it("offers no Download to a class without a content route", async () => {
+    open({}, NO_CONTENT);
+    await screen.findByText("dune.pdf");
+    expect(screen.queryByRole("button", { name: "Download" })).toBeNull();
   });
 });

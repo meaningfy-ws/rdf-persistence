@@ -1,7 +1,7 @@
 = The React layer
 :description: The public API of the generated React layer rp_react: the provider and its props, the registry, the hooks, the components, the shape reader and its types, and what the application owns.
 :page-quadrant: reference
-:page-checked: 2026-12-09
+:page-checked: 2026-12-21
 
 _What does the React layer export, and what does my application still write?_
 
@@ -113,12 +113,14 @@ node shape, as `Book`):
 |`member` |The read, replace and delete, with `{aggregate_id}`, such as `/libraries/{t}/books/{aggregate_id}`.
 |`comments`, optional |The member's thread, `…/{aggregate_id}/comments`. Without it, `Discussion` renders nothing and the history shows no comment text.
 |`transitions`, optional |The member's moves, `…/{aggregate_id}/transitions`. Without it, `Transitions` renders nothing.
+|`referrers`, optional |The member's referrers, `…/{aggregate_id}/referrers`. It lets the delete dialog show each referrer's label. Without it, the dialog lists the referrers by class and id.
+|`content`, optional |The member's file content, `…/{aggregate_id}/content`. It switches on the Download button of `ResourceDetail`. Without it, there is no button.
 |===
 
-The served document says which classes have the two optional routes: a class has `comments` when
+The served document says which classes have the `comments` and `transitions` routes: a class has `comments` when
 the service serves the collaboration routes, and `transitions` when it follows a workflow
 (xref:howto/serve-collaboration-routes.adoc[Serve the collaboration routes]). The registry has no
-other key: the assignee, file, referrer and dump routes are called through the typed client
+other key: the assignee, file upload and dump routes are called through the typed client
 (<<app-owns>>).
 
 `Resources` is `Record<string, ResourceRoutes>`.
@@ -174,8 +176,32 @@ of the application, never refusals of the service.
 |`mutateAsync({ id, body_value, replies_to? })` posts a comment to the `comments` route.
 |===
 
-A mutation rejects with the `ApiError` of `rp_client.ts` on a refusal, and on success refreshes
-every read of its class. A refusal by 401 also calls `onUnauthorised`.
+A mutation rejects with the `ApiError` of `rp_client.ts` on a refusal, and on success rereads only
+what it can have changed, then resolves: a create the class's lists, a replace that member and the
+lists, a delete every read of every class but the behaviour files, a move that member, its workflow
+reads and the lists (and its thread when the move carries a comment), and a comment that member and
+its thread. A refusal by 401 also calls `onUnauthorised`.
+
+Two more hooks give the application what it needs for a page of its own:
+
+[cols="2,5",options="header"]
+|===
+|Hook |What it gives
+
+|`useRpClient<paths>(): Client<paths, JsonMedia>`
+|The typed client the provider was given, so a page calls its own routes (the assignees, a file, a
+dump) through the client the layer uses, with the application's paths and its token middleware. The
+application builds no second client.
+
+|`useRefresh(): (className: string, id?: string) => Promise<void>`
+|Rereads what the layer holds for a class after a write of the application's own. `refresh(className,
+id)` rereads that member's own member, thread, history and referrers reads, not the lists;
+`refresh(className)` rereads every read of the class. It never rereads the behaviour files. The
+promise resolves when the reads are done.
+|===
+
+The query keys behind these reads are internal: they are not part of the contract and may change
+without notice, so the application never writes one.
 
 [#live]
 == useLiveRefresh
@@ -189,10 +215,14 @@ connection's state:
 |===
 |`LiveStatus` |When
 
-|`"connecting"` |Until the stream answers, and while it waits 2 seconds to retry once after a failure.
-|`"live"` |While the stream is read. An opened stream resets the retry.
-|`"offline"` |The stream failed twice in a row, was answered 401, or the provider has no `events`.
+|`"connecting"` |Until the stream answers, and while it waits to reconnect after a failure: 2, 4, 8, 16 and 32 seconds, then 60 seconds for every later attempt. There is no cap on the attempts.
+|`"live"` |While the stream is read. A stream that delivers data resets the wait to 2 seconds.
+|`"offline"` |The stream was answered 401 (it then stops for good), or the provider has no `events`.
 |===
+
+A stream that opens again after a failure refreshes every read of the layer once, because the
+events missed while it was down are not replayed. A stream that ends cleanly after it delivered
+data reconnects at once, with `Last-Event-ID` and no refresh.
 
 It renders nothing and shows no text: the application mounts it once, inside the provider and
 the `QueryClientProvider`, and says what the status means (<<app-owns>>).
@@ -258,19 +288,28 @@ a `dt` (its title) and a `dd`, with `data-testid="rp-field-<key>"`; a field with
 out. A viewer the application registered for the field's viewer name renders the value. A viewer
 name that is neither registered nor one of the layer's draws one console warning, and the default
 is used: a language-tagged text shows as `text (language)`, a part as "<count>: <labels>", a reference as a
-button named by the target's id (or the IRI as text when its class is not registered), and any
-other value as text. A workflow state shows as the service serves it, which may be a compact IRI
-such as `review:draft`.
+button named by the target's label when the target's class has a form and its read gives a label,
+else by its id (or the IRI as text when its class is not registered), and any
+other value as text. The field `workflow_status` shows the state's name, the last part of the
+served CURIE or IRI (`draft` for `review:draft`); a viewer the application registered for that
+field still wins.
 
 Edit shows when `Allowed-Actions` holds `modify`, Delete when it holds `delete`. Delete opens a
 dialog "Delete <label>?" (the member's `label`, else its id) with Confirm and Cancel. A delete
-refused as in use lists the referrers, each a button named by its label when the service gives
-one, else "<class> <id>", then "and <n> more" and "<n> you cannot see"; a 403 says "You may not
+refused as in use lists the referrers, each a button named by its label (read with
+`?with=label`) when the service gives one; a refused read falls back to "<class> <id>", then to the
+IRI; then "and <n> more" and "<n> you cannot see"; a 403 says "You may not
 delete this."; a changed version says "This was changed since you opened it. Reloading discards
 your edits." with Reload.
 
-ResourceDetail does not offer a file's content: a page of the application reads it through the
-typed client (xref:howto/typescript-client.adoc#upload[Upload a file]).
+The refusal is drawn by one component of the layer, internal and not exported, so a refusal reads
+the same in the form, the panels and the dialog: an alert with the text, and after a conflict a
+Reload button where the screen has a refetch to run.
+
+When the class has a `content` route, the detail shows a Download button. It reads the content with
+the bearer token, saves it under the member's `file_name` (else its id) and revokes the object URL
+afterwards. A refusal shows as an alert, without Reload. Without the route there is no button; the
+upload stays a call of the typed client (xref:howto/typescript-client.adoc#upload[Upload a file]).
 
 [#form]
 == ResourceForm and useResourceForm
@@ -407,8 +446,10 @@ version.
 `Discussion` renders nothing unless the class has a `comments` route. Otherwise it renders a
 section named "Discussion": the comments, oldest first and flat, each with Reply; "Show more" while
 a full page of 50 came back; a text area "Comment" and Post; "Replying to: <text>" with "Cancel
-reply" while a reply is open. A 403 says "You may not comment here." The service serves no author
-and no time for a comment, so none shows.
+reply" while a reply is open. A 403 says "You may not comment here." Each comment shows the author's
+name (else the creator IRI), its time, its audience and its references. The composer offers one
+checkbox per role of the thread's `audience_roles` that the caller holds, and a text area
+"References (one IRI per line)"; each is sent only when it is not empty.
 
 [#app-owns]
 == What the application owns
@@ -425,6 +466,9 @@ The layer renders the inside of a page. The application writes the rest:
 |The live refresh and its message
 |Call `useLiveRefresh()` once, in a component inside the provider, such as the layout. Show the status yourself: the toy shows "Live updates are off" when it is `"offline"`.
 
+|The client of a page of your own
+|Take it from `useRpClient<paths>()`, never build a second one.
+
 |The list state in the URL
 |Read `listStateFromSearch(location.search)` into `state`, and write `listStateToSearch(state)` back in `onState`.
 
@@ -435,7 +479,7 @@ The layer renders the inside of a page. The application writes the rest:
 |The layer knows class names, not URLs. Map a class to its URL segment (the toy takes the last segment of its `collection` path) and back, and turn `onOpen(className, id)` into a navigation.
 
 |Every route the registry does not hold
-|Assignees, file upload and content, a tenant's dump: call them through the same typed client. After a write of your own, refresh the layer's reads of the class with `queryClient.invalidateQueries({ queryKey: ["rp", "<class>"] })`; every query of the layer has a key that starts with `"rp"` and ends with the provider's `params`, so two tenants in one client never share an entry. The live refresh refreshes them all but the behaviour files, which an event never rereads.
+|Assignees, file upload and content, a tenant's dump: call them through the client `useRpClient()` gives. After a write of your own, refresh the layer's reads with `useRefresh()`: `refresh("<class>", id)` for one member, `refresh("<class>")` for the whole class. Copy no query key. The live refresh refreshes them all but the behaviour files, which an event never rereads.
 
 |Where the files are read
 |`baseUrl`: the origin the service serves `shapes.ttl`, `context.jsonld` and `workflows.json` at. A service started with `publish_behaviour=False` serves neither `shapes.ttl` nor `workflows.json` (the context stays), and the provider shows its alert.
