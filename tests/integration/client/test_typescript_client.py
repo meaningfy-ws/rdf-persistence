@@ -174,6 +174,36 @@ def test_the_toy_client_compiles() -> None:
 )
 @pytest.mark.spec(
     "rp-typescript-client",
+    "A server may ask the client for a refusal instead of a network error or a call without a token",
+    "a network failure becomes a refusal",
+)
+@pytest.mark.spec(
+    "rp-typescript-client",
+    "A server may ask the client for a refusal instead of a network error or a call without a token",
+    "a network failure stays an error by default",
+)
+@pytest.mark.spec(
+    "rp-typescript-client",
+    "A server may ask the client for a refusal instead of a network error or a call without a token",
+    "an aborted call stays an abort",
+)
+@pytest.mark.spec(
+    "rp-typescript-client",
+    "A server may ask the client for a refusal instead of a network error or a call without a token",
+    "no token, no call",
+)
+@pytest.mark.spec(
+    "rp-typescript-client",
+    "A server may ask the client for a refusal instead of a network error or a call without a token",
+    "a token given, the call is sent",
+)
+@pytest.mark.spec(
+    "rp-typescript-client",
+    "The client keeps the service's version rules",
+    "an answer without a version",
+)
+@pytest.mark.spec(
+    "rp-typescript-client",
     "A raw body may be streamed",
     "a browser's multipart upload passed on as a stream",
 )

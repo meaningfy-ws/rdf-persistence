@@ -33,6 +33,7 @@ EXPORTS = {
     "ApiError",
     "orThrow",
     "versionOf",
+    "maybeVersionOf",
     "memberIdOf",
     "pages",
     "offsetPages",

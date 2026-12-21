@@ -10,14 +10,34 @@ export interface RpClientOptions {
   /** Gives the bearer token for a request, or nothing. */
   token?: () => string | undefined | Promise<string | undefined>;
   fetch?: typeof fetch;
+  /** `"api-error"`: a network failure (a `TypeError` of `fetch`) is thrown as an `ApiError` 503 holding it as `cause`. */
+  networkErrorsAs?: "throw" | "api-error";
+  /** `true`: a call with no token throws an `ApiError` 401 and sends nothing. */
+  requireToken?: boolean;
 }
 
 /** A client over the paths of the served document, with the bearer token set on each request. */
 export function createRpClient<Paths extends {}>(options: RpClientOptions): Client<Paths, JsonMedia> {
   const { baseUrl, token } = options;
+  const send = options.fetch ?? ((request: Request) => globalThis.fetch(request));
   const client = createClient<Paths, JsonMedia>({
     baseUrl,
-    ...(options.fetch ? { fetch: options.fetch } : {}),
+    ...(options.networkErrorsAs === "api-error"
+      ? {
+          fetch: async (request: Request) => {
+            try {
+              return await send(request);
+            } catch (cause) {
+              if (cause instanceof TypeError) {
+                throw new ApiError(503, undefined, `network failure: ${cause.message}`, { cause });
+              }
+              throw cause;
+            }
+          },
+        }
+      : options.fetch
+        ? { fetch: options.fetch }
+        : {}),
   });
   if (token) {
     const bearer: Middleware = {
@@ -32,6 +52,16 @@ export function createRpClient<Paths extends {}>(options: RpClientOptions): Clie
       },
     };
     client.use(bearer);
+  }
+  if (options.requireToken) {
+    client.use({
+      onRequest({ request }) {
+        if (!request.headers.has("Authorization")) {
+          throw new ApiError(401, undefined, `no token for ${request.method} ${request.url}`);
+        }
+        return request;
+      },
+    });
   }
   return client;
 }
@@ -53,8 +83,8 @@ export class ApiError extends Error {
   readonly body: unknown;
   readonly problem?: Problem;
 
-  constructor(status: number, body: unknown, message?: string) {
-    super(message ?? (isProblem(body) ? `${body.title} (${status})` : `HTTP ${status}`));
+  constructor(status: number, body: unknown, message?: string, options?: { cause?: unknown }) {
+    super(message ?? (isProblem(body) ? `${body.title} (${status})` : `HTTP ${status}`), options);
     this.name = "ApiError";
     this.status = status;
     this.body = body;
@@ -72,10 +102,15 @@ export function orThrow<T>(result: { data?: T; error?: unknown; response: Respon
   return result.data as T;
 }
 
-/** The `ETag` as sent (quoted), to give back as `If-Match`. */
+/** The `ETag` as sent (quoted), or `undefined` when the answer has none. */
+export function maybeVersionOf(response: Response): string | undefined {
+  return response.headers.get("ETag") ?? undefined;
+}
+
+/** The `ETag` as sent (quoted), to give back as `If-Match`; an answer without one throws. */
 export function versionOf(response: Response): string {
-  const etag = response.headers.get("ETag");
-  if (etag === null) {
+  const etag = maybeVersionOf(response);
+  if (etag === undefined) {
     throw new ApiError(response.status, undefined, `no ETag on ${response.url}`);
   }
   return etag;

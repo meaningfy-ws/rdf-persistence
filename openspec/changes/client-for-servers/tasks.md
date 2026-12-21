@@ -98,7 +98,7 @@ GitNexus `impact` on the stage's edited symbols (stage 1: `_write_typescript`, `
   | TC-1.3e | a stream of 3 chunks with length 300, sent through the client to a `node:http` loopback server the run test starts, which records the request headers | `content-length: 300` received and no `transfer-encoding: chunked`; if not, the task stops (design error matrix) |
 
   Spec: `rp-typescript-client` "A raw body may be streamed" (all three scenarios).
-- [ ] 1.4 Server options and `maybeVersionOf` ([D-5](design.md#d-5); Q-4 to Q-6 answered), after
+- [x] 1.4 Server options and `maybeVersionOf` ([D-5](design.md#d-5); Q-4 to Q-6 answered), after
   1.3 (same template) *(manifest input: the template)*. Tier client lane and generator unit. Files:
   the template (`RpClientOptions`, `createRpClient`, `ApiError` constructor, `maybeVersionOf`);
   `tests/generator/unit/test_typescript_client_module.py` (`EXPORTS` gains `maybeVersionOf`).
