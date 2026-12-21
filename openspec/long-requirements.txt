@@ -32,7 +32,7 @@ change:model-extension:rp-discussion/spec.md:A comment may be anchored to part o
 change:model-extension:rp-generation/spec.md:A declared extension of a toolkit class is checked
 change:model-extension:rp-metamodel/spec.md:The metamodel holds the Web Annotation anchor
 change:model-extension:rp-service-api/spec.md:An aggregate's history is served in PROV-O
-change:search-in-list-screens:rp-service-api/spec.md:A listing matches a text in any of several string slots
+spec:rp-service-api:A listing matches a text in any of several string slots
 change:search:rp-catalogue/spec.md:Search finds aggregates by the words in their text
 change:search:rp-metamodel/spec.md:A class marks its search slots
 change:search:rp-service-api/spec.md:The router serves a search across types
