@@ -11,9 +11,10 @@ from pathlib import Path
 
 import pytest
 
-from rdf_persistence import DEFAULT_IRIS, InvalidIri, Iris, JwksTokenVerifier, install_mcp
+from rdf_persistence import DEFAULT_IRIS, InvalidIri, Iris, JwksTokenVerifier
 from rdf_persistence.access.domain.generated.rp_access import Action
 from rdf_persistence.access.services.tokens import TokenVerifier
+from rdf_persistence.api import install_mcp
 from rdf_persistence.api.entrypoints.generated.settings.rp_api_settings import ToolkitSettings
 from rdf_persistence.iris.services.generated.rp_iris_services import IriPolicy
 from rdf_persistence.testkit.tokens import ISSUER
@@ -239,9 +240,9 @@ def test_without_the_extra_the_message_names_it(
 
 def test_importing_the_package_does_not_import_the_sdk() -> None:  # TC-1.6-10
     probe = (
-        "import sys, rdf_persistence;"
-        "assert 'mcp' not in sys.modules, 'mcp loaded by import rdf_persistence';"
-        "rdf_persistence.install_mcp;"
+        "import sys, rdf_persistence, rdf_persistence.api;"
+        "assert 'mcp' not in sys.modules, 'mcp loaded by import rdf_persistence.api';"
+        "rdf_persistence.api.install_mcp;"
         "assert 'mcp' not in sys.modules, 'mcp loaded by the name install_mcp'"
     )
     done = subprocess.run(

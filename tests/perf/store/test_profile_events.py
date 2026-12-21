@@ -13,7 +13,8 @@ from dataclasses import dataclass
 import httpx
 import pytest
 
-from rdf_persistence import FusekiStore, ToolkitSettings
+from rdf_persistence import FusekiStore
+from rdf_persistence.api import ToolkitSettings
 from rdf_persistence.events.adapters.generated.settings.rp_events_settings import EventSettings
 from rdf_persistence.testkit import InMemoryBroker, InMemoryEventBus, open_event_stream
 from tests.perf.store.profile_support import Timing, book_of, timed

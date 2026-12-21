@@ -19,7 +19,8 @@ from pydantic import create_model
 from pytest_bdd import given, parsers, scenarios, then, when
 from rdflib import RDF, URIRef
 
-from rdf_persistence import Conflict, InUse, Problem
+from rdf_persistence import Conflict, InUse
+from rdf_persistence.api import Problem
 from rdf_persistence.persistence.services.session import Session
 from rdf_persistence.schema.services import vocabulary as v
 from rdf_persistence.testkit import FakeStore, fake_session

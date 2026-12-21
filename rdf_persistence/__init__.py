@@ -346,65 +346,14 @@ if TYPE_CHECKING:  # what the lazy names are, for type checkers and editors
         load_role_definitions as load_role_definitions,
     )
     from rdf_persistence.access.services.tokens import TokenVerifier as TokenVerifier
-    from rdf_persistence.api.entrypoints.environment import settings_from_env as settings_from_env
     from rdf_persistence.api.entrypoints.file_commit import AfterCommit as AfterCommit
-    from rdf_persistence.api.entrypoints.generated.rp_api_entrypoints import (
-        Authorised as Authorised,
-    )
     from rdf_persistence.api.entrypoints.generated.rp_api_entrypoints import (
         FileChange as FileChange,
     )
     from rdf_persistence.api.entrypoints.generated.rp_api_entrypoints import (
         FileCommit as FileCommit,
     )
-    from rdf_persistence.api.entrypoints.generated.rp_api_entrypoints import (
-        LabelUpdate as LabelUpdate,
-    )
-    from rdf_persistence.api.entrypoints.generated.rp_api_entrypoints import (
-        MemberPage as MemberPage,
-    )
-    from rdf_persistence.api.entrypoints.generated.rp_api_entrypoints import (
-        Problem as Problem,
-    )
-    from rdf_persistence.api.entrypoints.generated.rp_api_entrypoints import (
-        ProblemKind as ProblemKind,
-    )
-    from rdf_persistence.api.entrypoints.generated.rp_api_entrypoints import (
-        ReferrerPage as ReferrerPage,
-    )
-    from rdf_persistence.api.entrypoints.generated.rp_api_entrypoints import (
-        TenantCreate as TenantCreate,
-    )
-    from rdf_persistence.api.entrypoints.generated.rp_api_entrypoints import (
-        WriteBatch as WriteBatch,
-    )
-    from rdf_persistence.api.entrypoints.generated.rp_api_entrypoints import (
-        WriteBatchResult as WriteBatchResult,
-    )
-    from rdf_persistence.api.entrypoints.generated.rp_api_entrypoints import (
-        WriteOperation as WriteOperation,
-    )
-    from rdf_persistence.api.entrypoints.generated.rp_api_entrypoints import (
-        WriteResult as WriteResult,
-    )
-    from rdf_persistence.api.entrypoints.generated.settings.rp_api_settings import (
-        SseSettings as SseSettings,
-    )
-    from rdf_persistence.api.entrypoints.generated.settings.rp_api_settings import (
-        ToolkitSettings as ToolkitSettings,
-    )
-    from rdf_persistence.api.entrypoints.kit import ServiceKit as ServiceKit
-    from rdf_persistence.api.entrypoints.mcp_server import install_mcp as install_mcp
-    from rdf_persistence.api.entrypoints.negotiation import (
-        expected_version as expected_version,
-    )
-    from rdf_persistence.api.entrypoints.negotiation import (
-        matched_version as matched_version,
-    )
-    from rdf_persistence.api.entrypoints.router import limited_body as limited_body
-    from rdf_persistence.api.entrypoints.service import install_service as install_service
     from rdf_persistence.api.services.file_hooks import FileValidator as FileValidator
-    from rdf_persistence.api.services.file_removal import remove_with_files as remove_with_files
     from rdf_persistence.collaboration.services.aggregate_validators import (
         aggregate_rules as aggregate_rules,
     )
@@ -589,7 +538,6 @@ _SCHEMA = "rdf_persistence.schema.services.schema"
 _SERVED_STRUCTURE = "rdf_persistence.schema.services.served_structure"
 _SERVICE_VIEWS = "rdf_persistence.schema.services.service_views"
 _API_MODELS = f"{_API_ENTRYPOINTS}.generated.rp_api_entrypoints"
-_API_SETTINGS_MODELS = f"{_API_ENTRYPOINTS}.generated.settings.rp_api_settings"
 _PERSISTENCE = "rdf_persistence.persistence.services"
 _PERSISTENCE_MODELS = f"{_PERSISTENCE}.generated.rp_persistence_services"
 _LIMIT_MODELS = f"{_PERSISTENCE}.generated.settings.rp_persistence_settings"
@@ -598,31 +546,12 @@ _LAZY_MODULES = {
     "LimitSettings": _LIMIT_MODELS,
     **dict.fromkeys(("DirectorySettings", "JwksSettings"), _ACCESS_SETTINGS_MODELS),
     "EventSettings": _EVENTS_SETTINGS_MODELS,
-    **dict.fromkeys(("SseSettings", "ToolkitSettings"), _API_SETTINGS_MODELS),
-    "settings_from_env": f"{_API_ENTRYPOINTS}.environment",
     **dict.fromkeys(
         ("AccountSummary", "CallerAccess", "GrantSet", "VerifiedCaller", "Visibility"),
         _ACCESS_MODELS,
     ),
     **dict.fromkeys(("TenantDump", "TenantSummary"), _TENANCY_MODELS),
-    **dict.fromkeys(
-        (
-            "Authorised",
-            "FileChange",
-            "FileCommit",
-            "LabelUpdate",
-            "MemberPage",
-            "Problem",
-            "ProblemKind",
-            "ReferrerPage",
-            "TenantCreate",
-            "WriteBatch",
-            "WriteBatchResult",
-            "WriteOperation",
-            "WriteResult",
-        ),
-        _API_MODELS,
-    ),
+    **dict.fromkeys(("FileChange", "FileCommit"), _API_MODELS),
     "EventEnvelope": _EVENTS_MODELS,
     **dict.fromkeys(
         ("MemberList", "PrefixEntry", "PrefixList", "Referrer", "ReferrerList"),
@@ -636,11 +565,6 @@ _LAZY_MODULES = {
     "S3FileStore": _S3,
     "ZitadelIdentity": f"{_ACCESS_ADAPTERS}.zitadel",
     "zitadel_roles_claim": f"{_ACCESS_ADAPTERS}.zitadel",
-    "install_mcp": f"{_API_ENTRYPOINTS}.mcp_server",
-    "install_service": f"{_API_ENTRYPOINTS}.service",
-    "ServiceKit": f"{_API_ENTRYPOINTS}.kit",
-    "limited_body": f"{_API_ENTRYPOINTS}.router",
-    **dict.fromkeys(("expected_version", "matched_version"), f"{_API_ENTRYPOINTS}.negotiation"),
     **dict.fromkeys(("Identity", "NoIdentity"), f"{_ACCESS}.identity"),
     **dict.fromkeys(("DEFAULT_IRIS", "Iris"), _IRIS),
     "IdSource": _IRI_POLICY,
@@ -668,7 +592,6 @@ _LAZY_MODULES = {
     "sweep_tenant": f"{_TENANCY}.tenant_sweep",
     "AfterCommit": f"{_API_ENTRYPOINTS}.file_commit",
     "FileValidator": f"{_API_SERVICES}.file_hooks",
-    "remove_with_files": f"{_API_SERVICES}.file_removal",
     "Tenancy": f"{_TENANCY}.tenancy",
     "GrantValidator": f"{_TENANCY}.tenancy",
     "RootValidator": f"{_TENANCY}.tenancy",

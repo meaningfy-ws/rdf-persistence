@@ -3,7 +3,7 @@
 import pytest
 from pydantic import ValidationError
 
-from rdf_persistence import MemberPage
+from rdf_persistence.api import MemberPage
 from rdf_persistence.persistence.services.generated.rp_persistence_services import Page
 
 pytestmark = pytest.mark.spec(

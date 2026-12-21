@@ -4,8 +4,8 @@ from contextlib import aclosing
 
 import pytest
 
-from rdf_persistence import Authorised
 from rdf_persistence.access.domain.generated.rp_access import Action
+from rdf_persistence.api import Authorised
 from rdf_persistence.core.domain.exceptions import BadQuery, NotFound
 from tests.fixtures.library.domain.generated.books import Book, Magazine, SpecialIssue
 from tests.scene import Scene, ban_reading

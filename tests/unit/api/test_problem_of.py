@@ -4,7 +4,8 @@ import logging
 
 import pytest
 
-from rdf_persistence import Problem, RuleRefusal
+from rdf_persistence import RuleRefusal
+from rdf_persistence.api import Problem
 from rdf_persistence.api.entrypoints.problems import problem_of
 from rdf_persistence.core.domain import exceptions
 from tests.fixtures.library.services.generated.library_problems import HeldKeyProblem

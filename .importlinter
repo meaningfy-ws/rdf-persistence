@@ -136,6 +136,14 @@ forbidden_modules =
     testcontainers
     linkml
 
+[importlinter:contract:testkit-never-imports-the-service-face]
+name = the testkit imports nothing of the api theme, directly or through a chain (public-faces DEC-1)
+type = forbidden
+source_modules =
+    rdf_persistence.testkit
+forbidden_modules =
+    rdf_persistence.api
+
 [importlinter:contract:works-without-the-generate-extra]
 name = what runs without the generate extra imports no linkml (only linkml_runtime)
 ; The freshness plugin, the manifest comparison, the configuration and the schema helpers are

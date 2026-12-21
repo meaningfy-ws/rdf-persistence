@@ -18,17 +18,15 @@ from rdf_persistence import (
     IdSource,
     JwksTokenVerifier,
     Principal,
-    Problem,
     RuleRefusal,
-    ServiceKit,
     ServiceSettings,
     Store,
-    TenantCreate,
     UnitOfWork,
     Workflows,
     load_role_definitions,
 )
 from rdf_persistence.access.services.policy import AccessPolicy
+from rdf_persistence.api import Problem, ServiceKit, TenantCreate
 from rdf_persistence.api.entrypoints.generated.settings.rp_api_settings import ToolkitSettings
 from rdf_persistence.api.entrypoints.service import install_service
 from rdf_persistence.collaboration.services.rule_types import (

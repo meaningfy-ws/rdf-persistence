@@ -8,8 +8,9 @@ from typing import Any
 
 import pytest
 
-from rdf_persistence import Authorised, Forbidden, InvalidBody, NotFound
+from rdf_persistence import Forbidden, InvalidBody, NotFound
 from rdf_persistence.access.domain.generated.rp_access import Action
+from rdf_persistence.api import Authorised
 from rdf_persistence.persistence.services.generated.rp_persistence_services import (
     PlannedWrite,
     WriteMethod,

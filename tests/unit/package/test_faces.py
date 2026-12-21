@@ -67,6 +67,15 @@ def _eager_pairs(path: Path) -> set[tuple[str, str]]:
     return pairs
 
 
+def test_no_name_is_on_both_faces():
+    assert not set(SERVICE_NAMES) & set(root_face.__all__)
+
+
+def test_a_moved_name_is_not_on_the_root():
+    with pytest.raises(AttributeError):
+        root_face.install_service  # noqa: B018
+
+
 def test_root_all_is_eager_names_plus_table():
     eager = {name for _, name in _eager_pairs(ROOT)}
     assert not eager & set(root_face._LAZY_MODULES)
