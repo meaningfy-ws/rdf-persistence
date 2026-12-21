@@ -4,10 +4,8 @@ import { useEffect, useRef, useState } from "react";
 import { useParams } from "react-router";
 
 import type { paths } from "../api/paths";
-import { useResource } from "../domain/generated/rp_react";
-import { ApiError, createRpClient, orThrow, versionOf } from "../domain/generated/rp_client";
-
-const client = createRpClient<paths>({ baseUrl: location.origin, token: () => sessionStorage.getItem("rp-token") ?? undefined });
+import { useRefresh, useResource, useRpClient } from "../domain/generated/rp_react";
+import { ApiError, orThrow, versionOf } from "../domain/generated/rp_client";
 // end::client[]
 
 // tag::save[]
@@ -15,6 +13,8 @@ const client = createRpClient<paths>({ baseUrl: location.origin, token: () => se
 export function Assignees() {
   const { t = "", id = "" } = useParams();
   const queries = useQueryClient();
+  const client = useRpClient<paths>();
+  const refresh = useRefresh();
   const book = useResource("Book", id);
   const [text, setText] = useState("");
   const [edited, setEdited] = useState(false);
@@ -50,7 +50,7 @@ export function Assignees() {
       orThrow(outcome);
       setVersion(versionOf(outcome.response));
       await queries.invalidateQueries({ queryKey: ["assignments", t, id] });
-      await queries.invalidateQueries({ queryKey: ["rp", "Book", "member", id] });
+      await refresh("Book", id);
       setMessage("Saved");
     } catch (error) {
       setFailed(true);
