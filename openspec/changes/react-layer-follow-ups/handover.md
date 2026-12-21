@@ -1,18 +1,17 @@
-# Hand-over: react-layer-follow-ups, after task 1.0
+# Hand-over: react-layer-follow-ups, after stage 1
 
 ## Done
-Task 1.0 (stage 1 start, D-1 re-grounded on the merged `client-for-servers`). Stage 1 is in progress
-on `feat/react-layer-follow-ups-1`; no stage PR yet.
+Stage 1, PR #1152 (merged by the merge command after this note).
+Merged PRs of this EPIC: none before it.
 
 ## Decided since the PLAN
-D-1, D-2, D-3 (evidence/decisions-log.md, Delivery decisions).
+D-1 to D-7 (evidence/decisions-log.md, Delivery decisions).
 
 ## Open
 none
 
 ## Next
-Stage 1, task 1.1. Read first: tasks.md §1, design.md D-2 to D-7.
+Stage 2, task 2.0. Read first: tasks.md §2, design.md D-8 to D-11, specs/rp-react-layer/spec.md. Stage 2 builders run one at a time in the stage worktree (D-2); the reference page's `#registry` and `#panels` are still to write.
 
 ## Prompt
-On feat/react-layer-follow-ups-1: Start on sonnet (guardrails §5). Act as the team lead. Deliver stage 1
-of openspec/changes/react-layer-follow-ups from handover.md.
+On feat/react-layer-follow-ups-2 (from origin/develop): Start on sonnet (guardrails §5). Act as the team lead. Deliver stage 2 of openspec/changes/react-layer-follow-ups from handover.md.
