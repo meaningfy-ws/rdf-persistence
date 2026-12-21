@@ -1,0 +1,54 @@
+
+## with fields
+POST /libraries/a5addbda-bb52-4e05-8157-4d94180afe8a/books/c90f072e-c093-4c9a-ac81-b9191b101b78/comments
+{"body_value": "Cite this", "fields": {"severity": "major"}}
+-> 201
+{
+ "created": "2026-12-21T15:08:55.510641Z",
+ "creator": "https://idp.test/users/pat",
+ "id": "https://example.org/library/libraries/a5addbda-bb52-4e05-8157-4d94180afe8a/rp-comments/8b293439-b063-4333-b843-f950e93ebf61",
+ "has_target": "https://example.org/library/libraries/a5addbda-bb52-4e05-8157-4d94180afe8a/books/c90f072e-c093-4c9a-ac81-b9191b101b78",
+ "body_value": "Cite this",
+ "motivated_by": "commenting",
+ "severity": "major"
+}
+
+## without fields
+POST /libraries/a5addbda-bb52-4e05-8157-4d94180afe8a/books/c90f072e-c093-4c9a-ac81-b9191b101b78/comments
+{"body_value": "Plain"}
+-> 201
+{
+ "created": "2026-12-21T15:08:55.553940Z",
+ "creator": "https://idp.test/users/pat",
+ "id": "https://example.org/library/libraries/a5addbda-bb52-4e05-8157-4d94180afe8a/rp-comments/ec6b9ee0-3f54-498a-a448-e4c20780e856",
+ "has_target": "https://example.org/library/libraries/a5addbda-bb52-4e05-8157-4d94180afe8a/books/c90f072e-c093-4c9a-ac81-b9191b101b78",
+ "body_value": "Plain",
+ "motivated_by": "commenting"
+}
+
+## toolkit key in fields
+POST /libraries/a5addbda-bb52-4e05-8157-4d94180afe8a/books/c90f072e-c093-4c9a-ac81-b9191b101b78/comments
+{"body_value": "hi", "fields": {"body_value": "y"}}
+-> 422
+{
+ "type": "https://example.org/library/problems/invalid-body",
+ "title": "Invalid body",
+ "status": 422,
+ "detail": "fields.body_value: not a slot that ReviewComment adds"
+}
+
+## fields not an object
+POST /libraries/a5addbda-bb52-4e05-8157-4d94180afe8a/books/c90f072e-c093-4c9a-ac81-b9191b101b78/comments
+{"body_value": "hi", "fields": "major"}
+-> 422
+{
+ "type": "https://example.org/library/problems/invalid-body",
+ "title": "Invalid body",
+ "status": 422,
+ "detail": "fields must be an object"
+}
+
+## the thread
+ [["Cite this", "major"], ["Plain", null]]
+
+## openapi CommentRequest.fields: {'$ref': '#/components/schemas/ReviewComment', 'description': "The values of the slots the schema's declared extension of the comment adds, as a JSON object; a key the extension does not add is refused."}
