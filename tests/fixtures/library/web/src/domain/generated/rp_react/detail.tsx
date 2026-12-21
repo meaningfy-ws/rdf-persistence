@@ -7,7 +7,7 @@ import type { ReactNode } from "react";
 import { ApiError } from "../rp_client";
 import type { InUseProblem, Referrer } from "../rp_service";
 import { useBehaviour } from "./behaviour";
-import { SILENT, asText, knownViewer, referenceId, refusalOf } from "./common";
+import { SILENT, asText, knownViewer, referenceId, refusalOf, stateName } from "./common";
 import type { Json } from "./common";
 import { useRemove, useResource } from "./hooks";
 import { useRegistered, useRenderers } from "./layer";
@@ -17,7 +17,7 @@ import type { Field, Group } from "./shapes";
 
 // The detail (react-layer D-8): a member's fields by group, viewers honoured, with Edit and Delete as the
 // caller's `Allowed-Actions` allow. A delete refused as in use lists the referrers. No class name, key or role
-// is written here.
+// is written here, except the one toolkit key `workflow_status`, shown as its state's name.
 
 export interface ResourceDetailProps {
   className: string;
@@ -56,6 +56,7 @@ function Value({ field, value, onOpen }: { field: Field; value: unknown; onOpen:
     if (unknown) console.warn(`${field.key}: the viewer ${field.viewer} is not one of the layer's; using the default`);
   }, [unknown, field.key, field.viewer]);
   if (viewer !== undefined) return createElement(viewer, { field, value });
+  if (field.key === "workflow_status") return <>{stateName(value)}</>;
   const list = items(value);
   switch (field.kind) {
     case "langText":

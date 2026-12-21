@@ -6,7 +6,7 @@ import { useMemo, useState } from "react";
 import { ApiError } from "../rp_client";
 import type { ServedWorkflows, ThreadPage, TransitionPage } from "../rp_service";
 import { useBehaviour } from "./behaviour";
-import { SILENT, refusalOf } from "./common";
+import { SILENT, refusalOf, stateName } from "./common";
 import type { Refused } from "./common";
 import { useComment, useHasRoute, useMove, useResource, useSubList } from "./hooks";
 import { Refusal } from "./refusal";
@@ -20,10 +20,6 @@ const THREAD_LIMIT = 50;
 /** The last segment of an IRI, after `/` or `#`: the name of a workflow state. */
 const lastSegment = (iri: unknown): string =>
   typeof iri === "string" ? (iri.split(/[/#]/).filter((part) => part.length > 0).pop() ?? "") : "";
-
-/** The name of a workflow state as served: an IRI, a fragment IRI or a CURIE (`review:draft`) all give `draft`. */
-const stateName = (served: unknown): string =>
-  typeof served === "string" ? (served.split(/[/#:]/).filter((part) => part.length > 0).pop() ?? "") : "";
 
 type Edge = NonNullable<NonNullable<ServedWorkflows["workflows"]>[number]["workflow_transitions"]>[number];
 

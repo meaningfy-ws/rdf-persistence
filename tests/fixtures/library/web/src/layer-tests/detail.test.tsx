@@ -162,6 +162,26 @@ describe("the fields", () => {
     expect(warnings(), "a later render does not warn again").toHaveLength(1);
   });
 
+  // react-layer-follow-ups D-7
+  it.each([
+    ["a CURIE", "review:in_review"],
+    ["a fragment IRI", "https://ex.org/wf/review#in_review"],
+    ["a path IRI", "https://ex.org/wf/review/in_review"],
+  ])("shows the workflow status as the state's name, served as %s", async (_form, served) => {
+    mount({ [`GET ${BOOK_PATH}`]: read({ ...BOOK, workflow_status: served }) });
+    const state = await screen.findByTestId("rp-field-workflow_status");
+    expect(within(state).getByText("in_review").tagName, "the name alone").toBe("DD");
+  });
+
+  it("lets the application's viewer win over the state's name", async () => {
+    const shapes = SHAPES.replaceAll('sh:name "Workflow status" ;', `sh:name "Workflow status" ; <${SHUI}viewer> <${SHUI}LabelViewer> ;`);
+    mount(
+      { [`GET ${BOOK_PATH}`]: read({ ...BOOK, workflow_status: "review:in_review" }) },
+      { model: { shapes, context: CONTEXT }, renderers: { byViewer: { label: ({ value }) => <em data-testid="viewed">{String(value)}</em> } } },
+    );
+    expect((await screen.findByTestId("viewed")).textContent, "the viewer's output, whole").toBe("review:in_review");
+  });
+
   // TC-2.5-6
   it("shows a language text with its language, and a part as its count and labels", async () => {
     const body = {

@@ -547,11 +547,11 @@
     },
     {
       "path": "rdf_persistence_generation/templates/typescript/rp_react/common.ts",
-      "sha256": "e5b0e60a343cd285b4036a519de12bb4b452e99968c1fe8612253edb2f577dc2"
+      "sha256": "c2f03c21aed4ce40a68dc0e19b4b727b9e28a4f1aef8ba0866c5d6ec528fb2db"
     },
     {
       "path": "rdf_persistence_generation/templates/typescript/rp_react/detail.tsx",
-      "sha256": "1a3be2948f66876d87230034e4285d467def1bb7ba1a16c21582226cf5d53d35"
+      "sha256": "e29131b6ff7024eaa2dc43559804d15ad6a2758d525df2ca64f4da06624a2da3"
     },
     {
       "path": "rdf_persistence_generation/templates/typescript/rp_react/fields.tsx",
@@ -583,7 +583,7 @@
     },
     {
       "path": "rdf_persistence_generation/templates/typescript/rp_react/panels.tsx",
-      "sha256": "8334d0585031b693a45861d7175ec33ff9aff18b0762f51ee130f9e04faee2eb"
+      "sha256": "2b2f95a5b27a21ab67d871e9a4edb6cb452a3bc42232f97bf1073c661b426a78"
     },
     {
       "path": "rdf_persistence_generation/templates/typescript/rp_react/provider.tsx",
@@ -1197,11 +1197,11 @@
     },
     {
       "path": "web/src/domain/generated/rp_react/common.ts",
-      "sha256": "5d30395778d31fee66df2bcd7dbb608f14f8d14c52ead51aa9d15e0ea8aabc3f"
+      "sha256": "3170478ddccfcca65bad658512b81cc0263993d3855ae3c28ec74051efc30452"
     },
     {
       "path": "web/src/domain/generated/rp_react/detail.tsx",
-      "sha256": "7f7d1967e17e5732b1fd8490db052863ba11c7edd7ff2d40305285ed585047fc"
+      "sha256": "e219a31d18831337397c453d9adc36443f34860261f8b05705e5ece57fc44b4e"
     },
     {
       "path": "web/src/domain/generated/rp_react/fields.tsx",
@@ -1233,7 +1233,7 @@
     },
     {
       "path": "web/src/domain/generated/rp_react/panels.tsx",
-      "sha256": "e4f7dbac3ae5267f29c8ed3efa854e10882880009c3f46c05150c3ec38265911"
+      "sha256": "558a8b277ae5494b7756581ad496a7b02c07135a19e9ec2d4f1244ee99904a2c"
     },
     {
       "path": "web/src/domain/generated/rp_react/provider.tsx",

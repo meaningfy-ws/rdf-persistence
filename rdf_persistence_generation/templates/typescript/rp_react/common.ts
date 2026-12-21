@@ -32,6 +32,10 @@ export function referenceId(value: unknown): string | undefined {
   return id === "" ? undefined : id;
 }
 
+/** The name of a workflow state as served: an IRI, a fragment IRI or a CURIE (`review:draft`) all give `draft`. */
+export const stateName = (served: unknown): string =>
+  typeof served === "string" ? (served.split(/[/#:]/).filter((part) => part.length > 0).pop() ?? "") : "";
+
 // ---- the editors and viewers
 
 // The kind each editor name stands for, held equal to the generator's form terms by a test.
