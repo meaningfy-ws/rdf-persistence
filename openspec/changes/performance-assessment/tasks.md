@@ -95,7 +95,7 @@ so no GitNexus `impact` is run.
     posts each comment, and adds the links to `evidence/profile.md`.
   - Done when: *Ranked findings* and *Issue drafts* complete; the owner's approval and the issue links recorded.
 
-- [ ] 1.11 **Close** (lead) · DEC-13 · DEC-14
+- [x] 1.11 **Close** (lead) · DEC-13 · DEC-14
   - Steps: `git diff develop --stat` lists only the four new files and this change's folder;
     `git diff develop -- tests/perf/store/test_catalogue_budgets.py tests/perf/test_write_costs.py`
     is empty; `make lint check-quality`, `make check-all`; `openspec validate performance-assessment --strict`;
@@ -104,7 +104,7 @@ so no GitNexus `impact` is run.
 
 ## Roadmap
 
-- [x] 1.1 · [x] 1.2 · [x] 1.3 · [x] 1.5 (parallel) · [x] 1.4 · [x] 1.6 · [x] 1.7 · [x] 1.8 · [x] 1.9 · [ ] 1.10 (drafts written; owner approval pending) · [ ] 1.11
+- [x] 1.1 · [x] 1.2 · [x] 1.3 · [x] 1.5 (parallel) · [x] 1.4 · [x] 1.6 · [x] 1.7 · [x] 1.8 · [x] 1.9 · [ ] 1.10 (drafts written; owner approval pending) · [x] 1.11
 
 ## Verification
 
