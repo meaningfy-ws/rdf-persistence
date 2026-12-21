@@ -9,11 +9,12 @@ Nothing is built yet: the change is planned and gated (`design.md`, `tasks.md`, 
 Nothing. Owner questions Q-1 to Q-6 are each taken as recommended.
 
 ## Open
-- No open owner question.
-- Task 1.1 re-grounds the anchors and the **Assumed:** rows on the `split-the-themes` merge
-  commit; any drift goes back to the planner.
+none
 
 ## Next
+Task 1.1 re-grounds the anchors and the **Assumed:** rows on the `split-the-themes` merge
+commit; any drift goes back to the planner.
+
 Stage 1: two faces (tasks 1.1 to 1.12 of `tasks.md`), branch `feat/public-faces-1`, then stage 2:
 the default for `rules`. Both stages ship in one release (DEC-8).
 
