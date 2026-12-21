@@ -102,7 +102,7 @@ If `split-the-themes` has landed, find each item by its symbol in the design's a
   - Keep: `refuse_values_not_of_the_slot` and `find_items` imported in `aggregate_validators.py`.
   - Done when: both tests are green and the search finds no importer of the removed names.
 
-- [ ] 1.14 Close the stage (lead) · DEC-8 · [D-1](design.md#d-1)
+- [x] 1.14 Close the stage (lead) · DEC-8 · [D-1](design.md#d-1)
   - Files: none of code; the issues and, if the owner agrees (design, Open questions 4), one CHANGELOG *Unreleased* *Changed* line for DEC-7.
   - Steps: after the last code edit, reindex (slot granted) and `detect_changes`; `make check-all` once (no adapter changed, so no `make test-containers`); check the scenario map rows for the tests of 1.1 to 1.6 and 1.8; review set per `develop/agents.adoc`, the reviewer comparing D-9's text; the PR into `develop`; then the issues per DEC-8: close #692, tick the done items of #1057, #949, #698, which stay open with their left-over and cut items; note on `split-the-themes` task 4.2 that S11 is done (RISK-2).
   - Done when: `make check-all` is green, the PR is merged, #692 is closed.
