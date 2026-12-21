@@ -1511,6 +1511,8 @@ collections_of(iri: str) -> MemberList
 comment(iri: str, text: str, *, audience: Sequence[str] = (), references: Sequence[str] = (), reply_to: str | None = None, command: PostComment | None = None, anchor: Anchor | None = None, transaction: Transaction | None = None) -> str
 # The comments on ``iri`` that the caller sees, oldest first, a reply naming its parent.
 thread(iri: str) -> list[Comment]
+# One page of the activities that generated or invalidated a version of the aggregate ``iri``, oldest first, ties by IRI, each in its most specific class and holding only ``iri``'s parts.
+history(iri: str, *, limit: int = 50, offset: int = 0) -> History
 # Move the aggregate ``iri`` to the state named ``to`` and return its new version.
 transition(iri: str, to: str, *, if_version: str, comment: str | None = None, command: Transition | None = None) -> str
 # The moves of ``iri``, oldest first.
@@ -3612,6 +3614,8 @@ heads(iris: Sequence[str]) -> list[AggregateHead]
 graphs_with(predicate: URIRef, obj: URIRef | Literal | None = None) -> dict[str, Graph]
 # The activities of the provenance graph typed ``type_iri`` that have the statement ``(activity, predicate, obj)``, each with all its own statements and those of its generations and invalidations, one ``Graph`` per activity, keyed by its IRI.
 activities(type_iri: URIRef, predicate: URIRef, obj: URIRef, *, entity: URIRef | None = None) -> dict[str, Graph]
+# One page of the activities of the provenance graph that generated or invalidated a version of the aggregate ``iri``, oldest first by start time and then IRI as the page is selected: the graphs by activity IRI, unordered (the caller orders them), each with its own statements and those of its generations and invalidations (the relay plumbing left out), and the number of activities the page selected.
+history(iri: str, *, limit: int, offset: int) -> tuple[dict[str, Graph], int]
 # The activities of the provenance graph that wait to be relayed, each with its own statements and those of its parts (the relay plumbing left out), by ``pendingSince`` and then by IRI.
 pending_activities() -> list[tuple[str, Graph]]
 # The activities relayed no earlier than the activity ``iri`` and no earlier than ``now - window``, ``iri`` itself left out, each with its own statements and those of its parts (the relay plumbing left out), by ``relayedAt`` and then by IRI; ``None`` when ``iri`` is unknown, was never relayed (or its mark is no timestamp), or was relayed before the window.

@@ -14,6 +14,7 @@ from rdf_persistence.access.adapters.generated.callers.rp_access_callers import 
     CallerAccess,
     VerifiedCaller,
 )
+from rdf_persistence.access.domain.generated.rp_access import Action
 from rdf_persistence.access.services.policy import AccessPolicy
 from rdf_persistence.collaboration.domain.generated.rp_discussion import (
     Anchor,
@@ -21,9 +22,14 @@ from rdf_persistence.collaboration.domain.generated.rp_discussion import (
     PostComment,
 )
 from rdf_persistence.collaboration.domain.generated.rp_workflow import Assignment, Transition
+from rdf_persistence.collaboration.services.aggregate_activities import (
+    activity_decoder,
+    aggregate_history,
+)
 from rdf_persistence.collaboration.services.assignments import AccessOf, Assignments
 from rdf_persistence.collaboration.services.discussion import Discussion
 from rdf_persistence.collaboration.services.generated.rp_collaboration_services import (
+    History,
     MemberList,
     ReferrerList,
 )
@@ -32,8 +38,10 @@ from rdf_persistence.collaboration.services.reference_collections import Referen
 from rdf_persistence.collaboration.services.referrer_reads import ReferrerReads
 from rdf_persistence.collaboration.services.transitions import Transitions
 from rdf_persistence.collaboration.services.workflows import Workflows
+from rdf_persistence.core.domain.exceptions import InvalidBody, NotFound
 from rdf_persistence.iris.services.iris import Iris
 from rdf_persistence.persistence.services.generated.rows.rp_persistence_rows import ReferrerRow
+from rdf_persistence.persistence.services.list_request import PAGE
 from rdf_persistence.persistence.services.listing import Listings
 from rdf_persistence.persistence.services.mapper import GeneratedModels, Mapper
 from rdf_persistence.persistence.services.session import Session
@@ -63,6 +71,7 @@ class Collaboration:
         self._policy = policy
         self._iris = iris
         self._mapper = mapper
+        self._models = models
         self._caller = caller
         self._access = access
         self._collections = ReferenceCollections(
@@ -205,6 +214,31 @@ class Collaboration:
         The ``Raises`` are those of ``Discussion.thread``.
         """
         return await self._discussion.thread(iri)
+
+    async def history(self, iri: str, *, limit: int = 50, offset: int = 0) -> History:
+        """One page of the activities that generated or invalidated a version of the aggregate ``iri``,
+        oldest first, ties by IRI, each in its most specific class and holding only ``iri``'s parts.
+
+        ``history_next_offset`` is set when the page was filled, even if an activity the schema's
+        class refuses was left out of it (logged at ``WARNING``).
+
+        Raises:
+            InvalidBody: ``limit`` is not between 1 and 200, or ``offset`` is negative.
+            NotFound: The caller can see nothing of ``iri``, or ``iri`` has no graph.
+            Forbidden: The caller may see ``iri`` but not read it.
+            DatabaseGone: The tenant database does not exist.
+        """
+        if not 1 <= limit <= PAGE or offset < 0:
+            raise InvalidBody(f"limit is between 1 and {PAGE} and offset is not negative")
+        self._policy.decide(self._caller, self._access, iri, Action.READ)
+        if not await self._session.heads([iri]):
+            raise NotFound(f"no graph for {iri}")
+        graphs, selected = await self._session.history(iri, limit=limit, offset=offset)
+        decode = activity_decoder(self._view, self._models, self._mapper)
+        return History(
+            history_activities=aggregate_history(graphs, iri, decode),
+            history_next_offset=offset + limit if selected == limit else None,
+        )
 
     async def transition(
         self,

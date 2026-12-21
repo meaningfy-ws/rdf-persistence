@@ -58,6 +58,11 @@ What each version asks of you beyond regenerating is in the upgrade notes,
   each call, and refuses at compile time a path, status or body the API does not have.
   `rdf_persistence.testkit` gains `serve_on_loopback`, `Loopback` and `LoopbackError` to serve an
   application on a loopback port (the `testkit` extra now carries `uvicorn`).
+- **`GET {member}/history`: the activities that changed an aggregate** (`model-extension` stage 2,
+  D-6). `Session.history` and `Collaboration.history` read them oldest first, paged; the route
+  answers a `HistoryPage` on every served root, under `read`, and `declined_routes` cannot decline
+  it. An activity its class refuses is skipped and logged at `WARNING`. Guide:
+  `howto/serve-collaboration-routes.adoc#history`.
 - **`feat`: the delete of a root takes the marked dependents with it** (`delete-with-referenced`,
   #967). A slot of a dependent class marked `rp_delete_with_referenced: true` makes a delete of the
   root it names remove the records that name it, in the same commit, under the caller's rights: a

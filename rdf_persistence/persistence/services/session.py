@@ -326,6 +326,19 @@ class Session:
         """
         return await self._outbox.activities(type_iri, predicate, obj, entity=entity)
 
+    async def history(self, iri: str, *, limit: int, offset: int) -> tuple[dict[str, Graph], int]:
+        """One page of the activities of the provenance graph that generated or invalidated a
+        version of the aggregate ``iri``, oldest first by start time and then IRI as the page is
+        selected: the graphs by activity IRI, unordered (the caller orders them), each with its own
+        statements and those of its generations and invalidations (the relay plumbing left out), and
+        the number of activities the page selected. No access is checked.
+
+        Raises:
+            SparqlError: ``iri`` could change the meaning of the query.
+            DatabaseGone: The tenant database does not exist.
+        """
+        return await self._outbox.history(iri, limit=limit, offset=offset)
+
     async def pending_activities(self) -> list[tuple[str, Graph]]:
         """The activities of the provenance graph that wait to be relayed, each with its own
         statements and those of its parts (the relay plumbing left out), by ``pendingSince`` and

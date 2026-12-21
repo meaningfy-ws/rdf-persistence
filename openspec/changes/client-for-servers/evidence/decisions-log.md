@@ -81,3 +81,7 @@
   under load with the thread message. A scope-free fix that keeps the old behaviour; the
   `rp-testkit` spec sentence follows. Gates run again on the fixed head (second restart after the
   merge of develop). Undo: join with `ceiling` again.
+- **D-18 (stage 2). Develop merged into the branch twice, the gates re-run each time.** Sibling
+  merges edited the same `CHANGELOG.md` hunk, so GitHub could not merge; each resolution kept both
+  entries. `merge-ready.sh` refuses a file change after the gate commit, so each merge commit is a
+  new gate commit. Undo: none.

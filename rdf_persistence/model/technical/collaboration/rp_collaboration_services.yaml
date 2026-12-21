@@ -16,6 +16,7 @@ imports:
   - linkml:types
   - rdf_persistence/model/rp_core
   - rdf_persistence/model/rp_prefixes
+  - rdf_persistence/model/rp_provenance
 annotations:
   module_kind: technical
   python_package: rdf_persistence.collaboration.services.generated
@@ -67,6 +68,20 @@ classes:
       - by_rule_iris
     slot_usage:
       hidden_count:
+        required: true
+  History:
+    title: History
+    description: >-
+      One page of an aggregate's history: the activities that generated or invalidated a version of
+      it, oldest first, each in the most specific activity class the schema knows and holding only
+      that aggregate's generations and invalidations; the offset of the next page when the page was
+      filled to its limit (model-extension D-6).
+    class_uri: rp:History
+    slots:
+      - history_activities
+      - history_next_offset
+    slot_usage:
+      history_activities:
         required: true
   PrefixEntry:
     title: Prefix entry
@@ -171,6 +186,19 @@ slots:
     slot_uri: rp:referrers
     range: Referrer
     multivalued: true
+  history_activities:
+    title: History activities
+    description: The activities of one page of the history, oldest first, ties by IRI.
+    slot_uri: rp:historyActivities
+    range: Activity
+    multivalued: true
+    inlined_as_list: true
+  history_next_offset:
+    title: History next offset
+    description: The offset of the next page of the history; absent when the page was not filled.
+    slot_uri: rp:historyNextOffset
+    range: integer
+    minimum_value: 1
   hidden_count:
     title: Hidden count
     description: The number of referrers or members the caller may not read, so are not listed.

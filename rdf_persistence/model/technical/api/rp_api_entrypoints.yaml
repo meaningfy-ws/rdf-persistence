@@ -377,6 +377,25 @@ classes:
       offset:
         required: true
 
+  HistoryPage:
+    title: History page
+    description: >-
+      One page of the history of an aggregate, oldest first: the activities that generated or
+      invalidated a version of it, each dumped as its own activity class (model-extension D-6).
+    class_uri: rp:HistoryPage
+    slots:
+      - items
+      - limit
+      - offset
+      - next_offset
+    slot_usage:
+      items:
+        required: true
+      limit:
+        required: true
+      offset:
+        required: true
+
   AssigneesRequest:
     title: Assignees request
     description: >-

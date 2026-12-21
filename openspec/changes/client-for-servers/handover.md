@@ -5,16 +5,19 @@ Stage 2 (tasks 2.1 to 2.4), PR #1143 (merged by the merge command after this not
 typed fake `rp_client_fake.ts`, the testkit's loopback launcher (`serve_on_loopback`, `Loopback`,
 `LoopbackError`; `uvicorn` in the `testkit` extra), the how-to section "Test against the API's own
 types". Merged PRs of this EPIC: #1139, #1143. Every build box of `tasks.md` is ticked.
-Gates on head `61a06c311`: `make check-all` and `make test-containers` green, run locally (CI is
-advisory). Review (correctness and design) found no Critical; the stage check passed.
+Gates on the head commit named in the PR body: `make check-all` and `make test-containers` green,
+run locally (CI is advisory). Develop moved twice while the gates ran (both times a `CHANGELOG.md`
+conflict, kept both entries), so the gates ran again each time (D-15, D-17, D-18). Review
+(correctness and design) found no Critical; the stage check passed.
 Under the floor, not fixed (D-14 in `evidence/decisions-log.md`): fake tests miss "most literals
 wins", re-answer, URI-decoding, query-ignored and problem+json cases; no misuse case for a method
 the path lacks; `decodeURIComponent` can throw before a call is recorded; `Loopback.app` is `Any`
 (D-7 said generic); the success path does not close the listening socket explicitly.
 
 ## Decided since the PLAN
-D-1 to D-16 (evidence/decisions-log.md, Delivery decisions). D-16: `Loopback` is a plain read-only
-class, not a dataclass (the model guard refuses a hand-written one).
+D-1 to D-18 (evidence/decisions-log.md, Delivery decisions). D-16: `Loopback` is a plain read-only
+class, not a dataclass (the model guard refuses a hand-written one). D-17: the loopback join waits
+at least 10 s, as the old fixture did.
 
 ## Open
 none

@@ -105,6 +105,7 @@ COLLABORATION_FACE = {
     "collections_of": _async(SELF, *_req("iri")),
     "comment": _COMMENT,
     "thread": _async(SELF, *_req("iri")),
+    "history": _async(SELF, *_req("iri"), ("limit", K, "50"), ("offset", K, "0")),
     "transition": _async(
         SELF,
         *_req("iri", "to"),
