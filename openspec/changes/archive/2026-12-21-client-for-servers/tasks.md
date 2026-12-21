@@ -183,13 +183,13 @@ GitNexus `impact` on the stage's edited symbols (stage 1: `_write_typescript`, `
 
 - [x] **Q-1 to Q-7** ([design.md#open-questions](design.md#open-questions)): answered by the
   owner 2026-12-08, (a) for each, the recommendation planned; no task changes.
-- [ ] **#983's multipart half.** Q-2 is (a), so the how-to's pass-through is the answer to "the
+- [x] ~~**#983's multipart half.**~~ Not done here: telling the consumer is the owner's to-do, outside the repository. Q-2 is (a), so the how-to's pass-through is the answer to "the
   `file` part of the multipart shape"; tell the consumer in #983 when stage 1 merges, so it drops
   its patch. Why: the issue asked for both shapes.
-- [ ] **`openspec/changes/README.md` ninth wave.** W9-1 reads "not started" though PR #1026 merged
+- [x] ~~**`openspec/changes/README.md` ninth wave.**~~ Not done here: rows W9-1 and W9-4 are the coordinator's to update. W9-1 reads "not started" though PR #1026 merged
   it, and W9-4 reads "shaped". The coordinator updates both rows with this PLAN's gate result. Why:
   the backlog is the coordinator's file, not this change's; the PLAN session does not edit it.
-- [ ] **The capability's Purpose.** `openspec/specs/rp-typescript-client/spec.md`'s Purpose says
+- [x] **The capability's Purpose.** Done at the archive. `openspec/specs/rp-typescript-client/spec.md`'s Purpose says
   the runtime is "written beside a target's types"; a delta cannot change a Purpose. At archive,
   `spec-stewardship` rewrites it to "in the folder its entry names" and adds the fake. Why: the
   truth must not contradict D-3.
