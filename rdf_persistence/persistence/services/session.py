@@ -225,7 +225,7 @@ class Session:
             return body
         guard.require_read(iri)
         try:
-            old: Graph | None = (stored or await self.stored_graph(iri))[0]
+            old: Graph | None = (stored if stored is not None else await self.stored_graph(iri))[0]
         except NotFound:
             old = None
         kind = ChangeKind.CREATED if old is None else ChangeKind.REPLACED
