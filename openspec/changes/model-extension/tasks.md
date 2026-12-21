@@ -313,7 +313,7 @@ Wave A: 3.1. Wave B: 3.2. Wave C: 3.3. Wave D: 3.4. Wave E: 3.5. Wave F: 3.6. Wa
   | TC-3.1-1 | `RpAnnotation.RP_EXTENDS`, `RP_EXTENSIBLE` | `"rp_extends"`, `"rp_extensible"`, each with a description |
   | TC-3.1-2 | the metamodel's classes with `rp_extensible` | exactly `Comment` |
 
-- [ ] 3.2 The extension check ([D-7](design.md#d-7)), after 3.1. Layer: generator. Files: new
+- [x] 3.2 The extension check ([D-7](design.md#d-7)), after 3.1. Layer: generator. Files: new
   `rdf_persistence_generation/checks/extension.py`, `checks/hard.py` (the call beside
   `toolkit_filled_problems` in `_class_problems`; its ceiling per O-1), `checks/project_iris.py`
   (`_is_clash` exemption), `rdf_persistence/schema/services/schema_families.py` (the

@@ -2658,6 +2658,16 @@ enums:
           class or enum and a slot or value, a slot and a value, or slots of two ranges on one IRI are
           refused. Checked once over every target's schemas, technical modules left out.
         meaning: rp:HardRuleProjectIri
+      extension:
+        title: Extension
+        description: >-
+          A class with `rp_extends` extends a class of the toolkit's metamodel that is
+          `rp_extensible`, has it as its `is_a` and its class IRI, adds only optional slots whose IRIs
+          are not the toolkit class's, and has no `slot_usage` on an inherited slot, mixins, path or
+          `abstract`; no other class extends the same toolkit class; and a class that shares an
+          extensible toolkit class's IRI and is a subclass of it declares `rp_extends`. A problem
+          line names the class and the rule `E1` to `E8`.
+        meaning: rp:HardRuleExtension
       behaviour:
         title: Behaviour
         description: >-

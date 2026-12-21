@@ -605,6 +605,11 @@ tests/generator/unit/test_boundary_check.py::test_the_toolkit_targets_pass_the_b
 tests/generator/unit/test_boundary_check.py::test_the_toolkits_own_schemas_pass,requirement,rp-generation,Generation fails on boundary violations,,high,marker
 tests/generator/unit/test_boundary_check.py::test_the_toy_generates_a_frame_for_each_activity_class,capability,rp-generation,,,medium,marker
 tests/generator/unit/test_boundary_check.py::test_the_toy_library_passes,requirement,rp-generation,Generation fails on boundary violations,,high,marker
+tests/generator/unit/test_check_extension.py::test_an_extension_that_breaks_a_rule_is_refused_naming_class_and_rule,scenario,rp-generation,A declared extension of a toolkit class is checked,an extension the generator refuses,high,marker
+tests/generator/unit/test_check_extension.py::test_tc_3_2_10_a_toolkit_class_and_its_extension_on_one_iri_are_no_clash,scenario,rp-generation,One IRI names one element across a project's targets,a module shared by two targets,high,marker
+tests/generator/unit/test_check_extension.py::test_tc_3_2_11_a_third_class_on_the_iri_still_clashes_naming_the_three,scenario,rp-generation,One IRI names one element across a project's targets,a module shared by two targets,high,marker
+tests/generator/unit/test_check_extension.py::test_tc_3_2_1_a_valid_extension_has_no_problem,scenario,rp-generation,A declared extension of a toolkit class is checked,a valid extension,high,marker
+tests/generator/unit/test_check_extension.py::test_tc_3_2_8_a_second_extension_in_another_module_is_e7_naming_both,scenario,rp-generation,A declared extension of a toolkit class is checked,an extension the generator refuses,high,marker
 tests/generator/unit/test_check_problem_replaced.py::test_a_check_problem_replaced_keeps_what_it_does_not_name,capability,rp-generation,,,medium,marker
 tests/generator/unit/test_client_pin.py::test_the_pin_in_the_generated_header_is_the_version_in_the_lock,requirement,rp-typescript-client,A typed client calls every JSON operation the service serves,,high,marker
 tests/generator/unit/test_components_served.py::test_a_class_declared_by_two_served_schemas_makes_the_merge_raise_naming_both_files,scenario,rp-generation,"A module of another target is imported, not generated again",one theme's technical schema uses another's,medium,marker
@@ -6920,6 +6925,7 @@ tests/unit/schema/test_schema_structure.py::test_the_comment_is_a_root_the_gener
 tests/unit/schema/test_schema_structure.py::test_the_comment_still_has_an_iri_type_the_policy_mints_and_recognises,capability,rp-discussion,,,medium,marker
 tests/unit/schema/test_schema_structure.py::test_the_concrete_members_of_a_range_are_the_range_first_then_its_concrete_descendants,requirement,rp-generation,A slot over a class family is typed as its concrete classes,,high,marker
 tests/unit/schema/test_schema_structure.py::test_the_defaults_leave_a_root_description_slot_usage_alone,capability,rp-service-api,,,medium,marker
+tests/unit/schema/test_schema_structure.py::test_the_extension_of_a_class_is_its_declared_extension_else_itself,requirement,rp-generation,A declared extension of a toolkit class is checked,,high,marker
 tests/unit/schema/test_schema_structure.py::test_the_generation_view_has_the_defaults_applied,capability,rp-service-api,,,medium,marker
 tests/unit/schema/test_schema_structure.py::test_the_iri_type_is_the_annotation_else_the_kebab_case_name,capability,rp-iri-policy,,,medium,marker
 tests/unit/schema/test_schema_structure.py::test_the_iri_types_of_the_toy_library_are_its_roots_and_its_owned_classes,capability,rp-iri-policy,,,medium,marker
