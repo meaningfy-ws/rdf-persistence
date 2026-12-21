@@ -18,7 +18,6 @@ PLUGIN_MODULES = {"rdf_persistence": "containers", "rdf_persistence_generation":
 # Each package -> its testkit modules that are run by name or called from a consumer's own file
 # (the test-control tools); public like the plugin module.
 TOOL_MODULES = {
-    "rdf_persistence": frozenset({"run_queue", "selection_data", "changed_tests"}),
     "rdf_persistence_test_control": frozenset({"run_queue", "selection_data", "changed_tests"}),
     "rdf_persistence_generation": frozenset(),
 }
@@ -76,7 +75,7 @@ def _is_private(name: str) -> bool:
     if parts[1] == PUBLIC_SUBPACKAGE:
         module = parts[TESTKIT_MODULE_INDEX] if len(parts) > TESTKIT_MODULE_INDEX else None
         testkit_modules = _submodules(package, PUBLIC_SUBPACKAGE)
-        public = {PLUGIN_MODULES[package], *TOOL_MODULES[package]}
+        public = {PLUGIN_MODULES[package], *TOOL_MODULES.get(package, ())}
         return module in testkit_modules and module not in public
     if (package, parts[1]) == SERVICE_FACE:
         return len(parts) > SERVICE_FACE_DEPTH and parts[SERVICE_FACE_DEPTH] in _submodules(

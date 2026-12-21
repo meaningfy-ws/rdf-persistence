@@ -109,8 +109,6 @@ class Aggregates:
     async def _transformed(
         self,
         session: Session,
-        tenant: str,
-        principal: Principal,
         cls: ClassDefinition,
         iri: str,
         data: bytes,
@@ -130,7 +128,7 @@ class Aggregates:
         transformers = self._transformers
         if transformers is None or not self.transforms(cls):
             return data, media_type
-        body = await self._plain(tenant, cls, iri, data, media_type, creating=creating)
+        body = await self._plain(session.tenant, cls, iri, data, media_type, creating=creating)
         named = self._documents.body_class(body, cls)
         rules = transformers.select(named.name)
         if not rules:
@@ -146,7 +144,7 @@ class Aggregates:
             rules,
             old,
             body,
-            principal,
+            session.principal,
             transformers.reader(session, iri),
             fields=self._documents.field_names(named) - {"id", "type"},
         )
@@ -226,7 +224,7 @@ class Aggregates:
         iri = self._new_iri(tenant, cls, rp_path)
         async with self._tenancy.tenant_session(tenant, principal, guard=guard) as session:
             data, media_type = await self._transformed(
-                session, tenant, principal, cls, iri, data, media_type, creating=True
+                session, cls, iri, data, media_type, creating=True
             )
             triples, named, references = await self._triples(
                 tenant, data, media_type, cls, iri, creating=True
@@ -273,18 +271,10 @@ class Aggregates:
             found = await session.stored_graph(iri)
             kind = self._replace_class(found, iri, cls)
             data, media_type = await self._transformed(
-                session,
-                tenant,
-                principal,
-                kind,
-                iri,
-                data,
-                media_type,
-                creating=False,
-                stored=found,
+                session, kind, iri, data, media_type, creating=False, stored=found
             )
             triples, named, references = await self._replace_triples(
-                session, tenant, data, media_type, kind, iri, guard, found
+                session, data, media_type, kind, iri, found
             )
             self._documents.require_form(triples, represented_as)
             if iri == tenant:
@@ -358,7 +348,7 @@ class Aggregates:
         async with self._tenancy.tenant_session(tenant, principal, guard=guard) as session:
             for i, write in enumerate(writes):
                 at(i)
-                planned.append(await self._plan(session, tenant, principal, write, guard))
+                planned.append(await self._plan(session, tenant, write, guard))
             try:
                 async with session.transaction(readable=readable) as t:
                     for i, step in enumerate(planned):
@@ -382,7 +372,6 @@ class Aggregates:
         self,
         session: Session,
         tenant: str,
-        principal: Principal,
         write: PlannedWrite,
         guard: ScopeGuard | None,
     ) -> "_Planned":
@@ -398,8 +387,6 @@ class Aggregates:
         kind = cls if read is None else self._replace_class(read, iri, cls)
         body, media_type = await self._transformed(
             session,
-            tenant,
-            principal,
             kind,
             iri,
             (write.planned_body or "").encode(),
@@ -414,7 +401,7 @@ class Aggregates:
             self._require_no_parts(cls, named)
         else:
             triples, named, refs = await self._replace_triples(
-                session, tenant, body, media_type, kind, iri, guard, read
+                session, body, media_type, kind, iri, read
             )
         return _Planned(write, iri, cls, triples, named, refs)
 
@@ -508,17 +495,15 @@ class Aggregates:
     async def _replace_triples(
         self,
         session: Session,
-        tenant: str,
         data: bytes,
         media_type: str,
         cls: ClassDefinition,
         iri: str,
-        guard: ScopeGuard | None,
         stored: Stored | None,
     ) -> tuple[list[Triple], set[URIRef], list[Reference]]:
         """The triples a replace body gives: parsed, completed with what its caller may not read, then validated (D-5).
 
-        ``stored`` is the aggregate as the write read it in ``session``; a ``guard`` always has it.
+        ``stored`` is the aggregate as the write read it in ``session``; a guard with slot rules always has it.
         With the references of the body as sent: the statements added to complete it are no body's.
 
         Raises:
@@ -528,9 +513,9 @@ class Aggregates:
             Forbidden: The body drops, re-mints or states a hidden slot.
         """
         graph, named = await self._documents.parse(
-            data, media_type, cls, iri, creating=False, tenant=tenant
+            data, media_type, cls, iri, creating=False, tenant=session.tenant
         )
-        whole, added = await self._completed(session, iri, graph, guard, stored)
+        whole, added = await self._completed(session, iri, graph, session.guard, stored)
         triples = await self._validated(whole, completed=added)
         return triples, named, self._documents.references_in(graph)
 

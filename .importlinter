@@ -190,7 +190,7 @@ forbidden_modules =
     rdf_persistence_generation
 
 ; The test control is its own package in its own wheel (robustness-at-run-time D-7, DD-9): the library
-; and the generator never import it. The shims at the old paths (task 3.2) add their own ignores.
+; and the generator never import it.
 [importlinter:contract:library-never-imports-the-test-control]
 name = the library never imports the test control
 type = forbidden
@@ -199,12 +199,19 @@ source_modules =
     rdf_persistence_generation
 forbidden_modules =
     rdf_persistence_test_control
-; These four edges are the shims at the old paths; they go with the shims in the next minor release (DD-9).
+
+; The other way: the test control reads the library only through its generated testkit records
+; (robustness-at-run-time R-36). Direct imports only: the records may import the library themselves.
+[importlinter:contract:test-control-reads-only-the-testkit-records]
+name = the test control imports only rdf_persistence.testkit.generated of the library
+type = forbidden
+source_modules =
+    rdf_persistence_test_control
+forbidden_modules =
+    rdf_persistence
+allow_indirect_imports = True
 ignore_imports =
-    rdf_persistence.testkit.run_queue -> rdf_persistence_test_control.run_queue
-    rdf_persistence.testkit.selection_data -> rdf_persistence_test_control.selection_data
-    rdf_persistence.testkit.changed_tests -> rdf_persistence_test_control.changed_tests
-    rdf_persistence.testkit.wide_run -> rdf_persistence_test_control.wide_run
+    rdf_persistence_test_control.** -> rdf_persistence.testkit.generated.**
 
 ; The converter's four layers (uml-layers-direction, the owner's rule): only services import adapters;
 ; an adapter never imports a service or an entrypoint. Entrypoints may import services, adapters and

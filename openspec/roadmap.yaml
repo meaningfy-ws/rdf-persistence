@@ -35,7 +35,7 @@ groups:
     kind: issues
 issues:
   - {id: flaky-parse-test-969, number: 969, group: fixes, title: "Now: the flaky deep-braces parse test, a small fix of its own"}
-  - {id: release-chore-1055, number: 1055, group: fixes, title: "W11-3: remove the test-control shims, with 0.42.0 (PR #1138 open)"}
+  - {id: release-chore-1055, number: 1055, group: fixes, title: "W11-3: remove the test-control shims, merged (PR #1138); the release 0.42.0 is next"}
   - {id: agent-token-cost, number: 1073, group: fixes, title: "Rolling: lower the token cost of agent sessions"}
   - {id: relay-terms-1050, number: 1050, group: fixes, title: "Fold the outbox's relay keyword sets into a term model (split-the-themes is archived)"}
   - {id: themes-follow-features, group: to-shape, title: "Shape themes-follow-features (split-the-themes is archived)"}
@@ -74,7 +74,7 @@ initiatives:
         summary: Collaboration a client can use without its own routes.
         starts_after: []
       - id: model-extension
-        summary: A declared extension of a toolkit class, and W3C vocabularies; stages 1 to 3 merged (#972, #1132, #1155); stage 4 in build.
+        summary: A declared extension of a toolkit class, and W3C vocabularies; all stages merged and accepted.
         starts_after: []
   - id: consumer
     title: The consumer's asks
@@ -95,9 +95,6 @@ initiatives:
     epics:
       - id: public-faces
         summary: One face for the library, one for the service kit, and a default for rules (#860, #782); the rest of #946 stays there.
-        starts_after: []
-      - id: performance-assessment
-        summary: A load profile on Fuseki and a ranked list of costs; accepted (PR #1154); fixes follow as changes of their own (#1052, #971, #963, #252, #125).
         starts_after: []
   - id: surfaces
     title: Further surfaces and stores

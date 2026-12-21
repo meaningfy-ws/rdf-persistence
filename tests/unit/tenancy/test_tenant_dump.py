@@ -990,22 +990,26 @@ async def test_tc15f_a_failing_put_closes_the_blob_generator_and_the_tar_and_lea
     data = await dumped(world)
     before = await state_of(world)
     world.files.on("put", StoreUnavailable("the put failed"), after=1)
-    closes: list[bool] = []
-    _spy_tar_close(monkeypatch, closes)
-    generator_closed: list[bool] = []
+    order: list[str] = []
+    real_close = tarfile.TarFile.close
+
+    def closing(self) -> None:
+        order.append("tar")
+        real_close(self)
+
+    monkeypatch.setattr(tarfile.TarFile, "close", closing)  # X2
     real_blobs = tenant_archive_module._blobs
 
     def watching(*args):
         try:
             yield from real_blobs(*args)
         finally:
-            generator_closed.append(True)
+            order.append("generator")
 
     monkeypatch.setattr(tenant_archive_module, "_blobs", watching)  # X2
     with pytest.raises(StoreUnavailable, match="the put failed"):
         await restored(world, data)
-    assert generator_closed == [True], "the blob generator was closed"
-    assert closes == [True], "the tar was closed"
+    assert order == ["generator", "tar"], "the blob generator is closed, then the tar"
     assert await state_of(world) == before, "no database or bucket is left"
 
 

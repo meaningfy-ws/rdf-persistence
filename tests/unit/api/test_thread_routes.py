@@ -57,6 +57,13 @@ async def test_the_thread_is_paged_oldest_first_with_the_whole_total(commenting:
     assert (page.total, page.limit, page.offset) == (3, 2, 1), "the total counts all of them"
 
 
+@pytest.mark.parametrize("query", ["sort=label", "limit=0", "limit=201"])
+async def test_a_query_other_than_limit_and_offset_in_range_is_refused(
+    commenting: Scene, query: str
+) -> None:
+    assert_problem(await thread(commenting, query), 400, "bad-query")
+
+
 async def test_a_reply_names_the_comment_it_answers(commenting: Scene) -> None:
     first = (await post(commenting, {"body_value": "Check the dates"})).json()["id"]
     answer = await post(commenting, {"body_value": "Done", "replies_to": first})

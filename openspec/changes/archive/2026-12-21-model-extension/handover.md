@@ -11,7 +11,7 @@ Nothing new in this close. The decisions to vet are listed in section 4 of the r
 none
 
 ## Next
-The owner answers the close PR: `accept model-extension` or `reject model-extension: <what is wrong>` (standing acceptance, 2026-12-20: the report merged with every criterion passing counts as accept). On accept: add `evidence/acceptance.md`, merge the close PR after the local gates, then the docs stage (`evidence/docs-owed.md`), the archive per `spec-stewardship`, and the close-out (`scripts/closeout.py model-extension`). On reject: log it in `evidence/decisions-log.md` and plan a fix stage.
+Accepted 2026-12-21 under the standing acceptance (`evidence/acceptance.md`, every criterion pass). Next step: the docs stage (`evidence/docs-owed.md`, if the change owes docs; none owed means skip it), then the archive per `spec-stewardship`, then the close-out (`scripts/closeout.py model-extension`), one step per session.
 
 ## Prompt
-On branch feat/model-extension-4 (the close PR, never merged by the lead). Act as the team lead. After `accept model-extension`: run the rest of the close of openspec/changes/model-extension from this note (roadmap-lead.md, item kind `close`): acceptance.md, docs stage, archive, close-out.
+Act as the team lead. The close of openspec/changes/model-extension is accepted: run the next step of the close from this note (roadmap-lead.md, item kind `close`): docs stage, archive, close-out.

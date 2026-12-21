@@ -57,19 +57,19 @@ from rdf_persistence.tenancy.services.tenant_archive import (
     GRAPHS,
     HEADER_ALLOWANCE,
     MANIFEST,
-    _add,
-    _blobs_async,
-    _Budget,
-    _close_reader,
-    _close_writer,
-    _Counted,
-    _Head,
-    _manifest,
-    _member,
-    _open_writer,
-    _parsed,
-    _readable,
-    _Writer,
+    Budget,
+    Counted,
+    Head,
+    Writer,
+    add_member,
+    blobs_async,
+    close_reader,
+    close_writer,
+    next_member,
+    open_writer,
+    read_graphs,
+    read_manifest,
+    readable,
 )
 from rdf_persistence.tenancy.services.tenant_routing import DEFAULT_STORE
 
@@ -122,14 +122,14 @@ async def dump(
         iri_policy=iris.effective_policy,
     )
     written = 0
-    holder = _Writer()
+    holder = Writer()
     # what ``with tarfile.open(...)`` does, with each tar step in a worker thread, one at a time
     try:
-        await anyio.to_thread.run_sync(_open_writer, holder, out)
+        await anyio.to_thread.run_sync(open_writer, holder, out)
         tar = holder.tar
         assert tar is not None, "the opening step sets the tar"
         for name, payload in ((MANIFEST, manifest.model_dump_json().encode()), (GRAPHS, quads)):
-            await anyio.to_thread.run_sync(_add, tar, name, payload, stamp.timestamp())
+            await anyio.to_thread.run_sync(add_member, tar, name, payload, stamp.timestamp())
         for blob in blobs:
             try:
                 payload = await files.get(database, blob.file_key)
@@ -142,14 +142,14 @@ async def dump(
                 )
                 continue
             await anyio.to_thread.run_sync(
-                _add, tar, BLOBS + blob.file_key, payload, stamp.timestamp()
+                add_member, tar, BLOBS + blob.file_key, payload, stamp.timestamp()
             )
             written += 1
-        await anyio.to_thread.run_sync(_add, tar, END, b"", stamp.timestamp())
+        await anyio.to_thread.run_sync(add_member, tar, END, b"", stamp.timestamp())
     except BaseException:
-        await _close_writer(holder, sys.exc_info())
+        await close_writer(holder, sys.exc_info())
         raise
-    await _close_writer(holder, (None, None, None))
+    await close_writer(holder, (None, None, None))
     log.info(
         "dumped a tenant",
         extra=log_extra(LogContext(step="dump", tenant_id=tenant, blob_count=written)),
@@ -211,8 +211,8 @@ async def restore(
         Conflict: The drawn tenant id was taken at the same moment; retry.
         PersistenceError: The tenant could not be created; see ``Tenancy.restore``.
     """
-    budget = _Budget(max_bytes)
-    head = _Head()
+    budget = Budget(max_bytes)
+    head = Head()
     # what ``with tarfile.open(...)`` did, with each tar step in a worker thread, one at a time
     try:
         await anyio.to_thread.run_sync(
@@ -231,12 +231,12 @@ async def restore(
         assert manifest is not None, "the head step sets the manifest"
         assert parsed is not None, "the head step sets the graphs"
         await anyio.to_thread.run_sync(_migrated, parsed, chains, tenancy.stamps_graph)
-        async with aclosing(_blobs_async(head, budget)) as blobs:
+        async with aclosing(blobs_async(head, budget)) as blobs:
             summary = await tenancy.restore(
                 parsed, manifest.source_tenant_id, blobs, creator, store=store
             )
     finally:
-        await _close_reader(head)
+        await close_reader(head)
     log.info(
         "restored a tenant",
         extra=log_extra(
@@ -249,10 +249,10 @@ async def restore(
 
 
 def _head(
-    head: _Head,
+    head: Head,
     src: BinaryIO,
     limit: int,
-    budget: _Budget,
+    budget: Budget,
     view: SchemaView,
     iris: Iris,
     chains: Sequence[SchemaChain],
@@ -261,16 +261,16 @@ def _head(
 ) -> None:
     """Open the archive and read and check its manifest and graphs into ``head``; runs in a worker thread.
 
-    The tar reads the stream through ``_Counted``, which refuses past ``limit`` decompressed bytes.
+    The tar reads the stream through ``Counted``, which refuses past ``limit`` decompressed bytes.
     """
     head.stream = gzip.GzipFile(fileobj=src, mode="rb")  # named: a spooled file reports ``w+b``
-    with _readable("it is not a gzipped tar"):
-        # a stream: members are read in order, never back; closed by ``_close_reader``
-        head.tar = tarfile.open(fileobj=_Counted(head.stream, limit), mode="r|")  # type: ignore[call-overload]  # noqa: SIM115
+    with readable("it is not a gzipped tar"):
+        # a stream: members are read in order, never back; closed by ``close_reader``
+        head.tar = tarfile.open(fileobj=Counted(head.stream, limit), mode="r|")  # type: ignore[call-overload]  # noqa: SIM115
     head.members = members = iter(head.tar)
-    head.manifest = manifest = _manifest(head.tar, members, budget, manifest_cap)
+    head.manifest = manifest = read_manifest(head.tar, members, budget, manifest_cap)
     check_manifest(manifest, view, iris, chains=chains)
-    head.parsed = parsed = _parsed(head.tar, _member(members, GRAPHS), budget)
+    head.parsed = parsed = read_graphs(head.tar, next_member(members, GRAPHS), budget)
     check_stamp_agrees(manifest, parsed, view, stamps_graph)
 
 
