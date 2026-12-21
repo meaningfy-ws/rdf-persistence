@@ -49,8 +49,7 @@ from rdf_persistence.core.services.artifacts import (
 )
 from rdf_persistence.schema.services.schema_roots import stored_file_class
 
-# Not in ``core.services.artifacts``: that file is an input of the generation manifests, and the
-# workflows file is no generator output (the route builds it at start-up).
+# Not in ``core.services.artifacts``: that file is an input of the generation manifests, and the workflows file is no generator output (the route builds it at start-up).
 WORKFLOWS_FILE = "workflows.json"
 CONTEXT_ROUTE = "context"
 SHAPES_ROUTE = "shapes"
@@ -63,6 +62,8 @@ FAMILIES = frozenset({COMMENTS, "assignees", FILES, TENANT_DUMP})
 
 def checked_families(declined_routes: Iterable[str]) -> frozenset[str]:
     """The declined families as a set; a name outside ``FAMILIES`` raises ``ValueError`` naming it."""
+    if isinstance(declined_routes, str) and declined_routes:
+        raise ValueError(f"declined_routes is the string {declined_routes!r}, not names")
     declined = frozenset(declined_routes)
     if unknown := sorted(declined - FAMILIES):
         raise ValueError(
@@ -209,15 +210,14 @@ def build_router(
     add_assignable_route(router, kit, gate, declined=declined_routes)
     add_catalogue_routes(router, kit)
     stored_file = stored_file_class(kit.view)
-    # a served class is a collection; the mixin itself, which the map also holds, never is
+    # a served class is a collection; the mixin the map also holds never is
     collections = set(collection_classes(kit.view).values())
     has_collections = any(cls.name in collections for cls in kit.documents.aggregates.values())
     # the thread routes need the class ``Comment``, as ``Discussion`` does (split-the-api-kit D-7)
     discussed = kit.view.get_class(COMMENT) is not None and COMMENTS not in declined_routes
     threads = thread_apis(kit, collections) if discussed else {}
-    add_target_thread_routes(
-        router, kit, gate, threads
-    )  # before the aggregates, beside ``rp-events``
+    # before the aggregates, beside ``rp-events``
+    add_target_thread_routes(router, kit, gate, threads)
     file_routes: set[tuple[str, str]] = set()
     for rp_path, cls in kit.documents.aggregates.items():
         file_routes.update(

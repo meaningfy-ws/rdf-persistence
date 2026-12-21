@@ -20,12 +20,14 @@ FAMILIES = [
     pytest.param({"tenant-dump"}, None, id="tenant-dump"),
     pytest.param({"comment"}, "comment", id="misspelt"),
     pytest.param({"comments", "tenant_dump"}, "tenant_dump", id="one-bad-among-good"),
+    pytest.param("comments", "is the string 'comments'", id="a-bare-string"),
+    pytest.param("", None, id="an-empty-string"),
 ]
 
 
 @pytest.mark.parametrize(("declined", "refused"), FAMILIES)
 def test_a_family_name_is_checked_before_anything_is_created(
-    declined: set[str], refused: str | None
+    declined: str | set[str], refused: str | None
 ) -> None:
     if refused is None:
         ToyService(declined_routes=declined)
