@@ -85,3 +85,12 @@
   merges edited the same `CHANGELOG.md` hunk, so GitHub could not merge; each resolution kept both
   entries. `merge-ready.sh` refuses a file change after the gate commit, so each merge commit is a
   new gate commit. Undo: none.
+
+## Close decisions
+
+- **D-19 (close, 2026-12-21). The `dev` group's `uvicorn` line is dropped; it settles D-12.** Both
+  install paths, `make install` and the CI setup action, run `uv sync --all-extras`, so `dev`
+  always has the `testkit` extra's `uvicorn==0.55.0`. One pin in one place. Taken by the lead's
+  recommendation under the owner's standing acceptance (2026-12-20). Checked: `uv lock` removes two
+  lines only; `tests/integration/network/test_loopback_launcher.py` and `make lint` green after
+  `uv sync --all-extras`. Undo: restore the line and `uv lock`.
