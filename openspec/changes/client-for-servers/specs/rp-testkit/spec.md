@@ -7,7 +7,7 @@ calls `build` in a server thread, serves the ASGI application it returns with uv
 port of 127.0.0.1, gives a handle with the `base_url` and the built `app` once the server has
 started, and stops the server and joins its thread on exit. It SHALL raise `LoopbackError` naming
 the port when the server does not start within `ceiling` seconds, naming the error when `build` or
-the server raises, and naming the thread when it is still alive `ceiling` seconds after the stop.
+the server raises, and naming the thread when it is still alive after the stop, which it waits for at least 10 seconds, or `ceiling` if longer.
 uvicorn SHALL come with the extra `rdf-persistence[testkit]`, and importing
 `rdf_persistence.testkit` SHALL not import uvicorn (DEC-5).
 

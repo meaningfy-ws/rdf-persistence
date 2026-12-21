@@ -16,6 +16,7 @@ import uvicorn
 
 from rdf_persistence.testkit.exceptions import LoopbackError
 
+JOIN_FLOOR_SECONDS = 10.0  # the join after stop never waits less, whatever start ceiling is given
 POLL_SECONDS = 0.01  # the server thread's own poll of `server.started`
 
 
@@ -47,11 +48,10 @@ def _describe(error: BaseException) -> str:
 
 def _join(thread: threading.Thread, ceiling: float) -> None:
     """Wait for the server thread; one still alive afterwards is an error naming it."""
-    thread.join(timeout=ceiling)
+    wait = max(ceiling, JOIN_FLOOR_SECONDS)
+    thread.join(timeout=wait)
     if thread.is_alive():
-        raise LoopbackError(
-            f"the server thread {thread.name!r} is still alive {ceiling} s after stop"
-        )
+        raise LoopbackError(f"the server thread {thread.name!r} is still alive {wait} s after stop")
 
 
 @contextmanager

@@ -75,3 +75,9 @@
   object, which LinkML cannot express, and the guard accepts a plain class. Same names and
   attributes (`base_url`, `app`); read-only through `__setattr__`; equality is by identity, not by
   value as D-7's frozen dataclass. Gates run again on the fixed head. Undo: none.
+- **D-17 (stage 2, task 2.2). The join after the stop waits `max(ceiling, 10)` seconds.** The
+  PLAN's "alive `ceiling` seconds after the stop" shrank the old fixture's fixed 10 s join to the
+  start ceiling; `test_a_server_that_never_starts_fails_naming_the_port` (short ceiling) then failed
+  under load with the thread message. A scope-free fix that keeps the old behaviour; the
+  `rp-testkit` spec sentence follows. Gates run again on the fixed head (second restart after the
+  merge of develop). Undo: join with `ceiling` again.
