@@ -3315,6 +3315,7 @@ tests/unit/api/test_openapi.py::test_a_kind_outside_the_write_set_keeps_its_clas
 tests/unit/api/test_openapi.py::test_a_listing_answers_a_page_of_the_type,requirement,rp-service-api,The contract is published,,high,marker
 tests/unit/api/test_openapi.py::test_a_listing_answers_a_summary_page_by_a_schema_of_the_class,requirement,rp-service-api,"The contract shows summaries, cursors, the stream and the lookup",,medium,marker
 tests/unit/api/test_openapi.py::test_a_listing_declares_the_membership_filters_when_a_served_class_is_a_collection,requirement,rp-service-api,A listing filters by the collections that hold its aggregates,,medium,marker
+tests/unit/api/test_openapi.py::test_a_listing_declares_the_path_filters_through_a_reference_to_a_root,requirement,rp-service-api,The contract is published,,high,marker
 tests/unit/api/test_openapi.py::test_a_listing_offers_q_and_q_in_exactly_when_it_has_a_contains_parameter,scenario,rp-service-api,A listing matches a text in any of several string slots,the OpenAPI document offers the filter,high,marker
 tests/unit/api/test_openapi.py::test_a_listing_takes_a_comma_separated_fields_parameter,requirement,rp-service-api,"The contract shows summaries, cursors, the stream and the lookup",,medium,marker
 tests/unit/api/test_openapi.py::test_a_listing_takes_a_contains_parameter_per_text_slot_right_after_its_equality_one,scenario,rp-service-api,Listings filter by a case-insensitive substring,the contract shows a contains parameter per string slot,high,marker

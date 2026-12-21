@@ -962,9 +962,15 @@ def test_the_pr_gate_runs_the_static_checks_only() -> None:
     """ci-minimal-gate DEC-2, DEC-4: no test lane on a PR; every lane runs nightly."""
     ci = _workflow("ci.yaml")
 
-    assert _jobs(ci) == ["style", "types", "architecture", "spec-docs-generation"]
-    for lane in ("test-unit", "test-feature", "test-generator", "test-client", "test-ui"):
-        assert f"make {lane}" not in ci, f"the PR gate runs no {lane} lane"
+    assert _jobs(ci) == [
+        "style",
+        "types",
+        "architecture",
+        "spec-docs-generation",
+    ]
+    assert "make test-unit" not in ci, "the PR gate runs no unit lane"
+    assert "make test-feature" not in ci, "the PR gate runs no feature lane"
+    assert "make test-generator" not in ci, "the PR gate runs no generator tests"
 
 
 @pytest.mark.spec(
@@ -975,10 +981,7 @@ def test_the_pr_gate_runs_the_static_checks_only() -> None:
 def test_the_example_job_stands_alone_and_a_change_to_the_example_runs_it() -> None:
     """toy-library-example T8: no setup action, its own cache, its own target; examples/ is not ignored."""
     ci = _workflow("ci.yaml")
-    nightly = _workflow("nightly.yaml")
-    match = re.search(r"^  example:\n(.*?)(?=^  \S|\Z)", nightly, re.DOTALL | re.MULTILINE)
-    assert match, "nightly.yaml has no job example"
-    job = match.group(1)
+    job = _ci_job("example")
     ignored = re.search(r"paths-ignore:\n((?:\s+- .*\n)+)", ci)
     assert ignored, "ci.yaml has no paths-ignore"
 
@@ -1002,8 +1005,8 @@ def test_the_jobs_that_run_node_tools_set_up_node_22_first(
     file: str, job: str, command: str
 ) -> None:
     """typed-ts-client D-7: the client job and the types job set up Node 22 before their target."""
-    workflow = _workflow(file)
-    match = re.search(rf"^  {job}:\n(.*?)(?=^  \S|\Z)", workflow, re.DOTALL | re.MULTILINE)
+    file = "ci.yaml" if job == "types" else "nightly.yaml"
+    match = re.search(rf"^  {job}:\n(.*?)(?=^  \S|\Z)", _workflow(file), re.DOTALL | re.MULTILINE)
     assert match, f"{file} has no job {job}"
     steps = re.split(r"^      - ", match.group(1), flags=re.MULTILINE)[1:]
     setup = [

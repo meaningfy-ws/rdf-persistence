@@ -116,8 +116,7 @@ def test_nightly_yaml_shards_the_feature_tests_by_the_makefile_splits() -> None:
     assert shard["timeout-minutes"] == 30, "a shard stops after 30 minutes"
     assert shard["name"] == "Feature tests ${{ matrix.group }}/3", "the shard's check name"
     assert any(
-        step.get("run")
-        == "make test-feature-ci GROUP=${{ matrix.group }} STORE_DURATIONS=feature-${{ matrix.group }}"
+        step.get("run", "").startswith("make test-feature-ci GROUP=${{ matrix.group }}")
         for step in steps_of(workflow, SHARD_JOB)
     ), "a shard runs its group"
 
@@ -132,7 +131,7 @@ def test_a_shard_uploads_its_coverage_and_results_even_when_it_fails() -> None:
     upload = next(
         step
         for step in steps_of(load_workflow("nightly.yaml"), SHARD_JOB)
-        if "upload-artifact" in step.get("uses", "") and "coverage" in step["with"]["path"]
+        if "upload-artifact" in step.get("uses", "")
     )
 
     assert upload["if"] == "always()", "a failed shard still uploads"

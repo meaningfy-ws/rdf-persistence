@@ -159,8 +159,21 @@ export async function typedItems(): Promise<Array<Book | BookSummary>> {
   return all;
 }
 
+/** #1059: a filter through a reference, `scan_of` pointing at a book, is a declared query parameter. */
+export async function pathFilters(): Promise<void> {
+  await api.GET("/libraries/{t}/scans", {
+    params: { path, query: { "scan_of.label": ["A book"], "scan_of.label~": "book" } },
+  });
+}
+
 /** The refused half: each directive names the case it proves. */
 export async function refusedCalls(): Promise<void> {
+  // #1059: a path the route does not accept is not a declared query parameter
+  await api.GET("/libraries/{t}/scans", {
+    // @ts-expect-error
+    params: { path, query: { "scan_of.nowhere": ["x"] } },
+  });
+
   // TC-1.4-2: a path the service does not serve
   // @ts-expect-error
   await api.GET("/libraries/{t}/bookz", { params: { path } });
