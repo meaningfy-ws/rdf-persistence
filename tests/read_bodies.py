@@ -67,6 +67,7 @@ BUILDERS: dict[str, Callable[[Made], Awaitable[dict]]] = {
     "loans": _loan,
     "reviews": lambda made: _plain(LABELLED),
     "audits": lambda made: _plain(LABELLED),
+    "auditors": lambda made: _plain(LABELLED),
     "audit-results": _audit_result,
     "audit-findings": _audit_finding,
     "terms": lambda made: _plain(

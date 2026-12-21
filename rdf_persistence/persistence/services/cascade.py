@@ -29,6 +29,7 @@ from rdf_persistence.persistence.services.dependence import (
     link_of,
     no_late_part_guard,
     pointed_whole,
+    reached_by_mark,
     whole_ask,
     whole_guard,
 )
@@ -80,6 +81,18 @@ class Cascade:
         self._unlated: dict[str, str] = {}
         # part the cascade reached -> the explicitly removed root it came from (PD-10)
         self._cascaded: dict[str, str] = {}
+        # part written -> the roots its marked slots name; the parts a removal swept (D-3, D-5)
+        self._swept_targets: dict[str, set[str]] = {}
+        self._swept: set[str] = set()
+        self._kept: set[str] = set()  # swept parts the commit writes itself, so keeps or removes
+
+    def _unguarded(self, removed_graphs: Collection[URIRef]) -> list[URIRef]:
+        """The graphs no late part is looked for in: the removed ones and the kept swept ones."""
+        return sorted({*removed_graphs, *(self._graph_of(p) for p in self._kept)})
+
+    def is_swept(self, root: str) -> bool:
+        """Whether the cascade reached ``root`` through a marked slot: a full delete, not a part (D-4)."""
+        return root in self._swept
 
     def note_part(self, iri: str, triples: Sequence[Triple]) -> DependenceLink | None:
         """Keep the whole a part points to (PD-3); its link, or ``None`` when ``iri`` is no part.
@@ -91,7 +104,15 @@ class Cascade:
         link = link_of(types, self._links)
         if link is not None and (whole := pointed_whole(iri, triples, link)) is not None:
             self._parts[str(iri)] = (str(whole), link)
+        self._note_swept(iri, triples, link)
         return link
+
+    def _note_swept(self, iri: str, triples: Sequence[Triple], link: DependenceLink | None) -> None:
+        """Keep the roots a part's marked slots name; never a whole, a mark is no pointer (D-5)."""
+        marks = {URIRef(p) for p in (link.swept_pointers or ())} if link else set()
+        targets = {str(o) for s, p, o in triples if s == URIRef(iri) and p in marks}
+        if targets:
+            self._swept_targets[str(iri)] = targets
 
     def whole_of(self, part: str) -> str | None:
         """The whole the part ``part`` points to, as ``note_part`` kept it; ``None`` when it stands
@@ -124,6 +145,8 @@ class Cascade:
             for part, (whole, class_iri, version) in (await self._discover(roots)).items():
                 origin = self._cascaded.get(whole, whole)
                 if held(part):
+                    if part in self._swept:
+                        self._kept.add(part)  # written in this commit: not a late part (D-5)
                     continue
                 self._cascaded[part] = origin
                 try:
@@ -142,11 +165,14 @@ class Cascade:
             text = discovery_query([URIRef(w) for w in level], self._links, self._registry, limit)
             result = await self._query(text)
             level = []
-            for whole, part, class_iri, version in (discovered(r) for r in result):
+            for row in result:
+                whole, part, class_iri, version = discovered(row)
                 if part not in seen:
                     seen.add(part)
                     level.append(part)
                     found[part] = (whole, class_iri, version)
+                    if reached_by_mark(row):
+                        self._swept.add(part)
             if len(seen) > limit:
                 raise CommitTooLarge(
                     f"the removal and its dependent parts are more than the {limit} roots "
@@ -164,11 +190,17 @@ class Cascade:
         """
         for part, (whole, _) in sorted(self._parts.items()):
             if whole in removed:
-                named = self.named(whole)
-                raise Conflict(
-                    f"{part} depends on {named}, which the same commit removes",
-                    iris=tuple(sorted((part, named))),
-                )
+                self._refuse(part, whole, "depends on")
+        for part, targets in sorted(self._swept_targets.items()):
+            for target in sorted(targets & set(removed)):
+                self._refuse(part, target, "goes with")
+
+    def _refuse(self, part: str, root: str, verb: str) -> None:
+        named = self.named(root)
+        raise Conflict(
+            f"{part} {verb} {named}, which the same commit removes",
+            iris=tuple(sorted((part, named))),
+        )
 
     def named(self, root: str) -> str:
         """The root to name for ``root`` in a refusal: a cascaded part the caller may not read gives
@@ -247,7 +279,11 @@ class Cascade:
         if not self._unlated:
             return []
         guard = no_late_part_guard(
-            map(URIRef, self._unlated), sorted(removed_graphs), self._links, self._registry, 0
+            map(URIRef, self._unlated),
+            self._unguarded(removed_graphs),
+            self._links,
+            self._registry,
+            0,
         )
         return [guard]
 
@@ -288,7 +324,7 @@ class Cascade:
         if not self._unlated:
             return
         query = late_part_roots_query(
-            map(URIRef, self._unlated), sorted(removed_graphs), self._links, self._registry
+            map(URIRef, self._unlated), self._unguarded(removed_graphs), self._links, self._registry
         )
         late = {str(row.root) for row in await self._query(query)}
         for root, named in sorted(self._unlated.items()):

@@ -83,6 +83,7 @@ def test_one_frame_per_aggregate_type_the_tenant_root_and_each_activity(staged: 
             "Audit.frame.jsonld",
             "AuditFinding.frame.jsonld",
             "AuditResult.frame.jsonld",
+            "Auditor.frame.jsonld",
             "Author.frame.jsonld",
             "Book.frame.jsonld",
             "BookCollection.frame.jsonld",

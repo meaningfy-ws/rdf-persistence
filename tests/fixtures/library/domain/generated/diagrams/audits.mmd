@@ -2,6 +2,9 @@ classDiagram
     class Audit {
         <<root>>
     }
+    class Auditor {
+        <<root>>
+    }
     class AuditResult {
         <<root>>
     }
@@ -9,5 +12,7 @@ classDiagram
         <<root>>
     }
     Audit "1" --> "0..1" AuditFinding : cites_finding
+    Audit "1" --> "0..1" Auditor : led_by
     AuditResult "1" --> "1" Audit : of_audit
+    AuditResult "1" --> "*" Auditor : checked_by
     AuditFinding "1" --> "1" AuditResult : of_result

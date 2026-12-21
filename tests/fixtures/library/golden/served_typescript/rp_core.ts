@@ -31,6 +31,8 @@ export type RpAnnotation =
   | "rp_on_referenced_delete"
   /** Class annotation on an aggregate root: the name of its pointer slot, a required single-valued slot that ranges over the root it depends on (its whole). The class is a dependent aggregate: stored in a graph of its own, written without touching its whole, and deleted with it. A subclass inherits it; mixins do not carry it. */
   | "rp_dependent_on"
+  /** Slot annotation, `true` on a reference slot of a dependent class (one that names `rp_dependent_on`): deleting the root the slot points at removes the dependents that name it, in the same transaction and under the caller's access. The slot is not the pointer slot, is not owned and ranges over a served root. A subclass inherits it. */
+  | "rp_delete_with_referenced"
   /** Class annotation on a client-written aggregate root or an is_a ancestor of one: the names of the slots a write transformer fills on the generic writes, separated by one space. The create and replace bodies (the class's write form) leave them, and the identifier, optional. A subclass inherits them; mixins do not carry them. */
   | "rp_derived"
   /** Class annotation on an aggregate root: the name of the workflow its instances follow, which follows the pattern of the url_segment slot; the root includes UnderWorkflow. A subclass inherits it. */
@@ -168,4 +170,8 @@ export interface DependenceLink {
   pointer_optional?: boolean;
   /** The IRIs of the class the pointer ranges over and of its concrete subclasses. */
   whole_classes: string[];
+  /** The IRIs of the predicates of the part's slots marked `rp_delete_with_referenced`: a delete of the root such a slot points at removes the part. Empty when no slot is marked. */
+  swept_pointers?: string[];
+  /** The IRIs of the classes the marked slots range over and of their concrete subclasses: the roots whose delete removes marked parts. Empty when no slot is marked. */
+  swept_classes?: string[];
 }

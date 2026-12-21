@@ -102,6 +102,22 @@
           "description": "Whether the pointer slot is optional: a part stored with no pointer value stands alone, with no whole and out of every cascade.",
           "type": "boolean"
         },
+        "swept_classes": {
+          "description": "The IRIs of the classes the marked slots range over and of their concrete subclasses: the roots whose delete removes marked parts. Empty when no slot is marked.",
+          "items": {
+            "format": "uri",
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "swept_pointers": {
+          "description": "The IRIs of the predicates of the part's slots marked `rp_delete_with_referenced`: a delete of the root such a slot points at removes the part. Empty when no slot is marked.",
+          "items": {
+            "format": "uri",
+            "type": "string"
+          },
+          "type": "array"
+        },
         "type": {
           "description": "The class of the node: its name or IRI. Set by the service on a read; a write may name the class or one of its subclasses.",
           "type": "string"
@@ -455,6 +471,7 @@
         "rp_writes",
         "rp_on_referenced_delete",
         "rp_dependent_on",
+        "rp_delete_with_referenced",
         "rp_derived",
         "workflow",
         "bookkeeping",

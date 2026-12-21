@@ -34,7 +34,7 @@ and `rp-reverse-references` "the records go with B") are claimed by 1.5, which d
 
 ## 1. Stage 1 (the only stage). Waits: the #932 fix merged (proposal.md; the owner kept it, Q3).
 
-- [ ] 1.1 The tag, the fields and the toy ([D-1](design.md#d-1), [D-6](design.md#d-6), [D-7](design.md#d-7), [D-8](design.md#d-8)). Lead (schema and `make generate`).
+- [x] 1.1 The tag, the fields and the toy ([D-1](design.md#d-1), [D-6](design.md#d-6), [D-7](design.md#d-7), [D-8](design.md#d-8)). Lead (schema and `make generate`).
   Files: `rdf_persistence/model/rp_core.yaml` (`RpAnnotation.rp_delete_with_referenced` with a
   description; `DependenceLink.swept_pointers` and `swept_classes`, multivalued, optional);
   `checks/hard.py` `ALLOWED_ANNOTATIONS` (`BOOLEAN`); `tests/fixtures/library/audits.yaml` (D-7);
@@ -43,7 +43,7 @@ and `rp-reverse-references` "the records go with B") are claimed by 1.5, which d
   `tests/generator/unit/test_hard_check.py` (value `maybe` refused, red: accepted).
   Accept: both green; `make generate` clean; marks the metamodel scenario "a value that is not a
   boolean".
-- [ ] 1.2 The generator rules ([D-2](design.md#d-2), [D-6](design.md#d-6); rows G1 to G4), after 1.1 and Q1. Own worktree, `make generate` there.
+- [x] 1.2 The generator rules ([D-2](design.md#d-2), [D-6](design.md#d-6); rows G1 to G4), after 1.1 and Q1. Own worktree, `make generate` there.
   Files: `rdf_persistence_generation/checks/dependence.py` (one `_marked_problems` over the
   annotated classes and their concrete parts, reusing `_why_not_servable`, `is_held`, `pointer_of`);
   `tests/generator/unit/test_dependence_check.py`; `tests/generator/fixtures/dependence/`
@@ -56,7 +56,7 @@ and `rp-reverse-references` "the records go with B") are claimed by 1.5, which d
   | TC-1.2b | `ok_mark_multivalued.yaml`, and the toy | no problem |
 
   Accept: green; marks the four metamodel "generation fails" scenarios.
-- [ ] 1.3 The mark read into the link ([D-1](design.md#d-1), [D-2](design.md#d-2), [D-8](design.md#d-8)), after 1.1, parallel to 1.2. Own worktree, `make generate` there.
+- [x] 1.3 The mark read into the link ([D-1](design.md#d-1), [D-2](design.md#d-2), [D-8](design.md#d-8)), after 1.1, parallel to 1.2. Own worktree, `make generate` there.
   Files: `schema/services/schema_structure.py:dependence_links` (wherever RISK-1 has put it);
   `schema/services/served_structure.py:whole_class_iris` (docstring: "the classes whose delete
   cascades", `whole_classes` and `swept_classes`); `tests/unit/schema/test_schema_structure_dependence.py`
@@ -74,7 +74,7 @@ and `rp-reverse-references` "the records go with B") are claimed by 1.5, which d
   | TC-1.3b | the toy's OpenAPI, DELETE `/auditors/{id}` | answers `DELETE_OF_A_WHOLE` (with 413) (red: no 413) |
 
   Accept: green; marks "a marked reference" and "the 413 of a swept delete is documented".
-- [ ] 1.4 The cascade ([D-3](design.md#d-3), [D-4](design.md#d-4), [D-5](design.md#d-5)), after 1.3 and Q2.
+- [x] 1.4 The cascade ([D-3](design.md#d-3), [D-4](design.md#d-4), [D-5](design.md#d-5)), after 1.3 and Q2.
   Files: `persistence/services/dependence.py` (`link_pairs` adds the marked pairs; `discovery_rows`
   with `?by`; `_DISCOVERY` selects the `?key` of D-3; `discovered` splits it); `cascade.py` (`_swept`,
   `_swept_targets`, `refuse_parts_of_removed` reads both); `commit_request.py:_kind` (`REMOVED` for
@@ -100,16 +100,16 @@ and `rp-reverse-references` "the records go with B") are claimed by 1.5, which d
   | TC-1.4n | principal may delete R1 but not read it; A2 `led_by` X readable | `InUse` names X and A2, never R1; with E7 planted, `Conflict` names X, never R1 |
 
   Accept: green; marks the `rp-reverse-references` scenarios but "the records go with B".
-- [ ] 1.5 The route and Fuseki, after 1.4. Files: `tests/unit/api/test_delete_with_referenced_route.py`
+- [x] 1.5 The route and Fuseki, after 1.4. Files: `tests/unit/api/test_delete_with_referenced_route.py`
   (new, `ToyService`, grants as `test_cascade_delete_route.py`); a case in
   `tests/integration/store/test_dependent_aggregates.py` (TC-1.4b and TC-1.4i on Fuseki, RISK-3).
   Test first: the three `rp-service-api` scenarios and "the records go with B"; red shown once on a
   toy copy without the mark (a `library_with`-style copy of `audits.yaml`): 409, not 204.
   Accept: green; the containers case runs in the lead's `make test-containers`.
-- [ ] 1.6 Docs, after 1.4. Files: `docs/modules/ROOT/pages/howto/model.adoc` (the mark under "A part
+- [x] 1.6 Docs, after 1.4. Files: `docs/modules/ROOT/pages/howto/model.adoc` (the mark under "A part
   stored apart from its whole", G1 to G4 rows in its rule table); `howto/store-and-read.adoc#refuse-referenced`
   (what goes with the root, E1, E2, E4, E7); `:page-checked:` moved on both; `CHANGELOG.md`
   *Unreleased* *Added*. Accept: `make check-docs` green (checker).
-- [ ] 1.7 Close (lead): `make scenario-map` with every ADDED scenario named; `make reindex-graph`,
+- [x] 1.7 Close (lead): `make scenario-map` with every ADDED scenario named; `make reindex-graph`,
   GitNexus `detect_changes`; `make check-all`; `make test-containers` (1.5); review set and checker;
   PR `feat: delete the marked dependents with the root they reference` into `develop`.

@@ -1,0 +1,52 @@
+id: https://example.org/ns/dependence/refused_mark_subclass
+name: refused_mark_subclass
+title: Refused, a subclass marks unlike its base
+description: The base names the pointer and marks nothing; its subclass marks a reference.
+prefixes:
+  dep: https://example.org/ns/dependence#
+  linkml: https://w3id.org/linkml/
+default_prefix: dep
+default_range: string
+imports:
+  - linkml:types
+  - rdf_persistence/model/rp_core
+  - rdf_persistence/model/rp_annotations
+annotations:
+  module_kind: domain
+
+classes:
+  Run:
+    description: The whole, a served root.
+    mixins: [AggregateRoot]
+    annotations:
+      rp_path: runs
+  Batch:
+    description: Another served root.
+    mixins: [AggregateRoot]
+    annotations:
+      rp_path: batches
+  Output:
+    description: A dependent base, through run, marking nothing.
+    mixins: [AggregateRoot]
+    slots: [run, batch]
+    annotations:
+      rp_path: outputs
+      rp_dependent_on: run
+  Metric:
+    description: A subclass that marks the batch reference.
+    is_a: Output
+    slot_usage:
+      batch:
+        annotations:
+          rp_delete_with_referenced: true
+    annotations:
+      rp_path: metrics
+
+slots:
+  run:
+    description: The run the output belongs to.
+    range: Run
+    required: true
+  batch:
+    description: The batch the output was made in.
+    range: Batch

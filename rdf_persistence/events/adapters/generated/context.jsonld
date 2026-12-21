@@ -238,6 +238,16 @@
             "deleting": "https://meaningfy.ws/ns/rdf-persistence#Deleting"
          }
       },
+      "swept_classes": {
+         "@type": "@id",
+         "@container": "@set",
+         "@id": "sweptClass"
+      },
+      "swept_pointers": {
+         "@type": "@id",
+         "@container": "@set",
+         "@id": "sweptPointer"
+      },
       "target": {
          "@type": "@id",
          "@id": "ODRL:target"

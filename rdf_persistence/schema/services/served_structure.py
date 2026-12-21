@@ -229,8 +229,10 @@ def aggregate_keys(view: SchemaView) -> list[AggregateKey]:
 
 
 def whole_class_iris(links: Iterable[DependenceLink]) -> frozenset[str]:
-    """The IRIs of the classes another class depends on: the union of the links' ``whole_classes``; their delete cascades to the parts (PD-5)."""
-    return frozenset(iri for link in links for iri in link.whole_classes)
+    """The IRIs of the classes whose delete cascades: the union of the links' ``whole_classes`` (PD-5) and ``swept_classes`` (D-8)."""
+    return frozenset(
+        iri for link in links for iri in (*link.whole_classes, *(link.swept_classes or ()))
+    )
 
 
 def _marked_slots(

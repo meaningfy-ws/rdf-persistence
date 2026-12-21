@@ -201,6 +201,16 @@
          "@type": "xsd:dateTime",
          "@id": "prov:startedAtTime"
       },
+      "swept_classes": {
+         "@type": "@id",
+         "@container": "@set",
+         "@id": "sweptClass"
+      },
+      "swept_pointers": {
+         "@type": "@id",
+         "@container": "@set",
+         "@id": "sweptPointer"
+      },
       "url_segment": {
          "@id": "urlSegment"
       },
