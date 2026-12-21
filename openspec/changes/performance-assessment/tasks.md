@@ -73,19 +73,19 @@ so no GitNexus `impact` is run.
     until every task returns; asserts each holds the event.
   - Done when: `[n10]` green and printing; `make lint check-quality`.
 
-- [ ] 1.7 **Probes h4 and h5** (lead) · D-3 rows E4, E5 · DEC-7
+- [x] 1.7 **Probes h4 and h5** (lead) · D-3 rows E4, E5 · DEC-7
   - Steps: read `relay.py` `_drain` (offer after publish) and the hub's shutdown path; write
     `temp/test_event_probes.py` (not committed), run it once with `uv run pytest temp/test_event_probes.py -s`.
   - Done when: `evidence/profile.md` *Notes* holds each probe's outcome (holds or fails) and the code read.
 
-- [ ] 1.8 **Idle runs** (lead; after 1.1 to 1.6) · D-2 · D-6 · DEC-3 · DEC-12
+- [x] 1.8 **Idle runs (loaded-machine figures by owner decision 2026-12-21)** (lead; after 1.1 to 1.6) · D-2 · D-6 · DEC-3 · DEC-12
   - Steps: per window, one file three times by D-2, and the stream test S three times
     (`uv run pytest "tests/perf/store/test_catalogue_budgets.py::test_the_stream_of_all_1226_has_a_median_within_the_budget" -m perf -s -p no:randomly`);
     a discarded run is repeated (error matrix).
   - Done when: `evidence/profile.md` holds *Method*, *Machine*, *Figures* and *W-phase*, every D-3
     row with three clean runs or a note per size.
 
-- [ ] 1.9 **#971 bisect** (lead; only if S is a finding by D-5) · D-7 · DEC-14
+- [x] 1.9 **#971 bisect** (lead; only if S is a finding by D-5) · D-7 · DEC-14
   - Done when: the first bad commit and its parent's run medians, or "no single commit", are in
     #971's draft in `evidence/profile.md`.
 
@@ -104,7 +104,7 @@ so no GitNexus `impact` is run.
 
 ## Roadmap
 
-- [x] 1.1 · [x] 1.2 · [x] 1.3 · [x] 1.5 (parallel) · [x] 1.4 · [x] 1.6 · [ ] 1.7 · [ ] 1.8 · [ ] 1.9 · [ ] 1.10 · [ ] 1.11
+- [x] 1.1 · [x] 1.2 · [x] 1.3 · [x] 1.5 (parallel) · [x] 1.4 · [x] 1.6 · [x] 1.7 · [x] 1.8 · [x] 1.9 · [ ] 1.10 (drafts written; owner approval pending) · [ ] 1.11
 
 ## Verification
 
