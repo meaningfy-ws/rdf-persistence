@@ -118,7 +118,7 @@ GitNexus `impact` on the stage's edited symbols (stage 1: `_write_typescript`, `
   Spec: `rp-typescript-client` "A server may ask the client for a refusal instead of a network
   error or a call without a token" (all scenarios); "The client keeps the service's version rules",
   scenario "an answer without a version".
-- [ ] 1.5 Docs, after 1.1 to 1.4 ([D-8](design.md#d-8)). Files:
+- [x] 1.5 Docs, after 1.1 to 1.4 ([D-8](design.md#d-8)). Files:
   `docs/modules/ROOT/pages/howto/typescript-client.adoc` (§ "Call the client from a server": the
   two options, a `fetch` with `cache: "no-store"`, `maybeVersionOf`, the stream and the multipart
   pass-through, `duplex: "half"` on Node 18 or later or a current browser, no polyfill; § "Put the
