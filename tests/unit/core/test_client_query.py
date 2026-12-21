@@ -6,7 +6,9 @@ from rdf_persistence.core.domain import client_query
 from rdf_persistence.core.domain.client_query import QueryForm, check_client_query
 from rdf_persistence.core.domain.exceptions import BadQuery, QueryRefused
 
-pytestmark = pytest.mark.spec("rp-sparql-surface", "a refused query")
+pytestmark = pytest.mark.spec(
+    "rp-sparql-surface", "Gated SPARQL runs only a checked subset of queries", "a refused query"
+)
 
 RP = "https://meaningfy.ws/ns/rdf-persistence#"
 REFUSED = frozenset({f"{RP}fileKey", f"{RP}pendingSince"})

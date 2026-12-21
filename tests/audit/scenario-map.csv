@@ -2997,18 +2997,18 @@ tests/unit/api/test_fixed_sub_paths.py::test_a_literal_sibling_of_a_root_activit
 tests/unit/api/test_fixed_sub_paths.py::test_a_route_is_lifted_ahead_of_the_toolkit_only_where_it_is_more_specific,scenario,rp-service-api,A route that repeats a toolkit route stops the start,routes that do not clash,high,marker
 tests/unit/api/test_fixed_sub_paths.py::test_a_route_repeating_a_toolkit_route_still_stops_the_start,scenario,rp-service-api,A route that repeats a toolkit route stops the start,routes that do not clash,high,marker
 tests/unit/api/test_fixed_sub_paths.py::test_an_equal_consumer_route_keeps_its_place_and_the_lift_precedes_the_toolkits_first,scenario,rp-service-api,The toolkit finds its own routes by identity,an equal consumer route,high,marker
-tests/unit/api/test_gated_sparql.py::test_a_refused_query_never_reaches_the_store,requirement,rp-sparql-surface,a refused query,,high,marker
-tests/unit/api/test_gated_sparql.py::test_a_second_query_while_one_parses_is_unavailable_unparsed,requirement,rp-sparql-surface,a limit,,high,marker
-tests/unit/api/test_gated_sparql.py::test_a_second_query_while_one_waits_on_the_store_is_unavailable,requirement,rp-sparql-surface,a limit,,high,marker
-tests/unit/api/test_gated_sparql.py::test_admit,requirement,rp-sparql-surface,who is admitted,,high,marker
-tests/unit/api/test_gated_sparql.py::test_answer_negotiates_the_form_s_media_type,requirement,rp-sparql-surface,an editor queries every book,,high,marker
-tests/unit/api/test_gated_sparql.py::test_dataset_is_the_book_graphs_and_provenance_sorted,requirement,rp-sparql-surface,an editor queries every book,,high,marker
-tests/unit/api/test_gated_sparql.py::test_dataset_leaves_out_a_hidden_book_and_the_provenance,requirement,rp-sparql-surface,a hidden book is not in the dataset,,high,marker
-tests/unit/api/test_gated_sparql.py::test_dataset_leaves_out_comments_and_a_reply,requirement,rp-sparql-surface,comments stay with their audience,,high,marker
-tests/unit/api/test_gated_sparql.py::test_dataset_of_an_empty_tenant_is_the_no_graph,requirement,rp-sparql-surface,an editor queries every book,,high,marker
-tests/unit/api/test_gated_sparql.py::test_dataset_past_max_graphs_is_refused,requirement,rp-sparql-surface,a limit,,high,marker
-tests/unit/api/test_gated_sparql.py::test_dataset_text_is_built_from_terms_only,requirement,rp-sparql-surface,an editor queries every book,,high,marker
-tests/unit/api/test_gated_sparql.py::test_the_refused_predicates_are_the_internal_and_relay_ones,requirement,rp-sparql-surface,a refused query,,high,marker
+tests/unit/api/test_gated_sparql.py::test_a_refused_query_never_reaches_the_store,scenario,rp-sparql-surface,Gated SPARQL runs only a checked subset of queries,a refused query,high,marker
+tests/unit/api/test_gated_sparql.py::test_a_second_query_while_one_parses_is_unavailable_unparsed,scenario,rp-sparql-surface,Gated SPARQL bounds what a query costs,a limit,high,marker
+tests/unit/api/test_gated_sparql.py::test_a_second_query_while_one_waits_on_the_store_is_unavailable,scenario,rp-sparql-surface,Gated SPARQL bounds what a query costs,a limit,high,marker
+tests/unit/api/test_gated_sparql.py::test_admit,scenario,rp-sparql-surface,Gated SPARQL admits only a caller who may read the whole tenant,who is admitted,high,marker
+tests/unit/api/test_gated_sparql.py::test_answer_negotiates_the_form_s_media_type,scenario,rp-sparql-surface,A gated SPARQL endpoint answers from the graphs the caller may read,an editor queries every book,high,marker
+tests/unit/api/test_gated_sparql.py::test_dataset_is_the_book_graphs_and_provenance_sorted,scenario,rp-sparql-surface,A gated SPARQL endpoint answers from the graphs the caller may read,an editor queries every book,high,marker
+tests/unit/api/test_gated_sparql.py::test_dataset_leaves_out_a_hidden_book_and_the_provenance,scenario,rp-sparql-surface,A gated SPARQL endpoint answers from the graphs the caller may read,a hidden book is not in the dataset,high,marker
+tests/unit/api/test_gated_sparql.py::test_dataset_leaves_out_comments_and_a_reply,scenario,rp-sparql-surface,A gated SPARQL endpoint answers from the graphs the caller may read,comments stay with their audience,high,marker
+tests/unit/api/test_gated_sparql.py::test_dataset_of_an_empty_tenant_is_the_no_graph,scenario,rp-sparql-surface,A gated SPARQL endpoint answers from the graphs the caller may read,an editor queries every book,high,marker
+tests/unit/api/test_gated_sparql.py::test_dataset_past_max_graphs_is_refused,scenario,rp-sparql-surface,Gated SPARQL bounds what a query costs,a limit,high,marker
+tests/unit/api/test_gated_sparql.py::test_dataset_text_is_built_from_terms_only,scenario,rp-sparql-surface,A gated SPARQL endpoint answers from the graphs the caller may read,an editor queries every book,high,marker
+tests/unit/api/test_gated_sparql.py::test_the_refused_predicates_are_the_internal_and_relay_ones,scenario,rp-sparql-surface,Gated SPARQL runs only a checked subset of queries,a refused query,high,marker
 tests/unit/api/test_history_routes.py::test_a_caller_the_gate_refuses_gets_the_status_of_the_member_read,requirement,rp-service-api,An aggregate's history is served in PROV-O,,high,marker
 tests/unit/api/test_history_routes.py::test_an_aggregate_that_is_not_stored_is_not_found,requirement,rp-service-api,An aggregate's history is served in PROV-O,,high,marker
 tests/unit/api/test_history_routes.py::test_an_item_carries_the_slots_of_its_own_class,requirement,rp-service-api,An aggregate's history is served in PROV-O,,high,marker
@@ -5134,9 +5134,9 @@ tests/unit/core/test_annotations.py::test_only_comment_is_extensible,scenario,rp
 tests/unit/core/test_annotations.py::test_rp_delete_with_referenced_is_an_annotation_the_toolkit_reads,requirement,rp-metamodel,A root may depend on another root,,high,marker
 tests/unit/core/test_annotations.py::test_rp_dependent_on_is_an_annotation_the_toolkit_reads,requirement,rp-metamodel,A root may depend on another root,,high,marker
 tests/unit/core/test_annotations.py::test_the_extension_tags_are_annotations_the_toolkit_reads,requirement,rp-metamodel,A toolkit class says whether a consumer may extend it,,high,marker
-tests/unit/core/test_client_query.py::test_an_exception_of_the_parser_is_one_message_without_its_text,requirement,rp-sparql-surface,a refused query,,high,marker
-tests/unit/core/test_client_query.py::test_the_corpus_is_answered_or_refused_as_the_table_says,requirement,rp-sparql-surface,a refused query,,high,marker
-tests/unit/core/test_client_query.py::test_the_worst_text_of_16_kib_is_answered_in_time,requirement,rp-sparql-surface,a refused query,,high,marker
+tests/unit/core/test_client_query.py::test_an_exception_of_the_parser_is_one_message_without_its_text,scenario,rp-sparql-surface,Gated SPARQL runs only a checked subset of queries,a refused query,high,marker
+tests/unit/core/test_client_query.py::test_the_corpus_is_answered_or_refused_as_the_table_says,scenario,rp-sparql-surface,Gated SPARQL runs only a checked subset of queries,a refused query,high,marker
+tests/unit/core/test_client_query.py::test_the_worst_text_of_16_kib_is_answered_in_time,scenario,rp-sparql-surface,Gated SPARQL runs only a checked subset of queries,a refused query,high,marker
 tests/unit/core/test_exceptions.py::test_a_conflict_names_the_roots_that_conflict_and_defaults_to_none,requirement,rp-aggregate-store,Several aggregates of one tenant commit atomically,,medium,marker
 tests/unit/core/test_exceptions.py::test_a_failed_migration_keeps_the_schema_the_migration_and_the_cause_apart,capability,rp-schema-migrations,,,medium,marker
 tests/unit/core/test_exceptions.py::test_a_failed_migration_with_nothing_named_holds_empty_strings,capability,rp-schema-migrations,,,medium,marker

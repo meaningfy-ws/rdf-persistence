@@ -33,7 +33,11 @@ from tests.toy import graph_of
 from tests.toy_service import ADA, DUNE_BODY, TENANT_BODY, ToyService, principal_of
 from tests.unit.collaboration.collaboration_data import OA, RP, annotation, stored
 
-pytestmark = pytest.mark.spec("rp-sparql-surface", "an editor queries every book")
+ANSWERS = "A gated SPARQL endpoint answers from the graphs the caller may read"
+CHECKED = "Gated SPARQL runs only a checked subset of queries"
+BOUNDED = "Gated SPARQL bounds what a query costs"
+
+pytestmark = pytest.mark.spec("rp-sparql-surface", ANSWERS, "an editor queries every book")
 
 RESULTS = "application/sparql-results+json"
 BOOKS = "SELECT ?s WHERE { ?s a ?t }"
@@ -121,7 +125,7 @@ async def test_dataset_is_the_book_graphs_and_provenance_sorted(world: World) ->
     )
 
 
-@pytest.mark.spec("rp-sparql-surface", "a hidden book is not in the dataset")
+@pytest.mark.spec("rp-sparql-surface", ANSWERS, "a hidden book is not in the dataset")
 async def test_dataset_leaves_out_a_hidden_book_and_the_provenance(
     world: World,
 ) -> None:  # TC-1.5-2
@@ -138,13 +142,13 @@ async def test_dataset_of_an_empty_tenant_is_the_no_graph(world: World) -> None:
     assert graphs == [EMPTY_GRAPH], "never the whole database"
 
 
-@pytest.mark.spec("rp-sparql-surface", "a limit")
+@pytest.mark.spec("rp-sparql-surface", BOUNDED, "a limit")
 async def test_dataset_past_max_graphs_is_refused(world: World) -> None:  # TC-1.5-4
     with pytest.raises(QueryRefused, match="more than 2 readable aggregates"):
         await world.gated(max_graphs=2).dataset(world.scene.tenant_iri, everything(world))
 
 
-@pytest.mark.spec("rp-sparql-surface", "comments stay with their audience")
+@pytest.mark.spec("rp-sparql-surface", ANSWERS, "comments stay with their audience")
 async def test_dataset_leaves_out_comments_and_a_reply(world: World) -> None:  # TC-1.5-12
     kit, tenant = world.toy.kit, world.scene.tenant_iri
     comment, reply = (
@@ -199,7 +203,11 @@ def one_grant(world: World) -> tuple[VerifiedCaller, CallerAccess]:
     return VerifiedCaller(principal=principal_of("pat")), access
 
 
-@pytest.mark.spec("rp-sparql-surface", "who is admitted")
+@pytest.mark.spec(
+    "rp-sparql-surface",
+    "Gated SPARQL admits only a caller who may read the whole tenant",
+    "who is admitted",
+)
 @pytest.mark.parametrize(
     ("who", "refusal"),
     [
@@ -237,14 +245,14 @@ async def test_answer_negotiates_the_form_s_media_type(world: World) -> None:  #
     assert (URIRef(world.books[0]), RDF.type, None) in graph, "the graph holds the book"
 
 
-@pytest.mark.spec("rp-sparql-surface", "a refused query")
+@pytest.mark.spec("rp-sparql-surface", CHECKED, "a refused query")
 async def test_a_refused_query_never_reaches_the_store(world: World) -> None:  # TC-1.5-10
     with pytest.raises(QueryRefused, match="a predicate must be an IRI"):
         await world.sparql.answer(world.access, everything(world), EVERYTHING, None)
     assert world.store.sent("query_within") == [], "no store call"
 
 
-@pytest.mark.spec("rp-sparql-surface", "a limit")
+@pytest.mark.spec("rp-sparql-surface", BOUNDED, "a limit")
 async def test_a_second_query_while_one_waits_on_the_store_is_unavailable(
     world: World,
 ) -> None:  # TC-1.5-9
@@ -258,7 +266,7 @@ async def test_a_second_query_while_one_waits_on_the_store_is_unavailable(
         world.store.release.set()
 
 
-@pytest.mark.spec("rp-sparql-surface", "a limit")
+@pytest.mark.spec("rp-sparql-surface", BOUNDED, "a limit")
 async def test_a_second_query_while_one_parses_is_unavailable_unparsed(
     world: World, monkeypatch: pytest.MonkeyPatch
 ) -> None:  # TC-1.5-9b
@@ -284,7 +292,7 @@ async def test_a_second_query_while_one_parses_is_unavailable_unparsed(
     assert parsed == [BOOKS], "the second text was never parsed"
 
 
-@pytest.mark.spec("rp-sparql-surface", "a refused query")
+@pytest.mark.spec("rp-sparql-surface", CHECKED, "a refused query")
 async def test_the_refused_predicates_are_the_internal_and_relay_ones(
     world: World,
 ) -> None:  # TC-1.5-11
