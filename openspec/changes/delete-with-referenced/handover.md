@@ -15,6 +15,10 @@
   before the closer's test-only fixes; no adapter code changed after). GitNexus
   `detect_changes` against `develop`: risk medium, no HIGH or CRITICAL.
 
+## Decided since the PLAN
+
+- D-1 (`evidence/decisions-log.md`): how stage 1 was delivered. No other decision.
+
 ## Open
 
 None.
