@@ -113,7 +113,7 @@ GitNexus `impact` was read before writing (read-only, index 14 commits behind HE
   - Done when: `test_faces.py`, `test_public_api.py`, `test_public_surface.py`,
     `test_lazy_exports.py` green; `make lint check-quality`.
 
-- [ ] 1.7 **The 21 names leave the root** (builder; after 1.3 to 1.6). [D-6](design.md#d-6),
+- [x] 1.7 **The 21 names leave the root** (builder; after 1.3 to 1.6). [D-6](design.md#d-6),
   [D-3](design.md#d-3) · DEC-1 · Q-2. The one stated exception to `task_max_files`: 41 importers
   change an import line each, in one reviewed diff; the 2 generated fixtures changed in 1.3 by
   `make generate`, never by hand.
