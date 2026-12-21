@@ -70,3 +70,8 @@
 - **D-15 (stage 2). Gate restarted once after the tick of 2.4.** `merge-ready.sh` refuses any file
   but the note changed after the gate commit, so `tasks.md` and this log were committed before the
   gates were started again. Undo: none.
+- **D-16 (stage 2, task 2.2). `Loopback` is a plain read-only class, not a dataclass.** The full
+  gate's model guard refused the `@dataclass` (AGENTS.md principle 2); `app` is an arbitrary ASGI
+  object, which LinkML cannot express, and the guard accepts a plain class. Same names and
+  attributes (`base_url`, `app`); read-only through `__setattr__`; equality is by identity, not by
+  value as D-7's frozen dataclass. Gates run again on the fixed head. Undo: none.

@@ -4638,7 +4638,9 @@ Loopback(base_url: str, app: Any) -> None
 ----
 
 ....
-A started server: where it listens and the application it serves.
+A started server: where it listens and the application it serves (read-only).
+
+A plain class, not a model: ``app`` is an arbitrary object, which LinkML cannot express.
 ....
 
 [#api-LoopbackError]

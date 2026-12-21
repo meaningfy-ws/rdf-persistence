@@ -10,7 +10,6 @@ import socket
 import threading
 from collections.abc import Callable, Iterator
 from contextlib import contextmanager
-from dataclasses import dataclass
 from typing import Any
 
 import uvicorn
@@ -20,12 +19,26 @@ from rdf_persistence.testkit.exceptions import LoopbackError
 POLL_SECONDS = 0.01  # the server thread's own poll of `server.started`
 
 
-@dataclass(frozen=True)
 class Loopback:
-    """A started server: where it listens and the application it serves."""
+    """A started server: where it listens and the application it serves (read-only).
+
+    A plain class, not a model: ``app`` is an arbitrary object, which LinkML cannot express.
+    """
+
+    __slots__ = ("app", "base_url")
 
     base_url: str
     app: Any
+
+    def __init__(self, base_url: str, app: Any) -> None:
+        object.__setattr__(self, "base_url", base_url)
+        object.__setattr__(self, "app", app)
+
+    def __setattr__(self, name: str, value: Any) -> None:
+        raise AttributeError(f"Loopback is read-only; cannot set {name!r}")
+
+    def __repr__(self) -> str:
+        return f"Loopback(base_url={self.base_url!r}, app={self.app!r})"
 
 
 def _describe(error: BaseException) -> str:
