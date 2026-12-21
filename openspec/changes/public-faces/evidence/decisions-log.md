@@ -17,15 +17,15 @@
 
 ## Delivery decisions
 
-- D-2 (lead, 2026-12-21): the re-ground drift (NAMES 202, 43 importers, `pydantic_split/` package,
+- 2026-12-21 · D-2 · lead: the re-ground drift (NAMES 202, 43 importers, `pydantic_split/` package,
   `core/domain` rows) was sent to the planner as the owner chose; `design.md` and `tasks.md` were
   amended, no scope change. Undo: revert commit 34cb12726.
-- D-3 (lead, 2026-12-21): task 1.3 routes an import by export, not by module: a name the service
+- 2026-12-21 · D-3 · lead: task 1.3 routes an import by export, not by module: a name the service
   face does not list (FileChange, FileCommit) imports from the root, so D-5's "api-theme class to
   api face" holds for the 21 names only. The builder also added `pydantic_split/faces.py`,
   `reroute_imports` and a `faces` layer in `.importlinter` because `generator.py` passed the
   300-line guard. Undo: revert the 1.3 commits on `feat/public-faces-1`.
-- D-4 (lead, 2026-12-21): the contract `testkit-never-imports-the-service-face` ignores the three
+- 2026-12-21 · D-4 · lead: the contract `testkit-never-imports-the-service-face` ignores the three
   root `TYPE_CHECKING`-only edges (file_commit, generated rp_api_entrypoints, file_hooks) through
   `ignore_imports` on that contract alone; import-linter reads `exclude_type_checking_imports`
   only globally, which would widen every contract. Undo: drop the three lines in `.importlinter`.

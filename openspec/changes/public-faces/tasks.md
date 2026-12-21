@@ -143,7 +143,7 @@ GitNexus `impact` was read before writing (read-only, index 14 commits behind HE
     held to `task_max_files`.
   - Done when: `make check-docs` green (the checker).
 
-- [ ] 1.9 **Close (lead).** [D-6](design.md#d-6), [D-7](design.md#d-7) · DEC-1 · DEC-8 · DEC-9 ·
+- [x] 1.9 **Close (lead).** [D-6](design.md#d-6), [D-7](design.md#d-7) · DEC-1 · DEC-8 · DEC-9 ·
   RISK-1. The last code edit in: `make reindex-graph` (slot granted), GitNexus
   `detect_changes`; `make check-all`; `make test-containers` (integration importers changed);
   review set per `epic-delivery`; scenario-map rows; the stage 1 PR names RISK-1 (nightly
