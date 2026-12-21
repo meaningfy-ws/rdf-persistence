@@ -83,7 +83,7 @@ GitNexus `impact` on the stage's edited symbols (stage 1: `_write_typescript`, `
   TypeScript folder"; "A TypeScript target may hold the React layer", scenario "the layer follows
   the client's folder"; `rp-typescript-client` "The client is written to the folder its entry
   names" (both scenarios; the fake joins TC-1.2g in 2.1).
-- [ ] 1.3 A streamed raw body ([D-4](design.md#d-4); Q-2 answered) *(manifest input: the
+- [x] 1.3 A streamed raw body ([D-4](design.md#d-4); Q-2 answered) *(manifest input: the
   template)*. Tier client lane. Files: the template (`bytesBody` overloads). Tests:
   `tests/client/types/misuse.ts`, `tests/client/run/tenant-dump.test.ts`,
   `tests/client/run/files.test.ts`; markers on the Python test that runs them. Test first: TC-1.3c

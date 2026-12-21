@@ -188,11 +188,28 @@ export function upload(
 }
 
 /** The init fragment of a raw byte body, such as a restore. */
-export function bytesBody(bytes: Blob): {
+type RawBody = {
   body: never;
-  bodySerializer: (body: unknown) => Blob;
-  headers: { "Content-Type": string };
-} {
+  bodySerializer: (body: unknown) => Blob | ReadableStream<Uint8Array>;
+  headers: Record<string, string>;
+  duplex?: "half";
+};
+
+/**
+ * A `Blob` carries its own type; a stream is sent unbuffered with the given media type and length,
+ * which is for servers (a browser drops `Content-Length`).
+ */
+export function bytesBody(bytes: Blob): RawBody;
+export function bytesBody(stream: ReadableStream<Uint8Array>, mediaType: string, length: number): RawBody;
+export function bytesBody(bytes: Blob | ReadableStream<Uint8Array>, mediaType?: string, length?: number): RawBody {
+  if (bytes instanceof ReadableStream) {
+    return {
+      body: bytes as never,
+      bodySerializer: () => bytes,
+      headers: { "Content-Type": mediaType as string, "Content-Length": String(length) },
+      duplex: "half",
+    };
+  }
   return {
     body: bytes as never,
     bodySerializer: () => bytes,

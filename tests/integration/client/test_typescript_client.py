@@ -120,6 +120,11 @@ def test_a_missing_node_is_a_failure_that_says_to_install_it(
 )
 @pytest.mark.spec(
     "rp-typescript-client",
+    "A raw body may be streamed",
+    "a stream without its length does not compile",
+)
+@pytest.mark.spec(
+    "rp-typescript-client",
     "Listings are read page by page",
     "an offset-paged listing does not compile in `pages`",
 )
@@ -161,6 +166,16 @@ def test_the_toy_client_compiles() -> None:
     "rp-typescript-client",
     "Files, threads, assignees and dumps are reached through the client",
     "a dump restored",
+)
+@pytest.mark.spec(
+    "rp-typescript-client",
+    "A raw body may be streamed",
+    "a dump restored from a stream",
+)
+@pytest.mark.spec(
+    "rp-typescript-client",
+    "A raw body may be streamed",
+    "a browser's multipart upload passed on as a stream",
 )
 def test_the_client_runs_against_the_toy(toy_server: RunningToy) -> None:
     write_paths()
