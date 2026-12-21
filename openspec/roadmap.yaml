@@ -35,16 +35,10 @@ groups:
     kind: issues
 issues:
   - {id: flaky-parse-test-969, number: 969, group: fixes, title: "Now: the flaky deep-braces parse test, a small fix of its own"}
-  - {id: generated-contract-fixes-1046, number: 1046, group: fixes, title: "W11-1: the unique-key validator's unreachable branch"}
-  - {id: generated-contract-fixes-1058, number: 1058, group: fixes, title: "W11-1: generated TypeScript keeps exactly_one_of"}
-  - {id: generated-contract-fixes-1059, number: 1059, group: fixes, title: "W11-1: reference-path filters declared as query parameters"}
-  - {id: release-chore-1055, number: 1055, group: fixes, title: "W11-3: remove the test-control shims, with 0.42.0"}
-  - {id: docs-tooling-749, number: 749, group: fixes, title: "W11-2: the getting-started example on a current tag"}
-  - {id: docs-tooling-750, number: 750, group: fixes, title: "W11-2: make build-docs from a linked worktree"}
-  - {id: docs-tooling-751, number: 751, group: fixes, title: "W11-2: export the testkit's token issuer"}
+  - {id: release-chore-1055, number: 1055, group: fixes, title: "W11-3: remove the test-control shims, with 0.42.0 (PR #1138 open)"}
   - {id: agent-token-cost, number: 1073, group: fixes, title: "Rolling: lower the token cost of agent sessions"}
-  - {id: relay-terms-1050, number: 1050, group: fixes, title: "Fold the outbox's relay keyword sets into a term model, after split-the-themes task 3.3"}
-  - {id: themes-follow-features, group: to-shape, title: "Shape themes-follow-features, after split-the-themes stages 4a and 4b"}
+  - {id: relay-terms-1050, number: 1050, group: fixes, title: "Fold the outbox's relay keyword sets into a term model (split-the-themes is archived)"}
+  - {id: themes-follow-features, group: to-shape, title: "Shape themes-follow-features (split-the-themes is archived)"}
   - {id: refused-fields-1006, number: 1006, group: triggers, title: "Name each refused field in a 422 problem"}
   - {id: deferred-collaboration-950, number: 950, group: triggers, title: "Routes for the sweep and application data, if a story asks"}
   - {id: membership-operators-489, number: 489, group: triggers, title: "Membership rules beyond equality"}
@@ -71,29 +65,29 @@ initiatives:
     group: finishing
     epics:
       - id: docs-generated-reference
-        summary: Docs generated as a reference, and docs for agents; stage 2 is built and needs its PR.
+        summary: Docs generated as a reference, and docs for agents.
         starts_after: []
       - id: file-routes-per-class
-        summary: File routes a consumer can adopt class by class; stage 3 next.
+        summary: File routes a consumer can adopt class by class.
         starts_after: []
       - id: collaboration-for-clients
-        summary: Collaboration a client can use without its own routes; stage 2, threads.
+        summary: Collaboration a client can use without its own routes.
         starts_after: []
       - id: model-extension
-        summary: A declared extension of a toolkit class, and W3C vocabularies; stage 2 next, stage 3 unblocked by split-the-themes stage 3.
+        summary: A declared extension of a toolkit class, and W3C vocabularies; stages 1 to 3 merged (#972, #1132, #1155); stage 4 in build.
         starts_after: []
   - id: consumer
     title: The consumer's asks
     group: consumer
     epics:
       - id: search-in-list-screens
-        summary: A list screen with a search box keeps its count and its sort; one session with delete-with-referenced, back to back.
+        summary: A list screen with a search box keeps its count and its sort.
         starts_after: []
       - id: delete-with-referenced
-        summary: A dependent goes with a root it references; one session with search-in-list-screens, back to back.
+        summary: A dependent goes with a root it references.
         starts_after: []
       - id: client-for-servers
-        summary: The typed client in servers and in consumer tests; after the generated contract fixes.
+        summary: The typed client in servers and in consumer tests.
         starts_after: []
   - id: clean-code-next
     title: Clean code from the open issues, then performance
@@ -103,7 +97,7 @@ initiatives:
         summary: One face for the library, one for the service kit, and a default for rules (#860, #782); the rest of #946 stays there.
         starts_after: []
       - id: performance-assessment
-        summary: A load profile on Fuseki and a ranked list of costs; fixes follow as changes of their own (#1052, #971, #963, #252, #125).
+        summary: A load profile on Fuseki and a ranked list of costs; accepted (PR #1154); fixes follow as changes of their own (#1052, #971, #963, #252, #125).
         starts_after: []
   - id: surfaces
     title: Further surfaces and stores
