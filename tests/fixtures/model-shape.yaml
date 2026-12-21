@@ -952,6 +952,10 @@
     required: false
     multivalued: true
     range: uri
+  - name: fields
+    required: false
+    multivalued: false
+    range: Any
   - name: replies_to
     required: false
     multivalued: false
