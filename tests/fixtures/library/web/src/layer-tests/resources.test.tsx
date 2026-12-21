@@ -327,6 +327,84 @@ describe("the mutations", () => {
   });
 });
 
+describe("what each write refreshes", () => {
+  const LIST = "/libraries/t1/books";
+  const MEMBER = "/libraries/t1/books/b1";
+  const THREAD = "/libraries/t1/books/b1/comments";
+  const HISTORY = "/libraries/t1/books/b1/transitions";
+  const READS = { list: LIST, member: MEMBER, thread: THREAD, history: HISTORY };
+  const VERSION = '"v3"';
+
+  /** A list, a member, a thread and a history mounted, one write hook, and a count of the GETs each read has answered. */
+  type Write = () => { mutateAsync: (v: unknown) => Promise<unknown> };
+  async function mounted(hook: Write) {
+    const body = (page: unknown) => () => Response.json(page, { headers: { ETag: '"v1"', Location: "/libraries/t1/books/b9" } });
+    const service = fakeService({
+      [LIST]: body({ items: [] }),
+      [MEMBER]: body({}),
+      [THREAD]: body({ comments: [] }),
+      [HISTORY]: body({ transitions: [] }),
+    });
+    vi.stubGlobal("fetch", service.fetchFn);
+    const { wrapper } = harness(service.fetchFn);
+    const { result } = renderHook(
+      () =>
+        [
+          useResourceList("Book", {}),
+          useResource("Book", "b1"),
+          useSubList("Book", "comments", "b1", 10),
+          useSubList("Book", "transitions", "b1", 10),
+          hook(),
+          useRefresh(),
+        ] as const,
+      { wrapper },
+    );
+    await waitFor(() => expect(result.current.slice(0, 4).every((r) => (r as { status: string }).status === "ready")).toBe(true));
+    const reads = (path: string) => service.calls(path).filter((r) => r.method === "GET").length;
+    return { result, service, reads };
+  }
+
+  it.each([
+    ["comment", () => useComment("Book"), { id: "b1", body_value: "hi" }, { member: 1, thread: 1 }],
+    ["move", () => useMove("Book"), { id: "b1", version: VERSION, target_state: "done" }, { member: 1, history: 1, list: 1 }],
+    [
+      "move with a comment",
+      () => useMove("Book"),
+      { id: "b1", version: VERSION, target_state: "done", comment: "why" },
+      { member: 1, history: 1, list: 1, thread: 1 },
+    ],
+    ["create", () => useCreate("Book"), { label: "Dune" }, { list: 1 }],
+    ["replace", () => useReplace("Book"), { id: "b1", body: {}, version: VERSION }, { member: 1, list: 1 }],
+    ["remove", () => useRemove("Book"), { id: "b1", version: VERSION }, { member: 1, history: 1, list: 1, thread: 1 }],
+  ] as const)("%s rereads exactly the reads it can change", async (_name, hook, input, rereads: Partial<Record<keyof typeof READS, number>>) => {
+    const { result, reads } = await mounted(hook as () => { mutateAsync: (v: unknown) => Promise<unknown> });
+    await act(async () => {
+      await result.current[4].mutateAsync(input);
+    });
+    for (const [kind, path] of Object.entries(READS)) {
+      const expected = 1 + (rereads[kind as keyof typeof READS] ?? 0);
+      await waitFor(() => expect(reads(path), `${kind} reads after ${_name}`).toBe(expected));
+    }
+  });
+
+  it.each([
+    ["create", () => useCreate("Book"), { label: "Dune" }],
+    ["replace", () => useReplace("Book"), { id: "b1", body: {}, version: VERSION }],
+    ["remove", () => useRemove("Book"), { id: "b1", version: VERSION }],
+    ["move", () => useMove("Book"), { id: "b1", version: VERSION, target_state: "done" }],
+    ["comment", () => useComment("Book"), { id: "b1", body_value: "hi" }],
+  ] as const)("%s, then refresh(behaviour), does not read the behaviour files again", async (name, hook, input) => {
+    const { result, service } = await mounted(hook as () => { mutateAsync: (v: unknown) => Promise<unknown> });
+    await act(async () => {
+      await result.current[4].mutateAsync(input);
+      await result.current[5]("behaviour");
+    });
+    for (const file of ["/shapes.ttl", "/context.jsonld", "/workflows.json"]) {
+      expect(service.calls(file), `${file} after ${name}`).toHaveLength(1);
+    }
+  });
+});
+
 describe("useRefresh", () => {
   it.each([
     ["a member", "b1", 1, 2],

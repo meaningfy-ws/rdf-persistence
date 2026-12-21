@@ -563,7 +563,7 @@
     },
     {
       "path": "rdf_persistence_generation/templates/typescript/rp_react/hooks.ts",
-      "sha256": "3ef9ecbca9fcb555a5e4333175387c0dd6aa0881bca0a3f83020e1f9218c2dd5"
+      "sha256": "15f9fc2755818a2073c3c27f53b8ebae91a2c140afbac4cb96c577e27067b041"
     },
     {
       "path": "rdf_persistence_generation/templates/typescript/rp_react/index.ts",
@@ -1209,7 +1209,7 @@
     },
     {
       "path": "web/src/domain/generated/rp_react/hooks.ts",
-      "sha256": "c3c6cdbb86f3609c2350bc78bc5da87a5d14ab3a831feb4e31a40adbdaa65175"
+      "sha256": "f0e20e3914028c9cdd134f90dc03b6c7d2f80ce448178469b1234e3149dc8723"
     },
     {
       "path": "web/src/domain/generated/rp_react/index.ts",

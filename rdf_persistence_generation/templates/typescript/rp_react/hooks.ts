@@ -207,6 +207,8 @@ function refreshReads(queries: QueryClient, className: string, kinds: ReadKind[]
   });
 }
 
+const LISTS = { kinds: ["list" as ReadKind] };
+
 /** `refresh(className)` rereads every read of the class; `refresh(className, id)` that member's reads, not the lists. */
 export function useRefresh(): (className: string, id?: string) => Promise<void> {
   const queries = useQueryClient();
@@ -215,14 +217,20 @@ export function useRefresh(): (className: string, id?: string) => Promise<void> 
 
 // ---- writes
 
-/** A mutation that runs `send`, guarded, and on success invalidates the class's queries. */
-function useWrite<V, R = unknown>(className: string, send: (layer: Layer, routes: ResourceRoutes, input: V) => Promise<R>) {
+/** A mutation that runs `send`, guarded, and on success rereads what `refreshes` names for it (awaited). */
+function useWrite<V, R = unknown>(
+  className: string,
+  send: (layer: Layer, routes: ResourceRoutes, input: V) => Promise<R>,
+  refreshes: (input: V, result: R) => { kinds: ReadKind[]; id?: string }[],
+) {
   const layer = useLayer();
   const routes = useRoutes(className);
   const queries = useQueryClient();
   return useMutation({
     mutationFn: (input: V) => layer.guard(() => send(layer, routes, input)),
-    onSuccess: () => queries.invalidateQueries({ queryKey: ["rp", className] }),
+    onSuccess: async (result, input) => {
+      await Promise.all(refreshes(input, result).map(({ kinds, id }) => refreshReads(queries, className, kinds, id)));
+    },
   });
 }
 
@@ -234,7 +242,7 @@ export function useCreate(className: string) {
     const outcome = await layer.client.POST(fillPath(routes.collection, layer.params), { body });
     answer(outcome);
     return memberIdOf(outcome.response);
-  });
+  }, () => [LISTS]); // no read of the new id exists yet
 }
 
 /** Replaces a member by a body, against the version read; gives the new version. */
@@ -246,12 +254,15 @@ export function useReplace(className: string) {
     });
     answer(outcome);
     return versionOf(outcome.response);
-  });
+  }, ({ id }) => [{ kinds: ["member"], id }, LISTS]);
 }
 
 export function useRemove(className: string) {
-  return useWrite<{ id: string; version: string }>(className, async (layer, routes, input) =>
-    answer(await layer.client.DELETE(fillPath(routes.member, layer.params, input.id), { headers: ifMatch(input.version) })),
+  return useWrite<{ id: string; version: string }>(
+    className,
+    async (layer, routes, input) =>
+      answer(await layer.client.DELETE(fillPath(routes.member, layer.params, input.id), { headers: ifMatch(input.version) })),
+    () => [{ kinds: ALL_KINDS }], // every read of the class but the behaviour files
   );
 }
 
@@ -266,6 +277,7 @@ export function useMove(className: string) {
           headers: ifMatch(version),
         }),
       ),
+    ({ id, comment }) => [{ kinds: comment === undefined ? ["member", "transitions"] : ["member", "transitions", "comments"], id }, LISTS],
   );
 }
 
@@ -274,5 +286,6 @@ export function useComment(className: string) {
     className,
     async (layer, routes, { id, ...body }) =>
       answer(await layer.client.POST(fillPath(subPath(routes, "comments", className), layer.params, id), { body })),
+    ({ id }) => [{ kinds: ["member", "comments"], id }],
   );
 }
