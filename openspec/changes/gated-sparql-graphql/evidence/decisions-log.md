@@ -1,0 +1,12 @@
+# Decisions log: gated-sparql-graphql
+
+The PLAN's decisions are D-1 to D-11 in [design.md](../design.md#decisions). Below, decisions taken
+in delivery; the full text of each is under `## Delivery decisions` in `design.md`.
+
+## Delivery decisions
+
+| Id | Stage | Decision | Undo |
+|---|---|---|---|
+| sign-off | 1 | The owner's instruction of 2026-12-21 signs off the scenarios of `specs/` (quoted in design.md) | none |
+| D-12 | 1 | Task 0.3: drift of names against `develop` folded into D-2 to D-9 (settings are `kit.toolkit.sparql`/`graphql`, not `kit.settings`; `Visibility.hidden` is `list \| None`; module paths) | none, a record |
+| D-13 | 1 | `graphql-read-api` was already archived as superseded on 2026-12-05 | none |

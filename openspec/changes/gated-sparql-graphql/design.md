@@ -558,4 +558,36 @@ tenants, per-property SPARQL, GraphQL interfaces, batching and typed filters, a 
 
 ## Delivery decisions
 
-None yet.
+Numbered on from the PLAN's D-1 to D-11. The same list, with each undo, is in
+[evidence/decisions-log.md](evidence/decisions-log.md).
+
+**Sign-off of the scenarios** (task 0.3, stage 1, 2026-12-21). The owner's instruction of
+2026-12-21, quoted: "The owner told the session on 2026-12-21 to start this EPIC and, in doing so,
+signed off the scenarios of openspec/changes/gated-sparql-graphql/specs/". The scenarios of
+`specs/rp-sparql-surface/spec.md` and `specs/rp-graphql-surface/spec.md` are signed off.
+
+### D-12
+
+**Task 0.3: drift of the PLAN's names against `develop` (`db649a3ef`).** Every symbol the task
+names exists. What differs, and where the PLAN reads it:
+
+| PLAN says | `develop` has | Folded into |
+|---|---|---|
+| `kit.settings.sparql`, `kit.settings.graphql` (D-5, D-8, B8's `kit.settings`) | `kit.settings` is `ServiceSettings` (HTTP); the generated `ToolkitSettings` is `kit.toolkit` (`kit.py:189`), where `mcp` and `sse` live (`kit.toolkit.mcp.max_page`, `route_assembly.py:209`). The new groups are read as `kit.toolkit.sparql` and `kit.toolkit.graphql` | D-4, D-5, D-8, D-9 |
+| `Visibility.hidden`: `frozenset[str]` | generated `Visibility`: `tenant_readable: bool`, `hidden: list[str] \| None`; callers write `hidden or []` (`mcp_calls.py:136`) | D-4 (`dataset`) |
+| `build_router` at `router.py:1135` | `build_router` is in `api/entrypoints/route_assembly.py:172`; `limited_body` and `read_model` are in `router.py:91`, `:96` | D-5, D-9 |
+| `served_class_of` in B8's `mcp_calls.py` | in `router.py:45`, imported by `mcp_calls.py` | D-8 |
+| `read_aggregate(kit, caller, arguments)`: B8's read row after its gate check | it does its own `kit.gate.check` then `kit.checked_session`, `session.get_graph`, `served_class_of`, `kit.documents.render`, and adds `allowed_actions` | D-8: `read_in` is the part after the gate and inside the session |
+| `list_aggregates`: `page_in(kit, session, caller, access, cls, pairs, limit, offset)` | it reads no session: `http_list_request`, `kit.listings.plan(cls, asked, hidden, expand_iri=...)`, then `DocumentApi(kit, cls).json_page(caller, access, plan, None, JSON)`; `PAGE` is in `persistence/services/list_request.py:38`; its limit is `kit.toolkit.mcp.max_page` | D-8: `page_in` takes no `session` unless `json_page` needs one; task 2.2 decides |
+| `FakeStore` in `testkit/fakes.py:207` | `testkit/fake_store.py:46` | D-3 (task 1.4's file) |
+| `internal_predicates` in `schema/services/schema_structure.py:271`; `RELAY_PLUMBING`, `BOOKKEEPING_PREDICATES`, `SESSION_FILLED_PREDICATES` in `vocabulary.py:162,111,135` | `internal_predicates` in `schema/services/served_structure.py:103`; the vocabulary constants at `vocabulary.py:160`, `:104`, `:132` | D-2 |
+| `kit.policy`, `AccessPolicy.visible_graphs(caller, access)`, `readable_slots(caller, access, cls, *, target_iri=None)`, `Gate.tenant_access(caller, t, action)`, `kit.checked_session(caller, access)`, `problem_of(error, *, base, locate, refusal_problems)`, `AggregateRead`, `AggregatePage` | as the PLAN names them | none |
+
+No drift moves a task's scope; stage 2's items (`read_in`, `page_in`) are re-read when stage 2
+starts. Undo: none needed, the table is a record.
+
+### D-13
+
+**Task 0.3: the archive of `graphql-read-api`.** Already done: `openspec/changes/archive/2026-12-05-graphql-read-api`
+exists and `openspec/changes/README.md` marks it superseded by this change (2026-12-05). Nothing
+to do; tick.

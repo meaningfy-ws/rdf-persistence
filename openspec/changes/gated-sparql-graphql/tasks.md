@@ -44,7 +44,7 @@ changed); the review set and the checker; GitNexus `detect_changes`; PR into `de
   [evidence/clarity-gate.md](evidence/clarity-gate.md) at or above 8.8 (R-0005).
 - [x] 0.2 The developer's answers to Q-B9-1 to Q-B9-8 folded in: option (a) each, the options the
   PLAN was written on, no re-plan needed (planner, 2026-12-05).
-- [ ] 0.3 With B5, B6's stage 2 and B8's stages 1 and 2 on `develop` (lead), re-read by symbol and
+- [x] 0.3 With B5, B6's stage 2 and B8's stages 1 and 2 on `develop` (lead), re-read by symbol and
   record in design `## Delivery decisions` any drift from: `AccessPolicy.visible_graphs` and
   `Visibility`, `readable_slots`, the kit's policy attribute (`kit.policy`), `Gate.tenant_access`,
   `kit.checked_session`, `problem_of`, B8's `served_class_of`, `read_aggregate`, `list_aggregates`,
