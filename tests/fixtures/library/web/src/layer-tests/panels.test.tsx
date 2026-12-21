@@ -323,6 +323,29 @@ describe("the discussion", () => {
     await waitFor(() => expect((screen.getByRole("textbox", { name: "Comment" }) as HTMLTextAreaElement).value).toBe(""));
   });
 
+  it("shows who said what, when, to whom, and about which references", async () => {
+    const created = "2026-12-01T10:00:00Z";
+    mount({
+      [`GET ${BOOK_PATH}`]: read("reviewer"),
+      [`GET ${BOOK_PATH}/transitions`]: () => Response.json({ transitions: [] }),
+      [`GET ${BOOK_PATH}/comments`]: () =>
+        Response.json({
+          comments: [
+            { id: "https://x.test/c/1", body_value: "First thought", motivated_by: "commenting", creator: "https://id.test/ann", created, comment_audience: ["editor", "reviewer"], comment_references: ["https://x.test/books/b9"] },
+            { id: "https://x.test/c/2", body_value: "Unknown hand", motivated_by: "commenting", creator: "https://id.test/zed" },
+          ],
+          authors: [{ principal: "https://id.test/ann", display_name: "Ann Author" }],
+        }),
+    });
+    const first = (await screen.findByText("First thought")).closest("li") as HTMLElement;
+    expect(within(first).getByText("Ann Author")).toBeTruthy();
+    expect(within(first).getByText(new Date(created).toLocaleString())).toBeTruthy();
+    expect(within(first).getByText("editor, reviewer")).toBeTruthy();
+    expect(within(first).getByText("b9")).toBeTruthy();
+    const second = screen.getByText("Unknown hand").closest("li") as HTMLElement;
+    expect(within(second).getByText("https://id.test/zed")).toBeTruthy();
+  });
+
   it("posts a top-level comment with no replies_to", async () => {
     const { of } = mount({
       [`GET ${BOOK_PATH}`]: read("reviewer"),

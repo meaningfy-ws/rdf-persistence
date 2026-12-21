@@ -147,6 +147,8 @@ export type SubItem<N extends keyof SubPages> = SubPages[N][N & keyof SubPages[N
 
 export interface SubList<T> {
   items: T[];
+  /** The page bodies read, in order. */
+  pages: SubPages[keyof SubPages][];
   /** Whether the last page asked for was full, so that another may exist. */
   more: boolean;
   status: Status;
@@ -168,17 +170,19 @@ export function useSubList<N extends keyof SubPages>(
     queryFn: () =>
       layer.guard(async () => {
         const all: SubItem<N>[] = [];
+        const bodies: SubPages[N][] = [];
         for (let page = 0; page < pages; page += 1) {
           const body = answer<SubPages[N]>(await layer.client.GET(path, { params: { query: { limit, offset: page * limit } } }));
+          bodies.push(body);
           const got = ((body as unknown as Record<N, SubItem<N>[] | undefined>)[name] ?? []) as SubItem<N>[];
           all.push(...got);
           if (got.length < limit) break;
         }
-        return all;
+        return { items: all, bodies };
       }),
   });
-  const items = query.data ?? ([] as SubItem<N>[]);
-  const result: SubList<SubItem<N>> = { items, more: items.length === limit * pages, status: toStatus(query.status) };
+  const items = query.data?.items ?? ([] as SubItem<N>[]);
+  const result: SubList<SubItem<N>> = { items, pages: query.data?.bodies ?? [], more: items.length === limit * pages, status: toStatus(query.status) };
   const problem = problemOf(query.error);
   if (problem !== undefined) result.problem = problem;
   return result;

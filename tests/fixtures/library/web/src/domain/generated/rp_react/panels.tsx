@@ -6,7 +6,7 @@ import { useMemo, useState } from "react";
 import { ApiError } from "../rp_client";
 import type { ServedWorkflows, ThreadPage, TransitionPage } from "../rp_service";
 import { useBehaviour } from "./behaviour";
-import { SILENT, refusalOf, stateName } from "./common";
+import { SILENT, referenceId, refusalOf, stateName } from "./common";
 import type { Refused } from "./common";
 import { useComment, useHasRoute, useMove, useResource, useSubList } from "./hooks";
 import { Refusal } from "./refusal";
@@ -167,6 +167,10 @@ function Thread({ className, id }: PanelProps) {
   const [pages, setPages] = useState(1);
   const thread = useSubList(className, "comments", id, THREAD_LIMIT, pages);
   const post = useComment(className);
+  const names = useMemo(
+    () => new Map(thread.pages.flatMap((page) => ("authors" in page ? (page.authors ?? []) : [])).map((a) => [a.principal, a.display_name ?? a.principal])),
+    [thread.pages],
+  );
   const [text, setText] = useState("");
   const [replyTo, setReplyTo] = useState<CommentItem | undefined>();
   const [refused, setRefused] = useState<Refused | undefined>();
@@ -188,6 +192,12 @@ function Thread({ className, id }: PanelProps) {
       <ul>
         {thread.items.map((comment) => (
           <li key={comment.id}>
+            {comment.creator !== undefined && <span>{names.get(comment.creator) ?? comment.creator}</span>}{" "}
+            {comment.created !== undefined && <span>{whenOf(comment.created)}</span>}{" "}
+            {comment.comment_audience !== undefined && comment.comment_audience.length > 0 && <span>{comment.comment_audience.join(", ")}</span>}{" "}
+            {(comment.comment_references ?? []).map((ref) => (
+              <span key={ref}>{referenceId(ref) ?? ref}</span>
+            ))}{" "}
             <span>{comment.body_value}</span>{" "}
             <button type="button" onClick={() => setReplyTo(comment)}>
               Reply
