@@ -24,3 +24,11 @@
   `merge-on: local-gates; ci-lanes: partial`. No tester: no INV row starts `tester` and no stage
   touches a security surface. MEDIUM review: one run, correctness and design lenses; the last stage runs the
   epic-end set.
+- **D-4 (2026-12-21, lead, task 1.10).** Impact at stage start: `useWrite` MEDIUM (13, 5 direct), `useLiveRefresh`,
+  `refusalOf`, `byTemplate` LOW; none HIGH or CRITICAL. `detect_changes` against `develop` reports risk high
+  (43 symbols, 12 flows), every changed symbol inside the files the tasks name (the layer's hooks, live,
+  detail, panels, form, common, layer, provider), so it is the planned scope, not a surprise.
+- **D-5 (2026-12-21, lead).** `make check-all` failed first at `check-example`: the toy-library example's
+  `uv.lock` on `develop` still pinned `uvicorn==0.55.0` after #1147 dropped the pin, so `uv sync --locked`
+  refused. Nothing in this EPIC touches it. The gate cannot pass without it, so one commit runs `uv lock`
+  in `examples/toy-library` (one line removed). Undo: revert that commit.
