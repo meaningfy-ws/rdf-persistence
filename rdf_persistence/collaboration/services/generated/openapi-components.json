@@ -1,5 +1,121 @@
 {
   "schemas": {
+    "Activity": {
+      "additionalProperties": false,
+      "description": "Something that happened and generated or changed entities, carried out by principals.",
+      "properties": {
+        "ended_at_time": {
+          "description": "The time the activity ended.",
+          "format": "date-time",
+          "type": "string"
+        },
+        "generations": {
+          "description": "The versions of entities the activity generated.",
+          "items": {
+            "$ref": "#/components/schemas/Generation"
+          },
+          "type": "array"
+        },
+        "id": {
+          "description": "The IRI that identifies the object.",
+          "format": "uri",
+          "readOnly": true,
+          "type": "string"
+        },
+        "invalidations": {
+          "description": "The versions of entities the activity invalidated.",
+          "items": {
+            "$ref": "#/components/schemas/Invalidation"
+          },
+          "type": "array"
+        },
+        "service_agent": {
+          "description": "The service agent that carried out the activity for the principal; it is also among `was_associated_with` and acted on the principal's behalf.",
+          "format": "uri",
+          "type": "string"
+        },
+        "started_at_time": {
+          "description": "The time the activity started.",
+          "format": "date-time",
+          "type": "string"
+        },
+        "type": {
+          "description": "The class of the node: its name or IRI. Set by the service on a read; a write may name the class or one of its subclasses.",
+          "type": "string"
+        },
+        "was_associated_with": {
+          "description": "A principal that carried out the activity.",
+          "items": {
+            "format": "uri",
+            "type": "string"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "id"
+      ],
+      "title": "Activity",
+      "type": "object"
+    },
+    "Add": {
+      "additionalProperties": false,
+      "description": "An activity that added an aggregate.",
+      "properties": {
+        "ended_at_time": {
+          "description": "The time the activity ended.",
+          "format": "date-time",
+          "type": "string"
+        },
+        "generations": {
+          "description": "The versions of entities the activity generated.",
+          "items": {
+            "$ref": "#/components/schemas/Generation"
+          },
+          "type": "array"
+        },
+        "id": {
+          "description": "The IRI that identifies the object.",
+          "format": "uri",
+          "readOnly": true,
+          "type": "string"
+        },
+        "invalidations": {
+          "description": "The versions of entities the activity invalidated.",
+          "items": {
+            "$ref": "#/components/schemas/Invalidation"
+          },
+          "type": "array"
+        },
+        "service_agent": {
+          "description": "The service agent that carried out the activity for the principal; it is also among `was_associated_with` and acted on the principal's behalf.",
+          "format": "uri",
+          "type": "string"
+        },
+        "started_at_time": {
+          "description": "The time the activity started.",
+          "format": "date-time",
+          "type": "string"
+        },
+        "type": {
+          "description": "The class of the node: its name or IRI. Set by the service on a read; a write may name the class or one of its subclasses.",
+          "type": "string"
+        },
+        "was_associated_with": {
+          "description": "A principal that carried out the activity.",
+          "items": {
+            "format": "uri",
+            "type": "string"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "id"
+      ],
+      "title": "Add",
+      "type": "object"
+    },
     "Assignable": {
       "additionalProperties": false,
       "description": "A principal who may be assigned in a tenant, with the sorted names of its roles on the tenant; empty for a principal that holds none by role.",
@@ -24,6 +140,130 @@
         "assignable_principal"
       ],
       "title": "Assignable",
+      "type": "object"
+    },
+    "Generation": {
+      "additionalProperties": false,
+      "description": "The generation of one version of an entity by an activity.",
+      "properties": {
+        "activity": {
+          "description": "The IRI of the activity this generation or invalidation belongs to.",
+          "format": "uri",
+          "type": "string"
+        },
+        "at_time": {
+          "description": "The time of the generation or invalidation, the end of its activity.",
+          "format": "date-time",
+          "type": "string"
+        },
+        "entity": {
+          "description": "The IRI of the entity whose version was generated or invalidated.",
+          "format": "uri",
+          "type": "string"
+        },
+        "entity_class": {
+          "description": "The IRI of the entity's class, when it had one.",
+          "format": "uri",
+          "type": "string"
+        },
+        "entity_version": {
+          "description": "The version token of the entity that was generated or invalidated.",
+          "type": "string"
+        },
+        "type": {
+          "description": "The class of the node: its name or IRI. Set by the service on a read; a write may name the class or one of its subclasses.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "activity",
+        "at_time",
+        "entity",
+        "entity_version"
+      ],
+      "title": "Generation",
+      "type": "object"
+    },
+    "History": {
+      "additionalProperties": false,
+      "description": "One page of an aggregate's history: the activities that generated or invalidated a version of it, oldest first, each in the most specific activity class the schema knows and holding only that aggregate's generations and invalidations; the offset of the next page when the page was filled to its limit (model-extension D-6).",
+      "properties": {
+        "history_activities": {
+          "description": "The activities of one page of the history, oldest first, ties by IRI.",
+          "items": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Activity"
+              },
+              {
+                "$ref": "#/components/schemas/Add"
+              },
+              {
+                "$ref": "#/components/schemas/Remove"
+              },
+              {
+                "$ref": "#/components/schemas/Replace"
+              }
+            ]
+          },
+          "type": "array"
+        },
+        "history_next_offset": {
+          "description": "The offset of the next page of the history; absent when the page was not filled.",
+          "minimum": 1,
+          "type": "integer"
+        },
+        "type": {
+          "description": "The class of the node: its name or IRI. Set by the service on a read; a write may name the class or one of its subclasses.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "history_activities"
+      ],
+      "title": "History",
+      "type": "object"
+    },
+    "Invalidation": {
+      "additionalProperties": false,
+      "description": "The invalidation of one version of an entity by an activity.",
+      "properties": {
+        "activity": {
+          "description": "The IRI of the activity this generation or invalidation belongs to.",
+          "format": "uri",
+          "type": "string"
+        },
+        "at_time": {
+          "description": "The time of the generation or invalidation, the end of its activity.",
+          "format": "date-time",
+          "type": "string"
+        },
+        "entity": {
+          "description": "The IRI of the entity whose version was generated or invalidated.",
+          "format": "uri",
+          "type": "string"
+        },
+        "entity_class": {
+          "description": "The IRI of the entity's class, when it had one.",
+          "format": "uri",
+          "type": "string"
+        },
+        "entity_version": {
+          "description": "The version token of the entity that was generated or invalidated.",
+          "type": "string"
+        },
+        "type": {
+          "description": "The class of the node: its name or IRI. Set by the service on a read; a write may name the class or one of its subclasses.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "activity",
+        "at_time",
+        "entity",
+        "entity_version"
+      ],
+      "title": "Invalidation",
       "type": "object"
     },
     "MemberList": {
@@ -160,6 +400,41 @@
       "title": "PrefixList",
       "type": "object"
     },
+    "Provenanced": {
+      "additionalProperties": false,
+      "description": "A mixin for entities whose derivation, generating activity and attribution are recorded.",
+      "properties": {
+        "generated_at_time": {
+          "description": "The time this entity was generated.",
+          "format": "date-time",
+          "type": "string"
+        },
+        "type": {
+          "description": "The class of the node: its name or IRI. Set by the service on a read; a write may name the class or one of its subclasses.",
+          "type": "string"
+        },
+        "was_attributed_to": {
+          "description": "The principal this entity is attributed to.",
+          "format": "uri",
+          "type": "string"
+        },
+        "was_derived_from": {
+          "description": "The IRI of an entity this one was derived from.",
+          "items": {
+            "format": "uri",
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "was_generated_by": {
+          "description": "The activity that generated this entity.",
+          "format": "uri",
+          "type": "string"
+        }
+      },
+      "title": "Provenanced",
+      "type": "object"
+    },
     "Referrer": {
       "additionalProperties": false,
       "description": "One aggregate that points at another: its IRI, its schema class and the slot that holds the reference.",
@@ -227,6 +502,122 @@
         "hidden_count"
       ],
       "title": "ReferrerList",
+      "type": "object"
+    },
+    "Remove": {
+      "additionalProperties": false,
+      "description": "An activity that removed an aggregate.",
+      "properties": {
+        "ended_at_time": {
+          "description": "The time the activity ended.",
+          "format": "date-time",
+          "type": "string"
+        },
+        "generations": {
+          "description": "The versions of entities the activity generated.",
+          "items": {
+            "$ref": "#/components/schemas/Generation"
+          },
+          "type": "array"
+        },
+        "id": {
+          "description": "The IRI that identifies the object.",
+          "format": "uri",
+          "readOnly": true,
+          "type": "string"
+        },
+        "invalidations": {
+          "description": "The versions of entities the activity invalidated.",
+          "items": {
+            "$ref": "#/components/schemas/Invalidation"
+          },
+          "type": "array"
+        },
+        "service_agent": {
+          "description": "The service agent that carried out the activity for the principal; it is also among `was_associated_with` and acted on the principal's behalf.",
+          "format": "uri",
+          "type": "string"
+        },
+        "started_at_time": {
+          "description": "The time the activity started.",
+          "format": "date-time",
+          "type": "string"
+        },
+        "type": {
+          "description": "The class of the node: its name or IRI. Set by the service on a read; a write may name the class or one of its subclasses.",
+          "type": "string"
+        },
+        "was_associated_with": {
+          "description": "A principal that carried out the activity.",
+          "items": {
+            "format": "uri",
+            "type": "string"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "id"
+      ],
+      "title": "Remove",
+      "type": "object"
+    },
+    "Replace": {
+      "additionalProperties": false,
+      "description": "An activity that replaced an aggregate with a new version.",
+      "properties": {
+        "ended_at_time": {
+          "description": "The time the activity ended.",
+          "format": "date-time",
+          "type": "string"
+        },
+        "generations": {
+          "description": "The versions of entities the activity generated.",
+          "items": {
+            "$ref": "#/components/schemas/Generation"
+          },
+          "type": "array"
+        },
+        "id": {
+          "description": "The IRI that identifies the object.",
+          "format": "uri",
+          "readOnly": true,
+          "type": "string"
+        },
+        "invalidations": {
+          "description": "The versions of entities the activity invalidated.",
+          "items": {
+            "$ref": "#/components/schemas/Invalidation"
+          },
+          "type": "array"
+        },
+        "service_agent": {
+          "description": "The service agent that carried out the activity for the principal; it is also among `was_associated_with` and acted on the principal's behalf.",
+          "format": "uri",
+          "type": "string"
+        },
+        "started_at_time": {
+          "description": "The time the activity started.",
+          "format": "date-time",
+          "type": "string"
+        },
+        "type": {
+          "description": "The class of the node: its name or IRI. Set by the service on a read; a write may name the class or one of its subclasses.",
+          "type": "string"
+        },
+        "was_associated_with": {
+          "description": "A principal that carried out the activity.",
+          "items": {
+            "format": "uri",
+            "type": "string"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "id"
+      ],
+      "title": "Replace",
       "type": "object"
     }
   }

@@ -1,0 +1,37 @@
+id: https://example.org/ns/dependence/refused_mark_without_pointer
+name: refused_mark_without_pointer
+title: Refused, a mark on a class with no pointer
+description: A class marks a reference slot but names no rp_dependent_on.
+prefixes:
+  dep: https://example.org/ns/dependence#
+  linkml: https://w3id.org/linkml/
+default_prefix: dep
+default_range: string
+imports:
+  - linkml:types
+  - rdf_persistence/model/rp_core
+  - rdf_persistence/model/rp_annotations
+annotations:
+  module_kind: domain
+
+classes:
+  Run:
+    description: A served root.
+    mixins: [AggregateRoot]
+    annotations:
+      rp_path: runs
+  Result:
+    description: A served root that marks a reference but is no dependent.
+    mixins: [AggregateRoot]
+    slots: [run]
+    slot_usage:
+      run:
+        annotations:
+          rp_delete_with_referenced: true
+    annotations:
+      rp_path: results
+
+slots:
+  run:
+    description: The run the result refers to.
+    range: Run

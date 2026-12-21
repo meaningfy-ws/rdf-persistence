@@ -463,6 +463,14 @@
          "@container": "@set",
          "@id": "hiddenGraph"
       },
+      "history_activities": {
+         "@type": "@id",
+         "@container": "@set",
+         "@id": "historyActivities"
+      },
+      "history_next_offset": {
+         "@id": "historyNextOffset"
+      },
       "hit_roots": {
          "@type": "@id",
          "@container": "@set",
@@ -924,6 +932,16 @@
       "suffix_text": {
          "@id": "oa:suffix"
       },
+      "swept_classes": {
+         "@type": "@id",
+         "@container": "@set",
+         "@id": "sweptClass"
+      },
+      "swept_pointers": {
+         "@type": "@id",
+         "@container": "@set",
+         "@id": "sweptPointer"
+      },
       "target_state": {
          "@id": "targetState"
       },
@@ -1139,6 +1157,12 @@
       },
       "GrantSet": {
          "@id": "GrantSet"
+      },
+      "History": {
+         "@id": "History"
+      },
+      "HistoryPage": {
+         "@id": "HistoryPage"
       },
       "InUseProblem": {
          "@id": "InUseProblem"

@@ -1,0 +1,45 @@
+id: https://example.org/ns/dependence/refused_mark_owned
+name: refused_mark_owned
+title: Refused, a mark on an owned slot
+description: A dependent marks a slot whose values are part of its own graph, no reference.
+prefixes:
+  dep: https://example.org/ns/dependence#
+  linkml: https://w3id.org/linkml/
+default_prefix: dep
+default_range: string
+imports:
+  - linkml:types
+  - rdf_persistence/model/rp_core
+  - rdf_persistence/model/rp_annotations
+annotations:
+  module_kind: domain
+
+classes:
+  Run:
+    description: The whole, a served root.
+    mixins: [AggregateRoot]
+    annotations:
+      rp_path: runs
+  Detail:
+    description: A value class owned by a result.
+  Result:
+    description: A dependent that marks an owned slot.
+    mixins: [AggregateRoot]
+    slots: [run, detail]
+    slot_usage:
+      detail:
+        annotations:
+          owned: true
+          rp_delete_with_referenced: true
+    annotations:
+      rp_path: results
+      rp_dependent_on: run
+
+slots:
+  run:
+    description: The run the result belongs to.
+    range: Run
+    required: true
+  detail:
+    description: A detail owned by the result.
+    range: Detail

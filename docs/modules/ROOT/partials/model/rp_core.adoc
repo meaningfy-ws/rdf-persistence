@@ -62,6 +62,8 @@ Aggregate role:: none
 |`pointer` |`rp:pointer` |`uri` |1 |The IRI of the predicate of the pointer slot, from the part to its whole.
 |`pointer_optional` |`rp:pointerOptional` |`boolean` |0..1 |Whether the pointer slot is optional: a part stored with no pointer value stands alone, with no whole and out of every cascade.
 |`whole_classes` |`rp:wholeClass` |`uri` |1..* |The IRIs of the class the pointer ranges over and of its concrete subclasses.
+|`swept_pointers` |`rp:sweptPointer` |`uri` |* |The IRIs of the predicates of the part's slots marked `rp_delete_with_referenced`: a delete of the root such a slot points at removes the part. Empty when no slot is marked.
+|`swept_classes` |`rp:sweptClass` |`uri` |* |The IRIs of the classes the marked slots range over and of their concrete subclasses: the roots whose delete removes marked parts. Empty when no slot is marked.
 |===
 
 [#rp_KeyDuplicate]
@@ -229,6 +231,7 @@ IRI:: `rp:RpAnnotation`
 |`rp_writes` |`rp:AnnotationWrites` |Class annotation (see WritesKind). `service` marks an aggregate root whose generic create, replace and delete are not served; the consumer writes it through a session. A root that mixes in StoredFile is service-written without it. `toolkit` marks a root the toolkit writes and reads itself, which no route serves.
 |`rp_on_referenced_delete` |`rp:AnnotationOnReferencedDelete` |Class annotation (see OnReferencedDelete). `refuse` on an aggregate root class: deleting an instance that another aggregate still points at is refused, naming the referrers.
 |`rp_dependent_on` |`rp:AnnotationDependentOn` |Class annotation on an aggregate root: the name of its pointer slot, a required single-valued slot that ranges over the root it depends on (its whole). The class is a dependent aggregate: stored in a graph of its own, written without touching its whole, and deleted with it. A subclass inherits it; mixins do not carry it.
+|`rp_delete_with_referenced` |`rp:AnnotationDeleteWithReferenced` |Slot annotation, `true` on a reference slot of a dependent class (one that names `rp_dependent_on`): deleting the root the slot points at removes the dependents that name it, in the same transaction and under the caller's access. The slot is not the pointer slot, is not owned and ranges over a served root. A subclass inherits it.
 |`rp_derived` |`rp:AnnotationDerived` |Class annotation on a client-written aggregate root or an is_a ancestor of one: the names of the slots a write transformer fills on the generic writes, separated by one space. The create and replace bodies (the class's write form) leave them, and the identifier, optional. A subclass inherits them; mixins do not carry them.
 |`workflow` |`rp:AnnotationWorkflow` |Class annotation on an aggregate root: the name of the workflow its instances follow, which follows the pattern of the url_segment slot; the root includes UnderWorkflow. A subclass inherits it.
 |`bookkeeping` |`rp:AnnotationBookkeeping` |Slot annotation, `true` when the session writes the slot about a graph (its version, who created or contributed to it, when); closed shapes ignore the statement.

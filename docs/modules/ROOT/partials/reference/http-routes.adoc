@@ -35,6 +35,7 @@
 | |`DELETE` |Delete a {Class}. With ?cascade=members, needs delete on each member too and removes them, all or nothing. |delete on it
 | |`DELETE` |Delete a {Class}. Served on the classes with `StoredFile`. Not mounted when `declined_routes` names `files`. |delete on it
 |`{prefix}/{tenant_segment}/{t}/{rp_path}/{aggregate_id}/referrers` |`GET` |List what refers to a {Class} |read on it
+|`{prefix}/{tenant_segment}/{t}/{rp_path}/{aggregate_id}/history` |`GET` |The history of an aggregate. On every root; `declined_routes` cannot decline it. |read on it
 |`{prefix}/{tenant_segment}/{t}/{rp_path}/{aggregate_id}/collections` |`GET` |List the collections that hold a {Class}. On every root, service-written ones included, when some served class mixes in `ReferenceCollection`. |read on it
 |`{prefix}/{tenant_segment}/{t}/{rp_path}/{aggregate_id}/transitions` |`GET` |The moves of a {Class}. On every class under a workflow. |read on it
 | |`POST` |Move a {Class} along its workflow. On every class under a workflow, service-written ones included. |read on it; the transition's roles decide

@@ -13,6 +13,8 @@ tests/e2e/test_library.py::test_the_book_is_the_same_three_ways,scenario,rp-serv
 tests/e2e/test_library.py::test_this_file_and_the_composition_root_use_only_public_names,scenario,rp-package-boundaries,Consumers use the public API only,a name used by the toy library,high,marker
 tests/e2e/test_library_policy.py::test_a_library_and_a_book_live_and_die_under_the_policy,requirement,rp-iri-policy,Each kind of IRI follows its configured template,,high,marker
 tests/e2e/test_library_policy.py::test_this_file_uses_only_public_names,scenario,rp-package-boundaries,Consumers use the public API only,a name used by the toy library,high,marker
+tests/feature/test_aggregate_history_feature.py::test_a_history_request_refused,scenario,rp-service-api,An aggregate's history is served in PROV-O,a history request refused,high,marker
+tests/feature/test_aggregate_history_feature.py::test_who_changed_a_book,scenario,rp-service-api,An aggregate's history is served in PROV-O,who changed a book,high,marker
 tests/feature/test_aggregate_referrers.py::test_a_comment_on_the_author_does_not_hold_it,requirement,rp-service-api,The router serves an aggregate's referrers,,high,marker
 tests/feature/test_aggregate_referrers.py::test_a_holder_stored_with_two_types_is_listed_once_as_its_most_specific_class,scenario,rp-reverse-references,A session lists the referrers of a resource,a referrer stored with two types,high,marker
 tests/feature/test_aggregate_referrers.py::test_a_holder_the_reader_may_not_read_is_counted_never_shown,scenario,rp-service-api,The router serves an aggregate's referrers,a hidden referrer,high,marker
@@ -657,8 +659,13 @@ tests/generator/unit/test_default_instance_generate_adversarial.py::test_a_slot_
 tests/generator/unit/test_default_instance_generate_adversarial.py::test_a_two_class_cycle_is_refused,capability,rp-generation,,,medium,marker
 tests/generator/unit/test_default_instance_generate_adversarial.py::test_the_flag_in_any_boolean_spelling_builds_the_default,capability,rp-generation,,,medium,marker
 tests/generator/unit/test_dependence_check.py::test_a_class_mixing_in_an_annotated_mixin_is_not_dependent,requirement,rp-generation,A dependent class points at its whole with a single slot,,medium,marker
+tests/generator/unit/test_dependence_check.py::test_a_mark_on_a_class_that_depends_on_nothing_is_refused,scenario,rp-metamodel,A dependent's reference slot may go with the root it names,a mark on a class that depends on nothing,high,marker
+tests/generator/unit/test_dependence_check.py::test_a_mark_on_a_multivalued_reference_passes_the_boundary_check,scenario,rp-metamodel,A dependent's reference slot may go with the root it names,a marked reference,medium,marker
+tests/generator/unit/test_dependence_check.py::test_a_mark_on_a_slot_that_is_no_reference_is_refused,scenario,rp-metamodel,A dependent's reference slot may go with the root it names,a mark on a slot that is no reference,high,marker
+tests/generator/unit/test_dependence_check.py::test_a_mark_on_the_pointer_slot_is_refused,scenario,rp-metamodel,A dependent's reference slot may go with the root it names,a mark on the pointer slot,high,marker
 tests/generator/unit/test_dependence_check.py::test_a_refusal_is_lost_when_its_check_is_removed,requirement,rp-generation,A dependent class points at its whole with a single slot,,high,marker
 tests/generator/unit/test_dependence_check.py::test_a_refused_schema_gives_one_problem_naming_its_class_and_slot,requirement,rp-generation,A dependent class points at its whole with a single slot,,high,marker
+tests/generator/unit/test_dependence_check.py::test_a_subclass_that_marks_unlike_its_base_is_refused,scenario,rp-metamodel,A dependent's reference slot may go with the root it names,a subclass marks unlike its base,high,marker
 tests/generator/unit/test_dependence_check.py::test_an_accepted_schema_passes_the_whole_boundary_check,scenario,rp-generation,A dependent class points at its whole with a single slot,an optional pointer,medium,marker
 tests/generator/unit/test_dependence_check.py::test_every_fixture_on_disk_has_a_row,none,,,,none,test helper; marker
 tests/generator/unit/test_ext_asciidoc.py::test_d5_a_name_in_a_roles_cell_is_escaped_and_keeps_the_columns,scenario,rp-generation,A module's class reference is generated as an includable AsciiDoc fragment,a description that would break the table,medium,marker; part
@@ -1105,6 +1112,7 @@ tests/generator/unit/test_hard_check.py::test_every_application_row_has_a_case,r
 tests/generator/unit/test_hard_check.py::test_every_rule_has_a_row_in_the_table,requirement,rp-generation,"Generation fails on missing IRIs, labels or definitions",,medium,marker
 tests/generator/unit/test_hard_check.py::test_every_toolkit_target_is_generated_into_the_package_its_modules_say,requirement,rp-generation,The metamodel declares where its generated classes are imported from,,high,marker
 tests/generator/unit/test_hard_check.py::test_no_class_or_served_type_is_named_like_a_write_form_or_family,scenario,rp-generation,A class names the slots its writes derive,a class named like a write form,high,marker
+tests/generator/unit/test_hard_check.py::test_rp_delete_with_referenced_on_a_slot_takes_a_boolean_only,scenario,rp-metamodel,A dependent's reference slot may go with the root it names,a value that is not a boolean,high,marker
 tests/generator/unit/test_hard_check.py::test_rp_derived_names_slots_a_client_written_root_lets_the_service_fill,scenario,rp-generation,A class names the slots its writes derive,a derived slot that is no slot of the class,high,marker
 tests/generator/unit/test_hard_check.py::test_rp_derived_names_slots_a_client_written_root_lets_the_service_fill,scenario,rp-generation,A class names the slots its writes derive,on a service-written root,high,marker
 tests/generator/unit/test_hard_check.py::test_rp_loaded_graph_on_a_slot_takes_a_boolean_only,scenario,rp-generation,An annotation the toolkit reads takes only its allowed values,a loaded-graph flag that is not a boolean,high,marker
@@ -1992,11 +2000,13 @@ tests/integration/store/test_collaboration.py::test_root_texts_answers_the_label
 tests/integration/store/test_collaboration.py::test_the_collections_of_a_book_among_fifty_rule_shelves,requirement,rp-reference-collections,A collaboration lists the collections a resource belongs to,,high,marker
 tests/integration/store/test_collaboration.py::test_two_principals_move_a_book_and_each_move_is_recorded,scenario,rp-workflow,Every transition is recorded as provenance,the history of a book,high,marker
 tests/integration/store/test_collaboration.py::test_two_saves_that_together_close_a_cycle_commit_one_and_conflict_the_other,scenario,rp-reference-collections,A collection may nest collections of its own kind,racing saves,high,marker
+tests/integration/store/test_dependent_aggregates.py::test_it_a_record_reached_by_pointer_and_by_mark_goes_once,requirement,rp-aggregate-store,A dependent part is written only while its whole exists,,medium,marker
 tests/integration/store/test_dependent_aggregates.py::test_it_d1_removing_a_whole_removes_three_levels_and_a_loaded_graph,scenario,rp-aggregate-store,Deleting a whole deletes its dependent parts,a whole with parts on two levels,high,marker
 tests/integration/store/test_dependent_aggregates.py::test_it_d2_concurrent_part_writes_and_the_whole_delete_leave_no_part_without_its_whole,requirement,rp-aggregate-store,A dependent part is written only while its whole exists,,medium,marker
 tests/integration/store/test_dependent_aggregates.py::test_it_d3_two_parts_written_in_parallel_both_succeed_and_leave_the_whole_as_it_was,scenario,rp-aggregate-store,A dependent part is written only while its whole exists,parallel parts,high,marker
 tests/integration/store/test_dependent_aggregates.py::test_it_d4_a_part_added_after_the_deletes_discovery_makes_the_delete_a_conflict,scenario,rp-aggregate-store,Deleting a whole deletes its dependent parts,a part written during the delete,high,marker
 tests/integration/store/test_dependent_aggregates.py::test_it_d5_a_whole_deleted_after_the_parts_check_makes_the_part_not_found,scenario,rp-aggregate-store,A dependent part is written only while its whole exists,the whole is deleted while the part is being written,high,marker
+tests/integration/store/test_dependent_aggregates.py::test_it_removing_a_root_removes_the_marked_record_and_its_part,scenario,rp-reverse-references,A marked dependent goes with the root it references,the records go with B,medium,marker; part
 tests/integration/store/test_fuseki_smoke.py::test_fuseki_admin_creates_and_drops_a_dataset,requirement,rp-testkit,Adapters are tested against real containers,,medium,marker
 tests/integration/store/test_fuseki_smoke.py::test_fuseki_answers_ping,requirement,rp-testkit,Adapters are tested against real containers,,medium,marker
 tests/integration/store/test_fuseki_smoke.py::test_fuseki_rejects_anonymous_callers,requirement,rp-testkit,Adapters are tested against real containers,,medium,marker
@@ -2011,6 +2021,9 @@ tests/integration/store/test_fuseki_store.py::test_dropping_a_missing_dataset_is
 tests/integration/store/test_fuseki_store.py::test_put_graph_replaces_the_named_graph_and_only_it,capability,rp-aggregate-store,,,medium,marker
 tests/integration/store/test_fuseki_store.py::test_select_returns_rdflib_terms,capability,rp-aggregate-store,,,medium,marker
 tests/integration/store/test_fuseki_store.py::test_update_then_ask,capability,rp-aggregate-store,,,medium,marker
+tests/integration/store/test_history.py::test_history_holds_the_three_activities_and_counts_them,requirement,rp-service-api,An aggregate's history is served in PROV-O,,high,marker
+tests/integration/store/test_history.py::test_history_leaves_out_the_relay_marks,requirement,rp-service-api,An aggregate's history is served in PROV-O,,high,marker
+tests/integration/store/test_history.py::test_history_pages_in_start_order,requirement,rp-service-api,An aggregate's history is served in PROV-O,,high,marker
 tests/integration/store/test_listing_queries_fuseki.py::test_a_keyset_walk_by_created_gives_each_book_once,requirement,rp-service-api,A listing sorts by an aggregate's creation and modification times,,high,marker
 tests/integration/store/test_listing_queries_fuseki.py::test_a_keyset_walk_over_the_held_books_gives_each_once_in_order,requirement,rp-service-api,A listing filters by the collections that hold its aggregates,,high,marker
 tests/integration/store/test_listing_queries_fuseki.py::test_a_summary_page_shows_created_as_a_date_time_and_no_modified_on_an_unchanged_book,requirement,rp-service-api,A listing sorts by an aggregate's creation and modification times,,high,marker
@@ -2655,6 +2668,11 @@ tests/unit/api/test_delete_in_use.py::test_an_unfiltered_in_use_names_nobody_and
 tests/unit/api/test_delete_in_use.py::test_the_kit_removal_with_readable_names_only_what_it_lets_through,requirement,rp-reverse-references,"Referrers the caller may not read are counted, not listed",,high,marker
 tests/unit/api/test_delete_in_use.py::test_the_kit_removal_without_readable_refuses_with_an_unfiltered_error,requirement,rp-reverse-references,"Referrers the caller may not read are counted, not listed",,medium,marker
 tests/unit/api/test_delete_in_use.py::test_the_listing_of_referrers_carries_the_address_it_is_served_at,scenario,rp-service-api,A referrer says where to read it,the client follows a referrer,high,marker
+tests/unit/api/test_delete_with_referenced_route.py::test_the_route_deletes_an_auditor_with_its_results,scenario,rp-reverse-references,A marked dependent goes with the root it references,the records go with B,high,marker
+tests/unit/api/test_delete_with_referenced_route.py::test_the_route_deletes_an_auditor_with_its_results,scenario,rp-service-api,The generic delete takes the marked dependents along,the route deletes an auditor with its results,high,marker
+tests/unit/api/test_delete_with_referenced_route.py::test_the_route_refuses_for_an_unmarked_referrer,scenario,rp-service-api,The generic delete takes the marked dependents along,the route refuses for an unmarked referrer,high,marker
+tests/unit/api/test_delete_with_referenced_route.py::test_the_route_refuses_without_the_right_on_a_result,scenario,rp-service-api,The generic delete takes the marked dependents along,the route refuses without the right on a result,high,marker
+tests/unit/api/test_delete_with_referenced_route.py::test_without_the_mark_the_result_refuses_the_delete,requirement,rp-service-api,The generic delete takes the marked dependents along,,high,marker
 tests/unit/api/test_dependent_delete_route.py::test_a_caller_with_delete_on_the_whole_only_deletes_it_and_its_parts,scenario,rp-service-api,A whole's delete removes its dependent parts,the caller holds delete on the whole only,high,marker
 tests/unit/api/test_dependent_delete_route.py::test_a_cited_part_is_never_named_in_the_in_use_answer,requirement,rp-service-api,A whole's delete removes its dependent parts,,high,marker
 tests/unit/api/test_dependent_delete_route.py::test_a_follower_hears_the_removal_without_the_parts_it_may_not_read,requirement,rp-events,Server-sent events respect access,,medium,marker
@@ -2902,6 +2920,13 @@ tests/unit/api/test_fixed_sub_paths.py::test_a_literal_sibling_of_a_root_activit
 tests/unit/api/test_fixed_sub_paths.py::test_a_route_is_lifted_ahead_of_the_toolkit_only_where_it_is_more_specific,scenario,rp-service-api,A route that repeats a toolkit route stops the start,routes that do not clash,high,marker
 tests/unit/api/test_fixed_sub_paths.py::test_a_route_repeating_a_toolkit_route_still_stops_the_start,scenario,rp-service-api,A route that repeats a toolkit route stops the start,routes that do not clash,high,marker
 tests/unit/api/test_fixed_sub_paths.py::test_an_equal_consumer_route_keeps_its_place_and_the_lift_precedes_the_toolkits_first,scenario,rp-service-api,The toolkit finds its own routes by identity,an equal consumer route,high,marker
+tests/unit/api/test_history_routes.py::test_a_caller_the_gate_refuses_gets_the_status_of_the_member_read,requirement,rp-service-api,An aggregate's history is served in PROV-O,,high,marker
+tests/unit/api/test_history_routes.py::test_an_aggregate_that_is_not_stored_is_not_found,requirement,rp-service-api,An aggregate's history is served in PROV-O,,high,marker
+tests/unit/api/test_history_routes.py::test_an_item_carries_the_slots_of_its_own_class,requirement,rp-service-api,An aggregate's history is served in PROV-O,,high,marker
+tests/unit/api/test_history_routes.py::test_an_items_key_is_expanded_by_the_generated_context,requirement,rp-service-api,An aggregate's history is served in PROV-O,,high,marker
+tests/unit/api/test_history_routes.py::test_the_history_is_one_page_oldest_first_with_its_paging,requirement,rp-service-api,An aggregate's history is served in PROV-O,,high,marker
+tests/unit/api/test_history_routes.py::test_the_operation_names_the_page_and_its_refusals,requirement,rp-service-api,An aggregate's history is served in PROV-O,,high,marker
+tests/unit/api/test_history_routes.py::test_the_query_takes_only_limit_and_offset,requirement,rp-service-api,An aggregate's history is served in PROV-O,,high,marker
 tests/unit/api/test_id_source_adversarial.py::test_a_tenant_id_source_that_only_clashes_ends_in_a_problem_not_a_hang,requirement,rp-service-api,A test can choose the ids the service draws,,high,marker
 tests/unit/api/test_id_source_adversarial.py::test_a_tenant_id_that_clashes_many_times_is_redrawn_until_a_fresh_one,scenario,rp-service-api,A test can choose the ids the service draws,a drawn tenant id clashes,medium,marker
 tests/unit/api/test_id_source_adversarial.py::test_an_aggregate_id_that_clashes_with_a_stored_one_is_not_a_server_error,requirement,rp-service-api,A test can choose the ids the service draws,,medium,marker
@@ -3347,6 +3372,7 @@ tests/unit/api/test_openapi.py::test_every_aggregate_listing_refers_to_the_share
 tests/unit/api/test_openapi.py::test_every_default_answer_lists_the_problem,scenario,rp-service-api,A consumer rule refuses a write with its own problem,the document lists the problem,high,marker; part
 tests/unit/api/test_openapi.py::test_every_route_but_the_context_asks_for_a_bearer_token,requirement,rp-service-api,The contract is published,,high,marker
 tests/unit/api/test_openapi.py::test_every_route_is_listed_with_its_success_and_problem_responses,scenario,rp-service-api,The contract is published,the document lists the routes,high,marker
+tests/unit/api/test_openapi.py::test_every_route_is_listed_with_its_success_and_problem_responses,scenario,rp-service-api,The generic delete takes the marked dependents along,the 413 of a swept delete is documented,high,marker
 tests/unit/api/test_openapi.py::test_every_status_the_document_names_has_a_problem_kind_or_is_a_success,requirement,rp-service-api,The contract is published,,high,marker
 tests/unit/api/test_openapi.py::test_fastapis_own_validation_error_is_not_published,requirement,rp-service-api,The contract is published,,medium,marker
 tests/unit/api/test_openapi.py::test_member_page_is_a_component_of_a_schema_with_collection_classes,scenario,rp-service-api,The router serves a collection's members,the contract shows the route for each collection class,medium,marker; part
@@ -4481,6 +4507,16 @@ tests/unit/collaboration/test_collaboration_discussion_adversarial.py::test_thre
 tests/unit/collaboration/test_collaboration_discussion_adversarial.py::test_two_comments_racing_both_land_with_distinct_iris,requirement,rp-discussion,A comment can be posted on any aggregate,,medium,marker
 tests/unit/collaboration/test_collaboration_discussion_adversarial.py::test_what_is_not_a_comment_on_the_removed_aggregate_is_kept,requirement,rp-discussion,Comments are found through what they reference,,high,marker
 tests/unit/collaboration/test_collaboration_faces.py::test_a_face_keeps_its_members,scenario,rp-package-boundaries,A theme module's concerns live in parts behind its face,a face keeps its members,high,marker
+tests/unit/collaboration/test_collaboration_history.py::test_a_caller_who_cannot_read_gets_the_refusal_of_the_other_reads,requirement,rp-service-api,An aggregate's history is served in PROV-O,,high,marker
+tests/unit/collaboration/test_collaboration_history.py::test_a_comment_is_not_in_the_history_of_its_aggregate,requirement,rp-service-api,An aggregate's history is served in PROV-O,,high,marker
+tests/unit/collaboration/test_collaboration_history.py::test_a_filled_page_names_its_next_offset_even_when_an_activity_is_left_out,requirement,rp-service-api,An aggregate's history is served in PROV-O,,high,marker
+tests/unit/collaboration/test_collaboration_history.py::test_a_shared_commit_holds_only_the_generation_of_the_aggregate,requirement,rp-service-api,An aggregate's history is served in PROV-O,,high,marker
+tests/unit/collaboration/test_collaboration_history.py::test_an_activity_of_a_class_the_schema_lacks_is_read_as_activity,requirement,rp-service-api,An aggregate's history is served in PROV-O,,high,marker
+tests/unit/collaboration/test_collaboration_history.py::test_an_iri_with_no_graph_is_not_found,requirement,rp-service-api,An aggregate's history is served in PROV-O,,high,marker
+tests/unit/collaboration/test_collaboration_history.py::test_each_activity_is_read_as_its_own_class_with_its_own_slots,requirement,rp-service-api,An aggregate's history is served in PROV-O,,high,marker
+tests/unit/collaboration/test_collaboration_history.py::test_history_lists_add_then_replaces_oldest_first_with_the_agent,requirement,rp-service-api,An aggregate's history is served in PROV-O,,high,marker
+tests/unit/collaboration/test_collaboration_history.py::test_limit_and_offset_are_bounded,requirement,rp-service-api,An aggregate's history is served in PROV-O,,high,marker
+tests/unit/collaboration/test_collaboration_history.py::test_only_a_missing_class_falls_back_to_activity,requirement,rp-service-api,An aggregate's history is served in PROV-O,,high,marker
 tests/unit/collaboration/test_collaboration_nested_reads.py::test_a_cascade_of_a_nesting_shelf_deletes_the_sub_shelf_and_keeps_its_books,requirement,rp-reference-collections,Deleting a collection keeps its members unless a cascade is asked for,,medium,marker
 tests/unit/collaboration/test_collaboration_nested_reads.py::test_a_deep_read_counts_an_unreadable_item_of_the_second_level,requirement,rp-reference-collections,A collection may nest collections of its own kind,,medium,marker
 tests/unit/collaboration/test_collaboration_nested_reads.py::test_a_deep_read_counts_an_unreadable_sub_collection_and_does_not_enter_it,scenario,rp-reference-collections,A collection may nest collections of its own kind,a hidden level,high,marker
@@ -4967,6 +5003,7 @@ tests/unit/core/test_access_model.py::test_tenant_access_accepts_a_known_state,c
 tests/unit/core/test_access_model.py::test_tenant_access_refuses_an_unknown_state,capability,rp-tenancy,,,medium,marker
 tests/unit/core/test_access_model.py::test_tenant_label_inside_the_pattern_is_accepted,capability,rp-tenancy,,,medium,marker
 tests/unit/core/test_access_model.py::test_tenant_label_outside_the_pattern_is_refused,capability,rp-tenancy,,,medium,marker
+tests/unit/core/test_annotations.py::test_rp_delete_with_referenced_is_an_annotation_the_toolkit_reads,requirement,rp-metamodel,A root may depend on another root,,high,marker
 tests/unit/core/test_annotations.py::test_rp_dependent_on_is_an_annotation_the_toolkit_reads,requirement,rp-metamodel,A root may depend on another root,,high,marker
 tests/unit/core/test_exceptions.py::test_a_conflict_names_the_roots_that_conflict_and_defaults_to_none,requirement,rp-aggregate-store,Several aggregates of one tenant commit atomically,,medium,marker
 tests/unit/core/test_exceptions.py::test_a_failed_migration_keeps_the_schema_the_migration_and_the_cause_apart,capability,rp-schema-migrations,,,medium,marker
@@ -6413,6 +6450,11 @@ tests/unit/persistence/test_session_activity_adversarial.py::test_an_overwritten
 tests/unit/persistence/test_session_activity_adversarial.py::test_batches_record_one_activity_per_batch_and_a_failed_batch_none,scenario,rp-messages,A command's record carries only its own statements,a batched unit of work,high,marker
 tests/unit/persistence/test_session_activity_adversarial.py::test_commit_too_large_sends_nothing_and_records_nothing,requirement,rp-messages,Every commit records one activity with its PROV events,,high,marker
 tests/unit/persistence/test_session_activity_adversarial.py::test_every_part_is_stamped_with_the_end_of_the_activity,requirement,rp-messages,Every commit records one activity with its PROV events,,high,marker
+tests/unit/persistence/test_session_activity_adversarial.py::test_history_holds_every_activity_of_the_aggregate_and_counts_them,requirement,rp-service-api,An aggregate's history is served in PROV-O,,high,marker
+tests/unit/persistence/test_session_activity_adversarial.py::test_history_leaves_out_the_relay_marks,requirement,rp-service-api,An aggregate's history is served in PROV-O,,high,marker
+tests/unit/persistence/test_session_activity_adversarial.py::test_history_of_a_commit_over_two_aggregates_is_one_activity_holding_both,requirement,rp-service-api,An aggregate's history is served in PROV-O,,high,marker
+tests/unit/persistence/test_session_activity_adversarial.py::test_history_pages_by_start_time,requirement,rp-service-api,An aggregate's history is served in PROV-O,,high,marker
+tests/unit/persistence/test_session_activity_adversarial.py::test_history_refuses_an_iri_that_could_change_the_query,requirement,rp-service-api,An aggregate's history is served in PROV-O,,high,marker
 tests/unit/persistence/test_session_activity_adversarial.py::test_ids_that_are_not_a_urn_uuid_are_refused_before_a_transaction_opens,requirement,rp-messages,A command's record carries only its own statements,,high,marker
 tests/unit/persistence/test_session_activity_adversarial.py::test_the_id_guard_does_not_mix_with_the_guards_of_many_changes_and_keys,requirement,rp-messages,Every commit records one activity with its PROV events,,high,marker
 tests/unit/persistence/test_session_activity_adversarial.py::test_the_parts_of_two_commits_never_share_an_iri_even_from_one_blank_label,requirement,rp-messages,Every commit records one activity with its PROV events,,high,marker
@@ -6434,6 +6476,22 @@ tests/unit/persistence/test_session_completed.py::test_a_new_iri_is_completed_by
 tests/unit/persistence/test_session_completed.py::test_an_open_slot_pointed_at_a_hidden_part_is_refused_as_a_foreign_part_is,scenario,rp-access,Writes keep hidden slots and refuse changes to frozen ones,a replace without the hidden slot keeps it,high,marker
 tests/unit/persistence/test_session_completed.py::test_the_body_comes_back_as_it_is_without_a_check,scenario,rp-access,Writes keep hidden slots and refuse changes to frozen ones,a replace without the hidden slot keeps it,high,marker
 tests/unit/persistence/test_session_completed.py::test_the_editors_body_without_the_hidden_slots_gets_them_back,scenario,rp-access,Writes keep hidden slots and refuse changes to frozen ones,a replace without the hidden slot keeps it,high,marker
+tests/unit/persistence/test_session_delete_with_referenced.py::test_a_delete_rule_that_refuses_a_swept_record_refuses_the_delete,requirement,rp-reverse-references,A marked dependent goes with the root it references,,medium,marker
+tests/unit/persistence/test_session_delete_with_referenced.py::test_a_record_added_in_the_commit_that_removes_its_root_is_a_conflict_unsent,scenario,rp-reverse-references,A marked dependent goes with the root it references,a record written in the same commit,high,marker
+tests/unit/persistence/test_session_delete_with_referenced.py::test_a_record_changed_after_discovery_is_a_conflict_naming_the_root,requirement,rp-reverse-references,A marked dependent goes with the root it references,,medium,marker
+tests/unit/persistence/test_session_delete_with_referenced.py::test_a_record_naming_two_roots_goes_with_the_first_removed,scenario,rp-reverse-references,A marked dependent goes with the root it references,a record naming two roots,high,marker
+tests/unit/persistence/test_session_delete_with_referenced.py::test_a_record_reached_by_pointer_and_by_mark_is_cascaded_once,requirement,rp-reverse-references,A marked dependent goes with the root it references,,medium,marker
+tests/unit/persistence/test_session_delete_with_referenced.py::test_a_record_replaced_without_the_root_in_the_same_commit_is_kept,requirement,rp-reverse-references,A marked dependent goes with the root it references,,medium,marker
+tests/unit/persistence/test_session_delete_with_referenced.py::test_a_record_the_caller_may_delete_but_not_read_is_never_named,requirement,rp-reverse-references,A marked dependent goes with the root it references,,medium,marker
+tests/unit/persistence/test_session_delete_with_referenced.py::test_a_record_the_caller_may_not_delete_refuses_without_an_iri,scenario,rp-reverse-references,A marked dependent goes with the root it references,a record the caller may not delete,high,marker
+tests/unit/persistence/test_session_delete_with_referenced.py::test_a_record_the_caller_may_not_read_is_never_named_in_a_conflict,requirement,rp-reverse-references,A marked dependent goes with the root it references,,medium,marker
+tests/unit/persistence/test_session_delete_with_referenced.py::test_a_record_written_after_discovery_is_a_conflict_naming_the_root,scenario,rp-reverse-references,A marked dependent goes with the root it references,a record written after the read,high,marker
+tests/unit/persistence/test_session_delete_with_referenced.py::test_a_root_that_does_not_refuse_still_takes_its_marked_records,scenario,rp-reverse-references,A marked dependent goes with the root it references,a root that does not refuse,high,marker
+tests/unit/persistence/test_session_delete_with_referenced.py::test_an_unmarked_referrer_refuses_and_nothing_is_removed,scenario,rp-reverse-references,A marked dependent goes with the root it references,another referrer still refuses,high,marker
+tests/unit/persistence/test_session_delete_with_referenced.py::test_discovered_reads_both_row_shapes,requirement,rp-reverse-references,A marked dependent goes with the root it references,,medium,marker
+tests/unit/persistence/test_session_delete_with_referenced.py::test_removing_the_root_removes_the_marked_records_in_one_request,scenario,rp-reverse-references,A marked dependent goes with the root it references,the records go with B,medium,marker; part
+tests/unit/persistence/test_session_delete_with_referenced.py::test_the_removal_and_the_swept_records_over_max_roots_are_too_large,requirement,rp-reverse-references,A marked dependent goes with the root it references,,medium,marker
+tests/unit/persistence/test_session_delete_with_referenced.py::test_with_no_mark_the_discovery_and_the_guards_are_the_unmarked_ones,requirement,rp-reverse-references,A marked dependent goes with the root it references,,medium,marker
 tests/unit/persistence/test_session_dependence_wiring.py::test_a_session_keeps_what_it_was_opened_with,requirement,rp-aggregate-store,Deleting a whole deletes its dependent parts,,medium,marker
 tests/unit/persistence/test_session_dependence_wiring.py::test_a_tenancy_without_limits_gives_its_sessions_the_default,requirement,rp-aggregate-store,Deleting a whole deletes its dependent parts,,medium,marker
 tests/unit/persistence/test_session_dependence_wiring.py::test_a_tenant_session_carries_what_the_tenancy_was_given,requirement,rp-aggregate-store,Deleting a whole deletes its dependent parts,,medium,marker
@@ -6492,7 +6550,7 @@ tests/unit/persistence/test_session_dependent_write.py::test_a_whole_replaced_in
 tests/unit/persistence/test_session_dependent_write.py::test_an_aggregate_with_no_link_is_written_without_a_pointer,requirement,rp-aggregate-store,A dependent part is written only while its whole exists,,medium,marker
 tests/unit/persistence/test_session_dependent_write.py::test_writing_a_part_leaves_the_version_of_its_whole_unchanged,scenario,rp-aggregate-store,A dependent part is written only while its whole exists,the whole is there,high,marker
 tests/unit/persistence/test_session_face.py::test_a_planted_difference_names_its_member,scenario,rp-package-boundaries,A session's concerns live in their own modules behind one face,the face keeps its members,high,marker
-tests/unit/persistence/test_session_face.py::test_session_records_39_public_members,requirement,rp-package-boundaries,A session's concerns live in their own modules behind one face,,high,marker
+tests/unit/persistence/test_session_face.py::test_session_records_40_public_members,requirement,rp-package-boundaries,A session's concerns live in their own modules behind one face,,high,marker
 tests/unit/persistence/test_session_face.py::test_the_face_is_the_recorded_literal,scenario,rp-package-boundaries,A session's concerns live in their own modules behind one face,the face keeps its members,high,marker
 tests/unit/persistence/test_session_graphs_with.py::test_a_literal_object_narrows_the_aggregates,capability,rp-aggregate-store,,,medium,marker
 tests/unit/persistence/test_session_graphs_with.py::test_an_object_narrows_the_aggregates,capability,rp-aggregate-store,,,high,marker
@@ -6866,7 +6924,7 @@ tests/unit/schema/test_schema_structure.py::test_the_iri_types_of_the_toy_librar
 tests/unit/schema/test_schema_structure.py::test_the_json_name_of_a_slot_is_its_alias_or_its_name_in_snake_case,capability,rp-service-api,,,medium,marker
 tests/unit/schema/test_schema_structure.py::test_the_metamodel_declares_rp_loaded_graph_with_its_description,scenario,rp-metamodel,The metamodel declares the annotation tags the toolkit reads,the loaded-graph tag,high,marker
 tests/unit/schema/test_schema_structure.py::test_the_metamodel_is_left_untouched,capability,rp-service-api,,,medium,marker
-tests/unit/schema/test_schema_structure.py::test_the_refusing_classes_of_the_toy_are_the_authors_and_the_audit_findings,requirement,rp-reverse-references,A class may refuse deletion while referenced,,high,marker
+tests/unit/schema/test_schema_structure.py::test_the_refusing_classes_of_the_toy_are_the_authors_the_auditors_and_the_audit_findings,requirement,rp-reverse-references,A class may refuse deletion while referenced,,high,marker
 tests/unit/schema/test_schema_structure.py::test_the_root_paths_of_a_schema_are_the_type_and_path_of_each_tenant_and_application_root,requirement,rp-iri-policy,The activity template is checked,,medium,marker
 tests/unit/schema/test_schema_structure.py::test_the_root_paths_of_the_toy_library_hold_its_books_and_shelves,requirement,rp-iri-policy,The activity template is checked,,medium,marker
 tests/unit/schema/test_schema_structure.py::test_the_tenant_root_is_the_class_in_the_meta_graph,capability,rp-service-api,,,medium,marker
@@ -6880,6 +6938,7 @@ tests/unit/schema/test_schema_structure_dependence.py::test_an_optional_pointer_
 tests/unit/schema/test_schema_structure_dependence.py::test_concrete_class_names,requirement,rp-metamodel,A root may depend on another root,,medium,marker
 tests/unit/schema/test_schema_structure_dependence.py::test_dependence_links_read_the_annotation_and_subclasses,requirement,rp-metamodel,A root may depend on another root,,high,marker
 tests/unit/schema/test_schema_structure_dependence.py::test_the_annotation_of_a_mixin_gives_no_link,requirement,rp-metamodel,A root may depend on another root,,high,marker
+tests/unit/schema/test_schema_structure_dependence.py::test_the_toy_links_list_the_marked_pointer_and_class_of_the_marked_slot,scenario,rp-metamodel,A dependent's reference slot may go with the root it names,a marked reference,high,marker
 tests/unit/schema/test_schema_structure_dependence.py::test_whole_class_iris,requirement,rp-metamodel,A root may depend on another root,,medium,marker
 tests/unit/schema/test_served_structure.py::test_a_moved_name_is_an_import_error_in_the_old_module,requirement,rp-package-boundaries,"The public names survive the move, the old deep paths do not",,high,marker
 tests/unit/schema/test_served_structure.py::test_the_facade_gives_the_functions_of_served_structure,requirement,rp-package-boundaries,Consumers use the public API only,,high,marker

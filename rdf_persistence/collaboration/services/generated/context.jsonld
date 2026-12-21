@@ -14,12 +14,20 @@
       "shex": "http://www.w3.org/ns/shex#",
       "skos": "http://www.w3.org/2004/02/skos/core#",
       "@vocab": "https://meaningfy.ws/ns/rdf-persistence#",
+      "activity": {
+         "@type": "@id",
+         "@id": "prov:activity"
+      },
       "assignable_principal": {
          "@id": "assignablePrincipal"
       },
       "assignable_roles": {
          "@container": "@set",
          "@id": "assignableRole"
+      },
+      "at_time": {
+         "@type": "xsd:dateTime",
+         "@id": "prov:atTime"
       },
       "by_rule_iris": {
          "@type": "@id",
@@ -30,10 +38,34 @@
       "data_schema_version": {
          "@id": "dataSchemaVersion"
       },
+      "ended_at_time": {
+         "@type": "xsd:dateTime",
+         "@id": "prov:endedAtTime"
+      },
+      "entity": {
+         "@type": "@id",
+         "@id": "entity"
+      },
+      "entity_class": {
+         "@type": "@id",
+         "@id": "entityClass"
+      },
+      "entity_version": {
+         "@id": "entityVersion"
+      },
       "entries": {
          "@type": "@id",
          "@container": "@set",
          "@id": "prefixEntry"
+      },
+      "generated_at_time": {
+         "@type": "xsd:dateTime",
+         "@id": "prov:generatedAtTime"
+      },
+      "generations": {
+         "@type": "@id",
+         "@container": "@set",
+         "@id": "generation"
       },
       "graph": {
          "@type": "@id",
@@ -41,6 +73,19 @@
       },
       "hidden_count": {
          "@id": "hiddenCount"
+      },
+      "history_activities": {
+         "@type": "@id",
+         "@container": "@set",
+         "@id": "historyActivities"
+      },
+      "history_next_offset": {
+         "@id": "historyNextOffset"
+      },
+      "invalidations": {
+         "@type": "@id",
+         "@container": "@set",
+         "@id": "invalidation"
       },
       "key_counts_absent": {
          "@id": "keyCountsAbsent"
@@ -144,15 +189,55 @@
          "@type": "@id",
          "@id": "rootClass"
       },
+      "service_agent": {
+         "@type": "@id",
+         "@id": "serviceAgent"
+      },
       "started_at": {
          "@type": "xsd:dateTime",
          "@id": "startedAt"
       },
+      "started_at_time": {
+         "@type": "xsd:dateTime",
+         "@id": "prov:startedAtTime"
+      },
+      "swept_classes": {
+         "@type": "@id",
+         "@container": "@set",
+         "@id": "sweptClass"
+      },
+      "swept_pointers": {
+         "@type": "@id",
+         "@container": "@set",
+         "@id": "sweptPointer"
+      },
       "url_segment": {
          "@id": "urlSegment"
       },
+      "used_resource": {
+         "@type": "@id",
+         "@id": "prov:used"
+      },
       "version": {
          "@id": "version"
+      },
+      "was_associated_with": {
+         "@type": "@id",
+         "@container": "@set",
+         "@id": "prov:wasAssociatedWith"
+      },
+      "was_attributed_to": {
+         "@type": "@id",
+         "@id": "prov:wasAttributedTo"
+      },
+      "was_derived_from": {
+         "@type": "@id",
+         "@container": "@set",
+         "@id": "prov:wasDerivedFrom"
+      },
+      "was_generated_by": {
+         "@type": "@id",
+         "@id": "prov:wasGeneratedBy"
       },
       "whole_classes": {
          "@type": "@id",
@@ -161,6 +246,12 @@
       },
       "@version": 1.1,
       "type": "@type",
+      "Activity": {
+         "@id": "prov:Activity"
+      },
+      "Add": {
+         "@id": "Add"
+      },
       "AggregateKey": {
          "@id": "AggregateKey"
       },
@@ -175,6 +266,15 @@
       },
       "DependenceLink": {
          "@id": "DependenceLink"
+      },
+      "Generation": {
+         "@id": "prov:Generation"
+      },
+      "History": {
+         "@id": "History"
+      },
+      "Invalidation": {
+         "@id": "prov:Invalidation"
       },
       "KeyDuplicate": {
          "@id": "KeyDuplicate"
@@ -197,6 +297,9 @@
       "Principal": {
          "@id": "prov:Agent"
       },
+      "Provenanced": {
+         "@id": "Provenanced"
+      },
       "Referrer": {
          "@id": "Referrer"
       },
@@ -205,6 +308,12 @@
       },
       "RegistryEntry": {
          "@id": "RegistryEntry"
+      },
+      "Remove": {
+         "@id": "Remove"
+      },
+      "Replace": {
+         "@id": "Replace"
       }
    }
 }

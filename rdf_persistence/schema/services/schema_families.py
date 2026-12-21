@@ -14,6 +14,7 @@ from linkml_runtime.utils.schemaview import SchemaView
 from rdf_persistence.core.domain.generated.rp_core import DependenceLink, RpAnnotation
 from rdf_persistence.schema.services.schema_annotations import (
     annotation_text,
+    flag,
     is_bookkeeping,
     is_internal,
     is_owned,
@@ -180,12 +181,23 @@ def concrete_iris(view: SchemaView, name: str) -> list[str]:
     )
 
 
+def _swept_slots(view: SchemaView, cls: ClassDefinition, pointer: str) -> list[SlotDefinition]:
+    """The slots of a dependent class marked ``rp_delete_with_referenced`` (the generator keeps the pointer unmarked)."""
+    return [
+        slot
+        for slot in view.class_induced_slots(cls.name)
+        if flag(slot, RpAnnotation.RP_DELETE_WITH_REFERENCED) and slot.name != pointer
+    ]
+
+
 def dependence_links(view: SchemaView) -> list[DependenceLink]:
     """The links of dependence of the schema: one per class that names a pointer slot (``rp_dependent_on``) and has no ``is_a`` ancestor that does.
 
     A subclass of an annotated class shares its pointer, so it is a part of the same link: each side
     lists the class and its concrete subclasses. The whole is what the pointer slot ranges over, read
-    from the annotated class. The entries are in the order of the part classes' IRIs.
+    from the annotated class. The slots it marks ``rp_delete_with_referenced`` give ``swept_pointers``
+    (their predicates) and ``swept_classes`` (what they range over). The entries are in the order of
+    the part classes' IRIs.
     """
     links = [
         DependenceLink(
@@ -193,6 +205,19 @@ def dependence_links(view: SchemaView) -> list[DependenceLink]:
             pointer=view.get_uri(view.induced_slot(pointer, cls.name), expand=True),
             pointer_optional=not view.induced_slot(pointer, cls.name).required,
             whole_classes=concrete_iris(view, str(view.induced_slot(pointer, cls.name).range)),
+            # None when nothing is marked: the link is then what it was before the mark existed
+            swept_pointers=sorted(
+                view.get_uri(slot, expand=True) for slot in _swept_slots(view, cls, pointer)
+            )
+            or None,
+            swept_classes=sorted(
+                {
+                    iri
+                    for slot in _swept_slots(view, cls, pointer)
+                    for iri in concrete_iris(view, str(slot.range))
+                }
+            )
+            or None,
         )
         for cls in view.all_classes().values()
         if not cls.mixin  # a mixin's annotation does not count (D-7)

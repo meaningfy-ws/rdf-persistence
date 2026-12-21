@@ -38,7 +38,7 @@ scenarios("dependent_aggregates_generation.feature")
 AUDITS = "audits.yaml"
 POINTER_USAGE = "    slot_usage:\n      of_audit:\n        required: true\n"
 POINTER_RANGE = "    slot_uri: lib:ofAudit\n    range: Audit\n"
-RESULT_SLOTS = "    slots: [of_audit]\n"
+RESULT_SLOTS = "    slots: [of_audit, checked_by]\n"
 IMPORTS = "  - rdf_persistence/model/rp_annotations\n"
 
 
@@ -73,7 +73,7 @@ DEFECTS = (
     Defect(
         'not a slot of "AuditResult"',
         RESULT_SLOTS + POINTER_USAGE,
-        "",
+        "    slots: [checked_by]\n    slot_usage:\n",
     ),
 )
 

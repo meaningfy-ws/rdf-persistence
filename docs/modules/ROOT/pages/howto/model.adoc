@@ -1,7 +1,7 @@
 = Write the model
 :description: Write an application's domain as a LinkML schema on the toolkit's metamodel: modules, aggregate roots, owned parts, annotations and unique keys.
 :page-quadrant: how-to
-:page-checked: 2026-12-09
+:page-checked: 2026-12-20
 :page-aliases: user-manual/model.adoc
 
 _How do I model my domain?_
@@ -282,6 +282,40 @@ it. The annotation may sit on an abstract base whose concrete subclasses are all
 At runtime the toolkit checks, on every write of a part, that its whole exists, and deletes the
 parts with their whole. How is in
 xref:howto/store-and-read.adoc#dependent-parts[Store a part apart from its whole].
+
+[#delete-with-referenced]
+=== A part that goes with another root it names
+
+A part may also name a second root through a slot that is not its pointer, and go with that root
+too. Mark the slot `rp_delete_with_referenced: true` under `slot_usage` of the part's class. In the
+toy library, an `AuditResult` names the auditors who checked it, and a delete of an `Auditor`
+removes the results that name it:
+
+[source,yaml]
+----
+  AuditResult:
+    slots: [of_audit, checked_by]
+    slot_usage:
+      checked_by:
+        annotations:
+          rp_delete_with_referenced: true    # a delete of an auditor removes the results naming it
+----
+
+The slot may be multivalued: a result that names two auditors goes with the first one deleted. A
+referrer that is not marked, for example an `Audit` whose `led_by` names the auditor, still refuses
+the delete. `rp-generate` refuses a mark that is misplaced, and names the class and the slot:
+
+[cols="1,2,3",options="header"]
+|===
+|Rule |The mark |Message
+|G1 |sits on a class with no `rp_dependent_on` |`marks <slot> rp_delete_with_referenced but has no rp_dependent_on`
+|G2 |sits on a slot that is owned, inlined, or ranges over no served root |`marked slot <slot> is no reference to a served root: <why>`
+|G3 |sits on the pointer slot |`marks its pointer slot <slot>: a part already goes with its whole`
+|G4 |is on a subclass and not as on its base |`<class> marks <slot> unlike <base>: mark it on <base>`
+|===
+
+What a delete does with the marked parts is in
+xref:howto/store-and-read.adoc#refuse-referenced[Refuse to delete an aggregate that others refer to].
 
 The full list of annotations and mixins is in
 xref:architecture/generation.adoc#metamodel[the metamodel].

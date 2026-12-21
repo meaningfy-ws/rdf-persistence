@@ -1,0 +1,39 @@
+id: https://example.org/ns/dependence/refused_mark_pointer
+name: refused_mark_pointer
+title: Refused, a mark on the pointer slot
+description: A dependent marks its own pointer slot, which already takes the part with its whole.
+prefixes:
+  dep: https://example.org/ns/dependence#
+  linkml: https://w3id.org/linkml/
+default_prefix: dep
+default_range: string
+imports:
+  - linkml:types
+  - rdf_persistence/model/rp_core
+  - rdf_persistence/model/rp_annotations
+annotations:
+  module_kind: domain
+
+classes:
+  Run:
+    description: The whole, a served root.
+    mixins: [AggregateRoot]
+    annotations:
+      rp_path: runs
+  Result:
+    description: A dependent that marks its pointer slot.
+    mixins: [AggregateRoot]
+    slots: [run]
+    slot_usage:
+      run:
+        annotations:
+          rp_delete_with_referenced: true
+    annotations:
+      rp_path: results
+      rp_dependent_on: run
+
+slots:
+  run:
+    description: The run the result belongs to.
+    range: Run
+    required: true

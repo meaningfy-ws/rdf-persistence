@@ -1,0 +1,48 @@
+id: https://example.org/ns/dependence/ok_mark_multivalued
+name: ok_mark_multivalued
+title: Accepted, a mark on a multivalued reference
+description: A dependent marks a multivalued reference slot over a served root.
+prefixes:
+  dep: https://example.org/ns/dependence#
+  linkml: https://w3id.org/linkml/
+default_prefix: dep
+default_range: string
+imports:
+  - linkml:types
+  - rdf_persistence/model/rp_core
+  - rdf_persistence/model/rp_annotations
+annotations:
+  module_kind: domain
+
+classes:
+  Run:
+    description: The whole, a served root.
+    mixins: [AggregateRoot]
+    annotations:
+      rp_path: runs
+  Checker:
+    description: A served root the results refer to.
+    mixins: [AggregateRoot]
+    annotations:
+      rp_path: checkers
+  Result:
+    description: A dependent that marks a multivalued reference.
+    mixins: [AggregateRoot]
+    slots: [run, checked_by]
+    slot_usage:
+      checked_by:
+        annotations:
+          rp_delete_with_referenced: true
+    annotations:
+      rp_path: results
+      rp_dependent_on: run
+
+slots:
+  run:
+    description: The run the result belongs to.
+    range: Run
+    required: true
+  checked_by:
+    description: The checkers of the result.
+    range: Checker
+    multivalued: true

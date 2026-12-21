@@ -389,6 +389,10 @@
     required: true
     multivalued: false
     range: string
+  - name: led_by
+    required: false
+    multivalued: false
+    range: Auditor
   - name: modified
     required: false
     multivalued: false
@@ -429,6 +433,10 @@
     range: AuditResult
 - class_name: AuditResult
   slots:
+  - name: checked_by
+    required: false
+    multivalued: true
+    range: Auditor
   - name: contributor
     required: false
     multivalued: true
@@ -461,6 +469,36 @@
     required: true
     multivalued: false
     range: Audit
+- class_name: Auditor
+  slots:
+  - name: contributor
+    required: false
+    multivalued: true
+    range: Principal
+  - name: created
+    required: false
+    multivalued: false
+    range: datetime
+  - name: creator
+    required: false
+    multivalued: false
+    range: Principal
+  - name: description
+    required: false
+    multivalued: false
+    range: string
+  - name: id
+    required: true
+    multivalued: false
+    range: uri
+  - name: label
+    required: true
+    multivalued: false
+    range: string
+  - name: modified
+    required: false
+    multivalued: false
+    range: datetime
 - class_name: Author
   slots:
   - name: contributor
@@ -1081,6 +1119,14 @@
     required: false
     multivalued: false
     range: boolean
+  - name: swept_classes
+    required: false
+    multivalued: true
+    range: uri
+  - name: swept_pointers
+    required: false
+    multivalued: true
+    range: uri
   - name: whole_classes
     required: true
     multivalued: true
@@ -1296,6 +1342,34 @@
     required: false
     multivalued: true
     range: Prohibition
+- class_name: History
+  slots:
+  - name: history_activities
+    required: true
+    multivalued: true
+    range: Activity
+  - name: history_next_offset
+    required: false
+    multivalued: false
+    range: integer
+- class_name: HistoryPage
+  slots:
+  - name: items
+    required: true
+    multivalued: true
+    range: Any
+  - name: limit
+    required: true
+    multivalued: false
+    range: integer
+  - name: next_offset
+    required: false
+    multivalued: false
+    range: integer
+  - name: offset
+    required: true
+    multivalued: false
+    range: integer
 - class_name: IdSpec
   slots:
   - name: id_alphabet
