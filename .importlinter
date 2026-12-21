@@ -143,6 +143,11 @@ source_modules =
     rdf_persistence.testkit
 forbidden_modules =
     rdf_persistence.api
+; the root's TYPE_CHECKING rows for the names D-3 keeps on the root, not run-time edges
+ignore_imports =
+    rdf_persistence -> rdf_persistence.api.entrypoints.file_commit
+    rdf_persistence -> rdf_persistence.api.entrypoints.generated.rp_api_entrypoints
+    rdf_persistence -> rdf_persistence.api.services.file_hooks
 
 [importlinter:contract:works-without-the-generate-extra]
 name = what runs without the generate extra imports no linkml (only linkml_runtime)
