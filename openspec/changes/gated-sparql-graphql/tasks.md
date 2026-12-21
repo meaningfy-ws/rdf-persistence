@@ -169,7 +169,7 @@ changed); the review set and the checker; GitNexus `detect_changes`; PR into `de
   | TC-1.5-12 | `dataset` of a tenant with a comment (with an audience) on b1 and a thread | the three book graphs and provenance; no comment or thread graph |
   | TC-1.5-13 | `dataset`'s query text | holds the type join and `NOT IN`, every value a term (`fill`), no caller text |
 
-- [ ] 1.6 The route ([D-5](design.md#d-5)), after 1.5. Tier unit and feature. Layer entrypoints.
+- [x] 1.6 The route ([D-5](design.md#d-5)), after 1.5. Tier unit and feature. Layer entrypoints.
   Files: `api/entrypoints/sparql_routes.py` (new), `router.py` (`build_router` calls
   `add_sparql_route` when enabled), `.importlinter` (`query-surfaces-reach`, D-6),
   `tests/unit/api/test_sparql_route.py`, `tests/unit/api/test_query_surfaces_reach.py`,

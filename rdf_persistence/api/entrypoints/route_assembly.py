@@ -30,6 +30,7 @@ from rdf_persistence.api.entrypoints.route_checks import (
     route_keys,
 )
 from rdf_persistence.api.entrypoints.route_doc_constants import PUBLIC_FILES
+from rdf_persistence.api.entrypoints.sparql_routes import add_sparql_route
 from rdf_persistence.api.entrypoints.sse import add_events_route
 from rdf_persistence.api.entrypoints.tenant_dump_routes import add_tenant_dump_routes
 from rdf_persistence.api.entrypoints.tenant_routes import add_tenant_routes
@@ -207,6 +208,7 @@ def build_router(
     add_prefix_routes(router, kit, gate)
     # before the aggregates; ``rp-events`` is under the reserved prefix (D-15)
     add_events_route(router, kit, sse=kit.toolkit.sse)
+    add_sparql_route(router, kit)  # mounts nothing unless enabled
     add_assignable_route(router, kit, gate, declined=declined_routes)
     add_catalogue_routes(router, kit)
     stored_file = stored_file_class(kit.view)

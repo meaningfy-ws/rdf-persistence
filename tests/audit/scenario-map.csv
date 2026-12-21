@@ -214,6 +214,16 @@ tests/feature/test_floor_behaviour_fixes.py::test_a_root_added_in_the_commit_tha
 tests/feature/test_floor_behaviour_fixes.py::test_a_shelf_no_one_nests_changes_its_member_class,scenario,rp-reference-collections,A collection may nest collections of its own kind,a member-class change with no holder,high,marker
 tests/feature/test_floor_behaviour_fixes.py::test_a_shelfs_member_class_changes_while_another_save_nests_it,scenario,rp-reference-collections,A collection may nest collections of its own kind,a member-class change races a new holder,high,marker
 tests/feature/test_floor_behaviour_fixes.py::test_one_transaction_frees_a_shelf_and_changes_its_member_class,scenario,rp-reference-collections,A collection may nest collections of its own kind,a member-class change in the transaction that frees it,high,marker
+tests/feature/test_gated_sparql.py::test_a_hidden_book_is_not_in_the_dataset,scenario,rp-sparql-surface,A gated SPARQL endpoint answers from the graphs the caller may read,a hidden book is not in the dataset,high,marker
+tests/feature/test_gated_sparql.py::test_a_limit,scenario,rp-sparql-surface,Gated SPARQL bounds what a query costs,a limit,high,marker
+tests/feature/test_gated_sparql.py::test_a_refused_query,scenario,rp-sparql-surface,Gated SPARQL runs only a checked subset of queries,a refused query,high,marker
+tests/feature/test_gated_sparql.py::test_an_editor_queries_every_book,scenario,rp-sparql-surface,A gated SPARQL endpoint answers from the graphs the caller may read,an editor queries every book,high,marker
+tests/feature/test_gated_sparql.py::test_an_injection_in_a_filter_value_stays_a_value,scenario,rp-sparql-surface,Gated SPARQL runs only a checked subset of queries,an injection in a filter value stays a value,high,marker
+tests/feature/test_gated_sparql.py::test_comments_stay_with_their_audience,scenario,rp-sparql-surface,A gated SPARQL endpoint answers from the graphs the caller may read,comments stay with their audience,high,marker
+tests/feature/test_gated_sparql.py::test_the_audit_while_a_book_is_hidden,scenario,rp-sparql-surface,A gated SPARQL endpoint answers from the graphs the caller may read,the audit while a book is hidden,high,marker
+tests/feature/test_gated_sparql.py::test_the_audit_while_nothing_is_hidden,scenario,rp-sparql-surface,A gated SPARQL endpoint answers from the graphs the caller may read,the audit while nothing is hidden,high,marker
+tests/feature/test_gated_sparql.py::test_the_surface_is_off,scenario,rp-sparql-surface,A gated SPARQL endpoint answers from the graphs the caller may read,the surface is off,high,marker
+tests/feature/test_gated_sparql.py::test_who_is_admitted,scenario,rp-sparql-surface,Gated SPARQL admits only a caller who may read the whole tenant,who is admitted,high,marker
 tests/feature/test_incoming_events.py::test_another_deployments_commit,scenario,rp-events,Incoming events reach the message bus,another deployment's commit,high,marker
 tests/feature/test_iri_policy.py::test_a_path_id_of_the_wrong_form_is_not_found,scenario,rp-iri-policy,Only IRIs the policy would mint are accepted,a path id of the wrong form,high,marker
 tests/feature/test_iri_policy.py::test_a_restart_under_another_activity_template_is_refused,scenario,rp-iri-policy,Activities follow the activity template,a changed activity template,high,marker
@@ -3548,6 +3558,8 @@ tests/unit/api/test_query_surface_models.py::test_a_limit_outside_its_range_is_r
 tests/unit/api/test_query_surface_models.py::test_a_request_without_a_query_object_is_refused,none,,,,none,tooling; the generated models of the query surfaces; marker
 tests/unit/api/test_query_surface_models.py::test_the_default_settings_leave_both_surfaces_off,none,,,,none,tooling; the generated models of the query surfaces; marker
 tests/unit/api/test_query_surface_models.py::test_the_operation_name_is_read_from_its_json_key,none,,,,none,tooling; the generated models of the query surfaces; marker
+tests/unit/api/test_query_surfaces_reach.py::test_a_query_surface_opens_no_unguarded_session,none,,,,none,tooling; a scan that holds the query surfaces to the kit; marker
+tests/unit/api/test_query_surfaces_reach.py::test_the_planted_cases,none,,,,none,tooling; a scan that holds the query surfaces to the kit; marker
 tests/unit/api/test_read_body_round_trip.py::test_a_body_typed_as_an_unrelated_class_is_refused,scenario,rp-service-api,A read body goes back unchanged,a type of another class,high,marker
 tests/unit/api/test_read_body_round_trip.py::test_a_read_body_is_accepted_as_the_only_operation_of_a_batch,scenario,rp-service-api,A read body goes back unchanged,in a batch,high,marker
 tests/unit/api/test_read_body_round_trip.py::test_a_read_body_put_back_is_accepted_and_stores_the_same_triples,scenario,rp-service-api,A read body goes back unchanged,every class written by clients,high,marker
@@ -3929,6 +3941,12 @@ tests/unit/api/test_slot_resolution.py::test_the_identifier_slot_never_names_a_p
 tests/unit/api/test_slot_resolution.py::test_the_json_representation_shows_the_values,requirement,rp-service-api,One generic router serves every aggregate type,,medium,marker
 tests/unit/api/test_slot_resolution.py::test_the_mapper_writes_and_reads_the_values,capability,rp-aggregate-store,,,high,marker
 tests/unit/api/test_slot_resolution.py::test_the_mapper_writes_and_reads_the_values,scenario,rp-generation,The identifier slot is never a property,a business identifier on the identifier's property,medium,marker
+tests/unit/api/test_sparql_route.py::test_a_get_is_answered_as_sparql_results_that_are_not_cached,capability,rp-sparql-surface,,,high,marker
+tests/unit/api/test_sparql_route.py::test_a_post_answers_as_the_get_does,capability,rp-sparql-surface,,,high,marker
+tests/unit/api/test_sparql_route.py::test_a_post_of_another_media_type_is_415,capability,rp-sparql-surface,,,high,marker
+tests/unit/api/test_sparql_route.py::test_a_query_over_the_size_is_413_by_body_and_by_get_text,capability,rp-sparql-surface,,,high,marker
+tests/unit/api/test_sparql_route.py::test_a_request_that_names_the_dataset_is_refused,capability,rp-sparql-surface,,,high,marker
+tests/unit/api/test_sparql_route.py::test_the_route_is_not_in_the_openapi_document,capability,rp-sparql-surface,,,high,marker
 tests/unit/api/test_subclass_under_parent_path.py::test_a_batch_creates_a_subclass_through_the_magazines_path,scenario,rp-service-api,A route serves its class's subclasses as themselves,a subclass created through its parent's path,high,marker
 tests/unit/api/test_subclass_under_parent_path.py::test_a_batch_of_replaces_reads_the_stored_graphs_per_replace,capability,rp-service-api,,,medium,marker
 tests/unit/api/test_subclass_under_parent_path.py::test_a_batch_replace_keeps_the_class_of_the_subclass,scenario,rp-service-api,A replace keeps the class of the aggregate it replaces,in a batch,high,marker

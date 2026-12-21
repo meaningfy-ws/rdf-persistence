@@ -45,7 +45,8 @@ of restriction: a caller who may read no aggregate SHALL get an empty answer.
 The endpoint SHALL answer only a verified caller whom the access policy lets read the tenant
 itself, through the same check as the HTTP API, an agent within its ceiling included. A caller the
 tenant is hidden from SHALL be answered as for an absent tenant; a caller who may read only some
-aggregates, or whose reads the policy restricts to some properties, SHALL be refused.
+aggregates (to whom the gate shows no tenant) SHALL be answered as for an absent tenant, and a
+caller whose reads the policy restricts to some properties SHALL be refused.
 
 #### Scenario: who is admitted
 - **GIVEN** gated SPARQL switched on
@@ -56,7 +57,7 @@ aggregates, or whose reads the policy restricts to some properties, SHALL be ref
     | caller                                      | answer       |
     | a caller without a token                    | unauthorised |
     | an outsider with no grant                   | not found    |
-    | a reader granted one book only              | forbidden    |
+    | a reader granted one book only              | not found    |
     | an agent the policy does not name           | forbidden    |
     | an editor of the tenant                     | the results  |
 

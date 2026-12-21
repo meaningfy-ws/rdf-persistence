@@ -661,6 +661,24 @@ to keep the layers:
 
 Undo: none.
 
+### D-18
+
+**Task 1.6: a reader granted one aggregate only is answered 404, not 403.** The gate's
+`tenant_access` shows such a caller no tenant, the same check as REST, so `admit`'s whole-tenant
+`Forbidden` cannot fire through the route (it stays reachable through the per-property rule,
+TC-1.5-6). The sentence of the requirement ("through the same check as the HTTP API") wins over
+the example row, which said `forbidden`: the row of `specs/rp-sparql-surface/spec.md` and its
+requirement text now say `not found`; TC-1.6-8 and the matrix row "Caller with grants on some
+aggregates only" read 404. It leaks nothing REST does not already hide. For the developer to vet
+after the merge (the sign-off above covered the earlier row). Undo: restore the row to `forbidden`
+and route such a caller to `admit` (a different gate path).
+
+Other 1.6 divergences, accepted: `build_router` calls `add_sparql_route` unconditionally and the
+function returns when `kit.toolkit.sparql.enabled` is false (Xenon rank); the order in the route is
+caller (401), access (404/403), `admit`, then the text (415, 413, 400), so an unauthorised
+malformed request gets 401; `query-surfaces-reach` lists only `sparql_routes` (importlinter fails
+on an absent module), stage 2 adds the rest; `route_assembly.py` has a size ceiling of 302.
+
 ### D-13
 
 **Task 0.3: the archive of `graphql-read-api`.** Already done: `openspec/changes/archive/2026-12-05-graphql-read-api`
