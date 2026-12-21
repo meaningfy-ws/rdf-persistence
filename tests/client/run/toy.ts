@@ -26,6 +26,17 @@ export const owner = clientOf("owner");
 export const other = clientOf("other");
 export const anonymous = clientOf(undefined);
 
+/** The bytes as a stream of three chunks. */
+export function inThreeChunks(bytes: Uint8Array): ReadableStream<Uint8Array> {
+  const step = Math.ceil(bytes.length / 3);
+  return new ReadableStream({
+    start(controller) {
+      for (let at = 0; at < bytes.length; at += step) controller.enqueue(bytes.slice(at, at + step));
+      controller.close();
+    },
+  });
+}
+
 /** A tenant of its own, made by `owner`, who holds `librarian` in it; gives its id. */
 export async function newTenant(): Promise<string> {
   const made = await owner.POST("/libraries", {

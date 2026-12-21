@@ -1,7 +1,7 @@
 = The generated TypeScript
 :description: What rp-generate writes as TypeScript: the model's types, rp_service.ts, the typed client rp_client.ts export by export, the typescript-client key, and the React layer's rp_react/ folder with its react-layer key.
 :page-quadrant: reference
-:page-checked: 2026-12-08
+:page-checked: 2026-12-21
 
 _What does the generated TypeScript hold?_
 
@@ -51,20 +51,24 @@ does not export it: import it by path. The module name `rp_client` is reserved, 
 |The media filter: answers and refusals are typed as JSON only.
 
 |`RpClientOptions`
-|`{ baseUrl: string; token?: () => string \| undefined \| Promise<string \| undefined>; fetch?: typeof fetch }`
-|The options of `createRpClient`.
+|`{ baseUrl: string; token?: () => string \| undefined \| Promise<string \| undefined>; fetch?: typeof fetch; networkErrorsAs?: "throw" \| "api-error"; requireToken?: boolean }`
+|The options of `createRpClient`. `networkErrorsAs` (default `"throw"`): with `"api-error"` a `TypeError` of `fetch` is thrown as an `ApiError` 503 holding it as `cause`; any other rejection passes. `requireToken` (default `false`): when `true`, a call with no `Authorization` header throws an `ApiError` 401 and sends nothing. See xref:howto/typescript-client.adoc#server[Call the client from a server].
 
 |`createRpClient`
 |`<Paths extends {}>(options: RpClientOptions) => Client<Paths, JsonMedia>`
 |An openapi-fetch client over the `paths` type of the served document. When `token()` gives a value and the request has no `Authorization` header, it sets `Authorization: Bearer <token>`. A `token()` that throws or rejects stops the request, and the error propagates.
 
 |`ApiError`
-|`class extends Error { readonly status: number; readonly body: unknown; readonly problem?: Problem; constructor(status: number, body: unknown, message?: string) }`
-|What `orThrow` throws. `body` is the parsed refusal body whatever its shape, `undefined` when it was empty. `problem` is `body` when it has `type`, `title` and `status`, and is unset otherwise. The message is `message` when given, else `<title> (<status>)` for a problem, else `HTTP <status>`.
+|`class extends Error { readonly status: number; readonly body: unknown; readonly problem?: Problem; constructor(status: number, body: unknown, message?: string, options?: { cause?: unknown }) }`
+|What `orThrow` throws; the client also throws it for a network failure or a missing token, when the options ask for it. `cause` is set on the 503 of a network failure. `body` is the parsed refusal body whatever its shape, `undefined` when it was empty. `problem` is `body` when it has `type`, `title` and `status`, and is unset otherwise. The message is `message` when given, else `<title> (<status>)` for a problem, else `HTTP <status>`.
 
 |`orThrow`
 |`<T>(result: { data?: T; error?: unknown; response: Response }) => T`
 |Returns `data` when `response.ok`. On any other status it throws `ApiError(response.status, error)`, an empty body included. A 204 returns `undefined`.
+
+|`maybeVersionOf`
+|`(response: Response) => string \| undefined`
+|The `ETag` header as sent, quoted, or `undefined` when it is absent.
 
 |`versionOf`
 |`(response: Response) => string`
@@ -87,17 +91,22 @@ does not export it: import it by path. The module name `rp_client` is reserved, 
 |The init fragment of a multipart call, spread into the call's options. The serializer builds a `FormData` with a `file` part (named `fileName`) and, when `document` is given, a `document` part holding the JSON as `application/json`. The `file` part carries the blob's type, which the service stores as the file's media type. It leaves `Content-Type` to `fetch`, which sets the boundary. It is the one cast of `format: binary`. The create of a file class and its content replace (`PUT …/content`) both require the two parts, so pass `document` to both.
 
 |`bytesBody`
-|`(bytes: Blob) => { body: never; bodySerializer: (body: unknown) => Blob; headers: { "Content-Type": string } }`
-|The init fragment of a raw byte body, such as a restore: the blob itself, with the blob's type as `Content-Type`, or `application/octet-stream` when it has none. A dump read with `parseAs: "blob"` keeps its `application/gzip`, the type the restore takes.
+|Two overloads: `(bytes: Blob) => RawBody` and `(stream: ReadableStream<Uint8Array>, mediaType: string, length: number) => RawBody`, where `RawBody` is `{ body: never; bodySerializer: (body: unknown) => Blob \| ReadableStream<Uint8Array>; headers: Record<string, string>; duplex?: "half" }`
+|The init fragment of a raw byte body, such as a restore. A `Blob` is sent as itself, with the blob's type as `Content-Type`, or `application/octet-stream` when it has none. A dump read with `parseAs: "blob"` keeps its `application/gzip`, the type the restore takes. A stream is sent unbuffered with the given `Content-Type`, `Content-Length: <length>` and `duplex: "half"`; the length is not checked, and the stream form is for servers (a browser may drop `Content-Length`). A proxy passes a browser's multipart upload on with it, giving the upload route the request's body and its `Content-Type`.
 |===
 
 [#key]
 == The `typescript-client` key
 
-A boolean on a `\[[tool.rp-generate]]` entry; absent is false. It has no command-line flag. When
-true, the TypeScript step writes `rp_client.ts` into the entry's `typescript` folder. The
+A boolean or a folder path on a `\[[tool.rp-generate]]` entry; absent is false. It has no
+command-line flag. When true, the TypeScript step writes `rp_client.ts` into the entry's
+`typescript` folder. A string is the folder, relative to the project and written as `typescript`
+is, where `rp_client.ts` is written instead; `rp_react/` follows it, and the import of `rp_service`
+in both is rewritten to the path from there to the `typescript` folder
+(xref:howto/typescript-client.adoc#own-folder[Put the client in its own folder]). The
 configuration reader refuses, before any step runs:
 
+* a string that is not a relative folder path, the empty string included;
 * the key without `typescript` on the same entry;
 * the key on an entry without `toolkit-typescript = true`, when two or more entries write
   TypeScript, since that entry's folder holds `rp_service.ts`;
@@ -110,8 +119,8 @@ xref:howto/typescript-client.adoc#pipeline[the how-to].
 == rp_react/ and the `react-layer` key
 
 `react-layer` is a boolean on a `\[[tool.rp-generate]]` entry; absent is false, and it has no
-command-line flag. When true, the TypeScript step also writes the folder `rp_react/` into the
-entry's `typescript` folder: the React layer, copied from the generator's templates
+command-line flag. When true, the TypeScript step also writes the folder `rp_react/` beside
+`rp_client.ts` (the entry's `typescript` folder, or the folder `typescript-client` names): the React layer, copied from the generator's templates
 (`rdf_persistence_generation/templates/typescript/rp_react/`) with one header line added to each
 file, naming the versions it was tested with. The files are the same on every run and for every
 model: they hold no class name, key or role, and read the model from the service at run time.

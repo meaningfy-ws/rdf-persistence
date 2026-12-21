@@ -138,6 +138,15 @@ export async function copyTenant(t: string): Promise<string> {
 }
 // end::dump-restore[]
 
+/** TC-1.3c: a stream needs its media type and its length. */
+export function streamWithoutItsLength(stream: ReadableStream<Uint8Array>): void {
+  bytesBody(stream, "application/gzip", 3); // compiles
+  // @ts-expect-error a stream without its media type and length
+  bytesBody(stream);
+  // @ts-expect-error a stream without its length
+  bytesBody(stream, "application/gzip");
+}
+
 /** TC-1.4-12, #988: the yielded array is typed by the request, whole items or summaries. */
 export async function typedItems(): Promise<Array<Book | BookSummary>> {
   const all: Array<Book | BookSummary> = [];

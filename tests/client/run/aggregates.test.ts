@@ -2,8 +2,8 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import { memberIdOf, orThrow, versionOf } from "../../fixtures/library/web/src/domain/generated/rp_client.js";
-import { anonymous, newTenant, owner, refusedWith } from "./toy.js";
+import { ApiError, maybeVersionOf, memberIdOf, orThrow, versionOf } from "../../fixtures/library/web/src/domain/generated/rp_client.js";
+import { anonymous, newTenant, owner, refusedWith, tenantWithBook } from "./toy.js";
 
 test("an owner creates, reads, replaces and deletes a book", async () => {
   const t = await newTenant();
@@ -37,6 +37,13 @@ test("an owner creates, reads, replaces and deletes a book", async () => {
 
   const gone = await owner.GET("/libraries/{t}/books/{aggregate_id}", { params: { path: member } });
   assert.throws(() => orThrow(gone), refusedWith(404), "the read after the delete is a 404");
+});
+
+test("a listing carries no version: maybeVersionOf gives undefined, versionOf throws (TC-1.4f)", async () => {
+  const { t } = await tenantWithBook();
+  const listed = await owner.GET("/libraries/{t}/books", { params: { path: { t } } });
+  assert.equal(maybeVersionOf(listed.response), undefined);
+  assert.throws(() => versionOf(listed.response), ApiError);
 });
 
 test("a request with no token is a 401", async () => {

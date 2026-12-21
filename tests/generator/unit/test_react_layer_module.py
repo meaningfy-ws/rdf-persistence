@@ -56,16 +56,18 @@ classes:
 """
 
 
-def _run(*, react: bool) -> Run:
+def _run(*, react: bool, client: bool | str = True, folder: str = "a") -> Run:
     base = read_targets(TOY / "pyproject.toml")[1]
     target = base.model_copy(
-        update={"typescript": "a", "typescript_client": True, "react_layer": react}
+        update={"typescript": folder, "typescript_client": client, "react_layer": react}
     )
     return Run(target, TOY, TOY, load_schema(TOY / ROOT_SCHEMA), targets=(target,))
 
 
-def _staged(staging: Path, *, react: bool) -> dict[str, str]:
-    run = _run(react=react)
+def _staged(
+    staging: Path, *, react: bool, client: bool | str = True, folder: str = "a"
+) -> dict[str, str]:
+    run = _run(react=react, client=client, folder=folder)
     run.staging = staging
     TYPESCRIPT_STEP.run(run)
     return {
@@ -159,3 +161,22 @@ def test_a_consumer_module_named_like_the_layer_is_refused(tmp_path: Path) -> No
         SchemaGenerationError, match=r"module rp_react.*reserved by the served types"
     ):
         typescript_render(schema, folder=Path("a"))
+
+
+@pytest.mark.spec(*LAYER_SPEC, "the layer follows the client's folder")
+def test_the_layer_follows_the_clients_folder(tmp_path: Path) -> None:  # TC-1.2b
+    types, client = "web/src/domain/generated", "web/src/adapters/api/generated"
+    moved = _staged(tmp_path / "moved", react=True, client=client, folder=types)
+    same = _staged(tmp_path / "same", react=True, folder=types)
+    layer = {
+        k.removeprefix(f"{client}/"): v for k, v in moved.items() if f"{client}/rp_react/" in k
+    }
+    before = {k.removeprefix(f"{types}/"): v for k, v in same.items() if f"{types}/rp_react/" in k}
+    assert not [k for k in moved if k.startswith(f"{types}/rp_react/")], "none in the types folder"
+    assert layer.keys() == before.keys(), "the same files"
+    service = 'from "../../../../domain/generated/rp_service"'
+    for name, text in before.items():
+        assert layer[name] == text.replace('from "../rp_service"', service), (
+            f"{name}: only the service import changes, the client import is kept"
+        )
+    assert service in "".join(layer.values()), "some module imports the service types"

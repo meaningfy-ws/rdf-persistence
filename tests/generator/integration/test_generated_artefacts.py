@@ -26,6 +26,15 @@ from rdf_persistence_generation.config import toolkit_roots
 from rdf_persistence_generation.testkit.conformance import Conformance, load_cases
 from rdf_persistence_generation.testkit.roundtrip import without_framing
 
+from .generated_project import (
+    EXAMPLE_1_CLIENT,
+    EXAMPLE_1_TYPES,
+    example_1_project,
+    generate_project,
+    set_client_key,
+    toy_copy,
+)
+
 pytestmark = pytest.mark.spec(
     "rp-generation", "The generator has its own test pyramid", confidence="medium"
 )
@@ -184,6 +193,36 @@ def test_the_fresh_typescript_compiles_strictly(fresh_toy: Path) -> None:
     )
     assert files, "the generation wrote no TypeScript"
     run_tsc(files)
+
+
+@pytest.mark.spec(
+    "rp-typescript-client",
+    "The client is written to the folder its entry names",
+    "a server-only folder",
+)
+@pytest.mark.slow
+def test_the_typescript_folder_holds_no_client_and_compiles_bare(tmp_path: Path) -> None:  # TC-1.2f
+    project = example_1_project(tmp_path / "library")
+    types = project / EXAMPLE_1_TYPES
+    assert not (types / "rp_client.ts").exists(), "the client is not in the TypeScript folder"
+    assert (project / EXAMPLE_1_CLIENT / "rp_client.ts").is_file(), "it is in the client folder"
+    run_tsc(sorted(types.glob("*.ts")))  # no node_modules: nothing imports a runtime package
+
+
+@pytest.mark.spec(
+    "rp-generation",
+    "A TypeScript target may hold the client runtime",
+    "the runtime moved from the TypeScript folder",
+)
+def test_a_key_changed_to_a_folder_moves_the_client(tmp_path: Path) -> None:  # TC-1.2e
+    pyproject = toy_copy(tmp_path / "library")
+    generate_project(pyproject)
+    old = pyproject.parent / EXAMPLE_1_TYPES / "rp_client.ts"
+    assert old.is_file(), "the first run writes the client beside the types"
+    set_client_key(pyproject, f'"{EXAMPLE_1_CLIENT}"')
+    generate_project(pyproject)
+    assert (pyproject.parent / EXAMPLE_1_CLIENT / "rp_client.ts").is_file(), "written in the folder"
+    assert not old.exists(), "the first run's copy is deleted"
 
 
 def test_a_missing_node_is_a_failure_that_says_to_install_it(tmp_path: Path) -> None:

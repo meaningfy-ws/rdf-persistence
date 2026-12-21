@@ -1,7 +1,7 @@
 = Generate the code
 :description: The rp-generate manual: the [tool.rp-generate] entries, what it writes where, --check, exit codes, several targets and the command-line options.
 :page-quadrant: how-to
-:page-checked: 2026-12-08
+:page-checked: 2026-12-21
 :page-aliases: user-manual/generate.adoc
 
 _How do I turn the model into code?_
@@ -117,10 +117,10 @@ xref:architecture/generation.adoc#hard-check[The hard check].
 |`typescript`
 |one file per module the target owns, `index.ts`; a family type for each served class with subclasses (below); a module another target writes as TypeScript is imported from that target's folder; in a project with several TypeScript entries, the metamodel modules that have classes or enums and `rp_service.ts` only in the entry with `toolkit-typescript`
 |the TypeScript types
-|`typescript`, when the entry sets `typescript-client = true`
+|`typescript`, when the entry sets `typescript-client = true`; the folder `typescript-client` names, when it is a path
 |`rp_client.ts`
 |the typed client's runtime over openapi-fetch (xref:reference/typescript.adoc[The generated TypeScript]); the key needs `typescript` on the entry and, with several TypeScript entries, goes on the one with `toolkit-typescript`; how to use it is in xref:howto/typescript-client.adoc[Call the service from TypeScript]
-|`typescript`, when the entry sets `react-layer = true`
+|beside `rp_client.ts`, when the entry sets `react-layer = true`
 |the folder `rp_react/`
 |the React layer, the same files for every model (xref:reference/typescript.adoc#react[rp_react/ and the `react-layer` key]); the key needs `typescript-client` on the same entry; how to build an app on it is in xref:howto/react-layer.adoc[Build a React application on the layer]
 |`python`
