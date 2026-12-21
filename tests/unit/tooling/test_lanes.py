@@ -958,8 +958,8 @@ def _triggers(workflow: str) -> list[str]:
     "CI runs the static checks and the tests in parallel jobs, without containers",
     "a PR runs no unit or generator tests",
 )
-def test_the_pr_gate_runs_the_static_checks_only() -> None:
-    """ci-minimal-gate DEC-2, DEC-4: no test lane on a PR; every lane runs nightly."""
+def test_the_pr_gate_runs_the_static_checks_and_the_feature_tests_only() -> None:
+    """ci-minimal-gate DEC-2: no unit or generator tests on a PR."""
     ci = _workflow("ci.yaml")
 
     assert _jobs(ci) == [
@@ -993,17 +993,15 @@ def test_the_example_job_stands_alone_and_a_change_to_the_example_runs_it() -> N
 
 
 @pytest.mark.parametrize(
-    ("file", "job", "command"),
+    ("job", "command"),
     [
-        ("nightly.yaml", "client", "make test-client"),
-        ("ci.yaml", "types", "make check-types"),
-        ("nightly.yaml", "ui", "make ui-browsers build-web test-ui"),
+        ("client", "make test-client"),
+        ("types", "make check-types"),
+        ("ui", "make ui-browsers build-web test-ui"),
     ],
     ids=["TC-1.5-1-client", "TC-1.5-2-types", "TC-3.1-3-ui"],
 )
-def test_the_jobs_that_run_node_tools_set_up_node_22_first(
-    file: str, job: str, command: str
-) -> None:
+def test_the_jobs_that_run_node_tools_set_up_node_22_first(job: str, command: str) -> None:
     """typed-ts-client D-7: the client job and the types job set up Node 22 before their target."""
     file = "ci.yaml" if job == "types" else "nightly.yaml"
     match = re.search(rf"^  {job}:\n(.*?)(?=^  \S|\Z)", _workflow(file), re.DOTALL | re.MULTILINE)

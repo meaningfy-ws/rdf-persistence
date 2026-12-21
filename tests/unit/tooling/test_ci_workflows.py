@@ -268,7 +268,7 @@ def test_docs_yaml_runs_on_the_spine_and_checks_it(event: str) -> None:  # TC 1.
     confidence="medium",
 )
 @pytest.mark.parametrize("target", ["test-feature-ci", "coverage-combine-feature"])
-def test_each_feature_make_target_the_nightly_calls_exists(target: str) -> None:
+def test_each_feature_make_target_the_pr_gate_calls_exists(target: str) -> None:
     runs = " ".join(
         step["run"]
         for job in load_workflow("nightly.yaml")["jobs"].values()

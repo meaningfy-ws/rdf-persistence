@@ -15,17 +15,10 @@
   - The 413 of a swept delete is tested at the session (`test_the_removal_and_the_swept_records_over_max_roots_are_too_large`);
     a route-level test of it is left (a nit, not a gap in the rule).
   - Undo: none needed; each point is a commit of the branch.
-- **D-2 (stage 1 close, 2026-12-21): `develop` was red at collection after `ci-minimal-gate`, fixed
-  here so the merge is not blocked.** Commit `76e06626d` deleted `.github/workflows/generator.yaml`;
-  `test_generator_workflow.py` still read it and `test_ci_workflows.py` still listed it. This
-  branch deletes that test and drops `generator.yaml` from the list (the coordinator's yes). Undo:
-  revert the commit `fix: drop the tests of the generator workflow that develop removed`.
-- **D-3 (stage 1 close, 2026-12-21): the lane tests were brought in line with the minimal PR gate,
-  to unblock the merge; the `ci-minimal-gate` owner should review the commit.** `develop` was red
-  after `ci-minimal-gate` (`76e06626d`): the PR gate (`ci.yaml`) now holds the static jobs only
-  and every test lane moved to `nightly.yaml`, but 12 tests still asserted the old shape. Rewritten
-  to assert what the workflows now say, no workflow edited: `test_lanes.py` (the PR gate's four
-  jobs; the client, ui and example jobs, 11 checkouts and the node 22 setup read from
-  `nightly.yaml`), `test_ci_workflows.py` (the feature shard and combine tests read
-  `nightly.yaml`), and `.test_durations` (the deleted test file's ids dropped). Undo: revert the
-  commit `fix: bring the lane tests in line with the minimal PR gate`.
+- **D-2 (stage 1 close, 2026-12-21): `develop` was red after `ci-minimal-gate`; fixed here first,
+  then taken from `develop`.** Commit `76e06626d` moved every test lane to `nightly.yaml` and
+  deleted `generator.yaml`, leaving 12 tests (`test_generator_workflow.py`, `test_lanes.py`,
+  `test_ci_workflows.py`, `.test_durations`) asserting the old shape, so `make check-all` could not
+  go green. This branch rewrote them (the coordinator's yes) while `develop` landed the same fix
+  (`97ac5fe12`); the merge took `develop`'s version, so the branch carries no change to those
+  files beyond `test_module_size.py`. Nothing for the `ci-minimal-gate` owner to review here.
