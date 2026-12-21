@@ -271,7 +271,7 @@
     },
     {
       "path": "rdf_persistence_generation/extensions/shacl.py",
-      "sha256": "8504b7ea627c397636a70c74d73a265979d88d7f4ec5d518f7f2e202df621a8e"
+      "sha256": "6118944522eac1a1064cec79a147cb4f1462fedeabef2c26d03eff96d997bea6"
     },
     {
       "path": "rdf_persistence_generation/extensions/shacl_constraints.py",

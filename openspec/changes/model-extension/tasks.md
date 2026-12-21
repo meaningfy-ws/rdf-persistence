@@ -338,7 +338,7 @@ Wave A: 3.1. Wave B: 3.2. Wave C: 3.3. Wave D: 3.4. Wave E: 3.5. Wave F: 3.6. Wa
   | TC-3.2-10 | `project_iri_problems` on worked example 3's schema | no problem |
   | TC-3.2-11 | the same plus a third class with `class_uri: oa:Annotation` | a clash naming the three |
 
-- [ ] 3.3 The extension's shape ([D-8](design.md#d-8)), after 3.2. Layer: generator. Files:
+- [x] 3.3 The extension's shape ([D-8](design.md#d-8)), after 3.2. Layer: generator. Files:
   `rdf_persistence_generation/extensions/shacl.py`. Own worktree, `make generate`. Tests:
   `tests/generator/unit/test_ext_shacl.py` (generator). Test first: TC-3.3-1 red. Accept: table
   green; the toy's shapes byte-identical (no extension there until 3.4).

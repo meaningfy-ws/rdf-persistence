@@ -3,7 +3,8 @@
 from pathlib import Path
 
 import pytest
-from rdflib import Graph, URIRef
+from pyshacl import validate
+from rdflib import Graph, Literal, URIRef
 from rdflib.collection import Collection
 from rdflib.namespace import DCTERMS, RDF, SH
 
@@ -215,3 +216,75 @@ def test_an_internal_slot_is_optional_in_the_shape_though_the_class_requires_it(
         "the toolkit writes it, not the client"
     )
     assert (prop, SH.maxCount, None) in identified_shapes, "the rest of the property stays"
+
+
+EXTENDED = """
+id: https://example.org/ns/rev
+name: rev
+title: Rev
+description: A schema with a declared extension of Comment.
+prefixes: {ex: "https://example.org/ns/rev#", oa: "http://www.w3.org/ns/oa#", linkml: "https://w3id.org/linkml/"}
+default_prefix: ex
+default_range: string
+imports: [linkml:types, rdf_persistence/model/rp_discussion]
+classes:
+  ReviewComment:
+    title: Review comment
+    description: A comment with a severity.
+    is_a: Comment
+    class_uri: oa:Annotation
+    annotations: {rp_extends: Comment}
+    slots: [severity]
+slots:
+  severity:
+    title: Severity
+    description: How bad.
+    slot_uri: ex:severity
+"""
+OA = "http://www.w3.org/ns/oa#"
+SEVERITY = URIRef("https://example.org/ns/rev#severity")
+
+
+def rendered(tmp_path: Path, text: str) -> Graph:
+    path = tmp_path / "rev.yaml"
+    path.write_text(text, encoding="utf-8")
+    return Graph().parse(data=render(path)[0].text, format="turtle")
+
+
+def annotation_shapes(graph: Graph) -> list:
+    return list(graph.subjects(SH.targetClass, URIRef(f"{OA}Annotation")))
+
+
+@pytest.fixture(scope="module")
+def extended_shapes(tmp_path_factory: pytest.TempPathFactory) -> Graph:
+    return rendered(tmp_path_factory.mktemp("extended"), EXTENDED)
+
+
+@pytest.mark.spec("rp-generation", "one shape for the annotation")
+def test_an_extension_is_the_one_closed_shape_of_its_toolkit_class_iri(
+    extended_shapes: Graph,
+) -> None:
+    (shape,) = annotation_shapes(extended_shapes)
+    assert shape == URIRef("https://example.org/ns/rev#ReviewComment"), "the extension stands in"
+    assert (shape, SH.closed, Literal(True)) in extended_shapes, "the shape is closed"
+    paths = {extended_shapes.value(p, SH.path) for p in extended_shapes.objects(shape, SH.property)}
+    assert {SEVERITY, URIRef(f"{OA}bodyValue")} <= paths, "its own and inherited properties"
+
+
+@pytest.mark.spec("rp-generation", "one shape for the annotation")
+def test_a_comment_graph_with_the_extension_slot_conforms(extended_shapes: Graph) -> None:
+    node = URIRef("https://example.org/data/c1")
+    data = Graph()
+    data.add((node, RDF.type, URIRef(f"{OA}Annotation")))
+    data.add((node, URIRef(f"{OA}bodyValue"), Literal("text")))
+    data.add((node, URIRef(f"{OA}hasTarget"), URIRef("https://example.org/data/b1")))
+    data.add((node, URIRef(f"{OA}motivatedBy"), URIRef(f"{OA}commenting")))
+    data.add((node, SEVERITY, Literal("high")))
+    conforms, _, report = validate(data, shacl_graph=extended_shapes)
+    assert conforms, report
+
+
+@pytest.mark.spec("rp-generation", "one shape for the annotation")
+def test_a_schema_without_the_declaration_keeps_the_toolkit_class_shape(tmp_path: Path) -> None:
+    graph = rendered(tmp_path, EXTENDED.replace("annotations: {rp_extends: Comment}", ""))
+    assert URIRef(f"{RP}Comment") in annotation_shapes(graph), "Comment keeps its shape"

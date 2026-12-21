@@ -848,8 +848,11 @@ tests/generator/unit/test_ext_pydantic_validators.py::test_the_message_names_the
 tests/generator/unit/test_ext_pydantic_validators.py::test_two_absent_key_values_are_equal,requirement,rp-generation,LinkML is the single source of every model artefact,,medium,marker
 tests/generator/unit/test_ext_pydantic_validators.py::test_unique_keys_refuse_two_entries_with_equal_keys,requirement,rp-generation,LinkML is the single source of every model artefact,,medium,marker
 tests/generator/unit/test_ext_shacl.py::test_a_closed_shape_ignores_the_bookkeeping_predicates,requirement,rp-generation,LinkML is the single source of every model artefact,,medium,marker
+tests/generator/unit/test_ext_shacl.py::test_a_comment_graph_with_the_extension_slot_conforms,requirement,rp-generation,one shape for the annotation,,high,marker
 tests/generator/unit/test_ext_shacl.py::test_a_mixin_shape_is_left_open_and_without_bookkeeping,requirement,rp-generation,LinkML is the single source of every model artefact,,medium,marker
+tests/generator/unit/test_ext_shacl.py::test_a_schema_without_the_declaration_keeps_the_toolkit_class_shape,requirement,rp-generation,one shape for the annotation,,high,marker
 tests/generator/unit/test_ext_shacl.py::test_a_slot_that_refers_to_another_aggregate_is_not_checked_for_a_class,requirement,rp-generation,LinkML is the single source of every model artefact,,medium,marker
+tests/generator/unit/test_ext_shacl.py::test_an_extension_is_the_one_closed_shape_of_its_toolkit_class_iri,requirement,rp-generation,one shape for the annotation,,high,marker
 tests/generator/unit/test_ext_shacl.py::test_an_internal_slot_is_optional_in_the_shape_though_the_class_requires_it,requirement,rp-generation,LinkML is the single source of every model artefact,,medium,marker
 tests/generator/unit/test_ext_shacl.py::test_an_owned_part_is_checked_against_its_own_shape,requirement,rp-generation,LinkML is the single source of every model artefact,,medium,marker
 tests/generator/unit/test_ext_shacl.py::test_shapes_are_written_next_to_the_python_output,requirement,rp-generation,LinkML is the single source of every model artefact,,medium,marker
