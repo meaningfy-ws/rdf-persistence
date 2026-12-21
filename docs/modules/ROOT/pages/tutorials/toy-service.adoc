@@ -1,7 +1,7 @@
 = From a UML model to a running service
 :description: A tutorial: draw the smallest model a service needs in Enterprise Architect, convert and generate it, serve it over the testkit's fakes, get tokens, and move a book through its review, in process and on a live server.
 :page-quadrant: tutorial
-:page-checked: 2026-12-05
+:page-checked: 2026-12-21
 
 This tutorial is the EA-first path: you draw a toy library in Enterprise Architect (EA), turn it into code, and serve
 it as an HTTP API. A librarian adds a book and sends it to review; a reviewer, who may not edit the
@@ -250,8 +250,8 @@ service, over the toolkit's in-memory fakes."""`, which is not repeated here):
 include::example$toy-library/app.py[tag=setup]
 ----
 
-`ISSUER` and `KEY_FILE` are constants: `try_it.py` imports `ISSUER`, and
-`KEY_FILE` names the signing key's file (step 7).
+`ISSUER` is the issuer the testkit's `TokenSigner` signs for (`try_it.py` imports it from `app`), and
+`KEY_FILE` is a constant naming the signing key's file (step 7).
 
 Those six settings are all a toy needs; the others have defaults
 (xref:howto/settings.adoc[Configure the deployment values]):

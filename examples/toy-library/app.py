@@ -7,9 +7,15 @@ from fastapi import FastAPI
 from library.domain import generated
 
 from rdf_persistence import DEFAULT_IRIS, JwksTokenVerifier, ServiceSettings, install_service
-from rdf_persistence.testkit import FakeFileStore, FakeIdentity, FakeStore, TokenSigner, file_key
+from rdf_persistence.testkit import (
+    ISSUER,
+    FakeFileStore,
+    FakeIdentity,
+    FakeStore,
+    TokenSigner,
+    file_key,
+)
 
-ISSUER = "https://idp.test"  # the issuer TokenSigner signs for
 KEY_FILE = "toy-key.pem"  # the signing key, made on first use
 
 settings = ServiceSettings(

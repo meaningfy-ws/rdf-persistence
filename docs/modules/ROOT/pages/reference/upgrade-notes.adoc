@@ -1,7 +1,7 @@
 = Upgrade notes
 :description: What each toolkit version asks of you beyond regenerating, newest first.
 :page-quadrant: reference
-:page-checked: 2026-12-20
+:page-checked: 2026-12-21
 
 _What must I do beyond regenerating when I upgrade the toolkit?_
 
@@ -48,6 +48,17 @@ changes. From 0.15.0 on, a version with no note needs nothing beyond regeneratin
   replace route, so there is nothing to regenerate.
 * An aggregate that already stores a reference the check would refuse keeps it until its next
   replace, which must drop or fix it.
+
+*What breaks in the themes* (`split-the-themes`, stages 2, 3, 4a and 4b):
+
+* `Tenancy` takes two bundles, `invariants` and `sessions`, in place of eight session keywords,
+  and its access records are on the public `tenancy.records`; the delegates on `Tenancy` itself
+  are gone.
+* Deep imports moved: some names left their module for parts beside it, with no re-export. A name
+  the root `rdf_persistence` exports is unchanged; one imported by its deep module path needs the
+  new path.
+* The lists (each keyword, each moved name and its new module) are in `CHANGELOG.md`, Unreleased,
+  under ⚠ BREAKING (`Tenancy`) and Changed (the stage 2, 3, 4a and 4b entries).
 
 [#v0-41-0]
 == 0.41.0

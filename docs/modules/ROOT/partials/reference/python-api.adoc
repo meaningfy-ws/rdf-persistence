@@ -4617,6 +4617,16 @@ A message whose ``receive`` raised stays unacked for that bus and comes again wh
 started again. ``fail_next_publish`` makes the next ``publish`` raise.
 ....
 
+[#api-ISSUER]
+==== ISSUER
+
+constant
+
+[source,python]
+----
+ISSUER: str = 'https://idp.test'
+----
+
 [#api-model_schema_diff]
 ==== model_schema_diff
 

@@ -123,6 +123,13 @@ def test_file_key_is_a_public_lazily_loaded_testkit_name() -> None:
     )
 
 
+def test_issuer_is_the_public_issuer_the_signer_signs_for() -> None:
+    import rdf_persistence.testkit as testkit
+
+    assert "ISSUER" in testkit.__all__, "a consumer test may use only public names"
+    assert testkit.ISSUER == "https://idp.test", "the name is the issuer TokenSigner signs for"
+
+
 def test_an_unknown_testkit_name_is_an_attribute_error() -> None:
     import rdf_persistence.testkit as testkit
 
