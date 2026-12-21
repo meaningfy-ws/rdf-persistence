@@ -11,4 +11,5 @@ in delivery; the full text of each is under `## Delivery decisions` in `design.m
 | D-12 | 1 | Task 0.3: drift of names against `develop` folded into D-2 to D-9 (settings are `kit.toolkit.sparql`/`graphql`, not `kit.settings`; `Visibility.hidden` is `list \| None`; module paths) | none, a record |
 | D-13 | 1 | `graphql-read-api` was already archived as superseded on 2026-12-05 | none |
 | D-14 | 1 | Stage 1 impact: CRITICAL by class reach, edits additive, not split | none |
+| D-16 | 1 | Tasks 1.2, 1.3: alias forms, EXISTS walk, a 100-pattern query is refused by rdflib's recursion (accepted, to document) | none |
 | D-15 | 1 | Task 1.1 findings: `timeout` in seconds, Fuseki stops the query; `max_graphs` stays 5000; SERVICE attempted by Fuseki | none, a record |

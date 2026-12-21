@@ -6463,6 +6463,13 @@ tests/unit/persistence/test_mapper_values.py::test_two_values_in_one_graph_are_r
 tests/unit/persistence/test_outbox_unit.py::test_an_empty_tenant_has_no_pending_activity,requirement,rp-package-boundaries,A session's concerns live in their own modules behind one face,,high,marker
 tests/unit/persistence/test_page_request.py::test_anything_but_paging_is_refused,requirement,rp-service-api,Listings are filtered and paged,,medium,marker
 tests/unit/persistence/test_page_request.py::test_paging_is_taken,requirement,rp-service-api,Listings are filtered and paged,,medium,marker
+tests/unit/persistence/test_query_within.py::test_a_construct_answers_turtle_that_parses_to_the_graph,capability,rp-sparql-surface,,,medium,marker
+tests/unit/persistence/test_query_within.py::test_an_answer_past_max_bytes_is_refused,capability,rp-sparql-surface,,,medium,marker
+tests/unit/persistence/test_query_within.py::test_an_empty_graph_list_is_refused_before_any_work,capability,rp-sparql-surface,,,medium,marker
+tests/unit/persistence/test_query_within.py::test_the_dataset_restricts_what_a_query_reads,capability,rp-sparql-surface,,,medium,marker
+tests/unit/persistence/test_query_within.py::test_the_fake_raises_as_the_store_does,capability,rp-sparql-surface,,,medium,marker
+tests/unit/persistence/test_query_within.py::test_the_toolkit_store_passes_a_bad_query_through_unwrapped,capability,rp-sparql-surface,,,medium,marker
+tests/unit/persistence/test_query_within.py::test_the_traced_store_counts_the_graphs_and_never_names_them,capability,rp-sparql-surface,,,medium,marker
 tests/unit/persistence/test_schema_structure_databases.py::test_a_root_is_served_by_one_database_only,requirement,rp-tenancy,The application keeps its own aggregates outside any tenant,,high,marker
 tests/unit/persistence/test_schema_structure_databases.py::test_a_subclass_of_an_application_class_is_committed_by_the_application_session_only,scenario,rp-tenancy,The application keeps its own aggregates outside any tenant,a subclass of an application class,high,marker
 tests/unit/persistence/test_schema_structure_databases.py::test_a_subclass_of_an_application_class_is_listed_for_the_application,scenario,rp-tenancy,The application keeps its own aggregates outside any tenant,a subclass of an application class,high,marker

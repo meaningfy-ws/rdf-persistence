@@ -620,6 +620,26 @@ accepted. Not split, not sent to the developer. Undo: none.
 
 Undo: none, a record.
 
+### D-16
+
+**Tasks 1.2 and 1.3: what the builders found.**
+
+- 1.2: the generated settings slots are prefixed in the model (`sparql_enabled`, `graphql_max_depth`)
+  with `alias` set to the short name, as `mcp_*` does; `GraphqlRequest.operation_name` carries
+  `alias: operationName`, so the Python attribute is `operationName`. TC-1.2-4 pins both. `make
+  generate` also regenerated `tests/fixtures/library/` (manifests, context, shapes, TypeScript);
+  `make check-generated` at the stage close proves it is the generator's output.
+- 1.3: rdflib 7.6 decodes a `\uXXXX` escape inside an IRI before the walk, so an escaped refused
+  IRI is refused as row 7 (TC-1.3-13). `FILTER EXISTS` and `NOT EXISTS` keep their pattern as a
+  `TriplesBlock`, not a `BGP`; the walk treats both as triples, so rows 5 and 7 hold inside them
+  too (D-2 names only `BGP`). Compare `str(uri)`, not the `URIRef`, against the refused set.
+- 1.3, a limit to state in the how-to: rdflib's parser raises `RecursionError` on a group of about
+  100 triple patterns or nested groups from about 100 levels (30 parse); it is caught as row 1
+  (`only a SPARQL SELECT, ASK or CONSTRUCT query is run`). Accepted: such a query is out of the
+  use cases (S1 to S6), the refusal is safe, and `max_query_bytes` bounds the rest (TC-1.3-17
+  records 0.00 s for the 14 KiB nested text). Upstream (external, rdflib): no issue filed, it is
+  parser depth, not a defect for us. Undo: none.
+
 ### D-13
 
 **Task 0.3: the archive of `graphql-read-api`.** Already done: `openspec/changes/archive/2026-12-05-graphql-read-api`

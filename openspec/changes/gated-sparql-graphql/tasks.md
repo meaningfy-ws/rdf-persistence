@@ -87,7 +87,7 @@ changed); the review set and the checker; GitNexus `detect_changes`; PR into `de
   reads, TC-1.1-9's and -13's findings, and the `max_graphs` default TC-1.1-12 supports (≤ 5000);
   if Fuseki takes fewer than 1000 graphs, the lead asks the developer before 1.2 (RISK-3).
 
-- [ ] 1.2 Settings and the request contract ([D-1](design.md#d-1)), after 1.1. Own worktree,
+- [x] 1.2 Settings and the request contract ([D-1](design.md#d-1)), after 1.1. Own worktree,
   `make generate`. Layer generated models. Files: `rp_api_settings.yaml` (`SparqlSettings`,
   `GraphqlSettings`, slots `sparql`, `graphql`), `rp_api_entrypoints.yaml` (`GraphqlRequest`), their
   generated code, `tests/unit/api/test_query_surface_models.py` (new). Test first: TC-1.2-1, red
@@ -101,7 +101,7 @@ changed); the review set and the checker; GitNexus `detect_changes`; PR into `de
   | TC-1.2-4 | `GraphqlRequest.model_validate({"query": "{ x }", "operationName": "Op"})` | operation name `Op` |
   | TC-1.2-5 | `GraphqlRequest.model_validate({})`; `model_validate([{"query": "{ x }"}])` | `ValidationError` naming `query`; `ValidationError` |
 
-- [ ] 1.3 The checked subset ([D-2](design.md#d-2)), after 1.1. Tier unit. Layer domain. Files:
+- [x] 1.3 The checked subset ([D-2](design.md#d-2)), after 1.1. Tier unit. Layer domain. Files:
   `core/domain/client_query.py` (new), `tests/unit/core/test_client_query.py` (new). Test first:
   TC-1.3-1, red with `ModuleNotFoundError`. `refused` = `{rp:fileKey, rp:pendingSince}` in the
   test.
@@ -131,7 +131,7 @@ changed); the review set and the checker; GitNexus `detect_changes`; PR into `de
   | TC-1.3-21 | `CONSTRUCT { ?s ?p ?o } WHERE { ?s <ex:title> ?o BIND(<ex:title> AS ?p) }` | `CONSTRUCT` (a template is not walked) |
   | TC-1.3-22 | `SELECT ?a ?w WHERE { ?a prov:wasAssociatedWith ?w }`; `SELECT ?c WHERE { ?g dcterms:creator ?c }` with the kit's refused set | `SELECT` each (B-1: not refused) |
 
-- [ ] 1.4 The port in the wrappers and the fake ([D-3](design.md#d-3)), after 1.1. Tier unit.
+- [x] 1.4 The port in the wrappers and the fake ([D-3](design.md#d-3)), after 1.1. Tier unit.
   Layer services, testkit. Files: `persistence/services/store.py` (`Store` gains `query_within`;
   `ToolkitStore`, `TracedStore`), `testkit/fakes.py` (`FakeStore.query_within`),
   `tests/unit/persistence/test_query_within.py` (new). Test first: TC-1.4-1, red (no method on

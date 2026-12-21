@@ -3703,6 +3703,8 @@ Store(*args, **kwargs)
 ----
 # Run a SELECT, ASK or CONSTRUCT.
 query(dataset: str, sparql: str) -> Result
+# Run a client's read with the dataset ``graphs`` names (its default graph their merge, its named graphs those), answering the store's bytes and media type.
+query_within(dataset: str, sparql: str, *, graphs: Sequence[str], accept: str, timeout_seconds: int, max_bytes: int) -> tuple[bytes, str]
 # Run a SPARQL update; raises as ``query`` does.
 update(dataset: str, sparql: str) -> None
 # Replace the named graph with ``graph`` (Graph Store PUT); raises as ``query`` does.
@@ -4527,6 +4529,8 @@ FakeStore() -> None
 # Make the first ``until`` calls of ``operation`` in the block meet before any applies.
 hold(operation: str, until: int, timeout: float = 5.0) -> AsyncIterator[None]
 query(dataset: str, sparql: str) -> Result
+# Run a client's read over a fresh dataset of ``graphs``: each one a named graph, all merged into the default graph.
+query_within(dataset: str, sparql: str, *, graphs: Sequence[str], accept: str, timeout_seconds: int, max_bytes: int) -> tuple[bytes, str]
 # Await the async ``callback`` once, after the ``nth`` successful read of the aggregate ``iri``.
 after_read(iri: str, callback: Callable[[], Awaitable[None]], *, nth: int = 1) -> None
 update(dataset: str, sparql: str) -> None
