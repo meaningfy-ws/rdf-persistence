@@ -67,6 +67,25 @@ class McpSettings(ConfiguredBaseModel):
     max_page: int = _Field(default=50, title="MCP maximum page", description="The largest page a list tool answers.", ge=1, le=200)
 
 
+class SparqlSettings(ConfiguredBaseModel):
+    "The gated SPARQL surface: whether it is mounted, how long, how large and how wide a query may be, and how many run at once in one process."
+    enabled: bool = _Field(default=False, title="SPARQL enabled", description="Whether the app mounts the gated SPARQL route.")
+    timeout_seconds: int = _Field(default=10, title="SPARQL timeout", description="The most seconds a query runs.", ge=1, le=300)
+    max_result_bytes: int = _Field(default=10485760, title="SPARQL maximum result bytes", description="The largest answer passed on.", ge=1)
+    max_query_bytes: int = _Field(default=16384, title="SPARQL maximum query bytes", description="The largest query text.", ge=1, le=1048576)
+    max_graphs: int = _Field(default=5000, title="SPARQL maximum graphs", description="The most graphs one dataset names.", ge=1)
+    max_concurrent: int = _Field(default=4, title="SPARQL maximum concurrent", description="The gated queries running at once in one process.", ge=1, le=64)
+
+
+class GraphqlSettings(ConfiguredBaseModel):
+    "The GraphQL surface: whether it is mounted and the bounds of one query."
+    enabled: bool = _Field(default=False, title="GraphQL enabled", description="Whether the app mounts the GraphQL route.")
+    max_depth: int = _Field(default=4, title="GraphQL maximum depth", description="The deepest field nesting a query may have.", ge=1, le=10)
+    max_aggregates: int = _Field(default=200, title="GraphQL maximum aggregates", description="The most aggregates one request reads.", ge=1, le=1000)
+    max_root_fields: int = _Field(default=10, title="GraphQL maximum root fields", description="The most root fields, aliases included, one query asks.", ge=1, le=50)
+    max_query_bytes: int = _Field(default=16384, title="GraphQL maximum query bytes", description="The largest request body.", ge=1, le=1048576)
+
+
 class ToolkitSettings(ConfiguredBaseModel):
     "Every group of settings; each group is a new instance of its class with its own defaults, never absent."
     http: HttpSettings = _Field(default_factory=HttpSettings, title="HTTP", description="The HTTP client settings.")
@@ -76,10 +95,14 @@ class ToolkitSettings(ConfiguredBaseModel):
     sse: SseSettings = _Field(default_factory=SseSettings, title="Server-sent events", description="The settings of the events route.")
     limits: LimitSettings = _Field(default_factory=LimitSettings, title="Limits", description="The size and count limits.")
     mcp: McpSettings = _Field(default_factory=McpSettings, title="MCP", description="The settings of the MCP surface.")
+    sparql: SparqlSettings = _Field(default_factory=SparqlSettings, title="SPARQL", description="The settings of the gated SPARQL surface.")
+    graphql: GraphqlSettings = _Field(default_factory=GraphqlSettings, title="GraphQL", description="The settings of the GraphQL surface.")
 
 
 # Model rebuild
 # see https://pydantic-docs.helpmanual.io/usage/models/#rebuilding-a-model
 SseSettings.model_rebuild()
 McpSettings.model_rebuild()
+SparqlSettings.model_rebuild()
+GraphqlSettings.model_rebuild()
 ToolkitSettings.model_rebuild()

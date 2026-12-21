@@ -353,6 +353,13 @@ class SearchPage(ConfiguredBaseModel):
     next_offset: _Optional[int] = _Field(default=None, title="Next offset", description="The offset of the page that follows; absent on the last page.", ge=1)
 
 
+class GraphqlRequest(ConfiguredBaseModel):
+    "The body of a GraphQL request (GraphQL over HTTP)."
+    query: str = _Field(default=..., title="Query", description="The GraphQL document.")
+    variables: _Optional[_Any] = _Field(default=None, title="Variables", description="The values of the document\u0027s variables, a JSON object.")
+    operationName: _Optional[str] = _Field(default=None, title="Operation name", description="Which operation of the document to run; its JSON key is ``operationName``.")
+
+
 class TransitionRequest(ConfiguredBaseModel):
     "The body of a move of an aggregate along its workflow."
     target_state: str = _Field(default=..., title="Target state", description="The name of the state the aggregate moves to.")
@@ -670,6 +677,7 @@ CollectionPage.model_rebuild()
 LookupItem.model_rebuild()
 LookupPage.model_rebuild()
 SearchPage.model_rebuild()
+GraphqlRequest.model_rebuild()
 TransitionRequest.model_rebuild()
 TransitionPage.model_rebuild()
 CommentRequest.model_rebuild()
