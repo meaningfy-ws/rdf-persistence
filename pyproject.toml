@@ -66,9 +66,11 @@ generate = [
     # The schema cache pickles hbreader's `Pathilizer` (write-rules-followups DEC-5).
     "hbreader>=0.9.1",
 ]
-# The container fixtures of `rdf_persistence.testkit.containers` (PD-16).
+# The container fixtures of `rdf_persistence.testkit.containers` (PD-16) and the loopback launcher
+# of `rdf_persistence.testkit.loopback` (client-for-servers D-7).
 testkit = [
     "testcontainers==4.14.2",
+    "uvicorn==0.55.0",
 ]
 # The Redis Streams event bus of `rdf_persistence.events.adapters.redis_events` (aggregate-events PD-8).
 events = [

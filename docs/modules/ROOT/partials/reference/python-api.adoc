@@ -4627,6 +4627,34 @@ constant
 ISSUER: str = 'https://idp.test'
 ----
 
+[#api-Loopback]
+==== Loopback
+
+class
+
+[source,python]
+----
+Loopback(base_url: str, app: Any) -> None
+----
+
+....
+A started server: where it listens and the application it serves.
+....
+
+[#api-LoopbackError]
+==== LoopbackError
+
+class
+
+[source,python]
+----
+LoopbackError(...)
+----
+
+....
+The loopback server did not start in time, its thread raised, or the thread outlived the stop.
+....
+
 [#api-model_schema_diff]
 ==== model_schema_diff
 
@@ -4833,6 +4861,20 @@ Clear the caches, collect garbage and trim the heap; return the caches cleared.
 
 The shared service views (``service_view``) go too, and their count is ``service_views``: a test
 process then holds the views of one module's schemas at most.
+....
+
+[#api-serve_on_loopback]
+==== serve_on_loopback
+
+function
+
+[source,python]
+----
+serve_on_loopback(build: Callable[[], Any], ceiling: float = 10.0) -> Iterator[Loopback]
+----
+
+....
+Serve the ASGI application ``build`` makes on a free loopback port; stop and join on exit.
 ....
 
 [#api-shared_key]

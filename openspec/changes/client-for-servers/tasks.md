@@ -154,7 +154,7 @@ GitNexus `impact` on the stage's edited symbols (stage 1: `_write_typescript`, `
   Spec: `rp-typescript-client` "A consumer fakes the service with a fake typed by its paths" (all
   scenarios); `rp-generation` "A TypeScript target may hold the client runtime", scenario "the toy
   asks for the runtime".
-- [ ] 2.2 The loopback launcher ([D-7](design.md#d-7); Q-3 answered). Tier integration (network
+- [x] 2.2 The loopback launcher ([D-7](design.md#d-7); Q-3 answered). Tier integration (network
   folder) and unit. Files: `rdf_persistence/testkit/loopback.py` (new); `testkit/exceptions.py`
   (`LoopbackError`); `testkit/__init__.py` (lazy names, `__all__`); `pyproject.toml` `testkit`
   extra gains `uvicorn==0.55.0` (lead: `uv lock`, `uv sync`); the public-surface record if its

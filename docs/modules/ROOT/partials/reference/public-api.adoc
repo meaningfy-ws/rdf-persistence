@@ -233,6 +233,8 @@
 |<<api-InMemoryBroker,`InMemoryBroker`>> |testkit |class |The broker the in-memory buses share: every message sent, as (envelope, JSON bytes).
 |<<api-InMemoryEventBus,`InMemoryEventBus`>> |testkit |class |An ``EventBus`` that delivers to every started bus on its broker, itself included.
 |<<api-ISSUER,`ISSUER`>> |testkit |constant |
+|<<api-Loopback,`Loopback`>> |testkit |class |A started server: where it listens and the application it serves.
+|<<api-LoopbackError,`LoopbackError`>> |testkit |class |The loopback server did not start in time, its thread raised, or the thread outlived the stop.
 |<<api-model_schema_diff,`model_schema_diff`>> |testkit |function |Where a generated model requires a property the JSON Schema leaves optional, or the reverse.
 |<<api-model_shape_diff,`model_shape_diff`>> |testkit |function |Where the pydantic fields of the generated classes differ from the shapes (name, required, multivalued); empty when they agree.
 |<<api-new_key,`new_key`>> |testkit |function |A fresh signing key that fits ``algorithm``: RSA 2048 (RS*, PS*), the curve of ES256, ES384 or ES512 (P-256, P-384, P-521), or Ed25519 (EdDSA).
@@ -244,6 +246,7 @@
 |<<api-read_snapshot,`read_snapshot`>> |testkit |function |Read the shapes written by :func:`write_snapshot`.
 |<<api-RecordingObserver,`RecordingObserver`>> |testkit |class |An observer that appends every activity it is called with; it never raises.
 |<<api-release_memory,`release_memory`>> |testkit |function |Clear the caches, collect garbage and trim the heap; return the caches cleared.
+|<<api-serve_on_loopback,`serve_on_loopback`>> |testkit |function |Serve the ASGI application ``build`` makes on a free loopback port; stop and join on exit.
 |<<api-shared_key,`shared_key`>> |testkit |cached function |One signing key per process, for tests that need a key but not a distinct one.
 |<<api-snapshot_diff,`snapshot_diff`>> |testkit |function |Human-readable lines for what differs between two lists of shapes; empty if none.
 |<<api-StreamEvent,`StreamEvent`>> |testkit |class |One event of a server-sent event stream.

@@ -1948,6 +1948,9 @@ tests/integration/identity/test_zitadel.py::test_the_states_of_a_live_zitadels_u
 tests/integration/identity/test_zitadel.py::test_zitadel_conforms,requirement,rp-identity,Accounts are administered through the identity port,,high,marker
 tests/integration/identity/test_zitadel_smoke.py::test_zitadel_answers_an_authenticated_management_call,requirement,rp-testkit,Adapters are tested against real containers,,medium,marker
 tests/integration/network/test_loading_network.py::test_a_jsonld_context_that_is_not_inline_never_reaches_the_server,requirement,rp-aggregate-store,RDF files load into a graph of their own,,high,marker
+tests/integration/network/test_loopback_launcher.py::test_a_build_that_raises_is_named,scenario,rp-testkit,The testkit serves an application on a loopback port,an application that fails to build,high,marker
+tests/integration/network/test_loopback_launcher.py::test_a_server_that_starts_late_names_the_port,scenario,rp-testkit,The testkit serves an application on a loopback port,a server that does not start in time,high,marker
+tests/integration/network/test_loopback_launcher.py::test_an_installed_service_is_served_then_stopped,scenario,rp-testkit,The testkit serves an application on a loopback port,an installed service over HTTP,high,marker
 tests/integration/store/test_activity_cost.py::test_a_commit_that_records_its_activity_costs_what_beside_one_that_does_not,requirement,rp-messages,Every commit records one activity with its PROV events,,high,marker
 tests/integration/store/test_activity_iri_policy.py::test_a_second_commit_of_a_command_with_the_same_uuid_is_refused_and_writes_nothing,requirement,rp-messages,A command goes to the nearest handler,,high,marker
 tests/integration/store/test_activity_iri_policy.py::test_a_served_commit_records_its_activity_at_the_placed_iri,scenario,rp-iri-policy,Activities follow the activity template,a commit under an activity template,high,marker; part
@@ -8060,6 +8063,7 @@ tests/unit/testkit/test_testkit_lazy_import.py::test_testkit_root_does_not_impor
 tests/unit/testkit/test_testkit_lazy_import.py::test_testkit_root_does_not_import_the_token_or_provisioning_libraries,capability,rp-testkit,,,medium,marker
 tests/unit/testkit/test_testkit_lazy_import.py::test_testkit_root_does_not_load_the_module,capability,rp-testkit,,,medium,marker
 tests/unit/testkit/test_testkit_lazy_import.py::test_the_guard_api_is_in_all,requirement,rp-testkit,The model guards are public names of the testkit,,high,marker
+tests/unit/testkit/test_testkit_lazy_import.py::test_the_loopback_names_are_public_and_load_without_uvicorn,scenario,rp-testkit,The testkit serves an application on a loopback port,the testkit loads without the server,high,marker
 tests/unit/testkit/test_testkit_lazy_import.py::test_the_package_and_the_testkit_do_not_import_the_event_bus_libraries,capability,rp-events,,,medium,marker
 tests/unit/testkit/test_testkit_lazy_import.py::test_the_token_and_provisioning_names_load_on_first_use,capability,rp-testkit,,,medium,marker
 tests/unit/testkit/test_testkit_target_adversarial.py::test_both_flags_differing_give_two_lines_in_a_stable_order,capability,rp-testkit,,,medium,marker
