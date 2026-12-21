@@ -67,14 +67,14 @@ classes:
 """
 
 
-def _run(*, client: bool) -> Run:
+def _run(*, client: bool | str, folder: str = "a") -> Run:
     base = read_targets(TOY / "pyproject.toml")[1]
-    target = base.model_copy(update={"typescript": "a", "typescript_client": client})
+    target = base.model_copy(update={"typescript": folder, "typescript_client": client})
     return Run(target, TOY, TOY, load_schema(TOY / ROOT_SCHEMA), targets=(target,))
 
 
-def _staged(staging: Path, *, client: bool) -> dict[str, str]:
-    run = _run(client=client)
+def _staged(staging: Path, *, client: bool | str, folder: str = "a") -> dict[str, str]:
+    run = _run(client=client, folder=folder)
     run.staging = staging
     TYPESCRIPT_STEP.run(run)
     return {
@@ -137,3 +137,26 @@ def test_a_consumer_module_named_like_the_runtime_is_refused(tmp_path: Path) -> 
     ):
         typescript_render(schema, folder=Path("a"))
     assert CLIENT_MODULE == "rp_client", "the reserved name is the runtime's"
+
+
+FOLDER_SPEC = ("rp-generation", "A TypeScript target may hold the client runtime")
+TYPES_FOLDER = "web/src/domain/generated"
+CLIENT_FOLDER = "web/src/adapters/api/generated"
+
+
+@pytest.mark.spec(*FOLDER_SPEC, "the runtime in a folder of its own")
+def test_a_folder_gets_the_runtime_importing_the_service_by_a_relative_path(
+    tmp_path: Path,
+) -> None:  # TC-1.2a
+    staged = _staged(tmp_path, client=CLIENT_FOLDER, folder=TYPES_FOLDER)
+    assert staged[f"{CLIENT_FOLDER}/{CLIENT_FILE}"].splitlines()[2] == (
+        'import type { Problem } from "../../../domain/generated/rp_service";'
+    ), "line 3 imports the service types from the TypeScript folder"
+    assert f"{TYPES_FOLDER}/{CLIENT_FILE}" not in staged, "the TypeScript folder holds no client"
+
+
+@pytest.mark.spec(*FOLDER_SPEC, "the runtime in a folder of its own")
+def test_the_typescript_folders_own_path_is_the_same_as_true(tmp_path: Path) -> None:  # TC-1.2d
+    assert _staged(tmp_path / "path", client=TYPES_FOLDER, folder=TYPES_FOLDER) == _staged(
+        tmp_path / "true", client=True, folder=TYPES_FOLDER
+    ), "the same bytes, in the same place"

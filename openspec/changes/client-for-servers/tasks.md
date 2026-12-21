@@ -56,7 +56,7 @@ GitNexus `impact` on the stage's edited symbols (stage 1: `_write_typescript`, `
 
   Spec: `rp-generation` "A TypeScript target may hold the client runtime", scenario "a folder that
   is not a relative path".
-- [ ] 1.2 The client and the layer in the folder ([D-3](design.md#d-3)), after 1.1 *(manifest
+- [x] 1.2 The client and the layer in the folder ([D-3](design.md#d-3)), after 1.1 *(manifest
   input)*. Tier generator unit. Files: `rdf_persistence_generation/steps.py` (`_client_folder`,
   `_write_typescript`); `rdf_persistence_generation/extensions/typescript.py` (`client_file(service)`,
   `react_files(service)`); `templates/typescript/rp_client.ts.jinja` line 3 (`{{ service }}`).
