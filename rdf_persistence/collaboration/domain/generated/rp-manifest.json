@@ -299,7 +299,7 @@
     },
     {
       "path": "rdf_persistence_generation/extensions/typescript/files.py",
-      "sha256": "1ea910e52afa8fe3c2d5f61e8c58f2597b750290ea1684835302cac57043546c"
+      "sha256": "6be767adba44f0ffe22eda22b4f407315cb4b1ca268dcad5ba8b720dbce9d754"
     },
     {
       "path": "rdf_persistence_generation/extensions/typescript/generator.py",
@@ -319,7 +319,7 @@
     },
     {
       "path": "rdf_persistence_generation/extensions/typescript/served.py",
-      "sha256": "0428a26e0278dfbbed29f69675cfba5216724be34e8e9ecbfbb9a39de9727349"
+      "sha256": "8e9e8bd3919c98f1a071978eea9cd0f337669270a7845b2d2f1512023ed20446"
     },
     {
       "path": "rdf_persistence_generation/extensions/typescript/types.py",
@@ -403,7 +403,7 @@
     },
     {
       "path": "rdf_persistence_generation/steps/writes.py",
-      "sha256": "10e159fe3d5367a27d0ca235894d8e462b11d85e5d5b3ea93b2bbb0bfda85b8e"
+      "sha256": "8dfe2dc4b33c53bcb0a47f466a42ac7975888b1109be54c7def5a22cf91c0826"
     },
     {
       "path": "rdf_persistence_generation/strays.py",
@@ -468,6 +468,10 @@
     {
       "path": "rdf_persistence_generation/templates/typescript/rp_client.ts.jinja",
       "sha256": "5c98dae4f3f37e868cbcd1536e623ef9c0285b47216eb666d4b8dbbf8c98050f"
+    },
+    {
+      "path": "rdf_persistence_generation/templates/typescript/rp_client_fake.ts.jinja",
+      "sha256": "cf6e219a3eefe92a00cb299792de4183468afd42d1c224e109c619dd8853f629"
     },
     {
       "path": "rdf_persistence_generation/templates/typescript/rp_react/behaviour.ts",

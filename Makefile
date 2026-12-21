@@ -238,8 +238,9 @@ typecheck: ## Run mypy type checks
 # The Python folders of every [[tool.rp-generate]] entry, so a new entry is checked without an edit here.
 # A folder inside another listed folder (the service module's) is checked with its parent.
 GENERATED_PY = $(shell { uv run rp-generate --list-python-folders; uv run rp-generate --list-python-folders --project $(TOY_PROJECT); } | sort | awk '{ for (i in kept) if (index($$0, kept[i] "/") == 1) next; kept[NR] = $$0; print }')
-# rp_client.ts imports openapi-fetch, which bare npx tsc cannot resolve: make typecheck-client compiles it.
-TOY_TS = $(filter-out %/rp_client.ts,$(wildcard tests/fixtures/library/web/src/domain/generated/*.ts)) $(wildcard tests/fixtures/library/web/src/domain/generated/values/*.ts) $(wildcard tests/fixtures/library/web/src/services/generated/*.ts)
+# rp_client.ts imports openapi-fetch, which bare npx tsc cannot resolve, and rp_client_fake.ts uses async (ES5 default
+# target): make typecheck-client compiles both.
+TOY_TS = $(filter-out %/rp_client.ts %/rp_client_fake.ts,$(wildcard tests/fixtures/library/web/src/domain/generated/*.ts)) $(wildcard tests/fixtures/library/web/src/domain/generated/values/*.ts) $(wildcard tests/fixtures/library/web/src/services/generated/*.ts)
 
 typecheck-generated: ## Run mypy on the generated Python only, with mypy-generated.ini (PD-27)
 	@ echo -e "$(BUILD_PRINT)$(ICON_PROGRESS) Running mypy on generated code$(END_BUILD_PRINT)"

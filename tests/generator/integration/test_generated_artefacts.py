@@ -185,11 +185,12 @@ def run_tsc(files: list[Path], path: str | None = None) -> None:
 @pytest.mark.spec("rp-generation", "The generator has its own test pyramid")
 @pytest.mark.slow
 def test_the_fresh_typescript_compiles_strictly(fresh_toy: Path) -> None:
-    # rp_client.ts is left out: bare tsc cannot resolve openapi-fetch; `make typecheck-client` compiles it
+    # rp_client.ts (openapi-fetch) and rp_client_fake.ts (async, bare tsc targets ES5) are left out;
+    # `make typecheck-client` compiles both
     files = sorted(
         f
         for f in (fresh_toy / "web" / "src" / "domain" / "generated").glob("*.ts")
-        if f.name != "rp_client.ts"
+        if f.name not in {"rp_client.ts", "rp_client_fake.ts"}
     )
     assert files, "the generation wrote no TypeScript"
     run_tsc(files)

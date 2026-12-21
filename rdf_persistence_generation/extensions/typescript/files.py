@@ -13,6 +13,10 @@ SERVICE_MODULE = "rp_service"
 CLIENT_MODULE = "rp_client"
 CLIENT_TEMPLATE = f"{CLIENT_MODULE}.ts.jinja"
 OPENAPI_FETCH_PIN = "0.17.0"
+# The fake of the service a target with ``typescript-client`` writes beside the client (client-for-servers D-6):
+# no import, so no pin. Its name is reserved too.
+FAKE_MODULE = "rp_client_fake"
+FAKE_TEMPLATE = f"{FAKE_MODULE}.ts.jinja"
 # The React layer a target with ``react-layer`` also writes, into ``rp_react/`` (react-layer D-2, DD-3): plain
 # TypeScript copied from ``templates/typescript/rp_react/``. Its name is reserved like ``rp_client``'s; the
 # header line holds the versions it was tested with, which the web project's ``package.json`` repeats.
@@ -44,6 +48,12 @@ def client_file(service: str) -> GeneratedFile:
         .render(pin=OPENAPI_FETCH_PIN, service=service)
     )
     return GeneratedFile(name=f"{CLIENT_MODULE}.ts", text=text)
+
+
+def fake_file() -> GeneratedFile:
+    """The fake of the service, the same bytes on every run; ``index.ts`` does not export it."""
+    text = environment(TEMPLATES).get_template(FAKE_TEMPLATE).render()
+    return GeneratedFile(name=f"{FAKE_MODULE}.ts", text=text)
 
 
 def react_files(service: str) -> list[GeneratedFile]:

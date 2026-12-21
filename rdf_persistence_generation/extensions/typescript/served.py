@@ -8,6 +8,7 @@ from rdf_persistence.schema.services.vocabulary import METAMODEL
 from rdf_persistence_generation.exceptions import SchemaGenerationError
 from rdf_persistence_generation.extensions.typescript.files import (
     CLIENT_MODULE,
+    FAKE_MODULE,
     REACT_MODULE,
     SERVICE_MODULE,
     file,
@@ -29,6 +30,7 @@ def _clashes(generator: ToolkitTypescriptGenerator, folder: Path) -> list[str]:
     reserved_modules = {
         SERVICE_MODULE,
         CLIENT_MODULE,
+        FAKE_MODULE,
         REACT_MODULE,
         *(schema.name for schema in served),
     }

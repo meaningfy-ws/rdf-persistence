@@ -36,7 +36,10 @@ def test_the_client_in_its_folder_compiles_strictly(tmp_path: Path) -> None:  # 
                     "types": [],
                     "paths": {"openapi-fetch": [str(CLIENT / "node_modules" / "openapi-fetch")]},
                 },
-                "files": [str(project / EXAMPLE_1_CLIENT / "rp_client.ts")],
+                "files": [
+                    str(project / EXAMPLE_1_CLIENT / name)
+                    for name in ("rp_client.ts", "rp_client_fake.ts")  # TC-2.1g
+                ],
             }
         ),
         encoding="utf-8",
