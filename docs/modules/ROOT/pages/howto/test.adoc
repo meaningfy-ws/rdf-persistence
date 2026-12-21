@@ -2,7 +2,7 @@
 :description: Test the service over the testkit's fakes and against containers.
 :page-aliases: user-manual/test.adoc
 :page-quadrant: how-to
-:page-checked: 2026-12-05
+:page-checked: 2026-12-21
 
 _How do I test my application without servers?_
 
@@ -87,12 +87,12 @@ import httpx
 from fastapi import FastAPI
 
 from rdf_persistence import Iris, JwksTokenVerifier, install_service
-from rdf_persistence.testkit import FakeFileStore, FakeIdentity, FakeStore, TokenSigner
+from rdf_persistence.testkit import ISSUER, FakeFileStore, FakeIdentity, FakeStore, TokenSigner
 
 signer = TokenSigner()
 settings = settings.model_copy(update={"roles_claim": signer.roles_claim})
 verifier = JwksTokenVerifier(
-    "https://idp.test",
+    ISSUER,
     signer.audience,
     signer.roles_claim,
     iris=Iris(settings),
@@ -119,7 +119,7 @@ async with app.router.lifespan_context(app):     # start-up: the system database
         created = await client.post("/libraries", json=TENANT_BODY, headers=headers)
 ----
 
-`https://idp.test` is the issuer `TokenSigner` signs for. The token carries the global role `founder`,
+`ISSUER` (`https://idp.test`) is the issuer `TokenSigner` signs for. The token carries the global role `founder`,
 the one `tenant_creator_roles` lets create a tenant in those settings; with `roles=[]` the post is
 refused (403). `ASGITransport` does not run the app's
 lifespan, so the test enters it itself; without it the system database does not exist.
