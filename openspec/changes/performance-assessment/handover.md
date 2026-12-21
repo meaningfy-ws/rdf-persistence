@@ -22,8 +22,6 @@ none
 
 ## Next
 
-The close of `performance-assessment`: the acceptance report. Task 1.10's tail is on the owner and
-is not a stage: the owner approves the issue drafts in `evidence/profile.md` *Issue drafts*
-(bot item 152), then the lead opens each issue or comment and records the links in *Owner approval
-and links*. The EPIC cannot be accepted until the links are recorded or the owner declines the
-drafts.
+The close of `performance-assessment`: the acceptance report. Task 1.10 is done: the owner approved
+all drafts on 2026-12-21 and the five comments are posted, their links in `evidence/profile.md`
+*Owner approval and links*.

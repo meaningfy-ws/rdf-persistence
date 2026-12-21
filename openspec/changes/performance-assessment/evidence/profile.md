@@ -276,4 +276,11 @@ No new issue is drafted: every finding belongs to an open issue.
 
 ## Owner approval and links
 
-Pending: the owner's approval of each draft above; no issue was opened and no comment posted.
+The owner approved all drafts on 2026-12-21 (bot item 152, "Approve all drafts"). Each was posted as a
+comment on its open issue (no new issue was drafted):
+
+- #963: https://github.com/meaningfy-ws/rdf-persistence/issues/963#issuecomment-7910482315
+- #971: https://github.com/meaningfy-ws/rdf-persistence/issues/971#issuecomment-7910482739
+- #125: https://github.com/meaningfy-ws/rdf-persistence/issues/125#issuecomment-7910483185
+- #1052: https://github.com/meaningfy-ws/rdf-persistence/issues/1052#issuecomment-7910483535
+- #252: https://github.com/meaningfy-ws/rdf-persistence/issues/252#issuecomment-7910483932
