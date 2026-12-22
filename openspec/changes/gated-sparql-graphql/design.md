@@ -722,6 +722,65 @@ each; the 503 for `max_concurrent` carries no message to the client (a 5xx has n
 the page says so. Because only the hand-over note may change after the gate commit, the full gates
 ran again after this edit. Undo: none.
 
+### D-22
+
+**Stage 2 preparation.** The GitNexus index was not rebuilt before the first brief: `build_router`
+reads LOW (one caller) and B8's two tools are newer than the index, called only by the MCP
+dispatch. The builders worked without Serena, which was rooted in another worktree. TC-2.1-1 was
+never red: `graphql-core` was already installed by a development dependency, so TC-2.1-3 is what
+proves the behaviour without the extra. The navigator caps a MEDIUM stage at two reviewer runs, so
+one run carried the correctness and design lenses and another the security lens. Undo: none.
+
+### D-23
+
+**Stage 2 build: where the code differs from D-7 to D-9.** Accepted:
+
+1. A list of served-class references is `[T]`, so one hidden reference nulls that item only, as the
+   spec asks ("that aggregate is null"); `cPage` is nullable, so one refused page does not wipe
+   `data`.
+2. A language string is a pass-through scalar `LangString`; only `xsd:double` is `Float` (REST
+   serves other decimals as text). `Int` stays GraphQL's 32-bit type.
+3. `page_in` takes no session and no `limit` or `offset` parameter (they travel in `pairs`).
+4. A hidden or missing reference counts towards `max_aggregates` (it costs a store read), and page
+   items count each time they are returned. A filter also refuses `fields` and `cursor`, as MCP
+   does. A page runs one more `heads` query for the items' versions.
+5. The route logs on `rdf_persistence.api.entrypoints.graphql_routes` (the repository's log style),
+   not `...graphql` as D-9 says. The body is read before the tenant check, so an outsider with a
+   bad body gets 413, 415 or 422, as for an absent tenant.
+6. `test_graphql_read.py` runs the generator, so it is the twelfth named tool user of the guard
+   that keeps the library's and the generator's tests apart.
+
+Undo: each is one edit in the module it names.
+
+### D-24
+
+**Stage 2 review, two Critical findings, fixed in the stage.** (1) A served class whose name ends
+in `Page` had a broken read by IRI, because the resolver told page fields apart by the suffix; one
+mapping of query field to class and kind now serves the schema and the resolver. (2) Nothing
+bounded the fields a request selects, so aliases and fragments multiplied work and answer size
+(15 MB and 8 s from 16 KiB over 100 books); the depth rule now also caps the fields an operation
+selects, fragments expanded: 200, and a separate, larger cap for introspection. Constants, as
+`INTROSPECTION_DEPTH` is, not settings. Undo: drop the cap.
+
+### D-25
+
+**Stage 2, under the floor** (not fixed, for one follow-up): `held_by`, `not_held_by` and `deep`
+filters are accepted and ignored by an MCP page (GraphQL: [D-26](#d-26)); an integer past 32 bits that REST serves
+answers `Internal error` and logs a trace; a null variable for a defaulted argument answers
+`Internal error`; a book deleted between a page and its `heads` read fails the whole page;
+error-matrix rows without their own test (unknown field, bad filter, inactive tenant);
+`_NOT_IN_FILTER` repeats MCP's constant; ADR-006 and the ADR index still speak of
+`graphql-read-api`; `architecture/api.adoc` and `architecture/index.adoc` keep their
+`page-checked` date; the dead "step 12" pointer in `howto/settings.adoc`. The tester's seven tests
+that failed first for these were deleted.
+
+### D-26
+
+**Stage 2, after the check.** A GraphQL page accepted `held_by`, `not_held_by` and `deep` and
+answered an unfiltered page; it now refuses them as `bad-query`, fail-closed, instead of leaving
+them under the floor. The second cold read's one gap (the how-to's `settings` variable collided
+with the smallest root's) is fixed too. Undo: take the three names out of `_NOT_IN_FILTER`.
+
 ### D-13
 
 **Task 0.3: the archive of `graphql-read-api`.** Already done: `openspec/changes/archive/2026-12-05-graphql-read-api`

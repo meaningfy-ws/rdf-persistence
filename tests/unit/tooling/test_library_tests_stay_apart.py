@@ -39,6 +39,7 @@ TOOL_USERS = frozenset(
         "tests/feature/test_technical_models.py",
         "tests/measures.py",
         "tests/feature/test_langstring.py",
+        "tests/feature/test_graphql_read.py",
     }
 )
 
@@ -246,10 +247,11 @@ def test_a_listed_file_that_does_not_exist_is_named_as_stale(tmp_path: Path) -> 
     ], "the missing file was not named"
 
 
-def test_tool_users_are_the_eleven_files_of_the_designs() -> None:
-    """TC-28: the eight of PD-9, the one D-13 adds and langstring-support's D-7 and D-18, so a twelfth is a decision, not an edit."""
-    assert len(TOOL_USERS) == 11, (
-        "TOOL_USERS differs from the eleven files of design PD-9, D-13 and langstring-support D-7, D-18"
+def test_tool_users_are_the_twelve_files_of_the_designs() -> None:
+    """TC-28: the eight of PD-9, the one D-13 adds, langstring-support's D-7 and D-18, and gated-sparql-graphql's GraphQL read, which generates a toy schema with one more class to serve it; a thirteenth is a decision, not an edit."""
+    assert len(TOOL_USERS) == 12, (
+        "TOOL_USERS differs from the files of design PD-9, D-13, langstring-support D-7, D-18 "
+        "and gated-sparql-graphql"
     )
 
 

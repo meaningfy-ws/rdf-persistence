@@ -347,8 +347,8 @@ and buckets, and the sweep inside a live tenant is the next building block (belo
 |
 
 |GraphQL, read-only, over the same schema and context
-|deferred
-|The backup option C of xref:architecture/api.adoc[API] (D-1).
+|built
+|The backup option C of xref:architecture/api.adoc[API] (D-1), off by default. See xref:howto/graphql.adoc[Read aggregates over GraphQL].
 |N-9
 
 |Server-sent events
@@ -556,7 +556,6 @@ xref:howto/test.adoc#check-an-adapter-of-your-own[Check an adapter of your own].
 of xref:questions.adoc#what-could-strengthen-it-in-the-future[possible future work]):
 
 * another triple-store product (Oxigraph, Virtuoso) with a capability descriptor (`second-store`);
-* a read-only GraphQL API (`graphql-read-api`); today the API is the generic REST router;
 * property- or triple-level access and OpenFGA (`fine-grained-access`); today access is per tenant
   and per aggregate.
 

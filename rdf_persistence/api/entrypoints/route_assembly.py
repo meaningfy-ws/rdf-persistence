@@ -20,6 +20,7 @@ from rdf_persistence.api.entrypoints.generated.rp_api_entrypoints import (
     ServedWorkflowClass,
     ServedWorkflows,
 )
+from rdf_persistence.api.entrypoints.graphql_routes import add_graphql_route
 from rdf_persistence.api.entrypoints.kit import ServiceKit
 from rdf_persistence.api.entrypoints.need import NOTHING
 from rdf_persistence.api.entrypoints.prefix_routes import add_prefix_routes
@@ -209,6 +210,7 @@ def build_router(
     # before the aggregates; ``rp-events`` is under the reserved prefix (D-15)
     add_events_route(router, kit, sse=kit.toolkit.sse)
     add_sparql_route(router, kit)  # mounts nothing unless enabled
+    add_graphql_route(router, kit)  # likewise
     add_assignable_route(router, kit, gate, declined=declined_routes)
     add_catalogue_routes(router, kit)
     stored_file = stored_file_class(kit.view)

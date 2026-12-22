@@ -299,6 +299,18 @@ compares the aggregates a query finds with the ones the HTTP API lists. The stat
 aggregate's graph IRI (who made it, who changed it, when) stay in the dataset: they are what the event
 stream already tells the same reader.
 
+[#graphql]
+== The GraphQL surface
+
+_How does one request that follows references stay inside what a caller may read?_
+
+The GraphQL endpoint (xref:howto/graphql.adoc[Read aggregates over GraphQL]) does go through a
+session. The gate checks `read` on the tenant, then one checked session serves the whole request.
+Each aggregate asked by IRI or reached by a reference is read through it, and each page is listed by
+the listing's plan, hidden graphs left out before paging. So the endpoint decides nothing of its own:
+a hidden reference is `null` with the problem the HTTP API would answer, and a protected slot is left
+out. It writes nothing: the schema has no mutation type.
+
 [#slots]
 == Access to a single slot
 

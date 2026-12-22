@@ -1,0 +1,373 @@
+"""GraphQL resolution and limits (gated-sparql-graphql D-8, TC-2.4-1 to -15)."""
+
+import time
+from collections.abc import AsyncIterator, Mapping
+from contextlib import asynccontextmanager
+from types import SimpleNamespace
+from typing import Any, cast
+
+import pytest
+from graphql import ExecutionResult, get_introspection_query
+from linkml_runtime.linkml_model.meta import ClassDefinition
+
+from rdf_persistence.access.adapters.generated.callers.rp_access_callers import VerifiedCaller
+from rdf_persistence.api import ServiceKit
+from rdf_persistence.api.entrypoints.generated.rp_api_entrypoints import GraphqlRequest
+from rdf_persistence.api.entrypoints.generated.settings.rp_api_settings import (
+    GraphqlSettings,
+    ToolkitSettings,
+)
+from rdf_persistence.api.entrypoints.graphql_calls import _RequestScope, execute
+from rdf_persistence.api.entrypoints.graphql_schema import build_schema
+from rdf_persistence.api.entrypoints.problems import kind_of
+from rdf_persistence.core.domain.exceptions import BadQuery, Forbidden, NotFound, QueryRefused
+from rdf_persistence.core.domain.sparql import fill, term
+from rdf_persistence.iris.domain.layout import graph_iri
+from rdf_persistence.persistence.services.aggregate_reads import READ_GRAPH
+from tests.scene import Scene, ban_reading
+from tests.toy_service import ADA, DUNE_BODY, ToyService, principal_of
+
+pytestmark = pytest.mark.spec("rp-graphql-surface", "GraphQL bounds what a request costs")
+
+ADA_CALLER = VerifiedCaller(principal=principal_of(ADA), agent=None, global_roles=None)
+
+
+@asynccontextmanager
+async def library(**limits: int) -> AsyncIterator[Scene]:
+    """The scene (one book) on a toy whose GraphQL bounds are ``limits``."""
+    settings = GraphqlSettings(enabled=True, **limits)
+    toy = ToyService(toolkit=ToolkitSettings(graphql=settings))
+    async with toy.app.router.lifespan_context(toy.app), toy.client() as http:
+        yield await Scene.set_up(toy, http)
+
+
+async def ask(scene: Scene, query: str, variables: Any = None) -> ExecutionResult:
+    kit = scene.service.kit
+    request = GraphqlRequest(query=query, variables=variables)
+    tenant = scene.tenant_iri.rsplit("/", 1)[-1]
+    return await execute(kit, build_schema(kit), ADA_CALLER, tenant, request)
+
+
+def calls(scene: Scene) -> int:
+    """How many queries and updates the fake store has been sent."""
+    store = scene.service.store
+    return len(store.sent("query")) + len(store.sent("update"))
+
+
+async def made(scene: Scene, path: str, body: Mapping[str, object]) -> str:
+    """The IRI of an aggregate ada makes under ``path``."""
+    answer = await scene.http.post(f"{scene.tenant}/{path}", json=body, headers=scene.headers(ADA))
+    assert answer.status_code == 201, answer.text
+    return answer.json()["id"]
+
+
+async def author(scene: Scene, label: str) -> str:
+    return await made(scene, "authors", {"label": label, "description": "Writes."})
+
+
+async def book(scene: Scene, label: str, **slots: object) -> str:
+    return await made(scene, "books", {**DUNE_BODY, "label": label, **slots})
+
+
+def failures(result: ExecutionResult) -> list[tuple[list[str | int], type, str]]:
+    """Each error of a resolver: its path, the toolkit error's class and its message."""
+    return [
+        (list(e.path or []), type(e.original_error), str(e.original_error))
+        for e in result.errors or []
+    ]
+
+
+def refused(result: ExecutionResult, said: str) -> None:
+    """The request was refused before execution, saying ``said``."""
+    messages = [e.message for e in result.errors or []]
+    assert result.data is None, f"nothing was answered: {result.data}"
+    assert any(said in m for m in messages), messages
+
+
+def nested(levels: int) -> str:
+    """A book query ``levels`` fields deep, ``book`` itself the first."""
+    inner = "id"
+    for _ in range(levels - 2):
+        inner = f"sequel_of {{ {inner} }}"
+    return f'{{ book(id: "x") {{ {inner} }} }}'
+
+
+def introspection(levels: int) -> str:
+    """An introspection query ``levels`` fields deep, ``__schema`` the first."""
+    inner = "name"
+    for step in range(levels - 3):
+        inner = f"{'type' if step % 2 == 0 else 'fields'} {{ {inner} }}"
+    return f"{{ __schema {{ types {{ {inner} }} }} }}"
+
+
+def aliases(count: int) -> str:
+    """A book query selecting ``count`` aliases of ``id``, ``count + 1`` fields in all."""
+    return f'{{ book(id: "x") {{ {" ".join(f"a{n}: id" for n in range(count))} }} }}'
+
+
+def introspected(count: int) -> str:
+    """An introspection query selecting ``count + 2`` fields."""
+    return f"{{ __schema {{ types {{ {' '.join(f'a{n}: name' for n in range(count))} }} }} }}"
+
+
+@pytest.mark.spec(
+    "rp-graphql-surface", "A read-only GraphQL endpoint serves the schema's aggregates"
+)
+async def test_a_class_named_like_a_page_is_read_by_iri(monkeypatch: pytest.MonkeyPatch) -> None:
+    cls = ClassDefinition("WebPage")
+    kit = SimpleNamespace(
+        toolkit=ToolkitSettings(), documents=SimpleNamespace(aggregates={"web-pages": cls})
+    )
+    scope = _RequestScope(cast(ServiceKit, kit), ADA_CALLER, cast(Any, None), cast(Any, None))
+    monkeypatch.setattr(scope, "_aggregate", lambda cls, iri: ("one", cls.name, iri))
+    monkeypatch.setattr(scope, "_page", lambda cls, **args: ("page", cls.name))
+    assert scope.root("webPage", {"id": "x"}) == ("one", "WebPage", "x")
+    assert scope.root("webPagePage", {}) == ("page", "WebPage")
+
+
+@pytest.mark.spec(
+    "rp-graphql-surface", "A read-only GraphQL endpoint serves the schema's aggregates"
+)
+async def test_a_book_by_iri_is_rest_s_json() -> None:  # TC-2.4-1
+    async with library() as scene:
+        rest = (await scene.http.get(scene.book, headers=scene.headers(ADA))).json()
+        result = await ask(
+            scene,
+            f'{{ book(id: "{scene.book_iri}") {{ id label version chapters {{ number }} }} }}',
+        )
+        assert result.data == {
+            "book": {
+                "id": rest["id"],
+                "label": rest["label"],
+                "version": scene.book_etag.strip('"'),
+                "chapters": [{"number": 1}],
+            }
+        }, result.errors
+
+
+@pytest.mark.spec(
+    "rp-graphql-surface", "A read-only GraphQL endpoint serves the schema's aggregates"
+)
+async def test_a_compact_iri_is_read_as_its_full_form() -> None:  # TC-2.4-2
+    async with library() as scene:
+        result = await ask(scene, '{ book(id: "lib:x") { id } }')
+        ((_, _, said),) = failures(result)
+        assert "https://example.org/ns/library#x" in said, "the context expands it"
+
+
+@pytest.mark.spec("rp-graphql-surface", "GraphQL reads pass the same access check as the HTTP API")
+@pytest.mark.parametrize("given", ["author", "missing", "a b> } junk"])
+async def test_an_iri_that_is_no_book_is_not_found(given: str) -> None:  # TC-2.4-3
+    async with library() as scene:
+        iri = {"author": await author(scene, "Herbert"), "missing": f"{scene.tenant_iri}/x"}
+        result = await ask(
+            scene, "query($i: ID!) { book(id: $i) { id } }", {"i": iri.get(given, given)}
+        )
+        assert result.data == {"book": None}, result.errors
+        assert [(p, c) for p, c, _ in failures(result)] == [(["book"], NotFound)], result.errors
+
+
+@pytest.mark.spec("rp-graphql-surface", "GraphQL reads pass the same access check as the HTTP API")
+async def test_a_hidden_reference_is_null_at_its_path_and_a_shared_one_is_read_once() -> None:
+    async with library() as scene:  # TC-2.4-4, -5
+        hidden, shown = await author(scene, "Hidden"), await author(scene, "Shown")
+        for label, by in (("rdf one", hidden), ("rdf two", shown), ("rdf three", shown)):
+            await book(scene, label, written_by=by)
+        await ban_reading(scene, hidden)
+        store = scene.service.store
+        before = len(store.sent("query"))
+        result = await ask(
+            scene,
+            '{ bookPage(filter: [{name: "label~", value: "rdf"}])'
+            " { total items { label written_by { label } } } }",
+        )
+        assert result.data is not None, result.errors
+        page = result.data["bookPage"]
+        by_label = {i["label"]: i["written_by"] for i in page["items"]}
+        assert by_label == {
+            "rdf one": None,
+            "rdf two": {"label": "Shown"},
+            "rdf three": {"label": "Shown"},
+        }, result.errors
+        ((path, problem, _),) = failures(result)
+        assert (path[0], path[1], path[3], problem) == (
+            "bookPage",
+            "items",
+            "written_by",
+            Forbidden,
+        ), "the 403 at the reference's path"
+        read_of_shown = fill(READ_GRAPH, graph=term(graph_iri(shown)))
+        assert store.sent("query")[before:].count(read_of_shown) == 1, "the shared author"
+
+
+@pytest.mark.spec("rp-graphql-surface", "GraphQL reads pass the same access check as the HTTP API")
+async def test_one_hidden_item_of_a_reference_list_is_null_alone() -> None:
+    async with library() as scene:
+        hidden = await book(scene, "hidden")
+        display = await made(
+            scene,
+            "displays",
+            {"label": "d", "description": "A display.", "features": [hidden, scene.book_iri]},
+        )
+        await ban_reading(scene, hidden)
+        result = await ask(scene, f'{{ display(id: "{display}") {{ features {{ label }} }} }}')
+        assert result.data is not None, result.errors
+        features = result.data["display"]["features"]
+        assert sorted(features, key=str) == [None, {"label": "Dune"}], result.errors
+
+
+async def test_a_reference_past_max_aggregates_is_refused() -> None:  # TC-2.4-6
+    async with library(max_aggregates=2) as scene:
+        for label in ("one", "two"):
+            await book(scene, label, written_by=await author(scene, label))
+        result = await ask(
+            scene,
+            '{ bookPage(filter: [{name: "label", value: "one"}, {name: "label", value: "two"}])'
+            " { items { written_by { id } } } }",
+        )
+        assert result.data == {"bookPage": {"items": [{"written_by": None}] * 2}}, result.errors
+        assert {(c, m) for _, c, m in failures(result)} == {
+            (QueryRefused, "the request reads more than 2 aggregates")
+        }, result.errors
+
+
+async def test_pages_share_the_reads_of_one_request() -> None:  # TC-2.4-6b
+    async with library(max_aggregates=5) as scene:
+        for n in range(11):
+            await book(scene, f"b{n}")
+        before = calls(scene)
+        await ask(scene, "{ a: bookPage(limit: 4) { total } }")
+        one_page = calls(scene) - before
+        before = calls(scene)
+        result = await ask(
+            scene,
+            "{ a: bookPage(limit: 4) { items { id } } b: bookPage(limit: 4) { items { id } }"
+            " c: bookPage(limit: 4) { items { id } } }",
+        )
+        assert result.data is not None, result.errors
+        sizes = {k: v and len(v["items"]) for k, v in result.data.items()}
+        assert sizes == {"a": 4, "b": 1, "c": None}, result.errors
+        assert [(p, c) for p, c, _ in failures(result)] == [(["c"], QueryRefused)], result.errors
+        assert calls(scene) - before < 3 * one_page, "the third page reached no store"
+
+
+@pytest.mark.parametrize(
+    ("query", "limits", "said"),
+    [
+        (nested(5), {}, "the query nests deeper than 4"),  # TC-2.4-7
+        (  # TC-2.4-9
+            'fragment F on Book { sequel_of { sequel_of { sequel_of { id } } } } { book(id: "x") { ...F } }',
+            {},
+            "the query nests deeper than 4",
+        ),
+        (introspection(16), {}, "the introspection nests deeper than 15"),  # TC-2.4-8b
+        (aliases(200), {}, "the query selects more than 200 fields"),
+        (introspected(249), {}, "the introspection selects more than 250 fields"),
+        ("mutation { x }", {}, "mutation"),  # TC-2.4-12
+        ("subscription { x }", {}, "subscription"),
+        (  # TC-2.4-13
+            "{ " + " ".join(f"p{n}: bookPage {{ total }}" for n in range(11)) + " }",
+            {},
+            "the query asks more than 10 root fields",
+        ),
+        (  # TC-2.4-14
+            "fragment A on Book { sequel_of { ...B } } fragment B on Book { sequel_of { ...A } }"
+            ' { book(id: "x") { ...A } }',
+            {},
+            "Cannot spread fragment",
+        ),
+        (
+            "fragment A on Book { ...B } fragment B on Book { ...A } { __typename ...A }",
+            {},
+            "Cannot",
+        ),
+        ("{ book(", {}, "Syntax Error"),
+        ("{a" * 8000, {}, "nested too deeply"),
+        (  # a chain of spreads deeper than the interpreter's stack
+            "".join(f"fragment f{n} on Book {{ ...f{n + 1} }} " for n in range(1500))
+            + "{ __typename ...f0 }",
+            {},
+            "Validation aborted",
+        ),
+    ],
+)
+async def test_a_hostile_document_is_refused_before_any_read(
+    query: str, limits: dict[str, int], said: str
+) -> None:
+    async with library(**limits) as scene:
+        await ask(scene, "{ __typename }")
+        before = calls(scene)
+        await ask(scene, "{ __typename }")
+        gate = calls(scene) - before
+        started = time.monotonic()
+        before = calls(scene)
+        refused(await ask(scene, query), said)
+        assert time.monotonic() - started < 1, "answered at once"
+        assert calls(scene) - before == gate, "the gate's reads only: nothing queried or written"
+
+
+async def test_a_fragment_fan_out_is_refused_within_a_second() -> None:
+    bomb = "".join(f"fragment f{n} on Book {{ ...f{n + 1} ...f{n + 1} }} " for n in range(40))
+    async with library() as scene:
+        started = time.monotonic()
+        result = await ask(
+            scene,
+            f'{bomb} fragment f40 on Book {{ id }} {{ book(id: "{scene.book_iri}") {{ ...f0 }} }}',
+        )
+        refused(result, "the query selects more than 200 fields")
+        assert time.monotonic() - started < 1, "each fragment is walked once"
+
+
+@pytest.mark.parametrize(
+    "query",
+    [
+        nested(4),  # TC-2.4-7
+        aliases(199),  # 200 fields
+        get_introspection_query(),  # TC-2.4-8
+        "{ " + " ".join(f"p{n}: bookPage {{ total }}" for n in range(10)) + " }",  # TC-2.4-13
+    ],
+)
+async def test_a_query_at_its_bounds_is_run(query: str) -> None:
+    async with library() as scene:
+        result = await ask(scene, query)
+        assert result.data is not None, result.errors
+
+
+@pytest.mark.parametrize(
+    "arguments",
+    [
+        'filter: [{name: "limit", value: "5"}]',  # TC-2.4-10
+        'filter: [{name: "cursor", value: "x"}]',
+        'filter: [{name: "held_by", value: "https://example.org/c"}]',
+        "limit: 1000",
+    ],
+)
+async def test_a_page_the_listing_would_not_give_is_a_bad_query(arguments: str) -> None:
+    async with library() as scene:
+        result = await ask(scene, f"{{ bookPage({arguments}) {{ total }} }}")
+        assert result.data == {"bookPage": None}, result.errors
+        (error,) = result.errors or []
+        assert isinstance(error.original_error, BadQuery), error
+        assert kind_of(error.original_error) is not None, "the route answers its problem"
+
+
+@pytest.mark.spec(
+    "rp-graphql-surface", "A read-only GraphQL endpoint serves the schema's aggregates"
+)
+async def test_a_page_filters_by_a_bound_term_and_pages_as_rest_s_listing() -> None:
+    async with library() as scene:  # TC-2.4-11, -15
+        result = await ask(
+            scene,
+            '{ none: bookPage(filter: [{name: "label", value: "x\\" } ; DROP"}]) { total }'
+            " all: bookPage { total limit offset items { id version } } }",
+        )
+        rest = (await scene.http.get(f"{scene.tenant}/books", headers=scene.headers(ADA))).json()
+        assert result.data == {
+            "none": {"total": 0},
+            "all": {
+                "total": 1,
+                "limit": rest["limit"],
+                "offset": 0,
+                "items": [{"id": scene.book_iri, "version": scene.book_etag.strip('"')}],
+            },
+        }, result.errors

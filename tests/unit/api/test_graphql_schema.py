@@ -1,0 +1,150 @@
+"""The GraphQL schema built from the model (gated-sparql-graphql D-7, TC-2.3-1 to -7)."""
+
+import asyncio
+import json
+from types import SimpleNamespace
+from typing import cast
+
+import pytest
+from graphql import GraphQLSchema, graphql_sync, validate_schema
+from linkml_runtime.utils.schemaview import SchemaView
+
+from rdf_persistence.api import ServiceKit
+from rdf_persistence.api.entrypoints.graphql_schema import build_schema
+from rdf_persistence.api.services.documents import Documents
+from rdf_persistence.core.domain.media import JSON
+from rdf_persistence.iris.domain.layout import graph_iri
+from rdf_persistence.schema.services.schema import load_schema
+from tests.measures import MEASURE, generate_measures
+from tests.toy_service import ToyService
+
+pytestmark = pytest.mark.spec(
+    "rp-graphql-surface", "A read-only GraphQL endpoint serves the schema's aggregates"
+)
+
+SCHEMA_TEXT = """
+id: https://example.org/ns/names
+name: names
+prefixes:
+  n: https://example.org/ns/names#
+default_prefix: n
+default_range: string
+types:
+  string: {uri: "http://www.w3.org/2001/XMLSchema#string", base: str}
+"""
+
+
+@pytest.fixture(scope="module")
+def kit() -> ServiceKit:
+    return ToyService().kit
+
+
+@pytest.fixture(scope="module")
+def schema(kit: ServiceKit) -> GraphQLSchema:
+    return build_schema(kit)
+
+
+@pytest.fixture(scope="module")
+def measures(tmp_path_factory: pytest.TempPathFactory) -> tuple[ServiceKit, Documents]:
+    """The measures schema, as a stand-in for the two parts of a kit ``build_schema`` reads."""
+    path, folder = generate_measures(tmp_path_factory.mktemp("graphql_measures"))
+    documents = Documents(load_schema(path), folder)
+    stand_in = SimpleNamespace(view=load_schema(path), documents=documents)
+    return cast(ServiceKit, stand_in), documents
+
+
+def field_type(schema: GraphQLSchema, type_name: str, field: str) -> str:
+    return str(schema.get_type(type_name).fields[field].type)  # type: ignore[union-attr]
+
+
+def test_query_reads_each_served_class_and_nothing_writes(
+    kit: ServiceKit, schema: GraphQLSchema
+) -> None:
+    assert schema.query_type is not None
+    fields = schema.query_type.fields
+    served = [c.name[0].lower() + c.name[1:] for c in kit.documents.aggregates.values()]
+    assert set(fields) == {*served, *(f"{n}Page" for n in served)}, "two fields per served class"
+    assert {k: str(a.type) for k, a in fields["book"].args.items()} == {"id": "ID!"}, "by IRI"
+    assert {k: str(a.type) for k, a in fields["bookPage"].args.items()} == {
+        "filter": "[Filter!]",
+        "limit": "Int",
+        "offset": "Int",
+    }, "the listing's parameters"
+    assert (schema.mutation_type, schema.subscription_type) == (None, None), "read only"
+    assert validate_schema(schema) == [], "a schema graphql-core accepts"
+
+
+@pytest.mark.parametrize(
+    ("type_name", "field", "expected"),
+    [
+        ("Book", "id", "ID!"),
+        ("Book", "version", "String!"),
+        ("Book", "sequel_of", "Book"),
+        ("Book", "written_by", "Author"),
+        ("Book", "chapters", "[Chapter!]"),
+        ("Display", "features", "[Book]"),
+        ("Book", "creator", "String"),
+        ("Book", "genre", "String"),
+        ("Book", "authors", "[String!]"),
+        ("Book", "titles", "[LangString!]"),
+        ("Scan", "byte_size", "Int"),
+        ("Shelf", "nests", "Boolean"),
+    ],
+)
+def test_a_slot_has_the_type_of_its_json(
+    schema: GraphQLSchema, type_name: str, field: str, expected: str
+) -> None:
+    assert field_type(schema, type_name, field) == expected, f"{type_name}.{field}"
+
+
+def test_an_internal_slot_has_no_field(schema: GraphQLSchema) -> None:
+    assert "file_key" not in schema.get_type("Scan").fields, "never served"  # type: ignore[union-attr]
+
+
+@pytest.mark.parametrize(
+    ("field", "expected"), [("dec", "String"), ("flt", "String"), ("dbl", "Float")]
+)
+def test_a_number_is_typed_as_rest_serves_it(
+    measures: tuple[ServiceKit, Documents], field: str, expected: str
+) -> None:
+    assert field_type(build_schema(measures[0]), "Measure", field) == expected, field
+
+
+def test_a_decimal_reads_as_rest_serves_it(measures: tuple[ServiceKit, Documents]) -> None:
+    kit, documents = measures
+    cls = documents.aggregates["measures"]
+    stored = documents.expand({"id": MEASURE, "label": "m", "dec": "1.50"}, cls)
+    rest = json.loads(asyncio.run(documents.render(stored, graph_iri(MEASURE), cls, JSON)))
+
+    result = graphql_sync(
+        build_schema(kit),
+        '{ measure(id: "m") { dec } }',
+        root_value={"measure": lambda _info, **_: rest},
+    )
+
+    assert result.data == {"measure": {"dec": rest["dec"]}}, result.errors
+
+
+def named_kit(classes: str) -> ServiceKit:
+    """A stand-in kit whose served classes are all those of ``classes``."""
+    view = SchemaView(SCHEMA_TEXT + classes)
+    documents = SimpleNamespace(
+        aggregates={name: view.get_class(name) for name in view.all_classes()}
+    )
+    return cast(ServiceKit, SimpleNamespace(view=view, documents=documents))
+
+
+@pytest.mark.parametrize(
+    ("classes", "named"),
+    [
+        ("classes: {Thing: {attributes: {has.dash: {}}}}", ("Thing", "has.dash")),
+        ("classes: {Thing: {attributes: {__name: {}}}}", ("Thing", "__name")),
+        ("classes: {Query: {}}", ("Query",)),
+        ("classes: {X: {}, XPage: {}}", ("XPage",)),
+        ("classes: {Thing: {}, thing: {}}", ("thing",)),
+    ],
+)
+def test_a_name_graphql_cannot_carry_stops_the_build(classes: str, named: tuple[str, ...]) -> None:
+    with pytest.raises(ValueError) as refused:
+        build_schema(named_kit(classes))
+    assert all(n in str(refused.value) for n in named), f"names {named}: {refused.value}"

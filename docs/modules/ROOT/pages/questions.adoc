@@ -287,6 +287,12 @@ serves `rp-sparql` on each tenant. A caller who may read the whole tenant is ans
 they may read and a checked subset of SPARQL, within the limits of the `sparql` group. See
 xref:howto/gated-sparql.adoc[Let an administrator query your data in SPARQL].
 
+*How do I read aggregates over GraphQL?*::
+Install the extra `rdf-persistence[graphql]` and set `graphql.enabled` (`RP_GRAPHQL__ENABLED=true`);
+`install_service` then serves `rp-graphql` on each tenant, read-only, with a schema built from the
+model and the access check of the HTTP API. See xref:howto/graphql.adoc[Read aggregates over
+GraphQL].
+
 *I write the front end: how do I call the service?*::
 With a bearer token from the identity provider, plain JSON bodies, the `ETag` echoed in `If-Match`
 on every write, and problem responses to read on failure. See xref:reference/http-api.adoc[The
@@ -541,7 +547,8 @@ xref:architecture/api.adoc#representations[Representations].
 
 *Which API contract does the toolkit serve?*::
 One generic router, driven by the LinkML schema, serves every aggregate: plain JSON by default, and
-JSON-LD and Turtle by content negotiation. GraphQL is kept as a backup, not built. See
+JSON-LD and Turtle by content negotiation. A read-only GraphQL endpoint can be switched on beside it
+(xref:howto/graphql.adoc[Read aggregates over GraphQL]). See
 xref:adr/adr-006-api-contract.adoc[ADR-006].
 
 *Where do the generated classes and the mapper fit, if the API does not use them?*::
@@ -806,7 +813,5 @@ planned: its PLAN waits for the decisions listed in its `inputs/seed.md`.
 
 * *Detailed test profiling.* The check timings are rough; a profile of the slowest tests would show
   where the 5 minutes of unit and feature tests go.
-* *GraphQL*, read-only over the same schema and context (option C of
-  xref:architecture/api.adoc[the API page]), *OpenFGA* as the decision engine, and property- or
-  triple-level access.
+* *OpenFGA* as the decision engine, and property- or triple-level access.
 * *A second store* (Oxigraph, Virtuoso) with a capability descriptor.

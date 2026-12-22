@@ -6,6 +6,12 @@ Waves are derived from the dependencies. Bars show order and relative appetite, 
 
 ## Clean, maintainable code
 
+### Structure first (owner, 2026-12-09)
+
+| Wave | EPIC | Appetite | Starts after | Position | Branch | Summary |
+|---|---|---|---|---|---|---|
+| 2 | [`oversized-modules`](../../openspec/changes/oversized-modules/proposal.md) | MEDIUM | `model-extension` | delivering stage 2 of 5 | — | The six modules still over 300 lines split into faces and parts, in four stages, with the Session outbox break; the layers of |
+
 ### Implemented EPICs
 
 | Wave | EPIC | Appetite | Starts after | Position | Branch | Summary |
@@ -48,7 +54,7 @@ Waves are derived from the dependencies. Bars show order and relative appetite, 
 
 | Wave | EPIC | Appetite | Starts after | Position | Branch | Summary |
 |---|---|---|---|---|---|---|
-| 1 | [`gated-sparql-graphql`](../../openspec/changes/gated-sparql-graphql/proposal.md) | MEDIUM | none | delivering stage 3 of 3 | — | Gated SPARQL, and GraphQL on the same policy. |
+| 1 | [`gated-sparql-graphql`](../../openspec/changes/gated-sparql-graphql/proposal.md) | MEDIUM | none | delivered | — | Gated SPARQL, and GraphQL on the same policy. |
 
 ### Deferred pool
 
@@ -90,26 +96,28 @@ flowchart LR
   subgraph g0["Clean, maintainable code"]
     n0["generator-layers<br/>archived 2026-12-20"]
     n1["review-floor-sweep-two<br/>archived 2026-12-21"]
+    n2["oversized-modules<br/>delivering stage 2 of 5"]
   end
   subgraph g1["Stages left on started EPICs, each finished head to tail, in parallel (owner, 2026-12-20)"]
-    n2["docs-generated-reference<br/>archived 2026-12-20"]
-    n3["file-routes-per-class<br/>archived 2026-12-20"]
-    n4["collaboration-for-clients<br/>archived 2026-12-20"]
-    n5["model-extension<br/>archived 2026-12-21"]
+    n3["docs-generated-reference<br/>archived 2026-12-20"]
+    n4["file-routes-per-class<br/>archived 2026-12-20"]
+    n5["collaboration-for-clients<br/>archived 2026-12-20"]
+    n6["model-extension<br/>archived 2026-12-21"]
   end
   subgraph g2["The consumer's asks"]
-    n6["search-in-list-screens<br/>archived 2026-12-21"]
-    n7["delete-with-referenced<br/>archived 2026-12-21"]
-    n8["client-for-servers<br/>archived 2026-12-21"]
+    n7["search-in-list-screens<br/>archived 2026-12-21"]
+    n8["delete-with-referenced<br/>archived 2026-12-21"]
+    n9["client-for-servers<br/>archived 2026-12-21"]
   end
   subgraph g3["Clean code from the open issues, then performance"]
-    n9["public-faces<br/>delivered"]
+    n10["public-faces<br/>delivered"]
   end
   subgraph g4["Further surfaces and stores"]
-    n10["gated-sparql-graphql<br/>delivering stage 3 of 3"]
-    n11["ldes-view<br/>shaped"]
-    n12["second-store<br/>shaped"]
+    n11["gated-sparql-graphql<br/>delivered"]
+    n12["ldes-view<br/>shaped"]
+    n13["second-store<br/>shaped"]
   end
+  n6 --> n2
 ```
 
 ## Relative appetite
@@ -125,19 +133,20 @@ gantt
   section Clean, maintainable code
   generator-layers · archived 2026-12-20 :done, t0, 0, 3d
   review-floor-sweep-two · archived 2026-12-21 :done, t1, 0, 2d
+  oversized-modules · delivering stage 2 of 5 :active, t2, 259200, 3d
   section Stages left on started EPICs, each finished head to tail, in parallel (owner, 2026-12-20)
-  docs-generated-reference · archived 2026-12-20 :done, t2, 0, 3d
-  file-routes-per-class · archived 2026-12-20 :done, t3, 0, 5d
-  collaboration-for-clients · archived 2026-12-20 :done, t4, 0, 3d
-  model-extension · archived 2026-12-21 :done, t5, 0, 3d
+  docs-generated-reference · archived 2026-12-20 :done, t3, 0, 3d
+  file-routes-per-class · archived 2026-12-20 :done, t4, 0, 5d
+  collaboration-for-clients · archived 2026-12-20 :done, t5, 0, 3d
+  model-extension · archived 2026-12-21 :done, t6, 0, 3d
   section The consumer's asks
-  search-in-list-screens · archived 2026-12-21 :done, t6, 0, 2d
-  delete-with-referenced · archived 2026-12-21 :done, t7, 0, 2d
-  client-for-servers · archived 2026-12-21 :done, t8, 0, 3d
+  search-in-list-screens · archived 2026-12-21 :done, t7, 0, 2d
+  delete-with-referenced · archived 2026-12-21 :done, t8, 0, 2d
+  client-for-servers · archived 2026-12-21 :done, t9, 0, 3d
   section Clean code from the open issues, then performance
-  public-faces · delivered :active, t9, 0, 3d
+  public-faces · delivered :active, t10, 0, 3d
   section Further surfaces and stores
-  gated-sparql-graphql · delivering stage 3 of 3 :active, t10, 0, 3d
-  ldes-view · shaped :t11, 0, 3d
-  second-store · shaped :t12, 0, 3d
+  gated-sparql-graphql · delivered :active, t11, 0, 3d
+  ldes-view · shaped :t12, 0, 3d
+  second-store · shaped :t13, 0, 3d
 ```

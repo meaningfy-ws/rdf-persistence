@@ -33,9 +33,14 @@ SHOWS_NOTHING_HIDDEN = "Gated SPARQL shows nothing the HTTP API hides"
 READS = "A gated SPARQL endpoint answers from the graphs the caller may read"
 pytestmark = pytest.mark.spec(CAPABILITY, SHOWS_NOTHING_HIDDEN)
 SPEC_SCENARIOS = {
-    "the same books as the HTTP API": pytest.mark.spec(
-        CAPABILITY, SHOWS_NOTHING_HIDDEN, "the same books as the HTTP API"
-    ),
+    "the same books as the HTTP API": [
+        pytest.mark.spec(CAPABILITY, SHOWS_NOTHING_HIDDEN, "the same books as the HTTP API"),
+        pytest.mark.spec(
+            "rp-graphql-surface",
+            "GraphQL reads pass the same access check as the HTTP API",
+            "the same books as the HTTP API",
+        ),
+    ],
     "the audit names the users who changed books, until a book is hidden": [
         pytest.mark.spec(CAPABILITY, READS, "the audit while nothing is hidden"),
         pytest.mark.spec(CAPABILITY, READS, "the audit while a book is hidden"),
@@ -216,6 +221,21 @@ def _same_books(world: World, seen: Seen) -> None:
     readable = set(world.books.values()) - seen.hidden
     assert seen.listed == readable, "the HTTP API lists the books the caller may read"
     assert seen.found == seen.listed, "gated SPARQL finds the books the HTTP API lists"
+
+
+@then("GraphQL pages the books the HTTP API lists")
+def _pages_same_books(world: World, seen: Seen) -> None:
+    scene = world.scene
+    response = world.run(
+        world.http.post(
+            f"{scene.tenant}/rp-graphql",
+            json={"query": "{ bookPage { items { id } } }"},
+            headers=scene.headers(ADA),
+        )
+    )
+    assert response.status_code == 200, response.text
+    paged = {item["id"] for item in response.json()["data"]["bookPage"]["items"]}
+    assert paged == seen.listed, "GraphQL pages the books the HTTP API lists"
 
 
 @then(

@@ -17,4 +17,9 @@ in delivery; the full text of each is under `## Delivery decisions` in `design.m
 | D-19 | 1 | Full gates found eight misses of the narrow checks (marks, goldens, snapshot, five tests, `QueryForm` as `Literal`); fixed in the stage; one UI flake | none |
 | D-20 | 1 | Security review Critical S1: a FILTER inside `FILTER EXISTS` was not walked by `check_client_query`; fixed in the stage; the Warnings are under the floor (listed in design.md) | none |
 | D-21 | 1 | Cold read of the SPARQL how-to: seven gaps fixed in the stage (URL, example, refusals, timeout, settings); full gates rerun after it | none |
+| D-22 | 2 | Preparation: no re-index before the briefs, no Serena, TC-2.1-1 never red, two reviewer runs (correctness with design; security) | none |
+| D-23 | 2 | Build divergences from D-7 to D-9 (`[T]` reference lists, nullable `cPage`, `LangString`, read counting, logger name, twelfth tool user) | one edit each |
+| D-24 | 2 | Review Criticals fixed: `...Page` class names; a cap on selected fields against alias amplification | drop the cap |
+| D-25 | 2 | Findings under the floor, for one follow-up (listed in design.md) | none |
+| D-26 | 2 | A GraphQL page refuses `held_by`, `not_held_by`, `deep` instead of ignoring them; how-to variable renamed | drop the three names |
 | D-15 | 1 | Task 1.1 findings: `timeout` in seconds, Fuseki stops the query; `max_graphs` stays 5000; SERVICE attempted by Fuseki | none, a record |

@@ -84,6 +84,10 @@ settings = [
 mcp = [
     "mcp==2.3.0",
 ]
+# The GraphQL endpoint of `graphql.enabled`, imported lazily (gated-sparql-graphql D-6).
+graphql = [
+    "graphql-core==3.3.2",
+]
 
 [dependency-groups]
 # PEP 735 dependency groups, installed via `uv sync` (all groups are default-groups).

@@ -16,7 +16,6 @@ from pydantic import ValidationError
 
 from rdf_persistence.access.adapters.generated.callers.rp_access_callers import VerifiedCaller
 from rdf_persistence.access.domain.generated.rp_access import Action
-from rdf_persistence.api.entrypoints.document_api import DocumentApi
 from rdf_persistence.api.entrypoints.generated.rp_api_entrypoints import (
     AggregatePage,
     AggregateRead,
@@ -45,12 +44,11 @@ from rdf_persistence.api.entrypoints.problems import (
     problem_of,
     validation_detail,
 )
-from rdf_persistence.api.entrypoints.router import served_class_of
+from rdf_persistence.api.entrypoints.surface_reads import page_in, read_in
 from rdf_persistence.collaboration.services.referrer_naming import located
 from rdf_persistence.core.domain.exceptions import BadQuery, RuleRefusal
-from rdf_persistence.core.domain.media import JSON
 from rdf_persistence.persistence.services.generated.rp_persistence_services import Page
-from rdf_persistence.persistence.services.list_parameters import CURSOR, FIELDS, http_list_request
+from rdf_persistence.persistence.services.list_parameters import CURSOR, FIELDS
 from rdf_persistence.schema.services.schema_families import LIMIT, OFFSET
 
 # What REST's query string carries and ``list_aggregates`` takes from its own arguments or refuses (D-5).
@@ -69,16 +67,7 @@ async def read_aggregate(
     tenant = kit.tenant_iri(arguments.tenant)
     access = await kit.gate.check(caller, tenant, arguments.iri, Action.READ)
     async with kit.checked_session(caller, access) as session:
-        stored, graph, version = await session.get_graph(arguments.iri)
-        cls = await served_class_of(kit, session, arguments.iri)
-    body = await kit.documents.render(stored, graph, cls, JSON)
-    return AggregateRead(
-        iri=arguments.iri,
-        class_name=cls.name,
-        version=version,
-        allowed_actions=kit.policy.allowed_actions(caller, access, arguments.iri),
-        document=json.loads(body),
-    )
+        return await read_in(kit, session, caller, access, arguments.iri)
 
 
 async def list_tenants(
@@ -132,12 +121,7 @@ async def list_aggregates(
     cls = classes[arguments.class_name]
     params = _query_params(kit, arguments)
     access = await kit.gate.tenant_access(caller, arguments.tenant, Action.READ)
-    asked = http_list_request(params, kit.documents.expand_iri)
-    hidden = kit.policy.visible_graphs(caller, access).hidden or []
-    plan = kit.listings.plan(cls, asked, hidden, expand_iri=kit.documents.expand_iri)
-
-    page = await DocumentApi(kit, cls).json_page(caller, access, plan, None, JSON)
-    return AggregatePage(items=page.items, total=page.total, limit=page.limit, offset=page.offset)
+    return await page_in(kit, caller, access, cls, params)
 
 
 async def lookup(kit: ServiceKit, caller: VerifiedCaller, arguments: LookupArguments) -> LookupPage:

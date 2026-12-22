@@ -2992,6 +2992,9 @@ generate = [
     { name = "linkml" },
     { name = "mypy" },
 ]
+graphql = [
+    { name = "graphql-core" },
+]
 mcp = [
     { name = "mcp" },
 ]
@@ -3040,6 +3043,7 @@ requires-dist = [
     { name = "boto3", specifier = "==1.43.124" },
     { name = "fastapi", specifier = "==0.162.0" },
     { name = "faststream", extras = ["redis"], marker = "extra == 'events'", specifier = "==0.7.8" },
+    { name = "graphql-core", marker = "extra == 'graphql'", specifier = "==3.3.2" },
     { name = "hbreader", marker = "extra == 'generate'", specifier = ">=0.9.1" },
     { name = "httpx", specifier = "==0.28.1" },
     { name = "linkml", marker = "extra == 'generate'", specifier = "==1.12.1" },
@@ -3059,7 +3063,7 @@ requires-dist = [
     { name = "testcontainers", marker = "extra == 'testkit'", specifier = "==4.14.2" },
     { name = "uvicorn", marker = "extra == 'testkit'", specifier = "==0.55.0" },
 ]
-provides-extras = ["generate", "testkit", "events", "settings", "mcp"]
+provides-extras = ["generate", "testkit", "events", "settings", "mcp", "graphql"]
 
 [package.metadata.requires-dev]
 dev = [

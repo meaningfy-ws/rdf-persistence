@@ -209,7 +209,7 @@ changed); the review set and the checker; GitNexus `detect_changes`; PR into `de
 
 ## 2. Stage 2: GraphQL
 
-- [ ] 2.1 The dependency ([D-6](design.md#d-6)). Tier unit. Files: `pyproject.toml` (extra
+- [x] 2.1 The dependency ([D-6](design.md#d-6)). Tier unit. Files: `pyproject.toml` (extra
   `graphql`), `uv.lock` (lead), `.importlinter` (`graphql-only-in-graphql-modules`),
   `tests/unit/api/test_graphql_names.py` (new). Test first: TC-2.1-1, red with
   `ModuleNotFoundError` before the extra.
@@ -221,7 +221,7 @@ changed); the review set and the checker; GitNexus `detect_changes`; PR into `de
   | TC-2.1-3 | `graphql.enabled` with `graphql` hidden from `sys.modules` | `ImportError` whose text is `MISSING_GRAPHQL` |
   | TC-2.1-4 | `import rdf_persistence` | `graphql` not in `sys.modules` |
 
-- [ ] 2.2 The shared reads ([D-8](design.md#d-8)), after 2.1. Tier unit. Layer entrypoints, a
+- [x] 2.2 The shared reads ([D-8](design.md#d-8)), after 2.1. Tier unit. Layer entrypoints, a
   move. Files: `api/entrypoints/surface_reads.py` (new), B8's `mcp_calls.py` (calls them),
   `tests/unit/api/test_surface_reads.py` (new). Test first: TC-2.2-1, red with
   `ModuleNotFoundError`. B8's MCP tests stay unchanged and green (the proof the move changes
@@ -234,7 +234,7 @@ changed); the review set and the checker; GitNexus `detect_changes`; PR into `de
   | TC-2.2-3 | `read_in` of the tenant root's IRI | `NotFound` |
   | TC-2.2-4 | `rg "import mcp\|from mcp" rdf_persistence/api/entrypoints/surface_reads.py` | nothing |
 
-- [ ] 2.3 The schema ([D-7](design.md#d-7)), after 2.1. Tier unit. Layer entrypoints. Files:
+- [x] 2.3 The schema ([D-7](design.md#d-7)), after 2.1. Tier unit. Layer entrypoints. Files:
   `api/entrypoints/graphql_schema.py` (new), `tests/unit/api/test_graphql_schema.py` (new). Test
   first: TC-2.3-1, red with `ModuleNotFoundError`. Schema: the toy library's.
 
@@ -248,7 +248,7 @@ changed); the review set and the checker; GitNexus `detect_changes`; PR into `de
   | TC-2.3-6 | a class named `Query`; a class `X` beside a class `XPage` | `ValueError` each |
   | TC-2.3-7 | the decimal field's value against REST's JSON for the same aggregate | equal strings (`decimal_numbers.feature`'s data) |
 
-- [ ] 2.4 Resolution and limits ([D-8](design.md#d-8)), after 2.2, 2.3. Tier unit. Layer
+- [x] 2.4 Resolution and limits ([D-8](design.md#d-8)), after 2.2, 2.3. Tier unit. Layer
   entrypoints. Files: `api/entrypoints/graphql_calls.py` (new),
   `tests/unit/api/test_graphql_calls.py` (new). Test first: TC-2.4-1, red with
   `ModuleNotFoundError`.
@@ -273,7 +273,7 @@ changed); the review set and the checker; GitNexus `detect_changes`; PR into `de
   | TC-2.4-14 | `fragment A on Book { writtenBy { ...B } } fragment B on Author { ... }` forming a cycle | validation errors, returned within a second, no `data` |
   | TC-2.4-15 | `bookPage` without `limit` | the listing's default page size, as REST's listing without `limit` |
 
-- [ ] 2.5 The route and its errors ([D-9](design.md#d-9)), after 2.4. Tier unit and feature. Layer
+- [x] 2.5 The route and its errors ([D-9](design.md#d-9)), after 2.4. Tier unit and feature. Layer
   entrypoints. Files: `api/entrypoints/graphql_routes.py` (new), `router.py` (`build_router` calls
   `add_graphql_route` when enabled), `tests/unit/api/test_graphql_route.py`,
   `tests/feature/graphql_read.feature`, `tests/feature/test_graphql_read.py` (new; the
@@ -290,11 +290,11 @@ changed); the review set and the checker; GitNexus `detect_changes`; PR into `de
   | TC-2.5-6 | parity: for each caller of worked example 1, `bookPage` ids equal REST's list | equal |
   | TC-2.5-7 | a nested read: a book, its chapters (owned) and its author (reference) | equal to what the REST reads of the book and the author return |
 
-- [ ] 2.6 Docs ([D-10](design.md#d-10)), after 2.5. Files: `howto/graphql.adoc`,
+- [x] 2.6 Docs ([D-10](design.md#d-10)), after 2.5. Files: `howto/graphql.adoc`,
   `howto/settings.adoc`, `architecture/api.adoc`, `architecture/access-control.adoc`,
   `questions.adoc`. Accept: `make check-docs` (the checker) passes; the example query of the how-to
   runs as TC-2.5-7's.
-- [ ] 2.7 Close stage 2 (lead): the stage's end steps (above).
+- [x] 2.7 Close stage 2 (lead): the stage's end steps (above).
 
 ## Open issues
 
@@ -309,9 +309,9 @@ changed); the review set and the checker; GitNexus `detect_changes`; PR into `de
 - [ ] Typed GraphQL filter inputs per class, if clients ask (rabbit-holes).
 - [ ] A name mapping for model names GraphQL cannot carry (RISK-7).
 - [ ] B5's how-to gains a pointer to `howto/gated-sparql.adoc` (D-11), with B5's owner.
-- [ ] `openspec/changes/README.md`: the `graphql-read-api` row points to this change, and the
+- [x] `openspec/changes/README.md`: the `graphql-read-api` row points to this change, and the
   folder is archived as superseded (DEC-1, D-11): the lead does it at merge, keeping its intent.
-- [ ] Register this change's SPARQL and GraphQL how-tos in `docs/pages-owed.toml` (one row each:
+- [x] Register this change's SPARQL and GraphQL how-tos in `docs/pages-owed.toml` (one row each:
   path, gap `-`, nav section, `change = "gated-sparql-graphql"`), so `make check-docs` holds the
   archive to them; `docs-client-side` DEC-6 lets only a change on `develop` own a row (moved here
   when `docs-client-side` was archived).
