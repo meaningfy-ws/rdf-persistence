@@ -111,7 +111,11 @@ class _Types:
             of = GraphQLString  # its IRI
         else:
             of = _scalar(view, range_)
-        return GraphQLList(GraphQLNonNull(of)) if slot.multivalued else of
+        if not slot.multivalued:
+            return of
+        # A hidden reference answers null for its own item, never for the whole list.
+        referenced = range_ in served and not holds_owned_part(view, slot)
+        return GraphQLList(of if referenced else GraphQLNonNull(of))
 
 
 def _page_type(name: str, item: GraphQLObjectType) -> GraphQLObjectType:
@@ -134,7 +138,8 @@ def _class_queries(
     }
     return {
         name: GraphQLField(object_type, args=by_iri),
-        f"{name}Page": GraphQLField(GraphQLNonNull(_page_type(page, object_type)), args=listing),
+        # nullable: a refused page is null beside the other root fields' answers
+        f"{name}Page": GraphQLField(_page_type(page, object_type), args=listing),
     }
 
 

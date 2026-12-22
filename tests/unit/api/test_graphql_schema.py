@@ -82,6 +82,7 @@ def test_query_reads_each_served_class_and_nothing_writes(
         ("Book", "sequel_of", "Book"),
         ("Book", "written_by", "Author"),
         ("Book", "chapters", "[Chapter!]"),
+        ("Display", "features", "[Book]"),
         ("Book", "creator", "String"),
         ("Book", "genre", "String"),
         ("Book", "authors", "[String!]"),

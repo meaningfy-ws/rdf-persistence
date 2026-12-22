@@ -248,7 +248,7 @@ changed); the review set and the checker; GitNexus `detect_changes`; PR into `de
   | TC-2.3-6 | a class named `Query`; a class `X` beside a class `XPage` | `ValueError` each |
   | TC-2.3-7 | the decimal field's value against REST's JSON for the same aggregate | equal strings (`decimal_numbers.feature`'s data) |
 
-- [ ] 2.4 Resolution and limits ([D-8](design.md#d-8)), after 2.2, 2.3. Tier unit. Layer
+- [x] 2.4 Resolution and limits ([D-8](design.md#d-8)), after 2.2, 2.3. Tier unit. Layer
   entrypoints. Files: `api/entrypoints/graphql_calls.py` (new),
   `tests/unit/api/test_graphql_calls.py` (new). Test first: TC-2.4-1, red with
   `ModuleNotFoundError`.
