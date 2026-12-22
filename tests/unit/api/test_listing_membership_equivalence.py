@@ -547,7 +547,7 @@ def test_a_root_with_two_typed_graphs_one_hidden(own_hidden: bool) -> None:
 
 @pytest.mark.xfail(
     strict=True,
-    reason="known gap, listing_query.py MATCHING hides graphs not roots; follow-up issue",
+    reason="known gap, listing_query.py MATCHING hides graphs not roots; issue #1193",
 )
 def test_a_banned_root_with_a_second_graph_is_never_listed() -> None:  # INV-2 as worded
     async def case(world: World) -> None:

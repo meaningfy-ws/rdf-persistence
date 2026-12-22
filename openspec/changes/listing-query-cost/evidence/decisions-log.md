@@ -87,4 +87,4 @@
   are the guard.
 - D-9 · 2026-12-23 · OQ-2 answered by the owner 2026-12-23: accept the join answer for an imported
   member whose IRI the policy does not mint; INV-1 worded for IRIs the policy mints; the
-  banned-root-with-two-graphs gap is pre-existing and goes to the EPIC's follow-up issue.
+  banned-root-with-two-graphs gap is pre-existing and goes to the EPIC's follow-up issue, #1193.
