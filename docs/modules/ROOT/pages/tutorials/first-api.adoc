@@ -1,7 +1,7 @@
 = Your first API
 :description: A tutorial: install the current release, model a book in LinkML, generate its code, then serve it as an HTTP API over in-memory fakes and create and read a book with curl.
 :page-quadrant: tutorial
-:page-checked: 2026-12-08
+:page-checked: 2026-12-22
 :page-aliases: tutorials/getting-started.adoc
 
 In this tutorial you go from an empty folder to an HTTP API that stores books. In part 1 you
@@ -27,7 +27,7 @@ Make a folder `first-api/`. At the end of the tutorial it holds:
 first-api/                      <- the project folder; run every command here
 ├── pyproject.toml              <- dependencies and the [tool.rp-generate] table (part 1)
 ├── models/
-│   └── library.yaml            <- the model (part 1), with what each role may do (part 2)
+│   └── library.yaml            <- the model (part 1)
 ├── library/domain/generated/   <- written by rp-generate; never edit it
 ├── migrations/                 <- written by rp-generate: the schema lock
 ├── app.py                      <- the service (part 2)
@@ -109,7 +109,7 @@ The whole file, in order:
 
 [source,yaml]
 ----
-include::example$first-api/models/library.yaml[tags=**;!roles]
+include::example$first-api/models/library.yaml[]
 ----
 
 NOTE: The toy library keeps these classes in separate files. This example uses one, and so leaves
@@ -146,25 +146,8 @@ You write no `+__init__.py+` for `library/` or `library/domain/`: the generator 
 
 == Part 2: serve it over HTTP
 
-[#roles]
-=== 4. Say what each role may do
-
-Add the roles to `models/library.yaml`, as its `rp_policy` annotation. The `annotations:` key sits at
-the top level of the schema, after the header of step 2 (after `imports:`) and before `classes:`:
-
-[source,yaml]
-----
-include::example$first-api/models/library.yaml[tag=roles]
-----
-
-Run `rp-generate` again: it writes `library/domain/generated/library.roles.yaml` from the
-annotation (xref:howto/access.adoc#define-the-roles[Define the roles]). Never edit that file.
-
-The service checks every call against these role definitions, so it needs the file to start: the
-`librarian`, held on one library, may read, change, delete and grant access in it.
-
 [#service]
-=== 5. Write the service
+=== 4. Write the service
 
 Create `app.py`. It is shown in three parts, in file order. First, the imports, the settings and
 the token verifier:
@@ -183,9 +166,10 @@ The settings a first API needs; the others have defaults
 |`base` |The IRI under which the service mints identifiers; it ends with `/`.
 |`prefix` |Starts the names of the service's databases.
 |`tenant_segment` |The tenant collection in the routes: `/libraries`.
-|`creator_role` |The role a caller gets on a library it creates: `librarian`, from the roles file.
+|`creator_role` |The role a caller gets on a library it creates: `librarian`. With no `rules`, the
+default rules give this role every action on the library.
 |`tenant_creator_roles` |The global roles whose holders may create a library: `founder` here, a
-role of the token that needs no entry in the roles file. Left unset, nobody may, and creating a
+role of the token that needs no rule of its own. Left unset, nobody may, and creating a
 library answers `403`.
 |`roles_claim` |The token claim that holds the caller's global roles. With no real identity
 provider, any name does, as long as the signer and the verifier use the same one.
@@ -204,8 +188,10 @@ Second, the service itself:
 include::example$first-api/app.py[tag=service]
 ----
 
-`install_service` reads the schema, the roles file and the generated package, checks that they
-agree, and wires the routes into `app`. `FakeStore`, `FakeFileStore` and `FakeIdentity` are the
+`install_service` reads the schema and the generated package, checks that they agree, and wires the
+routes into `app`. It is given no `rules`, so it logs a warning at start-up: the default rules give
+the `librarian` every action on its library (xref:howto/access.adoc#define-the-roles[Define the roles]
+says how to write your own). `FakeStore`, `FakeFileStore` and `FakeIdentity` are the
 toolkit's in-memory fakes of a triple store, a file store and an identity provider: you have
 nothing to install or run, and the data lives as long as the process. A real application passes
 real adapters in their place: xref:howto/install.adoc[Install and lay out the application]
@@ -219,7 +205,7 @@ include::example$first-api/app.py[tag=main]
 ----
 
 [#run]
-=== 6. Call it over HTTP
+=== 5. Call it over HTTP
 
 Start the service:
 
@@ -271,11 +257,11 @@ because the fakes keep it in memory; the key file stays, so a token signed befor
 works.
 
 [#in-process]
-=== 7. The same calls without a server
+=== 6. The same calls without a server
 
 You need no server to call the service: `httpx.ASGITransport` hands each request straight to
 `app`, in the same process. That is how a test calls it. `try_it.py` makes the three calls of
-step 6:
+step 5:
 
 [source,python]
 ----
@@ -296,7 +282,7 @@ include::example$first-api/try_it.expected[]
 ----
 
 `ASGITransport` does not run the app's start-up, where `install_service` creates the system
-database and runs the migrations; uvicorn did that in step 6. The script enters it itself with
+database and runs the migrations; uvicorn did that in step 5. The script enters it itself with
 `app.router.lifespan_context(app)`. Without it, creating the library answers `404`.
 
 [#next]

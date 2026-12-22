@@ -178,6 +178,8 @@ tests/feature/test_decimal_numbers.py::test_a_yesorno_value_is_not_a_double,scen
 tests/feature/test_decimal_numbers.py::test_each_kind_of_decimal_number_is_shown_in_its_agreed_form,scenario,rp-generation,A decimal number has one form in JSON and TypeScript,reading the three ranges,high,marker
 tests/feature/test_declined_file_classes.py::test_one_class_declined_the_others_served,scenario,rp-service-api,A consumer may decline the file routes of named classes,"one class declined, the others served",high,marker
 tests/feature/test_declined_file_classes.py::test_the_consumer_serves_the_declined_class,scenario,rp-service-api,A consumer may decline the file routes of named classes,the consumer serves the declined class,high,marker
+tests/feature/test_default_rules.py::test_a_first_project_with_no_rules_makes_a_tenant_and_writes_a_book,scenario,rp-service-api,The access rules default from the creator role,a first project with no rules,high,marker
+tests/feature/test_default_rules.py::test_a_workflow_naming_another_role_stops_the_start,scenario,rp-service-api,The access rules default from the creator role,a first project with no rules,high,marker
 tests/feature/test_dependent_aggregates.py::test_a_finding_another_audit_cites_keeps_its_audit_from_being_deleted,scenario,rp-aggregate-store,Deleting a whole deletes its dependent parts,a refusing part referred to from outside,high,marker
 tests/feature/test_dependent_aggregates.py::test_a_later_batch_whose_deletion_grows_too_large_stops_there,scenario,rp-aggregate-store,Deleting a whole deletes its dependent parts,a later batch whose cascade is too large,high,marker
 tests/feature/test_dependent_aggregates.py::test_a_result_cannot_be_moved_to_another_audit,scenario,rp-aggregate-store,A dependent part is written only while its whole exists,the pointer is fixed,high,marker
@@ -3064,6 +3066,9 @@ tests/unit/api/test_kit_application.py::test_tc45_a_request_without_a_valid_toke
 tests/unit/api/test_kit_application.py::test_tc46_a_tenant_class_is_refused,requirement,rp-tenancy,The application keeps its own aggregates outside any tenant,,high,marker
 tests/unit/api/test_kit_application.py::test_tc46_an_application_class_gets_an_application_aggregate_iri,requirement,rp-tenancy,The application keeps its own aggregates outside any tenant,,high,marker
 tests/unit/api/test_kit_application.py::test_tc47_the_lifespan_creates_the_application_database_and_a_second_start_changes_nothing,requirement,rp-tenancy,The application keeps its own aggregates outside any tenant,,high,marker
+tests/unit/api/test_kit_arguments.py::test_a_path_gives_the_policy_of_its_file,scenario,rp-service-api,The access rules default from the creator role,a project that passes its own,high,marker
+tests/unit/api/test_kit_arguments.py::test_given_rules_are_returned_as_they_are,scenario,rp-service-api,The access rules default from the creator role,a project that passes its own,high,marker
+tests/unit/api/test_kit_arguments.py::test_no_rules_give_the_creator_role_every_action_and_one_warning,scenario,rp-service-api,The access rules default from the creator role,a first project with no rules,high,marker
 tests/unit/api/test_kit_authorise.py::test_a_caller_who_sees_but_may_not_take_the_action_is_forbidden,requirement,rp-service-api,A consumer authorises a further aggregate by IRI,,high,marker
 tests/unit/api/test_kit_authorise.py::test_a_caller_who_sees_nothing_of_the_target_gets_a_not_found,requirement,rp-service-api,A consumer authorises a further aggregate by IRI,,high,marker
 tests/unit/api/test_kit_authorise.py::test_a_prohibition_on_the_target_forbids_it,scenario,rp-service-api,A consumer authorises a further aggregate by IRI,a prohibited member is refused,high,marker

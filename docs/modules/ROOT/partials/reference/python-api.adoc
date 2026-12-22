@@ -4489,7 +4489,7 @@ install_service(
     files: FileStore,
     identity: Identity | None = None,
     verifier: TokenVerifier,
-    rules: AccessRules | AccessPolicy | Path,
+    rules: AccessRules | AccessPolicy | Path | None = None,
     settings: ServiceSettings,
     migrations: Path,
     prefix: str = '',
@@ -4519,7 +4519,8 @@ Serve the application's schema on ``app``: its routes, its problem responses, it
 
 ``schema`` is the root LinkML file and ``generated`` the package the generator wrote for it (the
 context, frames and shapes are read from its folder). ``rules`` is the access rules, an
-``AccessPolicy`` (rules and agent ceilings), or the path of the policy file. The routes are those of the schema now, so a
+``AccessPolicy`` (rules and agent ceilings), or the path of the policy file; left out, the creator
+role holds every action on its tenant, with a warning. The routes are those of the schema now, so a
 class added to it is served after a restart. Start-up creates the system database if it is
 missing, records the IRI policy or refuses to start when it differs from the recorded one
 (``IriPolicyChanged``), creates the application database, migrates the shared databases

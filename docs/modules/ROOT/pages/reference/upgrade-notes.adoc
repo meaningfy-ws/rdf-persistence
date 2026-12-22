@@ -1,7 +1,7 @@
 = Upgrade notes
 :description: What each toolkit version asks of you beyond regenerating, newest first.
 :page-quadrant: reference
-:page-checked: 2026-12-21
+:page-checked: 2026-12-22
 
 _What must I do beyond regenerating when I upgrade the toolkit?_
 
@@ -15,6 +15,13 @@ changes. From 0.15.0 on, a version with no note needs nothing beyond regeneratin
 
 [#unreleased]
 == Unreleased
+
+*What breaks in the service names* (`public-faces`): the 21 service names (`install_service`,
+`ServiceKit`, `Problem`, `ToolkitSettings` and the rest, listed in `CHANGELOG.md`) are no longer
+importable from `rdf_persistence`; import them from `rdf_persistence.api`. There is no alias.
+Regenerate generated code, which imports from the face that exports each class. `rules` on
+`install_service` may now be left out: the creator role then holds every action on its tenant and
+start-up logs one warning.
 
 *What breaks in the file routes* (`file-routes-per-class`, stage 3):
 
