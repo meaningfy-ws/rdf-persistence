@@ -338,6 +338,7 @@ async def test_a_query_at_its_bounds_is_run(query: str) -> None:
     [
         'filter: [{name: "limit", value: "5"}]',  # TC-2.4-10
         'filter: [{name: "cursor", value: "x"}]',
+        'filter: [{name: "held_by", value: "https://example.org/c"}]',
         "limit: 1000",
     ],
 )

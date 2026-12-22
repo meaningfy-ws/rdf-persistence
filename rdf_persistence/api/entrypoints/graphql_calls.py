@@ -30,13 +30,19 @@ from rdf_persistence.core.domain.exceptions import (
     QueryRefused,
 )
 from rdf_persistence.persistence.services.generated.rp_persistence_services import ListRequest
-from rdf_persistence.persistence.services.list_parameters import CURSOR, FIELDS
+from rdf_persistence.persistence.services.list_parameters import (
+    CURSOR,
+    DEEP,
+    FIELDS,
+    HELD_BY,
+    NOT_HELD_BY,
+)
 from rdf_persistence.persistence.services.list_request import PAGE
 from rdf_persistence.schema.services.schema_families import LIMIT, OFFSET
 
 _DEFAULT_LIMIT: int = ListRequest.model_fields["limit"].default
 # REST's parameters a filter may not smuggle in: the page's own, and those no GraphQL page serves.
-_NOT_IN_FILTER = frozenset({FIELDS, CURSOR, LIMIT, OFFSET})
+_NOT_IN_FILTER = frozenset({FIELDS, CURSOR, LIMIT, OFFSET, HELD_BY, NOT_HELD_BY, DEEP})
 
 
 # an aggregate read once in a request: its class's name and the document served

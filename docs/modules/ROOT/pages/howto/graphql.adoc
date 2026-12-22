@@ -27,15 +27,15 @@ uv add 'rdf-persistence[graphql]'
 ----
 from rdf_persistence.api import ToolkitSettings, install_service
 
-settings = ToolkitSettings(graphql={"enabled": True, "max_depth": 5})   # max_depth is optional
-kit = install_service(app, ..., toolkit=settings)   # the other keyword arguments as in the smallest root
+toolkit_settings = ToolkitSettings(graphql={"enabled": True, "max_depth": 5})   # max_depth is optional
+kit = install_service(app, ..., toolkit=toolkit_settings)   # beside the arguments of the smallest root
 ----
 
 The settings are read once, when the service starts: restart it after a change.
 
 The toolkit reads no environment variable by itself. To set the same from the environment, install
-`rdf-persistence[settings]`, build `settings = settings_from_env(ToolkitSettings)` at the composition
-root and pass it as `toolkit=settings`; then `RP_GRAPHQL__ENABLED=true` and `RP_GRAPHQL__MAX_DEPTH=5`
+`rdf-persistence[settings]`, build `toolkit_settings = settings_from_env(ToolkitSettings)` at the
+composition root and pass it as `toolkit=toolkit_settings`; then `RP_GRAPHQL__ENABLED=true` and `RP_GRAPHQL__MAX_DEPTH=5`
 are read (xref:howto/settings.adoc#environment[Read them from the environment]). With `enabled` true
 and the `graphql` extra missing, `install_service` raises `ImportError`, naming the extra.
 
@@ -128,6 +128,7 @@ A `filter` entry is one parameter of the HTTP listing, `name` and `value` both s
 `{name: "label~", value: "dune"}` is `?label~=dune`
 (xref:reference/http-api.adoc#listings[Listings and paging] has the forms, `sort` among them). The
 entries `limit`, `offset`, `fields` and `cursor` are refused; use the arguments `limit` and `offset`.
+The entries `held_by`, `not_held_by` and `deep` are refused too.
 Without `limit` a page holds up to 50 items; `limit` is at most 200.
 
 [#who]
