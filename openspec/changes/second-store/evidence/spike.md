@@ -351,6 +351,25 @@ body when the cut falls between lines.
 - The server allows `LOAD <file:...>` of files inside its container.
 - Free edition: two concurrent queries, one core. Not measured under parallel test load.
 
+## Re-spike of S-6 and S-7: unfinished, stopped
+
+Run after the owner's first answer (a), then stopped on 2026-12-22 when the owner chose Oxigraph
+instead. **Neither verdict above is changed.** Not verified by a checker. Probe scripts and logs:
+`.worktrees/second-store-spike/temp/` (not committed); that worktree also holds the uncommitted
+throwaway edits to `step_operations.py` and `sparql_protocol.py` used by the probes.
+
+- **S-6 rewrite** (interim report only, no log kept here): with the `CONCAT` form, tokens were all
+  distinct at 4 and at 500 graphs, in 5 of 5 runs, on both stores. The migration tests with the
+  rewrite: **not confirmed**.
+- **S-7 adapter clock** (`re_s7_graphdb3.log`, `re_s7_fuseki2.log`): in the cells read, no cut
+  answer came back before `timeout_seconds` on the client's clock, and the clock reported none as
+  success. GraphDB also dropped some requests within milliseconds
+  (`RemoteProtocolError`, mapped to `StoreUnavailable`; up to 7 of 24 in a cell). The GraphDB matrix
+  was **not completed**.
+- **GraphDB stopped answering** every query, a two-row one too, once during the second S-7 pass and
+  was restarted (`threads.txt` is a thread dump). The later `wedge` probes that tried to reproduce it
+  were **not finished**; their cause is unknown.
+
 ## Not run
 
 - The exact streamed `HttpAdapter` members of D-8 (they do not exist yet); S-4 used httpx directly.

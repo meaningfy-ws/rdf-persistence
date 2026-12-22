@@ -108,3 +108,7 @@
   S-7 server setting untried; one fix run. S-6: only the `CONCAT(STRUUID(), …)` rewrite gives
   distinct tokens on both stores; S-7: the setting changed nothing. Both verdicts stay.
 - Upstream (this repository): two faults in `query_within` found by the spike, filed as issues.
+- 2026-12-22 · D-14 · stop (task 1.3): the owner first answered a (re-spike with a query rewrite and
+  an adapter clock), then replaced that answer: Oxigraph is the second store (PR #1201), GraphDB is
+  parked. The re-spike is stopped unfinished (`spike.md`); PR #1200 stays open, unmerged; no stage
+  starts from the GraphDB plan.
