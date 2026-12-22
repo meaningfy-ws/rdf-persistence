@@ -116,6 +116,5 @@ initiatives:
         summary: A Linked Data Event Stream view of a tenant's history.
         starts_after: []
       - id: second-store
-        group: pool
-        summary: A second store product behind the Store port; takes the streamed dump and restore (#1051).
-        starts_after: []
+        summary: A streaming Store port, dump and restore (#1051), then GraphDB behind it with a capability descriptor checked at start-up; LARGE, planned, not gated.
+        starts_after: [gated-sparql-graphql]
