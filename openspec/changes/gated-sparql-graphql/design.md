@@ -130,7 +130,7 @@ is still refused, its pattern being the `WHERE`. Its tokens are checked as all o
 11, 12 and 14 apply to a template too.
 
 `served_predicates` is built once by the kit, as strings ([D-31](#d-31)). Never in it: the keys of
-`internal_predicates(kit.view)` (`schema/services/schema_structure.py:271`) and `RELAY_PLUMBING`
+`internal_predicates(kit.view)` (`schema/services/served_structure.py`) and `RELAY_PLUMBING`
 (`schema/services/vocabulary.py:162`), the values REST never shows of a thing it does show. In it
 (gate fix B-1): `SESSION_FILLED_PREDICATES` (`:135`) holds `prov:wasAssociatedWith`
 (`model/rp_provenance.yaml:104-107`) and the activity's times, which S6's audit query needs, and

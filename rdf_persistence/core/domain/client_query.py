@@ -38,6 +38,7 @@ _DESCRIBE, _SERVICE = "DescribeQuery", "ServiceGraphPattern"
 # shortcut: a CONSTRUCT template only writes out what its WHERE bound (D-2), so it is not walked
 _NOT_WALKED = {"ConstructQuery": "template"}
 _TRIPLES, _EVALUATOR, _FUNCTION = "triples", "_evalfn", "Function"
+_NOT_SERVED = 7  # D-2's row, named last: any other row says more of a predicate that breaks both
 _UNREADABLE = (
     "a part of the query cannot be checked; "
     "in an EXISTS outside FILTER and BIND, write each predicate as one IRI"
@@ -207,7 +208,7 @@ def _check_predicate(predicate: object, served: frozenset[str], note: Note) -> N
         note(5, "a predicate must be an IRI, not a variable")
     elif isinstance(predicate, URIRef):
         if str(predicate) not in served:  # a URIRef hashes unlike its str
-            note(7, f"the predicate {predicate} is not served")
+            note(_NOT_SERVED, f"the predicate {predicate} is not served")
     elif not isinstance(predicate, Path):  # the walk enters a Path
         note(15, _UNREADABLE)
 
@@ -295,6 +296,5 @@ def check_client_query(text: str, *, served_predicates: frozenset[str]) -> tuple
     while stack:
         stack.extend(_inspect(stack.pop(), served_predicates, note))
     if found:
-        # row 7 last: another row says more of a predicate that breaks both, such as a relative IRI
-        raise QueryRefused(found[min(found, key=lambda row: (row == 7, row))])
+        raise QueryRefused(found[min(found, key=lambda row: (row == _NOT_SERVED, row))])
     return _FORMS[algebra.name], written

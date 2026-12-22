@@ -316,7 +316,7 @@ changed); the review set and the checker; GitNexus `detect_changes`; PR into `de
 
 ## 4. Harden stage: the store reads only what the toolkit wrote (D-30)
 
-- [ ] 4.1 `check_client_query` tokenises by allow-list, writes the query again, checks that text
+- [x] 4.1 `check_client_query` tokenises by allow-list, writes the query again, checks that text
   against allowed algebra nodes and answers it with the form; `GatedSparql.answer` sends it. Tier
   unit, feature and integration. Layer domain and service. Files: `core/domain/client_query.py`,
   `api/services/gated_sparql.py`, their tests, `howto/gated-sparql.adoc`, the spec delta,
@@ -329,7 +329,9 @@ changed); the review set and the checker; GitNexus `detect_changes`; PR into `de
   | TC-4.1-3 | comments, prefixes, the four quotings | none of the client's comments or prefixes in the written text |
   | TC-4.1-4 | a character or token form outside the list; an algebra node outside the list | refused |
 
-- [ ] 4.2 Close stage 4 (lead): `make check-all`; tester and security reviewer; PR into `develop`.
+- [x] 4.2 Close stage 4 (lead): `make check-all`; tester and security reviewer; PR into `develop`.
+  Their Critical findings added the predicate allow-list to 4.1 (D-31: `kit_sparql.py`,
+  `served_structure.py`, `provenance.py`, `test_client_query_attacks.py`).
 
 ## Open issues
 
