@@ -54,7 +54,7 @@ Waves are derived from the dependencies. Bars show order and relative appetite, 
 
 | Wave | EPIC | Appetite | Starts after | Position | Branch | Summary |
 |---|---|---|---|---|---|---|
-| 1 | [`second-store`](../../openspec/changes/second-store/proposal.md) | LARGE | none | gated 9.0 | — | A streaming Store port, dump and restore (#1051), then GraphDB behind it with a capability descriptor checked at start-up; LARGE, planned, not gated. |
+| 1 | [`second-store`](../../openspec/changes/second-store/proposal.md) | LARGE | none | delivering stage 1 of 7 | — | A streaming Store port, dump and restore (#1051), then GraphDB behind it with a capability descriptor checked at start-up; LARGE, planned, not gated. |
 
 ### Deferred pool
 
@@ -115,7 +115,7 @@ flowchart LR
   end
   subgraph g4["Further surfaces and stores"]
     n11["ldes-view<br/>shaped"]
-    n12["second-store<br/>gated 9.0"]
+    n12["second-store<br/>delivering stage 1 of 7"]
   end
   n6 --> n2
 ```
@@ -147,5 +147,5 @@ gantt
   listing-query-cost · gated 9.2 :t10, 0, 5d
   section Further surfaces and stores
   ldes-view · shaped :t11, 0, 3d
-  second-store · gated 9.0 :t12, 0, 5d
+  second-store · delivering stage 1 of 7 :active, t12, 0, 5d
 ```
