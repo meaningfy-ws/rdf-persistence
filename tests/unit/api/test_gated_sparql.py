@@ -7,7 +7,8 @@ from dataclasses import dataclass
 
 import anyio
 import pytest
-from rdflib import RDF, Graph, Literal, URIRef
+from linkml_runtime.utils.schemaview import SchemaView
+from rdflib import RDF, SKOS, Graph, Literal, URIRef
 
 from rdf_persistence.access.adapters.generated.callers.rp_access_callers import (
     CallerAccess,
@@ -18,7 +19,12 @@ from rdf_persistence.access.domain.generated.rp_access import Action
 from rdf_persistence.access.domain.generated.rp_tenancy import Grant, TenantState
 from rdf_persistence.api.entrypoints.generated.settings.rp_api_settings import SparqlSettings
 from rdf_persistence.api.services import gated_sparql
-from rdf_persistence.api.services.gated_sparql import EMPTY_GRAPH, GatedSparql
+from rdf_persistence.api.services.gated_sparql import (
+    EMPTY_GRAPH,
+    GatedSparql,
+    served_predicates,
+)
+from rdf_persistence.core.domain.client_query_text import EXTENSION_NAMESPACES
 from rdf_persistence.core.domain.exceptions import (
     Forbidden,
     NotAcceptable,
@@ -84,7 +90,7 @@ class World:
             kit.tenancy,
             kit.iris,
             SparqlSettings(**settings),
-            kit.sparql.refused_predicates,
+            kit.sparql.served_predicates,
             kit.sparql.targets,
         )
 
@@ -254,9 +260,9 @@ async def test_a_refused_query_never_reaches_the_store(world: World) -> None:  #
 
 @pytest.mark.spec("rp-sparql-surface", CHECKED, "a refused query")
 async def test_the_store_reads_the_query_the_toolkit_wrote(world: World) -> None:  # TC-4.1-3
-    text = "# mine\nPREFIX v: <urn:v:> SELECT ?s WHERE { ?s v:p 'x' }"
+    text = f"# mine\nPREFIX v: <{SKOS}> SELECT ?s WHERE {{ ?s v:prefLabel 'x' }}"
     await world.sparql.answer(world.access, everything(world), text, None)
-    assert world.store.sent("query_within") == ['SELECT ?s WHERE { ?s <urn:v:p> "x" }']
+    assert world.store.sent("query_within") == [f'SELECT ?s WHERE {{ ?s <{SKOS}prefLabel> "x" }}']
 
 
 @pytest.mark.spec("rp-sparql-surface", BOUNDED, "a limit")
@@ -280,11 +286,11 @@ async def test_a_second_query_while_one_parses_is_unavailable_unparsed(
     entered, proceed, parsed = threading.Event(), threading.Event(), []
     real = gated_sparql.check_client_query
 
-    def waiting(text, *, refused_predicates):
+    def waiting(text, *, served_predicates):
         parsed.append(text)
         entered.set()
         proceed.wait(5)
-        return real(text, refused_predicates=refused_predicates)
+        return real(text, served_predicates=served_predicates)
 
     monkeypatch.setattr(
         gated_sparql, "check_client_query", waiting
@@ -299,16 +305,45 @@ async def test_a_second_query_while_one_parses_is_unavailable_unparsed(
     assert parsed == [BOOKS], "the second text was never parsed"
 
 
+MODEL = """
+id: https://example.org/ns/places
+name: places
+prefixes:
+  ex: https://example.org/ns/places#
+  linkml: https://w3id.org/linkml/
+  rdfs: http://www.w3.org/2000/01/rdf-schema#
+  geo: http://www.opengis.net/ont/geosparql#
+  arq: http://jena.apache.org/ARQ/property#
+default_prefix: ex
+imports: [linkml:types]
+classes:
+  Place: {attributes: {title: {}, points: {range: Shape, annotations: {owned: true}}, near: {range: Other}}}
+  Harbour: {is_a: Place, attributes: {depth: {}}}
+  Shape: {abstract: true, attributes: {wkt: {slot_uri: geo:asWKT}, member: {slot_uri: rdfs:member}}}
+  Point: {is_a: Shape, attributes: {x: {}, key: {annotations: {internal: true}}, split: {slot_uri: arq:splitIRI}}}
+  Other: {attributes: {unreached: {}}}
+  Activity: {attributes: {started: {}}}
+  Survey: {is_a: Activity, attributes: {surveyor: {}}}
+"""
+
+
 @pytest.mark.spec("rp-sparql-surface", CHECKED, "a refused query")
-async def test_the_refused_predicates_are_the_internal_and_relay_ones(
-    world: World,
-) -> None:  # TC-1.5-11
-    refused = world.sparql.refused_predicates
-    internal = {f"{RP_NS}{name}" for name in ("fileKey", "databaseName", "storeName")}
-    assert refused == internal | {f"{RP_NS}{name}" for name in RELAY}, (
-        "the toy's internal slots and the three relay predicates"
-    )
-    assert not refused & {
+def test_the_served_predicates_are_those_of_the_served_classes_and_the_activities() -> None:
+    """D-31: descendants and owned parts too; no internal slot, no unserved class, none the store computes."""
+    view = SchemaView(MODEL)
+    served = served_predicates(view, [view.get_class("Place")])
+    own = {iri.rpartition("#")[2] for iri in served if iri.startswith("https://example.org/")}
+    assert own == {"title", "points", "near", "depth", "x", "started", "surveyor"}
+    assert {str(p) for p in (RDF.type, RDF.first, RDF.rest)} <= served
+    assert not [iri for iri in served if iri.startswith(EXTENSION_NAMESPACES)]
+
+
+@pytest.mark.spec("rp-sparql-surface", CHECKED, "a refused query")
+async def test_the_kit_serves_no_internal_or_relay_predicate(world: World) -> None:  # TC-1.5-11
+    served = world.sparql.served_predicates
+    never = {f"{RP_NS}{name}" for name in ("fileKey", "databaseName", "storeName", *RELAY)}
+    assert not served & never, "the toy's internal slots and the three relay predicates"
+    assert {
         *map(str, v.BOOKKEEPING_PREDICATES),
         *map(str, v.SESSION_FILLED_PREDICATES),
-    }, "the bookkeeping and session-filled predicates stay served (B-1)"
+    } <= served, "the bookkeeping and session-filled predicates are served (B-1)"

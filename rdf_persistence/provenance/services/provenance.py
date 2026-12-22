@@ -224,6 +224,12 @@ def activity_triples(
     return triples + _delegation_triples(activity, principal)
 
 
+# The predicates of ``_delegation_triples`` that are no slot of the metamodel.
+DELEGATION_PREDICATES = frozenset(
+    (PROV.actedOnBehalfOf, PROV.qualifiedDelegation, PROV.agent, PROV.hadActivity)
+)
+
+
 def _delegation_triples(activity: Activity, principal: str | None) -> list[Triple]:
     """The service agent's slot and its delegation by ``principal`` for ``activity``; none without an agent."""
     if not activity.service_agent:

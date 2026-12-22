@@ -16,7 +16,7 @@ from rdf_persistence.core.domain.client_query import CONSTRUCT, check_client_que
 from rdf_persistence.core.domain.exceptions import QueryRefused
 from rdf_persistence.core.domain.media import ACCEPT, TURTLE
 from rdf_persistence.persistence.adapters.fuseki import FusekiStore
-from tests.unit.core.test_client_query import ACCEPTED, REFUSED, WRITTEN
+from tests.unit.core.test_client_query import ACCEPTED, SERVED, WRITTEN
 
 pytestmark = pytest.mark.spec(
     "rp-sparql-surface", "Gated SPARQL runs only a checked subset of queries", "a refused query"
@@ -115,7 +115,7 @@ async def dataset(store: FusekiStore) -> AsyncIterator[str]:
 def written(text: str) -> str | None:
     """The query the store is sent for ``text``; none when it is refused."""
     try:
-        return check_client_query(text, refused_predicates=frozenset(SECRETS))[1]
+        return check_client_query(text, served_predicates=frozenset({PUBLIC}))[1]
     except QueryRefused:
         return None
 
@@ -191,7 +191,7 @@ async def test_an_accepted_query_answers_as_the_client_s_text(store, dataset):
     await store.put_graph(dataset, URIRef(GRAPH), Graph().parse(data=EXAMPLES, format="turtle"))
     different, answers = [], 0
     for text in [*ACCEPTED, *(text for text, _ in WRITTEN)]:
-        form, sent = check_client_query(text, refused_predicates=REFUSED)
+        form, sent = check_client_query(text, served_predicates=SERVED)
         expected = await result(store, dataset, form, text)
         got = await result(store, dataset, form, sent)
         same = isomorphic(got, expected) if form == CONSTRUCT else got == expected

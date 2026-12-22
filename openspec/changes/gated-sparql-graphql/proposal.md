@@ -103,12 +103,12 @@ B9 writes the last two, so every surface DEC-13 names answers from one policy.
 - **DEC-4** (Q-B9-4 (a)) **A checked subset, so SPARQL shows nothing REST hides.** The
   endpoint accepts `SELECT`, `ASK` and `CONSTRUCT`; it refuses, before any store call: updates,
   `DESCRIBE`, a dataset clause (`FROM`, `FROM NAMED`), `SERVICE`, a variable or a negated property
-  set in a predicate position, a path that may match zero steps (`?`, `*`), a predicate REST never
-  shows (an `internal` slot, the relay's plumbing), any IRI in the
-  store's extension namespaces (`urn:x-arq:`, `java:`, Jena's ARQ and text namespaces), a
-  `BASE` declaration, a function other than an XSD cast, a relative IRI or one with a dot segment,
-  and any token or algebra node on no list (design D-30). So a value
-  is reached only through a predicate the query names. Rejected: everything the store accepts
+  set in a predicate position, a path that may match zero steps (`?`, `*`), any
+  predicate but those the model serves, the provenance graph's and `rdf:type`, `rdf:first`,
+  `rdf:rest` (design D-31; an `internal` slot and the relay's plumbing are never among them), any IRI
+  in the store's extension namespaces (`urn:x-arq:`, `java:`, Jena's, GeoSPARQL's) and `rdfs:member`,
+  a `BASE` declaration, a function other than an XSD cast, a relative IRI or one with a dot segment,
+  and any token or algebra node on no list (design D-30). Rejected: everything the store accepts
   (`?s ?p ?o` or `?s <p>* ?o` reads internal values such as a stored file's key, which no REST
   read shows).
 - **DEC-5** (Q-B9-5 (a)) **Who may query SPARQL:** the surface is switched off by default

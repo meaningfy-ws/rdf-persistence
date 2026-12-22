@@ -13,7 +13,8 @@ import anyio
 import anyio.to_thread
 import mimeparse
 from linkml_runtime.linkml_model.meta import ClassDefinition
-from rdflib import URIRef
+from linkml_runtime.utils.schemaview import SchemaView
+from rdflib import RDF, URIRef
 
 from rdf_persistence.access.adapters.generated.callers.rp_access_callers import (
     CallerAccess,
@@ -22,6 +23,7 @@ from rdf_persistence.access.adapters.generated.callers.rp_access_callers import 
 )
 from rdf_persistence.access.services.policy import AccessPolicy
 from rdf_persistence.core.domain.client_query import ASK, CONSTRUCT, SELECT, check_client_query
+from rdf_persistence.core.domain.client_query_text import EXTENSION_NAMESPACES
 from rdf_persistence.core.domain.exceptions import (
     Forbidden,
     NotAcceptable,
@@ -32,8 +34,14 @@ from rdf_persistence.core.domain.generated.rp_core import RegistryKind
 from rdf_persistence.core.domain.media import TURTLE
 from rdf_persistence.core.domain.sparql import count, fill_terms, join, term, term_list
 from rdf_persistence.iris.services.iris import Iris
+from rdf_persistence.provenance.services.provenance import DELEGATION_PREDICATES
 from rdf_persistence.schema.services import template_terms
 from rdf_persistence.schema.services import vocabulary as v
+from rdf_persistence.schema.services.schema_annotations import ACTIVITY
+from rdf_persistence.schema.services.served_structure import (
+    internal_predicates,
+    stored_predicates,
+)
 from rdf_persistence.tenancy.services.tenancy import Tenancy
 
 EMPTY_GRAPH = "urn:rp:gated-sparql:no-graph"  # a graph no store holds: an empty dataset, never the whole database
@@ -51,6 +59,24 @@ ORDER BY ?graph LIMIT $cap
 _BUSY = "gated SPARQL is answering its most queries at once; retry"
 
 
+def served_predicates(view: SchemaView, classes: Iterable[ClassDefinition]) -> frozenset[str]:
+    """The predicates a query may name (D-31): those the graphs of a dataset state, but for what REST never shows.
+
+    The slots of the served ``classes`` and of the activities, a graph's bookkeeping, a service agent's
+    delegation, ``rdf:type`` and a list's two; not an ``internal`` slot, the relay's plumbing, or one the
+    store answers by code.
+    """
+    slots = stored_predicates(view, [*(str(cls.name) for cls in classes), ACTIVITY])
+    plain = (RDF.type, RDF.first, RDF.rest)
+    beside = map(str, (*plain, *v.BOOKKEEPING_PREDICATES, *DELEGATION_PREDICATES))
+    hidden = map(str, (*internal_predicates(view), *v.RELAY_PLUMBING))
+    return frozenset(
+        iri
+        for iri in slots.union(beside).difference(hidden)
+        if not iri.startswith(EXTENSION_NAMESPACES)
+    )
+
+
 class SparqlBounds(Protocol):
     """The bounds of a query: the generated ``SparqlSettings`` (an entrypoints model, which a service cannot import) has them."""
 
@@ -64,7 +90,7 @@ class GatedSparql:
     """Runs a client's SPARQL read within the graphs its caller may read (D-4).
 
     ``targets`` are the class IRIs of every served class and its descendants, the types a readable
-    aggregate's root has; ``refused_predicates`` the predicates a query may not name (D-2).
+    aggregate's root has; ``served_predicates`` the only predicates a query may name (D-31).
     """
 
     def __init__(
@@ -72,13 +98,13 @@ class GatedSparql:
         tenancy: Tenancy,
         iris: Iris,
         settings: SparqlBounds,
-        refused_predicates: frozenset[str],
+        served_predicates: frozenset[str],
         targets: frozenset[str],
     ) -> None:
         self._tenancy = tenancy
         self._iris = iris
         self._settings = settings
-        self.refused_predicates = refused_predicates
+        self.served_predicates = served_predicates
         self.targets = targets
         self._running = anyio.Semaphore(settings.max_concurrent)
 
@@ -121,7 +147,7 @@ class GatedSparql:
             raise StoreUnavailable(_BUSY) from None
         try:
             form, written = await anyio.to_thread.run_sync(
-                partial(check_client_query, text, refused_predicates=self.refused_predicates)
+                partial(check_client_query, text, served_predicates=self.served_predicates)
             )
             media = _MEDIA[form]
             _accepted(accept, media)

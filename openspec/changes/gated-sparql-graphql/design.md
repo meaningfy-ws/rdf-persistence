@@ -78,9 +78,10 @@ problem kind is added.
 ```python
 class QueryForm(StrEnum): SELECT = "select"; ASK = "ask"; CONSTRUCT = "construct"
 
-EXTENSION_NAMESPACES = ("urn:x-arq:", "java:", "http://jena.apache.org/", "http://jena.hpl.hp.com/")
+EXTENSION_NAMESPACES = ("urn:x-arq:", "java:", "http://jena.apache.org/", "http://jena.hpl.hp.com/",
+                        "http://www.opengis.net/", str(RDFS.member))
 
-def check_client_query(text: str, *, refused_predicates: frozenset[str]) -> tuple[QueryForm, str]: ...
+def check_client_query(text: str, *, served_predicates: frozenset[str]) -> tuple[QueryForm, str]: ...
 ```
 
 `check_client_query` writes the query again from its tokens ([D-30](#d-30)), runs `prepare_query` on
@@ -102,7 +103,7 @@ order:
 | 4 | a node named `ServiceGraphPattern` | `SERVICE is not run` |
 | 5 | a `BGP` triple whose predicate is a `Variable` | `a predicate must be an IRI, not a variable` |
 | 6 | a `NegatedPath` anywhere | `a negated property set is not run` |
-| 7 | a predicate IRI (in a triple or inside a path) in `refused_predicates` | `the predicate <iri> is not served` |
+| 7 | a predicate IRI (in a triple or inside a path) that is not in `served_predicates` ([D-31](#d-31)); named only when no other row applies | `the predicate <iri> is not served` |
 | 8 | any IRI of the query, once written in full, starts with one of `EXTENSION_NAMESPACES` | `the IRI <iri> names a store extension` |
 | 9 | a `MulPath` whose `mod` is `?` or `*` (a path that may match zero steps binds every node of a graph, literals included, without naming a predicate) | `a path that may match zero steps is not run; use +` |
 | 10 | the query declares a `BASE` (rdflib and Jena resolve a relative IRI under it differently, so a refused predicate could pass row 7) | `BASE is not accepted; write IRIs in full or with PREFIX` |
@@ -116,8 +117,9 @@ Rows 11 and 12 and an undeclared prefix are found while the text is written agai
 so they come first ([D-30](#d-30)). So does one limit: `the query is too long once its prefixed names
 are written in full`, past 1,048,576 characters.
 
-Rows 5, 6, 7 and 9 together mean a value is reached only through a predicate the query names, so
-row 7 is enough to keep a value out. Else it answers the form from the algebra's name
+Rows 5, 6, 7 and 9 together mean a query names every predicate it reads, and each is one the model
+serves. That keeps a value out only while the store answers those predicates from stored statements:
+row 8 refuses the ones a stock Fuseki answers by code. Else it answers the form from the algebra's name
 (`SelectQuery`, `AskQuery`, `ConstructQuery`). The parse error's own text is not passed on (row 1
 is one message), so no parser internals leak.
 
@@ -127,10 +129,10 @@ writes out values its `WHERE` bound, so a variable predicate there (`CONSTRUCT {
 is still refused, its pattern being the `WHERE`. Its tokens are checked as all others are, so rows 8,
 11, 12 and 14 apply to a template too.
 
-`refused_predicates` is built once by the kit, as strings: the keys of
+`served_predicates` is built once by the kit, as strings ([D-31](#d-31)). Never in it: the keys of
 `internal_predicates(kit.view)` (`schema/services/schema_structure.py:271`) and `RELAY_PLUMBING`
-(`schema/services/vocabulary.py:162`), the values REST never shows of a thing it does show. Not
-refused (gate fix B-1): `SESSION_FILLED_PREDICATES` (`:135`) holds `prov:wasAssociatedWith`
+(`schema/services/vocabulary.py:162`), the values REST never shows of a thing it does show. In it
+(gate fix B-1): `SESSION_FILLED_PREDICATES` (`:135`) holds `prov:wasAssociatedWith`
 (`model/rp_provenance.yaml:104-107`) and the activity's times, which S6's audit query needs, and
 which appear only in the provenance graph, already kept out of the dataset when anything is
 hidden (DEC-3); `BOOKKEEPING_PREDICATES` (`:109-111`) are `dcterms:created`, `modified`, `creator`,
@@ -187,7 +189,7 @@ async def query_within(
 
 **The gated call** (DEC-2, DEC-3, DEC-5, DEC-6). New module
 `rdf_persistence/api/services/gated_sparql.py`, class `GatedSparql(tenancy, iris, settings:
-SparqlSettings, refused_predicates: frozenset[str])`, built by the kit's constructor as
+SparqlSettings, served_predicates: frozenset[str])`, built by the kit's constructor as
 `kit.sparql`.
 
 - `admit(policy, caller, access, classes) -> Visibility`: `visibility =
@@ -200,7 +202,7 @@ SparqlSettings, refused_predicates: frozenset[str])`, built by the kit's constru
   1. A process-wide `anyio.Semaphore(max_concurrent)`, taken first and held to the end, so the
      parse (which holds `SPARQL_PARSER_LOCK`) is bounded too: when none is free at once,
      `StoreUnavailable("gated SPARQL is answering its most queries at once; retry")` (503).
-  2. `form, written = await anyio.to_thread.run_sync(check_client_query, text, refused_predicates)`
+  2. `form, written = await anyio.to_thread.run_sync(check_client_query, text, served_predicates)`
      (D-2).
   3. The media type: `SELECT`, `ASK` → `application/sparql-results+json`; `CONSTRUCT` →
      `text/turtle`; an `Accept` that admits neither the type nor `*/*` → `NotAcceptable` (406).
@@ -670,7 +672,8 @@ to keep the layers:
    is "anything", a malformed one `NotAcceptable`.
 5. An empty tenant (no readable aggregate graph) gives `[EMPTY_GRAPH]` without provenance (TC-1.5-3).
 6. The wiring is `api/entrypoints/kit_sparql.py` (`kit_wiring.py` is at its size ceiling, raised by
-   4); `kit.sparql.refused_predicates` is a public attribute. On the toy schema it holds
+   4); `kit.sparql.refused_predicates` is a public attribute (since [D-31](#d-31)
+   `kit.sparql.served_predicates`, its opposite). On the toy schema it holds
    `fileKey`, `databaseName`, `storeName`, `pendingSince`, `relayedAt`, `publicationFailed`.
 
 Undo: none.
@@ -809,6 +812,8 @@ row 10.
 
 ### D-29
 
+Superseded by D-30 for rows 11 to 14.
+
 **Stage 3, review and tester: five Critical ways past the check, fixed in the stage** (decided by the
 lead). The check reads the text with rdflib and Fuseki reads it again with Jena; where the two
 differ, a refused predicate, a `SERVICE` or a store function passed. Rows 11 to 15 of D-2 refuse
@@ -839,7 +844,7 @@ toolkit writes**; only that text reaches the store.
    its full IRI; a string is written again in one quoting; tokens are joined by one space.
 3. **Checked is what is sent.** rdflib parses the written text, and the walk permits only listed
    algebra nodes and paths; an unlisted one is refused. A function IRI is permitted for the XSD
-   casts only. Predicates in `refused_predicates` and IRIs of a store extension stay refused: they
+   casts only. Predicates outside `served_predicates` (D-31) and IRIs of a store extension stay refused: they
    are what the access policy hides, not a matter of syntax.
 
 As built (task 4.1): points 1 and 2 are `core/domain/client_query_text.py`, which also holds
@@ -850,6 +855,27 @@ were added against a text that costs too much: the written text has at most 1,04
 
 What stays unproven: that Jena reads these few token forms and the shared SPARQL 1.1 grammar as
 rdflib does. Undo: revert stage 4.
+
+### D-31
+
+**Stage 4: predicates are allow-listed** (owner's side, 2026-12-22, answer `A`). Review ran the
+written text on a stock Fuseki: `rdfs:member` and the GeoSPARQL relations are answered by code in
+the store and read values of refused predicates, and no list of such predicates is closed. So a
+query may name only the predicates the model serves, `rdf:type`, `rdf:first`, `rdf:rest` and the
+provenance graph's; every other predicate IRI is refused. This also covers the store's extension
+predicates. The endpoint is unreleased and off by default, so no public interface breaks. Undo:
+allow any predicate but the refused ones again.
+
+As built: `served_predicates(view, classes)` in `api/services/gated_sparql.py` takes the slots of the
+served classes and of `Activity`, with their descendants and owned parts (`stored_predicates`,
+`schema/services/served_structure.py`), `BOOKKEEPING_PREDICATES`, `DELEGATION_PREDICATES` (the four
+PROV predicates of an agent's delegation, no slots) and the three `rdf:` ones; it leaves out the
+internal slots, `RELAY_PLUMBING` and every IRI of `EXTENSION_NAMESPACES`, which now holds GeoSPARQL's
+namespace and `rdfs:member`. Row 7 is named last, so a query that breaks another rule too keeps that
+rule's message. The cost to a client: a predicate the model does not declare is refused, and so is
+any GeoSPARQL IRI, a datatype included. `surface_parity.feature` checks on written data that each
+predicate of the graphs a query reaches is served or kept back on purpose. Unproven: that a store
+answers no served predicate by code or inference.
 
 ### D-13
 

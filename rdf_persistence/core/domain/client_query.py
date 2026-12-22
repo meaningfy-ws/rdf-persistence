@@ -4,9 +4,9 @@ rdflib checks a query and the store runs it with Jena, so the store never reads 
 ``check_client_query`` cuts that text into the listed kinds of token, writes the query again from them
 (``client_query_text.write_query``), parses what it wrote once (``sparql_parsing.prepare_query``, under its lock), walks the
 algebra and answers the form and the written text. What is on no list, of tokens or of algebra nodes, is
-refused: it raises ``QueryRefused`` with the first message of D-2's table that applies. A value is reached
-only through a predicate the query names, so refusing the predicates in ``refused_predicates`` keeps those
-values out. The parse error's own text is never passed on.
+refused: it raises ``QueryRefused`` with the first message of D-2's table that applies. A query names only
+the predicates in ``served_predicates`` (D-31): any other may be one the store answers by code, from values
+the query does not name. The parse error's own text is never passed on.
 
 The walk is iterative: a deeply nested query must not raise ``RecursionError`` here.
 """
@@ -200,28 +200,28 @@ def _plain(predicate: object) -> object:
     return predicate
 
 
-def _served(predicate: object, refused: frozenset[str], note: Note) -> None:
+def _check_predicate(predicate: object, served: frozenset[str], note: Note) -> None:
     """Rows 5, 7 and 15 for the predicate of one triple, or one leaf of a path."""
     predicate = _plain(predicate)
     if isinstance(predicate, Variable):
         note(5, "a predicate must be an IRI, not a variable")
     elif isinstance(predicate, URIRef):
-        if str(predicate) in refused:  # a URIRef hashes unlike its str
+        if str(predicate) not in served:  # a URIRef hashes unlike its str
             note(7, f"the predicate {predicate} is not served")
     elif not isinstance(predicate, Path):  # the walk enters a Path
         note(15, _UNREADABLE)
 
 
-def _inspect_triples(entries: list, refused: frozenset[str], note: Note) -> None:
+def _inspect_triples(entries: list, served: frozenset[str], note: Note) -> None:
     """Rows 5, 7 and 15 for the predicates of (s, p, o) triples, or of untranslated runs of s, p, o, s, p, o."""
     for entry in entries:
         if len(entry) % 3:
             note(15, _UNREADABLE)
         for predicate in entry[1::3]:
-            _served(predicate, refused, note)
+            _check_predicate(predicate, served, note)
 
 
-def _inspect_path(path: Path, refused: frozenset[str], note: Note) -> list:
+def _inspect_path(path: Path, served: frozenset[str], note: Note) -> list:
     """Rows 6, 7, 9 and 15 for one path node; the nodes one step inside it."""
     if isinstance(path, NegatedPath):
         note(6, "a negated property set is not run")
@@ -229,7 +229,7 @@ def _inspect_path(path: Path, refused: frozenset[str], note: Note) -> list:
         note(9, "a path that may match zero steps is not run; use +")
     parts = _path_parts(path)
     for part in parts:
-        _served(part, refused, note)
+        _check_predicate(part, served, note)
     return parts
 
 
@@ -245,22 +245,22 @@ def _check_listed(node: CompValue, note: Note) -> None:
         note(15, _UNREADABLE)
 
 
-def _inspect_node(node: CompValue, refused: frozenset[str], note: Note) -> list:
+def _inspect_node(node: CompValue, served: frozenset[str], note: Note) -> list:
     """The rows one algebra node breaks; the values the walk goes on to."""
     _check_listed(node, note)
     if _TRIPLES in node:
-        _inspect_triples(node[_TRIPLES], refused, note)
+        _inspect_triples(node[_TRIPLES], served, note)
     skipped = (_EVALUATOR, _NOT_WALKED.get(node.name))
     # D-20: EXISTS keeps its translated pattern (with the filters nested in it) as an attribute, not an item
     return [v for key, v in (*node.items(), *vars(node).items()) if key not in skipped]
 
 
-def _inspect(node: object, refused: frozenset[str], note: Note) -> list:
+def _inspect(node: object, served: frozenset[str], note: Note) -> list:
     """The rows one value of the algebra breaks, and the values inside it."""
     if isinstance(node, Path):
-        return _inspect_path(node, refused, note)
+        return _inspect_path(node, served, note)
     if isinstance(node, CompValue):
-        return _inspect_node(node, refused, note)
+        return _inspect_node(node, served, note)
     if type(node) is dict:  # a row of VALUES
         return list(node.values())
     if isinstance(node, list | tuple):
@@ -270,11 +270,11 @@ def _inspect(node: object, refused: frozenset[str], note: Note) -> list:
     return []
 
 
-def check_client_query(text: str, *, refused_predicates: frozenset[str]) -> tuple[QueryForm, str]:
+def check_client_query(text: str, *, served_predicates: frozenset[str]) -> tuple[QueryForm, str]:
     """The form of a client's query and the text to send the store, which is the text checked.
 
     Raises:
-        QueryRefused: It names the first rule the query breaks (D-2's table order).
+        QueryRefused: It names the first rule the query breaks (D-2's table order, row 7 last).
     """
     found: dict[int, str] = {}
 
@@ -293,7 +293,8 @@ def check_client_query(text: str, *, refused_predicates: frozenset[str]) -> tupl
         note(3, "the service names the dataset; remove FROM and FROM NAMED")
     stack: list = [algebra]
     while stack:
-        stack.extend(_inspect(stack.pop(), refused_predicates, note))
+        stack.extend(_inspect(stack.pop(), served_predicates, note))
     if found:
-        raise QueryRefused(found[min(found)])
+        # row 7 last: another row says more of a predicate that breaks both, such as a relative IRI
+        raise QueryRefused(found[min(found, key=lambda row: (row == 7, row))])
     return _FORMS[algebra.name], written

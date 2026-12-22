@@ -7,9 +7,19 @@ them; a character that starts no listed token is refused. ``client_query`` check
 import re
 from collections.abc import Callable
 
+from rdflib import RDFS
+
 from rdf_persistence.core.domain.exceptions import QueryRefused
 
-EXTENSION_NAMESPACES = ("urn:x-arq:", "java:", "http://jena.apache.org/", "http://jena.hpl.hp.com/")
+# Jena's own, and what a stock Fuseki answers by code although it looks like data (D-31)
+EXTENSION_NAMESPACES = (
+    "urn:x-arq:",
+    "java:",
+    "http://jena.apache.org/",
+    "http://jena.hpl.hp.com/",
+    "http://www.opengis.net/",
+    str(RDFS.member),
+)
 NOT_A_QUERY = "only a SPARQL SELECT, ASK or CONSTRUCT query is run"
 MAX_WRITTEN = 2**20  # characters: a long prefix used often grows a text as the square of its size
 

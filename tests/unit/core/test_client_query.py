@@ -1,7 +1,7 @@
 """The checked subset of SPARQL a client may send (D-2): one table, a positive and a negative case per rule."""
 
 import pytest
-from rdflib import XSD
+from rdflib import DCTERMS, PROV, RDF, RDFS, SKOS, XSD
 
 from rdf_persistence.core.domain import client_query
 from rdf_persistence.core.domain.client_query import (
@@ -19,7 +19,16 @@ pytestmark = pytest.mark.spec(
 )
 
 RP = "https://meaningfy.ws/ns/rdf-persistence#"
-REFUSED = frozenset({f"{RP}fileKey", f"{RP}pendingSince", "urn:acme:vocab#secret"})
+GEO = "http://www.opengis.net/ont/geosparql#"
+SERVED = frozenset(
+    {
+        *map(str, (RDF.type, RDF.first, RDF.rest, SKOS.prefLabel)),
+        *map(str, (PROV.wasAssociatedWith, DCTERMS.creator)),
+        *(f"ex:{name}" for name in ("a", "b", "c", "p", "q", "r", "title")),
+        *("urn:y", "urn:v:", "urn:v:a.b", "urn:b:p%41:1", "http://other.example/fileKey"),
+        "http://a.example/v1.0/..p/q.?r=/../#s/../t",
+    }
+)
 PREFIXES = f"PREFIX rp: <{RP}> PREFIX prov: <http://www.w3.org/ns/prov#> PREFIX dcterms: <http://purl.org/dc/terms/> "
 
 NOT_A_QUERY = "only a SPARQL SELECT, ASK or CONSTRUCT query is run"
@@ -32,8 +41,12 @@ NO_ZERO_STEPS = "a path that may match zero steps is not run; use +"
 NO_BASE = "BASE is not accepted; write IRIs in full or with PREFIX"
 
 
-def not_served(name: str) -> str:
-    return f"the predicate {RP}{name} is not served"
+def not_served(name: str, namespace: str = RP) -> str:
+    return f"the predicate {namespace}{name} is not served"
+
+
+def extension(iri: str) -> str:
+    return f"the IRI {iri} names a store extension"
 
 
 NO_ESCAPE = "a \\u or \\U escape is not accepted; write the character itself"
@@ -339,6 +352,18 @@ CORPUS = [
         f"SELECT (EXISTS {{ ?s DISTINCT(<ex:p>) ?q }} AS ?v) WHERE {{ {T} }}",
         UNREADABLE,
     ),
+    # D-31: a predicate on no list; a stock Fuseki computes the first two from predicates it does not name
+    ("33-member", f"ASK {{ ?s <{RDFS.member}> ?o }}", extension(str(RDFS.member))),
+    ("33-geosparql", f"ASK {{ ?s <{GEO}sfWithin> ?o }}", extension(f"{GEO}sfWithin")),
+    ("33-container", f"ASK {{ ?s <{RDF['_1']}> ?o }}", not_served("_1", str(RDF))),
+    ("33-unknown", "ASK { ?s <ex:other> ?o }", not_served("ex:other", "")),
+    ("33-in-path", "ASK { ?s <ex:a>/^<ex:other>+ ?o }", not_served("ex:other", "")),
+    (
+        "33-projected",
+        f"SELECT (EXISTS {{ ?s <ex:other> ?q }} AS ?v) WHERE {{ {T} }}",
+        not_served("ex:other", ""),
+    ),
+    ("33-other-rule-first", "ASK { ?s <ex:other>* ?o }", NO_ZERO_STEPS),
 ]
 
 ONE_ARGUMENT = [
@@ -458,7 +483,7 @@ ACCEPTED = [*(text for _, text, form in CORPUS if form in {S, ASK, C}), *FEATURE
 
 
 def form_of(text: str) -> QueryForm:
-    return check_client_query(text, refused_predicates=REFUSED)[0]
+    return check_client_query(text, served_predicates=SERVED)[0]
 
 
 @pytest.mark.parametrize(("text", "expected"), [c[1:] for c in CORPUS], ids=[c[0] for c in CORPUS])
@@ -467,11 +492,17 @@ def test_the_corpus_is_answered_or_refused_as_the_table_says(text, expected):
         assert form_of(text) == expected, "the form of the query"
         return
     with pytest.raises(QueryRefused) as refusal:
-        check_client_query(text, refused_predicates=REFUSED)
+        check_client_query(text, served_predicates=SERVED)
     assert str(refusal.value) == expected, (
         "the first rule of the table that applies, with its own message"
     )
     assert isinstance(refusal.value, BadQuery), "a refusal is a bad query"
+
+
+@pytest.mark.parametrize("iri", [str(RDFS.member), f"{GEO}sfWithin"])
+def test_a_predicate_the_store_computes_is_refused_even_when_listed(iri):
+    with pytest.raises(QueryRefused, match="names a store extension"):
+        check_client_query(f"ASK {{ ?s <{iri}> ?o }}", served_predicates=SERVED | {iri})
 
 
 def test_an_exception_of_the_parser_is_one_message_without_its_text(monkeypatch):
@@ -482,7 +513,7 @@ def test_an_exception_of_the_parser_is_one_message_without_its_text(monkeypatch)
         client_query, "prepare_query", broken
     )  # X3: a fault no input of ours can produce
     with pytest.raises(QueryRefused) as refusal:
-        check_client_query("SELECT * WHERE { ?s <ex:p> ?o }", refused_predicates=REFUSED)
+        check_client_query("SELECT * WHERE { ?s <ex:p> ?o }", served_predicates=SERVED)
     assert str(refusal.value) == NOT_A_QUERY, "row 1's text, not the parser's"
     assert refusal.value.__cause__ is None
     assert refusal.value.__suppress_context__, (
@@ -513,7 +544,7 @@ def test_an_ordinary_read_is_accepted(text):
 
 def test_every_listed_node_is_used_by_an_accepted_query():
     reached: set[str] = set()
-    written = (check_client_query(t, refused_predicates=REFUSED)[1] for t in ACCEPTED + VOLATILE)
+    written = (check_client_query(t, served_predicates=SERVED)[1] for t in ACCEPTED + VOLATILE)
     stack: list = [prepare_query(text).algebra for text in written]
     while stack:
         node = stack.pop()
@@ -529,13 +560,13 @@ def test_every_listed_node_is_used_by_an_accepted_query():
 
 @pytest.mark.parametrize(("text", "written"), WRITTEN)
 def test_the_query_is_written_again_from_its_tokens(text, written):
-    assert check_client_query(text, refused_predicates=REFUSED) == (ASK, written)
+    assert check_client_query(text, served_predicates=SERVED) == (ASK, written)
 
 
 def test_a_written_query_is_written_as_itself():
     for text in ACCEPTED:
-        answer = check_client_query(text, refused_predicates=REFUSED)
-        assert check_client_query(answer[1], refused_predicates=REFUSED) == answer
+        answer = check_client_query(text, served_predicates=SERVED)
+        assert check_client_query(answer[1], served_predicates=SERVED) == answer
 
 
 def test_the_text_answered_is_the_one_that_was_parsed(monkeypatch):
@@ -546,7 +577,7 @@ def test_the_text_answered_is_the_one_that_was_parsed(monkeypatch):
         return prepare_query(text)
 
     monkeypatch.setattr(client_query, "prepare_query", recording)  # X2: no result shows which text
-    _, written = check_client_query(f"ASK {{ {T} }} # c", refused_predicates=REFUSED)
+    _, written = check_client_query(f"ASK {{ {T} }} # c", served_predicates=SERVED)
     assert [id(text) for text in parsed] == [id(written)], "one parse, of the text answered"
 
 
