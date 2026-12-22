@@ -1,7 +1,7 @@
 = Keep files
 :description: Keep files byte for byte per tenant, load RDF files into graphs and sweep unreferenced files.
 :page-quadrant: how-to
-:page-checked: 2026-12-20
+:page-checked: 2026-12-21
 :page-aliases: user-manual/files.adoc
 
 _How do I keep uploaded files?_
@@ -58,7 +58,7 @@ The toy library's `POST …/scan-files` does both:
 [source,python]
 ----
 from contextlib import suppress
-from rdf_persistence import limited_body
+from rdf_persistence.api import limited_body
 
 checked = await kit.require(request.headers.get("authorization"), t, Action.MODIFY)
 tenant = checked.caller_access.tenant

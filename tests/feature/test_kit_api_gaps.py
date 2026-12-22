@@ -16,19 +16,18 @@ from pytest_bdd import given, parsers, scenarios, then, when
 from rdf_persistence import (
     AccessRules,
     Action,
-    Authorised,
     Forbidden,
     IdentityNotWired,
     InvalidBody,
     InvalidWorkflow,
     NotFound,
-    ServiceKit,
     UnitOfWork,
     Workflows,
     aggregate_rules,
     load_role_definitions,
     service_view,
 )
+from rdf_persistence.api import Authorised, ServiceKit
 from rdf_persistence.collaboration.services.rule_types import AggregateReader
 from rdf_persistence.collaboration.services.workflow_states import state_iri
 from rdf_persistence.schema.services.schema import load_schema

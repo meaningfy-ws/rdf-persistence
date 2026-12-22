@@ -1,7 +1,7 @@
 = Generate the model from UML
 :description: How to write the LinkML schemas of a model from an Enterprise Architect .qea file with rp-uml2linkml: the prefixes file, the command and its options, the exit codes, the report, and the rp-generate run that follows.
 :page-quadrant: how-to
-:page-checked: 2026-12-07
+:page-checked: 2026-12-21
 
 _How do I get the LinkML of my model from an Enterprise Architect (EA) UML model? What does the
 converter write, what does it tell me, and what do I run next?_
@@ -479,7 +479,7 @@ those files to the service by their paths:
 ----
 from pathlib import Path
 
-from rdf_persistence import install_service
+from rdf_persistence.api import install_service
 
 from library.domain import generated
 

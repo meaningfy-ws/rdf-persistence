@@ -9,7 +9,8 @@ from collections.abc import AsyncIterator
 
 import pytest
 
-from rdf_persistence import RdfFormat, TenantCreate, TenantSummary
+from rdf_persistence import RdfFormat, TenantSummary
+from rdf_persistence.api import TenantCreate
 from rdf_persistence.testkit import assert_public_imports
 from tests.e2e.world import LIBRARIAN, World, dune, running_world
 from tests.fixtures.library.domain.generated.library import Library

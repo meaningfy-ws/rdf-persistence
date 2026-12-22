@@ -17,7 +17,7 @@ from urllib.parse import unquote, urlsplit
 
 from starlette.types import ASGIApp, Message, Scope
 
-from rdf_persistence.api.entrypoints.service import LIFESPAN_STARTED
+from rdf_persistence.core.domain.lifespan import LIFESPAN_STARTED
 from rdf_persistence.testkit.generated.rp_testkit import OpenedStream, StreamEvent
 
 SSE_MEDIA_TYPE = "text/event-stream"

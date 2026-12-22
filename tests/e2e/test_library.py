@@ -13,7 +13,8 @@ from pathlib import Path
 import pytest
 from rdflib import Graph
 
-from rdf_persistence import Grant, GrantSet, Page, TenantCreate, TenantSummary
+from rdf_persistence import Grant, GrantSet, Page, TenantSummary
+from rdf_persistence.api import TenantCreate
 from rdf_persistence.testkit import assert_isomorphic, assert_public_imports
 from tests.e2e.world import LIBRARIAN, World, dune, running_world
 from tests.fixtures.library.domain.generated.library import Library

@@ -12,6 +12,7 @@ ROOT = Path(__file__).parents[3]
 HEAVY = (
     "httpx",
     "anyio",
+    "fastapi",
     "rdf_persistence.api",
     "rdf_persistence.persistence.adapters",
     # `access` and `collaboration` hold generated domain packages now (domain-model-per-theme), which the
@@ -71,6 +72,15 @@ def test_importing_the_domain_or_a_generated_module_loads_nothing_heavy(module: 
         check=True,
     )
     assert result.stdout.strip() == "", f"importing {module} also loaded: {result.stdout.strip()}"
+
+
+@pytest.mark.spec("rp-package-boundaries", "The service kit has its own face", "the library alone")
+def test_importing_the_service_face_loads_no_fastapi() -> None:
+    probe = "import sys, rdf_persistence.api; print('fastapi' in sys.modules)"
+    result = subprocess.run(
+        [sys.executable, "-c", probe], cwd=ROOT, capture_output=True, text=True, check=True
+    )
+    assert result.stdout.strip() == "False"
 
 
 def test_a_lazy_name_is_loaded_on_first_use_and_then_kept() -> None:

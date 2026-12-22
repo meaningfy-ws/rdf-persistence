@@ -1,7 +1,7 @@
 = Give a resource a workflow
 :description: How to define a workflow in the schema's rp_workflows annotation, put an aggregate class under it, start the service with it, move an aggregate from state to state over HTTP or with Collaboration.transition, read its history, the errors, and the limits.
 :page-quadrant: how-to
-:page-checked: 2026-12-20
+:page-checked: 2026-12-21
 
 _How do I give a resource a workflow? Who may move it to the next state? Why is my write of the
 state refused? Where is the history? What happens when I change the workflow file?_
@@ -336,7 +336,7 @@ through the message bus (xref:howto/event-driven.adoc[React to changes]). `if_ve
 the aggregate as the client read it (see xref:architecture/commits.adoc[How commits and conflicts work]).
 The generic API sends it as the `ETag` of a read, so a route of yours can pass the `If-Match`
 value on, with `expected_version(request.headers.get("If-Match"))`
-(`from rdf_persistence import expected_version, matched_version`). It takes one strong entity tag
+(`from rdf_persistence.api import expected_version, matched_version`). It takes one strong entity tag
 (`"v3"`) and reads nothing. It raises `PreconditionRequired` (428) when the header is missing, empty or not a single
 entity tag (`*`, a list, or an unquoted `v3`), and `Conflict` (409) for a weak tag (`W/"v3"`),
 which never matches. To accept `*` or a list of tags, as the generic API does, await

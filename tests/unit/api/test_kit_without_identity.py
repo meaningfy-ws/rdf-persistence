@@ -4,7 +4,8 @@ import httpx
 import pytest
 from fastapi import FastAPI
 
-from rdf_persistence import NoIdentity, ServiceKit, install_service
+from rdf_persistence import NoIdentity
+from rdf_persistence.api import ServiceKit, install_service
 from rdf_persistence.testkit import FakeIdentity
 from tests.fixtures.library.domain import generated
 from tests.toy import REVIEW_WORKFLOW, TOY_MIGRATIONS, TOY_SCHEMA

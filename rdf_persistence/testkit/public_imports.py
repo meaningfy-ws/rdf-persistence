@@ -21,6 +21,9 @@ TOOL_MODULES = {
     "rdf_persistence_test_control": frozenset({"run_queue", "selection_data", "changed_tests"}),
     "rdf_persistence_generation": frozenset(),
 }
+# The service face, ``rdf_persistence.api``: public by its names, private by its modules (D-4).
+SERVICE_FACE = ("rdf_persistence", "api")
+SERVICE_FACE_DEPTH = 2
 BYTECODE_DIR = "__pycache__"
 SOURCE_SUFFIX = ".py"
 # In <package>.testkit.<module>, the dotted-name part that names the module.
@@ -61,7 +64,9 @@ def _from_names(node: ast.ImportFrom) -> Iterator[str]:
 def _is_private(name: str) -> bool:
     """True for a module of the toolkit other than a package, its ``testkit``, and the plugin path.
 
-    A name that is no module (a class imported from the package) is public.
+    A name that is no module (a class imported from the package) is public. The service face
+    ``rdf_persistence.api`` is public, and so are its names; its modules (``entrypoints``,
+    ``services``) are not.
     """
     parts = name.split(".")
     package = parts[0]
@@ -72,6 +77,10 @@ def _is_private(name: str) -> bool:
         testkit_modules = _submodules(package, PUBLIC_SUBPACKAGE)
         public = {PLUGIN_MODULES[package], *TOOL_MODULES.get(package, ())}
         return module in testkit_modules and module not in public
+    if (package, parts[1]) == SERVICE_FACE:
+        return len(parts) > SERVICE_FACE_DEPTH and parts[SERVICE_FACE_DEPTH] in _submodules(
+            package, parts[1]
+        )
     return parts[1] in _submodules(package)
 
 

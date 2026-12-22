@@ -6,17 +6,14 @@ from pydantic import ValidationError
 from rdf_persistence import (
     GrantSet,
     IriPolicy,
-    LabelUpdate,
     Page,
-    Problem,
-    ProblemKind,
     ServiceSettings,
-    TenantCreate,
     TenantDump,
     TenantState,
     TenantSummary,
     VerifiedCaller,
 )
+from rdf_persistence.api import LabelUpdate, Problem, ProblemKind, TenantCreate
 from rdf_persistence.api.entrypoints.environment import settings_from_env
 from rdf_persistence.api.entrypoints.generated import rp_api_entrypoints
 from tests.unit.builders import ALICE, TENANT, grant, tenant_access

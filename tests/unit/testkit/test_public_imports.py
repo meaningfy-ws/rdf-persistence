@@ -12,6 +12,8 @@ pytestmark = pytest.mark.spec("rp-package-boundaries", "Consumers use the public
 
 ALLOWED = [
     "from rdf_persistence import FusekiStore",
+    "from rdf_persistence.api import install_service",
+    "import rdf_persistence.api",
     "import rdf_persistence",
     "from rdf_persistence.testkit import access_token",
     "from rdf_persistence.testkit import TokenRefusedError",
@@ -37,7 +39,8 @@ REFUSED = [
     "import rdf_persistence.persistence.adapters.fuseki",
     "from rdf_persistence.iris.services import iris",
     "from rdf_persistence.api.entrypoints.service import install_service",
-    "from rdf_persistence import api",
+    "from rdf_persistence.api import entrypoints",
+    "from rdf_persistence.api.services import thing",
     "from rdf_persistence.testkit.exceptions import TokenRefusedError",
     "from rdf_persistence.testkit import exceptions",
     "import rdf_persistence.testkit.zitadel",

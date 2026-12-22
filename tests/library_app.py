@@ -22,10 +22,9 @@ from rdf_persistence import (
     TokenVerifier,
     UnitOfWork,
     generated_models,
-    install_service,
-    limited_body,
     load_role_definitions,
 )
+from rdf_persistence.api import install_service, limited_body
 from tests.fixtures.library.domain import generated
 from tests.fixtures.library.domain.generated import scans
 from tests.fixtures.library.domain.generated.scans import Scan

@@ -1,7 +1,7 @@
 """A consumer's technical module extends the toolkit's ``Problem`` (consumer-write-rules PD-1a to PD-4, PD-9).
 
 The toy's ``library_problems`` declares ``HeldKeyProblem`` (``is_a: Problem``). Its Python class
-inherits ``rdf_persistence.Problem``, its TypeScript interface holds every field of ``Problem`` (so
+inherits ``rdf_persistence.api.Problem``, its TypeScript interface holds every field of ``Problem`` (so
 it is assignable to it), a class the package does not export is refused, and so is a slot that
 shadows a field of the toolkit class.
 """
@@ -14,6 +14,7 @@ from pathlib import Path
 import pytest
 
 import rdf_persistence
+import rdf_persistence.api
 from rdf_persistence.schema.services.schema import load_schema
 from rdf_persistence.testkit import assert_public_imports
 from rdf_persistence_generation.exceptions import SchemaGenerationError
@@ -135,26 +136,29 @@ def test_the_generated_module_imports_problem_from_the_package(tmp_path: Path) -
     module.write_text(files["library_problems.py"], encoding="utf-8")
 
     assert_public_imports(module)
-    assert "from rdf_persistence import" in files["library_problems.py"], (
-        "Problem is not imported from the public package"
+    assert "from rdf_persistence.api import" in files["library_problems.py"], (
+        "Problem is not imported from the service face"
     )
-    assert "rdf_persistence.api" not in files["library_problems.py"], "a deep import of the toolkit"
+    assert "rdf_persistence.api." not in files["library_problems.py"], (
+        "a deep import of the toolkit"
+    )
 
 
 def test_the_root_imports_only_names_the_package_exports() -> None:
     files = {file.name: file.text for file in pydantic_split_render(TOY / TECHNICAL_SCHEMA)}
 
     for name, text in files.items():
-        imported = {
-            each
-            for node in ast.walk(ast.parse(text))
-            if isinstance(node, ast.ImportFrom) and node.module == "rdf_persistence"
-            for each in (alias.name for alias in node.names)
-        }
-        assert imported <= set(rdf_persistence.__all__), (
-            f"{name} imports what the package does not export: "
-            f"{sorted(imported - set(rdf_persistence.__all__))}"
-        )
+        for face in (rdf_persistence, rdf_persistence.api):
+            imported = {
+                each
+                for node in ast.walk(ast.parse(text))
+                if isinstance(node, ast.ImportFrom) and node.module == face.__name__
+                for each in (alias.name for alias in node.names)
+            }
+            assert imported <= set(face.__all__), (
+                f"{name} imports what {face.__name__} does not export: "
+                f"{sorted(imported - set(face.__all__))}"
+            )
 
 
 @pytest.mark.spec(
@@ -165,7 +169,7 @@ def test_the_root_imports_only_names_the_package_exports() -> None:
 def test_the_generated_class_inherits_the_toolkit_problem() -> None:
     from tests.fixtures.library.services.generated.library_problems import HeldKeyProblem
 
-    assert issubclass(HeldKeyProblem, rdf_persistence.Problem), "not a Problem"
+    assert issubclass(HeldKeyProblem, rdf_persistence.api.Problem), "not a Problem"
     problem = HeldKeyProblem(
         type="https://example.org/held",
         title="Held",
@@ -195,6 +199,7 @@ def test_a_class_the_package_does_not_export_is_refused(toy_copy: Path, break_to
     assert "HeldKeyProblem" in text, "the consumer class is not named"
     assert "InUseProblem" in text, "the toolkit class is not named"
     assert PROBLEM_MODULE in text, "the toolkit module is not named"
+    assert "which neither rdf_persistence nor rdf_persistence.api exports" in text, "old text"
 
 
 @pytest.mark.spec(

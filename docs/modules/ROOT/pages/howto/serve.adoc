@@ -1,7 +1,7 @@
 = Serve the application
 :description: Serve the generated API with FastAPI: the routes, the representations and the composition root.
 :page-quadrant: how-to
-:page-checked: 2026-12-09
+:page-checked: 2026-12-21
 :page-aliases: user-manual/serve.adoc
 
 _How do I serve it over HTTP?_
@@ -31,8 +31,8 @@ from rdf_persistence import (
     ServiceSettings,
     Store,
     TokenVerifier,
-    install_service,
 )
+from rdf_persistence.api import install_service
 
 from library.domain import generated
 

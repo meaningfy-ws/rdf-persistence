@@ -768,6 +768,7 @@ tests/generator/unit/test_ext_pydantic_split.py::test_a_consumer_module_with_a_p
 tests/generator/unit/test_ext_pydantic_split.py::test_a_consumer_root_with_a_package_imports_a_module_naming_another_from_it,requirement,rp-generation,"A module of another target is imported, not generated again",,high,marker
 tests/generator/unit/test_ext_pydantic_split.py::test_a_consumer_root_without_classes_beside_a_module_of_another_package_still_writes_its_module,requirement,rp-generation,"A module of another target is imported, not generated again",,medium,marker
 tests/generator/unit/test_ext_pydantic_split.py::test_a_consumer_run_does_not_check_a_module_naming_another_package,requirement,rp-generation,"A module of another target is imported, not generated again",,high,marker
+tests/generator/unit/test_ext_pydantic_split.py::test_a_consumer_run_imports_each_toolkit_technical_class_from_its_face,scenario,rp-generation,A consumer class extends a toolkit technical class the package exports,a consumer problem,high,marker
 tests/generator/unit/test_ext_pydantic_split.py::test_a_consumer_schema_importing_the_metamodels_access_module_imports_from_the_top_package,requirement,rp-generation,"A module of another target is imported, not generated again",,high,marker
 tests/generator/unit/test_ext_pydantic_split.py::test_a_field_an_unlabelled_class_relaxes_carries_a_type_ignore,requirement,rp-metamodel,Instances of aggregate roots and owned classes are described,,medium,marker
 tests/generator/unit/test_ext_pydantic_split.py::test_a_field_name_is_what_the_generator_names_the_field,requirement,rp-generation,A slot named by a Python keyword keeps its schema name on the wire,,high,marker
@@ -5871,9 +5872,19 @@ tests/unit/package/test_combined_artefacts.py::test_the_combined_set_holds_the_f
 tests/unit/package/test_deprecated_paths_removed.py::test_a_removed_shim_path_cannot_be_imported,scenario,rp-package-boundaries,"The public names survive the move, the old deep paths do not",a consumer's generated code before it regenerates,high,marker
 tests/unit/package/test_deprecated_paths_removed.py::test_mint_aggregate_iri_is_no_longer_a_public_name,requirement,rp-package-boundaries,"The public names survive the move, the old deep paths do not",,high,marker
 tests/unit/package/test_deprecated_paths_removed.py::test_mint_aggregate_iri_is_no_longer_in_the_iris_module,requirement,rp-package-boundaries,"The public names survive the move, the old deep paths do not",,medium,marker
+tests/unit/package/test_faces.py::test_a_moved_name_is_not_on_the_root,scenario,rp-package-boundaries,The service kit has its own face,a service name at the root,high,marker
+tests/unit/package/test_faces.py::test_no_name_is_on_both_faces,requirement,rp-package-boundaries,The service kit has its own face,,medium,marker
+tests/unit/package/test_faces.py::test_root_all_has_no_subpackage,requirement,rp-package-boundaries,The service kit has its own face,,medium,marker
+tests/unit/package/test_faces.py::test_root_all_is_eager_names_plus_table,requirement,rp-package-boundaries,The service kit has its own face,,medium,marker
+tests/unit/package/test_faces.py::test_root_block_equals_table,requirement,rp-package-boundaries,The service kit has its own face,,medium,marker
+tests/unit/package/test_faces.py::test_service_face_block_equals_table,requirement,rp-package-boundaries,The service kit has its own face,,medium,marker
+tests/unit/package/test_faces.py::test_service_face_lists_the_21_names_sorted,requirement,rp-package-boundaries,The service kit has its own face,,medium,marker
+tests/unit/package/test_faces.py::test_service_face_name_is_the_defining_object,requirement,rp-package-boundaries,The service kit has its own face,,medium,marker
+tests/unit/package/test_faces.py::test_service_face_unknown_name_raises,requirement,rp-package-boundaries,The service kit has its own face,,medium,marker
 tests/unit/package/test_lazy_exports.py::test_a_lazy_name_is_loaded_on_first_use_and_then_kept,capability,rp-package-boundaries,,,medium,marker
 tests/unit/package/test_lazy_exports.py::test_an_unknown_top_level_name_is_an_attribute_error,capability,rp-package-boundaries,,,medium,marker
 tests/unit/package/test_lazy_exports.py::test_importing_the_domain_or_a_generated_module_loads_nothing_heavy,capability,rp-package-boundaries,,,medium,marker
+tests/unit/package/test_lazy_exports.py::test_importing_the_service_face_loads_no_fastapi,scenario,rp-package-boundaries,The service kit has its own face,the library alone,high,marker
 tests/unit/package/test_lazy_exports.py::test_state_iri_is_exported_from_the_top_level,scenario,rp-service-api,A consumer builds a workflow state IRI through the public API,the top-level import,high,marker
 tests/unit/package/test_ledger_scope.py::test_only_the_ledger_writes_its_fields,requirement,rp-aggregate-store,A session reaches its store through one scope,,high,marker
 tests/unit/package/test_ledger_scope.py::test_the_planted_ledger_writes,requirement,rp-aggregate-store,A session reaches its store through one scope,,high,marker

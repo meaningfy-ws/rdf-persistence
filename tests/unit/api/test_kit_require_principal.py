@@ -2,8 +2,9 @@
 
 import pytest
 
-from rdf_persistence import Authorised, GrantSet
+from rdf_persistence import GrantSet
 from rdf_persistence.access.domain.generated.rp_access import Action, Grant, Prohibition
+from rdf_persistence.api import Authorised
 from rdf_persistence.core.domain.exceptions import (
     Forbidden,
     NotFound,

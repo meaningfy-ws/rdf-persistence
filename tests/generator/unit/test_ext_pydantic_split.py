@@ -40,7 +40,7 @@ from rdf_persistence_generation.schema_reading import generated_schemas
 from rdf_persistence_generation.steps.order import PYTHON_STEP
 from tests.generator.theme_map import THEME_OF_ROOT, theme_package
 
-from .golden import assert_matches_toy, run_toy
+from .golden import TOY, assert_matches_toy, run_toy
 
 pytestmark = pytest.mark.spec(
     "rp-generation", "LinkML is the single source of every model artefact", confidence="medium"
@@ -152,6 +152,22 @@ def test_an_application_run_imports_a_metamodel_class_from_the_public_package() 
     """TC-33: the public package is read from rp.yaml's public_package."""
     schema = load_schema(METAMODEL_DIR / "rp_core.yaml").schema
     assert metamodel_module(schema, toolkit=False) == "rdf_persistence", "rp.yaml's public_package"
+
+
+@pytest.mark.spec(
+    "rp-generation",
+    "A consumer class extends a toolkit technical class the package exports",
+    "a consumer problem",
+)
+def test_a_consumer_run_imports_each_toolkit_technical_class_from_its_face() -> None:
+    """D-5: an api-theme class comes from ``rdf_persistence.api``, a lower theme's from the root."""
+    files = {f.name: f.text for f in render_modules(TOY / "services/loan_checks_response.yaml")}
+    tree = ast.parse(files["loan_checks_response.py"])
+
+    assert "Authorised" in imports_from(tree, "rdf_persistence.api"), "an api class not on api"
+    assert "Authorised" not in imports_from(tree, "rdf_persistence"), "an api class on the root"
+    assert "AccountSummary" in imports_from(tree, "rdf_persistence"), "a lower class not on root"
+    assert "AccountSummary" not in imports_from(tree, "rdf_persistence.api"), "a lower class on api"
 
 
 @pytest.mark.spec(

@@ -12,10 +12,10 @@ from rdf_persistence import (
     FusekiStore,
     JwksTokenVerifier,
     S3FileStore,
-    ServiceKit,
     ZitadelIdentity,
     zitadel_roles_claim,
 )
+from rdf_persistence.api import ServiceKit
 from rdf_persistence.testkit import access_token
 from tests.fixtures.library.domain.generated.books import Book, Chapter, Genre, Note
 from tests.library_app import build_library_app, library_settings

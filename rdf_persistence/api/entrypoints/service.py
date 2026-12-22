@@ -19,10 +19,7 @@ from rdf_persistence.api.entrypoints.kit import ServiceKit
 from rdf_persistence.api.entrypoints.openapi import install_openapi
 from rdf_persistence.api.entrypoints.problems import install_problem_handlers
 from rdf_persistence.api.entrypoints.route_assembly import build_router, checked_families
-from rdf_persistence.api.entrypoints.service_startup import (
-    LIFESPAN_STARTED,
-    _run_at_startup,
-)
+from rdf_persistence.api.entrypoints.service_startup import _run_at_startup
 from rdf_persistence.api.services.file_hooks import FileHooks, FileValidator
 from rdf_persistence.collaboration.services.referrer_naming import located
 from rdf_persistence.collaboration.services.rule_types import (
@@ -32,6 +29,7 @@ from rdf_persistence.collaboration.services.rule_types import (
 )
 from rdf_persistence.collaboration.services.workflows import Workflows
 from rdf_persistence.core.domain.exceptions import InvalidIri
+from rdf_persistence.core.domain.lifespan import LIFESPAN_STARTED
 from rdf_persistence.events.services.events import EventBus
 from rdf_persistence.files.services.files import FileStore
 from rdf_persistence.iris.services.generated.rp_iris_services import ServiceSettings
