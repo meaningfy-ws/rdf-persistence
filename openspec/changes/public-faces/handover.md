@@ -3,7 +3,8 @@
 ## Done
 Stage 1 is built (tasks 1.1 to 1.9 of `tasks.md`): the `rdf_persistence.api` service face, the
 root's derived lists, the 21 names off the root, the generator and the testkit reading both faces,
-the docs. Gates on the head commit: `make check-all` and `make test-containers` green.
+the docs. Gates: `make check-all` green on 5e4ca51f2 (the PR head before this note line), `make test-containers`
+green on 50ea8fab2.
 - Delivery decisions D-2 to D-4 are in `evidence/decisions-log.md` (the plan drift, routing by
   export for `FileChange`/`FileCommit`, the contract's three ignored `TYPE_CHECKING` edges).
 - The review (correctness, design) found no Critical; its findings under the floor are issue #1174.
