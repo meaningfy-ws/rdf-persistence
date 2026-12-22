@@ -60,8 +60,8 @@ B9 writes the last two, so every surface DEC-13 names answers from one policy.
 1. **Gated SPARQL** (DEC-2 to DEC-6). A read-only endpoint per tenant runs the caller's query on
    the tenant's own database, with the SPARQL Protocol's own dataset parameters naming exactly the
    graphs the policy lets the caller read: the aggregate graphs that are not hidden, and the
-   provenance graph when nothing is hidden. The store's engine does the rest; the toolkit rewrites
-   no query. A checked subset keeps out what a dataset cannot: updates, federation, the query's own
+   provenance graph when nothing is hidden. The store's engine does the rest; the toolkit adds no
+   graph filter to a query. A checked subset keeps out what a dataset cannot: updates, federation, the query's own
    dataset, store extensions, and any pattern that could reach a value REST never shows.
    Time, answer size, query size, graph count and concurrency are bounded by settings. Off by
    default.
@@ -84,7 +84,8 @@ B9 writes the last two, so every surface DEC-13 names answers from one policy.
   per tenant (DEC-11), Q-6 yes (`version` field), Q-7 on for verified callers. Rejected: reshaping
   it as a second change (two PLANs on one surface, the same B5 contract written twice).
 - **DEC-2** (Q-B9-2 (a)) **SPARQL is gated by the Protocol's dataset, not by rewriting.**
-  The endpoint sends the caller's text unchanged to the tenant's database, with `default-graph-uri`
+  The endpoint sends the caller's query, written again from its checked tokens with its meaning
+  unchanged (design D-30), to the tenant's database, with `default-graph-uri`
   and `named-graph-uri` set to the permitted graphs (SPARQL 1.1 Protocol § 2.1.4); the store
   evaluates over that dataset only. Rejected: rewriting the query algebra with graph filters
   (rdflib's algebra-to-text is not a faithful round trip; the rewrite is ours to keep correct for
@@ -105,9 +106,8 @@ B9 writes the last two, so every surface DEC-13 names answers from one policy.
   set in a predicate position, a path that may match zero steps (`?`, `*`), a predicate REST never
   shows (an `internal` slot, the relay's plumbing), any IRI in the
   store's extension namespaces (`urn:x-arq:`, `java:`, Jena's ARQ and text namespaces), a
-  `BASE` declaration, a text the checking parser and the store read differently (a lone carriage
-  return, a `\u` escape, a backslash in a prefixed name, a relative IRI or one with a dot segment),
-  and anything the check cannot read. So a value
+  `BASE` declaration, a function other than an XSD cast, a relative IRI or one with a dot segment,
+  and any token or algebra node on no list (design D-30). So a value
   is reached only through a predicate the query names. Rejected: everything the store accepts
   (`?s ?p ?o` or `?s <p>* ?o` reads internal values such as a stored file's key, which no REST
   read shows).

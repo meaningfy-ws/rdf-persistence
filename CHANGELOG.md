@@ -73,8 +73,10 @@ What each version asks of you beyond regenerating is in the upgrade notes,
   `CONSTRUCT` only, for a caller who may read the whole tenant (an agent within its ceiling
   included). The store is given a dataset of the readable aggregate graphs, never the registry; a
   checked subset refuses updates, `DESCRIBE`, `FROM`, `SERVICE`, variable predicates, negated and
-  zero-length paths, internal predicates, store-extension IRIs, `BASE`, and any text its parser and
-  the store would read differently or it cannot check; timeout, answer size, query size, graph count and concurrency are bounded by the `sparql` settings. New port method
+  zero-length paths, internal predicates, store-extension IRIs, `BASE`, functions other than the XSD
+  casts, and whatever it cannot check; the store is sent only the query the toolkit writes again from
+  the checked parts, never the client's text. Timeout, answer size, query size, graph count and
+  concurrency are bounded by the `sparql` settings. New port method
   `Store.query_within` (see Changed); `QueryRefused`; `HttpAdapter.stream_bytes`; `kit.sparql`.
   Documented in the how-to "Let an administrator query a tenant in SPARQL"
   (`howto/gated-sparql.adoc`).

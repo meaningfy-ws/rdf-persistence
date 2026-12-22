@@ -1,7 +1,7 @@
 """The gated call of a client's SPARQL query (gated-sparql-graphql D-4).
 
 ``admit`` applies the access policy's answers, ``dataset`` names the graphs the caller may read, and
-``answer`` checks the query text, bounds how many run at once and runs it within that dataset. The
+``answer`` checks the query, bounds how many run at once and runs the checked text within that dataset. The
 dataset is the whole of what a query can reach: a graph not in it cannot be named by any text.
 """
 
@@ -120,7 +120,7 @@ class GatedSparql:
         except anyio.WouldBlock:
             raise StoreUnavailable(_BUSY) from None
         try:
-            form = await anyio.to_thread.run_sync(
+            form, written = await anyio.to_thread.run_sync(
                 partial(check_client_query, text, refused_predicates=self.refused_predicates)
             )
             media = _MEDIA[form]
@@ -130,7 +130,7 @@ class GatedSparql:
             store = await self._tenancy.store_of(tenant)
             return await store.query_within(
                 self._tenancy.database_of(tenant),
-                text,
+                written,  # never the client's text (D-30)
                 graphs=graphs,
                 accept=media,
                 timeout_seconds=self._settings.timeout_seconds,

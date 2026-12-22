@@ -1,10 +1,18 @@
 """The checked subset of SPARQL a client may send (D-2): one table, a positive and a negative case per rule."""
 
 import pytest
+from rdflib import XSD
 
 from rdf_persistence.core.domain import client_query
-from rdf_persistence.core.domain.client_query import ASK, CONSTRUCT, SELECT, check_client_query
+from rdf_persistence.core.domain.client_query import (
+    ASK,
+    CONSTRUCT,
+    SELECT,
+    QueryForm,
+    check_client_query,
+)
 from rdf_persistence.core.domain.exceptions import BadQuery, QueryRefused
+from rdf_persistence.core.domain.sparql_parsing import CompValue, prepare_query
 
 pytestmark = pytest.mark.spec(
     "rp-sparql-surface", "Gated SPARQL runs only a checked subset of queries", "a refused query"
@@ -28,7 +36,6 @@ def not_served(name: str) -> str:
     return f"the predicate {RP}{name} is not served"
 
 
-NO_LONE_CR = "a carriage return is accepted only before a line feed"
 NO_ESCAPE = "a \\u or \\U escape is not accepted; write the character itself"
 UNREADABLE = (
     "a part of the query cannot be checked; "
@@ -36,8 +43,15 @@ UNREADABLE = (
 )
 
 
-def no_backslash(iri: str) -> str:
-    return f"the prefixed name read as {iri} holds a backslash; write the IRI in full"
+def unknown_from(character: int) -> str:
+    return (
+        f"the query cannot be read from character {character} on; "
+        "write names in ASCII and without a backslash"
+    )
+
+
+def not_a_cast(iri: str) -> str:
+    return f"the function {iri} is not run; only the casts to an XSD datatype are"
 
 
 def unresolved(iri: str) -> str:
@@ -196,8 +210,8 @@ CORPUS = [
     ("24-prefix-only", f"{PREFIXES} SELECT * WHERE {{ {T} }}", S),
     ("24-base-literal", 'SELECT * WHERE { ?s <ex:p> "BASE" }', S),
     # D-29: texts rdflib and Jena read differently
-    ("25-cr-in-comment", f"SELECT * WHERE {{ #\r ?s ?p ?o .\n {T} }}", NO_LONE_CR),
-    ("25-cr-at-end", f"ASK {{ {T} }}\r", NO_LONE_CR),
+    ("25-cr-in-comment", f"SELECT * WHERE {{ #\r ?s ?p ?o .\n {T} }}", NO_VARIABLE),
+    ("25-cr-at-end", f"ASK {{ {T} }}\r", ASK),
     ("25-crlf", f"SELECT * # all\r\nWHERE {{\r\n {T} }}\r\n", S),
     ("26-escape-in-string", f'SELECT * WHERE {{ {T} FILTER(?o != "\\u0022) }} #") }}', NO_ESCAPE),
     ("26-escape-U8", f'SELECT * WHERE {{ {T} FILTER(?o != "\\U00000022) }} #") }}', NO_ESCAPE),
@@ -206,17 +220,17 @@ CORPUS = [
     (
         "27-local-escape",
         "PREFIX v: <urn:acme:vocab> SELECT * WHERE { ?s v:\\#secret ?o }",
-        no_backslash("urn:acme:vocab\\#secret"),
+        unknown_from(50),
     ),
     (
         "27-local-escape-in-path",
         "PREFIX v: <urn:acme:vocab> SELECT * WHERE { ?s <ex:a>/v:\\#secret+ ?o }",
-        no_backslash("urn:acme:vocab\\#secret"),
+        unknown_from(57),
     ),
     (
         "27-local-escape-function",
         f"PREFIX a: <http://jena.apache.org> SELECT (a:\\/f() AS ?v) WHERE {{ {T} }}",
-        no_backslash("http://jena.apache.org\\/f"),
+        unknown_from(46),
     ),
     (
         "28-dot-dot",
@@ -294,15 +308,163 @@ CORPUS = [
         "GROUP BY ?s HAVING(COUNT(DISTINCT ?o) > 1) ORDER BY DESC(?n) LIMIT 5 OFFSET 1",
         S,
     ),
+    # D-30: token forms outside the list
+    ("30-name-not-ascii", "ASK { ?s <ex:p> ?été }", unknown_from(18)),
+    ("30-no-break-space", f"ASK\xa0{{ {T} }}", unknown_from(4)),
+    ("30-escape-in-iri", "ASK { ?s <ex:\\p> ?o }", unknown_from(14)),
+    ("30-other-string-escape", 'ASK { ?s <ex:p> "\\a" }', unknown_from(17)),
+    ("30-open-string", 'ASK { ?s <ex:p> "a }', unknown_from(17)),
+    ("30-line-end-in-short-string", 'ASK { ?s <ex:p> "a\n" }', unknown_from(17)),
+    ("30-annotation-mark", "ASK { ?s <ex:p> ?o ~ <ex:r> }", unknown_from(20)),
+    ("30-quoted-triple", "ASK { << ?s <ex:p> ?o >> <ex:q> ?v }", NOT_A_QUERY),
+    ("30-unknown-prefix", "ASK { ?s foaf:name ?o }", NOT_A_QUERY),
+    ("30-iri-before-operator", f"ASK {{ {T} FILTER(?a<?b&&?c>?d) }}", unresolved("?b&&?c")),
+    # D-30: IRIs outside a pattern are read too
+    ("31-relative-datatype", 'ASK { ?s <ex:p> "a"^^<t> }', unresolved("t")),
+    ("31-relative-in-template", f"CONSTRUCT {{ ?s <p> ?o }} WHERE {{ {T} }}", unresolved("p")),
+    # D-30: algebra outside the list
+    ("32-function", f"ASK {{ {T} FILTER(<ex:f>(?o)) }}", not_a_cast("ex:f")),
+    (
+        "32-function-in-exists",
+        f"SELECT (EXISTS {{ {T} FILTER(<ex:f>(?o)) }} AS ?v) WHERE {{ {T} }}",
+        not_a_cast("ex:f"),
+    ),
+    (
+        "32-xsd-name-that-is-no-cast",
+        f"ASK {{ {T} FILTER(<{XSD}f>(?o)) }}",
+        not_a_cast(f"{XSD}f"),
+    ),
+    (
+        "32-distinct-path",
+        f"SELECT (EXISTS {{ ?s DISTINCT(<ex:p>) ?q }} AS ?v) WHERE {{ {T} }}",
+        UNREADABLE,
+    ),
 ]
+
+ONE_ARGUMENT = [
+    "STR",
+    "LANG",
+    "DATATYPE",
+    "IRI",
+    "URI",
+    "ABS",
+    "CEIL",
+    "FLOOR",
+    "ROUND",
+    "STRLEN",
+    "UCASE",
+    "LCASE",
+    "ENCODE_FOR_URI",
+    "MD5",
+    "SHA1",
+    "SHA256",
+    "SHA384",
+    "SHA512",
+    "isIRI",
+    "isURI",
+    "isBLANK",
+    "isLITERAL",
+    "isNUMERIC",
+]
+# Fuseki answers 500 to HOURS of a value that is no date, so the store test needs the cast
+ONE_DATE = ["YEAR", "MONTH", "DAY", "HOURS", "MINUTES", "SECONDS", "TIMEZONE", "TZ"]
+TWO_TEXTS = [
+    "LANGMATCHES",
+    "CONTAINS",
+    "STRSTARTS",
+    "STRENDS",
+    "STRBEFORE",
+    "STRAFTER",
+    "STRLANG",
+    "REGEX",
+]
+CASTS = ["boolean", "date", "dateTime", "decimal", "double", "float", "integer", "string", "time"]
+CALLS = [
+    *(f"{name}(?o)" for name in ONE_ARGUMENT),
+    *(f"{name}(<{XSD.dateTime}>(?o))" for name in ONE_DATE),
+    *(f'{name}(STR(?o), "a")' for name in TWO_TEXTS),
+    *(f"<{XSD[name]}>(?o)" for name in CASTS),
+    "BOUND(?o)",
+    'CONCAT(STR(?o), "a")',
+    "SUBSTR(STR(?o), 1, 2)",
+    'REPLACE(STR(?o), "a", "b", "i")',
+    "COALESCE(?o, 1)",
+    "IF(true, ?o, 1)",
+    f'STRDT("1", <{XSD.integer}>)',
+    "sameTerm(?s, ?o)",
+    "?o IN (1, 2)",
+    "?o NOT IN (1, 2)",
+    "!BOUND(?o) || ?o >= 1 && ?o <= 2",
+    "-?o + +?o * 2 / 4 - 1",
+    "NOT EXISTS { ?s <ex:q> ?q }",
+]
+# answers that differ from one run to the next: the store test cannot compare them
+RANDOM = ("RAND()", "NOW()", "UUID()", "STRUUID()", "BNODE()", "BNODE(STR(?o))")
+VOLATILE = [f"SELECT ({call} AS ?v) WHERE {{ {T} }}" for call in RANDOM]
+# ordinary SPARQL 1.1 reads, and the how-to's queries: all accepted
+FEATURES = [
+    *(f"SELECT ?s ({call} AS ?v) WHERE {{ {T} }}" for call in CALLS),
+    f"SELECT DISTINCT ?s WHERE {{ {T} OPTIONAL {{ ?s <ex:q> ?q }} FILTER(!BOUND(?q)) }}",
+    f"SELECT REDUCED ?s WHERE {{ {{ {T} }} UNION {{ ?s <ex:q> ?o }} }}",
+    f"SELECT * WHERE {{ {T} MINUS {{ ?s <ex:q> ?q }} BIND(?o AS ?w) }}",
+    f"SELECT * WHERE {{ {T} FILTER EXISTS {{ ?s <ex:q> ?q }} }}",
+    f"SELECT * WHERE {{ GRAPH ?g {{ {T} }} VALUES (?s ?o) {{ (<ex:s> UNDEF) }} }}",
+    f"SELECT * WHERE {{ {T} {{ SELECT ?s (COUNT(*) AS ?n) WHERE {{ {T} }} GROUP BY ?s }} }}",
+    f"SELECT ?s (COUNT(?o) AS ?a) (SUM(?o) AS ?b) (MIN(?o) AS ?c) (MAX(?o) AS ?d) (AVG(?o) AS ?e) "
+    f'(SAMPLE(?s) AS ?f) (GROUP_CONCAT(DISTINCT ?s; SEPARATOR=", ") AS ?g) WHERE {{ {T} }} '
+    "GROUP BY ?s HAVING (COUNT(*) > 0) ORDER BY DESC(?a) ?s LIMIT 10 OFFSET 0",
+    f"SELECT ?k WHERE {{ {T} }} GROUP BY (STR(?s) AS ?k) ORDER BY ASC(?k)",
+    f"CONSTRUCT {{ ?s <ex:made> [ <ex:of> ?o ] }} WHERE {{ {T} }}",
+    f"CONSTRUCT WHERE {{ {T} }}",
+    "SELECT * WHERE { ?s <ex:p>|<ex:q> ?o . ?z ^<ex:p>/<ex:q> ?w }",
+    "SELECT * WHERE { ?s ( <ex:p> | <ex:q> ) + ?o }",
+    f"SELECT * WHERE {{ {T} }} VALUES ?s {{ <ex:s> }}",
+    # an EXISTS outside FILTER and BIND keeps rdflib's parse nodes
+    f"SELECT (EXISTS {{ {T} OPTIONAL {{ ?s <ex:q> ?q }} MINUS {{ ?s <ex:r> ?r }} BIND(1 AS ?w) "
+    f"VALUES ?z {{ 1 }} {{ {T} }} UNION {{ GRAPH ?g {{ {T} }} }} }} AS ?v) WHERE {{ {T} }}",
+    f"SELECT (EXISTS {{ SELECT ?s (COUNT(*) AS ?n) WHERE {{ {T} }} GROUP BY ?s (STR(?s) AS ?k) "
+    "HAVING(COUNT(*) > 0) ORDER BY ?s LIMIT 1 VALUES ?s { <ex:s> } } AS ?v) "
+    f"WHERE {{ {T} }}",
+    "SELECT ?t WHERE { ?b a <http://purl.org/ontology/bibo/Book> ; "
+    "<http://www.w3.org/2004/02/skos/core#prefLabel> ?t }",
+    "PREFIX prov: <http://www.w3.org/ns/prov#>\n"
+    "SELECT ?activity ?user WHERE { GRAPH ?g { ?activity prov:wasAssociatedWith ?user } }",
+]
+# (the text a client sends, the text the store reads)
+WRITTEN = [
+    (
+        f"PREFIX xsd: <{XSD}> # v:x\r\nprefix v: <urn:v:> ASK{{?s v:a.b ?o.?o v: 'x'^^xsd:string}}#end",
+        f'ASK {{ ?s <urn:v:a.b> ?o . ?o <urn:v:> "x"^^<{XSD.string}> }}',
+    ),
+    (
+        "PREFIX v: <urn:a:> PREFIX v: <urn:b:> ASK {?s v:p%41:1 _:b.1}",
+        "ASK { ?s <urn:b:p%41:1> _:b.1 }",
+    ),
+    (
+        r"""ASK {?s a 'a\"b', "a\'b"@en-GB, '''c''d\n\t''', ''}""",
+        r"""ASK { ?s a "a\"b" , "a'b"@en-GB , "c''d\n\t" , "" }""",
+    ),
+    ('ASK {?s a """e""f\r\n\\\\ g"""}', r'ASK { ?s a "e\"\"f\r\n\\ g" }'),
+    (r"ASK {?s a 'é # \b\f'}", r'ASK { ?s a "é # \b\f" }'),
+    ("ASK {?s <ex:p> ?a,?b FILTER(?a<?b)}", "ASK { ?s <ex:p> ?a , ?b FILTER ( ?a < ?b ) }"),
+    (
+        "ASK {?s <ex:p> 1. ?s <ex:p> .5,1.5e-3,-2,+1.e1}",
+        "ASK { ?s <ex:p> 1 . ?s <ex:p> .5 , 1.5e-3 , -2 , +1.e1 }",
+    ),
+    ("ASK {?s <ex:p> $a FILTER(?a-1<=2)}", "ASK { ?s <ex:p> $a FILTER ( ?a -1 <= 2 ) }"),
+    ("ASK {?s <ex:p> /^<ex:q> # c\n + ?o}", "ASK { ?s <ex:p> / ^ <ex:q>+ ?o }"),
+]
+ACCEPTED = [*(text for _, text, form in CORPUS if form in {S, ASK, C}), *FEATURES]
+
+
+def form_of(text: str) -> QueryForm:
+    return check_client_query(text, refused_predicates=REFUSED)[0]
 
 
 @pytest.mark.parametrize(("text", "expected"), [c[1:] for c in CORPUS], ids=[c[0] for c in CORPUS])
 def test_the_corpus_is_answered_or_refused_as_the_table_says(text, expected):
     if expected in {SELECT, ASK, CONSTRUCT}:
-        assert check_client_query(text, refused_predicates=REFUSED) == expected, (
-            "the form of the query"
-        )
+        assert form_of(text) == expected, "the form of the query"
         return
     with pytest.raises(QueryRefused) as refusal:
         check_client_query(text, refused_predicates=REFUSED)
@@ -336,9 +498,81 @@ def test_the_worst_text_of_16_kib_is_answered_in_time():
     assert len(text) < 16 * 1024, "the text is within 16 KiB"
     started = time.perf_counter()
     try:
-        answer = check_client_query(text, refused_predicates=REFUSED)
+        answer = form_of(text)
     except QueryRefused as refusal:
         answer = str(refusal)
     elapsed = time.perf_counter() - started
     print(f"RECORD TC-1.3-17: {len(text)} bytes, {elapsed:.2f} s, answer {answer!r}")
     assert answer in {SELECT, NOT_A_QUERY}, "answered, not crashed"
+
+
+@pytest.mark.parametrize("text", [*FEATURES, *VOLATILE])
+def test_an_ordinary_read_is_accepted(text):
+    assert form_of(text) in {SELECT, CONSTRUCT}
+
+
+def test_every_listed_node_is_used_by_an_accepted_query():
+    reached: set[str] = set()
+    written = (check_client_query(t, refused_predicates=REFUSED)[1] for t in ACCEPTED + VOLATILE)
+    stack: list = [prepare_query(text).algebra for text in written]
+    while stack:
+        node = stack.pop()
+        if isinstance(node, CompValue):
+            reached.add(node.name)
+            stack.extend(value for key, value in vars(node).items() if key != "_evalfn")
+        if isinstance(node, dict):
+            stack.extend(node.values())
+        elif isinstance(node, list | tuple):
+            stack.extend(node)
+    assert reached - {"Function"} == client_query.READ_NODES, "no node is listed without a use"
+
+
+@pytest.mark.parametrize(("text", "written"), WRITTEN)
+def test_the_query_is_written_again_from_its_tokens(text, written):
+    assert check_client_query(text, refused_predicates=REFUSED) == (ASK, written)
+
+
+def test_a_written_query_is_written_as_itself():
+    for text in ACCEPTED:
+        answer = check_client_query(text, refused_predicates=REFUSED)
+        assert check_client_query(answer[1], refused_predicates=REFUSED) == answer
+
+
+def test_the_text_answered_is_the_one_that_was_parsed(monkeypatch):
+    parsed = []
+
+    def recording(text):
+        parsed.append(text)
+        return prepare_query(text)
+
+    monkeypatch.setattr(client_query, "prepare_query", recording)  # X2: no result shows which text
+    _, written = check_client_query(f"ASK {{ {T} }} # c", refused_predicates=REFUSED)
+    assert [id(text) for text in parsed] == [id(written)], "one parse, of the text answered"
+
+
+def test_an_algebra_node_outside_the_list_is_refused(monkeypatch):
+    def unlisted(text):
+        query = prepare_query(text)
+        query.algebra["p"] = CompValue("Lateral", p=query.algebra["p"])
+        return query
+
+    monkeypatch.setattr(client_query, "prepare_query", unlisted)  # X3: a node rdflib does not make
+    with pytest.raises(QueryRefused) as refusal:
+        form_of(f"ASK {{ {T} }}")
+    assert str(refusal.value) == UNREADABLE
+
+
+def test_a_text_is_cut_into_tokens_in_linear_time():
+    import time
+
+    started = time.perf_counter()
+    with pytest.raises(QueryRefused):
+        form_of("a-" * 25_000 + "\\")  # the backslash stops it before the parse
+    assert time.perf_counter() - started < 5, "a quadratic scan of 50 kB takes some 20 s"
+
+
+def test_prefixes_cannot_grow_a_text_without_bound():
+    text = f"PREFIX v: <urn:{'x' * 8000}> ASK {{ ?s a {'v:,' * 2700} v: }}"
+    assert len(text) < 17 * 1024
+    with pytest.raises(QueryRefused, match="too long once its prefixed names are written in full"):
+        form_of(text)

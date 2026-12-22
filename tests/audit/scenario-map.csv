@@ -2035,6 +2035,7 @@ tests/integration/store/test_catalogue_search.py::test_fuseki_conforms_on_hidden
 tests/integration/store/test_catalogue_search.py::test_fuseki_conforms_on_labels_first,scenario,rp-catalogue,"Search reads by language, orders and pages",labels holding every word come first,high,marker
 tests/integration/store/test_catalogue_search.py::test_fuseki_conforms_on_language,scenario,rp-catalogue,"Search reads by language, orders and pages",a language narrows the values read,high,marker
 tests/integration/store/test_catalogue_search.py::test_fuseki_conforms_on_paging,scenario,rp-catalogue,"Search reads by language, orders and pages",paged within the window,high,marker
+tests/integration/store/test_client_query_differential.py::test_an_accepted_query_answers_as_the_client_s_text,scenario,rp-sparql-surface,Gated SPARQL runs only a checked subset of queries,a refused query,high,marker
 tests/integration/store/test_client_query_differential.py::test_an_accepted_query_calls_no_service,scenario,rp-sparql-surface,Gated SPARQL runs only a checked subset of queries,a refused query,high,marker
 tests/integration/store/test_client_query_differential.py::test_an_accepted_query_calls_no_store_extension,scenario,rp-sparql-surface,Gated SPARQL runs only a checked subset of queries,a refused query,high,marker
 tests/integration/store/test_client_query_differential.py::test_an_accepted_query_reads_no_refused_predicate,scenario,rp-sparql-surface,Gated SPARQL runs only a checked subset of queries,a refused query,high,marker
@@ -3026,6 +3027,7 @@ tests/unit/api/test_gated_sparql.py::test_dataset_of_an_empty_tenant_is_the_no_g
 tests/unit/api/test_gated_sparql.py::test_dataset_past_max_graphs_is_refused,scenario,rp-sparql-surface,Gated SPARQL bounds what a query costs,a limit,high,marker
 tests/unit/api/test_gated_sparql.py::test_dataset_text_is_built_from_terms_only,scenario,rp-sparql-surface,A gated SPARQL endpoint answers from the graphs the caller may read,an editor queries every book,high,marker
 tests/unit/api/test_gated_sparql.py::test_the_refused_predicates_are_the_internal_and_relay_ones,scenario,rp-sparql-surface,Gated SPARQL runs only a checked subset of queries,a refused query,high,marker
+tests/unit/api/test_gated_sparql.py::test_the_store_reads_the_query_the_toolkit_wrote,scenario,rp-sparql-surface,Gated SPARQL runs only a checked subset of queries,a refused query,high,marker
 tests/unit/api/test_graphql_adversarial.py::test_a_cycle_hidden_behind_an_unused_fragment_is_refused,requirement,rp-graphql-surface,GraphQL bounds what a request costs,,high,marker
 tests/unit/api/test_graphql_adversarial.py::test_a_filter_on_a_protected_slot_tells_no_more_than_rest_s,requirement,rp-graphql-surface,GraphQL reads pass the same access check as the HTTP API,,high,marker
 tests/unit/api/test_graphql_adversarial.py::test_a_fragment_fan_out_over_root_fields_is_refused,requirement,rp-graphql-surface,GraphQL bounds what a request costs,,high,marker
@@ -5204,8 +5206,16 @@ tests/unit/core/test_annotations.py::test_only_comment_is_extensible,scenario,rp
 tests/unit/core/test_annotations.py::test_rp_delete_with_referenced_is_an_annotation_the_toolkit_reads,requirement,rp-metamodel,A root may depend on another root,,high,marker
 tests/unit/core/test_annotations.py::test_rp_dependent_on_is_an_annotation_the_toolkit_reads,requirement,rp-metamodel,A root may depend on another root,,high,marker
 tests/unit/core/test_annotations.py::test_the_extension_tags_are_annotations_the_toolkit_reads,requirement,rp-metamodel,A toolkit class says whether a consumer may extend it,,high,marker
+tests/unit/core/test_client_query.py::test_a_text_is_cut_into_tokens_in_linear_time,scenario,rp-sparql-surface,Gated SPARQL runs only a checked subset of queries,a refused query,high,marker
+tests/unit/core/test_client_query.py::test_a_written_query_is_written_as_itself,scenario,rp-sparql-surface,Gated SPARQL runs only a checked subset of queries,a refused query,high,marker
+tests/unit/core/test_client_query.py::test_an_algebra_node_outside_the_list_is_refused,scenario,rp-sparql-surface,Gated SPARQL runs only a checked subset of queries,a refused query,high,marker
 tests/unit/core/test_client_query.py::test_an_exception_of_the_parser_is_one_message_without_its_text,scenario,rp-sparql-surface,Gated SPARQL runs only a checked subset of queries,a refused query,high,marker
+tests/unit/core/test_client_query.py::test_an_ordinary_read_is_accepted,scenario,rp-sparql-surface,Gated SPARQL runs only a checked subset of queries,a refused query,high,marker
+tests/unit/core/test_client_query.py::test_every_listed_node_is_used_by_an_accepted_query,scenario,rp-sparql-surface,Gated SPARQL runs only a checked subset of queries,a refused query,high,marker
+tests/unit/core/test_client_query.py::test_prefixes_cannot_grow_a_text_without_bound,scenario,rp-sparql-surface,Gated SPARQL runs only a checked subset of queries,a refused query,high,marker
 tests/unit/core/test_client_query.py::test_the_corpus_is_answered_or_refused_as_the_table_says,scenario,rp-sparql-surface,Gated SPARQL runs only a checked subset of queries,a refused query,high,marker
+tests/unit/core/test_client_query.py::test_the_query_is_written_again_from_its_tokens,scenario,rp-sparql-surface,Gated SPARQL runs only a checked subset of queries,a refused query,high,marker
+tests/unit/core/test_client_query.py::test_the_text_answered_is_the_one_that_was_parsed,scenario,rp-sparql-surface,Gated SPARQL runs only a checked subset of queries,a refused query,high,marker
 tests/unit/core/test_client_query.py::test_the_worst_text_of_16_kib_is_answered_in_time,scenario,rp-sparql-surface,Gated SPARQL runs only a checked subset of queries,a refused query,high,marker
 tests/unit/core/test_exceptions.py::test_a_conflict_names_the_roots_that_conflict_and_defaults_to_none,requirement,rp-aggregate-store,Several aggregates of one tenant commit atomically,,medium,marker
 tests/unit/core/test_exceptions.py::test_a_failed_migration_keeps_the_schema_the_migration_and_the_cause_apart,capability,rp-schema-migrations,,,medium,marker

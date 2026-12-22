@@ -252,6 +252,13 @@ async def test_a_refused_query_never_reaches_the_store(world: World) -> None:  #
     assert world.store.sent("query_within") == [], "no store call"
 
 
+@pytest.mark.spec("rp-sparql-surface", CHECKED, "a refused query")
+async def test_the_store_reads_the_query_the_toolkit_wrote(world: World) -> None:  # TC-4.1-3
+    text = "# mine\nPREFIX v: <urn:v:> SELECT ?s WHERE { ?s v:p 'x' }"
+    await world.sparql.answer(world.access, everything(world), text, None)
+    assert world.store.sent("query_within") == ['SELECT ?s WHERE { ?s <urn:v:p> "x" }']
+
+
 @pytest.mark.spec("rp-sparql-surface", BOUNDED, "a limit")
 async def test_a_second_query_while_one_waits_on_the_store_is_unavailable(
     world: World,
