@@ -93,18 +93,18 @@
 
 ## Delivery decisions
 
-- D-10 · stage 1 works on `feature/second-store` in one EPIC worktree, not `feat/second-store-<n>`
+- 2026-12-22 · D-10 · stage 1 works on `feature/second-store` in one EPIC worktree, not `feat/second-store-<n>`
   as `tasks.md`'s preamble says: the branch rule of `meaningfy-git-workflow` allows no `feat/`
   prefix. Undo: rename the branch before the PR merges.
-- D-11 · task 1.1 found that `tests/audit/scenario-map.csv` is generated (`make scenario-map`) and
+- 2026-12-22 · D-11 · task 1.1 found that `tests/audit/scenario-map.csv` is generated (`make scenario-map`) and
   keyed without parameter ids. Stage 6 runs that target and edits no row by hand (D-6 and the
   `tasks.md` preamble say otherwise). Undo: none needed, no code yet.
-- D-12 · the CRITICAL impact of `Store`, `ToolkitStore` and `TracedStore` (152 symbols) is the
+- 2026-12-22 · D-12 · the CRITICAL impact of `Store`, `ToolkitStore` and `TracedStore` (152 symbols) is the
   port change the EPIC is for (RISK-3, accepted); reported to the owner, not a stop by itself.
 - 2026-12-22 · stage 1 · spike: S-1 to S-5 and S-9 to S-11 pass, S-8 licence passes, **S-6 and S-7
   fail** (`spike.md`). By task 1.2's rule the EPIC is stopped until the owner records go or stop
   (task 1.3); the question is under Open in `handover.md`.
-- D-13 · the stage check found the S-6 reductions misreported (the `FILTER` had been dropped) and an
+- 2026-12-22 · D-13 · the stage check found the S-6 reductions misreported (the `FILTER` had been dropped) and an
   S-7 server setting untried; one fix run. S-6: only the `CONCAT(STRUUID(), …)` rewrite gives
   distinct tokens on both stores; S-7: the setting changed nothing. Both verdicts stay.
 - Upstream (this repository): two faults in `query_within` found by the spike, filed as issues.
