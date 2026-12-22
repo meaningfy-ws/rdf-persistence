@@ -1,4 +1,4 @@
-"""The any-of filter and the stamp sort of a listing, as their SPARQL runs on a real Fuseki (listing-queries TC-13)."""
+"""The any-of filter, the stamp sort and the member join of a listing, as their SPARQL runs on a real Fuseki (listing-queries TC-13)."""
 
 import statistics
 import time
@@ -8,6 +8,10 @@ from collections.abc import AsyncIterator
 import pytest
 from rdflib import RDF, SKOS, XSD, Literal, URIRef
 
+from rdf_persistence.core.domain.generated.rp_core import RegistryKind
+from rdf_persistence.core.domain.sparql import term
+from rdf_persistence.iris.domain.layout import graph_iri
+from rdf_persistence.iris.services.iris import DEFAULT_IRIS
 from rdf_persistence.persistence.adapters.fuseki import FusekiStore
 from rdf_persistence.persistence.services.catalogue import CataloguePage
 from rdf_persistence.persistence.services.generated.rp_persistence_services import (
@@ -16,13 +20,16 @@ from rdf_persistence.persistence.services.generated.rp_persistence_services impo
     ListPlan,
     ListProjection,
     ListRequest,
+    MemberJoin,
+    MemberSource,
 )
 from rdf_persistence.persistence.services.listing import Listings
 from rdf_persistence.persistence.services.session import Session
+from rdf_persistence.schema.services import vocabulary as v
 from rdf_persistence.schema.services.schema import load_schema
 from rdf_persistence.schema.services.vocabulary import CREATED, MODIFIED
-from tests.integration.store.sessions import BOOK, book, session_for, title
-from tests.toy import AUTHOR, TITLE, TOY_SCHEMA, WRITTEN_BY, author_iri
+from tests.integration.store.sessions import BOOK, TENANT, book, session_for, title
+from tests.toy import AUTHOR, TITLE, TOY_SCHEMA, WRITTEN_BY, author_iri, shelf_iri
 
 ANY_OF = ("rp-service-api", "A listing filter takes any of several values of one slot")
 HELD_BY = ("rp-service-api", "A listing filters by the collections that hold its aggregates")
@@ -287,3 +294,57 @@ async def test_a_summary_page_shows_created_as_a_date_time_and_no_modified_on_an
         assert isinstance(created, Literal), f"{root} shows its creation time"
         assert created.datatype == XSD.dateTime, f"{root}'s creation time is a date and time"
         assert (URIRef(root), MODIFIED, None) not in graph, f"{root} was never changed"
+
+
+SHELF = URIRef("https://example.org/ns/library#Shelf")
+
+
+async def shelf_naming(session: Session, *members: URIRef | Literal) -> str:
+    """A shelf whose ``has_part`` is ``members``; returns its IRI."""
+    iri = shelf_iri(1)
+    root = URIRef(iri)
+    await session.add_graph(
+        iri, [(root, RDF.type, SHELF), *((root, v.HAS_PART, member) for member in members)]
+    )
+    return iri
+
+
+@pytest.mark.spec(*HELD_BY)
+@pytest.mark.parametrize("projection", PROJECTIONS, ids=lambda p: p.value)
+@pytest.mark.parametrize(
+    ("side", "expected"),
+    [("held_join", [3]), ("excluded_join", [2, 4])],
+    ids=["held", "excluded"],
+)
+async def test_the_joined_page_neither_holds_nor_leaves_out_a_member_whose_own_graph_is_hidden(
+    shelf, store, projection, side, expected
+):
+    """Books 1, 2 and 3 are on the shelf; the own graphs of 1 and 2 are hidden, and 2 is also typed
+    in a second graph, so it is listed, but counts as no member (D-1, INV-2)."""
+    iri = await shelf_naming(shelf, *(URIRef(book(n)) for n in (1, 2, 3)))
+    root, extra = URIRef(book(2)), URIRef("https://example.org/second-graph")
+    await store.update(
+        shelf.database,
+        f"INSERT DATA {{ GRAPH {term(extra)} {{ {term(root)} {term(RDF.type)} {term(BOOK)} }} "
+        f"GRAPH {term(DEFAULT_IRIS.registry(TENANT))} {{ {term(extra)} {term(v.REGISTRY_KIND)} "
+        f"{term(v.REGISTRY_KIND_IRIS[RegistryKind.AGGREGATE])} ; "
+        f"{term(v.REGISTRY_OWNED_BY)} {term(root)} }} }}",
+    )
+    source = MemberSource(source_collection=iri, source_graph=str(graph_iri(iri)))
+    limit = 50 if projection is ListProjection.IRI else 1  # an iri page gives no cursor
+    plan = plan_of(projection, limit=limit).replaced(
+        hidden_graphs=[str(graph_iri(book(n))) for n in (1, 2)],
+        **{side: MemberJoin(join_sources=[source])},
+    )
+    pages = await read_pages(shelf, plan)
+    assert numbers(pages) == expected, "the pages by cursor"
+    assert {page.total for page in pages} == {len(expected)}, "the total on every page"
+
+
+@pytest.mark.spec(*HELD_BY)
+async def test_head_graph_samples_the_literal_of_a_shelf_that_holds_one_among_iris(empty):
+    loose = Literal("loose")
+    iri = await shelf_naming(empty, *(URIRef(book(n)) for n in range(1, 21)), loose)
+    graph, _, _ = await empty.head_graph(iri, sample=v.HAS_PART)
+    assert list(graph.objects(URIRef(iri), v.HAS_PART)) == [loose], "one sample, the literal"
+    assert (URIRef(iri), RDF.type, SHELF) in graph, "the other statements are read"
