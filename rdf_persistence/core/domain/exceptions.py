@@ -144,6 +144,10 @@ class BadQuery(PersistenceError):
     """The store refused the SPARQL text as malformed."""
 
 
+class QueryRefused(BadQuery):
+    """A client's SPARQL query is outside what the service runs, or passed a limit; the message says which."""
+
+
 class InvalidGraph(PersistenceError):
     """A file of RDF does not parse; the message is the parser's."""
 

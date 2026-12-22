@@ -821,6 +821,33 @@
       "title": "FileCommit",
       "type": "object"
     },
+    "GraphqlRequest": {
+      "additionalProperties": false,
+      "description": "The body of a GraphQL request (GraphQL over HTTP).",
+      "properties": {
+        "operationName": {
+          "description": "Which operation of the document to run; its JSON key is ``operationName``.",
+          "type": "string"
+        },
+        "query": {
+          "description": "The GraphQL document.",
+          "type": "string"
+        },
+        "type": {
+          "description": "The class of the node: its name or IRI. Set by the service on a read; a write may name the class or one of its subclasses.",
+          "type": "string"
+        },
+        "variables": {
+          "$ref": "#/components/schemas/Any",
+          "description": "The values of the document's variables, a JSON object."
+        }
+      },
+      "required": [
+        "query"
+      ],
+      "title": "GraphqlRequest",
+      "type": "object"
+    },
     "HistoryPage": {
       "additionalProperties": false,
       "description": "One page of the history of an aggregate, oldest first: the activities that generated or invalidated a version of it, each dumped as its own activity class (model-extension D-6).",

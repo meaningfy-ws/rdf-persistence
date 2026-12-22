@@ -438,6 +438,18 @@
          "@type": "@id",
          "@id": "rp:graph"
       },
+      "operationName": {
+         "@id": "operationName"
+      },
+      "query": {
+         "@type": "@id",
+         "@container": "@set",
+         "@id": "rp:listQuery"
+      },
+      "variables": {
+         "@type": "@id",
+         "@id": "variables"
+      },
       "has_more": {
          "@id": "rp:hasMore"
       },
@@ -557,11 +569,6 @@
       },
       "limit": {
          "@id": "rp:limit"
-      },
-      "query": {
-         "@type": "@id",
-         "@container": "@set",
-         "@id": "rp:listQuery"
       },
       "listed_in": {
          "@type": "@id",
@@ -1203,6 +1210,9 @@
       },
       "GrantSet": {
          "@id": "rp:GrantSet"
+      },
+      "GraphqlRequest": {
+         "@id": "rp:GraphqlRequest"
       },
       "HeldKeyProblem": {
          "@id": "HeldKeyProblem"

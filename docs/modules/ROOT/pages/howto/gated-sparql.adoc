@@ -1,0 +1,275 @@
+= Let an administrator query your data in SPARQL
+:description: Switch on the gated SPARQL endpoint of a tenant: who is admitted, which graphs a query reaches, the subset of SPARQL it runs and the message of each refusal, the limits, and what to keep off in the store.
+:page-quadrant: how-to
+:page-checked: 2026-12-22
+
+_How do I let an administrator query my data in SPARQL?_
+
+The toolkit can serve a SPARQL endpoint for each tenant, beside the HTTP API. SPARQL is the query
+language of RDF stores; a query names patterns of statements and the store answers with the rows
+that match. The endpoint is for the person who needs to ask what no list or filter of the HTTP API
+asks: an administrator auditing who changed what, or a data steward checking a rule across every
+aggregate (one stored document, such as a book with its parts). It is off until you switch it on.
+
+The endpoint shows nothing the HTTP API hides. A query runs only over the graphs the caller may
+read, and only a checked subset of SPARQL is run, so a query cannot reach a hidden aggregate or a
+value that the HTTP API never shows. The rest of this page says how.
+
+*Before you start:* a composition root that calls `install_service`, as in
+xref:howto/serve.adoc[Serve the application], with a policy file
+(xref:howto/access.adoc[Control access]) and a Fuseki store.
+
+[#switch-on]
+== 1. Switch it on
+
+The route is mounted by `install_service` when the `sparql` group of `ToolkitSettings` has
+`enabled` true. Nothing else is installed:
+
+[source,python]
+----
+from rdf_persistence import ToolkitSettings, install_service
+
+settings = ToolkitSettings(sparql={"enabled": True})
+kit = install_service(app, ..., toolkit=settings)   # the other keyword arguments as in the smallest root
+----
+
+The other keyword arguments are those of
+xref:howto/serve.adoc#smallest[The smallest composition root]. From the environment
+(xref:howto/settings.adoc#environment[Read them from the environment]) the same is
+`RP_SPARQL__ENABLED=true`. The other slots are in <<limits>>.
+
+The route is `GET` or `POST /{tenant_segment}/{t}/rp-sparql`, where `{tenant_segment}` is the path
+the schema gives the tenants and `{t}` the tenant's id, for example `/libraries/3f2a.../rp-sparql`.
+If `install_service` is given a `prefix` argument (the path the routes are mounted under, empty by
+default), it comes first. This is not the `prefix` setting of the composition root, which names
+databases and buckets. A query by `curl`:
+
+[source,shell]
+----
+curl -G "https://example.org/libraries/3f2a.../rp-sparql" \
+  -H "Authorization: Bearer $TOKEN" \
+  --data-urlencode 'query=SELECT ?t WHERE { ?b a <http://purl.org/ontology/bibo/Book> ; <http://www.w3.org/2004/02/skos/core#prefLabel> ?t }'
+----
+
+A `SELECT` answer is the SPARQL 1.1 Query Results JSON format: the rows are in
+`results.bindings`, each a map from a variable's name to `{"type": ..., "value": ...}`. The route
+follows the SPARQL 1.1 Protocol, the W3C's rules for a SPARQL
+endpoint over HTTP: the query goes in the `query` parameter of a `GET`, in a `POST` body of type
+`application/sparql-query`, or in a `POST` form. The caller sends the same bearer token as for the
+HTTP API. The route is not listed in the OpenAPI document of the service. A request that names
+`default-graph-uri` or `named-graph-uri` is refused: the service names the dataset, not the client.
+
+A `SELECT` or `ASK` query answers `application/sparql-results+json`, a `CONSTRUCT` query answers
+Turtle; an `Accept` header that admits neither is answered 406. Every answer carries
+`Cache-Control: no-store`.
+
+[#admitted]
+== 2. Who is admitted
+
+Admission is the access check of the HTTP API, then one rule of the endpoint: the caller must be
+able to read the whole tenant, every slot of every served class. The check is the gate's
+(`kit.gate.tenant_access` for the tenant, `kit.policy` for what is hidden), the points of
+xref:howto/enforce-access-on-a-new-surface.adoc[Enforce access on a new surface]; the endpoint opens
+no session and writes nothing.
+
+[cols="3,2",options="header"]
+|===
+|Caller |Answer
+
+|A caller who may read the whole tenant (an editor, a reader of the tenant)
+|The results
+
+|An agent, such as an assistant, acting for such a user, whose ceiling in the policy file allows `read`
+|The results
+
+|An agent the policy does not name
+|403
+
+|A caller granted one or some aggregates only
+|404, as the HTTP API answers it: the tenant shows such a caller nothing
+
+|A caller for whom the policy protects a slot of a served class (xref:howto/access.adoc#protected-slots[Protect a slot])
+|403: a dataset cannot drop one property, so the endpoint refuses the caller
+
+|A caller with no grant on the tenant
+|404
+
+|No or a refused token
+|401
+|===
+
+[#dataset]
+== 3. What a query reaches
+
+The dataset of a query is the graphs of the aggregates the caller may read, minus any a Prohibition
+of `read` hides. Only graphs whose root is of a served class are in it, so the registry, the tenant's
+own meta graph and the records the toolkit writes itself (comments and threads, which the HTTP API shows
+only to their audience) are not, and a `GRAPH <hidden graph>` pattern finds no row. The query sees
+the graphs merged: a pattern with no `GRAPH` clause matches in all of them.
+
+The tenant's *provenance graph* is in the dataset only when nothing is hidden from the caller: it
+records who carried out each activity, such as a creation, and it also names aggregates the caller
+may not read. With one aggregate hidden, a query on it finds no row. This is what lets an auditor ask:
+
+[source,sparql]
+----
+PREFIX prov: <http://www.w3.org/ns/prov#>
+SELECT ?activity ?user WHERE { GRAPH ?g { ?activity prov:wasAssociatedWith ?user } }
+----
+
+The statements the toolkit makes about each aggregate's own graph IRI (`dcterms:created`,
+`dcterms:modified`, `dcterms:creator`, `dcterms:contributor`) are in the dataset too. They say who
+changed a readable aggregate and when, which the event stream
+(xref:howto/event-driven.adoc[React to changes]) already tells the same reader.
+
+An empty tenant answers an empty result. A tenant with more readable aggregates than `max_graphs`
+is answered 400 (<<limits>>).
+
+[#subset]
+== 4. The subset of SPARQL that runs
+
+Only `SELECT`, `ASK` and `CONSTRUCT` run. The toolkit reads the query before the store does and
+refuses the first rule below that it breaks, with a 400 `bad-query` that names the reason. The
+parse error of the query is not passed on, so the answer shows nothing of the parser.
+
+A refusal, here and in <<limits>>, is a problem of the HTTP API: an `application/problem+json` body
+(xref:reference/http-api.adoc#problems[Problem responses]) whose `detail` holds the message. Three
+more refusals come before the table, all 400 `bad-query`: a request with no `query` or with several
+(`a request carries one query`), and a query that is not UTF-8 text (`the query is not UTF-8
+text`); a `POST` body that is neither `application/sparql-query` nor a form is a 415.
+
+[cols="1,3,3",options="header"]
+|===
+|# |Refused, for example |The one message
+
+|1
+|`INSERT DATA { <urn:a> <urn:b> <urn:c> }`, or any text that does not parse
+|`only a SPARQL SELECT, ASK or CONSTRUCT query is run`
+
+|2
+|`DESCRIBE <urn:a>`
+|`DESCRIBE is not run; use CONSTRUCT`
+
+|3
+|`SELECT ?s FROM NAMED <urn:g> WHERE { ?s <urn:p> ?o }`
+|`the service names the dataset; remove FROM and FROM NAMED`
+
+|4
+|`SELECT ?s WHERE { SERVICE <http://x.example/> { ?s <urn:p> ?o } }`
+|`SERVICE is not run`
+
+|5
+|`SELECT * WHERE { ?s ?p ?o }`
+|`a predicate must be an IRI, not a variable`
+
+|6
+|`SELECT ?s WHERE { ?s !<urn:p> ?o }`
+|`a negated property set is not run`
+
+|7
+|`SELECT ?k WHERE { ?f <https://meaningfy.ws/ns/rdf-persistence#fileKey> ?k }`
+|`the predicate https://meaningfy.ws/ns/rdf-persistence#fileKey is not served`
+
+|8
+|`SELECT ?s WHERE { GRAPH <urn:x-arq:UnionGraph> { ?s <urn:p> ?o } }`
+|`the IRI urn:x-arq:UnionGraph names a store extension`
+
+|9
+|`SELECT ?s WHERE { ?s <urn:p>* ?o }`
+|`a path that may match zero steps is not run; use +`
+|===
+
+Rows 6 and 9 apply to a property path, and rows 5 and 7 also to each predicate at the leaves of
+one: `?s <urn:a>/<urn:b> ?o` refuses `<urn:a>` or `<urn:b>` when it is not served.
+
+Rows 5, 6, 7 and 9 together mean a value is reached only through a predicate the query names, so
+refusing a predicate is enough to keep its values out. Row 7 refuses the predicates the HTTP API
+never shows of a thing it does show: the internal slots of your model (the storage key of a stored
+file, for one) and the relay's bookkeeping. The toolkit builds the list once, from your model, and
+keeps it as `kit.sparql.refused_predicates`. Row 8 names the namespaces `urn:x-arq:`, `java:`,
+`http://jena.apache.org/` and `http://jena.hpl.hp.com/`, which reach functions and settings of the
+Jena store. A value a client puts in a filter stays a value: it cannot close the query and add a
+pattern.
+
+The `CONSTRUCT` template is not checked, because it only writes out values the `WHERE` pattern bound;
+the short form `CONSTRUCT WHERE { ?s ?p ?o }` is refused by row 5 as any pattern is.
+
+*A limit of the parser.* A group of about 100 triple patterns, or groups nested about 100 deep, makes
+the parser fail, and the query is answered by row 1. Such a query is far beyond what an audit asks;
+split it.
+
+[#limits]
+== 5. The limits
+
+The `sparql` group bounds what one query costs. Each refusal is a problem of the HTTP API that
+names the limit. Every slot reads `RP_SPARQL__<SLOT>` from the environment, for example
+`RP_SPARQL__TIMEOUT_SECONDS=30`
+(xref:howto/settings.adoc#environment[Read them from the environment]).
+
+[cols="2,3,1,2",options="header"]
+|===
+|Slot |Meaning |Default |Past it
+
+|`enabled`
+|Whether the route is mounted.
+|`false`
+|404, no route
+
+|`timeout_seconds`
+|The most seconds a query runs, 1 to 300 (<<timeout>>).
+|`10`
+|400, naming the seconds
+
+|`max_result_bytes`
+|The largest answer passed on, at least 1.
+|`10485760`
+|400, naming the bytes
+
+|`max_query_bytes`
+|The largest query text, 1 to 1048576.
+|`16384`
+|413
+
+|`max_graphs`
+|The most readable aggregate graphs a dataset may name, at least 1.
+|`5000`
+|400, naming the number
+
+|`max_concurrent`
+|The queries running at once in one process, 1 to 64.
+|`4`
+|503, retry
+|===
+
+[#timeout]
+The toolkit passes `timeout` to Fuseki, which stops the query. The client waits `timeout_seconds + 2`
+for each read, and a 503 that comes after at least `timeout_seconds` is taken as the query running
+past the limit and answered 400, naming the seconds, whatever its real cause. A faster 503 stays a
+503. The bound is the store's, not a total deadline of the toolkit.
+
+When `max_concurrent` queries are already running, the next is answered 503 `unavailable`, with no
+`detail`: a 5xx carries none. The reason (`gated SPARQL is answering its most queries at once;
+retry`) is the message the toolkit logs; the client should retry after a moment.
+
+The default of `max_graphs` follows a measurement against Fuseki: a dataset of 5000 graphs takes
+0.14 to 0.47 seconds to send, 20000 take 2.2 seconds and 100000 take 27 seconds. A tenant of
+thousands of aggregates is refused, never leaked; raise the slot only after measuring your store.
+`max_concurrent` counts queries in one process, so a deployment of several processes allows that many
+for each.
+
+[#operate]
+== 6. What to keep from the store
+
+Two facts about Fuseki are the operator's to hold, because the toolkit's checks cannot:
+
+* *Keep `SERVICE` off in the store.* Asked directly, Fuseki attempts a `SERVICE` call (a call to a
+  closed local port came back as a 502 after 0.3 seconds). Only the toolkit's check (row 4) keeps it
+  out, so a second line of defence is yours: forbid outbound requests from the Fuseki process, or
+  switch `SERVICE` off in its configuration, as your deployment allows.
+* *Add no text index or other store extension to a tenant database.* The check names the namespaces
+  of Jena's own extensions (row 8), not those of a plug-in you install, and a plug-in function could
+  read what the dataset does not hold.
+
+The dataset restriction itself does not depend on the check: the toolkit sends the store the graphs
+the caller may read, and the store answers over those alone. A graph outside it cannot be named by
+any query text.

@@ -558,4 +558,172 @@ tenants, per-property SPARQL, GraphQL interfaces, batching and typed filters, a 
 
 ## Delivery decisions
 
-None yet.
+Numbered on from the PLAN's D-1 to D-11. The same list, with each undo, is in
+[evidence/decisions-log.md](evidence/decisions-log.md).
+
+**Sign-off of the scenarios** (task 0.3, stage 1, 2026-12-21). The owner's instruction of
+2026-12-21, quoted: "The owner told the session on 2026-12-21 to start this EPIC and, in doing so,
+signed off the scenarios of openspec/changes/gated-sparql-graphql/specs/". The scenarios of
+`specs/rp-sparql-surface/spec.md` and `specs/rp-graphql-surface/spec.md` are signed off.
+
+### D-12
+
+**Task 0.3: drift of the PLAN's names against `develop` (`db649a3ef`).** Every symbol the task
+names exists. What differs, and where the PLAN reads it:
+
+| PLAN says | `develop` has | Folded into |
+|---|---|---|
+| `kit.settings.sparql`, `kit.settings.graphql` (D-5, D-8, B8's `kit.settings`) | `kit.settings` is `ServiceSettings` (HTTP); the generated `ToolkitSettings` is `kit.toolkit` (`kit.py:189`), where `mcp` and `sse` live (`kit.toolkit.mcp.max_page`, `route_assembly.py:209`). The new groups are read as `kit.toolkit.sparql` and `kit.toolkit.graphql` | D-4, D-5, D-8, D-9 |
+| `Visibility.hidden`: `frozenset[str]` | generated `Visibility`: `tenant_readable: bool`, `hidden: list[str] \| None`; callers write `hidden or []` (`mcp_calls.py:136`) | D-4 (`dataset`) |
+| `build_router` at `router.py:1135` | `build_router` is in `api/entrypoints/route_assembly.py:172`; `limited_body` and `read_model` are in `router.py:91`, `:96` | D-5, D-9 |
+| `served_class_of` in B8's `mcp_calls.py` | in `router.py:45`, imported by `mcp_calls.py` | D-8 |
+| `read_aggregate(kit, caller, arguments)`: B8's read row after its gate check | it does its own `kit.gate.check` then `kit.checked_session`, `session.get_graph`, `served_class_of`, `kit.documents.render`, and adds `allowed_actions` | D-8: `read_in` is the part after the gate and inside the session |
+| `list_aggregates`: `page_in(kit, session, caller, access, cls, pairs, limit, offset)` | it reads no session: `http_list_request`, `kit.listings.plan(cls, asked, hidden, expand_iri=...)`, then `DocumentApi(kit, cls).json_page(caller, access, plan, None, JSON)`; `PAGE` is in `persistence/services/list_request.py:38`; its limit is `kit.toolkit.mcp.max_page` | D-8: `page_in` takes no `session` unless `json_page` needs one; task 2.2 decides |
+| `FakeStore` in `testkit/fakes.py:207` | `testkit/fake_store.py:46` | D-3 (task 1.4's file) |
+| `internal_predicates` in `schema/services/schema_structure.py:271`; `RELAY_PLUMBING`, `BOOKKEEPING_PREDICATES`, `SESSION_FILLED_PREDICATES` in `vocabulary.py:162,111,135` | `internal_predicates` in `schema/services/served_structure.py:103`; the vocabulary constants at `vocabulary.py:160`, `:104`, `:132` | D-2 |
+| `kit.policy`, `AccessPolicy.visible_graphs(caller, access)`, `readable_slots(caller, access, cls, *, target_iri=None)`, `Gate.tenant_access(caller, t, action)`, `kit.checked_session(caller, access)`, `problem_of(error, *, base, locate, refusal_problems)`, `AggregateRead`, `AggregatePage` | as the PLAN names them | none |
+
+No drift moves a task's scope; stage 2's items (`read_in`, `page_in`) are re-read when stage 2
+starts. Undo: none needed, the table is a record.
+
+### D-14
+
+**Stage 1 impact.** GitNexus (index 480 commits behind, no re-index run: the edits are additive)
+shows `SparqlProtocolStore` CRITICAL (245 reached, 3 direct) and `HttpAdapter` CRITICAL (384, 8
+direct), `build_router` LOW. The reach is the classes' own; stage 1 adds methods and one
+exception subclass and changes no existing signature, so no caller breaks. The one breaking
+surface, a third-party `Store` lacking `query_within` (task 1.4), is RISK-10 and DEC-12, already
+accepted. Not split, not sent to the developer. Undo: none.
+
+### D-15
+
+**Task 1.1 findings (Fuseki, TDB2 database made by `FusekiStore.create_dataset`).**
+
+- TC-1.1-1 to -6 pass: a query reads only the protocol dataset, the registry graph never shows,
+  and the empty dataset (`urn:rp:gated-sparql:no-graph`) gives no rows. RISK-1 does not bite.
+- **Timeout form:** `timeout` is read in seconds (`timeout=1` ended the query at 1.0 s with 503
+  `Query timed out`); Fuseki stops the query itself (RISK-4 answered). The container sets no
+  `arq:queryTimeout`, so a cap by it is not measured. `query_within` takes a 503 after at least
+  `timeout_seconds` as `QueryRefused`, and the transport timeout (`timeout_seconds + 2`) as the same.
+- **TC-1.1-4:** `urn:x-arq:UnionGraph` and `urn:x-arq:DefaultGraph` answer only the listed graphs'
+  merge (`v1` for `[g1]`): neither escapes the dataset. Row 8 of D-2 refuses them anyway.
+- **TC-1.1-9:** the runaway self-join is refused as `QueryRefused` naming 1 s within 3 s.
+- **TC-1.1-12, `max_graphs`:** graph IRIs `urn:uuid:<uuid>/graph`, each sent as `default-graph-uri`
+  and `named-graph-uri`: 1000 graphs 0.03 to 0.05 s; 5000 0.14 to 0.47 s; 10000 0.49 to 0.60 s;
+  20000 2.2 s; 50000 9.0 s; 100000 27 s (form body about 21 MB); 200000 breaks the connection. No
+  form-size limit shows below 100000. The default of 5000 in D-1 stands; TC-1.2-1 expects 5000.
+- **TC-1.1-13:** `SERVICE <http://localhost:1/>` sent straight to Fuseki is **attempted** (502 in
+  0.3 s). Only the subset check keeps `SERVICE` out; the how-to must tell deployments to turn it
+  off in the store (RISK-2).
+- `stream_bytes` cuts the body at the first chunk past `max_bytes`, so it may hold more; callers
+  compare its length (`query_within` does).
+
+Undo: none, a record.
+
+### D-16
+
+**Tasks 1.2 and 1.3: what the builders found.**
+
+- 1.2: the generated settings slots are prefixed in the model (`sparql_enabled`, `graphql_max_depth`)
+  with `alias` set to the short name, as `mcp_*` does; `GraphqlRequest.operation_name` carries
+  `alias: operationName`, so the Python attribute is `operationName`. TC-1.2-4 pins both. `make
+  generate` also regenerated `tests/fixtures/library/` (manifests, context, shapes, TypeScript);
+  `make check-generated` at the stage close proves it is the generator's output.
+- 1.3: rdflib 7.6 decodes a `\uXXXX` escape inside an IRI before the walk, so an escaped refused
+  IRI is refused as row 7 (TC-1.3-13). `FILTER EXISTS` and `NOT EXISTS` keep their pattern as a
+  `TriplesBlock`, not a `BGP`; the walk treats both as triples, so rows 5 and 7 hold inside them
+  too (D-2 names only `BGP`). Compare `str(uri)`, not the `URIRef`, against the refused set.
+- 1.3, a limit to state in the how-to: rdflib's parser raises `RecursionError` on a group of about
+  100 triple patterns or nested groups from about 100 levels (30 parse); it is caught as row 1
+  (`only a SPARQL SELECT, ASK or CONSTRUCT query is run`). Accepted: such a query is out of the
+  use cases (S1 to S6), the refusal is safe, and `max_query_bytes` bounds the rest (TC-1.3-17
+  records 0.00 s for the 14 KiB nested text). Upstream (external, rdflib): no issue filed, it is
+  parser depth, not a defect for us. Undo: none.
+
+### D-17
+
+**Task 1.5: where the built `GatedSparql` differs from D-4.** Accepted, each as the smallest way
+to keep the layers:
+
+1. `GatedSparql` takes a `SparqlBounds` Protocol, not the generated `SparqlSettings` (a service
+   may not import `api.entrypoints`); `SparqlSettings` satisfies it. Generating the class into a
+   services layer (as `LimitSettings`) was the alternative; not done, the Protocol is smaller.
+2. A fifth constructor argument, `targets: frozenset[str]` (the served classes' IRIs and their
+   descendants), since D-4's four cannot carry them.
+3. The database name is `tenancy.database_of(tenant)` (what `migration_runner` and the sessions
+   use, `iris.resource_name`), not `access.database_name`: `CallerAccess` has no such field.
+4. `Accept` is read with `mimeparse.quality` (`negotiation.py` is an entrypoint module); no header
+   is "anything", a malformed one `NotAcceptable`.
+5. An empty tenant (no readable aggregate graph) gives `[EMPTY_GRAPH]` without provenance (TC-1.5-3).
+6. The wiring is `api/entrypoints/kit_sparql.py` (`kit_wiring.py` is at its size ceiling, raised by
+   4); `kit.sparql.refused_predicates` is a public attribute. On the toy schema it holds
+   `fileKey`, `databaseName`, `storeName`, `pendingSince`, `relayedAt`, `publicationFailed`.
+
+Undo: none.
+
+### D-18
+
+**Task 1.6: a reader granted one aggregate only is answered 404, not 403.** The gate's
+`tenant_access` shows such a caller no tenant, the same check as REST, so `admit`'s whole-tenant
+`Forbidden` cannot fire through the route (it stays reachable through the per-property rule,
+TC-1.5-6). The sentence of the requirement ("through the same check as the HTTP API") wins over
+the example row, which said `forbidden`: the row of `specs/rp-sparql-surface/spec.md` and its
+requirement text now say `not found`; TC-1.6-8 and the matrix row "Caller with grants on some
+aggregates only" read 404. It leaks nothing REST does not already hide. For the developer to vet
+after the merge (the sign-off above covered the earlier row). Undo: restore the row to `forbidden`
+and route such a caller to `admit` (a different gate path).
+
+Other 1.6 divergences, accepted: `build_router` calls `add_sparql_route` unconditionally and the
+function returns when `kit.toolkit.sparql.enabled` is false (Xenon rank); the order in the route is
+caller (401), access (404/403), `admit`, then the text (415, 413, 400), so an unauthorised
+malformed request gets 401; `query-surfaces-reach` lists only `sparql_routes` (importlinter fails
+on an absent module), stage 2 adds the rest; `route_assembly.py` has a size ceiling of 302.
+
+### D-19
+
+**Stage 1 full gates: eight misses of the narrow checks, fixed in the stage.** The builders ran only
+their edited test files, so `make check-all` found: 15 `spec` marks that named a scenario where the
+requirement belongs (`check-map`); the served TypeScript golden and the shape snapshot lacking
+`GraphqlRequest`; five tests (the `FakeStore` face, a problems-table row for `QueryRefused`
+(400, `bad-query`), media types instead of rdflib short names in `FakeStore`, the settings-defaults
+table); and the model guard refusing the hand-written `QueryForm(StrEnum)`, now a `Literal` alias
+with the same three values (no LinkML enum: `make generate` is the lead's). One UI test
+(`test_s4_decide`) timed out under load and passed alone: a flake, not caused by this stage. Undo:
+none.
+
+### D-20
+
+**Stage 1 security review, Critical S1: a FILTER nested in `FILTER EXISTS { }` was not walked.**
+`_inspect` of `core/domain/client_query.py` read only the items of a node; rdflib's
+`translateExists` sets the translated EXISTS pattern (which holds the nested filters) as an
+attribute of the node, not as an item (the fixer found this; the review's guess, a pyparsing
+`ParseResults`, was wrong), and the walk now also enters a node's attributes. Rows 4, 5,
+7 and 8 of D-2 (SERVICE, variable predicate, refused predicate, extension IRI) were bypassed there
+(a boolean oracle on a refused predicate; an outbound SERVICE call). Reproduced:
+`... FILTER EXISTS {?s <urn:y> ?q FILTER EXISTS {?q ?p ?w}}` was answered. Accepted under the
+floor; one fixer, test-first, one test per failing input. Undo: none.
+
+Under the floor (not fixed in this stage, one follow-up note): the wall-clock cap is a per-read
+timeout, not a total, so a slow-drip answer holds one of `max_concurrent` slots (fix: a total
+deadline around the stream); a relative IRI under an opaque `BASE` is not resolved as Jena would
+(fix: refuse a `BASE`); `max_result_bytes` has no upper bound; the feature tier has no row for the
+timeout (the integration test covers it, the fake store ignores it); a stale comment in
+`gated_sparql.feature` about the `forbidden` row.
+
+### D-21
+
+**Stage 1 cold read of `howto/gated-sparql.adoc`: seven gaps fixed once, in the stage.** The reader
+could turn the endpoint on and set the limits from the page alone, but not send a query without
+guessing: a dead pointer ("step 12" of `serve.adoc`), an undefined `<prefix>` in the URL, no
+example, no word on where a refusal appears, three refusals missing (one query only, UTF-8 text,
+415), a timeout described as the toolkit's when it is Fuseki's (with a 503 after the timeout
+reported as the timeout), and settings minimums and environment names missing. The page now says
+each; the 503 for `max_concurrent` carries no message to the client (a 5xx has no `detail`), and
+the page says so. Because only the hand-over note may change after the gate commit, the full gates
+ran again after this edit. Undo: none.
+
+### D-13
+
+**Task 0.3: the archive of `graphql-read-api`.** Already done: `openspec/changes/archive/2026-12-05-graphql-read-api`
+exists and `openspec/changes/README.md` marks it superseded by this change (2026-12-05). Nothing
+to do; tick.

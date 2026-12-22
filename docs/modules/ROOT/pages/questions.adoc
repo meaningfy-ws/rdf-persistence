@@ -1,7 +1,7 @@
 = Common questions
 :description: Short answers to the questions people ask about rdf-persistence, each with a link to the page that goes deeper.
 :page-quadrant: reference
-:page-checked: 2026-12-20
+:page-checked: 2026-12-22
 
 Each answer is one or two sentences and links to the page with the details. The questions follow
 the sections of the site: the tutorial, the how-to guides (including Build an application), the architecture,
@@ -280,6 +280,12 @@ xref:architecture/api.adoc#serving[Serving it].
 Install the extra `rdf-persistence[mcp]`, set the `mcp` settings, give an own verifier for the MCP
 audience, name the assistant's agent and its ceiling in the policy file, and call `install_mcp`
 after `install_service`. See xref:howto/mcp.adoc[Let a user's assistant use your service over MCP].
+
+*How do I let an administrator query my data in SPARQL?*::
+Set `sparql.enabled` in the toolkit settings (`RP_SPARQL__ENABLED=true`); `install_service` then
+serves `rp-sparql` on each tenant. A caller who may read the whole tenant is answered, over the graphs
+they may read and a checked subset of SPARQL, within the limits of the `sparql` group. See
+xref:howto/gated-sparql.adoc[Let an administrator query your data in SPARQL].
 
 *I write the front end: how do I call the service?*::
 With a bearer token from the identity provider, plain JSON bodies, the `ETag` echoed in `If-Match`

@@ -44,7 +44,7 @@ changed); the review set and the checker; GitNexus `detect_changes`; PR into `de
   [evidence/clarity-gate.md](evidence/clarity-gate.md) at or above 8.8 (R-0005).
 - [x] 0.2 The developer's answers to Q-B9-1 to Q-B9-8 folded in: option (a) each, the options the
   PLAN was written on, no re-plan needed (planner, 2026-12-05).
-- [ ] 0.3 With B5, B6's stage 2 and B8's stages 1 and 2 on `develop` (lead), re-read by symbol and
+- [x] 0.3 With B5, B6's stage 2 and B8's stages 1 and 2 on `develop` (lead), re-read by symbol and
   record in design `## Delivery decisions` any drift from: `AccessPolicy.visible_graphs` and
   `Visibility`, `readable_slots`, the kit's policy attribute (`kit.policy`), `Gate.tenant_access`,
   `kit.checked_session`, `problem_of`, B8's `served_class_of`, `read_aggregate`, `list_aggregates`,
@@ -54,7 +54,7 @@ changed); the review set and the checker; GitNexus `detect_changes`; PR into `de
 
 ## 1. Stage 1: gated SPARQL
 
-- [ ] 1.1 The port on Fuseki, proved first ([D-3](design.md#d-3), RISK-1, RISK-3, RISK-4). Tier
+- [x] 1.1 The port on Fuseki, proved first ([D-3](design.md#d-3), RISK-1, RISK-3, RISK-4). Tier
   integration (containers lane). Layer adapters. Files: `persistence/adapters/sparql_protocol.py`
   (`SparqlProtocolStore.query_within`; the `Store` protocol is not edited here, task 1.4 edits it
   with its other implementations, so pyright stays green between tasks), `core/adapters/_http.py`
@@ -87,7 +87,7 @@ changed); the review set and the checker; GitNexus `detect_changes`; PR into `de
   reads, TC-1.1-9's and -13's findings, and the `max_graphs` default TC-1.1-12 supports (≤ 5000);
   if Fuseki takes fewer than 1000 graphs, the lead asks the developer before 1.2 (RISK-3).
 
-- [ ] 1.2 Settings and the request contract ([D-1](design.md#d-1)), after 1.1. Own worktree,
+- [x] 1.2 Settings and the request contract ([D-1](design.md#d-1)), after 1.1. Own worktree,
   `make generate`. Layer generated models. Files: `rp_api_settings.yaml` (`SparqlSettings`,
   `GraphqlSettings`, slots `sparql`, `graphql`), `rp_api_entrypoints.yaml` (`GraphqlRequest`), their
   generated code, `tests/unit/api/test_query_surface_models.py` (new). Test first: TC-1.2-1, red
@@ -101,7 +101,7 @@ changed); the review set and the checker; GitNexus `detect_changes`; PR into `de
   | TC-1.2-4 | `GraphqlRequest.model_validate({"query": "{ x }", "operationName": "Op"})` | operation name `Op` |
   | TC-1.2-5 | `GraphqlRequest.model_validate({})`; `model_validate([{"query": "{ x }"}])` | `ValidationError` naming `query`; `ValidationError` |
 
-- [ ] 1.3 The checked subset ([D-2](design.md#d-2)), after 1.1. Tier unit. Layer domain. Files:
+- [x] 1.3 The checked subset ([D-2](design.md#d-2)), after 1.1. Tier unit. Layer domain. Files:
   `core/domain/client_query.py` (new), `tests/unit/core/test_client_query.py` (new). Test first:
   TC-1.3-1, red with `ModuleNotFoundError`. `refused` = `{rp:fileKey, rp:pendingSince}` in the
   test.
@@ -131,7 +131,7 @@ changed); the review set and the checker; GitNexus `detect_changes`; PR into `de
   | TC-1.3-21 | `CONSTRUCT { ?s ?p ?o } WHERE { ?s <ex:title> ?o BIND(<ex:title> AS ?p) }` | `CONSTRUCT` (a template is not walked) |
   | TC-1.3-22 | `SELECT ?a ?w WHERE { ?a prov:wasAssociatedWith ?w }`; `SELECT ?c WHERE { ?g dcterms:creator ?c }` with the kit's refused set | `SELECT` each (B-1: not refused) |
 
-- [ ] 1.4 The port in the wrappers and the fake ([D-3](design.md#d-3)), after 1.1. Tier unit.
+- [x] 1.4 The port in the wrappers and the fake ([D-3](design.md#d-3)), after 1.1. Tier unit.
   Layer services, testkit. Files: `persistence/services/store.py` (`Store` gains `query_within`;
   `ToolkitStore`, `TracedStore`), `testkit/fakes.py` (`FakeStore.query_within`),
   `tests/unit/persistence/test_query_within.py` (new). Test first: TC-1.4-1, red (no method on
@@ -146,7 +146,7 @@ changed); the review set and the checker; GitNexus `detect_changes`; PR into `de
   | TC-1.4-5 | `ToolkitStore` over a store raising `BadQuery` | `BadQuery`, not `SparqlError` |
   | TC-1.4-6 | `TracedStore`, graphs of three | one span; `rp.sparql.graphs == 3`; no graph IRI in any attribute |
 
-- [ ] 1.5 The gated call ([D-4](design.md#d-4)), after 1.2, 1.3, 1.4. Tier unit. Layer services.
+- [x] 1.5 The gated call ([D-4](design.md#d-4)), after 1.2, 1.3, 1.4. Tier unit. Layer services.
   Files: `api/services/gated_sparql.py` (new), the kit's constructor (`kit.sparql`,
   `refused_predicates`), `tests/unit/api/test_gated_sparql.py` (new). Test first: TC-1.5-1, red
   with `ModuleNotFoundError`. A `FakeStore` holds the toy tenant of the worked example; the policy
@@ -169,7 +169,7 @@ changed); the review set and the checker; GitNexus `detect_changes`; PR into `de
   | TC-1.5-12 | `dataset` of a tenant with a comment (with an audience) on b1 and a thread | the three book graphs and provenance; no comment or thread graph |
   | TC-1.5-13 | `dataset`'s query text | holds the type join and `NOT IN`, every value a term (`fill`), no caller text |
 
-- [ ] 1.6 The route ([D-5](design.md#d-5)), after 1.5. Tier unit and feature. Layer entrypoints.
+- [x] 1.6 The route ([D-5](design.md#d-5)), after 1.5. Tier unit and feature. Layer entrypoints.
   Files: `api/entrypoints/sparql_routes.py` (new), `router.py` (`build_router` calls
   `add_sparql_route` when enabled), `.importlinter` (`query-surfaces-reach`, D-6),
   `tests/unit/api/test_sparql_route.py`, `tests/unit/api/test_query_surfaces_reach.py`,
@@ -190,7 +190,7 @@ changed); the review set and the checker; GitNexus `detect_changes`; PR into `de
   | TC-1.6-10 | `test_query_surfaces_reach.py`: `kit.session(`, `tenant_session(`, `require_principal(` in the query-surface modules | none (fails if one is added) |
   | TC-1.6-11 | `make check-architecture` with `query-surfaces-reach` | kept |
 
-- [ ] 1.7 Parity with REST and the docs ([D-10](design.md#d-10)), after 1.6. Tier feature; docs.
+- [x] 1.7 Parity with REST and the docs ([D-10](design.md#d-10)), after 1.6. Tier feature; docs.
   Files: `tests/feature/surface_parity.feature`, `tests/feature/test_surface_parity.py` (new: for
   each caller of the worked example, the aggregates REST lists equal the aggregates SPARQL finds
   with `SELECT DISTINCT ?b WHERE { GRAPH ?g { ?b a ex:Book } }`), `docs/modules/ROOT/pages/howto/gated-sparql.adoc`,
@@ -205,7 +205,7 @@ changed); the review set and the checker; GitNexus `detect_changes`; PR into `de
   | TC-1.7-5 | S6 end to end over HTTP: an editor with nothing hidden sends `SELECT ?a ?w WHERE { GRAPH ?g { ?a prov:wasAssociatedWith ?w } }` after two users changed books; then the same editor with a Prohibition on b1 | 200 naming both users; 200 with no rows (scenarios "the audit while nothing is hidden", "while a book is hidden") |
   | TC-1.7-4 | a whole-tenant reader, after a book's creation and a comment for librarians only; the activities SPARQL lists in the provenance graph and those the event stream replays to the same reader; the users SPARQL finds as `dcterms:creator` and `dcterms:contributor` of each book's graph IRI and the users those activities name | the same sets (RISK-6); a difference stops the stage and the lead takes RISK-6's fallback to the developer |
 
-- [ ] 1.8 Close stage 1 (lead): the stage's end steps (above).
+- [x] 1.8 Close stage 1 (lead): the stage's end steps (above).
 
 ## 2. Stage 2: GraphQL
 

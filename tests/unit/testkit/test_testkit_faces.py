@@ -57,6 +57,17 @@ FAKE_STORE_FACE = {
     "list_datasets": ("async method", (SELF,)),
     "put_graph": ("async method", (SELF, *_req("dataset", "graph_iri", "graph"))),
     "query": ("async method", (SELF, *_req("dataset", "sparql"))),
+    "query_within": (
+        "async method",
+        (
+            SELF,
+            *_req("dataset", "sparql"),
+            ("graphs", K, REQ),
+            ("accept", K, REQ),
+            ("timeout_seconds", K, REQ),
+            ("max_bytes", K, REQ),
+        ),
+    ),
     "update": ("async method", (SELF, *_req("dataset", "sparql"))),
 }
 FAKE_FILE_STORE_FACE = {

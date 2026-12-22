@@ -67,6 +67,17 @@ What each version asks of you beyond regenerating is in the upgrade notes,
   removes, directly or through the cascade of a delete, does not (upgrade notes).
 
 ### Added
+- **Gated SPARQL: an endpoint per tenant that answers only from the graphs the caller may read**
+  (`gated-sparql-graphql`, stage 1). Off by default (`ToolkitSettings.sparql.enabled`); at
+  `{tenant_segment}/{t}/rp-sparql`, SPARQL 1.1 Protocol `GET` and `POST`, `SELECT`, `ASK` and
+  `CONSTRUCT` only, for a caller who may read the whole tenant (an agent within its ceiling
+  included). The store is given a dataset of the readable aggregate graphs, never the registry; a
+  checked subset refuses updates, `DESCRIBE`, `FROM`, `SERVICE`, variable predicates, negated and
+  zero-length paths, internal predicates and store-extension IRIs; timeout, answer size, query
+  size, graph count and concurrency are bounded by the `sparql` settings. New port method
+  `Store.query_within` (see Changed); `QueryRefused`; `HttpAdapter.stream_bytes`; `kit.sparql`.
+  Documented in the how-to "Let an administrator query a tenant in SPARQL"
+  (`howto/gated-sparql.adoc`).
 - **A schema can extend the toolkit's `Comment` with slots of its own** (`model-extension` stage 3,
   D-7 to D-10). `RpAnnotation` gains `rp_extensible` (set on `Comment`) and `rp_extends`; a class
   with `rp_extends: Comment`, `is_a: Comment` and `class_uri: oa:Annotation` adds optional slots, and
@@ -196,6 +207,9 @@ What each version asks of you beyond regenerating is in the upgrade notes,
   file through `reader.file_content`.
 
 ### Changed
+- **`Store` gains `query_within(dataset, sparql, *, graphs, accept, timeout_seconds, max_bytes)`**
+  (`gated-sparql-graphql`, stage 1, DEC-12). A `Store` of your own must implement it to type-check;
+  the toolkit's `SparqlProtocolStore`, `ToolkitStore`, `TracedStore` and `FakeStore` already do.
 - **A bare string as `declined_routes` is refused by name** (`review-floor-sweep-two`, #949). A
   non-empty string used to fail naming its first letter; it now fails saying it is a string, not
   names. The empty string is still accepted.

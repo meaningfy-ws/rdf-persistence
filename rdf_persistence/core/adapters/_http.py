@@ -87,6 +87,26 @@ class HttpAdapter:
         except httpx.HTTPError as error:
             raise self.unavailable(f"{self.service} is unreachable: {error}") from error
 
+    async def stream_bytes(
+        self, method: HTTPMethod | str, path: str, *, max_bytes: int, **kwargs: Any
+    ) -> tuple[int, httpx.Headers, bytes]:
+        """Send a request and read the body as a stream; past ``max_bytes`` the stream is closed.
+
+        Answers the status, the headers and the body, which is cut at the first chunk that passes
+        ``max_bytes`` (so it may hold more than ``max_bytes``: a caller compares its length). A
+        transport error, also one that breaks the body off, raises the adapter's ``unavailable`` error.
+        """
+        body = bytearray()
+        try:
+            async with self.client.stream(method, path, **kwargs) as response:
+                async for chunk in response.aiter_bytes():
+                    body.extend(chunk)
+                    if len(body) > max_bytes:
+                        break
+                return response.status_code, response.headers, bytes(body)
+        except httpx.HTTPError as error:
+            raise self.unavailable(f"{self.service} is unreachable: {error}") from error
+
     async def aclose(self) -> None:
         """Close the HTTP client."""
         await self.client.aclose()

@@ -428,6 +428,7 @@ SERVICE_KIT_ATTRIBUTES: dict[str, str] = {
     "event_bus": "NoneType",
     "hub": "EventHub",
     "relay": "Relay",
+    "sparql": "GatedSparql",
 }
 
 

@@ -2,7 +2,7 @@
 
 import asyncio
 import contextvars
-from collections.abc import AsyncIterator, Awaitable, Callable, Iterable
+from collections.abc import AsyncIterator, Awaitable, Callable, Iterable, Sequence
 from contextlib import asynccontextmanager
 from typing import cast
 
@@ -11,8 +11,14 @@ from rdflib import Dataset, Graph, URIRef
 from rdflib.query import Result
 from rdflib.term import Node
 
-from rdf_persistence.core.domain.exceptions import BadQuery, Conflict, DatabaseGone, NotFound
-from rdf_persistence.core.domain.media import N_QUADS
+from rdf_persistence.core.domain.exceptions import (
+    BadQuery,
+    Conflict,
+    DatabaseGone,
+    NotFound,
+    QueryRefused,
+)
+from rdf_persistence.core.domain.media import N_QUADS, TURTLE
 from rdf_persistence.core.domain.sparql import fill, term
 from rdf_persistence.core.domain.sparql_parsing import prepare_query, prepare_update
 from rdf_persistence.iris.domain.layout import graph_iri
@@ -25,6 +31,7 @@ from rdf_persistence.testkit.fake_instruments import (
     plain_strings,
 )
 
+_RESULTS_JSON = "application/sparql-results+json"
 _IN_CALLBACK: contextvars.ContextVar[bool] = contextvars.ContextVar(
     "in_read_callback", default=False
 )
@@ -75,6 +82,7 @@ class FakeStore(Instrumented):
     OPERATIONS = frozenset(
         {
             "query",
+            "query_within",
             "update",
             "put_graph",
             "export_quads",
@@ -140,6 +148,49 @@ class FakeStore(Instrumented):
         if self._read_hooks and not _IN_CALLBACK.get():
             await self._fire_read_hooks(sparql)
         return result
+
+    async def query_within(  # noqa: PLR0913 - the port of D-3: the text, its dataset and the three limits
+        self,
+        dataset: str,
+        sparql: str,
+        *,
+        graphs: Sequence[str],
+        accept: str,
+        timeout_seconds: int,
+        max_bytes: int,
+    ) -> tuple[bytes, str]:
+        """Run a client's read over a fresh dataset of ``graphs``: each one a named graph, all merged
+        into the default graph. SELECT and ASK answer SPARQL results JSON, CONSTRUCT Turtle.
+
+        ``max_bytes`` is applied (``QueryRefused``); ``timeout_seconds`` and ``accept`` are not (a fake
+        has no runaway query, and the media type follows the form of the query).
+
+        Raises:
+            ValueError: ``graphs`` is empty.
+            DatabaseGone: The dataset does not exist.
+            BadQuery: The text does not parse; ``QueryRefused``: the answer passed ``max_bytes``.
+        """
+        if not graphs:
+            raise ValueError("graphs is empty: an empty dataset would mean the whole database")
+        await self._gate("query_within")
+        self._enter("query_within", sparql)
+        source = self._dataset(dataset)
+        within = Dataset()
+        for iri in graphs:
+            for triple in source.get_context(URIRef(iri)):
+                within.add(triple)
+                within.graph(URIRef(iri)).add(triple)
+        try:
+            result = within.query(prepare_query(sparql))
+        except ParseException as error:
+            raise BadQuery(str(error)) from error
+        if result.graph is not None:  # only a CONSTRUCT (or DESCRIBE) answers a graph
+            body, media = cast(Graph, result.graph).serialize(format=TURTLE).encode(), TURTLE
+        else:
+            body, media = cast(bytes, result.serialize(format=_RESULTS_JSON)), _RESULTS_JSON
+        if len(body) > max_bytes:
+            raise QueryRefused(f"the answer passed {max_bytes} bytes")
+        return body, media
 
     def after_read(
         self, iri: str, callback: Callable[[], Awaitable[None]], *, nth: int = 1

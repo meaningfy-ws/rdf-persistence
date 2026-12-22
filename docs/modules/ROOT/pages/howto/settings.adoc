@@ -1,7 +1,7 @@
 = Configure the toolkit's deployment values
 :description: The toolkit's timeouts, caches, limits and event settings as generated groups with defaults, how to pass them from the composition root, how to read them from environment variables, and the replacement of each removed keyword.
 :page-quadrant: how-to
-:page-checked: 2026-12-21
+:page-checked: 2026-12-22
 
 _Which values of the toolkit can I tune: the HTTP timeouts, the key cache of the token verifier, the
 size limits, the event stream? Where do I set them, and can I read them from the environment?_
@@ -135,6 +135,16 @@ have no default and `install_mcp` refuses to start without them. Each slot and w
 needs around it is in xref:howto/mcp.adoc#settings[Let a user's assistant use your service over
 MCP]; the group is not repeated here. As with the others, it reads from `RP_MCP__<SLOT>`, and a
 list such as `RP_MCP__AUTHORIZATION_SERVERS` is JSON.
+
+[#sparql]
+=== The SPARQL group
+
+The `sparql` group switches on and bounds the gated SPARQL route of each tenant: `enabled` (off by
+default), `timeout_seconds` (10), `max_result_bytes` (10485760), `max_query_bytes` (16384),
+`max_graphs` (5000) and `max_concurrent` (4). Each slot, the limit it sets and what the endpoint
+needs around it are in xref:howto/gated-sparql.adoc#limits[Let an administrator query your data in
+SPARQL]; the group is not repeated here. As with the others, it reads from `RP_SPARQL__<SLOT>`, for
+example `RP_SPARQL__ENABLED=true`.
 
 [#environment]
 == 2. Read them from the environment

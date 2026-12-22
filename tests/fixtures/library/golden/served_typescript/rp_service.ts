@@ -825,6 +825,16 @@ export interface SearchPage {
   next_offset?: number;
 }
 
+/** The body of a GraphQL request (GraphQL over HTTP). */
+export interface GraphqlRequest {
+  /** The GraphQL document. */
+  query: string;
+  /** The values of the document's variables, a JSON object. */
+  variables?: unknown;
+  /** Which operation of the document to run; its JSON key is ``operationName``. */
+  operationName?: string;
+}
+
 /** The body of a move of an aggregate along its workflow. */
 export interface TransitionRequest {
   /** The name of the state the aggregate moves to. */

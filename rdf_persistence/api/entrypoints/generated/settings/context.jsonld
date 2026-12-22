@@ -72,6 +72,25 @@
       "rp.store.found_name": {
          "@id": "foundStoreName"
       },
+      "graphql": {
+         "@type": "@id",
+         "@id": "graphql"
+      },
+      "enabled": {
+         "@id": "enabled"
+      },
+      "max_aggregates": {
+         "@id": "max_aggregates"
+      },
+      "max_depth": {
+         "@id": "max_depth"
+      },
+      "max_query_bytes": {
+         "@id": "max_query_bytes"
+      },
+      "max_root_fields": {
+         "@id": "max_root_fields"
+      },
       "http": {
          "@type": "@id",
          "@id": "http"
@@ -210,6 +229,22 @@
       "rp.restore.source_tenant.id": {
          "@id": "sourceTenantId"
       },
+      "sparql": {
+         "@type": "@id",
+         "@id": "sparql"
+      },
+      "max_concurrent": {
+         "@id": "max_concurrent"
+      },
+      "max_graphs": {
+         "@id": "max_graphs"
+      },
+      "max_result_bytes": {
+         "@id": "max_result_bytes"
+      },
+      "timeout_seconds": {
+         "@id": "timeout_seconds"
+      },
       "sse": {
          "@type": "@id",
          "@id": "sse"
@@ -249,6 +284,9 @@
       "EventSettings": {
          "@id": "EventSettings"
       },
+      "GraphqlSettings": {
+         "@id": "GraphqlSettings"
+      },
       "HttpSettings": {
          "@id": "HttpSettings"
       },
@@ -263,6 +301,9 @@
       },
       "McpSettings": {
          "@id": "McpSettings"
+      },
+      "SparqlSettings": {
+         "@id": "SparqlSettings"
       },
       "SseSettings": {
          "@id": "SseSettings"

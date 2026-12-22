@@ -306,6 +306,8 @@ audience  (property)
 verify(token: str) -> VerifiedCaller
 # Send a request; a transport error raises the adapter's ``unavailable`` error.
 request(method: HTTPMethod | str, url: str, **kwargs: Any) -> Response
+# Send a request and read the body as a stream; past ``max_bytes`` the stream is closed.
+stream_bytes(method: HTTPMethod | str, path: str, *, max_bytes: int, **kwargs: Any) -> tuple[int, Headers, bytes]
 # Close the HTTP client.
 aclose() -> None
 ----
@@ -656,6 +658,8 @@ grant_global_role(account_id: str, role: str) -> None
 remove_global_role(account_id: str, role: str) -> None
 # Send a request; a transport error raises the adapter's ``unavailable`` error.
 request(method: HTTPMethod | str, url: str, **kwargs: Any) -> Response
+# Send a request and read the body as a stream; past ``max_bytes`` the stream is closed.
+stream_bytes(method: HTTPMethod | str, path: str, *, max_bytes: int, **kwargs: Any) -> tuple[int, Headers, bytes]
 # Close the HTTP client.
 aclose() -> None
 ----
@@ -2661,10 +2665,14 @@ list_datasets() -> list[str]
 # The message of an answer that cannot be read.
 unreadable  (property)
 query(dataset: str, sparql: str) -> Result
+# Run a client's read with the dataset ``graphs`` names; answer the store's bytes and media type.
+query_within(dataset: str, sparql: str, *, graphs: Sequence[str], accept: str, timeout_seconds: int, max_bytes: int) -> tuple[bytes, str]
 update(dataset: str, sparql: str) -> None
 put_graph(dataset: str, graph_iri: URIRef, graph: Graph) -> None
 # Send a request; a transport error raises the adapter's ``unavailable`` error.
 request(method: HTTPMethod | str, url: str, **kwargs: Any) -> Response
+# Send a request and read the body as a stream; past ``max_bytes`` the stream is closed.
+stream_bytes(method: HTTPMethod | str, path: str, *, max_bytes: int, **kwargs: Any) -> tuple[int, Headers, bytes]
 # Close the HTTP client.
 aclose() -> None
 ----
@@ -3035,6 +3043,8 @@ Store(*args, **kwargs)
 ----
 # Run a SELECT, ASK or CONSTRUCT.
 query(dataset: str, sparql: str) -> Result
+# Run a client's read with the dataset ``graphs`` names (its default graph their merge, its named graphs those), answering the store's bytes and media type.
+query_within(dataset: str, sparql: str, *, graphs: Sequence[str], accept: str, timeout_seconds: int, max_bytes: int) -> tuple[bytes, str]
 # Run a SPARQL update; raises as ``query`` does.
 update(dataset: str, sparql: str) -> None
 # Replace the named graph with ``graph`` (Graph Store PUT); raises as ``query`` does.
@@ -3859,6 +3869,8 @@ FakeStore() -> None
 # Make the first ``until`` calls of ``operation`` in the block meet before any applies.
 hold(operation: str, until: int, timeout: float = 5.0) -> AsyncIterator[None]
 query(dataset: str, sparql: str) -> Result
+# Run a client's read over a fresh dataset of ``graphs``: each one a named graph, all merged into the default graph.
+query_within(dataset: str, sparql: str, *, graphs: Sequence[str], accept: str, timeout_seconds: int, max_bytes: int) -> tuple[bytes, str]
 # Await the async ``callback`` once, after the ``nth`` successful read of the aggregate ``iri``.
 after_read(iri: str, callback: Callable[[], Awaitable[None]], *, nth: int = 1) -> None
 update(dataset: str, sparql: str) -> None
@@ -5006,6 +5018,8 @@ class
 * `sse`: `SseSettings`, SseSettings(max_lifetime_seconds=300.0, access_ttl_seconds=1.0, keep_alive_seconds=15.0, resume_window_seconds=604800.0)
 * `limits`: `LimitSettings`, LimitSettings(max_messages=100, max_roots=500, max_named_referrers=20, max_document_nodes=10000, max_manifest_bytes=65536)
 * `mcp`: `McpSettings`, McpSettings(path='/mcp', resource=None, authorization_servers=None, agent=None, allow_writes=False, allow_deletes=False, max_page=50)
+* `sparql`: `SparqlSettings`, SparqlSettings(enabled=False, timeout_seconds=10, max_result_bytes=10485760, max_query_bytes=16384, max_graphs=5000, max_concurrent=4)
+* `graphql`: `GraphqlSettings`, GraphqlSettings(enabled=False, max_depth=4, max_aggregates=200, max_root_fields=10, max_query_bytes=16384)
 
 
 ....

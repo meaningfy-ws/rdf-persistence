@@ -828,6 +828,22 @@ ignore_imports =
     rdf_persistence.api.entrypoints.mcp_server -> rdf_persistence.core.adapters.generated.rp_core_adapters
     rdf_persistence.api.entrypoints.mcp_server -> rdf_persistence.core.adapters.telemetry
 
+; gated-sparql-graphql D-6: the query surfaces reach stores only through the kit. Direct imports only; a
+; module's generated adapters models are allowed, as for any entrypoint. Import-linter fails on a module
+; that does not exist, so only the existing surface is listed: stage 2 adds `graphql_*` and `surface_reads`.
+[importlinter:contract:query-surfaces-reach]
+name = the query surfaces import no adapters, tenancy service or session module (gated-sparql-graphql D-6)
+type = forbidden
+allow_indirect_imports = True
+source_modules =
+    rdf_persistence.api.entrypoints.sparql_routes
+forbidden_modules =
+    rdf_persistence.*.adapters
+    rdf_persistence.tenancy.services.tenancy
+    rdf_persistence.persistence.services.session
+ignore_imports =
+    rdf_persistence.api.entrypoints.sparql_routes -> rdf_persistence.access.adapters.generated.**
+
 ; split-the-api-kit D-4, DD-20: a route module reaches the library through the kit and `api/services`;
 ; direct imports only (the kit itself imports these services).
 [importlinter:contract:toolkit-route-modules]

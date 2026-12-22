@@ -4,7 +4,7 @@ Every method is async. SPARQL text arrives already built from ``domain.sparql``.
 a Fuseki database, named as in ``services.iris``.
 """
 
-from collections.abc import Iterable
+from collections.abc import Iterable, Sequence
 from contextlib import AbstractContextManager
 from typing import Protocol
 
@@ -33,6 +33,27 @@ class Store(Protocol):
             DatabaseGone: The dataset does not exist.
             BadQuery: The store refused the text.
             StoreUnavailable: The store is unreachable or failed.
+        """
+        ...
+
+    async def query_within(  # noqa: PLR0913 - the port of D-3: the text, its dataset and the three limits
+        self,
+        dataset: str,
+        sparql: str,
+        *,
+        graphs: Sequence[str],
+        accept: str,
+        timeout_seconds: int,
+        max_bytes: int,
+    ) -> tuple[bytes, str]:
+        """Run a client's read with the dataset ``graphs`` names (its default graph their merge, its
+        named graphs those), answering the store's bytes and media type.
+
+        Raises:
+            ValueError: ``graphs`` is empty (an empty protocol dataset would mean the whole database).
+            DatabaseGone, StoreUnavailable: As ``query``.
+            BadQuery: The store refused the text.
+            QueryRefused: The query ran past ``timeout_seconds`` or its answer past ``max_bytes``.
         """
         ...
 
@@ -86,6 +107,26 @@ class ToolkitStore:
             return await self._store.query(dataset, sparql)
         except BadQuery as error:
             raise SparqlError("the store refused a query the toolkit wrote") from error
+
+    async def query_within(  # noqa: PLR0913 - the port of D-3
+        self,
+        dataset: str,
+        sparql: str,
+        *,
+        graphs: Sequence[str],
+        accept: str,
+        timeout_seconds: int,
+        max_bytes: int,
+    ) -> tuple[bytes, str]:
+        """Passes through, ``BadQuery`` included: the text is the client's, so its refusal is a 400."""
+        return await self._store.query_within(
+            dataset,
+            sparql,
+            graphs=graphs,
+            accept=accept,
+            timeout_seconds=timeout_seconds,
+            max_bytes=max_bytes,
+        )
 
     async def update(self, dataset: str, sparql: str) -> None:
         try:
@@ -145,6 +186,27 @@ class TracedStore:
     async def query(self, dataset: str, sparql: str) -> Result:
         with self._span("query", dataset):
             return await self._store.query(dataset, sparql)
+
+    async def query_within(  # noqa: PLR0913 - the port of D-3
+        self,
+        dataset: str,
+        sparql: str,
+        *,
+        graphs: Sequence[str],
+        accept: str,
+        timeout_seconds: int,
+        max_bytes: int,
+    ) -> tuple[bytes, str]:
+        with self._span("query_within", dataset) as span:
+            span.set_attribute("rp.sparql.graphs", len(graphs))  # the count, never the IRIs
+            return await self._store.query_within(
+                dataset,
+                sparql,
+                graphs=graphs,
+                accept=accept,
+                timeout_seconds=timeout_seconds,
+                max_bytes=max_bytes,
+            )
 
     async def update(self, dataset: str, sparql: str) -> None:
         with self._span("update", dataset):

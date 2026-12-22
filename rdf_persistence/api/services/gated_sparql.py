@@ -1,0 +1,186 @@
+"""The gated call of a client's SPARQL query (gated-sparql-graphql D-4).
+
+``admit`` applies the access policy's answers, ``dataset`` names the graphs the caller may read, and
+``answer`` checks the query text, bounds how many run at once and runs it within that dataset. The
+dataset is the whole of what a query can reach: a graph not in it cannot be named by any text.
+"""
+
+from collections.abc import Iterable
+from functools import partial
+from typing import Protocol
+
+import anyio
+import anyio.to_thread
+import mimeparse
+from linkml_runtime.linkml_model.meta import ClassDefinition
+from rdflib import URIRef
+
+from rdf_persistence.access.adapters.generated.callers.rp_access_callers import (
+    CallerAccess,
+    VerifiedCaller,
+    Visibility,
+)
+from rdf_persistence.access.services.policy import AccessPolicy
+from rdf_persistence.core.domain.client_query import ASK, CONSTRUCT, SELECT, check_client_query
+from rdf_persistence.core.domain.exceptions import (
+    Forbidden,
+    NotAcceptable,
+    QueryRefused,
+    StoreUnavailable,
+)
+from rdf_persistence.core.domain.generated.rp_core import RegistryKind
+from rdf_persistence.core.domain.media import TURTLE
+from rdf_persistence.core.domain.sparql import count, fill_terms, join, term, term_list
+from rdf_persistence.iris.services.iris import Iris
+from rdf_persistence.schema.services import template_terms
+from rdf_persistence.schema.services import vocabulary as v
+from rdf_persistence.tenancy.services.tenancy import Tenancy
+
+EMPTY_GRAPH = "urn:rp:gated-sparql:no-graph"  # a graph no store holds: an empty dataset, never the whole database
+RESULTS_JSON = "application/sparql-results+json"
+_MEDIA = {SELECT: RESULTS_JSON, ASK: RESULTS_JSON, CONSTRUCT: TURTLE}
+# The registered aggregates whose root is of a served class, in the graphs the caller may read: the type
+# join keeps out the roots the toolkit writes (comments, threads), which REST shows only to their audience.
+_DATASET = """
+SELECT DISTINCT ?graph WHERE {
+  GRAPH $registry { ?graph $p_kind $aggregate ; $p_owned_by ?root }
+  GRAPH ?graph { ?root a ?type . VALUES ?type { $targets } }
+  FILTER (?graph NOT IN ($hidden)) }
+ORDER BY ?graph LIMIT $cap
+"""
+_BUSY = "gated SPARQL is answering its most queries at once; retry"
+
+
+class SparqlBounds(Protocol):
+    """The bounds of a query: the generated ``SparqlSettings`` (an entrypoints model, which a service cannot import) has them."""
+
+    timeout_seconds: int
+    max_result_bytes: int
+    max_graphs: int
+    max_concurrent: int
+
+
+class GatedSparql:
+    """Runs a client's SPARQL read within the graphs its caller may read (D-4).
+
+    ``targets`` are the class IRIs of every served class and its descendants, the types a readable
+    aggregate's root has; ``refused_predicates`` the predicates a query may not name (D-2).
+    """
+
+    def __init__(
+        self,
+        tenancy: Tenancy,
+        iris: Iris,
+        settings: SparqlBounds,
+        refused_predicates: frozenset[str],
+        targets: frozenset[str],
+    ) -> None:
+        self._tenancy = tenancy
+        self._iris = iris
+        self._settings = settings
+        self.refused_predicates = refused_predicates
+        self.targets = targets
+        self._running = anyio.Semaphore(settings.max_concurrent)
+
+    def admit(
+        self,
+        policy: AccessPolicy,
+        caller: VerifiedCaller,
+        access: CallerAccess,
+        classes: Iterable[ClassDefinition],
+    ) -> Visibility:
+        """What the policy lets ``caller`` read, once it may read the whole tenant with every slot.
+
+        Raises:
+            Forbidden: The caller may not read the whole tenant, or a slot rule applies to it.
+        """
+        visibility = policy.visible_graphs(caller, access)
+        if not visibility.tenant_readable:
+            raise Forbidden("gated SPARQL needs read on the whole tenant")
+        if any(policy.readable_slots(caller, access, cls) is not None for cls in classes):
+            raise Forbidden(
+                "per-property access applies to this caller; gated SPARQL cannot honour it"
+            )
+        return visibility
+
+    async def answer(
+        self, access: CallerAccess, visibility: Visibility, text: str, accept: str | None
+    ) -> tuple[bytes, str]:
+        """The store's answer to ``text`` within the dataset ``visibility`` allows, and its media type.
+
+        Raises:
+            StoreUnavailable: The most queries at once are running, or the store failed.
+            QueryRefused: ``text`` is outside the served subset, the dataset is too wide, or the
+                query ran past its time or its answer past its size.
+            NotAcceptable: ``accept`` admits neither the answer's type nor ``*/*``.
+            BadQuery: The store refused the text.
+        """
+        try:
+            self._running.acquire_nowait()
+        except anyio.WouldBlock:
+            raise StoreUnavailable(_BUSY) from None
+        try:
+            form = await anyio.to_thread.run_sync(
+                partial(check_client_query, text, refused_predicates=self.refused_predicates)
+            )
+            media = _MEDIA[form]
+            _accepted(accept, media)
+            tenant = access.tenant
+            graphs = await self.dataset(tenant, visibility)
+            store = await self._tenancy.store_of(tenant)
+            return await store.query_within(
+                self._tenancy.database_of(tenant),
+                text,
+                graphs=graphs,
+                accept=media,
+                timeout_seconds=self._settings.timeout_seconds,
+                max_bytes=self._settings.max_result_bytes,
+            )
+        finally:
+            self._running.release()
+
+    async def dataset(self, tenant: str, visibility: Visibility) -> list[str]:
+        """The graph IRIs ``visibility`` lets a query reach, sorted; ``[EMPTY_GRAPH]`` when none.
+
+        The aggregates' graphs, then the provenance graph when nothing is hidden (DEC-3).
+
+        Raises:
+            QueryRefused: The tenant holds more readable aggregates than ``max_graphs``.
+        """
+        cap, hidden = self._settings.max_graphs, visibility.hidden or []
+        text = fill_terms(
+            _DATASET,
+            template_terms.registry_terms(self._iris.registry(tenant)),
+            aggregate=term(v.REGISTRY_KIND_IRIS[RegistryKind.AGGREGATE]),
+            targets=join(term(URIRef(iri)) for iri in sorted(self.targets)),
+            hidden=term_list(map(URIRef, hidden)),
+            cap=count(cap + 1),
+        )
+        store = await self._tenancy.store_of(tenant)
+        rows = await store.query(self._tenancy.database_of(tenant), text)
+        graphs = [str(row.graph) for row in rows]  # type: ignore[union-attr]
+        if len(graphs) > cap:
+            raise QueryRefused(
+                f"the tenant holds more than {cap} readable aggregates, the most gated SPARQL serves"
+            )
+        if not graphs:
+            return [EMPTY_GRAPH]
+        if not hidden:
+            graphs.append(str(self._iris.provenance(tenant)))
+        return sorted(graphs)
+
+
+def _accepted(accept: str | None, media: str) -> None:
+    """Pass when ``accept`` (none: anything) admits ``media``.
+
+    Raises:
+        NotAcceptable: ``accept`` is no list of media ranges or admits ``media`` at no quality.
+    """
+    if accept is None or not accept.strip():
+        return
+    try:
+        quality = mimeparse.quality(media, accept)
+    except mimeparse.MimeTypeParseException:
+        quality = 0
+    if quality <= 0:
+        raise NotAcceptable(f"gated SPARQL answers {media}")

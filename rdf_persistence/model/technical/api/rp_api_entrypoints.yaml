@@ -304,6 +304,26 @@ classes:
         range: LookupItem
         inlined_as_list: true
 
+  GraphqlRequest:
+    title: GraphQL request
+    description: The body of a GraphQL request (GraphQL over HTTP).
+    class_uri: rp:GraphqlRequest
+    attributes:
+      query:
+        title: Query
+        description: The GraphQL document.
+        range: string
+        required: true
+      variables:
+        title: Variables
+        description: The values of the document's variables, a JSON object.
+        range: Any
+      operation_name:
+        title: Operation name
+        description: Which operation of the document to run; its JSON key is ``operationName``.
+        alias: operationName
+        range: string
+
   TransitionRequest:
     title: Transition request
     description: The body of a move of an aggregate along its workflow.

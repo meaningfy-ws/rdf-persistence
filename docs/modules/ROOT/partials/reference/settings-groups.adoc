@@ -35,4 +35,15 @@
 |`allow_writes` |false |Whether the endpoint lists and serves the write group of tools.
 |`allow_deletes` |false |Whether the endpoint lists and serves the delete group of tools.
 |`max_page` |50 |The largest page a list tool answers. (1 to 200)
+.6+|`sparql` (`SparqlSettings`) |`enabled` |false |Whether the app mounts the gated SPARQL route.
+|`timeout_seconds` |10 |The most seconds a query runs. (1 to 300)
+|`max_result_bytes` |10485760 |The largest answer passed on. (at least 1)
+|`max_query_bytes` |16384 |The largest query text. (1 to 1048576)
+|`max_graphs` |5000 |The most graphs one dataset names. (at least 1)
+|`max_concurrent` |4 |The gated queries running at once in one process. (1 to 64)
+.5+|`graphql` (`GraphqlSettings`) |`enabled` |false |Whether the app mounts the GraphQL route.
+|`max_depth` |4 |The deepest field nesting a query may have. (1 to 10)
+|`max_aggregates` |200 |The most aggregates one request reads. (1 to 1000)
+|`max_root_fields` |10 |The most root fields, aliases included, one query asks. (1 to 50)
+|`max_query_bytes` |16384 |The largest request body. (1 to 1048576)
 |===

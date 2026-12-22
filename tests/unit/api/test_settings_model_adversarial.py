@@ -83,6 +83,21 @@ OLD_DEFAULTS = {
         "allow_deletes": False,
         "max_page": 50,
     },
+    "sparql": {  # no replaced code: the gated SPARQL surface's own defaults, off until set
+        "enabled": False,
+        "timeout_seconds": 10,
+        "max_result_bytes": 10 * 1024 * 1024,
+        "max_query_bytes": 16384,
+        "max_graphs": 5000,
+        "max_concurrent": 4,
+    },
+    "graphql": {  # no replaced code: the GraphQL surface's own defaults, off until set
+        "enabled": False,
+        "max_depth": 4,
+        "max_root_fields": 10,
+        "max_aggregates": 200,
+        "max_query_bytes": 16384,
+    },
 }
 GROUPS = {
     "http": HttpSettings,

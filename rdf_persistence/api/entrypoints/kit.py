@@ -220,6 +220,7 @@ class ServiceKit:
         self.event_bus = parts.event_bus
         self.hub = parts.hub
         self.relay = parts.relay
+        self.sparql = parts.sparql
 
     async def receive(self, envelope: EventEnvelope, body: bytes) -> None:
         """What the event bus delivers to this deployment: hand another deployment's activity to the bus (PD-10).

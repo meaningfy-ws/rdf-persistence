@@ -57,6 +57,7 @@ ROWS = [
     (exceptions.NotAcceptable, 406, "not-acceptable"),
     (exceptions.UnsupportedMediaType, 415, "unsupported-media-type"),
     (exceptions.BadQuery, 400, "bad-query"),
+    (exceptions.QueryRefused, 400, "bad-query"),  # a refusal by the gate or a limit (D-2, D-3)
     (exceptions.SparqlError, 500, "internal-error"),
     (exceptions.StoredDataInvalid, 500, "internal-error"),
     (exceptions.MessageLimitExceeded, 500, "internal-error"),

@@ -99,6 +99,14 @@ async def _call(store, method: str) -> None:
     graph = Graph().parse(data="<urn:x> <urn:y> <urn:z> .", format="nt")
     calls = {
         "query": lambda: store.query(DATASET, "ASK { ?s ?p ?o }"),
+        "query_within": lambda: store.query_within(
+            DATASET,
+            "ASK { ?s ?p ?o }",
+            graphs=["urn:g"],
+            accept="application/sparql-results+json",
+            timeout_seconds=5,
+            max_bytes=1000,
+        ),
         "update": lambda: store.update(
             DATASET, "INSERT DATA { GRAPH <urn:g> { <urn:a> <urn:b> <urn:c> } }"
         ),
@@ -128,6 +136,8 @@ async def test_tc25_each_port_method_is_one_client_span_named_after_it(spans, me
         "db.operation.name": method,
         "rp.step": method,
     }
+    if method == "query_within":
+        expected["rp.sparql.graphs"] = 1
     if method == "list_datasets":
         assert "db.namespace" not in span.attributes, "a listing has no dataset"
     elif method in ("create_dataset", "drop_dataset"):

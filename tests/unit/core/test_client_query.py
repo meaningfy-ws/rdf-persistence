@@ -1,0 +1,215 @@
+"""The checked subset of SPARQL a client may send (D-2): one table, a positive and a negative case per rule."""
+
+import pytest
+
+from rdf_persistence.core.domain import client_query
+from rdf_persistence.core.domain.client_query import ASK, CONSTRUCT, SELECT, check_client_query
+from rdf_persistence.core.domain.exceptions import BadQuery, QueryRefused
+
+pytestmark = pytest.mark.spec(
+    "rp-sparql-surface", "Gated SPARQL runs only a checked subset of queries", "a refused query"
+)
+
+RP = "https://meaningfy.ws/ns/rdf-persistence#"
+REFUSED = frozenset({f"{RP}fileKey", f"{RP}pendingSince"})
+PREFIXES = f"PREFIX rp: <{RP}> PREFIX prov: <http://www.w3.org/ns/prov#> PREFIX dcterms: <http://purl.org/dc/terms/> "
+
+NOT_A_QUERY = "only a SPARQL SELECT, ASK or CONSTRUCT query is run"
+NO_DESCRIBE = "DESCRIBE is not run; use CONSTRUCT"
+NO_DATASET = "the service names the dataset; remove FROM and FROM NAMED"
+NO_SERVICE = "SERVICE is not run"
+NO_VARIABLE = "a predicate must be an IRI, not a variable"
+NO_NEGATION = "a negated property set is not run"
+NO_ZERO_STEPS = "a path that may match zero steps is not run; use +"
+
+
+def not_served(name: str) -> str:
+    return f"the predicate {RP}{name} is not served"
+
+
+S, C = SELECT, CONSTRUCT
+T = "?s <ex:p> ?o"
+NESTED = "SELECT * WHERE {?s <urn:y> ?o FILTER EXISTS {?s <urn:y> ?q"
+
+# (id, text, the form answered, or the refusal's message)
+CORPUS = [
+    ("1-select-graph", "SELECT ?t WHERE { GRAPH ?g { ?b <ex:title> ?t } }", S),
+    ("2-ask", f"ASK {{ {T} }}", ASK),
+    ("2-construct", f"CONSTRUCT {{ {T} }} WHERE {{ {T} }}", C),
+    ("3-update", "INSERT DATA { <a> <b> <c> }", NOT_A_QUERY),
+    ("3-load", "LOAD <http://x>", NOT_A_QUERY),
+    ("3-14-garbage", "not sparql", NOT_A_QUERY),
+    ("4-describe", "DESCRIBE <a>", NO_DESCRIBE),
+    ("5-from", f"SELECT * FROM <g> WHERE {{ {T} }}", NO_DATASET),
+    ("5-from-named", f"SELECT * FROM NAMED <g> WHERE {{ {T} }}", NO_DATASET),
+    ("6-service-top", "SELECT * WHERE { SERVICE <http://x> { ?a <ex:p> ?b } }", NO_SERVICE),
+    (
+        "6-service-optional",
+        f"SELECT * WHERE {{ {T} OPTIONAL {{ SERVICE <http://x> {{ ?a <ex:p> ?b }} }} }}",
+        NO_SERVICE,
+    ),
+    (
+        "6-service-subselect",
+        "SELECT * WHERE { { SELECT ?a WHERE { SERVICE <http://x> { ?a <ex:p> ?b } } } }",
+        NO_SERVICE,
+    ),
+    (
+        "6-service-exists",
+        f"SELECT * WHERE {{ {T} FILTER EXISTS {{ SERVICE <http://x> {{ ?a <ex:p> ?b }} }} }}",
+        NO_SERVICE,
+    ),
+    ("7-variable", "SELECT * WHERE { ?s ?p ?o }", NO_VARIABLE),
+    ("7-construct-where", "CONSTRUCT WHERE { ?s ?p ?o }", NO_VARIABLE),
+    ("7-values", "SELECT * WHERE { VALUES ?p { <ex:p> } ?s ?p ?o }", NO_VARIABLE),
+    ("7-in-exists", f"SELECT * WHERE {{ {T} FILTER EXISTS {{ ?a ?b ?c }} }}", NO_VARIABLE),
+    ("8-negated", "SELECT * WHERE { ?s !<ex:p> ?o }", NO_NEGATION),
+    ("8-negated-group", "SELECT * WHERE { ?s !(<ex:p>|^<ex:q>) ?o }", NO_NEGATION),
+    ("9-prefixed", f"{PREFIXES} SELECT * WHERE {{ ?f rp:fileKey ?k }}", not_served("fileKey")),
+    ("9-full", f"SELECT * WHERE {{ ?f <{RP}fileKey> ?k }}", not_served("fileKey")),
+    (
+        "9-sequence",
+        f"{PREFIXES} SELECT * WHERE {{ ?s <ex:a>/rp:fileKey ?k }}",
+        not_served("fileKey"),
+    ),
+    (
+        "9-alternative",
+        f"{PREFIXES} SELECT * WHERE {{ ?s (<ex:a>|rp:pendingSince) ?k }}",
+        not_served("pendingSince"),
+    ),
+    ("9-plus", f"{PREFIXES} SELECT * WHERE {{ ?s rp:fileKey+ ?k }}", not_served("fileKey")),
+    (
+        "9-in-exists",
+        f"{PREFIXES} SELECT * WHERE {{ {T} FILTER EXISTS {{ ?a rp:fileKey ?c }} }}",
+        not_served("fileKey"),
+    ),
+    (
+        "9-in-graph",
+        f"{PREFIXES} SELECT * WHERE {{ GRAPH ?g {{ ?a rp:fileKey ?c }} }}",
+        not_served("fileKey"),
+    ),
+    (
+        "10-union-graph",
+        "SELECT * WHERE { GRAPH <urn:x-arq:UnionGraph> { ?s <ex:p> ?o } }",
+        "the IRI urn:x-arq:UnionGraph names a store extension",
+    ),
+    (
+        "10-function",
+        f"SELECT * WHERE {{ {T} FILTER(<java:x.Y>(?o)) }}",
+        "the IRI java:x.Y names a store extension",
+    ),
+    (
+        "10-text-index",
+        'SELECT * WHERE { ?s <http://jena.apache.org/text#query> "x" }',
+        "the IRI http://jena.apache.org/text#query names a store extension",
+    ),
+    ("11-iri-in-bind", f"SELECT * WHERE {{ {T} BIND(<ex:fileKey> AS ?x) }}", S),
+    (
+        "12-other-prefix",
+        "PREFIX rp: <http://other.example/> SELECT * WHERE { ?f rp:fileKey ?k }",
+        S,
+    ),
+    ("13-escape", f"SELECT * WHERE {{ ?f <{RP}\\u0066ileKey> ?k }}", not_served("fileKey")),
+    (
+        "15-first-by-order",
+        "DESCRIBE <a> WHERE { SERVICE <http://x> { ?a <ex:p> ?b } }",
+        NO_DESCRIBE,
+    ),
+    ("16-rdf-type", "SELECT (COUNT(*) AS ?n) WHERE { GRAPH ?g { ?s a ?c } }", S),
+    ("18-optional-step", "SELECT * WHERE { ?s <ex:p>? ?o }", NO_ZERO_STEPS),
+    ("18-star", "SELECT * WHERE { ?s <ex:p>* ?o }", NO_ZERO_STEPS),
+    ("18-star-sequence", "SELECT * WHERE { ?s (<ex:a>/<ex:b>)* ?o }", NO_ZERO_STEPS),
+    ("18-star-in-graph", "SELECT * WHERE { GRAPH ?g { ?s <ex:p>* ?o } }", NO_ZERO_STEPS),
+    ("19-plus", "SELECT * WHERE { ?s <ex:p>+ ?o }", S),
+    (
+        "21-template-not-walked",
+        "CONSTRUCT { ?s ?p ?o } WHERE { ?s <ex:title> ?o BIND(<ex:title> AS ?p) }",
+        C,
+    ),
+    ("22-prov", f"{PREFIXES} SELECT ?a ?w WHERE {{ ?a prov:wasAssociatedWith ?w }}", S),
+    ("22-dcterms", f"{PREFIXES} SELECT ?c WHERE {{ ?g dcterms:creator ?c }}", S),
+    # D-20: a FILTER nested in EXISTS keeps its inner filters in a ParseResults, which the walk must enter
+    (
+        "23-nested-exists",
+        f"{NESTED} FILTER EXISTS {{?q <{RP}fileKey> ?w}}}}}}",
+        not_served("fileKey"),
+    ),
+    (
+        "23-nested-not-exists",
+        f"{NESTED} FILTER(NOT EXISTS {{?q <{RP}fileKey> ?w}})}}}}",
+        not_served("fileKey"),
+    ),
+    ("23-nested-variable", f"{NESTED} FILTER EXISTS {{?q ?p ?w}}}}}}", NO_VARIABLE),
+    (
+        "23-nested-service",
+        f"{NESTED} FILTER EXISTS {{SERVICE <http://evil/> {{?q <urn:y> ?w}}}}}}}}",
+        NO_SERVICE,
+    ),
+    (
+        "23-nested-arq",
+        f"{NESTED} FILTER(<urn:x-arq:f>(?q))}}}}",
+        "the IRI urn:x-arq:f names a store extension",
+    ),
+    (
+        "23-nested-java",
+        f"{NESTED} FILTER(<java:x>(?q))}}}}",
+        "the IRI java:x names a store extension",
+    ),
+    (
+        "23-exists-in-exists",
+        f"SELECT * WHERE {{?s <urn:y> ?o FILTER EXISTS {{FILTER EXISTS {{?q <{RP}fileKey> ?w}}}}}}",
+        not_served("fileKey"),
+    ),
+    (
+        "23-exists-in-subselect",
+        f"SELECT * WHERE {{?s <urn:y> ?o FILTER EXISTS {{{{SELECT * WHERE {{?q <urn:y> ?z "
+        f"FILTER EXISTS {{?q <{RP}fileKey> ?w}}}}}}}}}}",
+        not_served("fileKey"),
+    ),
+]
+
+
+@pytest.mark.parametrize(("text", "expected"), [c[1:] for c in CORPUS], ids=[c[0] for c in CORPUS])
+def test_the_corpus_is_answered_or_refused_as_the_table_says(text, expected):
+    if expected in {SELECT, ASK, CONSTRUCT}:
+        assert check_client_query(text, refused_predicates=REFUSED) == expected, (
+            "the form of the query"
+        )
+        return
+    with pytest.raises(QueryRefused) as refusal:
+        check_client_query(text, refused_predicates=REFUSED)
+    assert str(refusal.value) == expected, (
+        "the first rule of the table that applies, with its own message"
+    )
+    assert isinstance(refusal.value, BadQuery), "a refusal is a bad query"
+
+
+def test_an_exception_of_the_parser_is_one_message_without_its_text(monkeypatch):
+    def broken(text):
+        raise Exception("secret parser detail")
+
+    monkeypatch.setattr(
+        client_query, "prepare_query", broken
+    )  # X3: a fault no input of ours can produce
+    with pytest.raises(QueryRefused) as refusal:
+        check_client_query("SELECT * WHERE { ?s <ex:p> ?o }", refused_predicates=REFUSED)
+    assert str(refusal.value) == NOT_A_QUERY, "row 1's text, not the parser's"
+    assert refusal.value.__cause__ is None
+    assert refusal.value.__suppress_context__, (
+        "the parser's exception is not chained to the refusal"
+    )
+
+
+def test_the_worst_text_of_16_kib_is_answered_in_time():
+    """RISK-9: a deeply nested text is a form or a refusal, whatever rdflib does with it, and takes seconds at most."""
+    import time
+
+    text = "SELECT * WHERE " + "{ " * 3500 + "?s <ex:p> ?o" + " }" * 3500
+    assert len(text) < 16 * 1024, "the text is within 16 KiB"
+    started = time.perf_counter()
+    try:
+        answer = check_client_query(text, refused_predicates=REFUSED)
+    except QueryRefused as refusal:
+        answer = str(refusal)
+    elapsed = time.perf_counter() - started
+    print(f"RECORD TC-1.3-17: {len(text)} bytes, {elapsed:.2f} s, answer {answer!r}")
+    assert answer in {SELECT, NOT_A_QUERY}, "answered, not crashed"

@@ -1,0 +1,307 @@
+"""The gated call (gated-sparql-graphql D-4): the dataset it builds, who it admits, what it answers."""
+
+import json
+import threading
+from collections.abc import AsyncIterator
+from dataclasses import dataclass
+
+import anyio
+import pytest
+from rdflib import RDF, Graph, Literal, URIRef
+
+from rdf_persistence.access.adapters.generated.callers.rp_access_callers import (
+    CallerAccess,
+    VerifiedCaller,
+    Visibility,
+)
+from rdf_persistence.access.domain.generated.rp_access import Action
+from rdf_persistence.access.domain.generated.rp_tenancy import Grant, TenantState
+from rdf_persistence.api.entrypoints.generated.settings.rp_api_settings import SparqlSettings
+from rdf_persistence.api.services import gated_sparql
+from rdf_persistence.api.services.gated_sparql import EMPTY_GRAPH, GatedSparql
+from rdf_persistence.core.domain.exceptions import (
+    Forbidden,
+    NotAcceptable,
+    QueryRefused,
+    StoreUnavailable,
+)
+from rdf_persistence.core.domain.media import TURTLE
+from rdf_persistence.schema.services import vocabulary as v
+from rdf_persistence.testkit import FakeStore
+from tests.scene import Scene
+from tests.toy import graph_of
+from tests.toy_service import ADA, DUNE_BODY, TENANT_BODY, ToyService, principal_of
+from tests.unit.collaboration.collaboration_data import OA, RP, annotation, stored
+
+ANSWERS = "A gated SPARQL endpoint answers from the graphs the caller may read"
+CHECKED = "Gated SPARQL runs only a checked subset of queries"
+BOUNDED = "Gated SPARQL bounds what a query costs"
+
+pytestmark = pytest.mark.spec("rp-sparql-surface", ANSWERS, "an editor queries every book")
+
+RESULTS = "application/sparql-results+json"
+BOOKS = "SELECT ?s WHERE { ?s a ?t }"
+EVERYTHING = "SELECT * WHERE { ?s ?p ?o }"
+RP_NS = "https://meaningfy.ws/ns/rdf-persistence#"
+RELAY = ("pendingSince", "relayedAt", "publicationFailed")
+
+
+class WaitingStore(FakeStore):
+    """A ``FakeStore`` whose ``query_within`` waits for ``release`` once ``block`` is set."""
+
+    def __init__(self) -> None:
+        super().__init__()
+        self.block = False
+        self.started = anyio.Event()
+        self.release = anyio.Event()
+
+    async def query_within(self, *args, **kwargs):
+        if self.block:
+            self.started.set()
+            await self.release.wait()
+        return await super().query_within(*args, **kwargs)
+
+
+@dataclass
+class World:
+    """The toy tenant of design.md's worked example 1: books b1, b2, b3 and the editor ``ada``."""
+
+    toy: ToyService
+    scene: Scene
+    store: WaitingStore
+    books: list[str]
+    caller: VerifiedCaller
+    access: CallerAccess
+
+    @property
+    def sparql(self) -> GatedSparql:
+        return self.toy.kit.sparql
+
+    def gated(self, **settings: int) -> GatedSparql:
+        """A gated call over the kit's parts with other settings."""
+        kit = self.toy.kit
+        return GatedSparql(
+            kit.tenancy,
+            kit.iris,
+            SparqlSettings(**settings),
+            kit.sparql.refused_predicates,
+            kit.sparql.targets,
+        )
+
+    @property
+    def provenance(self) -> str:
+        return str(self.toy.kit.iris.provenance(self.scene.tenant_iri))
+
+    def graphs(self, *books: str) -> list[str]:
+        return [graph_of(b) for b in books]
+
+
+@pytest.fixture
+async def world() -> AsyncIterator[World]:
+    store = WaitingStore()
+    toy = ToyService(store=store)
+    async with toy.app.router.lifespan_context(toy.app), toy.client() as http:
+        scene = await Scene.set_up(toy, http)
+        books = [scene.book_iri]
+        for _ in range(2):
+            made = await http.post(
+                f"{scene.tenant}/books", json=DUNE_BODY, headers=scene.headers(ADA)
+            )
+            books.append(made.json()["id"])
+        checked = await toy.kit.require(
+            scene.headers(ADA)["Authorization"], scene.tenant.rsplit("/", 1)[1], Action.READ
+        )
+        yield World(toy, scene, store, books, toy.kit.caller_of(checked), checked.caller_access)
+
+
+def everything(world: World) -> Visibility:
+    return Visibility(tenant_readable=True, hidden=[])
+
+
+async def test_dataset_is_the_book_graphs_and_provenance_sorted(world: World) -> None:  # TC-1.5-1
+    graphs = await world.sparql.dataset(world.scene.tenant_iri, everything(world))
+    assert graphs == sorted([*world.graphs(*world.books), world.provenance]), (
+        "the three book graphs and the provenance graph, no registry or meta graph"
+    )
+
+
+@pytest.mark.spec("rp-sparql-surface", ANSWERS, "a hidden book is not in the dataset")
+async def test_dataset_leaves_out_a_hidden_book_and_the_provenance(
+    world: World,
+) -> None:  # TC-1.5-2
+    hidden = Visibility(tenant_readable=True, hidden=world.graphs(world.books[0]))
+    graphs = await world.sparql.dataset(world.scene.tenant_iri, hidden)
+    assert graphs == sorted(world.graphs(*world.books[1:])), "b2 and b3 only, no provenance"
+
+
+async def test_dataset_of_an_empty_tenant_is_the_no_graph(world: World) -> None:  # TC-1.5-3
+    made = await world.scene.http.post(
+        "/libraries", json=TENANT_BODY, headers=world.scene.headers(ADA)
+    )
+    graphs = await world.sparql.dataset(made.json()["id"], everything(world))
+    assert graphs == [EMPTY_GRAPH], "never the whole database"
+
+
+@pytest.mark.spec("rp-sparql-surface", BOUNDED, "a limit")
+async def test_dataset_past_max_graphs_is_refused(world: World) -> None:  # TC-1.5-4
+    with pytest.raises(QueryRefused, match="more than 2 readable aggregates"):
+        await world.gated(max_graphs=2).dataset(world.scene.tenant_iri, everything(world))
+
+
+@pytest.mark.spec("rp-sparql-surface", ANSWERS, "comments stay with their audience")
+async def test_dataset_leaves_out_comments_and_a_reply(world: World) -> None:  # TC-1.5-12
+    kit, tenant = world.toy.kit, world.scene.tenant_iri
+    comment, reply = (
+        str(kit.iris.mint_aggregate(tenant, "rp-comment", "rp-comments")) for _ in "ab"
+    )
+    async with kit.session(tenant, ADA) as session:
+        await session.add_graph(
+            comment,
+            annotation(
+                comment,
+                (v.HAS_TARGET, URIRef(world.books[0])),
+                (OA.bodyValue, Literal("secret")),
+                (RP.audience, Literal("librarian")),
+            ),
+        )
+        await session.add_graph(reply, annotation(reply, (v.HAS_TARGET, URIRef(comment))))
+        assert sorted(await stored(session, comment, reply)) == sorted([comment, reply]), (
+            "both are registered"
+        )
+    graphs = await world.sparql.dataset(tenant, everything(world))
+    assert graphs == sorted([*world.graphs(*world.books), world.provenance]), (
+        "the book graphs and provenance; no comment graph"
+    )
+
+
+async def test_dataset_text_is_built_from_terms_only(world: World) -> None:  # TC-1.5-13
+    await world.sparql.dataset(
+        world.scene.tenant_iri, Visibility(tenant_readable=True, hidden=["urn:x:h"])
+    )
+    text = world.store.sent("query")[-1]
+    assert "VALUES ?type {" in text, "the type join"
+    assert "NOT IN (<urn:x:h>)" in text, "the hidden graphs as terms"
+    assert "$" not in text, "every placeholder is a term"
+
+
+class Restricting:
+    """B5's policy but for a slot set it restricts on every class."""
+
+    def __init__(self, policy) -> None:
+        self._policy = policy
+
+    def visible_graphs(self, caller, access):
+        return self._policy.visible_graphs(caller, access)
+
+    def readable_slots(self, caller, access, cls, *, target_iri=None):
+        return frozenset({"title"})
+
+
+def one_grant(world: World) -> tuple[VerifiedCaller, CallerAccess]:
+    grant = Grant(assignee=principal_of("pat"), target=world.books[1], role="reader")
+    access = CallerAccess(tenant=world.scene.tenant_iri, state=TenantState.ACTIVE, grants=[grant])
+    return VerifiedCaller(principal=principal_of("pat")), access
+
+
+@pytest.mark.spec(
+    "rp-sparql-surface",
+    "Gated SPARQL admits only a caller who may read the whole tenant",
+    "who is admitted",
+)
+@pytest.mark.parametrize(
+    ("who", "refusal"),
+    [
+        pytest.param("editor", None, id="whole-tenant"),
+        pytest.param("one-grant", "needs read on the whole tenant", id="grant-on-one-aggregate"),
+        pytest.param("restricted", "per-property access", id="slots-restricted"),
+    ],
+)
+async def test_admit(world: World, who: str, refusal: str | None) -> None:  # TC-1.5-5, -6
+    kit = world.toy.kit
+    caller, access = (world.caller, world.access) if who != "one-grant" else one_grant(world)
+    policy = Restricting(kit.policy) if who == "restricted" else kit.policy
+    classes = list(kit.documents.aggregates.values())
+    if refusal is None:
+        visibility = world.sparql.admit(policy, caller, access, classes)
+        assert visibility.tenant_readable, "admitted with its visibility"
+        return
+    with pytest.raises(Forbidden, match=refusal):
+        world.sparql.admit(policy, caller, access, classes)
+
+
+async def test_answer_negotiates_the_form_s_media_type(world: World) -> None:  # TC-1.5-7, -8
+    access, everyone = world.access, everything(world)
+    with pytest.raises(NotAcceptable):
+        await world.sparql.answer(access, everyone, BOOKS, "text/csv")
+    body, media = await world.sparql.answer(access, everyone, BOOKS, None)
+    found = {row["s"]["value"] for row in json.loads(body)["results"]["bindings"]}
+    assert media == RESULTS, "SELECT answers JSON results"
+    assert set(world.books) <= found, "the books are in the answer"
+    body, media = await world.sparql.answer(
+        access, everyone, "CONSTRUCT { ?s a ?t } WHERE { ?s a ?t }", "*/*"
+    )
+    graph = Graph().parse(data=body, format="turtle")
+    assert media == TURTLE, "CONSTRUCT answers Turtle"
+    assert (URIRef(world.books[0]), RDF.type, None) in graph, "the graph holds the book"
+
+
+@pytest.mark.spec("rp-sparql-surface", CHECKED, "a refused query")
+async def test_a_refused_query_never_reaches_the_store(world: World) -> None:  # TC-1.5-10
+    with pytest.raises(QueryRefused, match="a predicate must be an IRI"):
+        await world.sparql.answer(world.access, everything(world), EVERYTHING, None)
+    assert world.store.sent("query_within") == [], "no store call"
+
+
+@pytest.mark.spec("rp-sparql-surface", BOUNDED, "a limit")
+async def test_a_second_query_while_one_waits_on_the_store_is_unavailable(
+    world: World,
+) -> None:  # TC-1.5-9
+    gated, access = world.gated(max_concurrent=1), world.access
+    world.store.block = True
+    async with anyio.create_task_group() as tasks:
+        tasks.start_soon(gated.answer, access, everything(world), BOOKS, None)
+        await world.store.started.wait()
+        with pytest.raises(StoreUnavailable, match="most queries at once"):
+            await gated.answer(access, everything(world), BOOKS, None)
+        world.store.release.set()
+
+
+@pytest.mark.spec("rp-sparql-surface", BOUNDED, "a limit")
+async def test_a_second_query_while_one_parses_is_unavailable_unparsed(
+    world: World, monkeypatch: pytest.MonkeyPatch
+) -> None:  # TC-1.5-9b
+    entered, proceed, parsed = threading.Event(), threading.Event(), []
+    real = gated_sparql.check_client_query
+
+    def waiting(text, *, refused_predicates):
+        parsed.append(text)
+        entered.set()
+        proceed.wait(5)
+        return real(text, refused_predicates=refused_predicates)
+
+    monkeypatch.setattr(
+        gated_sparql, "check_client_query", waiting
+    )  # X2: a hand-off no result shows
+    gated, access = world.gated(max_concurrent=1), world.access
+    async with anyio.create_task_group() as tasks:
+        tasks.start_soon(gated.answer, access, everything(world), BOOKS, None)
+        await anyio.to_thread.run_sync(entered.wait, 5)
+        with pytest.raises(StoreUnavailable):
+            await gated.answer(access, everything(world), "ASK { ?s a ?t }", None)
+        proceed.set()
+    assert parsed == [BOOKS], "the second text was never parsed"
+
+
+@pytest.mark.spec("rp-sparql-surface", CHECKED, "a refused query")
+async def test_the_refused_predicates_are_the_internal_and_relay_ones(
+    world: World,
+) -> None:  # TC-1.5-11
+    refused = world.sparql.refused_predicates
+    internal = {f"{RP_NS}{name}" for name in ("fileKey", "databaseName", "storeName")}
+    assert refused == internal | {f"{RP_NS}{name}" for name in RELAY}, (
+        "the toy's internal slots and the three relay predicates"
+    )
+    assert not refused & {
+        *map(str, v.BOOKKEEPING_PREDICATES),
+        *map(str, v.SESSION_FILLED_PREDICATES),
+    }, "the bookkeeping and session-filled predicates stay served (B-1)"
