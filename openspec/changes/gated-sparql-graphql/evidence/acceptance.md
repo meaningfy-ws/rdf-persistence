@@ -8,6 +8,9 @@ in which every criterion reads pass. The report is [acceptance-report.md](accept
 merged with PR 1191 (`6399032c3` on `develop`); its table of criteria is the evidence and is not
 repeated here.
 
+The owner answer on item 171 (2026-12-22), as relayed to the lead by the coordinating session:
+"Merge 1191 (starts acceptance) and plan a patch release".
+
 Every stage PR is merged: #1182, #1183, #1186, #1188. The report's section 8 states what stays
 unproven (the database reading the rewritten query as the toolkit does; a differently configured
 Fuseki) and that the released 0.42.0 does not pass the no-hidden-value criterion.
