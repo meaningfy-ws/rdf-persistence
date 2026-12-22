@@ -101,9 +101,6 @@ initiatives:
     title: Clean code from the open issues, then performance
     group: clean-code-next
     epics:
-      - id: public-faces
-        summary: One face for the library, one for the service kit, and a default for rules (#860, #782); the rest of #946 stays there.
-        starts_after: []
       - id: listing-query-cost
         summary: Held listings, the referrers page, the refused cascade and the stream inside their budgets (#963, #971, #252).
         starts_after: []

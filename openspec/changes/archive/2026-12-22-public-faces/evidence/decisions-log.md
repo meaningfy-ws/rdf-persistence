@@ -43,3 +43,13 @@
   edits are import lines and sentences of fact, checked against the code and by the local gates.
   `architecture/generation` keeps `page-checked: 2026-12-20`: only the changed passage was checked,
   not the whole page. Undo: run the reads on the merged pages and fix in a follow-up.
+- 2026-12-22 · D-9 · lead: the archive PR adds the test owed by D-7 and ticks #946's name-list box
+  (DEC-7), and runs no review lenses or checker: the diff is one AST test, the spec merge
+  `openspec archive` writes and the spine's own records. `merge-on` is `local-gates`. Undo: run the
+  review on the merged PR and fix in a follow-up.
+- 2026-12-22 · D-10 · lead: RISK-1 is closed. The nightly of 2026-12-22 02:05 UTC
+  (run 50950609198, on 17cbe10a5) failed "Example against its release" before `v0.42.0` was
+  published (13:46 UTC); `make check-example-release` passes on the archive branch against
+  `v0.42.0`. The same run also failed
+  `test_the_durations_file_names_only_tests_that_exist`, which passes on this branch and is not
+  this EPIC's. Undo: none needed.
