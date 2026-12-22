@@ -28,6 +28,7 @@ SPARQL_PARSER_LOCK = threading.RLock()
 __all__ = [
     "SPARQL_PARSER_LOCK",
     "CompValue",
+    "Query",
     "parse_query",
     "parse_update",
     "prepare_query",

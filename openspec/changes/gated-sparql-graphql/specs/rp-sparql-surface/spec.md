@@ -63,12 +63,11 @@ caller whose reads the policy restricts to some properties SHALL be refused.
 
 ### Requirement: Gated SPARQL runs only a checked subset of queries
 
-The endpoint SHALL run only `SELECT`, `ASK` and `CONSTRUCT` queries, and SHALL refuse as a bad
-query, before reaching the store and naming the reason: any update, a `DESCRIBE`, a query that names
-its own dataset, a request that names a dataset, a `SERVICE` call, a predicate that is a variable
-or a negated property set, a path that may match zero steps, a predicate the HTTP API never shows
-(an internal slot or the relay's bookkeeping), an IRI of a store
-extension, and a `BASE` declaration.
+The endpoint SHALL run only `SELECT`, `ASK` and `CONSTRUCT`, and SHALL refuse as a bad query, before
+reaching the store and naming the reason: an update, `DESCRIBE`, a query or request naming its
+dataset, `SERVICE`, a variable or negated predicate, a path that may match zero steps, a predicate
+the HTTP API never shows (an internal slot, the relay's bookkeeping), a store extension's IRI,
+`BASE`, a text the check and the store read differently, and anything the check cannot read.
 
 #### Scenario: a refused query
 - **GIVEN** an editor of a tenant with gated SPARQL switched on

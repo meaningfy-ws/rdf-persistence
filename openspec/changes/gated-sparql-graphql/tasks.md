@@ -120,7 +120,7 @@ changed); the review set and the checker; GitNexus `detect_changes`; PR into `de
   | TC-1.3-10 | `<urn:x-arq:UnionGraph>` as a graph; `<java:x.Y>(?v)` as a function; `?s <http://jena.apache.org/text#query> "x"` | row 8 each |
   | TC-1.3-11 | `BIND(<ex:fileKey> AS ?x)` (an IRI that is not a refused one) | `SELECT` (only predicates and extension IRIs are refused) |
   | TC-1.3-12 | a refused predicate written as `rp:fileKey` with a `PREFIX` that maps `rp:` elsewhere | `SELECT` (the expanded IRI decides) |
-  | TC-1.3-13 | a codepoint escape `<` spelling a refused IRI | refused as the expanded IRI (row 7), or row 1 if rdflib refuses the escape; recorded |
+  | TC-1.3-13 | a codepoint escape `<` spelling a refused IRI | row 12 (D-29; row 7 before it) |
   | TC-1.3-14 | a parse error's message | exactly row 1's text, no line or token of rdflib's |
   | TC-1.3-15 | two refusals in one text (`DESCRIBE` with `SERVICE`) | the first by the table's order (row 2) |
   | TC-1.3-16 | `SELECT (COUNT(*) AS ?n) WHERE { GRAPH ?g { ?s a ?c } }` | `SELECT` (`a` is `rdf:type`, an IRI) |
