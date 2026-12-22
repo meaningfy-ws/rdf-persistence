@@ -6002,6 +6002,7 @@ tests/unit/package/test_faces.py::test_service_face_block_equals_table,requireme
 tests/unit/package/test_faces.py::test_service_face_lists_the_21_names_sorted,requirement,rp-package-boundaries,The service kit has its own face,,medium,marker
 tests/unit/package/test_faces.py::test_service_face_name_is_the_defining_object,requirement,rp-package-boundaries,The service kit has its own face,,medium,marker
 tests/unit/package/test_faces.py::test_service_face_unknown_name_raises,requirement,rp-package-boundaries,The service kit has its own face,,medium,marker
+tests/unit/package/test_faces.py::test_the_testkit_imports_nothing_of_the_service_face,scenario,rp-package-boundaries,The service kit has its own face,the testkit and the api,high,marker
 tests/unit/package/test_lazy_exports.py::test_a_lazy_name_is_loaded_on_first_use_and_then_kept,capability,rp-package-boundaries,,,medium,marker
 tests/unit/package/test_lazy_exports.py::test_an_unknown_top_level_name_is_an_attribute_error,capability,rp-package-boundaries,,,medium,marker
 tests/unit/package/test_lazy_exports.py::test_importing_the_domain_or_a_generated_module_loads_nothing_heavy,capability,rp-package-boundaries,,,medium,marker
