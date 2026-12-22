@@ -139,6 +139,7 @@ SESSION_FACE = {
     "get_graph": ("async method", (SELF, ("iri", P, REQ))),
     "graphs_with": ("async method", (SELF, ("predicate", P, REQ), ("obj", P, "None"))),
     "guard": ("property", ()),
+    "head_graph": ("async method", (SELF, ("iri", P, REQ), ("sample", K, REQ))),
     "heads": ("async method", (SELF, ("iris", P, REQ))),
     "history": ("async method", (SELF, ("iri", P, REQ), ("limit", K, REQ), ("offset", K, REQ))),
     "is_recorded": ("async method", (SELF, ("activity_iri", P, REQ))),
@@ -276,9 +277,9 @@ def test_the_face_is_the_recorded_literal(subject, expected):
 @pytest.mark.spec(
     "rp-package-boundaries", "A session's concerns live in their own modules behind one face"
 )
-def test_session_records_40_public_members():
-    """Accept: 34 ``Session`` members of B4 plus ``guard`` and ``assignees`` (enforcement-in-the-core), ``completed`` (fine-grained-access D-5), ``database`` (file-routes-per-class D-9) and ``history`` (model-extension D-6), ``__init__`` apart."""
-    assert len([n for n in SESSION_FACE if n != "__init__"]) == 40, "the literal lost a member"
+def test_session_records_41_public_members():
+    """Accept: 34 ``Session`` members of B4 plus ``guard`` and ``assignees`` (enforcement-in-the-core), ``completed`` (fine-grained-access D-5), ``database`` (file-routes-per-class D-9), ``history`` (model-extension D-6) and ``head_graph`` (listing-query-cost D-3), ``__init__`` apart."""
+    assert len([n for n in SESSION_FACE if n != "__init__"]) == 41, "the literal lost a member"
 
 
 def _planted(change: str):
