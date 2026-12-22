@@ -60,6 +60,9 @@ initiatives:
       - id: review-floor-sweep-two
         summary: The review floors since 2026-12-02, cut to 6 tests and 8 small refactors in one PR (#1057, #949, #692, #698).
         starts_after: []
+      - id: oversized-modules
+        summary: The six modules still over 300 lines split into faces and parts, in four stages, with the Session outbox break; the layers of #818 stay apart.
+        starts_after: [model-extension]
   - id: finishing
     title: Stages left on started EPICs, each finished head to tail, in parallel (owner, 2026-12-20)
     group: finishing
