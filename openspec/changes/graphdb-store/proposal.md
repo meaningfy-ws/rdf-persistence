@@ -58,8 +58,10 @@ Carried from `second-store` as it was gated on 2026-12-22 (its old ids in bracke
 
 - **DEC-1** GraphDB is the product (old DEC-5; developer, 2026-11-13: "second store yes").
   Because: its repositories are expected to map one to one onto the toolkit's databases, created
-  and deleted over its REST API. So: the PLAN's first stage is a spike on the container; if a
-  pass-or-fail point fails, the EPIC stops and returns to the owner.
+  and deleted over its REST API. The spike on the container has been run (2026-12-22,
+  `ontotext/graphdb:10.8.14`, `evidence/spike.md`): the mapping holds and ten points pass, two
+  fail (Rabbit-holes). So: the PLAN's first stage starts from those results and settles the two
+  failed points with the owner before any adapter code; it does not repeat the points that pass.
 - **DEC-2** The adapter is our own httpx subclass of `SparqlProtocolStore` (old DEC-14; owner,
   2026-12-22). Because: ADR-001, "a second store reuses the first half". Not: rdflib's GraphDB or
   RDF4J clients.
@@ -80,11 +82,22 @@ Carried from `second-store` as it was gated on 2026-12-22 (its old ids in bracke
 ## Rabbit-holes
 
 - **Dialect and term differences.** A difference in how a query is evaluated cannot be fixed in an
-  adapter: the EPIC stops and returns to the owner.
+  adapter: the EPIC stops and returns to the owner. The spike found one (S-6): in the migration's
+  rotation update `STRUUID()` gives every graph the same token on GraphDB, a fresh one on Fuseki.
+  A rewrite of the service's text (`CONCAT(STRUUID(), …)`) gave distinct tokens on both stores;
+  the test suite was not run with it. Whether to take the rewrite is open, the owner's.
+- **A timed-out answer that looks complete** (spike S-7). Once an answer has started, GraphDB's
+  timeout ends it as a 200 with a well-formed, partial result; the repository setting that should
+  turn this into an error changed nothing. A clock in the adapter was tried in a re-spike that was
+  stopped unfinished, during which GraphDB once stopped answering every query (cause unknown).
+  Open, the owner's.
 - **Repository configuration.** One fixed configuration in the adapter, naming a ruleset that adds
   no inferred statements; no per-tenant tuning.
-- **Licence.** The adapter talks HTTP only and adds no dependency; the spike records what the
-  licence in hand allows, for the test container too.
+- **Licence.** The adapter talks HTTP only and adds no dependency. The spike read the licence of
+  the free edition (S-8): non-production use only (development, staging, testing), so local
+  container test runs are allowed and a consumer cannot serve production on it; two concurrent
+  queries, one core; from 11.0 the free edition needs a requested licence. What the trial licence
+  allows is read when it arrives.
 
 ## No-gos
 
