@@ -817,6 +817,28 @@ to a client: prefixed names with an escape, and paths in an `EXISTS` outside `FI
 are refused. `tests/integration/store/test_client_query_differential.py` runs each case on Fuseki.
 Undo: drop rows 11 to 15.
 
+### D-30
+
+**Stage 4: the store never reads the client's text** (owner, 2026-12-22: hold the close and replace
+the list of refused forms with a structural check). Supersedes "the text is sent unchanged" (D-2,
+D-4) and the way rows 11 to 14 were done. `check_client_query` answers the form **and the query the
+toolkit writes**; only that text reaches the store.
+
+1. **Tokens, allow-list.** The client's text is cut into tokens of these kinds only; any other
+   character or form is refused: white space; comment (ends at CR or LF; dropped); IRI in `<>`
+   (absolute, no `.` or `..` segment, no backslash); string (the four quotings; escapes
+   `\t \b \n \r \f \" \' \\` only); number; variable, blank node label and prefixed name (ASCII);
+   language tag; bare word; the SPARQL punctuation.
+2. **Written, not copied.** `PREFIX` declarations are dropped and every prefixed name is written as
+   its full IRI; a string is written again in one quoting; tokens are joined by one space.
+3. **Checked is what is sent.** rdflib parses the written text, and the walk permits only listed
+   algebra nodes and paths; an unlisted one is refused. A function IRI is permitted for the XSD
+   casts only. Predicates in `refused_predicates` and IRIs of a store extension stay refused: they
+   are what the access policy hides, not a matter of syntax.
+
+What stays unproven: that Jena reads these few token forms and the shared SPARQL 1.1 grammar as
+rdflib does. Undo: revert stage 4.
+
 ### D-13
 
 **Task 0.3: the archive of `graphql-read-api`.** Already done: `openspec/changes/archive/2026-12-05-graphql-read-api`
