@@ -1,26 +1,22 @@
-# Hand-over: public-faces, after stage 1
+# Hand-over: public-faces, after stage 2
 
 ## Done
-Stage 1 is built (tasks 1.1 to 1.9 of `tasks.md`): the `rdf_persistence.api` service face, the
-root's derived lists, the 21 names off the root, the generator and the testkit reading both faces,
-the docs. Gates: `make check-all` green on 5e4ca51f2 (the PR head before this note line), `make test-containers`
-green on 50ea8fab2.
-- Delivery decisions D-2 to D-4 are in `evidence/decisions-log.md` (the plan drift, routing by
-  export for `FileChange`/`FileCommit`, the contract's three ignored `TYPE_CHECKING` edges).
-- The review (correctness, design) found no Critical; its findings under the floor are issue #1174.
+Stage 2 is built (tasks 2.1 to 2.3 of `tasks.md`): `rules` is optional on `install_service`
+(`kit_arguments.service_rules`), the first-api example and tutorial lose their role step, the two
+scenario-map rows ("a first project with no rules", "a project that passes its own") are marked, and
+`CHANGELOG.md` and the upgrade notes carry both stages' breaks. Gates: `make check-all` green on
+37e47270e (the head before this note); no adapter changed, so no `make test-containers`. Load at the
+gate: uptime 15.35 17.01 17.56.
+- Delivery decision D-5 is in `evidence/decisions-log.md` (no reindex or `impact` this stage).
+- The review (correctness, design) found no Critical or Important; its four minors are fixed.
 
 ## Decided since the PLAN
-D-2 to D-4 of `evidence/decisions-log.md`.
+D-5 of `evidence/decisions-log.md`.
 
 ## Open
 None.
 
 ## Next
-Stage 2: the default for `rules` (start at task 2.1 of `tasks.md`, to 2.3), branch `feat/public-faces-2`
-from `develop`. Its close also owns the scenario-map rows of "a first project with no rules" and
-"a project that passes its own". Both stages ship in one release (DEC-8); no release is cut by the
-lead. RISK-1: the nightly "example-release" check stays red until the release.
-
-## Prompt
-Act as the team lead. Deliver openspec/changes/public-faces from its gated PLAN, stage 2, in a
-worktree under .worktrees/, branched from develop.
+No stage remains. Both stages ship in one release (DEC-8); no release is cut by the lead, the owner
+releases later. RISK-1: the nightly "example-release" check stays red until the release. Closing
+#860 and #782 and ticking #946's name-list box (DEC-7) follow the PR's merge.

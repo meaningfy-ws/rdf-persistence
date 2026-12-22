@@ -182,7 +182,7 @@ design.md's anchors (`kit_arguments.py`, `service.py`'s `rules` line, the exampl
   - Done when: `make check-example` green (try_it's tenant, write and read unchanged);
     `tests/generator/integration/test_first_api_example.py` green; `make check-docs` (the checker).
 
-- [ ] 2.3 **Close (lead).** `make check-all`; review set; scenario-map rows; `CHANGELOG.md`
+- [x] 2.3 **Close (lead).** `make check-all`; review set; scenario-map rows; `CHANGELOG.md`
   *Unreleased*: the BREAKING list of the 21 moved names before and after, regenerate generated
   code (DEC-9), `rules` optional; #860 and #782 closed by the PR, #946's name-list box ticked
   (DEC-7).
