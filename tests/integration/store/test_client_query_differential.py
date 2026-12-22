@@ -1,4 +1,8 @@
-"""Texts ``check_client_query`` accepts though Fuseki reads a refused predicate or calls ``SERVICE`` in them."""
+"""What Fuseki does with the query ``check_client_query`` writes (D-30).
+
+The attacks are texts Fuseki reads another way than rdflib: each is refused, or written so that Fuseki
+shows no hidden value and calls nothing. An accepted query answers as the client's own text does.
+"""
 
 import json
 import uuid
@@ -6,11 +10,13 @@ from collections.abc import AsyncIterator
 
 import pytest
 from rdflib import Graph, Literal, URIRef
+from rdflib.compare import isomorphic
 
-from rdf_persistence.core.domain.client_query import check_client_query
+from rdf_persistence.core.domain.client_query import CONSTRUCT, check_client_query
 from rdf_persistence.core.domain.exceptions import QueryRefused
-from rdf_persistence.core.domain.media import ACCEPT
+from rdf_persistence.core.domain.media import ACCEPT, TURTLE
 from rdf_persistence.persistence.adapters.fuseki import FusekiStore
+from tests.client_queries import ACCEPTED, SERVED, WRITTEN
 
 pytestmark = pytest.mark.spec(
     "rp-sparql-surface", "Gated SPARQL runs only a checked subset of queries", "a refused query"
@@ -106,12 +112,12 @@ async def dataset(store: FusekiStore) -> AsyncIterator[str]:
     await store.drop_dataset(name)
 
 
-def refused(text: str) -> bool:
+def written(text: str) -> str | None:
+    """The query the store is sent for ``text``; none when it is refused."""
     try:
-        check_client_query(text, refused_predicates=frozenset(SECRETS))
+        return check_client_query(text, served_predicates=frozenset({PUBLIC}))[1]
     except QueryRefused:
-        return True
-    return False
+        return None
 
 
 async def answered(store: FusekiStore, dataset: str, text: str) -> set[str]:
@@ -128,20 +134,22 @@ async def answered(store: FusekiStore, dataset: str, text: str) -> set[str]:
 
 @pytest.mark.parametrize("text", VALUE_READ.values(), ids=VALUE_READ)
 async def test_an_accepted_query_reads_no_refused_predicate(store, dataset, text):
-    if refused(text):
+    sent = written(text)
+    if sent is None:
         return
-    leaked = await answered(store, dataset, text) & {HIDDEN, "true"}
+    leaked = await answered(store, dataset, sent) & {HIDDEN, "true"}
     assert leaked == set(), "the store told the value of a refused predicate"
 
 
 @pytest.mark.parametrize("text", SERVICE_CALLED.values(), ids=SERVICE_CALLED)
 async def test_an_accepted_query_calls_no_service(store, dataset, text):
-    if refused(text):
+    sent = written(text)
+    if sent is None:
         return
     raw = await store.request(
         "POST",
         store.query_path(dataset),
-        data={"query": text, "default-graph-uri": GRAPH},
+        data={"query": sent, "default-graph-uri": GRAPH},
         headers={ACCEPT: RESULTS_JSON},
     )
     assert NOWHERE not in raw.text, "the store attempted the call"
@@ -149,6 +157,45 @@ async def test_an_accepted_query_calls_no_service(store, dataset, text):
 
 @pytest.mark.parametrize("text", EXTENSION_CALLED.values(), ids=EXTENSION_CALLED)
 async def test_an_accepted_query_calls_no_store_extension(store, dataset, text):
-    if refused(text):
+    sent = written(text)
+    if sent is None:
         return
-    assert await answered(store, dataset, text) == set(), "the store ran its own function"
+    assert await answered(store, dataset, sent) == set(), "the store ran its own function"
+
+
+EXAMPLES = """
+PREFIX ex: <ex:> PREFIX v: <urn:v:> PREFIX bibo: <http://purl.org/ontology/bibo/>
+PREFIX skos: <http://www.w3.org/2004/02/skos/core#> PREFIX prov: <http://www.w3.org/ns/prov#>
+ex:s ex:p 1, 2.5, "a b"@en, "2026-12-22T10:00:00Z"^^<http://www.w3.org/2001/XMLSchema#dateTime>, ex:t ;
+  ex:q ex:u ; ex:title "T" ; a ex:C, "é # \\b\\f" .
+ex:t ex:p ex:s ; ex:q 3 .
+ex:b a bibo:Book ; skos:prefLabel "Dune" .
+ex:a prov:wasAssociatedWith ex:ada .
+"""
+
+
+async def result(store: FusekiStore, dataset: str, form: str, text: str) -> Graph | list[str]:
+    """The answer to compare: the graph of a CONSTRUCT, else the sorted rows or the boolean."""
+    media = TURTLE if form == CONSTRUCT else RESULTS_JSON
+    body, _ = await store.query_within(
+        dataset, text, graphs=[GRAPH], accept=media, timeout_seconds=30, max_bytes=10**6
+    )
+    if form == CONSTRUCT:
+        return Graph().parse(data=body, format="turtle")
+    answer = json.loads(body)
+    rows = answer["results"]["bindings"] if "results" in answer else [answer["boolean"]]
+    return sorted(json.dumps(row, sort_keys=True) for row in rows)
+
+
+async def test_an_accepted_query_answers_as_the_client_s_text(store, dataset):
+    await store.put_graph(dataset, URIRef(GRAPH), Graph().parse(data=EXAMPLES, format="turtle"))
+    different, answers = [], 0
+    for text in [*ACCEPTED, *(text for text, _ in WRITTEN)]:
+        form, sent = check_client_query(text, served_predicates=SERVED)
+        expected = await result(store, dataset, form, text)
+        got = await result(store, dataset, form, sent)
+        same = isomorphic(got, expected) if form == CONSTRUCT else got == expected
+        different += [] if same else [(text, expected, got)]
+        answers += expected not in ([], ["false"])
+    assert different == [], "the written query answers as the client's"
+    assert answers > len(ACCEPTED) / 2, "the comparison is of answers, not of empty results"

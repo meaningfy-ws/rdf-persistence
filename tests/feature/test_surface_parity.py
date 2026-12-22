@@ -12,12 +12,18 @@ from pydantic import BaseModel
 from pytest_bdd import given, parsers, scenarios, then, when
 from rdflib import Dataset, Graph, URIRef
 
+from rdf_persistence.access.adapters.generated.callers.rp_access_callers import Visibility
+from rdf_persistence.access.domain.generated.rp_access import Action, AgentCeiling, PolicyDocument
+from rdf_persistence.access.services.policy import AccessPolicy
+from rdf_persistence.access.services.policy_file import load_role_definitions
 from rdf_persistence.core.domain.media import JSON_LD
+from rdf_persistence.schema.services import vocabulary as v
+from rdf_persistence.schema.services.served_structure import internal_predicates
 from rdf_persistence.testkit import open_event_stream
 from tests.events_follow import events_of, mount
 from tests.scene import ban_reading, grant_role
 from tests.sparql_world import World
-from tests.toy import graph_of
+from tests.toy import ROLES, graph_of
 from tests.toy_service import (
     ADA,
     DUNE_BODY,
@@ -161,6 +167,35 @@ def _mia(world: World) -> None:
     assert made.status_code == 201, made.text
 
 
+async def _agent_writes(world: World) -> None:
+    scene, kit, http = world.scene, world.service.kit, world.http
+    ceiling = AgentCeiling(agent=principal_of("bot"), actions=list(Action))
+    document = PolicyDocument(roles=load_role_definitions(ROLES), agents=[ceiling])
+    kit.policy = AccessPolicy.from_document(document).with_iris(kit.iris)
+    token = world.service.signer.issue(sub=ADA, extra={"act": {"sub": "bot"}})
+    bearer = {"Authorization": f"Bearer {token}"}
+
+    async def current(path: str) -> dict[str, str]:
+        held = await http.get(path, headers=bearer)
+        return {**bearer, "If-Match": held.headers["etag"]}
+
+    other = f"{scene.tenant}/books/{world.books['b2'].rsplit('/', 1)[-1]}"
+    review = {"target_state": "in_review"}
+    for answer in (
+        await http.put(scene.book, json=DUNE_BODY, headers=await current(scene.book)),
+        await http.post(
+            f"{scene.book}/transitions", json=review, headers=await current(scene.book)
+        ),
+        await http.delete(other, headers=await current(other)),
+    ):
+        assert answer.is_success, answer.text
+
+
+@given("an agent acting for Ada replaced a book, moved it to review and deleted another")
+def _agent(world: World) -> None:
+    world.run(_agent_writes(world))
+
+
 # --- when ----------------------------------------------------------------------------------------
 
 
@@ -242,7 +277,7 @@ def _pages_same_books(world: World, seen: Seen) -> None:
     "each predicate stored beyond the HTTP API's rendering of them is refused, or stated about the graph's own IRI"
 )
 def _beyond_rendering(world: World, seen: Seen) -> None:
-    refused = world.service.kit.sparql.refused_predicates
+    served = world.service.kit.sparql.served_predicates
     held, unexplained, left_over = stored(world), {}, set()
     for name, (iri, path) in seen.aggregates.items():
         rendered = world.run(world.http.get(path, headers=world.scene.headers(ADA, Accept=JSON_LD)))
@@ -252,7 +287,7 @@ def _beyond_rendering(world: World, seen: Seen) -> None:
         for predicate in set(graph.predicates()) - shown:
             left_over.add(str(predicate))
             about_the_graph = all(s == URIRef(graph_of(iri)) for s in graph.subjects(predicate))
-            if str(predicate) not in refused and not about_the_graph:
+            if str(predicate) in served and not about_the_graph:
                 unexplained.setdefault(name, []).append(str(predicate))
     assert FILE_KEY in left_over, "the stored file's key is stored and not rendered"
     assert unexplained == {}, (
@@ -269,13 +304,25 @@ def _refuses_key(world: World) -> None:
 
 @then(parsers.re(r'no answer of gated SPARQL holds "(?P<text>[^"]+)"$'))
 def _no_text(world: World, text: str) -> None:
-    refused = world.service.kit.sparql.refused_predicates
-    predicates = {str(p) for _, p, _, _ in stored(world).quads()} - refused
+    served = world.service.kit.sparql.served_predicates
+    predicates = {str(p) for _, p, _, _ in stored(world).quads()}
     assert "http://www.w3.org/ns/oa#bodyValue" in predicates, "the comment's text is stored"
     for predicate in sorted(predicates):
         answer = world.run(world.ask(f"SELECT ?o WHERE {{ ?s <{predicate}> ?o }}"))
-        assert answer.status_code == 200, answer.text
+        assert answer.status_code == (200 if predicate in served else 400), answer.text
         assert text not in answer.text, f"the text is held by the answer on {predicate}"
+
+
+@then("each predicate of the graphs a query reaches may be queried, or is one kept back on purpose")
+def _complete(world: World) -> None:
+    kit = world.service.kit
+    everything = Visibility(tenant_readable=True, hidden=[])
+    reached = world.run(kit.sparql.dataset(world.scene.tenant_iri, everything))
+    held = stored(world)
+    found = {str(p) for iri in reached for p in held.graph(URIRef(iri)).predicates()}
+    assert {FILE_KEY, f"{PROV}actedOnBehalfOf", f"{PROV}used"} <= found, "the writes left them"
+    kept_back = {*map(str, internal_predicates(kit.view)), *map(str, v.RELAY_PLUMBING)}
+    assert found - kit.sparql.served_predicates - kept_back == set(), "stored, and not to be asked"
 
 
 @then("the first answer names Ada and Mia")

@@ -98,3 +98,24 @@ def test_root_block_equals_table():
 @pytest.mark.parametrize("name", ["access", "collaboration", "core", "files", "provenance"])
 def test_root_all_has_no_subpackage(name):
     assert name not in root_face.__all__
+
+
+@pytest.mark.spec(
+    "rp-package-boundaries", "The service kit has its own face", "the testkit and the api"
+)
+def test_the_testkit_imports_nothing_of_the_service_face():
+    offenders = []
+    for path in sorted((ROOT.parent / "testkit").rglob("*.py")):
+        for node in ast.walk(ast.parse(path.read_text())):
+            if isinstance(node, ast.ImportFrom):
+                imported = [f"{node.module}.{alias.name}" for alias in node.names]
+            elif isinstance(node, ast.Import):
+                imported = [alias.name for alias in node.names]
+            else:
+                continue
+            offenders += [
+                f"{path.name}: {name}"
+                for name in imported
+                if f"{name}.".startswith("rdf_persistence.api.")
+            ]
+    assert not offenders, f"the testkit imports the service face: {offenders}"

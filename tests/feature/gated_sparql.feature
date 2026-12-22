@@ -67,6 +67,7 @@ Feature: A gated SPARQL endpoint answers from the graphs the caller may read
       | a query calling a remote service             | SERVICE is not run                    |
       | every statement of every subject             | a predicate must be an IRI            |
       | the storage key of a stored file             | is not served                         |
+      | the members of a container                   | names a store extension               |
       | a query naming the store's union graph       | names a store extension               |
       | a path of zero or more steps                 | a path that may match zero steps      |
       | a query declaring a base IRI                 | BASE is not accepted                  |

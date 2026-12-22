@@ -1,50 +1,182 @@
-"""The subset of SPARQL a client's query may use, checked on the translated algebra.
+"""The subset of SPARQL a client's query may use, and the query the toolkit writes from it (D-2, D-30).
 
-``check_client_query`` parses the text once (``sparql_parsing.prepare_query``, under its lock), walks the
-algebra and raises ``QueryRefused`` with the first message of the table below that applies, or answers the
-form of the query. A value is reached only through a predicate the query names, so refusing the predicates
-in ``refused_predicates`` keeps those values out. The parse error's own text is never passed on.
-
-The store parses the same text again with Jena, so a text the two parsers read differently is refused too
-(D-29), and so is anything the walk cannot read.
+rdflib checks a query and the store runs it with Jena, so the store never reads the client's text.
+``check_client_query`` cuts that text into the listed kinds of token, writes the query again from them
+(``client_query_text.write_query``), parses what it wrote once (``sparql_parsing.prepare_query``, under its lock), walks the
+algebra and answers the form and the written text. What is on no list, of tokens or of algebra nodes, is
+refused: it raises ``QueryRefused`` with the first message of D-2's table that applies. A query names only
+the predicates in ``served_predicates`` (D-31): any other may be one the store answers by code, from values
+the query does not name. The parse error's own text is never passed on.
 
 The walk is iterative: a deeply nested query must not raise ``RecursionError`` here.
 """
 
-import re
-from collections.abc import Callable
 from typing import Literal
 
-from rdflib import URIRef, Variable
-from rdflib.paths import AlternativePath, InvPath, MulPath, NegatedPath, Path, SequencePath
+from rdflib import XSD, URIRef, Variable
+from rdflib.paths import (
+    AlternativePath,
+    InvPath,
+    MulPath,
+    NegatedPath,
+    OneOrMore,
+    Path,
+    SequencePath,
+)
 
+from rdf_persistence.core.domain.client_query_text import NOT_A_QUERY, Note, write_query
 from rdf_persistence.core.domain.exceptions import QueryRefused
-from rdf_persistence.core.domain.sparql_parsing import CompValue, Query, prepare_query
+from rdf_persistence.core.domain.sparql_parsing import CompValue, prepare_query
 
 type QueryForm = Literal["select", "ask", "construct"]
 SELECT: QueryForm = "select"
 ASK: QueryForm = "ask"
 CONSTRUCT: QueryForm = "construct"
 
-EXTENSION_NAMESPACES = ("urn:x-arq:", "java:", "http://jena.apache.org/", "http://jena.hpl.hp.com/")
-
 _FORMS: dict[str, QueryForm] = {"SelectQuery": SELECT, "AskQuery": ASK, "ConstructQuery": CONSTRUCT}
-_DESCRIBE, _SERVICE, _CONSTRUCT = "DescribeQuery", "ServiceGraphPattern", "ConstructQuery"
-_TRIPLES, _EVALUATOR, _BACKSLASH = "triples", "_evalfn", "\\"
-type Note = Callable[[int, str], None]
-_NOT_A_QUERY = "only a SPARQL SELECT, ASK or CONSTRUCT query is run"
+_DESCRIBE, _SERVICE = "DescribeQuery", "ServiceGraphPattern"
+# shortcut: a CONSTRUCT template only writes out what its WHERE bound (D-2), so it is not walked
+_NOT_WALKED = {"ConstructQuery": "template"}
+_TRIPLES, _EVALUATOR, _FUNCTION = "triples", "_evalfn", "Function"
+_NOT_SERVED = 7  # D-2's row, named last: any other row says more of a predicate that breaks both
 _UNREADABLE = (
     "a part of the query cannot be checked; "
     "in an EXISTS outside FILTER and BIND, write each predicate as one IRI"
 )
 # D-29: rdflib translates the paths of a WHERE only; elsewhere even a plain IRI stays in these parse nodes.
 _PATH_WRAPPERS = frozenset({"PathAlternative", "PathSequence", "PathElt"})
+# The nodes a query may hold beside a function call: rdflib's algebra, the parse nodes it leaves in an
+# EXISTS outside FILTER and BIND, and the expressions.
+READ_NODES = (
+    _PATH_WRAPPERS
+    | frozenset(_FORMS)
+    | frozenset(
+        [
+            "Project",
+            "Distinct",
+            "Reduced",
+            "Slice",
+            "OrderBy",
+            "OrderCondition",
+            "Group",
+            "AggregateJoin",
+            "Extend",
+            "Filter",
+            "Join",
+            "LeftJoin",
+            "Union",
+            "Minus",
+            "Graph",
+            "BGP",
+            "ToMultiSet",
+            "values",
+            "TrueFilter",
+            "GroupGraphPatternSub",
+            "TriplesBlock",
+            "OptionalGraphPattern",
+            "MinusGraphPattern",
+            "GroupOrUnionGraphPattern",
+            "GraphGraphPattern",
+            "Bind",
+            "InlineData",
+            "SubSelect",
+            "vars",
+            "GroupClause",
+            "GroupAs",
+            "HavingClause",
+            "OrderClause",
+            "LimitOffsetClauses",
+            "ValuesClause",
+            "ConditionalOrExpression",
+            "ConditionalAndExpression",
+            "RelationalExpression",
+            "AdditiveExpression",
+            "MultiplicativeExpression",
+            "UnaryNot",
+            "UnaryPlus",
+            "UnaryMinus",
+        ]
+    )
+    | {
+        f"Aggregate_{name}"
+        for name in ("Count", "Sum", "Min", "Max", "Avg", "Sample", "GroupConcat")
+    }
+    | {
+        f"Builtin_{name}"
+        for name in [
+            "EXISTS",
+            "NOTEXISTS",
+            "STR",
+            "LANG",
+            "LANGMATCHES",
+            "DATATYPE",
+            "BOUND",
+            "IRI",
+            "URI",
+            "BNODE",
+            "RAND",
+            "ABS",
+            "CEIL",
+            "FLOOR",
+            "ROUND",
+            "CONCAT",
+            "SUBSTR",
+            "STRLEN",
+            "REPLACE",
+            "UCASE",
+            "LCASE",
+            "ENCODE_FOR_URI",
+            "CONTAINS",
+            "STRSTARTS",
+            "STRENDS",
+            "STRBEFORE",
+            "STRAFTER",
+            "YEAR",
+            "MONTH",
+            "DAY",
+            "HOURS",
+            "MINUTES",
+            "SECONDS",
+            "TIMEZONE",
+            "TZ",
+            "NOW",
+            "UUID",
+            "STRUUID",
+            "MD5",
+            "SHA1",
+            "SHA256",
+            "SHA384",
+            "SHA512",
+            "COALESCE",
+            "IF",
+            "STRLANG",
+            "STRDT",
+            "sameTerm",
+            "isIRI",
+            "isURI",
+            "isBLANK",
+            "isLITERAL",
+            "isNUMERIC",
+            "REGEX",
+        ]
+    }
+)
+_CASTS = frozenset(
+    str(XSD[name])
+    for name in (
+        "boolean",
+        "date",
+        "dateTime",
+        "decimal",
+        "double",
+        "float",
+        "integer",
+        "string",
+        "time",
+    )
+)
 # Values holding nothing to check: an rdflib term is a str, and a set holds the variables of a node.
 _LEAVES = (str, int, set, type(None))
-_LONE_CR = re.compile(r"\r(?!\n)")
-_CODEPOINT_ESCAPE = re.compile(r"\\u[0-9a-f]{4}", re.IGNORECASE)
-# an IRI with a scheme and no "." or ".." segment in its path: resolving it changes nothing (RFC 3986, 5.2)
-_RESOLVED_IRI = re.compile(r"[A-Za-z][A-Za-z0-9+.-]*:(?!(?:[^?#]*/)?\.{1,2}(?:[/?#]|$))")
 
 
 def _path_parts(path: Path) -> list:
@@ -69,89 +201,69 @@ def _plain(predicate: object) -> object:
     return predicate
 
 
-def _served(predicate: object, refused: frozenset[str], note: Note) -> None:
+def _check_predicate(predicate: object, served: frozenset[str], note: Note) -> None:
     """Rows 5, 7 and 15 for the predicate of one triple, or one leaf of a path."""
     predicate = _plain(predicate)
     if isinstance(predicate, Variable):
         note(5, "a predicate must be an IRI, not a variable")
     elif isinstance(predicate, URIRef):
-        if str(predicate) in refused:  # a URIRef hashes unlike its str
-            note(7, f"the predicate {predicate} is not served")
+        if str(predicate) not in served:  # a URIRef hashes unlike its str
+            note(_NOT_SERVED, f"the predicate {predicate} is not served")
     elif not isinstance(predicate, Path):  # the walk enters a Path
         note(15, _UNREADABLE)
 
 
-def _inspect_triples(entries: list, refused: frozenset[str], note: Note) -> None:
+def _inspect_triples(entries: list, served: frozenset[str], note: Note) -> None:
     """Rows 5, 7 and 15 for the predicates of (s, p, o) triples, or of untranslated runs of s, p, o, s, p, o."""
     for entry in entries:
         if len(entry) % 3:
             note(15, _UNREADABLE)
         for predicate in entry[1::3]:
-            _served(predicate, refused, note)
+            _check_predicate(predicate, served, note)
 
 
-def _inspect_path(path: Path, refused: frozenset[str], note: Note) -> list:
+def _inspect_path(path: Path, served: frozenset[str], note: Note) -> list:
     """Rows 6, 7, 9 and 15 for one path node; the nodes one step inside it."""
     if isinstance(path, NegatedPath):
         note(6, "a negated property set is not run")
-    if isinstance(path, MulPath) and path.mod in ("?", "*"):
+    if isinstance(path, MulPath) and path.mod != OneOrMore:
         note(9, "a path that may match zero steps is not run; use +")
     parts = _path_parts(path)
     for part in parts:
-        _served(part, refused, note)
+        _check_predicate(part, served, note)
     return parts
 
 
-def _inspect_node(node: dict, refused: frozenset[str], note: Note) -> list:
-    """Rows 4, 5, 7 and 15 for one algebra node; the values the walk goes on to."""
-    name = getattr(node, "name", None)
-    if name == _SERVICE:
+def _check_listed(node: CompValue, note: Note) -> None:
+    """Rows 4, 13 and 15: the node is one a query may hold."""
+    if node.name == _SERVICE:
         note(4, "SERVICE is not run")
+    elif node.name == _FUNCTION:
+        iri = str(node["iri"])
+        if iri not in _CASTS:
+            note(13, f"the function {iri} is not run; only the casts to an XSD datatype are")
+    elif node.name not in READ_NODES:
+        note(15, _UNREADABLE)
+
+
+def _inspect_node(node: CompValue, served: frozenset[str], note: Note) -> list:
+    """The rows one algebra node breaks; the values the walk goes on to."""
+    _check_listed(node, note)
     if _TRIPLES in node:
-        _inspect_triples(node[_TRIPLES], refused, note)
-    # shortcut: a CONSTRUCT template only writes out what its WHERE bound (D-2), so it is not walked
-    skipped = "template" if name == _CONSTRUCT else None
-    items = [value for key, value in node.items() if key != skipped]
+        _inspect_triples(node[_TRIPLES], served, note)
+    skipped = (_EVALUATOR, _NOT_WALKED.get(node.name))
     # D-20: EXISTS keeps its translated pattern (with the filters nested in it) as an attribute, not an item
-    attributes = getattr(node, "__dict__", {})
-    return [*items, *(value for key, value in attributes.items() if key != _EVALUATOR)]
+    return [v for key, v in (*node.items(), *vars(node).items()) if key not in skipped]
 
 
-def _check_resolved(iri: URIRef, note: Note) -> None:
-    """Rows 13 and 14: the store reads this IRI, or the prefix it is, as rdflib does."""
-    if _BACKSLASH in iri:  # only an escape in a prefixed name leaves one; the store drops it
-        note(13, f"the prefixed name read as {iri} holds a backslash; write the IRI in full")
-    elif not _RESOLVED_IRI.match(iri):
-        note(14, f"the IRI {iri} is relative or holds a dot segment; write it in full")
-
-
-def _inspect_prologue(query: Query, note: Note) -> None:
-    """Rows 10, 13 and 14 for the BASE and the prefixes a query declares."""
-    prologue = query.prologue
-    # rdflib and the store resolve a relative IRI differently; a declared base is a URIRef, else a plain ""
-    if isinstance(prologue.base, URIRef):
-        note(10, "BASE is not accepted; write IRIs in full or with PREFIX")
-    # the store resolves a prefix before it joins the local name, so the joined IRI does not show it
-    for _, namespace in prologue.namespace_manager.namespaces():
-        _check_resolved(namespace, note)
-
-
-def _inspect_iri(iri: URIRef, note: Note) -> list:
-    """Rows 8, 13 and 14 for one IRI; an IRI holds no values to go on to."""
-    if str(iri).startswith(EXTENSION_NAMESPACES):
-        note(8, f"the IRI {iri} names a store extension")
-    _check_resolved(iri, note)
-    return []
-
-
-def _inspect(node: object, refused: frozenset[str], note: Note) -> list:
+def _inspect(node: object, served: frozenset[str], note: Note) -> list:
     """The rows one value of the algebra breaks, and the values inside it."""
-    if isinstance(node, URIRef):
-        return _inspect_iri(node, note)
     if isinstance(node, Path):
-        return _inspect_path(node, refused, note)
-    if isinstance(node, dict):  # CompValue is a dict
-        return _inspect_node(node, refused, note)
+        return _inspect_path(node, served, note)
+    if isinstance(node, CompValue):
+        return _inspect_node(node, served, note)
+    if type(node) is dict:  # a row of VALUES
+        return list(node.values())
     if isinstance(node, list | tuple):
         return list(node)
     if not isinstance(node, _LEAVES):
@@ -159,36 +271,30 @@ def _inspect(node: object, refused: frozenset[str], note: Note) -> list:
     return []
 
 
-def _check_text(text: str) -> None:
-    """Rows 11 and 12: characters that end a comment or a token at another place for the store than for rdflib."""
-    if _LONE_CR.search(text):
-        raise QueryRefused("a carriage return is accepted only before a line feed")
-    if _CODEPOINT_ESCAPE.search(text):
-        raise QueryRefused("a \\u or \\U escape is not accepted; write the character itself")
+def check_client_query(text: str, *, served_predicates: frozenset[str]) -> tuple[QueryForm, str]:
+    """The form of a client's query and the text to send the store, which is the text checked.
 
-
-def check_client_query(text: str, *, refused_predicates: frozenset[str]) -> QueryForm:
-    """The form of a client's query, or ``QueryRefused`` naming the first rule it breaks (D-2's table order)."""
-    _check_text(text)
-    try:
-        query = prepare_query(text)
-    except Exception:  # noqa: BLE001 - rdflib raises parse errors, translation errors and RecursionError alike
-        raise QueryRefused(_NOT_A_QUERY) from None
-    algebra = query.algebra
+    Raises:
+        QueryRefused: It names the first rule the query breaks (D-2's table order, row 7 last).
+    """
     found: dict[int, str] = {}
 
     def note(row: int, message: str) -> None:
         found.setdefault(row, message)
 
+    written = write_query(text, note)
+    try:
+        algebra = prepare_query(written).algebra
+    except Exception:  # noqa: BLE001 - rdflib raises parse errors, translation errors and RecursionError alike
+        raise QueryRefused(NOT_A_QUERY) from None
+
     if algebra.name == _DESCRIBE:
         note(2, "DESCRIBE is not run; use CONSTRUCT")
     if algebra.datasetClause:
         note(3, "the service names the dataset; remove FROM and FROM NAMED")
-    _inspect_prologue(query, note)
-
     stack: list = [algebra]
     while stack:
-        stack.extend(_inspect(stack.pop(), refused_predicates, note))
+        stack.extend(_inspect(stack.pop(), served_predicates, note))
     if found:
-        raise QueryRefused(found[min(found)])
-    return _FORMS[algebra.name]
+        raise QueryRefused(found[min(found, key=lambda row: (row == _NOT_SERVED, row))])
+    return _FORMS[algebra.name], written

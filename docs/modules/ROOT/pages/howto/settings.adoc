@@ -13,7 +13,8 @@ passes each group to the adapter or service that uses it. If you pass nothing, n
 *Before you start:* a composition root that calls `install_service`, as in step 12 of
 Build an application, xref:howto/serve.adoc[Serve the application].
 
-Every group imports from `rdf_persistence`. The groups are generated from the settings schemas of
+Every group imports from `rdf_persistence`, except `SseSettings`, which, like the
+`ToolkitSettings` that holds the groups, imports from `rdf_persistence.api`. The groups are generated from the settings schemas of
 the themes that use them, under `rdf_persistence/model/technical/`
 (xref:architecture/generation.adoc#kinds[Two kinds of model]).
 

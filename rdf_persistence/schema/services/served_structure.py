@@ -32,6 +32,7 @@ from rdf_persistence.schema.services.schema_annotations import (
     json_name,
     refuses_deletion,
 )
+from rdf_persistence.schema.services.schema_families import family
 from rdf_persistence.schema.services.schema_roots import (
     aggregate_roots,
     database_roots,
@@ -45,6 +46,7 @@ from rdf_persistence.schema.services.schema_slots import (
     datatype_of,
     holds_iri,
     holds_lang_string,
+    holds_owned_part,
     label_slots,
 )
 
@@ -120,6 +122,24 @@ def toolkit_filled_predicates(view: SchemaView) -> dict[Node, str]:
         for slot in view.class_induced_slots(name)
         if flag(slot, RpAnnotation.TOOLKIT_FILLED)
     }
+
+
+def stored_predicates(view: SchemaView, names: Iterable[str]) -> set[str]:
+    """The predicate of every slot a graph of the classes ``names`` may state: their families' and their owned parts'."""
+    found: set[str] = set()
+    seen: set[str] = set()
+    pending = list(names)
+    while pending:
+        name = pending.pop()
+        if name in seen:
+            continue
+        seen.add(name)
+        for kind in family(view, name):
+            for slot in view.class_induced_slots(kind.name):
+                found.add(view.get_uri(slot, expand=True))
+                if holds_owned_part(view, slot):
+                    pending.append(str(slot.range))
+    return found
 
 
 def refuse_internal(graph: Graph, internal: dict[Node, str]) -> None:

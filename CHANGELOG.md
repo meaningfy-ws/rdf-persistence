@@ -10,6 +10,15 @@ What each version asks of you beyond regenerating is in the upgrade notes,
 
 ## [Unreleased]
 
+### Security
+- **Gated SPARQL checks against allow-lists** (`gated-sparql-graphql`). In 0.42.0 a caller of
+  `rp-sparql` (off by default) could read values the model hides through Jena property functions
+  (`rdfs:member`) and GeoSPARQL predicates: leave it off until you run this fix. Now a query names
+  only the predicates the model serves and the provenance graph's; store-extension IRIs
+  (GeoSPARQL's and `rdfs:member` included) and functions other than the XSD casts are refused; the
+  store is sent only the query the toolkit writes again from the checked parts, never the client's
+  text. A predicate the model does not serve, accepted before, is now refused.
+
 ## [0.42.0] - 2026-12-22
 
 ### ⚠ BREAKING

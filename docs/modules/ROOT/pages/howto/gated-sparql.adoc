@@ -27,7 +27,7 @@ The route is mounted by `install_service` when the `sparql` group of `ToolkitSet
 
 [source,python]
 ----
-from rdf_persistence import ToolkitSettings, install_service
+from rdf_persistence.api import ToolkitSettings, install_service
 
 settings = ToolkitSettings(sparql={"enabled": True})
 kit = install_service(app, ..., toolkit=settings)   # the other keyword arguments as in the smallest root
@@ -129,8 +129,13 @@ is answered 400 (<<limits>>).
 == 4. The subset of SPARQL that runs
 
 Only `SELECT`, `ASK` and `CONSTRUCT` run. The toolkit reads the query before the store does and
-refuses the first rule below that it breaks, with a 400 `bad-query` that names the reason. The
-parse error of the query is not passed on, so the answer shows nothing of the parser.
+refuses one that breaks a rule below, with a 400 `bad-query` that names one reason. The parse error
+of the query is not passed on, so the answer shows nothing of the parser.
+
+The store never reads the client's text. The toolkit cuts it into the tokens it knows, writes the
+query again from them (no comments, every prefixed name as its full IRI, one way of quoting), checks
+that text and sends that same text. What is on none of its lists, of tokens or of query parts, is
+refused.
 
 A refusal, here and in <<limits>>, is a problem of the HTTP API: an `application/problem+json` body
 (xref:reference/http-api.adoc#problems[Problem responses]) whose `detail` holds the message. Three
@@ -183,16 +188,16 @@ text`); a `POST` body that is neither `application/sparql-query` nor a form is a
 |`BASE is not accepted; write IRIs in full or with PREFIX`
 
 |11
-|a carriage return with no line feed after it; Windows line ends are accepted
-|`a carriage return is accepted only before a line feed`
+|`SELECT ?été WHERE { ?s <urn:p> ?été }`, or the prefixed name `v:a\-b`
+|`the query cannot be read from character 9 on; write names in ASCII and without a backslash`
 
 |12
 |`SELECT ?s WHERE { ?s <urn:p> "caf\u00e9" }`
 |`a \u or \U escape is not accepted; write the character itself`
 
 |13
-|`PREFIX v: <urn:v:> SELECT ?s WHERE { ?s v:a\-b ?o }`
-|`the prefixed name read as urn:v:a\-b holds a backslash; write the IRI in full`
+|`SELECT ?s WHERE { ?s <urn:p> ?o FILTER(<urn:f>(?o)) }`
+|`the function urn:f is not run; only the casts to an XSD datatype are`
 
 |14
 |`SELECT ?s WHERE { ?s <http://acme.example/x/../p> ?o }`, or the relative `<p>`
@@ -203,28 +208,49 @@ text`); a `POST` body that is neither `application/sparql-query` nor a form is a
 |`a part of the query cannot be checked; in an EXISTS outside FILTER and BIND, write each predicate as one IRI`
 |===
 
-Rows 11 and 12 are checked first, on the text itself. Rows 10 to 14 refuse what the toolkit and the
-store would read differently, so that the query checked is the query run. Rows 13 and 14 apply to a
+A query that breaks several rules is answered by one. Rows 11 and 12, a prefix that is not declared
+(row 1) and the length limit below come first, because they are found while the query is written
+again. The others follow in the order of the table, but for row 7, which comes last. Strings and full IRIs may hold characters that
+are not ASCII; names may not. Row 13 runs the casts to `xsd:boolean`, `xsd:date`, `xsd:dateTime`,
+`xsd:decimal`, `xsd:double`, `xsd:float`, `xsd:integer`, `xsd:string` and `xsd:time`; the functions
+SPARQL names by a word, such as `STRLEN` or `REGEX`, are not touched by it. Row 14 applies to a
 `PREFIX` too.
 
 Rows 6 and 9 apply to a property path, and rows 5 and 7 also to each predicate at the leaves of
 one: `?s <urn:a>/<urn:b> ?o` refuses `<urn:a>` or `<urn:b>` when it is not served.
 
-Rows 5, 6, 7 and 9 together mean a value is reached only through a predicate the query names, so
-refusing a predicate is enough to keep its values out. Row 7 refuses the predicates the HTTP API
-never shows of a thing it does show: the internal slots of your model (the storage key of a stored
-file, for one) and the relay's bookkeeping. The toolkit builds the list once, from your model, and
-keeps it as `kit.sparql.refused_predicates`. Row 8 names the namespaces `urn:x-arq:`, `java:`,
-`http://jena.apache.org/` and `http://jena.hpl.hp.com/`, which reach functions and settings of the
-Jena store. A value a client puts in a filter stays a value: it cannot close the query and add a
-pattern.
+[#predicates]
+*Which predicates may be queried.* Row 7 refuses every predicate that is not on one list. The toolkit
+builds the list once, from your model, and keeps it as `kit.sparql.served_predicates`:
 
-The `CONSTRUCT` template is not checked, because it only writes out values the `WHERE` pattern bound;
-the short form `CONSTRUCT WHERE { ?s ?p ?o }` is refused by row 5 as any pattern is.
+* the predicates of the slots of every served class, of its descendants and of the parts they own;
+* the predicates of the provenance graph: the slots of the activities, and the four PROV predicates
+  that say for whom an agent acted;
+* the statements about an aggregate's own graph (<<dataset>>);
+* `rdf:type`, `rdf:first` and `rdf:rest`.
+
+Not on it, even when your model declares them: an internal slot (the storage key of a stored file,
+for one), the relay's bookkeeping, and the IRIs of row 8. A predicate that is in the data and not in
+the model, such as one that loaded data brought, is refused too: declare a slot for it to query it.
+
+Row 8 refuses every IRI, as a predicate or anywhere else, that starts with `urn:x-arq:`, `java:`,
+`http://jena.apache.org/`, `http://jena.hpl.hp.com/` or `http://www.opengis.net/` (GeoSPARQL), and
+`rdfs:member`. Fuseki answers these with code instead of stored statements, and that code can read
+values the list keeps back. So a geometry datatype such as `geo:wktLiteral` cannot be written in a
+query either.
+
+A value a client puts in a filter stays a value: it cannot close the query and add a pattern.
+
+The predicates of a `CONSTRUCT` template are not checked, because it only writes out values the
+`WHERE` pattern bound; rows 8, 11, 12 and 14 do apply to it. The short form `CONSTRUCT WHERE { ?s ?p ?o }` is refused by row 5 as any pattern is.
 
 *A limit of the parser.* A group of about 100 triple patterns, or groups nested about 100 deep, makes
 the parser fail, and the query is answered by row 1. Such a query is far beyond what an audit asks;
 split it.
+
+*Limits of the writing.* A prefix has at most 100 characters. A query of more than 1,048,576
+characters once its prefixed names are written in full is answered 400 (`the query is too long once
+its prefixed names are written in full`).
 
 [#limits]
 == 5. The limits
@@ -294,9 +320,10 @@ Two facts about Fuseki are the operator's to hold, because the toolkit's checks 
   closed local port came back as a 502 after 0.3 seconds). Only the toolkit's check (row 4) keeps it
   out, so a second line of defence is yours: forbid outbound requests from the Fuseki process, or
   switch `SERVICE` off in its configuration, as your deployment allows.
-* *Add no text index or other store extension to a tenant database.* The check names the namespaces
-  of Jena's own extensions (row 8), not those of a plug-in you install, and a plug-in function could
-  read what the dataset does not hold.
+* *Add no store extension or inference to a tenant database.* The check refuses every predicate that
+  is not on the list (<<predicates>>) and every function called by its IRI but the XSD casts (row
+  13). It cannot know that your store answers a predicate of the list with code or with inferred
+  statements, and such an answer could hold what the list keeps back.
 
 The dataset restriction itself does not depend on the check: the toolkit sends the store the graphs
 the caller may read, and the store answers over those alone. A graph outside it cannot be named by

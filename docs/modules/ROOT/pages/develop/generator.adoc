@@ -32,7 +32,7 @@ import of a module outside a kind below fails a unit test. The kinds:
 |`CONTRACTS` and the generated models |`core/domain/base.py`, `core/domain/exceptions.py` and every module in a `generated` package.
 |`LOADERS` |The modules that load the files the generator writes or reads beside a schema (`access.services.access`, `access.services.policy_file`, `collaboration.services.workflows`, `migrations.services.migrations`). They refuse what start-up would refuse and shape no output, so they are no inputs.
 |`TESTKIT_ONLY` |Modules allowed only under `rdf_persistence_generation/testkit/`, where the conformance kit must read a body exactly as the server does.
-|`FACADE_READERS` |The importers that may import `rdf_persistence` itself: `technical_checks.py`, which reads `__all__`. A test fails when a facade reader uses a name that `__all__` does not list.
+|`FACADE_READERS` |The importers that may import the two faces themselves (`rdf_persistence` and `rdf_persistence.api`): `technical_checks.py`, which reads their `__all__`. A test fails when a facade reader uses a name that `__all__` does not list.
 |===
 
 `served_structure.py`, the rules only the running library uses, is deliberately not in `READING`:
