@@ -1,7 +1,7 @@
 # Hand-over: gated-sparql-graphql, close (acceptance report)
 
 ## Done
-The acceptance report, evidence/acceptance-report.md, on its close PR (not merged).
+The acceptance report, evidence/acceptance-report.md, on its close PR #1184 (draft, not merged).
 Merged PRs of this EPIC: #1182, #1183.
 
 ## Decided since the PLAN
