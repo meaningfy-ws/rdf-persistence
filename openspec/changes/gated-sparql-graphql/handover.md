@@ -1,24 +1,23 @@
-# Hand-over: gated-sparql-graphql, close (acceptance report)
+# Hand-over: gated-sparql-graphql, close (acceptance report after stage 3)
 
 ## Done
-The acceptance report, evidence/acceptance-report.md, on its close PR #1184 (draft, not merged).
-Merged PRs of this EPIC: #1182, #1183.
+The acceptance report, evidence/acceptance-report.md, brought up to date with stage 3, on the close
+PR #1184 (not merged). The fix stage is merged.
+Merged PRs of this EPIC: #1182, #1183, #1186.
 
 ## Decided since the PLAN
-The delivery decisions in evidence/decisions-log.md, the last one raising the question below.
+The delivery decisions in evidence/decisions-log.md: the owner's rejection over `BASE`, and the fix
+stage that also closed five more ways past the gated SPARQL check.
 
 ## Open
-The report fails one criterion: over SPARQL, a relative address under a `BASE` of the `urn:` kind
-reads an internal value. The owner answers `reject gated-sparql-graphql: refuse BASE in gated SPARQL,
-with a test` (recommended: a fix stage) or `accept gated-sparql-graphql` (known limit). Do not merge
-release PR #1041 before the fix or the acceptance.
+none
 
 ## Next
-On the owner's answer. Reject: log it in evidence/decisions-log.md and plan the fix stage (refuse
-`BASE` in core/domain/client_query.py, test first), then redo the report's section 5. Accept: add
-evidence/acceptance.md to the close PR and merge it, then docs, archive and close-out.
+The close: every criterion in the report now passes, so standing acceptance (owner, 2026-12-20)
+applies once PR #1184 is merged. Its section 8 states the one limit the owner may still reject on.
+After the merge: add evidence/acceptance.md, then docs, archive and close-out. Release PR #1041 is
+the owner's call.
 
 ## Prompt
-On develop: start on opus (guardrails §5). Act as the team lead. Read
-openspec/changes/gated-sparql-graphql/handover.md on branch feat/gated-sparql-graphql-close and act
-on the owner's answer to its Open question.
+On branch feat/gated-sparql-graphql-close: start on opus (guardrails §5). Act as the team lead. Run
+the close of openspec/changes/gated-sparql-graphql from handover.md.

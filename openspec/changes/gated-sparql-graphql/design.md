@@ -104,6 +104,14 @@ order:
 | 7 | a predicate IRI (in a triple or inside a path) in `refused_predicates` | `the predicate <iri> is not served` |
 | 8 | any `URIRef` starting with one of `EXTENSION_NAMESPACES` | `the IRI <iri> names a store extension` |
 | 9 | a `MulPath` whose `mod` is `?` or `*` (a path that may match zero steps binds every node of a graph, literals included, without naming a predicate) | `a path that may match zero steps is not run; use +` |
+| 10 | the query declares a `BASE` (rdflib and Jena resolve a relative IRI under it differently, so a refused predicate could pass row 7) | `BASE is not accepted; write IRIs in full or with PREFIX` |
+| 11 | the text holds a carriage return without a line feed after it (it ends a comment for Jena only) | `a carriage return is accepted only before a line feed` |
+| 12 | the text holds a `\uXXXX` or `\UXXXXXXXX` escape (rdflib expands it before it reads tokens, Jena inside one) | `a \u or \U escape is not accepted; write the character itself` |
+| 13 | an IRI or a `PREFIX` holds a backslash, left by an escape in a prefixed name (Jena drops it) | `the prefixed name read as <iri> holds a backslash; write the IRI in full` |
+| 14 | an IRI or a `PREFIX` has no scheme, or a `.` or `..` segment in its path (Jena resolves both, rdflib neither) | `the IRI <iri> is relative or holds a dot segment; write it in full` |
+| 15 | anything the walk cannot read, such as a path rdflib leaves untranslated in an `EXISTS` of a projection, an aggregate, `GROUP BY`, `HAVING` or `ORDER BY` (one plain IRI there is read) | `a part of the query cannot be checked; in an EXISTS outside FILTER and BIND, write each predicate as one IRI` |
+
+Rows 11 and 12 are read on the text, before the parse, so they come before row 1 ([D-29](#d-29)).
 
 Rows 5, 6, 7 and 9 together mean a value is reached only through a predicate the query names, so
 row 7 is enough to keep a value out. Else it answers the form from the algebra's name
@@ -449,7 +457,7 @@ SPARQL (`rp-sparql`); every answer is a REST problem (`problems.py`).
 | Body or `GET` text over `max_query_bytes` | `limited_body` / the route | as REST | 413 |
 | `POST` of another media type | the route | as REST | 415 |
 | `default-graph-uri` or `named-graph-uri` in the request | the route | `QueryRefused` | 400 |
-| Not a query; an update; `DESCRIBE`; `FROM`; `SERVICE`; variable predicate; negated set; refused predicate; extension IRI | `check_client_query` (D-2 rows 1-8) | `QueryRefused` | 400 with the row's message |
+| Not a query; an update; `DESCRIBE`; `FROM`; `SERVICE`; variable predicate; negated set; refused predicate; extension IRI; `BASE`; a text rdflib and Jena read differently, or the walk cannot read | `check_client_query` (D-2 rows 1-15) | `QueryRefused` | 400 with the row's message |
 | `Accept` admits neither the form's type nor `*/*` | `answer` step 2 | `NotAcceptable` | 406 |
 | `max_concurrent` queries running | `answer` step 3 | `StoreUnavailable` | 503 |
 | More readable aggregates than `max_graphs` | `dataset` | `QueryRefused` | 400 |
@@ -630,7 +638,7 @@ Undo: none, a record.
   generate` also regenerated `tests/fixtures/library/` (manifests, context, shapes, TypeScript);
   `make check-generated` at the stage close proves it is the generator's output.
 - 1.3: rdflib 7.6 decodes a `\uXXXX` escape inside an IRI before the walk, so an escaped refused
-  IRI is refused as row 7 (TC-1.3-13). `FILTER EXISTS` and `NOT EXISTS` keep their pattern as a
+  IRI is refused as row 7 (TC-1.3-13; since [D-29](#d-29), any escape is row 12). `FILTER EXISTS` and `NOT EXISTS` keep their pattern as a
   `TriplesBlock`, not a `BGP`; the walk treats both as triples, so rows 5 and 7 hold inside them
   too (D-2 names only `BGP`). Compare `str(uri)`, not the `URIRef`, against the refused set.
 - 1.3, a limit to state in the how-to: rdflib's parser raises `RecursionError` on a group of about
@@ -706,7 +714,7 @@ floor; one fixer, test-first, one test per failing input. Undo: none.
 Under the floor (not fixed in this stage, one follow-up note): the wall-clock cap is a per-read
 timeout, not a total, so a slow-drip answer holds one of `max_concurrent` slots (fix: a total
 deadline around the stream); a relative IRI under an opaque `BASE` is not resolved as Jena would
-(fix: refuse a `BASE`); `max_result_bytes` has no upper bound; the feature tier has no row for the
+(fixed in stage 3: `BASE` is refused, [D-28](#d-28)); `max_result_bytes` has no upper bound; the feature tier has no row for the
 timeout (the integration test covers it, the fake store ignores it); a stale comment in
 `gated_sparql.feature` about the `forbidden` row.
 
@@ -780,6 +788,34 @@ that failed first for these were deleted.
 answered an unfiltered page; it now refuses them as `bad-query`, fail-closed, instead of leaving
 them under the floor. The second cold read's one gap (the how-to's `settings` variable collided
 with the smallest root's) is fixed too. Undo: take the three names out of `_NOT_IN_FILTER`.
+
+### D-27
+
+**Close, open raised to the owner.** The acceptance report fails DEC-4: a relative address under a
+`BASE` of the `urn:` kind reads an internal value over SPARQL. The owner answers `reject` for a fix
+stage, or `accept`; release PR #1041 is held until then. Undo: none, a record.
+
+### D-28
+
+**Stage 3.** The owner rejected the acceptance (2026-12-22): `reject gated-sparql-graphql: refuse
+BASE in gated SPARQL, with a test`. Fix stage 3: `BASE` is refused as row 10 of D-2. Undo: drop
+row 10.
+
+### D-29
+
+**Stage 3, review and tester: five Critical ways past the check, fixed in the stage** (decided by the
+lead). The check reads the text with rdflib and Fuseki reads it again with Jena; where the two
+differ, a refused predicate, a `SERVICE` or a store function passed. Rows 11 to 15 of D-2 refuse
+a lone carriage return, a codepoint escape, a backslash in a prefixed name, an IRI that Jena
+would resolve, and anything the walk cannot read. The fixer found one more case of the fourth: an
+IRI with no scheme (`<//host/path>`) is resolved against Fuseki's own `http://server/unset-base/`,
+so it reached an `http:` predicate and Jena's functions; row 14 refuses every relative IRI that
+selects data. Under the floor (they reach no value): a relative IRI is still accepted as a literal's
+datatype and in a `CONSTRUCT` template, an escaped prefixed name in a template; the differential
+test's docstring still says its texts are accepted. The cost
+to a client: prefixed names with an escape, and paths in an `EXISTS` outside `FILTER` and `BIND`,
+are refused. `tests/integration/store/test_client_query_differential.py` runs each case on Fuseki.
+Undo: drop rows 11 to 15.
 
 ### D-13
 

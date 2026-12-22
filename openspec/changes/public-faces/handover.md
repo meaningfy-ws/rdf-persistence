@@ -1,22 +1,26 @@
-# Hand-over: public-faces, after stage 2
+# Hand-over: public-faces, accepted
 
 ## Done
-Stage 2 is built (tasks 2.1 to 2.3 of `tasks.md`): `rules` is optional on `install_service`
-(`kit_arguments.service_rules`), the first-api example and tutorial lose their role step, the two
-scenario-map rows ("a first project with no rules", "a project that passes its own") are marked, and
-`CHANGELOG.md` and the upgrade notes carry both stages' breaks. Gates: `make check-all` green on
-37e47270e (the head before this note); no adapter changed, so no `make test-containers`. Load at the
-gate: uptime 15.35 17.01 17.56.
-- Delivery decision D-5 is in `evidence/decisions-log.md` (no reindex or `impact` this stage).
-- The review (correctness, design) found no Critical or Important; its four minors are fixed.
+The owner accepted the EPIC on 2026-12-22 (`evidence/acceptance.md`); both stages and the close PR
+#1181 are merged. `make check-all check-spec check-docs` green on 2d05e8ea, rebased on `develop`
+(13988, 3081 and 616 tests passed in the three largest runs); no `make test-containers`, since no
+code changed. Load at the gate: uptime 2.25 4.66 8.45 at start, 19.97 18.63 17.07 at end.
+Merged PRs of this EPIC: #1175, #1177, #1181.
 
 ## Decided since the PLAN
-D-5 of `evidence/decisions-log.md`.
+D-2 to D-7 of `evidence/decisions-log.md`. The close merge keeps `feature/public-faces` (the docs
+stage and the archive still use it; the close-out removes it), against P-0013's `--delete-branch`.
 
 ## Open
 None.
 
 ## Next
-No stage remains. Both stages ship in one release (DEC-8); no release is cut by the lead, the owner
-releases later. RISK-1: the nightly "example-release" check stays red until the release. Closing
-#860 and #782 and ticking #946's name-list box (DEC-7) follow the PR's merge.
+Docs stage, owed because the EPIC changed user-facing behaviour (the import paths and the optional
+`rules`): load `technical-writing`, write `evidence/docs-owed.md`, then the docs PR. Then the
+archive. Owed before the archive: a marked test for "the testkit and the api"
+(`make check-map CHANGE=public-faces` fails, D-7) and ticking #946's name-list box (DEC-7). No
+release is cut by the lead; RISK-1 (nightly "example-release" red) stands until the owner releases.
+
+## Prompt
+On `feature/public-faces`: act as the team lead and run the close of
+`openspec/changes/public-faces` from `handover.md`: the docs stage.
