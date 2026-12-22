@@ -3015,6 +3015,12 @@ tests/unit/api/test_gated_sparql.py::test_the_refused_predicates_are_the_interna
 tests/unit/api/test_graphql_names.py::test_graphql_keyword,requirement,rp-graphql-surface,A read-only GraphQL endpoint serves the schema's aggregates,,high,marker
 tests/unit/api/test_graphql_names.py::test_graphql_name_imports,requirement,rp-graphql-surface,A read-only GraphQL endpoint serves the schema's aggregates,,high,marker
 tests/unit/api/test_graphql_names.py::test_importing_the_toolkit_does_not_import_graphql,requirement,rp-graphql-surface,A read-only GraphQL endpoint serves the schema's aggregates,,high,marker
+tests/unit/api/test_graphql_schema.py::test_a_decimal_reads_as_rest_serves_it,requirement,rp-graphql-surface,A read-only GraphQL endpoint serves the schema's aggregates,,high,marker
+tests/unit/api/test_graphql_schema.py::test_a_name_graphql_cannot_carry_stops_the_build,requirement,rp-graphql-surface,A read-only GraphQL endpoint serves the schema's aggregates,,high,marker
+tests/unit/api/test_graphql_schema.py::test_a_number_is_typed_as_rest_serves_it,requirement,rp-graphql-surface,A read-only GraphQL endpoint serves the schema's aggregates,,high,marker
+tests/unit/api/test_graphql_schema.py::test_a_slot_has_the_type_of_its_json,requirement,rp-graphql-surface,A read-only GraphQL endpoint serves the schema's aggregates,,high,marker
+tests/unit/api/test_graphql_schema.py::test_an_internal_slot_has_no_field,requirement,rp-graphql-surface,A read-only GraphQL endpoint serves the schema's aggregates,,high,marker
+tests/unit/api/test_graphql_schema.py::test_query_reads_each_served_class_and_nothing_writes,requirement,rp-graphql-surface,A read-only GraphQL endpoint serves the schema's aggregates,,high,marker
 tests/unit/api/test_history_routes.py::test_a_caller_the_gate_refuses_gets_the_status_of_the_member_read,requirement,rp-service-api,An aggregate's history is served in PROV-O,,high,marker
 tests/unit/api/test_history_routes.py::test_an_aggregate_that_is_not_stored_is_not_found,requirement,rp-service-api,An aggregate's history is served in PROV-O,,high,marker
 tests/unit/api/test_history_routes.py::test_an_item_carries_the_slots_of_its_own_class,requirement,rp-service-api,An aggregate's history is served in PROV-O,,high,marker
@@ -3999,6 +4005,9 @@ tests/unit/api/test_summaries.py::test_fields_naming_only_a_stamp_read_no_model_
 tests/unit/api/test_summaries.py::test_fields_replace_the_default_slots,requirement,rp-catalogue,A summary carries an aggregate's identity and its summary slots,,medium,marker
 tests/unit/api/test_summaries.py::test_the_default_summary_of_a_book_is_its_identity_and_its_label,scenario,rp-catalogue,A summary carries an aggregate's identity and its summary slots,the default summary of a book,high,marker
 tests/unit/api/test_summaries.py::test_the_summary_predicates_are_those_of_the_label_and_the_summary_slots,requirement,rp-catalogue,A summary carries an aggregate's identity and its summary slots,,medium,marker
+tests/unit/api/test_surface_reads.py::test_page_in_answers_what_list_aggregates_answers,requirement,rp-graphql-surface,GraphQL reads pass the same access check as the HTTP API,,high,marker
+tests/unit/api/test_surface_reads.py::test_read_in_answers_what_read_aggregate_answers,requirement,rp-graphql-surface,GraphQL reads pass the same access check as the HTTP API,,high,marker
+tests/unit/api/test_surface_reads.py::test_read_in_does_not_find_the_tenant_root,requirement,rp-graphql-surface,GraphQL reads pass the same access check as the HTTP API,,high,marker
 tests/unit/api/test_tenancy_double.py::test_the_tenancy_double_takes_what_tenant_session_takes,capability,rp-developer-checks,,,low,marker
 tests/unit/api/test_tenant_delete_adversarial.py::test_a_system_admin_with_read_only_cannot_delete_a_tenant,requirement,rp-access,Deleting a tenant is an administrative act,,high,marker
 tests/unit/api/test_tenant_delete_adversarial.py::test_a_system_role_with_administer_deletes_a_tenant_without_a_grant,requirement,rp-access,Deleting a tenant is an administrative act,,high,marker

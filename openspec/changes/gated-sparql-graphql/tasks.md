@@ -221,7 +221,7 @@ changed); the review set and the checker; GitNexus `detect_changes`; PR into `de
   | TC-2.1-3 | `graphql.enabled` with `graphql` hidden from `sys.modules` | `ImportError` whose text is `MISSING_GRAPHQL` |
   | TC-2.1-4 | `import rdf_persistence` | `graphql` not in `sys.modules` |
 
-- [ ] 2.2 The shared reads ([D-8](design.md#d-8)), after 2.1. Tier unit. Layer entrypoints, a
+- [x] 2.2 The shared reads ([D-8](design.md#d-8)), after 2.1. Tier unit. Layer entrypoints, a
   move. Files: `api/entrypoints/surface_reads.py` (new), B8's `mcp_calls.py` (calls them),
   `tests/unit/api/test_surface_reads.py` (new). Test first: TC-2.2-1, red with
   `ModuleNotFoundError`. B8's MCP tests stay unchanged and green (the proof the move changes
@@ -234,7 +234,7 @@ changed); the review set and the checker; GitNexus `detect_changes`; PR into `de
   | TC-2.2-3 | `read_in` of the tenant root's IRI | `NotFound` |
   | TC-2.2-4 | `rg "import mcp\|from mcp" rdf_persistence/api/entrypoints/surface_reads.py` | nothing |
 
-- [ ] 2.3 The schema ([D-7](design.md#d-7)), after 2.1. Tier unit. Layer entrypoints. Files:
+- [x] 2.3 The schema ([D-7](design.md#d-7)), after 2.1. Tier unit. Layer entrypoints. Files:
   `api/entrypoints/graphql_schema.py` (new), `tests/unit/api/test_graphql_schema.py` (new). Test
   first: TC-2.3-1, red with `ModuleNotFoundError`. Schema: the toy library's.
 
