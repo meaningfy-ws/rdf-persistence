@@ -2,8 +2,8 @@
 > DEC-4, DEC-7, DEC-15 (archived 2026-12-21). Decisions DEC-1 to DEC-11 are the EPIC's
 > ([proposal.md#key-decisions](proposal.md#key-decisions)); D-1 to D-9 below are the PLAN's. Clarity
 > gate: [evidence/clarity-gate.md](evidence/clarity-gate.md). The owner answered on 2026-12-22
-> (DEC-9 `Session` breaks, DEC-10 `ServiceKit` stays listed, DEC-11 MEDIUM); one question is open,
-> OQ-4, with a default the PLAN follows.
+> (DEC-9 `Session` breaks, DEC-10 `ServiceKit` stays listed, DEC-11 MEDIUM); the owner's delegate
+> decided DEC-12 (`session.py` stays listed) and DEC-13 (`history` is the eighth delegate). No question is open.
 
 ## Context
 
@@ -39,7 +39,7 @@ figures are in [evidence/measurement.md](evidence/measurement.md).
 
 **Goals:** `problems`, `kit_wiring`, `documents` and `aggregates` at or under 300 lines
 and out of `CEILINGS`; `session` as short as the outbox break (DEC-9) makes it, about 325, listed at its measured count
-unless OQ-4 is answered B; `kit` as short as a non-breaking trim makes it, listed at that count
+(DEC-12); `kit` as short as a non-breaking trim makes it, listed at that count
 (DEC-10); each stage green on its own.
 
 **Non-Goals:** the EPIC's no-gos; the layers of the generator (DEC-4); a new public interface.
@@ -114,8 +114,7 @@ trim of the delegates (`:174-576`), D-1.1 checking each against `SessionParts`, 
 `open_session`, less about 259 of trim, leaves about 370. Then the outbox break (DEC-9, D-9):
 `Session.outbox` is a public `Outbox`, built in `__init__` (a property of about 4 lines), and the
 eight outbox delegates go (about 6 lines each trimmed, `history` included): **about 325, not 300**.
-The break does not reach the guard alone (OQ-4); `session.py` stays listed at its measured count
-unless the owner drops a second group.
+The break does not reach the guard alone; `session.py` stays listed at its measured count (DEC-12).
 `rdf_persistence/__init__.py`'s `_LAZY_MODULES` and `public-surface.json` change the module of
 `open_session` and nothing else. `Session` and its constructor stay in `session.py`. The
 `session-parts` contract of `.importlinter` (`:392`) names the face as the edge parts do not

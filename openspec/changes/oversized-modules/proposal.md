@@ -135,7 +135,15 @@ The design, the module maps and the stage briefs are in [`design.md`](design.md)
   measured. Not: the group-wide break now (large, and the consumer is a separate repository).
 - **DEC-11 Appetite is MEDIUM (was OQ-3).** Four stages, as shaped.
 
-## Open question (the owner's, with the planner's recommendation and a default the PLAN follows)
+## Decided by the owner's delegate (2026-12-22, by the planner's recommendation)
+
+- **DEC-12 `session.py` stays listed (was OQ-4, answer A).** `CEILINGS` keeps it at its measured
+  count after the break (about 325), the reason beside it; a later EPIC may take a second group.
+- **DEC-13 `Session.history` is the eighth outbox delegate.** It goes in the same break as the other
+  seven. Its one library caller is `Collaboration.history` (`collaboration.py`); the PLAN names it
+  in design D-4 and task 3.5, and the tests that call `session.history` move in task 3.6.
+
+The reasoning of OQ-4, kept for the record:
 
 - **OQ-4 `Session` after the break is about 325 lines: 25 over. Drop a second group, or stay
   listed?** The re-measure (design.md D-4) found that the first estimate (about 285) counted every
@@ -145,8 +153,7 @@ The design, the module maps and the stage briefs are in [`design.md`](design.md)
   planner has not sized it), which the owner would have to name; **(C)** also cut the constructor's
   docstring (public text; not recommended). **Recommend A**: the guard then stops growth, no second
   break is made on an estimate, and a later EPIC can take B with `kit.py`'s. **Default the PLAN
-  follows until answered: A** (task 3.7 lowers the ceiling). Not blocking: the PLAN is complete under
-  the default, and an answer of B re-plans task 3.7 only.
+  follows: A** (task 3.7 lowers the ceiling); answered A as DEC-12.
 
 ## Rabbit-holes
 
@@ -177,7 +184,7 @@ The design, the module maps and the stage briefs are in [`design.md`](design.md)
 ## What Changes
 
 - Four modules become a face and parts of at most 300 lines; `kit.py` stays listed (DEC-10) and
-  `session.py` stays listed at about 325 unless OQ-4 is answered B; the maps are design.md D-2 to
+  `session.py` stays listed at about 325 (DEC-12); the maps are design.md D-2 to
   D-5. Stage 3 carries one `feat!` (DEC-9).
 - New modules: `kit_parts`, `problem_kinds`, `stored_classes`, `write_transforms`,
   `written_triples`, `write_planning`, `session_open` (names are design.md's).

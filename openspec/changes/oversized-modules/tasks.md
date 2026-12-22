@@ -152,9 +152,10 @@ files, 88 hits at planning). Like a move task, 3.6 lists many files whose edit i
 - [ ] 3.5 Add `Session.outbox` and move the library's callers · D-9 · DEC-9 · small 25
   - Impact: `Session` CRITICAL (130 direct); the owner approved this `feat!` (DEC-9).
   - Files: `rdf_persistence/persistence/services/session.py`, then the call lines of `relay.py`,
-    `kit_events.py`, `collaboration.py`, `events/services/event_stream.py` (the `Reader` protocol
-    takes the outbox), `api/entrypoints/sse.py`, `provenance/services/activity_reads.py` and any
-    other library caller the grep finds.
+    `kit_events.py`, `collaboration.py` (`Collaboration.history`, the one caller of
+    `Session.history`, DEC-13), `events/services/event_stream.py` (the `Reader` protocol takes the
+    outbox), `api/entrypoints/sse.py`, `provenance/services/activity_reads.py`; the lead's grep of
+    the eight names over `rdf_persistence/` at the stage start is the list, recorded in the PR.
   - Steps: test first (a test reads `session.outbox.<name>` for each of the eight, red); `outbox`
     is the public `Outbox`, built in `__init__`, the delegates still there; each library caller
     reads `session.outbox.<name>`.
@@ -172,7 +173,7 @@ files, 88 hits at planning). Like a move task, 3.6 lists many files whose edit i
     `tests/unit/persistence/test_session_face.py`, `tests/unit/tooling/test_module_size.py`.
   - Steps: test first (the face test expects `outbox` and not the eight, red); the delegates go.
   - Done when: `session.py` measures about 325; `CEILINGS` lowers to the measured count with the
-    reason beside it (OQ-4 default A; an answer B re-plans this task); `make typecheck` green (it
+    reason beside it (DEC-12); `make typecheck` green (it
     finds a caller a structural fake hides).
 - [ ] 3.8 Close the break PR · D-9 · DEC-9
   - Files: `CHANGELOG.md`, `docs/modules/ROOT/pages/howto/access.adoc`, the other pages that name a
