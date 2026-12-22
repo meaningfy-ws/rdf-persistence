@@ -77,3 +77,11 @@
   only and the query joins their members; task 4.8 measures 1,000 sub-shelves. OQ-4 (a): the
   added optional types in the served TypeScript file are accepted. OQ-5 (a): a collection with a
   plain literal in `has_part` keeps the member list.
+
+## Delivery decisions
+
+- D-8 · 2026-12-22 · impact HIGH on `_membership_parts`, accepted: the HIGH comes from the process
+  and modules axes, the shared-axes risk is LOW, and the symbol is internal (8 upstream symbols,
+  one direct caller); no public interface changes. Task 1.3 keeps the existing member-list
+  rendering and stage 1 proceeds; the equivalence tests of task 1.7 and the Fuseki test of task 1.8
+  are the guard.
