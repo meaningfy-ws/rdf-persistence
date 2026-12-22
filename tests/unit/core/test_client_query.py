@@ -3,7 +3,7 @@
 import pytest
 
 from rdf_persistence.core.domain import client_query
-from rdf_persistence.core.domain.client_query import QueryForm, check_client_query
+from rdf_persistence.core.domain.client_query import ASK, CONSTRUCT, SELECT, check_client_query
 from rdf_persistence.core.domain.exceptions import BadQuery, QueryRefused
 
 pytestmark = pytest.mark.spec(
@@ -27,13 +27,13 @@ def not_served(name: str) -> str:
     return f"the predicate {RP}{name} is not served"
 
 
-S, C = QueryForm.SELECT, QueryForm.CONSTRUCT
+S, C = SELECT, CONSTRUCT
 T = "?s <ex:p> ?o"
 
 # (id, text, the form answered, or the refusal's message)
 CORPUS = [
     ("1-select-graph", "SELECT ?t WHERE { GRAPH ?g { ?b <ex:title> ?t } }", S),
-    ("2-ask", f"ASK {{ {T} }}", QueryForm.ASK),
+    ("2-ask", f"ASK {{ {T} }}", ASK),
     ("2-construct", f"CONSTRUCT {{ {T} }} WHERE {{ {T} }}", C),
     ("3-update", "INSERT DATA { <a> <b> <c> }", NOT_A_QUERY),
     ("3-load", "LOAD <http://x>", NOT_A_QUERY),
@@ -131,8 +131,8 @@ CORPUS = [
 
 @pytest.mark.parametrize(("text", "expected"), [c[1:] for c in CORPUS], ids=[c[0] for c in CORPUS])
 def test_the_corpus_is_answered_or_refused_as_the_table_says(text, expected):
-    if isinstance(expected, QueryForm):
-        assert check_client_query(text, refused_predicates=REFUSED) is expected, (
+    if expected in {SELECT, ASK, CONSTRUCT}:
+        assert check_client_query(text, refused_predicates=REFUSED) == expected, (
             "the form of the query"
         )
         return
@@ -173,4 +173,4 @@ def test_the_worst_text_of_16_kib_is_answered_in_time():
         answer = str(refusal)
     elapsed = time.perf_counter() - started
     print(f"RECORD TC-1.3-17: {len(text)} bytes, {elapsed:.2f} s, answer {answer!r}")
-    assert answer in {QueryForm.SELECT, NOT_A_QUERY}, "answered, not crashed"
+    assert answer in {SELECT, NOT_A_QUERY}, "answered, not crashed"

@@ -21,7 +21,7 @@ from rdf_persistence.access.adapters.generated.callers.rp_access_callers import 
     Visibility,
 )
 from rdf_persistence.access.services.policy import AccessPolicy
-from rdf_persistence.core.domain.client_query import QueryForm, check_client_query
+from rdf_persistence.core.domain.client_query import ASK, CONSTRUCT, SELECT, check_client_query
 from rdf_persistence.core.domain.exceptions import (
     Forbidden,
     NotAcceptable,
@@ -38,7 +38,7 @@ from rdf_persistence.tenancy.services.tenancy import Tenancy
 
 EMPTY_GRAPH = "urn:rp:gated-sparql:no-graph"  # a graph no store holds: an empty dataset, never the whole database
 RESULTS_JSON = "application/sparql-results+json"
-_MEDIA = {QueryForm.SELECT: RESULTS_JSON, QueryForm.ASK: RESULTS_JSON, QueryForm.CONSTRUCT: TURTLE}
+_MEDIA = {SELECT: RESULTS_JSON, ASK: RESULTS_JSON, CONSTRUCT: TURTLE}
 # The registered aggregates whose root is of a served class, in the graphs the caller may read: the type
 # join keeps out the roots the toolkit writes (comments, threads), which REST shows only to their audience.
 _DATASET = """

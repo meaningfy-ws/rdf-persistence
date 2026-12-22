@@ -9,7 +9,7 @@ The walk is iterative: a deeply nested query must not raise ``RecursionError`` h
 """
 
 from collections.abc import Callable
-from enum import StrEnum
+from typing import Literal
 
 from rdflib import URIRef, Variable
 from rdflib.paths import AlternativePath, InvPath, MulPath, NegatedPath, Path, SequencePath
@@ -17,20 +17,14 @@ from rdflib.paths import AlternativePath, InvPath, MulPath, NegatedPath, Path, S
 from rdf_persistence.core.domain.exceptions import QueryRefused
 from rdf_persistence.core.domain.sparql_parsing import prepare_query
 
-
-class QueryForm(StrEnum):
-    SELECT = "select"
-    ASK = "ask"
-    CONSTRUCT = "construct"
-
+type QueryForm = Literal["select", "ask", "construct"]
+SELECT: QueryForm = "select"
+ASK: QueryForm = "ask"
+CONSTRUCT: QueryForm = "construct"
 
 EXTENSION_NAMESPACES = ("urn:x-arq:", "java:", "http://jena.apache.org/", "http://jena.hpl.hp.com/")
 
-_FORMS = {
-    "SelectQuery": QueryForm.SELECT,
-    "AskQuery": QueryForm.ASK,
-    "ConstructQuery": QueryForm.CONSTRUCT,
-}
+_FORMS: dict[str, QueryForm] = {"SelectQuery": SELECT, "AskQuery": ASK, "ConstructQuery": CONSTRUCT}
 _DESCRIBE, _SERVICE, _CONSTRUCT = "DescribeQuery", "ServiceGraphPattern", "ConstructQuery"
 type Note = Callable[[int, str], None]
 _NOT_A_QUERY = "only a SPARQL SELECT, ASK or CONSTRUCT query is run"
@@ -86,12 +80,17 @@ def _inspect_node(node: dict, refused: frozenset[str], note: Note) -> list:
     return [value for key, value in node.items() if key != skipped]
 
 
+def _inspect_iri(iri: URIRef, note: Note) -> list:
+    """Row 8 for one IRI; an IRI holds no values to go on to."""
+    if str(iri).startswith(EXTENSION_NAMESPACES):
+        note(8, f"the IRI {iri} names a store extension")
+    return []
+
+
 def _inspect(node: object, refused: frozenset[str], note: Note) -> list:
     """The rows one value of the algebra breaks, and the values inside it."""
     if isinstance(node, URIRef):
-        if str(node).startswith(EXTENSION_NAMESPACES):
-            note(8, f"the IRI {node} names a store extension")
-        return []
+        return _inspect_iri(node, note)
     if isinstance(node, Path):
         return _inspect_path(node, refused, note)
     if isinstance(node, dict):  # CompValue is a dict

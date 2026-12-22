@@ -1346,6 +1346,21 @@
     required: false
     multivalued: true
     range: Prohibition
+- class_name: GraphqlRequest
+  slots:
+  - name: operation_name
+    required: false
+    multivalued: false
+    range: string
+    alias: operationName
+  - name: query
+    required: true
+    multivalued: false
+    range: string
+  - name: variables
+    required: false
+    multivalued: false
+    range: Any
 - class_name: History
   slots:
   - name: history_activities
