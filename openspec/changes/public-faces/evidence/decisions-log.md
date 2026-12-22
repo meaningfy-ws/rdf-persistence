@@ -39,3 +39,7 @@
 - 2026-12-22 · D-7 · lead: `make check-map CHANGE=public-faces` fails on the scenario "the testkit
   and the api" (#1174, item 7). The close report names it and does not add the test: it is owed
   before the archive. Undo: add the marked test on the close PR.
+- 2026-12-22 · D-8 · lead: the docs stage runs no cold read, review lenses or adversarial read: the
+  edits are import lines and sentences of fact, checked against the code and by the local gates.
+  `architecture/generation` keeps `page-checked: 2026-12-20`: only the changed passage was checked,
+  not the whole page. Undo: run the reads on the merged pages and fix in a follow-up.

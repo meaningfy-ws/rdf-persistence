@@ -518,7 +518,7 @@ does. `rp-generate` writes the Python class into the entry's `python` folder, an
 class from `<python_package>.<module name>`: a module `library_problems` with
 `python_package: myapp.services.generated` gives
 `from myapp.services.generated.library_problems import HeldKeyProblem`. `Problem` itself is
-imported from `rdf_persistence`, never from there.
+imported from `rdf_persistence.api`, never from there.
 +
 [source,yaml]
 ----
@@ -539,7 +539,7 @@ slots:
 ----
 +
 `Problem` is the one toolkit technical class a consumer may extend. Generation fails when the
-module uses another one the package does not export, or when one of your slots has the name of a
+module uses another one that neither `rdf_persistence` nor `rdf_persistence.api` exports, or when one of your slots has the name of a
 field of `Problem` (a slot `kind` with `alias: type`, for example): see
 xref:architecture/generation.adoc#technical-imports[Importing the toolkit's technical modules].
 . *Register the class* when you build the service, as any iterable of classes (a generator is read

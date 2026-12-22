@@ -578,14 +578,15 @@ under `model/`: `rdf_persistence/model/technical/<theme>/<module>`, for example
 maps one more key per file under `model/technical/`; `model/migrations/` holds migration files, not
 schemas, and is not mapped. A path that names no file fails as any unknown import does.
 
-The generated Python imports such a module's classes from `rdf_persistence`, as it does the
-metamodel's, and does not generate them again. A class the package does not export therefore cannot
-be used, and the supported extension point is one class: `Problem`. Two checks, run before any file
-is written, enforce it:
+The generated Python imports such a module's classes from the face that exports them
+(`rdf_persistence.api` for a name the service face lists, such as `Problem`, else
+`rdf_persistence`, as for the metamodel's), and does not generate them again. A class neither face
+exports therefore cannot be used, and the supported extension point is one class: `Problem`. Two
+checks, run before any file is written, enforce it:
 
 * *The export check.* A consumer class that names a toolkit technical class (as `is_a`, a mixin or a
-  slot range) which `rdf_persistence` does not export fails with `<consumer class> uses <toolkit
-  class> of <module>, which rdf_persistence does not export`.
+  slot range) which neither face exports fails with `<consumer class> uses <toolkit class> of
+  <module>, which neither rdf_persistence nor rdf_persistence.api exports`.
 * *The shadow check.* A consumer class that extends a toolkit technical class and has a slot whose
   Python field name (its `alias`, else its name) is a field of that class, without being that slot,
   fails with `<consumer class>.<slot> shadows <toolkit class>.<field>`. Narrowing the inherited slot

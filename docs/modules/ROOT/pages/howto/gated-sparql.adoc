@@ -27,7 +27,7 @@ The route is mounted by `install_service` when the `sparql` group of `ToolkitSet
 
 [source,python]
 ----
-from rdf_persistence import ToolkitSettings, install_service
+from rdf_persistence.api import ToolkitSettings, install_service
 
 settings = ToolkitSettings(sparql={"enabled": True})
 kit = install_service(app, ..., toolkit=settings)   # the other keyword arguments as in the smallest root

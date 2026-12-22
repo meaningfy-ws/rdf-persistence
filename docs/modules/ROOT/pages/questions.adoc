@@ -691,7 +691,8 @@ one class is the tenant root (`graph: meta`).
 |Roles and the creator role
 |Roles are data in a YAML file (`role`, `level`, `actions`). The creator of a tenant gets
 `creator_role`; give that role `administer`, or only a global role can change the tenant's grants.
-|None: the file and `creator_role` are required
+|`creator_role` is required. Without `rules`, it holds every action on the tenants its holder
+creates, and start-up logs a warning
 
 |Zitadel settings
 |The API accepts only JWT access tokens, so each Zitadel application is set to the JWT token type,
