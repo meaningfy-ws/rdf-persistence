@@ -12,6 +12,8 @@ from rdf_persistence.persistence.services.generated.rp_persistence_services impo
     Filter,
     ListPlan,
     ListRequest,
+    MemberJoin,
+    MemberSource,
 )
 from rdf_persistence.persistence.services.list_request import list_request, sort_keys
 from rdf_persistence.persistence.services.listing import Listings
@@ -737,3 +739,16 @@ def test_each_value_of_a_repeated_iri_filter_is_expanded_alone(listings, view):
     plan = listings.plan(view.get_class("Book"), request, expand_iri=expander)
     assert [c.value for c in plan.conditions or []] == [FULL, "urn:x:2"], "each value is expanded"
     assert expander.given == ["ex:1", "urn:x:2"], "the expander is asked once per value"
+
+
+@pytest.mark.spec("rp-service-api", "A collection filter is joined inside the listing query")
+def test_a_plan_takes_a_member_join_for_each_collection_filter():
+    bare = ListPlan(target=SCHEMA_ORG + "Book", limit=50, offset=0)
+    assert (bare.held_join, bare.excluded_join) == (None, None), "both joins default to none"
+    source = MemberSource(source_collection="urn:x:shelf", source_graph="urn:x:shelf/graph")
+    join = MemberJoin(join_sources=[source])
+    plan = ListPlan(
+        target=SCHEMA_ORG + "Book", limit=50, offset=0, held_join=join, excluded_join=join
+    )
+    assert (plan.held_join, plan.excluded_join) == (join, join), "the plan takes both joins"
+    assert join.join_sources == [source], "a join holds its sources"

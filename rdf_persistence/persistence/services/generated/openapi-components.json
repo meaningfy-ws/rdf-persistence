@@ -283,6 +283,10 @@
           },
           "type": "array"
         },
+        "excluded_join": {
+          "$ref": "#/components/schemas/MemberJoin",
+          "description": "The collections whose members a listing leaves out, joined in the query; set by the API entrypoint, never fingerprinted (listing-query-cost D-1)."
+        },
         "held_by": {
           "description": "The collection a listing keeps the members of, as the request gave it; fingerprinted (listing-queries D-3).",
           "type": "string"
@@ -297,6 +301,10 @@
             "type": "string"
           },
           "type": "array"
+        },
+        "held_join": {
+          "$ref": "#/components/schemas/MemberJoin",
+          "description": "The collections whose members a listing keeps, joined in the query; set by the API entrypoint, never fingerprinted (listing-query-cost D-1)."
         },
         "hidden_graphs": {
           "description": "The IRIs of the graphs of the aggregates a listing leaves out.",
@@ -579,6 +587,54 @@
         "row_kind"
       ],
       "title": "LookupRow",
+      "type": "object"
+    },
+    "MemberJoin": {
+      "additionalProperties": false,
+      "description": "A membership filter the listing query resolves itself, from the collections it joins (listing-query-cost D-1).",
+      "properties": {
+        "join_sources": {
+          "description": "The collections a membership join reads (listing-query-cost D-1).",
+          "items": {
+            "$ref": "#/components/schemas/MemberSource"
+          },
+          "type": "array"
+        },
+        "type": {
+          "description": "The class of the node: its name or IRI. Set by the service on a read; a write may name the class or one of its subclasses.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "join_sources"
+      ],
+      "title": "MemberJoin",
+      "type": "object"
+    },
+    "MemberSource": {
+      "additionalProperties": false,
+      "description": "One collection a membership filter joins in the listing query: the collection and the named graph that holds it (listing-query-cost D-1).",
+      "properties": {
+        "source_collection": {
+          "description": "The IRI of the collection a member source names (listing-query-cost D-1).",
+          "format": "uri",
+          "type": "string"
+        },
+        "source_graph": {
+          "description": "The IRI of the named graph that holds the source's collection (listing-query-cost D-1).",
+          "format": "uri",
+          "type": "string"
+        },
+        "type": {
+          "description": "The class of the node: its name or IRI. Set by the service on a read; a write may name the class or one of its subclasses.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "source_collection",
+        "source_graph"
+      ],
+      "title": "MemberSource",
       "type": "object"
     },
     "Page": {

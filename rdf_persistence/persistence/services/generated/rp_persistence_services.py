@@ -139,6 +139,17 @@ class Condition(ConfiguredBaseModel):
     any_of: _Optional[list[str]] = _Field(default=None, title="Condition any of", description="The lexical forms of the typed values the condition accepts; the aggregate holds any of them (listing-queries D-1).")
 
 
+class MemberSource(ConfiguredBaseModel):
+    "One collection a membership filter joins in the listing query: the collection and the named graph that holds it (listing-query-cost D-1)."
+    source_collection: str = _Field(default=..., title="Source collection", description="The IRI of the collection a member source names (listing-query-cost D-1).")
+    source_graph: str = _Field(default=..., title="Source graph", description="The IRI of the named graph that holds the source\u0027s collection (listing-query-cost D-1).")
+
+
+class MemberJoin(ConfiguredBaseModel):
+    "A membership filter the listing query resolves itself, from the collections it joins (listing-query-cost D-1)."
+    join_sources: list[MemberSource] = _Field(default=..., title="Join sources", description="The collections a membership join reads (listing-query-cost D-1).")
+
+
 class ListPlan(ConfiguredBaseModel):
     "A listing resolved against the slots of the listed type: the class, the typed conditions, the predicate to order by (none orders by IRI), the page, and the graphs of the aggregates the caller may not read."
     target: str = _Field(default=..., title="Plan class", description="The IRI of the class of the aggregates listed.")
@@ -162,6 +173,8 @@ class ListPlan(ConfiguredBaseModel):
     held_deep: _Optional[bool] = _Field(default=None, title="Plan held deep", description="Whether the membership filters count sub-collections, as the request gave it; fingerprinted (listing-queries D-3).")
     held_iris: _Optional[list[str]] = _Field(default=None, title="Held IRIs", description="The IRIs of the aggregates the collection of held_by holds for the caller; set by the API entrypoint, never fingerprinted (listing-queries D-3).")
     excluded_iris: _Optional[list[str]] = _Field(default=None, title="Excluded IRIs", description="The IRIs of the aggregates the collection of not_held_by holds for the caller; set by the API entrypoint, never fingerprinted (listing-queries D-3).")
+    held_join: _Optional[MemberJoin] = _Field(default=None, title="Held join", description="The collections whose members a listing keeps, joined in the query; set by the API entrypoint, never fingerprinted (listing-query-cost D-1).")
+    excluded_join: _Optional[MemberJoin] = _Field(default=None, title="Excluded join", description="The collections whose members a listing leaves out, joined in the query; set by the API entrypoint, never fingerprinted (listing-query-cost D-1).")
 
 
 class LookupRow(ConfiguredBaseModel):
@@ -244,6 +257,8 @@ Filter.model_rebuild()
 Contains.model_rebuild()
 ListRequest.model_rebuild()
 Condition.model_rebuild()
+MemberSource.model_rebuild()
+MemberJoin.model_rebuild()
 ListPlan.model_rebuild()
 LookupRow.model_rebuild()
 LookupPlan.model_rebuild()
