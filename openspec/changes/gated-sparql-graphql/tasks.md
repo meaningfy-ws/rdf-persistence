@@ -310,7 +310,9 @@ changed); the review set and the checker; GitNexus `detect_changes`; PR into `de
   | TC-3.1-2 | `BASE` after a `PREFIX`, in lower case, or with no relative IRI in the query | row 10 each |
   | TC-3.1-3 | a `PREFIX` query with no `BASE`; `"BASE"` as a literal | not refused |
 
-- [ ] 3.2 Close stage 3 (lead): `make check-all`; tester, reviewer and checker; PR into `develop`.
+- [x] 3.2 Close stage 3 (lead): `make check-all`; tester, reviewer and checker; PR into `develop`.
+  Their Critical findings are fixed in this stage (D-29, rows 11 to 15 of D-2;
+  `tests/integration/store/test_client_query_differential.py`).
 
 ## Open issues
 

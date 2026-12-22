@@ -809,7 +809,10 @@ differ, a refused predicate, a `SERVICE` or a store function passed. Rows 11 to 
 a lone carriage return, a codepoint escape, a backslash in a prefixed name, an IRI that Jena
 would resolve, and anything the walk cannot read. The fixer found one more case of the fourth: an
 IRI with no scheme (`<//host/path>`) is resolved against Fuseki's own `http://server/unset-base/`,
-so it reached an `http:` predicate and Jena's functions; row 14 refuses every relative IRI. The cost
+so it reached an `http:` predicate and Jena's functions; row 14 refuses every relative IRI that
+selects data. Under the floor (they reach no value): a relative IRI is still accepted as a literal's
+datatype and in a `CONSTRUCT` template, an escaped prefixed name in a template; the differential
+test's docstring still says its texts are accepted. The cost
 to a client: prefixed names with an escape, and paths in an `EXISTS` outside `FILTER` and `BIND`,
 are refused. `tests/integration/store/test_client_query_differential.py` runs each case on Fuseki.
 Undo: drop rows 11 to 15.

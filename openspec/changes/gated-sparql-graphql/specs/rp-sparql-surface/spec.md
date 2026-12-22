@@ -67,7 +67,7 @@ The endpoint SHALL run only `SELECT`, `ASK` and `CONSTRUCT`, and SHALL refuse as
 reaching the store and naming the reason: an update, `DESCRIBE`, a query or request naming its
 dataset, `SERVICE`, a variable or negated predicate, a path that may match zero steps, a predicate
 the HTTP API never shows (an internal slot, the relay's bookkeeping), a store extension's IRI,
-`BASE`, a text the check and the store read differently, and anything the check cannot read.
+`BASE`, a text that would select other data in the store than checked, and what cannot be checked.
 
 #### Scenario: a refused query
 - **GIVEN** an editor of a tenant with gated SPARQL switched on
