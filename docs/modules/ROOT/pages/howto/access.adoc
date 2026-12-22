@@ -23,9 +23,7 @@ Each entry names a role, the level it applies at (`system`, `tenant` or `aggrega
 actions it permits (`read`, `modify`, `delete`, `administer`). `rp-generate` writes the policy file
 `<root name>.roles.yaml` into the Python folder; it is generated, so never edit it. You pass its
 path to `install_service` as `rules=Path("library/domain/generated/library.roles.yaml")`, and it is
-read once at start-up. A first project may leave `rules` out: `install_service` then gives
-`settings.creator_role` every action on its tenant, and logs one warning that these default rules
-are in use; a workflow that names another role stops the start as `InvalidWorkflow`. The toy library's annotation (`examples/toy-library/models/library.yaml`) is:
+read once at start-up. The toy library's annotation (`examples/toy-library/models/library.yaml`) is:
 
 [source,yaml]
 ----
@@ -37,6 +35,10 @@ annotations:
         - {role: librarian, level: tenant, actions: [read, modify, delete, administer]}
         - {role: reviewer, level: tenant, actions: [read]}
 ----
+
+A first project may leave `rules` out: `install_service` then gives `settings.creator_role` every
+action on its tenant, and logs one warning that these default rules are in use; a workflow that
+names another role stops the start as `InvalidWorkflow`.
 
 A role that may change but not administer a tenant is one more entry; the toy has none. Extended
 with this one, a `member` can delete the tenant's aggregates but not the tenant, which needs
