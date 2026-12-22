@@ -1,0 +1,112 @@
+"""``POST {prefix}/{tenant_segment}/{t}/rp-graphql``: a client's GraphQL request over HTTP (gated-sparql-graphql D-9).
+
+The route reads the request as REST reads a body, hands it to ``graphql_calls.execute``, which
+decides the access, and writes the answer: an error of a resolver carries REST's problem, and no
+exception's text leaves. ``graphql`` is an optional extra, imported only when the surface is on.
+"""
+
+import logging
+from functools import partial
+from http import HTTPMethod
+from typing import TYPE_CHECKING, Any
+
+from fastapi import APIRouter, Depends, Request
+from fastapi.responses import JSONResponse
+
+from rdf_persistence.access.adapters.generated.callers.rp_access_callers import VerifiedCaller
+from rdf_persistence.api.entrypoints.generated.rp_api_entrypoints import GraphqlRequest
+from rdf_persistence.api.entrypoints.kit import ServiceKit
+from rdf_persistence.api.entrypoints.problems import (
+    INTERNAL_ERROR,
+    kind_of,
+    problem_for,
+    problem_of,
+)
+from rdf_persistence.api.entrypoints.router import read_model
+from rdf_persistence.collaboration.services.referrer_naming import located
+from rdf_persistence.core.adapters.generated.rp_core_adapters import LogContext
+from rdf_persistence.core.adapters.telemetry import error_type, log_extra
+
+if TYPE_CHECKING:  # the library is an extra: its names are read by the type checker only
+    from graphql import GraphQLError
+
+GRAPHQL_ROUTE = "rp-graphql"  # under the toolkit's reserved prefix, as rp-sparql (D-15)
+MISSING_GRAPHQL = (
+    "the GraphQL surface needs graphql-core; install the extra: "
+    "pip install 'rdf-persistence[graphql]'"
+)
+INTERNAL_MESSAGE = "Internal error"
+
+log = logging.getLogger("rdf_persistence.api.entrypoints.graphql")
+
+
+def _answered(kit: ServiceKit, error: "GraphQLError") -> dict[str, Any]:
+    """``error`` as the response carries it.
+
+    One with no path, or raised by no code, is graphql-core's own word on the request and is kept.
+    A resolver's is REST's problem for a toolkit error, and says nothing of any other.
+    """
+    original = error.original_error
+    if original is None or error.path is None:
+        return dict(error.formatted)
+    if not isinstance(original, Exception) or kind_of(original) is None:
+        log.exception(
+            "internal error answered",
+            exc_info=original,
+            extra=log_extra(
+                LogContext(step="answer-graphql-internal-error", error_type=error_type(original))
+            ),
+        )
+        problem = problem_for(kit.settings.base, INTERNAL_ERROR)
+        message = INTERNAL_MESSAGE
+    else:
+        problem = problem_of(
+            original,
+            base=kit.settings.base,
+            locate=partial(located, kit.view, kit.iris),
+            refusal_problems=kit.refusal_problems,
+        )
+        message = problem.title
+    return {
+        "message": message,
+        "path": error.path,
+        "extensions": {"problem": problem.model_dump(mode="json", exclude_none=True)},
+    }
+
+
+def add_graphql_route(router: APIRouter, kit: ServiceKit) -> None:
+    """Add the GraphQL route of a tenant to ``router`` when it is enabled; not in the OpenAPI document (D-5).
+
+    Raises:
+        ImportError: The surface is on and the extra ``rdf-persistence[graphql]`` is not installed.
+        ValueError: The model holds a name GraphQL cannot carry (``build_schema``).
+    """
+    if not kit.toolkit.graphql.enabled:
+        return  # build_router calls it unconditionally: its complexity is at Xenon's bound
+    try:
+        import graphql  # noqa: F401
+    except ImportError as error:
+        raise ImportError(MISSING_GRAPHQL) from error
+    from rdf_persistence.api.entrypoints.graphql_calls import execute
+    from rdf_persistence.api.entrypoints.graphql_schema import build_schema
+
+    schema, limit = build_schema(kit), kit.toolkit.graphql.max_query_bytes
+    as_caller = Depends(kit.gate.caller)
+
+    async def answer(t: str, request: Request, caller: VerifiedCaller = as_caller) -> JSONResponse:
+        asked = await read_model(request, GraphqlRequest, limit)
+        result = await execute(kit, schema, caller, t, asked)
+        body: dict[str, Any] = {}
+        if result.data is not None:  # every root field is nullable: no data means nothing ran
+            body["data"] = result.data
+        if result.errors:
+            body["errors"] = [_answered(kit, error) for error in result.errors]
+        return JSONResponse(body, headers={"Cache-Control": "no-store"})
+
+    router.add_api_route(
+        f"/{kit.settings.tenant_segment}/{{t}}/{GRAPHQL_ROUTE}",
+        answer,
+        methods=[HTTPMethod.POST],
+        name=GRAPHQL_ROUTE,
+        include_in_schema=False,
+    )

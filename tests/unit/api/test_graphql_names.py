@@ -59,6 +59,9 @@ def test_graphql_keyword(function: str, keyword: str) -> None:
 
 def test_importing_the_toolkit_does_not_import_graphql() -> None:
     # A fresh interpreter: this session has already imported graphql.
-    code = "import sys, rdf_persistence; sys.exit('graphql' in sys.modules)"
+    code = (
+        "import sys, rdf_persistence, rdf_persistence.api.entrypoints.route_assembly;"
+        " sys.exit('graphql' in sys.modules)"
+    )
     run = subprocess.run([sys.executable, "-c", code], capture_output=True, text=True, check=False)
     assert run.returncode == 0, f"import rdf_persistence imported graphql or failed: {run.stderr}"

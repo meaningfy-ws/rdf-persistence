@@ -10,6 +10,7 @@ Feature: Gated SPARQL shows nothing the HTTP API hides
     Given <caller> of the library
     When the caller lists the books over the HTTP API and finds them over gated SPARQL
     Then both name the same books
+    And GraphQL pages the books the HTTP API lists
 
     Examples:
       | caller                                         |

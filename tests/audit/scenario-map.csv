@@ -226,6 +226,16 @@ tests/feature/test_gated_sparql.py::test_the_audit_while_a_book_is_hidden,scenar
 tests/feature/test_gated_sparql.py::test_the_audit_while_nothing_is_hidden,scenario,rp-sparql-surface,A gated SPARQL endpoint answers from the graphs the caller may read,the audit while nothing is hidden,high,marker
 tests/feature/test_gated_sparql.py::test_the_surface_is_off,scenario,rp-sparql-surface,A gated SPARQL endpoint answers from the graphs the caller may read,the surface is off,high,marker
 tests/feature/test_gated_sparql.py::test_who_is_admitted,scenario,rp-sparql-surface,Gated SPARQL admits only a caller who may read the whole tenant,who is admitted,high,marker
+tests/feature/test_graphql_read.py::test_a_filter_value_that_tries_an_injection,scenario,rp-graphql-surface,GraphQL bounds what a request costs,a filter value that tries an injection,high,marker
+tests/feature/test_graphql_read.py::test_a_hidden_reference,scenario,rp-graphql-surface,GraphQL reads pass the same access check as the HTTP API,a hidden reference,high,marker
+tests/feature/test_graphql_read.py::test_a_hidden_tenant,scenario,rp-graphql-surface,GraphQL reads pass the same access check as the HTTP API,a hidden tenant,high,marker
+tests/feature/test_graphql_read.py::test_a_limit,scenario,rp-graphql-surface,GraphQL bounds what a request costs,a limit,high,marker
+tests/feature/test_graphql_read.py::test_a_mutation_is_refused,scenario,rp-graphql-surface,A read-only GraphQL endpoint serves the schema's aggregates,a mutation is refused,high,marker
+tests/feature/test_graphql_read.py::test_a_nested_read_in_one_query,scenario,rp-graphql-surface,A read-only GraphQL endpoint serves the schema's aggregates,a nested read in one query,high,marker
+tests/feature/test_graphql_read.py::test_a_page_with_filters,scenario,rp-graphql-surface,A read-only GraphQL endpoint serves the schema's aggregates,a page with filters,high,marker
+tests/feature/test_graphql_read.py::test_a_prohibited_book,scenario,rp-graphql-surface,GraphQL reads pass the same access check as the HTTP API,a prohibited book,high,marker
+tests/feature/test_graphql_read.py::test_adding_a_class_adds_its_type,scenario,rp-graphql-surface,A read-only GraphQL endpoint serves the schema's aggregates,adding a class adds its type,high,marker
+tests/feature/test_graphql_read.py::test_the_same_books_as_the_http_api,scenario,rp-graphql-surface,GraphQL reads pass the same access check as the HTTP API,the same books as the HTTP API,high,marker
 tests/feature/test_incoming_events.py::test_another_deployments_commit,scenario,rp-events,Incoming events reach the message bus,another deployment's commit,high,marker
 tests/feature/test_iri_policy.py::test_a_path_id_of_the_wrong_form_is_not_found,scenario,rp-iri-policy,Only IRIs the policy would mint are accepted,a path id of the wrong form,high,marker
 tests/feature/test_iri_policy.py::test_a_restart_under_another_activity_template_is_refused,scenario,rp-iri-policy,Activities follow the activity template,a changed activity template,high,marker
@@ -338,6 +348,7 @@ tests/feature/test_subclass_holders.py::test_a_referring_shelf_says_where_to_rea
 tests/feature/test_surface_parity.py::test_the_audit_names_the_users_who_changed_books_until_a_book_is_hidden,scenario,rp-sparql-surface,A gated SPARQL endpoint answers from the graphs the caller may read,the audit while a book is hidden,high,marker
 tests/feature/test_surface_parity.py::test_the_audit_names_the_users_who_changed_books_until_a_book_is_hidden,scenario,rp-sparql-surface,A gated SPARQL endpoint answers from the graphs the caller may read,the audit while nothing is hidden,high,marker
 tests/feature/test_surface_parity.py::test_the_provenance_graph_shows_a_reader_what_the_event_stream_replays,requirement,rp-sparql-surface,Gated SPARQL shows nothing the HTTP API hides,,high,marker
+tests/feature/test_surface_parity.py::test_the_same_books_as_the_http_api,scenario,rp-graphql-surface,GraphQL reads pass the same access check as the HTTP API,the same books as the HTTP API,high,marker
 tests/feature/test_surface_parity.py::test_the_same_books_as_the_http_api,scenario,rp-sparql-surface,Gated SPARQL shows nothing the HTTP API hides,the same books as the HTTP API,high,marker
 tests/feature/test_surface_parity.py::test_what_is_stored_beyond_the_http_apis_rendering_is_refused_or_about_the_graph_itself,requirement,rp-sparql-surface,Gated SPARQL shows nothing the HTTP API hides,,high,marker
 tests/feature/test_target_thread_routes.py::test_a_caller_who_may_not_read_the_target_is_refused_as_on_its_own_path,requirement,rp-service-api,The router serves a thread by its target's IRI,,high,marker
@@ -3027,6 +3038,16 @@ tests/unit/api/test_graphql_calls.py::test_pages_share_the_reads_of_one_request,
 tests/unit/api/test_graphql_names.py::test_graphql_keyword,requirement,rp-graphql-surface,A read-only GraphQL endpoint serves the schema's aggregates,,high,marker
 tests/unit/api/test_graphql_names.py::test_graphql_name_imports,requirement,rp-graphql-surface,A read-only GraphQL endpoint serves the schema's aggregates,,high,marker
 tests/unit/api/test_graphql_names.py::test_importing_the_toolkit_does_not_import_graphql,requirement,rp-graphql-surface,A read-only GraphQL endpoint serves the schema's aggregates,,high,marker
+tests/unit/api/test_graphql_route.py::test_a_body_that_is_no_request_is_refused_as_rest_refuses_it,requirement,rp-graphql-surface,A read-only GraphQL endpoint serves the schema's aggregates,,high,marker
+tests/unit/api/test_graphql_route.py::test_a_get_is_405,requirement,rp-graphql-surface,A read-only GraphQL endpoint serves the schema's aggregates,,high,marker
+tests/unit/api/test_graphql_route.py::test_a_query_is_answered_as_json_that_is_not_cached,requirement,rp-graphql-surface,A read-only GraphQL endpoint serves the schema's aggregates,,high,marker
+tests/unit/api/test_graphql_route.py::test_a_request_error_keeps_graphql_s_message_and_has_no_data,requirement,rp-graphql-surface,A read-only GraphQL endpoint serves the schema's aggregates,,high,marker
+tests/unit/api/test_graphql_route.py::test_a_tenant_hidden_from_the_caller_is_404_as_an_absent_one,requirement,rp-graphql-surface,A read-only GraphQL endpoint serves the schema's aggregates,,high,marker
+tests/unit/api/test_graphql_route.py::test_an_unexpected_error_says_nothing_and_is_logged_once,requirement,rp-graphql-surface,A read-only GraphQL endpoint serves the schema's aggregates,,high,marker
+tests/unit/api/test_graphql_route.py::test_enabled_without_the_extra_stops_the_start_up,requirement,rp-graphql-surface,A read-only GraphQL endpoint serves the schema's aggregates,,high,marker
+tests/unit/api/test_graphql_route.py::test_no_token_is_401_before_the_body_is_read,requirement,rp-graphql-surface,A read-only GraphQL endpoint serves the schema's aggregates,,high,marker
+tests/unit/api/test_graphql_route.py::test_the_route_is_not_in_the_openapi_document,requirement,rp-graphql-surface,A read-only GraphQL endpoint serves the schema's aggregates,,high,marker
+tests/unit/api/test_graphql_route.py::test_the_surface_off_has_no_route,requirement,rp-graphql-surface,A read-only GraphQL endpoint serves the schema's aggregates,,high,marker
 tests/unit/api/test_graphql_schema.py::test_a_decimal_reads_as_rest_serves_it,requirement,rp-graphql-surface,A read-only GraphQL endpoint serves the schema's aggregates,,high,marker
 tests/unit/api/test_graphql_schema.py::test_a_name_graphql_cannot_carry_stops_the_build,requirement,rp-graphql-surface,A read-only GraphQL endpoint serves the schema's aggregates,,high,marker
 tests/unit/api/test_graphql_schema.py::test_a_number_is_typed_as_rest_serves_it,requirement,rp-graphql-surface,A read-only GraphQL endpoint serves the schema's aggregates,,high,marker

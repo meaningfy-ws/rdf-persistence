@@ -273,7 +273,7 @@ changed); the review set and the checker; GitNexus `detect_changes`; PR into `de
   | TC-2.4-14 | `fragment A on Book { writtenBy { ...B } } fragment B on Author { ... }` forming a cycle | validation errors, returned within a second, no `data` |
   | TC-2.4-15 | `bookPage` without `limit` | the listing's default page size, as REST's listing without `limit` |
 
-- [ ] 2.5 The route and its errors ([D-9](design.md#d-9)), after 2.4. Tier unit and feature. Layer
+- [x] 2.5 The route and its errors ([D-9](design.md#d-9)), after 2.4. Tier unit and feature. Layer
   entrypoints. Files: `api/entrypoints/graphql_routes.py` (new), `router.py` (`build_router` calls
   `add_graphql_route` when enabled), `tests/unit/api/test_graphql_route.py`,
   `tests/feature/graphql_read.feature`, `tests/feature/test_graphql_read.py` (new; the

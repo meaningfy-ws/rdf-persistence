@@ -11,6 +11,7 @@ import json
 import httpx
 
 from rdf_persistence.api.entrypoints.generated.settings.rp_api_settings import (
+    GraphqlSettings,
     SparqlSettings,
     ToolkitSettings,
 )
@@ -45,12 +46,13 @@ class World:
         self.answers: list[httpx.Response] = []
         self.serve(SparqlSettings(enabled=True))
 
-    def serve(self, sparql: SparqlSettings) -> None:
-        """Serve a fresh library under ``sparql``; the previous one, if any, is closed first."""
+    def serve(self, sparql: SparqlSettings, graphql: GraphqlSettings | None = None) -> None:
+        """Serve a fresh library under ``sparql`` and ``graphql`` (on by default); the previous one, if any, is closed first."""
         if hasattr(self, "http"):
             self.close()
         self.store = WaitingStore()
-        self.service = ToyService(store=self.store, toolkit=ToolkitSettings(sparql=sparql))
+        toolkit = ToolkitSettings(sparql=sparql, graphql=graphql or GraphqlSettings(enabled=True))
+        self.service = ToyService(store=self.store, toolkit=toolkit)
         self.lifespan = self.service.app.router.lifespan_context(self.service.app)
         self.http = self.service.client()
         self.run(self.lifespan.__aenter__())
