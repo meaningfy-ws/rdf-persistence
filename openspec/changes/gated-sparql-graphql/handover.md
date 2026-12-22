@@ -1,22 +1,24 @@
-# Hand-over: gated-sparql-graphql, after stage 2 (GraphQL)
+# Hand-over: gated-sparql-graphql, close (acceptance report)
 
 ## Done
-Stage 2 (tasks 2.1 to 2.7), PR #1183 (merged by the merge command after this note).
-Merged PRs of this EPIC: #1182.
+The acceptance report, evidence/acceptance-report.md, on its close PR (not merged).
+Merged PRs of this EPIC: #1182, #1183.
 
 ## Decided since the PLAN
-Stage 2's five delivery decisions, after stage 1's, in evidence/decisions-log.md (Delivery
-decisions; ids not repeated here, the hand-over check wants another id format than the log's table).
+The delivery decisions in evidence/decisions-log.md, the last one raising the question below.
 
 ## Open
-none
+The report fails one criterion: over SPARQL, a relative address under a `BASE` of the `urn:` kind
+reads an internal value. The owner answers `reject gated-sparql-graphql: refuse BASE in gated SPARQL,
+with a test` (recommended: a fix stage) or `accept gated-sparql-graphql` (known limit). Do not merge
+release PR #1041 before the fix or the acceptance.
 
 ## Next
-The close: the acceptance report, then on the developer's accept the docs, the archive and the
-close-out. No build stage is left. Read first: proposal.md (the stage table), the Delivery decisions
-of design.md (both stages' under-the-floor lists are for one follow-up, not yet filed),
-tasks.md Open issues, and the epic-end input list in PR #1183's body.
+On the owner's answer. Reject: log it in evidence/decisions-log.md and plan the fix stage (refuse
+`BASE` in core/domain/client_query.py, test first), then redo the report's section 5. Accept: add
+evidence/acceptance.md to the close PR and merge it, then docs, archive and close-out.
 
 ## Prompt
-On develop: start on opus (guardrails §5). Act as the team lead. Run the close of
-openspec/changes/gated-sparql-graphql from handover.md.
+On develop: start on opus (guardrails §5). Act as the team lead. Read
+openspec/changes/gated-sparql-graphql/handover.md on branch feat/gated-sparql-graphql-close and act
+on the owner's answer to its Open question.
