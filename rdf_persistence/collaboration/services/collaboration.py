@@ -41,6 +41,7 @@ from rdf_persistence.collaboration.services.workflows import Workflows
 from rdf_persistence.core.domain.exceptions import InvalidBody, NotFound
 from rdf_persistence.iris.services.iris import Iris
 from rdf_persistence.persistence.services.generated.rows.rp_persistence_rows import ReferrerRow
+from rdf_persistence.persistence.services.generated.rp_persistence_services import MemberJoin
 from rdf_persistence.persistence.services.list_request import PAGE
 from rdf_persistence.persistence.services.listing import Listings
 from rdf_persistence.persistence.services.mapper import GeneratedModels, Mapper
@@ -171,6 +172,14 @@ class Collaboration:
         The ``Raises`` are those of ``ReferenceCollections.members``.
         """
         return await self._collections.members(collection, deep=deep)
+
+    async def member_source(
+        self, collection: str, *, deep: bool = False
+    ) -> MemberJoin | MemberList:
+        """What a listing filters by the collection reads its members from: the join that reads them
+        in the query, or else what ``members`` answers. The ``Raises`` are those of ``members``.
+        """
+        return await self._collections.member_source(collection, deep=deep)
 
     async def collections_of(self, iri: str) -> MemberList:
         """The collections that hold ``iri``, by name or by rule, that the caller may read, sorted
