@@ -67,6 +67,9 @@ initiatives:
     title: Stages left on started EPICs, each finished head to tail, in parallel (owner, 2026-12-20)
     group: finishing
     epics:
+      - id: gated-sparql-graphql
+        summary: Gated SPARQL, and GraphQL on the same policy; stage 1 in delivery, first in line (owner, 2026-12-22).
+        starts_after: []
       - id: docs-generated-reference
         summary: Docs generated as a reference, and docs for agents.
         starts_after: []
@@ -103,9 +106,6 @@ initiatives:
     title: Further surfaces and stores
     group: backlog
     epics:
-      - id: gated-sparql-graphql
-        summary: Gated SPARQL, and GraphQL on the same policy.
-        starts_after: []
       - id: ldes-view
         group: pool
         summary: A Linked Data Event Stream view of a tenant's history.
