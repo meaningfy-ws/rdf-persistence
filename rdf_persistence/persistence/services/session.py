@@ -194,6 +194,20 @@ class Session:
         guard = self._scope.checking
         return (graph if guard is None else guard.visible(iri, graph)), graph_iri, version
 
+    async def head_graph(self, iri: str, *, sample: URIRef) -> Stored:
+        """As ``get_graph``, where the graph holds at most one statement of the predicate ``sample``:
+        a literal one if the store holds any.
+
+        For a read that needs whether the caller sees a large slot, not its values.
+
+        Raises:
+            NotFound: The aggregate has no graph.
+            DatabaseGone: The tenant database does not exist.
+        """
+        graph, graph_iri, version = await self._reads.head_graph(iri, sample)
+        guard = self._scope.checking
+        return (graph if guard is None else guard.visible(iri, graph)), graph_iri, version
+
     async def stored_graph(self, iri: str) -> Stored:
         """As ``get_graph``, whatever the caller may not read left in.
 
