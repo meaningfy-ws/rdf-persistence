@@ -209,7 +209,7 @@ changed); the review set and the checker; GitNexus `detect_changes`; PR into `de
 
 ## 2. Stage 2: GraphQL
 
-- [ ] 2.1 The dependency ([D-6](design.md#d-6)). Tier unit. Files: `pyproject.toml` (extra
+- [x] 2.1 The dependency ([D-6](design.md#d-6)). Tier unit. Files: `pyproject.toml` (extra
   `graphql`), `uv.lock` (lead), `.importlinter` (`graphql-only-in-graphql-modules`),
   `tests/unit/api/test_graphql_names.py` (new). Test first: TC-2.1-1, red with
   `ModuleNotFoundError` before the extra.

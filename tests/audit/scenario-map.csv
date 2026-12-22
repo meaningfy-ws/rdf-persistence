@@ -3012,6 +3012,9 @@ tests/unit/api/test_gated_sparql.py::test_dataset_of_an_empty_tenant_is_the_no_g
 tests/unit/api/test_gated_sparql.py::test_dataset_past_max_graphs_is_refused,scenario,rp-sparql-surface,Gated SPARQL bounds what a query costs,a limit,high,marker
 tests/unit/api/test_gated_sparql.py::test_dataset_text_is_built_from_terms_only,scenario,rp-sparql-surface,A gated SPARQL endpoint answers from the graphs the caller may read,an editor queries every book,high,marker
 tests/unit/api/test_gated_sparql.py::test_the_refused_predicates_are_the_internal_and_relay_ones,scenario,rp-sparql-surface,Gated SPARQL runs only a checked subset of queries,a refused query,high,marker
+tests/unit/api/test_graphql_names.py::test_graphql_keyword,requirement,rp-graphql-surface,A read-only GraphQL endpoint serves the schema's aggregates,,high,marker
+tests/unit/api/test_graphql_names.py::test_graphql_name_imports,requirement,rp-graphql-surface,A read-only GraphQL endpoint serves the schema's aggregates,,high,marker
+tests/unit/api/test_graphql_names.py::test_importing_the_toolkit_does_not_import_graphql,requirement,rp-graphql-surface,A read-only GraphQL endpoint serves the schema's aggregates,,high,marker
 tests/unit/api/test_history_routes.py::test_a_caller_the_gate_refuses_gets_the_status_of_the_member_read,requirement,rp-service-api,An aggregate's history is served in PROV-O,,high,marker
 tests/unit/api/test_history_routes.py::test_an_aggregate_that_is_not_stored_is_not_found,requirement,rp-service-api,An aggregate's history is served in PROV-O,,high,marker
 tests/unit/api/test_history_routes.py::test_an_item_carries_the_slots_of_its_own_class,requirement,rp-service-api,An aggregate's history is served in PROV-O,,high,marker

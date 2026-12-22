@@ -831,6 +831,18 @@ ignore_imports =
 ; gated-sparql-graphql D-6: the query surfaces reach stores only through the kit. Direct imports only; a
 ; module's generated adapters models are allowed, as for any entrypoint. Import-linter fails on a module
 ; that does not exist, so only the existing surface is listed: stage 2 adds `graphql_*` and `surface_reads`.
+; No ignore_imports yet: import-linter fails on one that matches nothing. The task that creates
+; api.entrypoints.graphql_schema, graphql_calls or graphql_routes adds its `<module> -> graphql`
+; line here (`-> graphql.**` too if it imports a graphql submodule).
+[importlinter:contract:graphql-only-in-graphql-modules]
+name = nothing imports graphql but the GraphQL schema, calls and routes modules (gated-sparql-graphql D-6)
+type = forbidden
+allow_indirect_imports = True
+source_modules =
+    rdf_persistence
+forbidden_modules =
+    graphql
+
 [importlinter:contract:query-surfaces-reach]
 name = the query surfaces import no adapters, tenancy service or session module (gated-sparql-graphql D-6)
 type = forbidden
