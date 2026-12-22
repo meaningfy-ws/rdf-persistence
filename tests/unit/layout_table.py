@@ -357,6 +357,7 @@ LAYOUT: tuple[Move, ...] = (
             "kit_sparql",  # gated-sparql-graphql D-4 (kit_wiring was at its ceiling)
             "sparql_routes",  # gated-sparql-graphql D-5
             "surface_reads",  # gated-sparql-graphql D-8
+            "graphql_bounds",  # gated-sparql-graphql D-24
             "graphql_schema",  # gated-sparql-graphql D-7
             "graphql_calls",  # gated-sparql-graphql D-8
             "graphql_routes",  # gated-sparql-graphql D-9

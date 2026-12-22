@@ -126,21 +126,20 @@ def _page_type(name: str, item: GraphQLObjectType) -> GraphQLObjectType:
     )
 
 
-def _class_queries(
-    cls: ClassDefinition, object_type: GraphQLObjectType, page: str, filters: GraphQLArgument
-) -> dict[str, GraphQLField]:
-    name = cls.name[0].lower() + cls.name[1:]
-    by_iri = {"id": GraphQLArgument(GraphQLNonNull(GraphQLID))}
-    listing = {
-        "filter": filters,
-        "limit": GraphQLArgument(GraphQLInt),
-        "offset": GraphQLArgument(GraphQLInt),
-    }
-    return {
-        name: GraphQLField(object_type, args=by_iri),
-        # nullable: a refused page is null beside the other root fields' answers
-        f"{name}Page": GraphQLField(_page_type(page, object_type), args=listing),
-    }
+def query_fields(served: list[ClassDefinition]) -> dict[str, tuple[ClassDefinition, bool]]:
+    """Each query field's class, and whether it answers a page: what the schema and resolver share.
+
+    Raises:
+        ValueError: Two classes would share one query field.
+    """
+    found: dict[str, tuple[ClassDefinition, bool]] = {}
+    for cls in served:
+        name = cls.name[0].lower() + cls.name[1:]
+        fields = {name: (cls, False), f"{name}Page": (cls, True)}
+        if taken := found.keys() & fields.keys():
+            raise ValueError(f"GraphQL cannot carry the class {cls.name}: two query fields {taken}")
+        found.update(fields)
+    return found
 
 
 def build_schema(kit: "ServiceKit") -> GraphQLSchema:
@@ -160,10 +159,23 @@ def build_schema(kit: "ServiceKit") -> GraphQLSchema:
     types.fill({str(c.name) for c in served})
     pair = {"name": GraphQLInputField(text), "value": GraphQLInputField(text)}
     filters = GraphQLArgument(GraphQLList(GraphQLNonNull(GraphQLInputObjectType("Filter", pair))))
+    by_iri = {"id": GraphQLArgument(GraphQLNonNull(GraphQLID))}
+    listing = {
+        "filter": filters,
+        "limit": GraphQLArgument(GraphQLInt),
+        "offset": GraphQLArgument(GraphQLInt),
+    }
+    named = {
+        str(c.name): (object_type, page)
+        for c, object_type, page in zip(served, objects, pages, strict=True)
+    }
     query: dict[str, GraphQLField] = {}
-    for cls, object_type, page in zip(served, objects, pages, strict=True):
-        fields = _class_queries(cls, object_type, page, filters)
-        if taken := query.keys() & fields.keys():
-            raise ValueError(f"GraphQL cannot carry the class {cls.name}: two query fields {taken}")
-        query.update(fields)
+    for field, (cls, is_page) in query_fields(served).items():
+        object_type, page = named[str(cls.name)]
+        # nullable: a refused page is null beside the other root fields' answers
+        query[field] = (
+            GraphQLField(_page_type(page, object_type), args=listing)
+            if is_page
+            else GraphQLField(object_type, args=by_iri)
+        )
     return GraphQLSchema(query=GraphQLObjectType("Query", query))

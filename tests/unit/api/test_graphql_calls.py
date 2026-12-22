@@ -3,18 +3,21 @@
 import time
 from collections.abc import AsyncIterator, Mapping
 from contextlib import asynccontextmanager
-from typing import Any
+from types import SimpleNamespace
+from typing import Any, cast
 
 import pytest
 from graphql import ExecutionResult, get_introspection_query
+from linkml_runtime.linkml_model.meta import ClassDefinition
 
 from rdf_persistence.access.adapters.generated.callers.rp_access_callers import VerifiedCaller
+from rdf_persistence.api import ServiceKit
 from rdf_persistence.api.entrypoints.generated.rp_api_entrypoints import GraphqlRequest
 from rdf_persistence.api.entrypoints.generated.settings.rp_api_settings import (
     GraphqlSettings,
     ToolkitSettings,
 )
-from rdf_persistence.api.entrypoints.graphql_calls import execute
+from rdf_persistence.api.entrypoints.graphql_calls import _RequestScope, execute
 from rdf_persistence.api.entrypoints.graphql_schema import build_schema
 from rdf_persistence.api.entrypoints.problems import kind_of
 from rdf_persistence.core.domain.exceptions import BadQuery, Forbidden, NotFound, QueryRefused
@@ -95,6 +98,31 @@ def introspection(levels: int) -> str:
     for step in range(levels - 3):
         inner = f"{'type' if step % 2 == 0 else 'fields'} {{ {inner} }}"
     return f"{{ __schema {{ types {{ {inner} }} }} }}"
+
+
+def aliases(count: int) -> str:
+    """A book query selecting ``count`` aliases of ``id``, ``count + 1`` fields in all."""
+    return f'{{ book(id: "x") {{ {" ".join(f"a{n}: id" for n in range(count))} }} }}'
+
+
+def introspected(count: int) -> str:
+    """An introspection query selecting ``count + 2`` fields."""
+    return f"{{ __schema {{ types {{ {' '.join(f'a{n}: name' for n in range(count))} }} }} }}"
+
+
+@pytest.mark.spec(
+    "rp-graphql-surface", "A read-only GraphQL endpoint serves the schema's aggregates"
+)
+async def test_a_class_named_like_a_page_is_read_by_iri(monkeypatch: pytest.MonkeyPatch) -> None:
+    cls = ClassDefinition("WebPage")
+    kit = SimpleNamespace(
+        toolkit=ToolkitSettings(), documents=SimpleNamespace(aggregates={"web-pages": cls})
+    )
+    scope = _RequestScope(cast(ServiceKit, kit), ADA_CALLER, cast(Any, None), cast(Any, None))
+    monkeypatch.setattr(scope, "_aggregate", lambda cls, iri: ("one", cls.name, iri))
+    monkeypatch.setattr(scope, "_page", lambda cls, **args: ("page", cls.name))
+    assert scope.root("webPage", {"id": "x"}) == ("one", "WebPage", "x")
+    assert scope.root("webPagePage", {}) == ("page", "WebPage")
 
 
 @pytest.mark.spec(
@@ -233,6 +261,8 @@ async def test_pages_share_the_reads_of_one_request() -> None:  # TC-2.4-6b
             "the query nests deeper than 4",
         ),
         (introspection(16), {}, "the introspection nests deeper than 15"),  # TC-2.4-8b
+        (aliases(200), {}, "the query selects more than 200 fields"),
+        (introspected(249), {}, "the introspection selects more than 250 fields"),
         ("mutation { x }", {}, "mutation"),  # TC-2.4-12
         ("subscription { x }", {}, "subscription"),
         (  # TC-2.4-13
@@ -276,7 +306,7 @@ async def test_a_hostile_document_is_refused_before_any_read(
         assert calls(scene) - before == gate, "the gate's reads only: nothing queried or written"
 
 
-async def test_a_fragment_fan_out_is_answered_within_a_second() -> None:
+async def test_a_fragment_fan_out_is_refused_within_a_second() -> None:
     bomb = "".join(f"fragment f{n} on Book {{ ...f{n + 1} ...f{n + 1} }} " for n in range(40))
     async with library() as scene:
         started = time.monotonic()
@@ -284,7 +314,7 @@ async def test_a_fragment_fan_out_is_answered_within_a_second() -> None:
             scene,
             f'{bomb} fragment f40 on Book {{ id }} {{ book(id: "{scene.book_iri}") {{ ...f0 }} }}',
         )
-        assert result.data == {"book": {"id": scene.book_iri}}, result.errors
+        refused(result, "the query selects more than 200 fields")
         assert time.monotonic() - started < 1, "each fragment is walked once"
 
 
@@ -292,6 +322,7 @@ async def test_a_fragment_fan_out_is_answered_within_a_second() -> None:
     "query",
     [
         nested(4),  # TC-2.4-7
+        aliases(199),  # 200 fields
         get_introspection_query(),  # TC-2.4-8
         "{ " + " ".join(f"p{n}: bookPage {{ total }}" for n in range(10)) + " }",  # TC-2.4-13
     ],

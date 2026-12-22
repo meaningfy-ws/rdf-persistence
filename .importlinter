@@ -835,7 +835,7 @@ ignore_imports =
 ; api.entrypoints.graphql_calls or graphql_routes adds its `<module> -> graphql`
 ; line here (`-> graphql.**` too if it imports a graphql submodule).
 [importlinter:contract:graphql-only-in-graphql-modules]
-name = nothing imports graphql but the GraphQL schema, calls and routes modules (gated-sparql-graphql D-6)
+name = nothing imports graphql but the GraphQL bounds, schema, calls and routes modules (gated-sparql-graphql D-6)
 type = forbidden
 allow_indirect_imports = True
 source_modules =
@@ -843,6 +843,7 @@ source_modules =
 forbidden_modules =
     graphql
 ignore_imports =
+    rdf_persistence.api.entrypoints.graphql_bounds -> graphql
     rdf_persistence.api.entrypoints.graphql_schema -> graphql
     rdf_persistence.api.entrypoints.graphql_calls -> graphql
     rdf_persistence.api.entrypoints.graphql_routes -> graphql
@@ -854,6 +855,7 @@ allow_indirect_imports = True
 source_modules =
     rdf_persistence.api.entrypoints.sparql_routes
     rdf_persistence.api.entrypoints.surface_reads
+    rdf_persistence.api.entrypoints.graphql_bounds
     rdf_persistence.api.entrypoints.graphql_schema
     rdf_persistence.api.entrypoints.graphql_calls
     rdf_persistence.api.entrypoints.graphql_routes

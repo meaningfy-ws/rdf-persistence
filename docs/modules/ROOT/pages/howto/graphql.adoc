@@ -27,19 +27,26 @@ uv add 'rdf-persistence[graphql]'
 ----
 from rdf_persistence.api import ToolkitSettings, install_service
 
-settings = ToolkitSettings(graphql={"enabled": True})
+settings = ToolkitSettings(graphql={"enabled": True, "max_depth": 5})   # max_depth is optional
 kit = install_service(app, ..., toolkit=settings)   # the other keyword arguments as in the smallest root
 ----
 
-From the environment (xref:howto/settings.adoc#environment[Read them from the environment]) the same
-is `RP_GRAPHQL__ENABLED=true`. With `enabled` true and the extra missing, `install_service` raises
-`ImportError`, naming the extra.
+The settings are read once, when the service starts: restart it after a change.
+
+The toolkit reads no environment variable by itself. To set the same from the environment, install
+`rdf-persistence[settings]`, build `settings = settings_from_env(ToolkitSettings)` at the composition
+root and pass it as `toolkit=settings`; then `RP_GRAPHQL__ENABLED=true` and `RP_GRAPHQL__MAX_DEPTH=5`
+are read (xref:howto/settings.adoc#environment[Read them from the environment]). With `enabled` true
+and the `graphql` extra missing, `install_service` raises `ImportError`, naming the extra.
 
 [#send]
 == 2. Send a query
 
-The route is `POST /{tenant_segment}/{t}/rp-graphql`, where `{tenant_segment}` is the path the schema
-gives the tenants and `{t}` the tenant's id, for example `/libraries/3f2a.../rp-graphql`. If
+The route is `POST /{tenant_segment}/{t}/rp-graphql`, for example `/libraries/3f2a.../rp-graphql`.
+`{tenant_segment}` is what you set in `ServiceSettings(tenant_segment=...)`
+(xref:howto/serve.adoc#smallest[The smallest composition root]). `{t}` is the last segment of the
+tenant's `id`, the IRI that xref:howto/tenants.adoc#create-a-tenant[creating a tenant] answers and
+`GET /{tenant_segment}` lists. If
 `install_service` is given a `prefix` argument (the path the routes are mounted under, empty by
 default), it comes first. There is no `GET` (405), and the route is not listed in the OpenAPI
 document of the service.
@@ -49,7 +56,8 @@ document of the service.
 |Part |What to send
 
 |`Authorization`
-|`Bearer <token>`, the same token as for the HTTP API.
+|`Bearer <token>`, the same JWT access token as for the HTTP API
+(xref:reference/http-api.adoc#token[The token]).
 
 |`Content-Type`
 |`application/json`.
@@ -140,10 +148,12 @@ caller's checked session.
 is in this case)
 |HTTP 404
 
-|An agent the policy file does not name
+|An agent the policy file (xref:howto/access.adoc[the access policy] `rp-generate` writes) does not
+name
 |HTTP 403
 
-|An aggregate a Prohibition of `read` hides, asked by `id` or through a reference
+|An aggregate a Prohibition of `read` hides (a Prohibition is a rule that forbids an action on a
+target, xref:architecture/access-control.adoc#check[the check]), asked by `id` or through a reference
 |The field is `null`, with a 403 problem
 
 |The same aggregate on a page
@@ -157,8 +167,8 @@ is in this case)
 [#limits]
 == 5. The limits
 
-Each slot of the `graphql` group reads `RP_GRAPHQL__<SLOT>` from the environment, for example
-`RP_GRAPHQL__MAX_DEPTH=5`.
+Each slot of the `graphql` group is set in code or, with `settings_from_env`, from
+`RP_GRAPHQL__<SLOT>` (<<switch-on>>).
 
 [cols="2,3,1,2",options="header"]
 |===
@@ -196,8 +206,13 @@ setting; the standard introspection query is within it.
 `max_aggregates` counts each `book(id:)`, each item of a page and each aggregate reached by a
 reference. A reference to an aggregate already read in the request is not counted again. A page is
 cut to the reads that are left, and its `limit` shows the number used; a page asked when none is left
-is refused. A reference field you do not select reads nothing. Only root fields are counted against
-`max_root_fields`: aliases of nested fields are bounded by the size of the body alone.
+is refused. A reference field you do not select reads nothing.
+
+Two more limits are fixed, not settings. One operation selects at most 200 fields, counted at every
+level, aliases and each use of a fragment included; above it the answer is
+`the query selects more than 200 fields`. Fields named `__...` and what they select (introspection,
+`__typename`) are counted apart, at most 250; above it the answer is
+`the introspection selects more than 250 fields`. In both cases nothing runs.
 
 [#errors]
 == 6. Where a refusal appears
