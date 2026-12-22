@@ -234,7 +234,7 @@ async def test_each_filter_of_a_plan_takes_one_form(
         plans.append(await resolve(*args))
         return plans[-1]
 
-    monkeypatch.setattr(document_api, "held_plan", recorded)
+    monkeypatch.setattr(document_api, "held_plan", recorded)  # X2
     await held.labels(("held_by", held_by), ("not_held_by", not_held_by))
     (plan,) = plans
     joined_and_listed = {
