@@ -765,7 +765,7 @@ selects, fragments expanded: 200, and a separate, larger cap for introspection. 
 ### D-25
 
 **Stage 2, under the floor** (not fixed, for one follow-up): `held_by`, `not_held_by` and `deep`
-filters are accepted and ignored by a GraphQL or MCP page; an integer past 32 bits that REST serves
+filters are accepted and ignored by an MCP page (GraphQL: [D-26](#d-26)); an integer past 32 bits that REST serves
 answers `Internal error` and logs a trace; a null variable for a defaulted argument answers
 `Internal error`; a book deleted between a page and its `heads` read fails the whole page;
 error-matrix rows without their own test (unknown field, bad filter, inactive tenant);
@@ -773,6 +773,13 @@ error-matrix rows without their own test (unknown field, bad filter, inactive te
 `graphql-read-api`; `architecture/api.adoc` and `architecture/index.adoc` keep their
 `page-checked` date; the dead "step 12" pointer in `howto/settings.adoc`. The tester's seven tests
 that failed first for these were deleted.
+
+### D-26
+
+**Stage 2, after the check.** A GraphQL page accepted `held_by`, `not_held_by` and `deep` and
+answered an unfiltered page; it now refuses them as `bad-query`, fail-closed, instead of leaving
+them under the floor. The second cold read's one gap (the how-to's `settings` variable collided
+with the smallest root's) is fixed too. Undo: take the three names out of `_NOT_IN_FILTER`.
 
 ### D-13
 

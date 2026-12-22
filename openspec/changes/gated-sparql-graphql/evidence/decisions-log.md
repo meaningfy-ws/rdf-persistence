@@ -21,4 +21,5 @@ in delivery; the full text of each is under `## Delivery decisions` in `design.m
 | D-23 | 2 | Build divergences from D-7 to D-9 (`[T]` reference lists, nullable `cPage`, `LangString`, read counting, logger name, twelfth tool user) | one edit each |
 | D-24 | 2 | Review Criticals fixed: `...Page` class names; a cap on selected fields against alias amplification | drop the cap |
 | D-25 | 2 | Findings under the floor, for one follow-up (listed in design.md) | none |
+| D-26 | 2 | A GraphQL page refuses `held_by`, `not_held_by`, `deep` instead of ignoring them; how-to variable renamed | drop the three names |
 | D-15 | 1 | Task 1.1 findings: `timeout` in seconds, Fuseki stops the query; `max_graphs` stays 5000; SERVICE attempted by Fuseki | none, a record |

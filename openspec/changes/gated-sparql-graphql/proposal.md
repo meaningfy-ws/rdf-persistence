@@ -9,10 +9,13 @@
 
 # EPIC: Gated SPARQL, and GraphQL on the same policy
 
-> **Status 2026-12-18 (portfolio review):** PLAN gated (9.0), not started. Its waits are met:
-> `enforcement-in-the-core` and `split-the-api-kit` are archived, and `mcp-surface` stages 1 and 2
-> merged (#965, #993). It is placed after `mcp-surface` stage 3, so that one surface is finished
-> before the next opens. Decided by the lead on the owner's delegation, 2026-12-18.
+> **Status 2026-12-22:** both stages built: #1182 (gated SPARQL), #1183 (GraphQL). Left: the
+> close (acceptance report, docs, archive).
+
+| Stage | PR | Delivered | Differs from this proposal |
+|---|---|---|---|
+| 1 gated SPARQL | #1182 | DEC-2 to DEC-6, DEC-10 to DEC-12 | D-14 to D-21 in [design.md](design.md) |
+| 2 GraphQL | #1183 | DEC-7 to DEC-10 | D-23 to D-26: a cap on selected fields (`graphql_bounds.py`), findings under the floor |
 
 **Golden-thread parents:** backlog EPIC **B9** of the toolkit critical review
 (`openspec/changes/archive/2026-12-04-toolkit-critical-review/analysis/p8-synthesis.md`, § Backlog,
@@ -208,8 +211,8 @@ Ninth in the backlog's order, after B8 and B11. Merged on `develop` before each 
 - New `rdf_persistence/api/services/gated_sparql.py` (the dataset and the call, DEC-3, DEC-5,
   DEC-6); the kit gains `kit.sparql`.
 - New route modules `rdf_persistence/api/entrypoints/sparql_routes.py`, `graphql_routes.py`,
-  `graphql_schema.py`, `graphql_calls.py`, and `surface_reads.py` (B8's read and list calls,
-  moved); `build_router` mounts the two routes when switched on.
+  `graphql_schema.py`, `graphql_calls.py`, `graphql_bounds.py`, and `surface_reads.py` (B8's read
+  and list calls, moved); `build_router` mounts the two routes when switched on.
 - `ToolkitSettings` gains `sparql` (`SparqlSettings`) and `graphql` (`GraphqlSettings`);
   `rp_api_entrypoints.yaml` gains `GraphqlRequest` (generated).
 - `pyproject.toml`: the optional extra `graphql` (`graphql-core`, pinned); `uv.lock`.
@@ -236,7 +239,7 @@ None. `rp-service-api` keeps its requirements; `graphql-read-api`'s delta to it 
 
 `rdf_persistence/persistence/services/store.py`, `persistence/adapters/sparql_protocol.py`,
 `testkit/fakes.py`, `core/domain/` (new `client_query.py`, `exceptions.py`), `api/services/`
-(new `gated_sparql.py`), `api/entrypoints/` (five new modules; `router.py`'s `build_router`, the
+(new `gated_sparql.py`), `api/entrypoints/` (six new modules; `router.py`'s `build_router`, the
 kit's constructor, B8's `mcp_calls.py` whose two read calls move), `model/technical/api/`
 `rp_api_settings.yaml` and `rp_api_entrypoints.yaml` with their generated code; `.importlinter`;
 `pyproject.toml`, `uv.lock`; tests in `tests/unit/core/`, `tests/unit/api/`,

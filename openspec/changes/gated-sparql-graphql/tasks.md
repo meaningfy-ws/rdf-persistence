@@ -294,7 +294,7 @@ changed); the review set and the checker; GitNexus `detect_changes`; PR into `de
   `howto/settings.adoc`, `architecture/api.adoc`, `architecture/access-control.adoc`,
   `questions.adoc`. Accept: `make check-docs` (the checker) passes; the example query of the how-to
   runs as TC-2.5-7's.
-- [ ] 2.7 Close stage 2 (lead): the stage's end steps (above).
+- [x] 2.7 Close stage 2 (lead): the stage's end steps (above).
 
 ## Open issues
 
@@ -309,9 +309,9 @@ changed); the review set and the checker; GitNexus `detect_changes`; PR into `de
 - [ ] Typed GraphQL filter inputs per class, if clients ask (rabbit-holes).
 - [ ] A name mapping for model names GraphQL cannot carry (RISK-7).
 - [ ] B5's how-to gains a pointer to `howto/gated-sparql.adoc` (D-11), with B5's owner.
-- [ ] `openspec/changes/README.md`: the `graphql-read-api` row points to this change, and the
+- [x] `openspec/changes/README.md`: the `graphql-read-api` row points to this change, and the
   folder is archived as superseded (DEC-1, D-11): the lead does it at merge, keeping its intent.
-- [ ] Register this change's SPARQL and GraphQL how-tos in `docs/pages-owed.toml` (one row each:
+- [x] Register this change's SPARQL and GraphQL how-tos in `docs/pages-owed.toml` (one row each:
   path, gap `-`, nav section, `change = "gated-sparql-graphql"`), so `make check-docs` holds the
   archive to them; `docs-client-side` DEC-6 lets only a change on `develop` own a row (moved here
   when `docs-client-side` was archived).
