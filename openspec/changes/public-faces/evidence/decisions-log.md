@@ -29,3 +29,7 @@
   root `TYPE_CHECKING`-only edges (file_commit, generated rp_api_entrypoints, file_hooks) through
   `ignore_imports` on that contract alone; import-linter reads `exclude_type_checking_imports`
   only globally, which would widen every contract. Undo: drop the three lines in `.importlinter`.
+- 2026-12-22 · D-5 · lead: stage 2 runs no `make reindex-graph` and no GitNexus `impact`: the
+  reindex slot is the coordinator's to grant and this run is unattended; the change adds one
+  function to `kit_arguments.py` and makes one parameter optional (no symbol other code relies on
+  changes shape). Undo: none needed; run `impact` on `install_service` if a reviewer asks.

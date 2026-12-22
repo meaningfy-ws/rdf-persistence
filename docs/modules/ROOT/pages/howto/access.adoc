@@ -2,7 +2,7 @@
 :description: Grant and check access per tenant and per aggregate; verify the caller's token; enforce your own rules on writes.
 :page-aliases: user-manual/access.adoc
 :page-quadrant: how-to
-:page-checked: 2026-12-21
+:page-checked: 2026-12-22
 
 _Who may do what?_
 
@@ -35,6 +35,10 @@ annotations:
         - {role: librarian, level: tenant, actions: [read, modify, delete, administer]}
         - {role: reviewer, level: tenant, actions: [read]}
 ----
+
+A first project may leave `rules` out: `install_service` then gives `settings.creator_role` every
+action on its tenant, and logs one warning that these default rules are in use; a workflow that
+names another role stops the start as `InvalidWorkflow`.
 
 A role that may change but not administer a tenant is one more entry; the toy has none. Extended
 with this one, a `member` can delete the tenant's aggregates but not the tenant, which needs

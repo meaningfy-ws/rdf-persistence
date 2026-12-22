@@ -341,7 +341,7 @@ INSTALL_SERVICE_FACE = {
         "method",
         (
             ("app", P, REQ),
-            *_KIT_KEYWORDS,
+            *(("rules", K, "None") if member[0] == "rules" else member for member in _KIT_KEYWORDS),
             ("bus", K, "None"),
             ("stores", K, "{}"),
             ("event_bus", K, "None"),

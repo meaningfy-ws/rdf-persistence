@@ -155,7 +155,7 @@ GitNexus `impact` was read before writing (read-only, index 14 commits behind HE
 **Stage start (lead).** Stage 1 merged; branch `feat/public-faces-2`; re-read the stage 2 rows of
 design.md's anchors (`kit_arguments.py`, `service.py`'s `rules` line, the example, the tutorial).
 
-- [ ] 2.1 **`rules` optional** (builder). [D-8](design.md#d-8) · DEC-5 · small 40
+- [x] 2.1 **`rules` optional** (builder). [D-8](design.md#d-8) · DEC-5 · small 40
   - Test first (unit) `tests/unit/api/test_kit_arguments.py` (new): `service_rules(None, settings)`
     gives one `RoleDefinition` for `settings.creator_role`, `RoleLevel.TENANT`, every `Action`, and
     logs one warning (caplog); a `Path` gives an `AccessPolicy` as before; given rules are returned
@@ -174,7 +174,7 @@ design.md's anchors (`kit_arguments.py`, `service.py`'s `rules` line, the exampl
   - Done when: both test files green; `make lint check-quality`.
   - Marks: `rp-service-api` "a first project with no rules", "a project that passes its own".
 
-- [ ] 2.2 **The first project loses its role step** (builder; after 2.1). [D-8](design.md#d-8) · DEC-5
+- [x] 2.2 **The first project loses its role step** (builder; after 2.1). [D-8](design.md#d-8) · DEC-5
   - Files: `examples/first-api/app.py` (no `rules=`), `examples/first-api/models/library.yaml`
     (no `rp_policy`), `docs/modules/ROOT/pages/tutorials/first-api.adoc` (step 4 out, steps
     renumbered, the settings table's `creator_role` wording); `howto/{serve,access}.adoc` say
@@ -182,7 +182,7 @@ design.md's anchors (`kit_arguments.py`, `service.py`'s `rules` line, the exampl
   - Done when: `make check-example` green (try_it's tenant, write and read unchanged);
     `tests/generator/integration/test_first_api_example.py` green; `make check-docs` (the checker).
 
-- [ ] 2.3 **Close (lead).** `make check-all`; review set; scenario-map rows; `CHANGELOG.md`
+- [x] 2.3 **Close (lead).** `make check-all`; review set; scenario-map rows; `CHANGELOG.md`
   *Unreleased*: the BREAKING list of the 21 moved names before and after, regenerate generated
   code (DEC-9), `rules` optional; #860 and #782 closed by the PR, #946's name-list box ticked
   (DEC-7).
