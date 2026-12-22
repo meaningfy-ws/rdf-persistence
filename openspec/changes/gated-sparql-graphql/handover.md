@@ -1,20 +1,21 @@
-# Hand-over: gated-sparql-graphql, acceptance report after stage 4
+# Hand-over: gated-sparql-graphql, accepted
 
 ## Done
-The acceptance report now covers stages 3 and 4 and the 0.42.0 release; it is in the PR that
-carries this note. Merged PRs of this EPIC: #1182, #1183, #1186, #1184, #1188.
+The report PR 1191 is merged; the acceptance is written in evidence/acceptance.md, in the PR that
+carries this note. Merged PRs of this EPIC: #1182, #1183, #1186, #1184, #1188, #1191.
 
 ## Decided since the PLAN
-Nothing new since stage 4; the report's "Decisions to vet" lists what the owner reads.
+The owner accepted and asked for a patch release to be planned.
 
 ## Open
 none
 
 ## Next
-The owner reads the report and merges its PR. Once it is merged, the standing acceptance applies
-(every criterion passes on develop): add evidence/acceptance.md and archive. Gated SPARQL in the
-released 0.42.0 stays off; releasing the stage 4 fix is the owner's call.
+The docs stage, which is owed: the change added two user-facing endpoints. The how-tos of stages 1
+and 2 exist; the inventory settles what else is owed. The lead loads technical-writing and writes
+evidence/docs-owed.md. The archive and close-out follow it. Gated SPARQL in the released 0.42.0
+stays off; release PR #1190 (0.42.1, with the stage 4 fix) is the owner's to approve.
 
 ## Prompt
-On develop, after the report PR is merged: act as the team lead and close
-openspec/changes/gated-sparql-graphql from handover.md.
+On develop: act as the team lead and run the docs stage of openspec/changes/gated-sparql-graphql
+from handover.md.
