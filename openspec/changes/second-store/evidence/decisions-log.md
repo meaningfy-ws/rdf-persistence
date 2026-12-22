@@ -35,6 +35,55 @@
   port and the streaming dump and restore before the GraphDB adapter); `rp-tenancy` joins the
   modified capabilities · the owner's answer to A-1 and plan-attack finding 2.
 
+- 2026-12-22 · DEC-9 · rewritten: Oxigraph next, GraphDB parked, embedded `pyoxigraph` preferred ·
+  the owner's word ("plan implementing oxygraph next as the second store, park graphdb work for
+  now"; "pyoxugraph implementation shall be used if it make sesnse or possible").
+- 2026-12-22 · EPIC · re-shaped as "Oxigraph, embedded, as the second store", LARGE to MEDIUM,
+  seven stages to three · the bet changed product; the gated PLAN (run 1, 9.0) no longer applies
+  and stays in git at `eb4fb2537`.
+- 2026-12-22 · DEC-3, DEC-5, DEC-7, DEC-8, DEC-14 · moved to `graphdb-store` (its DEC-3, DEC-1,
+  DEC-4, DEC-5, DEC-2), parked · GraphDB and the capability descriptor are that EPIC's.
+- 2026-12-22 · DEC-12 · moved to `streamed-dump-restore` (its DEC-1), parked, with the spec delta
+  of `rp-tenancy` and the streamed N-Quads requirement · the planner's assumption A-2; the owner
+  was asked and has not answered.
+- 2026-12-22 · DEC-13 · retired · `gated-sparql-graphql` is archived; nothing waits for it.
+- 2026-12-22 · DEC-6 · rewritten: a database is a directory · the old text refused every store
+  without datasets, which refused Oxigraph; an embedded store per directory keeps a database per
+  tenant (assumed, A-1).
+- 2026-12-22 · DEC-16 to DEC-20 · new: one process per root, a best-effort time limit,
+  `put_graph` as one update text, `pyoxigraph` declared, no descriptor and no streaming here ·
+  each assumed by the planner (A-2 to A-7 of `inputs/qa-oxigraph.md`) and sent to the owner in
+  the closing round.
+- 2026-12-22 · elicitation · two questions asked, one answered; the cap of three rounds was not
+  reached, the owner asked for the shape and the plan · the open concerns are assumptions A-1 to
+  A-8.
+- 2026-12-22 · readiness check · pass · kind, success measure with baseline and what is not
+  allowed, a demo the owner can run, no-gos and every decision as a `DEC-` are present.
+
+## Re-shape for Oxigraph: the inline attack, 2026-12-22
+
+- attack · H1 · a write that waited behind a drop would write into the dropped tree and report
+  success · D-3: `drop_dataset` takes the database's lock and a write looks its store up after
+  the lock; error row; a case in task 1.7.
+- attack · H2 · an `anyio.CapacityLimiter` gives its token back when a call is abandoned, so it
+  would cap nothing · D-5: a semaphore released in the thread's `finally`.
+- attack · H3 · a client query waiting for a slot inside a worker thread would hold a thread of
+  the shared pool · D-5: the slot is tried on the event loop every 50 ms.
+- attack · H4 · task 2.1 changed more than three files · split: 2.1 moves the Fuseki-only files
+  onto `fuseki_store` (made in 1.3), 2.2 parametrises `store`.
+- attack · H5 · the adapter's name would be public after stage 1, before the services' SPARQL is
+  proven on it · the public name moved to stage 3 (task 3.1; D-8).
+- attack · H6 · a consumer's prefix with a dot would be refused by D-1's first pattern; Windows
+  cannot rename a directory in use · the pattern allows a dot after the first character; RISK-10.
+- 2026-12-22 · gate · run 1 8.9, run 2 9.2, not passed: INV-3 is proposed, not confirmed
+  (`clarity-gate.md`) · item 10 allows no waiver; the owner is asked in the closing round.
+- 2026-12-22 · closing round · sent, not answered.
+- 2026-12-22 · closing round · answered · the owner: "yes to all". A-1 to A-8 confirmed (the
+  directory per database, the split into `streamed-dump-restore` and `graphdb-store`, the
+  descriptor with `graphdb-store`, the best-effort time limit with four slots, `pyoxigraph`
+  declared, one process per root, `put_graph` as one update text, the resume conditions); INV-3
+  confirmed; RISK-1 to RISK-10 accepted. Gate run 2 passes (`clarity-gate.md`).
+
 ## Plan attack, 2026-12-22, how each finding was folded
 
 - F1 concurrent writers on GraphDB · PLAN fix: spike S-10; `test_session.py` rendezvous on both

@@ -110,5 +110,13 @@ initiatives:
         summary: A Linked Data Event Stream view of a tenant's history.
         starts_after: []
       - id: second-store
-        summary: A streaming Store port, dump and restore (#1051), then GraphDB behind it with a capability descriptor checked at start-up; LARGE, planned, not gated.
+        summary: Oxigraph, embedded through pyoxigraph, as the second store, one directory per database; MEDIUM, planned and gated (9.2).
         starts_after: []
+      - id: streamed-dump-restore
+        group: pool
+        summary: A tenant's dump and restore stream their quads through the Store port (#1051); parked 2026-12-22.
+        starts_after: [second-store]
+      - id: graphdb-store
+        group: pool
+        summary: GraphDB as a store, with a capability descriptor checked at start-up; parked 2026-12-22.
+        starts_after: [second-store, streamed-dump-restore]
