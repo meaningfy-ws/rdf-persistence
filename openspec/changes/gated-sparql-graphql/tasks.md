@@ -296,6 +296,22 @@ changed); the review set and the checker; GitNexus `detect_changes`; PR into `de
   runs as TC-2.5-7's.
 - [x] 2.7 Close stage 2 (lead): the stage's end steps (above).
 
+## 3. Fix stage: refuse `BASE` (D-28)
+
+- [ ] 3.1 `check_client_query` refuses a query that declares `BASE`. Tier unit. Layer domain. Files:
+  `core/domain/client_query.py`, `tests/unit/core/test_client_query.py`,
+  `howto/gated-sparql.adoc`, `specs/rp-sparql-surface/spec.md`, `CHANGELOG.md`. Test first:
+  TC-3.1-1, red because the query is answered as `select`. Impact: one caller,
+  `api/services/gated_sparql.py`.
+
+  | ID | Input | Expected |
+  |---|---|---|
+  | TC-3.1-1 | `BASE <urn:acme:vocab> SELECT ?v WHERE { GRAPH ?g { ?s <#secret> ?v } }`, refused `{urn:acme:vocab#secret}` | `QueryRefused`, row 10: `BASE is not accepted; write IRIs in full or with PREFIX` |
+  | TC-3.1-2 | `BASE` after a `PREFIX`, in lower case, or with no relative IRI in the query | row 10 each |
+  | TC-3.1-3 | a `PREFIX` query with no `BASE`; `"BASE"` as a literal | not refused |
+
+- [ ] 3.2 Close stage 3 (lead): `make check-all`; tester, reviewer and checker; PR into `develop`.
+
 ## Open issues
 
 - [ ] Loaded graphs (`{root}/content/{id}`) in the SPARQL dataset of a readable root: not hidden
