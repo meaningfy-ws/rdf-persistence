@@ -146,6 +146,15 @@ needs around it are in xref:howto/gated-sparql.adoc#limits[Let an administrator 
 SPARQL]; the group is not repeated here. As with the others, it reads from `RP_SPARQL__<SLOT>`, for
 example `RP_SPARQL__ENABLED=true`.
 
+[#graphql]
+=== The GraphQL group
+
+The `graphql` group switches on and bounds the read-only GraphQL route of each tenant: `enabled` (off
+by default), `max_depth` (4), `max_aggregates` (200), `max_root_fields` (10) and `max_query_bytes`
+(16384). Each slot, its range and the extra to install are in
+xref:howto/graphql.adoc#limits[Read aggregates over GraphQL]; the group is not repeated here. As with
+the others, it reads from `RP_GRAPHQL__<SLOT>`, for example `RP_GRAPHQL__ENABLED=true`.
+
 [#environment]
 == 2. Read them from the environment
 

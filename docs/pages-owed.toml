@@ -34,6 +34,12 @@ nav = "How-to: clients and surfaces"
 change = "gated-sparql-graphql"
 
 [[page]]
+path = "howto/graphql.adoc"
+gap = "-"
+nav = "How-to: clients and surfaces"
+change = "gated-sparql-graphql"
+
+[[page]]
 path = "howto/serve-collaboration-routes.adoc"
 gap = "G9"
 nav = "How-to: set up and serve"

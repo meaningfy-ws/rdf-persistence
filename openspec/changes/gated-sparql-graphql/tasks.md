@@ -290,7 +290,7 @@ changed); the review set and the checker; GitNexus `detect_changes`; PR into `de
   | TC-2.5-6 | parity: for each caller of worked example 1, `bookPage` ids equal REST's list | equal |
   | TC-2.5-7 | a nested read: a book, its chapters (owned) and its author (reference) | equal to what the REST reads of the book and the author return |
 
-- [ ] 2.6 Docs ([D-10](design.md#d-10)), after 2.5. Files: `howto/graphql.adoc`,
+- [x] 2.6 Docs ([D-10](design.md#d-10)), after 2.5. Files: `howto/graphql.adoc`,
   `howto/settings.adoc`, `architecture/api.adoc`, `architecture/access-control.adoc`,
   `questions.adoc`. Accept: `make check-docs` (the checker) passes; the example query of the how-to
   runs as TC-2.5-7's.

@@ -1,0 +1,245 @@
+= Read aggregates over GraphQL
+:description: Switch on the read-only GraphQL endpoint of a tenant, send a query, and know the schema built from the model, who may read, the limits and where each refusal appears.
+:page-quadrant: how-to
+:page-checked: 2026-12-22
+
+_How do I read aggregates over GraphQL?_
+
+The toolkit can serve a GraphQL endpoint for each tenant, beside the HTTP API. One request can read
+an aggregate (one stored document, such as a book with its parts) together with the aggregates it
+refers to. The endpoint only reads: it has no mutation and no subscription. Every aggregate it
+answers passes the same access check as the HTTP API. It is off until you switch it on.
+
+*Before you start:* a composition root that calls `install_service`, as in
+xref:howto/serve.adoc#smallest[The smallest composition root], and a caller's bearer token.
+
+[#switch-on]
+== 1. Install and switch it on
+
+The GraphQL library is an optional extra:
+
+[source,shell]
+----
+uv add 'rdf-persistence[graphql]'
+----
+
+[source,python]
+----
+from rdf_persistence.api import ToolkitSettings, install_service
+
+settings = ToolkitSettings(graphql={"enabled": True})
+kit = install_service(app, ..., toolkit=settings)   # the other keyword arguments as in the smallest root
+----
+
+From the environment (xref:howto/settings.adoc#environment[Read them from the environment]) the same
+is `RP_GRAPHQL__ENABLED=true`. With `enabled` true and the extra missing, `install_service` raises
+`ImportError`, naming the extra.
+
+[#send]
+== 2. Send a query
+
+The route is `POST /{tenant_segment}/{t}/rp-graphql`, where `{tenant_segment}` is the path the schema
+gives the tenants and `{t}` the tenant's id, for example `/libraries/3f2a.../rp-graphql`. If
+`install_service` is given a `prefix` argument (the path the routes are mounted under, empty by
+default), it comes first. There is no `GET` (405), and the route is not listed in the OpenAPI
+document of the service.
+
+[cols="1,3",options="header"]
+|===
+|Part |What to send
+
+|`Authorization`
+|`Bearer <token>`, the same token as for the HTTP API.
+
+|`Content-Type`
+|`application/json`.
+
+|Body
+|A JSON object with `query` (required, the GraphQL document), `variables` (an object) and
+`operationName` (which operation to run, when the document has several). Any other member, such as
+`extensions`, is refused (422), and so is an array of operations.
+|===
+
+The examples here use the toy library of the toolkit's tests, with the served classes `Book` and
+`Author`; your type and field names are those of your own model. First find a book:
+
+[source,shell]
+----
+curl "https://example.org/libraries/3f2a.../rp-graphql" \
+  -H "Authorization: Bearer $TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{"query": "{ bookPage { total items { id label } } }"}'
+----
+
+Then read it with its chapters and its author. Replace `BOOK_IRI` with an `id` of the answer above:
+
+[source,shell]
+----
+curl "https://example.org/libraries/3f2a.../rp-graphql" \
+  -H "Authorization: Bearer $TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{"query": "query($i: ID!) { book(id: $i) { id label chapters { number } written_by { id label } } }",
+       "variables": {"i": "BOOK_IRI"}}'
+----
+
+The answer is `application/json` with `Cache-Control: no-store`:
+
+[source,json]
+----
+{"data": {"book": {"id": "...", "label": "...",
+                   "chapters": [{"number": 1}],
+                   "written_by": {"id": "...", "label": "..."}}}}
+----
+
+[#schema]
+== 3. The schema
+
+The schema is built from your model when the service starts; you write no GraphQL types. Ask the
+endpoint for it with a standard introspection query, as GraphQL tools do.
+
+* Each served class `Book` gives two query fields, its name with the first letter lowered:
+`book(id: ID!)`, which takes a full or a compact IRI, and
+`bookPage(filter: [Filter!], limit: Int, offset: Int)`. A page holds `items`, `total`, `limit` and
+`offset`. The page field itself is nullable: a refused page is `null` beside the other answers.
+* A type has `id: ID!`, `version: String!` (the version the HTTP API sends as `ETag`) and one field for
+each slot that is not internal, named as in the plain JSON (`written_by`).
+* A part the aggregate owns is a nested type. A reference to a served class has that class's type, and
+following it reads that aggregate. A reference to any other class is a `String`, its IRI.
+* Integers are `Int`, floats that are XSD doubles are `Float`, booleans are `Boolean`. A language
+string is the scalar `LangString`, its JSON-LD value object. Everything else, dates, decimals and
+enums included, is a `String`, as the plain JSON holds it.
+* Slot fields are nullable. A multivalued slot is `[T!]`, except a list of references to a served class,
+`[T]`: a reference you may not read is a `null` item.
+* A page of a class shows that class's fields for every item, items of a subclass included.
+* `Int` has 32 bits. A larger value is answered as an `Internal error` (<<errors>>).
+
+A model name GraphQL cannot carry (a hyphen, a leading `__`, a class named `Query` or `Filter`, a
+class `X` beside `XPage`) stops the start-up with a `ValueError` that names it.
+
+A `filter` entry is one parameter of the HTTP listing, `name` and `value` both strings:
+`{name: "label~", value: "dune"}` is `?label~=dune`
+(xref:reference/http-api.adoc#listings[Listings and paging] has the forms, `sort` among them). The
+entries `limit`, `offset`, `fields` and `cursor` are refused; use the arguments `limit` and `offset`.
+Without `limit` a page holds up to 50 items; `limit` is at most 200.
+
+[#who]
+== 4. Who may read
+
+The caller first needs `read` on the tenant, the check of a listing of the HTTP API. Then each
+aggregate, whether asked by `id`, listed on a page or reached by a reference, is read through the
+caller's checked session.
+
+[cols="3,2",options="header"]
+|===
+|Caller or aggregate |Answer
+
+|No token, or a refused one
+|HTTP 401
+
+|A tenant that does not exist, or that the caller may not see (a caller granted only some aggregates
+is in this case)
+|HTTP 404
+
+|An agent the policy file does not name
+|HTTP 403
+
+|An aggregate a Prohibition of `read` hides, asked by `id` or through a reference
+|The field is `null`, with a 403 problem
+
+|The same aggregate on a page
+|Left out, before paging and counting
+
+|A slot the policy file protects from the caller
+(xref:howto/access.adoc#protected-slots[Protect a slot])
+|Left out, as the HTTP API leaves it out: the field is `null`
+|===
+
+[#limits]
+== 5. The limits
+
+Each slot of the `graphql` group reads `RP_GRAPHQL__<SLOT>` from the environment, for example
+`RP_GRAPHQL__MAX_DEPTH=5`.
+
+[cols="2,3,1,2",options="header"]
+|===
+|Slot |Meaning |Default |Past it
+
+|`enabled`
+|Whether the route is mounted.
+|`false`
+|404, no route
+
+|`max_depth`
+|The deepest field nesting, the root field counting as 1, fragments followed; 1 to 10.
+|`4`
+|`the query nests deeper than 4`, nothing runs
+
+|`max_root_fields`
+|The most fields one operation asks at its root, aliases included; 1 to 50.
+|`10`
+|`the query asks more than 10 root fields`, nothing runs
+
+|`max_aggregates`
+|The most aggregates one request reads; 1 to 1000.
+|`200`
+|A 400 problem on the field
+
+|`max_query_bytes`
+|The largest request body, `variables` included; 1 to 1048576.
+|`16384`
+|HTTP 413
+|===
+
+The example query above has depth 3. Introspection has its own depth limit, 15, which is not a
+setting; the standard introspection query is within it.
+
+`max_aggregates` counts each `book(id:)`, each item of a page and each aggregate reached by a
+reference. A reference to an aggregate already read in the request is not counted again. A page is
+cut to the reads that are left, and its `limit` shows the number used; a page asked when none is left
+is refused. A reference field you do not select reads nothing. Only root fields are counted against
+`max_root_fields`: aliases of nested fields are bounded by the size of the body alone.
+
+[#errors]
+== 6. Where a refusal appears
+
+*As an HTTP status*, with an `application/problem+json` body
+(xref:reference/http-api.adoc#problems[Problem responses]), before the query is looked at:
+
+* 401: no token or a refused one.
+* 415: a `Content-Type` other than `application/json`, or none.
+* 413: a body over `max_query_bytes`.
+* 422: a body that is not valid JSON, has no `query`, is an array, or has an unknown member.
+* 404 and 403: the tenant check (<<who>>).
+* 405: a `GET`.
+
+*With status 200, `errors` and no `data`*, when the document is refused and nothing runs: a syntax
+error, an unknown field, a mutation or subscription, the depth and root field limits, `variables`
+that are not an object or do not fit the declared types, an `operationName` that picks no operation.
+These carry GraphQL's `message`, with `locations` where it has one.
+
+*With status 200, `errors` beside `data`*, when one field fails. The field is `null` and the rest of
+the answer stays. The error has `path`, `message` (the problem's title) and `extensions.problem`, the
+problem the HTTP API would answer, with its `status`:
+
+[cols="3,1",options="header"]
+|===
+|Cause |Status
+
+|No such aggregate at that `id`, or one of another class
+|404
+
+|A hidden aggregate
+|403 or 404
+
+|A page `limit` over 200, a filter the listing refuses, more than `max_aggregates` reads
+|400
+
+|The store is unavailable
+|503
+
+|An unexpected error: the `message` is `Internal error`, and the cause is only in the log
+(`rdf_persistence.api.entrypoints.graphql`)
+|500
+|===
+
+So a client checks `errors` in every 200 answer.

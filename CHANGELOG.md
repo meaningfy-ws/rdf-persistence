@@ -78,6 +78,13 @@ What each version asks of you beyond regenerating is in the upgrade notes,
   `Store.query_within` (see Changed); `QueryRefused`; `HttpAdapter.stream_bytes`; `kit.sparql`.
   Documented in the how-to "Let an administrator query a tenant in SPARQL"
   (`howto/gated-sparql.adoc`).
+- **GraphQL: a read-only endpoint per tenant, built from the model** (`gated-sparql-graphql`,
+  stage 2). Off by default (`ToolkitSettings.graphql.enabled`) and needs the new extra
+  `rdf-persistence[graphql]`; `POST {tenant_segment}/{t}/rp-graphql`, with no mutation and no
+  subscription. Every aggregate is read through the caller's checked session, a failing field
+  carries the HTTP API's problem, and depth, root fields, aggregates read and body size are bounded
+  by the `graphql` settings. Documented in the how-to "Read aggregates over GraphQL"
+  (`howto/graphql.adoc`).
 - **A schema can extend the toolkit's `Comment` with slots of its own** (`model-extension` stage 3,
   D-7 to D-10). `RpAnnotation` gains `rp_extensible` (set on `Comment`) and `rp_extends`; a class
   with `rp_extends: Comment`, `is_a: Comment` and `class_uri: oa:Annotation` adds optional slots, and
