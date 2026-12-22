@@ -39,6 +39,8 @@ issues:
   - {id: agent-token-cost, number: 1073, group: fixes, title: "Rolling: lower the token cost of agent sessions"}
   - {id: relay-terms-1050, number: 1050, group: fixes, title: "Fold the outbox's relay keyword sets into a term model (split-the-themes is archived)"}
   - {id: themes-follow-features, group: to-shape, title: "Shape themes-follow-features (split-the-themes is archived)"}
+  - {id: event-stream-faults, number: 125, group: to-shape, title: "Shape event-stream-faults: a down bus freezes open streams, shutdown does not end them (owner, 2026-12-22)"}
+  - {id: write-path-cost, number: 1052, group: to-shape, title: "Shape write-path-cost: SHACL validation and JSON-LD framing of a large write, same verdicts (owner, 2026-12-22)"}
   - {id: refused-fields-1006, number: 1006, group: triggers, title: "Name each refused field in a 422 problem"}
   - {id: deferred-collaboration-950, number: 950, group: triggers, title: "Routes for the sweep and application data, if a story asks"}
   - {id: membership-operators-489, number: 489, group: triggers, title: "Membership rules beyond equality"}
@@ -101,6 +103,9 @@ initiatives:
     epics:
       - id: public-faces
         summary: One face for the library, one for the service kit, and a default for rules (#860, #782); the rest of #946 stays there.
+        starts_after: []
+      - id: listing-query-cost
+        summary: Held listings, the referrers page, the refused cascade and the stream inside their budgets (#963, #971, #252).
         starts_after: []
   - id: surfaces
     title: Further surfaces and stores

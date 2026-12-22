@@ -1,0 +1,79 @@
+# Decisions log of listing-query-cost
+
+- 2026-12-22 · PLAN derived · spec deltas by a subagent: `rp-service-api` (two requirements),
+  `rp-reverse-references` (one); the proposal's "Modified Capabilities" now names them. No delta
+  for the stream: `rp-catalogue` already pins the walk and allows the budget and a re-baseline.
+- 2026-12-22 · re-shape, outline only · the solution outline and "What Changes" said the
+  referrers route "reads and judges only the referrers of the page" and that the diagnosis asks
+  "a yes-or-no question for the rest". DEC-3 (every answer stays the same) forbids the first:
+  `total` and `hidden_count` are the whole answer's. Both sentences now say what D-5 and D-6
+  do. No DEC changed.
+- 2026-12-22 · plan attack (`plan-attacker`), 12 findings · folded in:
+  - a root with two typed graphs, its own hidden, was listed by the join and hidden by the
+    member list: D-1 gains the own-graph filter; the case is in D-4 and tasks 1.3 and 1.8;
+  - D-7's first step was already in the code: D-7 now measures the parts (task 3.1), takes two
+    reads per page only on that result, else the re-baseline; the old task 3.2 is dropped;
+  - D-5 is built only when task 2.1 shows item building as the largest share (RISK-4);
+  - the stages share `collaboration.py` and the close files; profile runs go one at a time and
+    stage 3 closes last;
+  - the race of two reads per page, the start set and order of D-6, the extra read of a ruled
+    shelf: each stated, two as error-matrix rows;
+  - the model rule of RISK-2 is dropped for a test on `held_plan`, the only producer;
+  - RISK-5 (a re-baseline with no gain) and RISK-6 (the cascade's self-set budget) are named;
+  - INV-1 and INV-4 name their cases per write path; task 1.7 is split in two.
+  Kept against the attack: the two unbudgeted runs of task 1.8 (they are the figures of OQ-1).
+- 2026-12-22 · open for the closing round · OQ-1: D-2 narrows DEC-2 (`deep` requests and
+  collections with a rule keep the member list).
+- 2026-12-22 · closing round · answered · OQ-1: "Join everything: deep walk and rules both move
+  into the query. Likely beyond MEDIUM; the EPIC would be re-shaped." RISK-4: stop and bring the
+  figures (D-5). RISK-5: bring the timing first (D-7). RISK-1, RISK-2, RISK-3 and RISK-6:
+  accepted.
+- 2026-12-22 · re-shape, MEDIUM to LARGE · the answer to OQ-1 makes DEC-2 hold in full, so D-2
+  now joins rules and `deep` too, in a new stage 4 after stage 1 (tasks 4.1 to 4.9). A rule is
+  carried as the `targets` and `conditions` of `rule_plan` and rendered with
+  `condition_patterns`, the listing's own renderer. `deep` cannot be one query (a path does not
+  cross named graphs; a query cannot raise the walk's refusals), so Python walks the collections
+  only and the query joins each one's members. The plan gains `MemberJoin` (several sources and
+  the structure) in place of one `MemberSource`; the two unbudgeted runs of task 1.8 become the
+  before figures of stage 4 and are budgeted by task 4.8. RISK-5 reworded; RISK-7, RISK-8 and a
+  new OQ-1 (the walk of the collections and their IRIs in the query text) added. Stages 2 and 3,
+  D-5, D-6, D-7 and DEC-2's text unchanged.
+- 2026-12-22 · plan attack 2, finding 1 (variable capture under `NOT EXISTS`) · PLAN fix: D-2
+  "Variable names" (every join variable prefixed `held_` or `excluded_`), an anti-pattern row,
+  D-4's case "both filters, a rule on both", and task 4.3's query-text test.
+- 2026-12-22 · finding 2 (structure inside the excluded join) · PLAN fix: D-2 puts the
+  structure `NOT IN` inside the `FILTER NOT EXISTS`; task 4.3c tests it on a listing of the
+  collection class; spec scenario "a deep listing of collections".
+- 2026-12-22 · finding 3 (query width) · RISK-7 measured by task 4.8 at 1,000 sub-shelves
+  (reported, not a criterion: the success measure names no size, DEC-5); D-2 states the
+  requests per collection against today's; PLAN fix: one `VALUES` table of sources in place of
+  a `UNION` chain of `has_part` branches.
+- 2026-12-22 · finding 4 (`head_graph` samples one `has_part`) · PLAN fix: D-3 samples the
+  worst value (`ORDER BY DESC(isLiteral(?o)) LIMIT 1`) and says what "invalid" means today;
+  error rows for a tagged and a plain literal; D-4's tagged-literal case; new OQ-5 for the
+  plain literal.
+- 2026-12-22 · finding 5 (`Forbidden` from the walk) · PLAN fix: D-2 runs the rule's checks in
+  `find`'s order, `require_listing` included; task 4.4b tests the order; error row "may read
+  the collection but not list the tenant".
+- 2026-12-22 · finding 6 (OQ-1 is the owner's) · PLAN fix: OQ-1 rewritten to stand alone with
+  options (a), (b) and (c), (a) recommended, not decided; task 4.1 waits for the answer.
+- 2026-12-22 · finding 7 (invariants) · PLAN fix: INV-1 gains `edit_member_slot`,
+  `change_sub_shelf_nests`, `change_sub_shelf_member_class` and `restore_tenant`; D-4 says the
+  stage-1 fallback cases hold by identity until stage 4.
+- 2026-12-22 · finding 8 (generated artefacts) · read, not run: `ListPlan` is absent from the
+  served OpenAPI golden but present in the served TypeScript types; PLAN fix: tasks 1.2 and 4.2
+  list what `make generate` writes and the goldens refreshed by `make refresh-snapshot` and
+  `make refresh-served-golden`, the OpenAPI golden with no diff; new OQ-4 (the served types
+  change), blocking task 1.2.
+- 2026-12-22 · finding 9 (task size) · PLAN fix: task 4.3 split into 4.3, 4.3b and 4.3c, task
+  4.4 into 4.4, 4.4b and 4.4c, each one behaviour within three files.
+- 2026-12-22 · finding 10 (spec delta) · PLAN fix: the requirement says a collection of
+  collections holds the collections it enters; task 4.6b owns the `deep` scenarios end to end
+  at the API (pages, total, cursor).
+- 2026-12-22 · surplus dropped · task 4.1's re-check of the guarded `kit.collaboration` and its
+  error row (`kit_collaboration.py:56` passes the guard); the duplicate row "a collection is
+  deleted between `member_source` and the query", merged into the row on changes.
+- 2026-12-22 · closing round, second part · answered · OQ-1 (a): Python walks the collections
+  only and the query joins their members; task 4.8 measures 1,000 sub-shelves. OQ-4 (a): the
+  added optional types in the served TypeScript file are accepted. OQ-5 (a): a collection with a
+  plain literal in `has_part` keeps the member list.
