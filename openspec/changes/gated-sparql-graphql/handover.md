@@ -1,7 +1,7 @@
 # Hand-over: gated-sparql-graphql, after stage 4 (structural SPARQL check)
 
 ## Done
-Stage 4 (tasks 4.1 and 4.2), the PR that carries this note (merged by the merge command after it).
+Stage 4 (tasks 4.1 and 4.2), PR #1188, which carries this note (merged by the merge command after it).
 The acceptance report after stage 3 was merged with PR #1184, and 0.42.0 was released with that
 stage's check.
 Merged PRs of this EPIC: #1182, #1183, #1186, #1184.
