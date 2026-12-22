@@ -2,7 +2,9 @@
 
 ## Done
 Stage 4 (tasks 4.1 and 4.2), the PR that carries this note (merged by the merge command after it).
-Merged PRs of this EPIC: #1182, #1183, #1186.
+The acceptance report after stage 3 was merged with PR #1184, and 0.42.0 was released with that
+stage's check.
+Merged PRs of this EPIC: #1182, #1183, #1186, #1184.
 
 ## Decided since the PLAN
 The owner held the close and asked for a structural check: the store receives only a query the
@@ -13,10 +15,10 @@ ids not repeated here, the hand-over check wants another id format than the log'
 none
 
 ## Next
-The close: the acceptance report and its section 8 on branch feat/gated-sparql-graphql-close
-(PR #1184) are brought up to date with stage 4. Standing acceptance applies only once the report is
-merged and every criterion passes. Release PR #1041 is not merged by this change.
+Correct the acceptance report for stage 4 and for the release, in a new PR: the released 0.42.0 can
+be read past through rdfs:member and GeoSPARQL predicates, so gated SPARQL stays off until the next
+release. Do not add evidence/acceptance.md or archive before that report is merged.
 
 ## Prompt
-On branch feat/gated-sparql-graphql-close: act as the team lead. Merge origin/develop and update the
-acceptance report of openspec/changes/gated-sparql-graphql for stage 4.
+On develop: act as the team lead. Correct the acceptance report of
+openspec/changes/gated-sparql-graphql from handover.md.
