@@ -120,7 +120,7 @@ changed); the review set and the checker; GitNexus `detect_changes`; PR into `de
   | TC-1.3-10 | `<urn:x-arq:UnionGraph>` as a graph; `<java:x.Y>(?v)` as a function; `?s <http://jena.apache.org/text#query> "x"` | row 8 each |
   | TC-1.3-11 | `BIND(<ex:fileKey> AS ?x)` (an IRI that is not a refused one) | `SELECT` (only predicates and extension IRIs are refused) |
   | TC-1.3-12 | a refused predicate written as `rp:fileKey` with a `PREFIX` that maps `rp:` elsewhere | `SELECT` (the expanded IRI decides) |
-  | TC-1.3-13 | a codepoint escape `<` spelling a refused IRI | refused as the expanded IRI (row 7), or row 1 if rdflib refuses the escape; recorded |
+  | TC-1.3-13 | a codepoint escape `<` spelling a refused IRI | row 12 (D-29; row 7 before it) |
   | TC-1.3-14 | a parse error's message | exactly row 1's text, no line or token of rdflib's |
   | TC-1.3-15 | two refusals in one text (`DESCRIBE` with `SERVICE`) | the first by the table's order (row 2) |
   | TC-1.3-16 | `SELECT (COUNT(*) AS ?n) WHERE { GRAPH ?g { ?s a ?c } }` | `SELECT` (`a` is `rdf:type`, an IRI) |
@@ -295,6 +295,24 @@ changed); the review set and the checker; GitNexus `detect_changes`; PR into `de
   `questions.adoc`. Accept: `make check-docs` (the checker) passes; the example query of the how-to
   runs as TC-2.5-7's.
 - [x] 2.7 Close stage 2 (lead): the stage's end steps (above).
+
+## 3. Fix stage: refuse `BASE` (D-28)
+
+- [x] 3.1 `check_client_query` refuses a query that declares `BASE`. Tier unit. Layer domain. Files:
+  `core/domain/client_query.py`, `tests/unit/core/test_client_query.py`,
+  `howto/gated-sparql.adoc`, `specs/rp-sparql-surface/spec.md`, `CHANGELOG.md`. Test first:
+  TC-3.1-1, red because the query is answered as `select`. Impact: one caller,
+  `api/services/gated_sparql.py`.
+
+  | ID | Input | Expected |
+  |---|---|---|
+  | TC-3.1-1 | `BASE <urn:acme:vocab> SELECT ?v WHERE { GRAPH ?g { ?s <#secret> ?v } }`, refused `{urn:acme:vocab#secret}` | `QueryRefused`, row 10: `BASE is not accepted; write IRIs in full or with PREFIX` |
+  | TC-3.1-2 | `BASE` after a `PREFIX`, in lower case, or with no relative IRI in the query | row 10 each |
+  | TC-3.1-3 | a `PREFIX` query with no `BASE`; `"BASE"` as a literal | not refused |
+
+- [x] 3.2 Close stage 3 (lead): `make check-all`; tester, reviewer and checker; PR into `develop`.
+  Their Critical findings are fixed in this stage (D-29, rows 11 to 15 of D-2;
+  `tests/integration/store/test_client_query_differential.py`).
 
 ## Open issues
 

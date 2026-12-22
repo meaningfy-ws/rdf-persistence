@@ -69,6 +69,7 @@ Feature: A gated SPARQL endpoint answers from the graphs the caller may read
       | the storage key of a stored file             | is not served                         |
       | a query naming the store's union graph       | names a store extension               |
       | a path of zero or more steps                 | a path that may match zero steps      |
+      | a query declaring a base IRI                 | BASE is not accepted                  |
 
   Scenario: an injection in a filter value stays a value
     When Ada queries for a title equal to a text that closes the string and adds a pattern

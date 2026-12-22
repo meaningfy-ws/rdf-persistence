@@ -11,7 +11,7 @@ pytestmark = pytest.mark.spec(
 )
 
 RP = "https://meaningfy.ws/ns/rdf-persistence#"
-REFUSED = frozenset({f"{RP}fileKey", f"{RP}pendingSince"})
+REFUSED = frozenset({f"{RP}fileKey", f"{RP}pendingSince", "urn:acme:vocab#secret"})
 PREFIXES = f"PREFIX rp: <{RP}> PREFIX prov: <http://www.w3.org/ns/prov#> PREFIX dcterms: <http://purl.org/dc/terms/> "
 
 NOT_A_QUERY = "only a SPARQL SELECT, ASK or CONSTRUCT query is run"
@@ -21,14 +21,32 @@ NO_SERVICE = "SERVICE is not run"
 NO_VARIABLE = "a predicate must be an IRI, not a variable"
 NO_NEGATION = "a negated property set is not run"
 NO_ZERO_STEPS = "a path that may match zero steps is not run; use +"
+NO_BASE = "BASE is not accepted; write IRIs in full or with PREFIX"
 
 
 def not_served(name: str) -> str:
     return f"the predicate {RP}{name} is not served"
 
 
+NO_LONE_CR = "a carriage return is accepted only before a line feed"
+NO_ESCAPE = "a \\u or \\U escape is not accepted; write the character itself"
+UNREADABLE = (
+    "a part of the query cannot be checked; "
+    "in an EXISTS outside FILTER and BIND, write each predicate as one IRI"
+)
+
+
+def no_backslash(iri: str) -> str:
+    return f"the prefixed name read as {iri} holds a backslash; write the IRI in full"
+
+
+def unresolved(iri: str) -> str:
+    return f"the IRI {iri} is relative or holds a dot segment; write it in full"
+
+
 S, C = SELECT, CONSTRUCT
 T = "?s <ex:p> ?o"
+EXISTS_KEY = f"EXISTS {{ ?s <{RP}fileKey> ?k }}"
 NESTED = "SELECT * WHERE {?s <urn:y> ?o FILTER EXISTS {?s <urn:y> ?q"
 
 # (id, text, the form answered, or the refusal's message)
@@ -108,7 +126,7 @@ CORPUS = [
         "PREFIX rp: <http://other.example/> SELECT * WHERE { ?f rp:fileKey ?k }",
         S,
     ),
-    ("13-escape", f"SELECT * WHERE {{ ?f <{RP}\\u0066ileKey> ?k }}", not_served("fileKey")),
+    ("13-escape", f"SELECT * WHERE {{ ?f <{RP}\\u0066ileKey> ?k }}", NO_ESCAPE),
     (
         "15-first-by-order",
         "DESCRIBE <a> WHERE { SERVICE <http://x> { ?a <ex:p> ?b } }",
@@ -164,6 +182,117 @@ CORPUS = [
         f"SELECT * WHERE {{?s <urn:y> ?o FILTER EXISTS {{{{SELECT * WHERE {{?q <urn:y> ?z "
         f"FILTER EXISTS {{?q <{RP}fileKey> ?w}}}}}}}}}}",
         not_served("fileKey"),
+    ),
+    # TC-3.1: rdflib leaves <#secret> relative under an opaque BASE, where Jena resolves it
+    (
+        "24-base-opaque",
+        "BASE <urn:acme:vocab> SELECT ?v WHERE { GRAPH ?g { ?s <#secret> ?v } }",
+        NO_BASE,
+    ),
+    ("24-base-after-prefix", f"{PREFIXES} BASE <urn:acme:vocab> SELECT * WHERE {{ {T} }}", NO_BASE),
+    ("24-base-lower-case", f"base <urn:acme:vocab> SELECT * WHERE {{ {T} }}", NO_BASE),
+    ("24-base-unused", f"BASE <http://acme.example/> ASK {{ {T} }}", NO_BASE),
+    ("24-base-empty", f"BASE <> SELECT * WHERE {{ {T} }}", NO_BASE),
+    ("24-prefix-only", f"{PREFIXES} SELECT * WHERE {{ {T} }}", S),
+    ("24-base-literal", 'SELECT * WHERE { ?s <ex:p> "BASE" }', S),
+    # D-29: texts rdflib and Jena read differently
+    ("25-cr-in-comment", f"SELECT * WHERE {{ #\r ?s ?p ?o .\n {T} }}", NO_LONE_CR),
+    ("25-cr-at-end", f"ASK {{ {T} }}\r", NO_LONE_CR),
+    ("25-crlf", f"SELECT * # all\r\nWHERE {{\r\n {T} }}\r\n", S),
+    ("26-escape-in-string", f'SELECT * WHERE {{ {T} FILTER(?o != "\\u0022) }} #") }}', NO_ESCAPE),
+    ("26-escape-U8", f'SELECT * WHERE {{ {T} FILTER(?o != "\\U00000022) }} #") }}', NO_ESCAPE),
+    ("26-escape-after-backslash", f'ASK {{ {T} FILTER(?o != "\\\\u0022") }}', NO_ESCAPE),
+    ("26-other-escapes", f'ASK {{ {T} FILTER(?o != "a\\n\\"\\\\users") }}', ASK),
+    (
+        "27-local-escape",
+        "PREFIX v: <urn:acme:vocab> SELECT * WHERE { ?s v:\\#secret ?o }",
+        no_backslash("urn:acme:vocab\\#secret"),
+    ),
+    (
+        "27-local-escape-in-path",
+        "PREFIX v: <urn:acme:vocab> SELECT * WHERE { ?s <ex:a>/v:\\#secret+ ?o }",
+        no_backslash("urn:acme:vocab\\#secret"),
+    ),
+    (
+        "27-local-escape-function",
+        f"PREFIX a: <http://jena.apache.org> SELECT (a:\\/f() AS ?v) WHERE {{ {T} }}",
+        no_backslash("http://jena.apache.org\\/f"),
+    ),
+    (
+        "28-dot-dot",
+        "ASK { ?s <http://a.example/x/../p> ?o }",
+        unresolved("http://a.example/x/../p"),
+    ),
+    ("28-dot", "ASK { ?s <http://a.example/./p#q> ?o }", unresolved("http://a.example/./p#q")),
+    (
+        "28-dot-last",
+        "ASK { ?s <http://a.example/x/..#q> ?o }",
+        unresolved("http://a.example/x/..#q"),
+    ),
+    ("28-dot-urn", "ASK { ?s <urn:a/../b> ?o }", unresolved("urn:a/../b")),
+    (
+        "28-dot-in-prefix",
+        "PREFIX v: <http://a.example/x/..> ASK { ?s v:p ?o }",
+        unresolved("http://a.example/x/.."),
+    ),
+    ("28-no-scheme", "ASK { ?s <//a.example/p> ?o }", unresolved("//a.example/p")),
+    (
+        "28-no-scheme-in-prefix",
+        "PREFIX v: <//a.example/> ASK { ?s v:p ?o }",
+        unresolved("//a.example/"),
+    ),
+    ("28-relative", "ASK { ?s <p> ?o }", unresolved("p")),
+    ("28-dots-elsewhere", "ASK { ?s <http://a.example/v1.0/..p/q.?r=/../#s/../t> ?o }", ASK),
+    ("29-projected", f"SELECT ({EXISTS_KEY} AS ?v) WHERE {{ {T} }}", not_served("fileKey")),
+    ("29-aggregated", f"SELECT (MAX({EXISTS_KEY}) AS ?v) WHERE {{ {T} }}", not_served("fileKey")),
+    (
+        "29-grouped",
+        f"SELECT ?v WHERE {{ {T} }} GROUP BY ({EXISTS_KEY} AS ?v)",
+        not_served("fileKey"),
+    ),
+    (
+        "29-having",
+        f"SELECT ?s WHERE {{ {T} }} GROUP BY ?s HAVING({EXISTS_KEY})",
+        not_served("fileKey"),
+    ),
+    ("29-ordered", f"SELECT ?s WHERE {{ {T} }} ORDER BY ({EXISTS_KEY})", not_served("fileKey")),
+    (
+        "29-second-predicate",
+        f"SELECT (EXISTS {{ ?s <ex:a> ?a ; <{RP}fileKey> ?k }} AS ?v) WHERE {{ {T} }}",
+        not_served("fileKey"),
+    ),
+    (
+        "29-nested",
+        f"SELECT (EXISTS {{ {T} FILTER({EXISTS_KEY}) }} AS ?v) WHERE {{ {T} }}",
+        not_served("fileKey"),
+    ),
+    (
+        "29-in-subselect",
+        f"SELECT * WHERE {{ {{ SELECT ({EXISTS_KEY} AS ?v) WHERE {{ {T} }} }} }}",
+        not_served("fileKey"),
+    ),
+    ("29-variable", f"SELECT (EXISTS {{ ?s ?p ?q }} AS ?v) WHERE {{ {T} }}", NO_VARIABLE),
+    ("29-negated", f"SELECT (EXISTS {{ ?s !<ex:p> ?q }} AS ?v) WHERE {{ {T} }}", UNREADABLE),
+    (
+        "29-path",
+        f"SELECT ?s WHERE {{ {T} }} ORDER BY (EXISTS {{ ?s <ex:a>/<ex:b> ?q }})",
+        UNREADABLE,
+    ),
+    ("29-star", f"SELECT (EXISTS {{ ?s <ex:p>* ?q }} AS ?v) WHERE {{ {T} }}", UNREADABLE),
+    ("29-inverse", f"SELECT (EXISTS {{ ?s ^<ex:p> ?q }} AS ?v) WHERE {{ {T} }}", UNREADABLE),
+    (
+        "29-plain",
+        f"SELECT (EXISTS {{ ?s <ex:a> ?a ; <ex:b> [ <ex:c> (1 2) ] . ?a a <ex:C> }} AS ?v) WHERE {{ {T} }}",
+        S,
+    ),
+    ("29-plain-ordered", f"SELECT ?s WHERE {{ {T} }} ORDER BY (EXISTS {{ {T} }})", S),
+    ("29-plain-filter", f"ASK {{ {T} FILTER EXISTS {{ ?s <ex:a> ?a ; <ex:b> ?b }} }}", ASK),
+    (
+        "29-plain-aggregates",
+        f"SELECT ?s (SUM(?o) AS ?n) WHERE {{ {T} OPTIONAL {{ ?s <ex:q> ?q FILTER(?q IN (1, 2.5)) }} "
+        "MINUS { ?s <ex:r> true } VALUES ?s { <ex:s> UNDEF } } "
+        "GROUP BY ?s HAVING(COUNT(DISTINCT ?o) > 1) ORDER BY DESC(?n) LIMIT 5 OFFSET 1",
+        S,
     ),
 ]
 

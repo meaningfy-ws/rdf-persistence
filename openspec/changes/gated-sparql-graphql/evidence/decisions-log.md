@@ -22,4 +22,7 @@ in delivery; the full text of each is under `## Delivery decisions` in `design.m
 | D-24 | 2 | Review Criticals fixed: `...Page` class names; a cap on selected fields against alias amplification | drop the cap |
 | D-25 | 2 | Findings under the floor, for one follow-up (listed in design.md) | none |
 | D-26 | 2 | A GraphQL page refuses `held_by`, `not_held_by`, `deep` instead of ignoring them; how-to variable renamed | drop the three names |
+| D-27 | close | open raised to owner: the acceptance report fails DEC-4 (a relative address under a `BASE` of the `urn:` kind reads an internal value over SPARQL); the owner answers `reject` for a fix stage, or `accept`; hold release PR #1041 until then | none, a record |
+| D-28 | 3 | The owner rejected the acceptance (2026-12-22): `reject gated-sparql-graphql: refuse BASE in gated SPARQL, with a test`. Fix stage 3: `BASE` is refused as row 10 of D-2 | drop row 10 |
+| D-29 | 3 | Decided by the lead: Critical review and tester findings are fixed in stage 3. Texts rdflib and Jena read differently (lone carriage return, codepoint escape, escaped prefixed name, relative IRI or dot segment) and anything the walk cannot read are refused as rows 11 to 15 of D-2 | drop rows 11 to 15 |
 | D-15 | 1 | Task 1.1 findings: `timeout` in seconds, Fuseki stops the query; `max_graphs` stays 5000; SERVICE attempted by Fuseki | none, a record |
