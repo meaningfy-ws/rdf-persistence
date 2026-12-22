@@ -327,8 +327,7 @@ GitNexus `impact`: index stale, not run. Task 1.1 runs it on a fresh index for `
   - Files: `rdf_persistence/tenancy/services/tenancy.py` (the facade joins the batches into one
     `Dataset` for now), `rdf_persistence/tenancy/services/tenant_dump.py` (passes
     `lambda: iter([parsed])`), the test.
-  - Keep: every other restore test green with no edit. Under OQ-5 (b) the facade also accepts a
-    `Dataset` and `test_tc15e` is not edited.
+  - Keep: every other restore test green with no edit.
   - Done when: the test green.
 
 - [ ] 4.6 **Pass 2 collects, then checks in today's order** (builder; after 4.3 and 4.5). · D-9 ·
@@ -379,7 +378,7 @@ GitNexus `impact`: index stale, not run. Task 1.1 runs it on a fresh index for `
   - Done when: the test green; Grep finds no `export_quads` or `import_quads` in the package.
 
 - [ ] 4.13 **Close (lead).** `CHANGELOG.md`: **BREAKING**, `export_quads` and `import_quads`
-  replaced; **BREAKING** under OQ-5 (a), `Tenancy.restore` takes a source of batches (a caller
+  replaced; **BREAKING** (OQ-5), `Tenancy.restore` takes a source of batches (a caller
   with a `Dataset` passes `lambda: iter([dataset])`); a dump and a restore need temporary disk in
   `TMPDIR` (RISK-14). PR body `Closes #1051`. `make check-all`;
   `make test-containers`; review set.

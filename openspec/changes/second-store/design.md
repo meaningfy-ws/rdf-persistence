@@ -308,7 +308,7 @@ of a dump and the streamed import of a restore; **internal** the start-up sweep.
 | A wired store declares a capability false, or no `capabilities` | `checked_stores` (D-3) | `ValueError` naming the store and the capability, or `capabilities`; nothing is served |
 | A `Session` opened directly on a bare store that lacks a capability | not detected: no `Tenancy` is built | the store's own behaviour; the port docstring and `howto/serve.adoc` say a bare `Session` trusts its store (RISK-7) |
 | A consumer's own `Store` after upgrading | the refusal at their start-up, or an `AttributeError` on a removed member | the `CHANGELOG.md` entries mark both **BREAKING** and say what to add (2.7, 4.13) |
-| A caller of `Tenancy.restore` passes a `Dataset` after upgrading (OQ-5 a) | a `TypeError` when the source is called | the 4.13 `CHANGELOG.md` entry marks it **BREAKING** and shows `lambda: iter([dataset])` |
+| A caller of `Tenancy.restore` passes a `Dataset` after upgrading (OQ-5) | a `TypeError` when the source is called | the 4.13 `CHANGELOG.md` entry marks it **BREAKING** and shows `lambda: iter([dataset])` |
 | A streamed request answers 400 | the status, before iteration | the answer is read in full, then `_raise_for_status` raises `BadQuery` as for any request (3.2) |
 | The connection fails while a streamed answer is iterated (`RemoteProtocolError`) | httpx raises inside the iteration | `StoreUnavailable`, as `HttpAdapter.request` maps a transport error (3.2) |
 | The graphs member holds a line that is not N-Quads | the batch's parse raises | `InvalidBody` beginning `graphs.nq is not N-Quads:` as today; the parser's line number counts from the batch's first line, not the file's (4.2) |
@@ -333,7 +333,7 @@ of a dump and the streamed import of a restore; **internal** the start-up sweep.
 - **RISK-2** GraphDB evaluates a query differently from Fuseki. An adapter cannot fix it (DEC-1).
   Mitigation: S-6 sends each SPARQL form of D-6 by hand in the spike; a later one stops the EPIC.
 - **RISK-3 (BREAKING)** A consumer's own `Store` stops at start-up, callers of `export_quads`
-  and `import_quads` break, and, under OQ-5 (a), callers of `Tenancy.restore` with a `Dataset`
+  and `import_quads` break, and (OQ-5) callers of `Tenancy.restore` with a `Dataset`
   break. Accepted by the owner for the first two; mitigation: the changelog entries.
 - **RISK-4** `query_within` lands in a form GraphDB does not honour. Mitigation: S-7, a fail.
 - **RISK-5** A test double wired into a `Tenancy` loses its start-up. Read: every double subclasses
@@ -389,10 +389,7 @@ of a dump and the streamed import of a restore; **internal** the start-up sweep.
   Recommended: (a); it adds a case, it loosens none.
 - **OQ-4 (only if S-6, stage 5 or stage 6 finds an evaluation difference).** Stop, or accept a
   documented difference with a reworded case: the latter changes DEC-2 and is the owner's.
-- **OQ-5 `Tenancy.restore`'s signature. Open, for the owner.** It is public and takes a `Dataset`
-  (`Tenancy.restore` in `python-api.adoc`). (a) break it: it takes only a source of batches; a caller with a
-  `Dataset` passes `lambda: iter([dataset])`; `test_tc15e` is edited; a **BREAKING** changelog
-  line. (b) keep accepting a `Dataset` beside the source: one `isinstance` branch that wraps it,
-  a union type on a public method, no break. (a) is less code by that branch and keeps one input
-  type. Recommended: (a). The PLAN is written for (a); under (b), task 4.5 adds the branch and
-  leaves `test_tc15e` and the changelog line out.
+- **OQ-5 `Tenancy.restore`'s signature. Answered by the owner, 2026-12-22: (a).** It is public
+  (`Tenancy.restore` in `python-api.adoc`) and breaks: it takes only a source of batches; a
+  caller with a `Dataset` passes `lambda: iter([dataset])`; `test_tc15e` is edited; a
+  **BREAKING** changelog line.

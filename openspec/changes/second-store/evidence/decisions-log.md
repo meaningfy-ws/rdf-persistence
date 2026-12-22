@@ -89,3 +89,4 @@
 - gate 1 · gap 4 · the suite row states the date filter's fact (`xsd:date` `<`, a Jena extension) without another change's risk number; S-7 names the fields `query_within` sends without naming the change.
 - gate 1 · gap 6 · 6.1's done-when states plainly that other files on `store` may be red under `graphdb` until 6.2 and 6.3, and that `make test-containers` runs at 6.8 only (fewer edits than an opt-in parameter).
 - gate 1 · gap 8 · D-5 gives the ADR's full path; `python-api.adoc:3410` replaced by the symbol `Tenancy.restore` (design Context, OQ-5, task 7.6).
+- 2026-12-22 · closing round, third part · answered · OQ-5 (a): `Tenancy.restore` breaks and takes only a source of batches; BREAKING in the changelog task.

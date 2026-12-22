@@ -17,5 +17,5 @@ Gaps listed by run 1:
 7. Reasons written beside `none` in the invariant rows. Left as is: allowed.
 8. Two weak anchors (an ADR path, a line number into a generated file). Folded in.
 
-Open for the owner: OQ-5 (the signature of `Tenancy.restore`). The PLAN works under (a) and
-states what changes under (b).
+OQ-5 (the signature of `Tenancy.restore`) was open at run 1; the owner answered (a) on
+2026-12-22.
