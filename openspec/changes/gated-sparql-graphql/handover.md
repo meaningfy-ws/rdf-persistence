@@ -2,7 +2,8 @@
 
 ## Done
 The acceptance report, evidence/acceptance-report.md, brought up to date with stage 3, on the close
-PR #1184 (not merged). The fix stage is merged.
+PR #1184 (not merged). The fix stage is merged. The full gates passed on this branch's last commit
+before this note.
 Merged PRs of this EPIC: #1182, #1183, #1186.
 
 ## Decided since the PLAN
