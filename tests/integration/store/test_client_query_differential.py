@@ -16,7 +16,7 @@ from rdf_persistence.core.domain.client_query import CONSTRUCT, check_client_que
 from rdf_persistence.core.domain.exceptions import QueryRefused
 from rdf_persistence.core.domain.media import ACCEPT, TURTLE
 from rdf_persistence.persistence.adapters.fuseki import FusekiStore
-from tests.unit.core.test_client_query import ACCEPTED, SERVED, WRITTEN
+from tests.client_queries import ACCEPTED, SERVED, WRITTEN
 
 pytestmark = pytest.mark.spec(
     "rp-sparql-surface", "Gated SPARQL runs only a checked subset of queries", "a refused query"
