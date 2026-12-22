@@ -52,7 +52,6 @@ Waves are derived from the dependencies. Bars show order and relative appetite, 
 
 | Wave | EPIC | Appetite | Starts after | Position | Branch | Summary |
 |---|---|---|---|---|---|---|
-| 1 | [`public-faces`](../../openspec/changes/public-faces/proposal.md) | MEDIUM | none | delivered | — | One face for the library, one for the service kit, and a default for rules (#860, |
 | 1 | [`listing-query-cost`](../../openspec/changes/listing-query-cost/proposal.md) | LARGE | none | gated 9.2 | — | Held listings, the referrers page, the refused cascade and the stream inside their budgets (#963, |
 
 ## Further surfaces and stores
@@ -119,15 +118,14 @@ flowchart LR
     n10["client-for-servers<br/>archived 2026-12-21"]
   end
   subgraph g3["Clean code from the open issues, then performance"]
-    n11["public-faces<br/>delivered"]
-    n12["listing-query-cost<br/>gated 9.2"]
+    n11["listing-query-cost<br/>gated 9.2"]
   end
   subgraph g4["Further surfaces and stores"]
-    n13["ldes-view<br/>shaped"]
-    n14["second-store<br/>gated 9.0"]
+    n12["ldes-view<br/>shaped"]
+    n13["second-store<br/>gated 9.0"]
   end
   n7 --> n2
-  n3 --> n14
+  n3 --> n13
 ```
 
 ## Relative appetite
@@ -155,9 +153,8 @@ gantt
   delete-with-referenced · archived 2026-12-21 :done, t9, 0, 2d
   client-for-servers · archived 2026-12-21 :done, t10, 0, 3d
   section Clean code from the open issues, then performance
-  public-faces · delivered :active, t11, 0, 3d
-  listing-query-cost · gated 9.2 :t12, 0, 5d
+  listing-query-cost · gated 9.2 :t11, 0, 5d
   section Further surfaces and stores
-  ldes-view · shaped :t13, 0, 3d
-  second-store · gated 9.0 :t14, 259200, 5d
+  ldes-view · shaped :t12, 0, 3d
+  second-store · gated 9.0 :t13, 259200, 5d
 ```
