@@ -36,7 +36,7 @@ LOW, 2 direct callers; `CommitRefusals._still_referenced` LOW, 1 direct caller; 
 
 ## 1. Stage 1: the membership filter in the query (#963)
 
-- [ ] 1.1 **Re-ground and baseline (lead).** `make reindex-graph` once the slot is granted, then
+- [x] 1.1 **Re-ground and baseline (lead).** `make reindex-graph` once the slot is granted, then
   `impact` on `held_plan`, `_membership_parts`, `ReferenceCollections.members`,
   `GuardedCatalogue._hiding`; HIGH or CRITICAL goes to the owner. Re-read design.md's Context
   rows for the held listing on the branch. Profile run of `test_profile_listing.py`, and one held page at
@@ -45,7 +45,7 @@ LOW, 2 direct callers; `CommitRefusals._still_referenced` LOW, 1 direct caller; 
   - Done when: each anchor holds or its drift is back with the planner; the before figures and
     the shares are in `evidence/figures.md`.
 
-- [ ] 1.2 **`MemberSource` on the plan** (builder, own worktree, the generate guard). · D-1 · small 10
+- [x] 1.2 **`MemberSource` on the plan** (builder, own worktree, the generate guard). · D-1 · small 10
   - Test first (unit) `tests/unit/persistence/test_listing.py`: a `ListPlan` takes `held_join`
     and `excluded_join`, each a `MemberJoin` whose `join_sources` are `MemberSource`s of two IRIs,
     and both default to none.
@@ -64,7 +64,7 @@ LOW, 2 direct callers; `CommitRefusals._still_referenced` LOW, 1 direct caller; 
     and slots (in the YAML, the generated files, `model-shape.yaml` and the two `rp_service.ts`);
     the OpenAPI golden has no diff.
 
-- [ ] 1.3 **The join in the query** (builder; after 1.2). · D-1 · INV-1 · small 40
+- [x] 1.3 **The join in the query** (builder; after 1.2). · D-1 · INV-1 · small 40
   - Test first (unit) `tests/unit/persistence/test_listing_query.py`: a plan whose `held_join`
     has one source renders a one-row `VALUES (?held_source ?held_source_graph)` table, one
     `GRAPH ?held_source_graph { ?held_source <has_part> ?root }` and the own-graph filter of D-1,
@@ -76,7 +76,7 @@ LOW, 2 direct callers; `CommitRefusals._still_referenced` LOW, 1 direct caller; 
   - Keep: the rendering of `held_iris` and `excluded_iris`; `cursor.py`; `scope_guard.py`.
   - Done when: the tests green; `make check-architecture`.
 
-- [ ] 1.4 **A graph read without one slot's values** (builder; parallel with 1.3). · D-3 · small 40
+- [x] 1.4 **A graph read without one slot's values** (builder; parallel with 1.3). · D-3 · small 40
   - Test first (unit) `tests/unit/persistence/test_session.py` (or the file that tests
     `get_graph`): `head_graph(iri, sample=p)` of an aggregate with 1,000 values of `p` returns
     every other statement and exactly one of `p`; with one literal among them, that literal; with
@@ -86,7 +86,7 @@ LOW, 2 direct callers; `CommitRefusals._still_referenced` LOW, 1 direct caller; 
   - Keep: `get_graph` and `stored_graph`.
   - Done when: the tests green.
 
-- [ ] 1.5 **`member_source`** (builder; after 1.2 and 1.4). · D-2 · D-3 · INV-2 · small 50
+- [x] 1.5 **`member_source`** (builder; after 1.2 and 1.4). · D-2 · D-3 · INV-2 · small 50
   - Test first (unit) `tests/unit/collaboration/test_member_source.py` (new): a plain shelf gives
     a `MemberJoin` of one `MemberSource` with its graph; `deep=True`, a shelf with a rule, an
     empty shelf, a shelf whose `has_part` the caller may not read and a shelf with one plain
@@ -98,7 +98,7 @@ LOW, 2 direct callers; `CommitRefusals._still_referenced` LOW, 1 direct caller; 
   - Keep: `members` and `MemberList`.
   - Done when: the tests green.
 
-- [ ] 1.6 **`held_plan` uses the source** (builder; after 1.3 and 1.5). · D-1 · D-2 · small 20
+- [x] 1.6 **`held_plan` uses the source** (builder; after 1.3 and 1.5). · D-1 · D-2 · small 20
   - Test first (unit) `tests/unit/api/test_listing_membership.py`: every existing case stays; new:
     for a plain shelf the store is asked no query that holds a member IRI; a plan never holds
     both forms of one filter.
@@ -107,14 +107,14 @@ LOW, 2 direct callers; `CommitRefusals._still_referenced` LOW, 1 direct caller; 
     `ReferenceCollections`, as `members` does).
   - Done when: the file green.
 
-- [ ] 1.7 **Equivalence** (tester; after 1.6). · D-4 · INV-1 · INV-2
+- [x] 1.7 **Equivalence** (tester; after 1.6). · D-4 · INV-1 · INV-2
   - `tests/unit/api/test_listing_membership_equivalence.py` (new): the two properties of INV-1
     and INV-2 with the steps the Invariants table names, except those marked "stage 4", and
     every case D-4 lists for stage 1.
   - Done when: the property green; a failing case is reported as OQ-2, not changed, and stage 1
     waits for the owner.
 
-- [ ] 1.8 **The joined page on the real store** (tester; after 1.6, parallel with 1.7; one
+- [x] 1.8 **The joined page on the real store** (tester; after 1.6, parallel with 1.7; one
   behaviour, checked for its answer and for its time). · D-1 · INV-2 · DEC-5
   - `tests/integration/store/test_listing_queries_fuseki.py`: the joined held and excluded page on
     Fuseki, with a hidden member and a member of two typed graphs whose own graph is hidden;
@@ -357,7 +357,7 @@ Starts after stage 1 is merged: it builds on `MemberJoin`, `head_graph` and `mem
 
 ## Roadmap
 
-- [ ] 1.1 · [ ] 1.2 · [ ] 1.3 and 1.4 · [ ] 1.5 · [ ] 1.6 · [ ] 1.7 and 1.8 · [ ] 1.9
+- [x] 1.1 · [x] 1.2 · [x] 1.3 and 1.4 · [x] 1.5 · [x] 1.6 · [x] 1.7 and 1.8 · [ ] 1.9
 - [ ] 2.1 · [ ] 2.2 and 2.3 (conditional) · [ ] 2.3b (conditional) · [ ] 2.4 · [ ] 2.5
 - [ ] 3.1 · [ ] 3.2 (conditional) · [ ] 3.2b · [ ] 3.3 (conditional) · [ ] 3.4
 - [ ] 4.1 · [ ] 4.2 · [ ] 4.3 and 4.4 · [ ] 4.3b and 4.4b · [ ] 4.3c and 4.4c · [ ] 4.5 · [ ] 4.6 · [ ] 4.6b, 4.7 and 4.8 · [ ] 4.9
