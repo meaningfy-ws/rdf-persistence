@@ -55,13 +55,6 @@ SELECT ?version ?created ?creator ?contributor ?type WHERE {
 }
 """
 READ_GRAPH = "CONSTRUCT { ?s ?p ?o } WHERE { GRAPH $graph { ?s ?p ?o } }"
-# As READ_GRAPH, with at most one statement of $sample, a literal first (listing-query-cost D-3).
-READ_HEAD_GRAPH = """
-CONSTRUCT { ?s ?p ?o } WHERE { GRAPH $graph {
-  { ?s ?p ?o FILTER (?p != $sample) }
-  UNION { SELECT ?s ?p ?o WHERE { ?s ?p ?o FILTER (?p = $sample) }
-          ORDER BY DESC(isLiteral(?o)) LIMIT 1 } } }
-"""
 READ_ROOT_VALUES = "SELECT ?p ?o WHERE { GRAPH $graph { $iri ?p ?o FILTER (?p IN ($predicates)) } }"
 READ_ROOT_TEXTS = "SELECT ?s ?o WHERE { VALUES (?s ?g) { $pairs } GRAPH ?g { ?s $predicate ?o } }"
 # The registered aggregates among $members: each one's types and version (PD-6).
@@ -118,15 +111,9 @@ class AggregateReads:
     async def get_graph(self, iri: str) -> Stored:
         """The stored triples of the aggregate, the graph IRI that holds them and its version."""
         graph = self._scope.graph(iri)
-        return await self._constructed(graph, fill(READ_GRAPH, graph=term(graph)))
+        return await self.constructed(graph, fill(READ_GRAPH, graph=term(graph)))
 
-    async def head_graph(self, iri: str, sample: URIRef) -> Stored:
-        """As ``get_graph``, with at most one statement of ``sample``."""
-        graph = self._scope.graph(iri)
-        text = fill(READ_HEAD_GRAPH, graph=term(graph), sample=term(sample))
-        return await self._constructed(graph, text)
-
-    async def _constructed(self, graph: URIRef, text: str) -> Stored:
+    async def constructed(self, graph: URIRef, text: str) -> Stored:
         result = await self._scope.query(text)
         stored = result.graph or Graph()
         version = stored.value(graph, v.VERSION)

@@ -178,6 +178,7 @@ LAYOUT: tuple[Move, ...] = (
             "any_of_patterns",
             "text_match",
             "key_reads",
+            "head_reads",
             "catalogue_queries",
             "listing_conditions",
             "generated_models",
