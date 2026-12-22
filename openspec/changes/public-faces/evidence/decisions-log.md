@@ -33,3 +33,9 @@
   reindex slot is the coordinator's to grant and this run is unattended; the change adds one
   function to `kit_arguments.py` and makes one parameter optional (no symbol other code relies on
   changes shape). Undo: none needed; run `impact` on `install_service` if a reviewer asks.
+- 2026-12-22 · D-6 · lead: the acceptance demo is the two examples (`make check-example`), a probe
+  of the two faces, `make check-architecture` and the default-rules tests, on `87d99454d` with fake
+  stores; #946's name-list box stays unticked until the archive (DEC-7). Undo: none needed.
+- 2026-12-22 · D-7 · lead: `make check-map CHANGE=public-faces` fails on the scenario "the testkit
+  and the api" (#1174, item 7). The close report names it and does not add the test: it is owed
+  before the archive. Undo: add the marked test on the close PR.
