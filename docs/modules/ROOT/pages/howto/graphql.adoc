@@ -238,7 +238,7 @@ problem the HTTP API would answer, with its `status`:
 |503
 
 |An unexpected error: the `message` is `Internal error`, and the cause is only in the log
-(`rdf_persistence.api.entrypoints.graphql`)
+(`rdf_persistence.api.entrypoints.graphql_routes`)
 |500
 |===
 

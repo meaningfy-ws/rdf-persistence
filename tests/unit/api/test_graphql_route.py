@@ -30,7 +30,7 @@ pytestmark = pytest.mark.spec(
 )
 
 MAX_QUERY_BYTES = 200
-LOGGER = "rdf_persistence.api.entrypoints.graphql"
+LOGGER = "rdf_persistence.api.entrypoints.graphql_routes"
 
 
 class BreakingStore(FakeStore):

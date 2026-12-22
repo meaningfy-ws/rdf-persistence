@@ -37,7 +37,7 @@ MISSING_GRAPHQL = (
 )
 INTERNAL_MESSAGE = "Internal error"
 
-log = logging.getLogger("rdf_persistence.api.entrypoints.graphql")
+log = logging.getLogger(__name__)
 
 
 def _answered(kit: ServiceKit, error: "GraphQLError") -> dict[str, Any]:

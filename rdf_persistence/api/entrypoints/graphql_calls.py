@@ -9,7 +9,7 @@ Imports ``graphql``, so it is imported only when GraphQL is on.
 import asyncio
 from functools import partial
 from inspect import isawaitable
-from typing import Any, NamedTuple, cast
+from typing import Any, cast
 
 from graphql import (
     DocumentNode,
@@ -59,12 +59,13 @@ _DEFAULT_LIMIT: int = ListRequest.model_fields["limit"].default
 _NOT_IN_FILTER = frozenset({FIELDS, CURSOR, LIMIT, OFFSET})
 
 
-class _Shape(NamedTuple):
+class _Shape:
     """What a selection set asks: its field depth, its introspection depth and its root fields."""
 
-    data: int = 0
-    introspection: int = 0
-    roots: int = 0
+    __slots__ = ("data", "introspection", "roots")
+
+    def __init__(self, data: int = 0, introspection: int = 0, roots: int = 0) -> None:
+        self.data, self.introspection, self.roots = data, introspection, roots
 
 
 def _field_shape(name: str, below: _Shape) -> _Shape:
@@ -130,11 +131,8 @@ class _Bounds(ValidationRule):
         return self._fragments[name]
 
 
-class _Found(NamedTuple):
-    """An aggregate read once in a request: its class's name and the document served."""
-
-    class_name: str
-    document: dict[str, Any]
+# an aggregate read once in a request: its class's name and the document served
+_Found = tuple[str, dict[str, Any]]
 
 
 class _RequestScope:
@@ -179,7 +177,7 @@ class _RequestScope:
             read = await read_in(self._kit, self._session, self._caller, self._access, iri)
         except PersistenceError as error:
             return error
-        return _Found(read.class_name, {**read.document, "version": read.version})
+        return read.class_name, {**read.document, "version": read.version}
 
     async def _aggregate(self, cls: ClassDefinition, text: str) -> dict[str, Any]:
         iri = self._kit.documents.expand_iri(text)
@@ -192,9 +190,10 @@ class _RequestScope:
             found = self._cache[iri]
         if isinstance(found, PersistenceError):
             raise found
-        if cls.name not in self._kit.view.class_ancestors(found.class_name):
+        class_name, document = found
+        if cls.name not in self._kit.view.class_ancestors(class_name):
             raise NotFound(f"no {cls.name} {text}")
-        return found.document
+        return document
 
     async def _page(
         self,
@@ -226,9 +225,9 @@ class _RequestScope:
         for iri, item in zip(iris, items, strict=True):
             head = heads[iri]
             served = self._kit.documents.served_class(head.head_types)
-            found = _Found(str(served.name), {**item, "version": head.head_version})
-            self._cache[iri] = found
-            kept.append(found.document)
+            document = {**item, "version": head.head_version}
+            self._cache[iri] = str(served.name), document
+            kept.append(document)
         return kept
 
 

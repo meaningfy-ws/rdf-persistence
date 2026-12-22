@@ -8621,7 +8621,7 @@ tests/unit/tooling/test_library_tests_stay_apart.py::test_a_listed_file_that_no_
 tests/unit/tooling/test_library_tests_stay_apart.py::test_a_listed_tool_user_passes,scenario,rp-package-boundaries,The library never imports the generator,a library test imports the generator,medium,marker
 tests/unit/tooling/test_library_tests_stay_apart.py::test_the_generators_own_tests_may_import_it,scenario,rp-package-boundaries,The library never imports the generator,a library test imports the generator,medium,marker
 tests/unit/tooling/test_library_tests_stay_apart.py::test_the_repository_tests_keep_the_two_pyramids_apart,scenario,rp-package-boundaries,The library never imports the generator,a library test imports the generator,high,marker
-tests/unit/tooling/test_library_tests_stay_apart.py::test_tool_users_are_the_eleven_files_of_the_designs,requirement,rp-package-boundaries,The library never imports the generator,,medium,marker
+tests/unit/tooling/test_library_tests_stay_apart.py::test_tool_users_are_the_twelve_files_of_the_designs,requirement,rp-package-boundaries,The library never imports the generator,,medium,marker
 tests/unit/tooling/test_markers.py::test_a_serial_run_fails_the_test_past_its_timeout_naming_it_and_the_next_test_runs,scenario,rp-developer-checks,A test cannot hang the checks,"a test that never returns, in a serial run",high,marker
 tests/unit/tooling/test_markers.py::test_a_test_past_its_timeout_does_not_replace_the_xdist_worker,requirement,rp-developer-checks,A test cannot hang the checks,,high,marker
 tests/unit/tooling/test_markers.py::test_a_test_past_its_timeout_fails_naming_itself_and_the_next_test_runs,scenario,rp-developer-checks,A test cannot hang the checks,"a test that never returns, in a parallel lane",high,marker
