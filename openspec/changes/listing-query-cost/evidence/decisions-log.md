@@ -88,3 +88,13 @@
 - D-9 · 2026-12-23 · OQ-2 answered by the owner 2026-12-23: accept the join answer for an imported
   member whose IRI the policy does not mint; INV-1 worded for IRIs the policy mints; the
   banned-root-with-two-graphs gap is pre-existing and goes to the EPIC's follow-up issue, #1193.
+- D-10 · 2026-12-22 · owner's item 176, optimise the listing query before stage 1 merges. Finding:
+  the membership join was not the main cost. Fuseki joins patterns as written, so a registry
+  pattern read with nothing bound scans every aggregate: the summary's join of the 51 page roots to
+  the registry took about 800 ms, and a plain page with no filter paid it too. Rewrite (`1657494f8`):
+  `MATCHING` matches `GRAPH ?graph` before the registry, and the summary join names `ownedBy ?root`
+  before `kind`. Join order does not change an answer; `_BEFORE_MATCHING` is the one pinned text
+  that moved. Result at 10,000: held is under 300 ms; excluded is not (321 to 438 ms), its cost
+  being `FILTER NOT EXISTS`, run once in the count and once in the page. `MINUS` and moving the
+  join out of the graph group gave no gain on the whole query, so neither was taken. An excluded
+  page over 300 ms goes to the owner (OQ-3).

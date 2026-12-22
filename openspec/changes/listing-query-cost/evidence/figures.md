@@ -78,3 +78,45 @@ One request after 3 warm-ups; load average before: 26.78, 24.85, 21.66.
 | `policy.may` | 3 calls (before: 10,003) | 3 calls |
 
 The time left is Fuseki answering the joined listing query.
+
+## Stage 1, after the rewrite
+
+Commit `1657494f8` (D-10), 2026-12-22, the same machine and command, three runs one after another,
+the 100,000 cases left out (`-k "not n100000"`). Not an acceptance figure (DEC-6).
+
+Load average (1, 5, 15 min) before each run: 27.59, 28.51, 32.77 · 17.20, 23.99, 29.78 ·
+24.81, 26.00, 29.09; after the third: 22.61, 27.78, 29.40.
+
+| Filter | Held | Median ms, stage 1 after | Median ms, after the rewrite | p95 ms | 300 ms at 10,000 |
+|---|---|---|---|---|---|
+| `held_by` | 1,000 | 116.7 to 161.4 | 56.5 to 74.2 | 68.0 to 103.3 | |
+| `held_by` | 10,000 | 847.6 to 1205.7 | 126.4 to 141.8 | 132.4 to 157.8 | met |
+| `not_held_by` | 1,000 | 135.7 to 180.7 | 68.2 to 84.9 | 75.9 to 95.1 | |
+| `not_held_by` | 10,000 | 930.5 to 1155.1 | 320.7 to 437.9 | 345.8 to 728.4 | **not met** |
+| `held_by`, `deep` | 10,000 | 1801.2 to 1954.6 | 946.4 to 1014.0 | 1119.8 to 1404.2 | no budget yet |
+| `held_by`, ruled | 10,000 | 10061.8 to 11219.9 | 3814.7 to 4831.9 | 4732.6 to 6041.9 | no budget yet |
+
+With the summary join alone reordered (not committed alone), three runs, load 17.83 to 32.55:
+`held_by` 353.9 to 438.5 ms, `not_held_by` 433.1 to 558.7 ms at 10,000.
+
+`test_catalogue_budgets.py` and `test_store_budgets.py` pass on the same commit.
+
+### The parts of the query at 10,000, each sent alone to Fuseki
+
+Medians of 5 requests after 1 warm-up, a kept Fuseki with the profile's data, load 17 to 53, so
+compare within a row only.
+
+| Part | Before | After |
+|---|---|---|
+| whole query, `held_by` | 950 to 1251 ms | 148 ms |
+| whole query, `not_held_by` | 1032 to 1172 ms | 301 to 317 ms |
+| whole query, no filter | 808 ms | 123 ms |
+| count and page, no summary join | 418 ms | |
+| summary join of the page roots | about 800 ms | (kind second: 167 ms with the page) |
+| count, `held_by` / `not_held_by` | 189 / 223 ms | 57 / 206 ms |
+| page, `held_by` / `not_held_by` | 164 / 236 ms | 67 / 265 ms |
+| count and page with no membership | 104 to 142 ms | |
+
+The membership alone is cheap (the collection's `has_part` answers in 20 ms). Pinning its graph
+without `VALUES`, or dropping the own-graph filter, changed the count by under 40 ms. Left in an
+excluded page: `FILTER NOT EXISTS`, about 100 to 150 ms in each of the count and the page.
