@@ -85,3 +85,6 @@
   one direct caller); no public interface changes. Task 1.3 keeps the existing member-list
   rendering and stage 1 proceeds; the equivalence tests of task 1.7 and the Fuseki test of task 1.8
   are the guard.
+- D-9 · 2026-12-23 · OQ-2 answered by the owner 2026-12-23: accept the join answer for an imported
+  member whose IRI the policy does not mint; INV-1 worded for IRIs the policy mints; the
+  banned-root-with-two-graphs gap is pre-existing and goes to the EPIC's follow-up issue.
