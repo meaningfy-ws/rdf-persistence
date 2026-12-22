@@ -70,6 +70,7 @@ QUERIES = {
     "a query calling a remote service": "SELECT ?s WHERE { SERVICE <http://x.example/> { ?s <urn:p> ?o } }",
     "every statement of every subject": "SELECT * WHERE { ?s ?p ?o }",
     "the storage key of a stored file": f"SELECT ?k WHERE {{ ?f <{FILE_KEY}> ?k }}",
+    "the members of a container": "SELECT ?m WHERE { ?c <http://www.w3.org/2000/01/rdf-schema#member> ?m }",
     "a query naming the store's union graph": "SELECT ?s WHERE { GRAPH <urn:x-arq:UnionGraph> { ?s <urn:p> ?o } }",
     "a path of zero or more steps": "SELECT ?s WHERE { ?s <urn:p>* ?o }",
     "a query declaring a base IRI": "BASE <urn:acme:vocab> SELECT ?o WHERE { ?s <#secret> ?o }",

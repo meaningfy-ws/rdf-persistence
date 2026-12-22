@@ -24,6 +24,12 @@ Feature: Gated SPARQL shows nothing the HTTP API hides
     And gated SPARQL refuses the key of the stored file
     And no answer of gated SPARQL holds "secret note"
 
+  Scenario: every predicate a query can reach may be asked for, or is kept back on purpose
+    Given a scan with a stored file and a shelf
+    And Ada left a comment "secret note" on a book for librarians only
+    And an agent acting for Ada replaced a book, moved it to review and deleted another
+    Then each predicate of the graphs a query reaches may be queried, or is one kept back on purpose
+
   Scenario: the audit names the users who changed books, until a book is hidden
     Given Mia, a second librarian, created a book
     When Ada asks which users carried out an activity, by graph

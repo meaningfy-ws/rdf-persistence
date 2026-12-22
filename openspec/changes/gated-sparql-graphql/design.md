@@ -78,13 +78,15 @@ problem kind is added.
 ```python
 class QueryForm(StrEnum): SELECT = "select"; ASK = "ask"; CONSTRUCT = "construct"
 
-EXTENSION_NAMESPACES = ("urn:x-arq:", "java:", "http://jena.apache.org/", "http://jena.hpl.hp.com/")
+EXTENSION_NAMESPACES = ("urn:x-arq:", "java:", "http://jena.apache.org/", "http://jena.hpl.hp.com/",
+                        "http://www.opengis.net/", str(RDFS.member))
 
-def check_client_query(text: str, *, refused_predicates: frozenset[str]) -> QueryForm: ...
+def check_client_query(text: str, *, served_predicates: frozenset[str]) -> tuple[QueryForm, str]: ...
 ```
 
-`check_client_query` runs `prepare_query(text)` (`sparql_parsing.py:50`, under the lock; the
-caller runs it in a worker thread, D-4) and walks the translated algebra (`Query.algebra`, every
+`check_client_query` writes the query again from its tokens ([D-30](#d-30)), runs `prepare_query` on
+the written text (`sparql_parsing.py:50`, under the lock; the caller runs it in a worker thread,
+D-4), answers that same text with the form, and walks the translated algebra (`Query.algebra`, every
 `CompValue`, `dict`, `list`, `tuple` and `rdflib.paths.Path` it reaches) once; a path is entered
 through `SequencePath.args`, `AlternativePath.args`, `MulPath.path`, `InvPath.arg` and
 `NegatedPath.args` (`rdflib/paths.py`). In rdflib 7.6 `datasetClause` sits on the algebra's root
@@ -95,38 +97,42 @@ order:
 
 | # | Case | Message |
 |---|---|---|
-| 1 | `prepare_query` raises anything (a parse error, an update text, `translateQuery`'s own `Exception`) | `only a SPARQL SELECT, ASK or CONSTRUCT query is run` |
+| 1 | `prepare_query` raises anything (a parse error, an update text, `translateQuery`'s own `Exception`), or a prefix is not declared | `only a SPARQL SELECT, ASK or CONSTRUCT query is run` |
 | 2 | the algebra's name is `DescribeQuery` | `DESCRIBE is not run; use CONSTRUCT` |
 | 3 | `algebra.datasetClause` is not empty | `the service names the dataset; remove FROM and FROM NAMED` |
 | 4 | a node named `ServiceGraphPattern` | `SERVICE is not run` |
 | 5 | a `BGP` triple whose predicate is a `Variable` | `a predicate must be an IRI, not a variable` |
 | 6 | a `NegatedPath` anywhere | `a negated property set is not run` |
-| 7 | a predicate IRI (in a triple or inside a path) in `refused_predicates` | `the predicate <iri> is not served` |
-| 8 | any `URIRef` starting with one of `EXTENSION_NAMESPACES` | `the IRI <iri> names a store extension` |
+| 7 | a predicate IRI (in a triple or inside a path) that is not in `served_predicates` ([D-31](#d-31)); named only when no other row applies | `the predicate <iri> is not served` |
+| 8 | any IRI of the query, once written in full, starts with one of `EXTENSION_NAMESPACES` | `the IRI <iri> names a store extension` |
 | 9 | a `MulPath` whose `mod` is `?` or `*` (a path that may match zero steps binds every node of a graph, literals included, without naming a predicate) | `a path that may match zero steps is not run; use +` |
 | 10 | the query declares a `BASE` (rdflib and Jena resolve a relative IRI under it differently, so a refused predicate could pass row 7) | `BASE is not accepted; write IRIs in full or with PREFIX` |
-| 11 | the text holds a carriage return without a line feed after it (it ends a comment for Jena only) | `a carriage return is accepted only before a line feed` |
+| 11 | a character starts no listed token (D-30): a name that is not ASCII, a backslash in a name, an unclosed string | `the query cannot be read from character <n> on; write names in ASCII and without a backslash` |
 | 12 | the text holds a `\uXXXX` or `\UXXXXXXXX` escape (rdflib expands it before it reads tokens, Jena inside one) | `a \u or \U escape is not accepted; write the character itself` |
-| 13 | an IRI or a `PREFIX` holds a backslash, left by an escape in a prefixed name (Jena drops it) | `the prefixed name read as <iri> holds a backslash; write the IRI in full` |
+| 13 | a function named by an IRI, other than the casts to `xsd:boolean`, `date`, `dateTime`, `decimal`, `double`, `float`, `integer`, `string` and `time` | `the function <iri> is not run; only the casts to an XSD datatype are` |
 | 14 | an IRI or a `PREFIX` has no scheme, or a `.` or `..` segment in its path (Jena resolves both, rdflib neither) | `the IRI <iri> is relative or holds a dot segment; write it in full` |
-| 15 | anything the walk cannot read, such as a path rdflib leaves untranslated in an `EXISTS` of a projection, an aggregate, `GROUP BY`, `HAVING` or `ORDER BY` (one plain IRI there is read) | `a part of the query cannot be checked; in an EXISTS outside FILTER and BIND, write each predicate as one IRI` |
+| 15 | an algebra node, path or value on no list (`READ_NODES`), or a predicate the walk cannot read, such as a path rdflib leaves untranslated in an `EXISTS` of a projection, an aggregate, `GROUP BY`, `HAVING` or `ORDER BY` (one plain IRI there is read) | `a part of the query cannot be checked; in an EXISTS outside FILTER and BIND, write each predicate as one IRI` |
 
-Rows 11 and 12 are read on the text, before the parse, so they come before row 1 ([D-29](#d-29)).
+Rows 11 and 12 and an undeclared prefix are found while the text is written again, before the parse,
+so they come first ([D-30](#d-30)). So does one limit: `the query is too long once its prefixed names
+are written in full`, past 1,048,576 characters.
 
-Rows 5, 6, 7 and 9 together mean a value is reached only through a predicate the query names, so
-row 7 is enough to keep a value out. Else it answers the form from the algebra's name
+Rows 5, 6, 7 and 9 together mean a query names every predicate it reads, and each is one the model
+serves. That keeps a value out only while the store answers those predicates from stored statements:
+row 8 refuses the ones a stock Fuseki answers by code. Else it answers the form from the algebra's name
 (`SelectQuery`, `AskQuery`, `ConstructQuery`). The parse error's own text is not passed on (row 1
 is one message), so no parser internals leak.
 
 The walk does not enter a `CONSTRUCT` template (`ConstructQuery.template`): a template only
 writes out values its `WHERE` bound, so a variable predicate there (`CONSTRUCT { ?s ?p ?o } WHERE
 { ?s <ex:title> ?o BIND(<ex:title> AS ?p) }`) is run; the short form `CONSTRUCT WHERE { ?s ?p ?o }`
-is still refused, its pattern being the `WHERE`.
+is still refused, its pattern being the `WHERE`. Its tokens are checked as all others are, so rows 8,
+11, 12 and 14 apply to a template too.
 
-`refused_predicates` is built once by the kit, as strings: the keys of
-`internal_predicates(kit.view)` (`schema/services/schema_structure.py:271`) and `RELAY_PLUMBING`
-(`schema/services/vocabulary.py:162`), the values REST never shows of a thing it does show. Not
-refused (gate fix B-1): `SESSION_FILLED_PREDICATES` (`:135`) holds `prov:wasAssociatedWith`
+`served_predicates` is built once by the kit, as strings ([D-31](#d-31)). Never in it: the keys of
+`internal_predicates(kit.view)` (`schema/services/served_structure.py`) and `RELAY_PLUMBING`
+(`schema/services/vocabulary.py:162`), the values REST never shows of a thing it does show. In it
+(gate fix B-1): `SESSION_FILLED_PREDICATES` (`:135`) holds `prov:wasAssociatedWith`
 (`model/rp_provenance.yaml:104-107`) and the activity's times, which S6's audit query needs, and
 which appear only in the provenance graph, already kept out of the dataset when anything is
 hidden (DEC-3); `BOOKKEEPING_PREDICATES` (`:109-111`) are `dcterms:created`, `modified`, `creator`,
@@ -183,7 +189,7 @@ async def query_within(
 
 **The gated call** (DEC-2, DEC-3, DEC-5, DEC-6). New module
 `rdf_persistence/api/services/gated_sparql.py`, class `GatedSparql(tenancy, iris, settings:
-SparqlSettings, refused_predicates: frozenset[str])`, built by the kit's constructor as
+SparqlSettings, served_predicates: frozenset[str])`, built by the kit's constructor as
 `kit.sparql`.
 
 - `admit(policy, caller, access, classes) -> Visibility`: `visibility =
@@ -196,11 +202,12 @@ SparqlSettings, refused_predicates: frozenset[str])`, built by the kit's constru
   1. A process-wide `anyio.Semaphore(max_concurrent)`, taken first and held to the end, so the
      parse (which holds `SPARQL_PARSER_LOCK`) is bounded too: when none is free at once,
      `StoreUnavailable("gated SPARQL is answering its most queries at once; retry")` (503).
-  2. `form = await anyio.to_thread.run_sync(check_client_query, text, refused_predicates)` (D-2).
+  2. `form, written = await anyio.to_thread.run_sync(check_client_query, text, served_predicates)`
+     (D-2).
   3. The media type: `SELECT`, `ASK` → `application/sparql-results+json`; `CONSTRUCT` →
      `text/turtle`; an `Accept` that admits neither the type nor `*/*` → `NotAcceptable` (406).
   4. `graphs = await self.dataset(tenant, visibility)`.
-  5. `(await tenancy.store_of(tenant)).query_within(access.database_name, text, graphs=graphs,
+  5. `(await tenancy.store_of(tenant)).query_within(access.database_name, written, graphs=graphs,
      accept=<3>, timeout_seconds=…, max_bytes=max_result_bytes)`; `access.database_name` is the
      name REST's file removal uses (`api/services/file_removal.py:58`), so `answer` takes `access`
      (the `CallerAccess` the gate loaded) in place of `tenant` (`access.tenant`).
@@ -428,7 +435,8 @@ grant revoked mid-request counts at the next request (as REST).
 |---|---|---|
 | Send a client's query with no dataset, or an empty one | `GatedSparql.dataset`, never empty (`EMPTY_GRAPH`) | an empty protocol dataset is the whole database (D-3, D-4) |
 | Filter SPARQL answers after the store runs | Restrict the dataset before | a filter after cannot see what a variable bound (DEC-2) |
-| Rewrite the client's text | Send it unchanged with the protocol dataset | the rewrite is ours to keep correct (DEC-2) |
+| Add graph filters to the client's query | Send its meaning unchanged with the protocol dataset | the rewrite is ours to keep correct (DEC-2) |
+| Send the store the client's own text | The text `check_client_query` answers | the store would read what was not checked (D-30) |
 | Send a client's query through `ToolkitStore.query` | `query_within` | its `BadQuery` becomes a `SparqlError`, a 500 for the client's typo (D-3) |
 | Pass rdflib's parse error text on | Row 1's one message | parser internals leak (D-2) |
 | List the dataset from the registry by kind alone | Join each graph's root to a served type | comments and threads are registered aggregates REST filters by audience (D-4) |
@@ -457,7 +465,7 @@ SPARQL (`rp-sparql`); every answer is a REST problem (`problems.py`).
 | Body or `GET` text over `max_query_bytes` | `limited_body` / the route | as REST | 413 |
 | `POST` of another media type | the route | as REST | 415 |
 | `default-graph-uri` or `named-graph-uri` in the request | the route | `QueryRefused` | 400 |
-| Not a query; an update; `DESCRIBE`; `FROM`; `SERVICE`; variable predicate; negated set; refused predicate; extension IRI; `BASE`; a text rdflib and Jena read differently, or the walk cannot read | `check_client_query` (D-2 rows 1-15) | `QueryRefused` | 400 with the row's message |
+| Not a query; an update; `DESCRIBE`; `FROM`; `SERVICE`; variable predicate; negated set; refused predicate; extension IRI; `BASE`; a function other than an XSD cast; a relative IRI; a token or algebra node on no list; a query too long once written in full | `check_client_query` (D-2 rows 1-15 and its limit) | `QueryRefused` | 400 with the row's message |
 | `Accept` admits neither the form's type nor `*/*` | `answer` step 2 | `NotAcceptable` | 406 |
 | `max_concurrent` queries running | `answer` step 3 | `StoreUnavailable` | 503 |
 | More readable aggregates than `max_graphs` | `dataset` | `QueryRefused` | 400 |
@@ -518,8 +526,8 @@ accept (R-0002).
   developer (Q-B9-2's rewrite variant comes back).
 - **RISK-2** rdflib's grammar and Jena's differ, so the subset check reads a text one way and the
   store runs it another. Likelihood low, impact high (a `SERVICE` call from the store, an internal
-  value). Mitigation: the dataset restriction does not depend on the parse; a text rdflib cannot
-  parse is refused; an attack corpus in TC-1.3; the how-to tells deployments to keep `SERVICE` off
+  value). Mitigation: the dataset restriction does not depend on the parse; the store is sent only
+  the query the toolkit writes from listed tokens (D-30); a text rdflib cannot parse is refused; an attack corpus in TC-1.3; the how-to tells deployments to keep `SERVICE` off
   in the store, and task 1.1 records Fuseki's default.
 - **RISK-3** Large tenants: the dataset names one graph per readable aggregate, and Jetty bounds a
   form body. Likelihood medium for tenants of thousands of aggregates, impact: SPARQL refused for
@@ -664,7 +672,8 @@ to keep the layers:
    is "anything", a malformed one `NotAcceptable`.
 5. An empty tenant (no readable aggregate graph) gives `[EMPTY_GRAPH]` without provenance (TC-1.5-3).
 6. The wiring is `api/entrypoints/kit_sparql.py` (`kit_wiring.py` is at its size ceiling, raised by
-   4); `kit.sparql.refused_predicates` is a public attribute. On the toy schema it holds
+   4); `kit.sparql.refused_predicates` is a public attribute (since [D-31](#d-31)
+   `kit.sparql.served_predicates`, its opposite). On the toy schema it holds
    `fileKey`, `databaseName`, `storeName`, `pendingSince`, `relayedAt`, `publicationFailed`.
 
 Undo: none.
@@ -803,6 +812,8 @@ row 10.
 
 ### D-29
 
+Superseded by D-30 for rows 11 to 14.
+
 **Stage 3, review and tester: five Critical ways past the check, fixed in the stage** (decided by the
 lead). The check reads the text with rdflib and Fuseki reads it again with Jena; where the two
 differ, a refused predicate, a `SERVICE` or a store function passed. Rows 11 to 15 of D-2 refuse
@@ -816,6 +827,55 @@ test's docstring still says its texts are accepted. The cost
 to a client: prefixed names with an escape, and paths in an `EXISTS` outside `FILTER` and `BIND`,
 are refused. `tests/integration/store/test_client_query_differential.py` runs each case on Fuseki.
 Undo: drop rows 11 to 15.
+
+### D-30
+
+**Stage 4: the store never reads the client's text** (owner, 2026-12-22: hold the close and replace
+the list of refused forms with a structural check). Supersedes "the text is sent unchanged" (D-2,
+D-4) and the way rows 11 to 14 were done. `check_client_query` answers the form **and the query the
+toolkit writes**; only that text reaches the store.
+
+1. **Tokens, allow-list.** The client's text is cut into tokens of these kinds only; any other
+   character or form is refused: white space; comment (ends at CR or LF; dropped); IRI in `<>`
+   (absolute, no `.` or `..` segment, no backslash); string (the four quotings; escapes
+   `\t \b \n \r \f \" \' \\` only); number; variable, blank node label and prefixed name (ASCII);
+   language tag; bare word; the SPARQL punctuation.
+2. **Written, not copied.** `PREFIX` declarations are dropped and every prefixed name is written as
+   its full IRI; a string is written again in one quoting; tokens are joined by one space.
+3. **Checked is what is sent.** rdflib parses the written text, and the walk permits only listed
+   algebra nodes and paths; an unlisted one is refused. A function IRI is permitted for the XSD
+   casts only. Predicates outside `served_predicates` (D-31) and IRIs of a store extension stay refused: they
+   are what the access policy hides, not a matter of syntax.
+
+As built (task 4.1): points 1 and 2 are `core/domain/client_query_text.py`, which also holds
+`EXTENSION_NAMESPACES`; point 3 stays in `client_query.py`. A path modifier (`+`, `*`, `?`), `^^` and a language tag are written with no
+space before them, and a datatype with none after `^^`, because rdflib reads them only so. Two limits
+were added against a text that costs too much: the written text has at most 1,048,576 characters
+(a long prefix used often grows it as the square of its size), and a prefix at most 100.
+
+What stays unproven: that Jena reads these few token forms and the shared SPARQL 1.1 grammar as
+rdflib does. Undo: revert stage 4.
+
+### D-31
+
+**Stage 4: predicates are allow-listed** (owner's side, 2026-12-22, answer `A`). Review ran the
+written text on a stock Fuseki: `rdfs:member` and the GeoSPARQL relations are answered by code in
+the store and read values of refused predicates, and no list of such predicates is closed. So a
+query may name only the predicates the model serves, `rdf:type`, `rdf:first`, `rdf:rest` and the
+provenance graph's; every other predicate IRI is refused. This also covers the store's extension
+predicates. The endpoint is unreleased and off by default, so no public interface breaks. Undo:
+allow any predicate but the refused ones again.
+
+As built: `served_predicates(view, classes)` in `api/services/gated_sparql.py` takes the slots of the
+served classes and of `Activity`, with their descendants and owned parts (`stored_predicates`,
+`schema/services/served_structure.py`), `BOOKKEEPING_PREDICATES`, `DELEGATION_PREDICATES` (the four
+PROV predicates of an agent's delegation, no slots) and the three `rdf:` ones; it leaves out the
+internal slots, `RELAY_PLUMBING` and every IRI of `EXTENSION_NAMESPACES`, which now holds GeoSPARQL's
+namespace and `rdfs:member`. Row 7 is named last, so a query that breaks another rule too keeps that
+rule's message. The cost to a client: a predicate the model does not declare is refused, and so is
+any GeoSPARQL IRI, a datatype included. `surface_parity.feature` checks on written data that each
+predicate of the graphs a query reaches is served or kept back on purpose. Unproven: that a store
+answers no served predicate by code or inference.
 
 ### D-13
 

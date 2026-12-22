@@ -63,11 +63,11 @@ caller whose reads the policy restricts to some properties SHALL be refused.
 
 ### Requirement: Gated SPARQL runs only a checked subset of queries
 
-The endpoint SHALL run only `SELECT`, `ASK` and `CONSTRUCT`, and SHALL refuse as a bad query, before
-reaching the store and naming the reason: an update, `DESCRIBE`, a query or request naming its
-dataset, `SERVICE`, a variable or negated predicate, a path that may match zero steps, a predicate
-the HTTP API never shows (an internal slot, the relay's bookkeeping), a store extension's IRI,
-`BASE`, a text that would select other data in the store than checked, and what cannot be checked.
+The endpoint SHALL run only `SELECT`, `ASK` and `CONSTRUCT`, sending the store only the query it
+writes from what it checked. It SHALL refuse as a bad query, before the store, naming the reason: an
+update, `DESCRIBE`, a named dataset, `SERVICE`, a variable or negated predicate, a path that may
+match zero steps, a predicate it does not serve, a store extension's IRI, `BASE`, a function but an
+XSD cast, and what it cannot check.
 
 #### Scenario: a refused query
 - **GIVEN** an editor of a tenant with gated SPARQL switched on
@@ -82,6 +82,7 @@ the HTTP API never shows (an internal slot, the relay's bookkeeping), a store ex
     | a query calling a remote service             | SERVICE is not run              |
     | every statement of every subject             | a predicate must be an IRI      |
     | the storage key of a stored file             | the predicate is not served     |
+    | the members of a container                   | a store extension               |
     | a query naming the store's union graph       | a store extension               |
     | a path of zero or more steps                 | a path that may match zero steps |
     | a query declaring a base IRI                 | BASE is not accepted            |
