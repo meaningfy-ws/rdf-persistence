@@ -16,7 +16,7 @@ are the ones the library builds.
 | S-4 | pass | streamed out, chunked in, one blank node |
 | S-5 | pass | 404 for all five requests |
 | S-6 | **fail** | `STRUUID()` in the migration's rotation gives one token to every graph |
-| S-7 | **fail** | a streamed answer cut by the timeout is a 200 with a well-formed, partial result |
+| S-7 | **fail** | a started answer cut by the timeout: with `identity`, a 200 with a well-formed, partial result; with gzip, the probe saw a 503 whose body does not decode |
 | S-8 | licence pass (with notes for the owner); measured | non-production use is allowed; no licence file |
 | S-9 | pass | 401 anonymous and wrong password |
 | S-10 | pass | 200 of 200 rounds: exactly one applied |
@@ -159,25 +159,42 @@ migration request (operations() joined with ';'), 4 version triples:
   fuseki  tokens '991b5b97-...', '00c3a6f1-...', ...           distinct 4 of 4
 ```
 
-Reduced, one update on 4 graphs:
+Reduced, one update on 4 graphs. The baseline is:
 
 ```
 DELETE {...} INSERT { GRAPH ?g { ?g <urn:v> ?new } }
 WHERE { GRAPH <urn:stamps> { <urn:s> <urn:stamp> "1" } GRAPH ?g { ?g <urn:v> ?old }
-        FILTER (?g != <urn:stamps>) BIND (STRUUID() AS ?new) }          distinct 1 of 4
-same without the ground stamp pattern                                  distinct 4 of 4
-same without the FILTER                                                distinct 4 of 4
-same with the stamp pattern after GRAPH ?g                             distinct 4 of 4
-same, DELETE left out                                                  distinct 4 of 4
-same, BIND (CONCAT(STRUUID(), SUBSTR(STR(?g), 1, 0)) AS ?new)          distinct 4 of 4
+        FILTER (?g != <urn:stamps>) BIND (STRUUID() AS ?new) }
 ```
 
-SPARQL 1.1 asks for a fresh value on each call, so this is a GraphDB defect. `SELECT` and simpler
-updates are not affected. Effect: after a migration every aggregate has the same version token.
-Guards are per graph, so they still hold, but the repository states that no two graphs share a new
-token (`tests/unit/migrations/test_migration_files_adversarial.py:560`). The adapter cannot fix it
-(DEC-1). Possible ways, both the owner's: change the query text in the service (the last two lines
-above work on GraphDB; not run on Fuseki in that exact form), or accept the difference.
+| Variant (all keep the `FILTER` unless said) | GraphDB distinct | Fuseki distinct |
+|---|---|---|
+| baseline | 1 of 4 | 4 of 4 |
+| stamp pattern after `GRAPH ?g` | 1 of 4 | 4 of 4 |
+| `DELETE` left out | 1 of 4 | 4 of 4 |
+| `BIND (CONCAT(STRUUID(), SUBSTR(STR(?g), 1, 0)) AS ?new)` | **4 of 4** | 4 of 4 |
+| without the ground stamp pattern | 4 of 4 | not run |
+| without the `FILTER` | 4 of 4 | not run |
+
+The same rewrites on the real `operations()` text of the migration (`_ROTATION` changed in the probe,
+the whole request sent, 4 version triples):
+
+| `_ROTATION` | GraphDB | Fuseki |
+|---|---|---|
+| as it is | 1 of 4 | 4 of 4 |
+| stamp pattern after `GRAPH ?rp_graph` | 1 of 4 | 4 of 4 |
+| `BIND (CONCAT(STRUUID(), SUBSTR(STR(?rp_graph), 1, 0)) AS ?rp_new)` | **4 of 4** | 4 of 4 |
+
+On every run of the second table no old token was left, each token was 36 characters, the stamp was
+`2` and the 4 titles were renamed.
+
+SPARQL 1.1 asks for a fresh value on each call, so this is a GraphDB defect. The `SELECT` forms and
+the updates without a ground pattern or `FILTER` that were tried are not affected. Effect: after a
+migration every aggregate has the same version token. Guards are per graph, so they still hold, but
+the repository states that no two graphs share a new token
+(`tests/unit/migrations/test_migration_files_adversarial.py:560`). The adapter cannot fix it
+(DEC-1). Possible ways, both the owner's: the `CONCAT` form in the service's `_ROTATION` (worked on
+both stores here; the test suite was not run with it), or accept the difference.
 
 ## S-7 `query_within`: fail
 
@@ -204,9 +221,27 @@ steady rows, Accept-Encoding gzip (httpx's default)
     -> 503 with a body that does not decode (DecodingError); query_within: StoreUnavailable
 ```
 
-A partial result that looks complete is not "cut off with an error", so S-7 fails. No request
-parameter that changes this was found (only `timeout` was tried). On Fuseki the same request gives
-a 200 ending in `##  ****  Incomplete results  ****  ##`.
+**Repository setting `graphdb:throw-QueryEvaluationException-on-timeout`** (Sail config; the name is
+in the image's repository templates and the 10.8 page
+<https://graphdb.ontotext.com/documentation/10.8/configuring-a-repository.html>, which says it
+"Controls whether GraphDB returns only partial results, or an error and no results upon reaching a
+timeout"). Two repositories, `"false"` and `"true"`; `GET /rest/repositories/{id}` showed each value
+held. `timeout=3`:
+
+| When the cut comes | Encoding | `false` | `true` |
+|---|---|---|---|
+| nothing to send yet (aggregate) | identity, gzip | 503 `Query interrupted...` | the same |
+| 56 rows found, then a long scan | identity, gzip | 503 `Query interrupted...`, no rows | the same |
+| 861 rows found, answer started | identity | **200, 861 rows, ends normally** | **the same** |
+| 861 rows found | gzip | 503, body does not decode | the same |
+
+So the setting changed nothing in these runs. An error comes only while the answer has not started
+(the first two rows, and `query_within` then raises `QueryRefused`). After the start there is no
+error with `identity`, with either value.
+
+A partial result that looks complete is not "cut off with an error", so **the S-7 verdict stays
+fail**. No request parameter other than `timeout` was tried. On Fuseki the streamed request gives a
+200 ending in `##  ****  Incomplete results  ****  ##`.
 
 Possible way (not built, not tested, the owner's): the adapter keeps its own clock and raises
 `QueryRefused` when the answer took `timeout_seconds` or longer. The cut happens server side only

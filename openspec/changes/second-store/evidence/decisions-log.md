@@ -104,3 +104,7 @@
 - 2026-12-22 · stage 1 · spike: S-1 to S-5 and S-9 to S-11 pass, S-8 licence passes, **S-6 and S-7
   fail** (`spike.md`). By task 1.2's rule the EPIC is stopped until the owner records go or stop
   (task 1.3); the question is under Open in `handover.md`.
+- D-13 · the stage check found the S-6 reductions misreported (the `FILTER` had been dropped) and an
+  S-7 server setting untried; one fix run. S-6: only the `CONCAT(STRUUID(), …)` rewrite gives
+  distinct tokens on both stores; S-7: the setting changed nothing. Both verdicts stay.
+- Upstream (this repository): two faults in `query_within` found by the spike, filed as issues.
