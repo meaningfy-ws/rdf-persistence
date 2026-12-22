@@ -1,22 +1,26 @@
-# Hand-over: public-faces, after stage 2
+# Hand-over: public-faces, acceptance
 
 ## Done
-Stage 2 is built (tasks 2.1 to 2.3 of `tasks.md`): `rules` is optional on `install_service`
-(`kit_arguments.service_rules`), the first-api example and tutorial lose their role step, the two
-scenario-map rows ("a first project with no rules", "a project that passes its own") are marked, and
-`CHANGELOG.md` and the upgrade notes carry both stages' breaks. Gates: `make check-all` green on
-37e47270e (the head before this note); no adapter changed, so no `make test-containers`. Load at the
-gate: uptime 15.35 17.01 17.56.
-- Delivery decision D-5 is in `evidence/decisions-log.md` (no reindex or `impact` this stage).
-- The review (correctness, design) found no Critical or Important; its four minors are fixed.
+Both stages are merged; the acceptance report is `evidence/acceptance-report.md`, in PR #1181, which
+waits for the owner. `make check-all` green on 8d17f3c1a (the head before this note); no
+`make test-containers`, since no code changed. Load at the gate: uptime 6.78 11.66 15.16 at start,
+9.83 15.87 17.11 at end.
+Merged PRs of this EPIC: #1175, #1177.
 
 ## Decided since the PLAN
-D-5 of `evidence/decisions-log.md`.
+D-2 to D-7 of `evidence/decisions-log.md`.
 
 ## Open
 None.
 
 ## Next
-No stage remains. Both stages ship in one release (DEC-8); no release is cut by the lead, the owner
-releases later. RISK-1: the nightly "example-release" check stays red until the release. Closing
-#860 and #782 and ticking #946's name-list box (DEC-7) follow the PR's merge.
+Accept, by the owner only: `accept public-faces` or `reject public-faces: <what is wrong>` on PR
+#1181, which the lead never merges before that. On accept: `evidence/acceptance.md`, merge, docs
+stage, then archive. Owed before the archive: a marked test for "the testkit and the api"
+(`make check-map CHANGE=public-faces` fails, D-7) and ticking #946's name-list box (DEC-7). No
+release is cut by the lead; RISK-1 (nightly "example-release" red) stands until the owner releases.
+
+## Prompt
+On `feature/public-faces`: after the owner's answer, act as the team lead and run the close of
+`openspec/changes/public-faces` from `handover.md` (`accept public-faces` or
+`reject public-faces: <text>`).
