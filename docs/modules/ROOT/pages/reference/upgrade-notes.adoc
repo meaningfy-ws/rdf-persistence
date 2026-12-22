@@ -16,6 +16,9 @@ changes. From 0.15.0 on, a version with no note needs nothing beyond regeneratin
 [#unreleased]
 == Unreleased
 
+[#v0-42-0]
+== 0.42.0
+
 *What breaks in the service names* (`public-faces`): the 21 service names (`install_service`,
 `ServiceKit`, `Problem`, `ToolkitSettings` and the rest, listed in `CHANGELOG.md`) are no longer
 importable from `rdf_persistence`; import them from `rdf_persistence.api`. There is no alias.
@@ -69,7 +72,7 @@ or a `python -m` of an old path raises `ModuleNotFoundError`. Use `rdf_persisten
 * Deep imports moved: some names left their module for parts beside it, with no re-export. A name
   the root `rdf_persistence` exports is unchanged; one imported by its deep module path needs the
   new path.
-* The lists (each keyword, each moved name and its new module) are in `CHANGELOG.md`, Unreleased,
+* The lists (each keyword, each moved name and its new module) are in `CHANGELOG.md`, 0.42.0,
   under ⚠ BREAKING (`Tenancy`) and Changed (the stage 2, 3, 4a and 4b entries).
 
 [#v0-41-0]
