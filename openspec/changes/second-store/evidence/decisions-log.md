@@ -90,3 +90,17 @@
 - gate 1 · gap 6 · 6.1's done-when states plainly that other files on `store` may be red under `graphdb` until 6.2 and 6.3, and that `make test-containers` runs at 6.8 only (fewer edits than an opt-in parameter).
 - gate 1 · gap 8 · D-5 gives the ADR's full path; `python-api.adoc:3410` replaced by the symbol `Tenancy.restore` (design Context, OQ-5, task 7.6).
 - 2026-12-22 · closing round, third part · answered · OQ-5 (a): `Tenancy.restore` breaks and takes only a source of batches; BREAKING in the changelog task.
+
+## Delivery decisions
+
+- D-10 · stage 1 works on `feature/second-store` in one EPIC worktree, not `feat/second-store-<n>`
+  as `tasks.md`'s preamble says: the branch rule of `meaningfy-git-workflow` allows no `feat/`
+  prefix. Undo: rename the branch before the PR merges.
+- D-11 · task 1.1 found that `tests/audit/scenario-map.csv` is generated (`make scenario-map`) and
+  keyed without parameter ids. Stage 6 runs that target and edits no row by hand (D-6 and the
+  `tasks.md` preamble say otherwise). Undo: none needed, no code yet.
+- D-12 · the CRITICAL impact of `Store`, `ToolkitStore` and `TracedStore` (152 symbols) is the
+  port change the EPIC is for (RISK-3, accepted); reported to the owner, not a stop by itself.
+- 2026-12-22 · stage 1 · spike: S-1 to S-5 and S-9 to S-11 pass, S-8 licence passes, **S-6 and S-7
+  fail** (`spike.md`). By task 1.2's rule the EPIC is stopped until the owner records go or stop
+  (task 1.3); the question is under Open in `handover.md`.

@@ -67,7 +67,7 @@ GitNexus `impact`: index stale, not run. Task 1.1 runs it on a fresh index for `
 
 ## 1. Stage 1: the spike (DEC-5)
 
-- [ ] 1.1 **Re-ground (lead).** Confirm `gated-sparql-graphql` is archived (DEC-13). `make
+- [x] 1.1 **Re-ground (lead).** Confirm `gated-sparql-graphql` is archived (DEC-13). `make
   reindex-graph` once the slot is granted, then `impact` on the symbols above. Re-read design.md's
   Context rows on the branch. Record: the file that tests `query_within` and whether it uses the
   shared `store`; for each SPARQL form of D-6 item 1, the integration test that runs it, or none;
@@ -77,7 +77,7 @@ GitNexus `impact`: index stale, not run. Task 1.1 runs it on a fresh index for `
   - Done when: each anchor holds or its drift is back with the planner; the records are in
     `evidence/re-ground-1-1.md`; a SPARQL form no test runs is named to the owner.
 
-- [ ] 1.2 **The spike on the GraphDB container (lead, or one builder in a scratch worktree whose
+- [x] 1.2 **The spike on the GraphDB container (lead, or one builder in a scratch worktree whose
   code is never merged).** One container from the image the spike chooses, by hand. One row per
   point in `evidence/spike.md`: pass or fail, the request sent and the answer seen. Every point is
   pass or fail except S-8's measurements, which are recorded. · D-5 · D-7 · D-8 · DEC-5
