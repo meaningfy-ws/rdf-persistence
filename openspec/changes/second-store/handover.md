@@ -18,4 +18,4 @@ scratch worktree `.worktrees/second-store-spike` with its probe scripts, and the
 `ontotext/graphdb:10.8.14`.
 
 ## Prompt
-Do not start a stage from this hand-over. Read the Oxigraph plan of PR #1201.
+Do not start a stage from openspec/changes/second-store/handover.md. Read the Oxigraph plan of PR #1201.
