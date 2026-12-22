@@ -29,6 +29,7 @@ def not_served(name: str) -> str:
 
 S, C = SELECT, CONSTRUCT
 T = "?s <ex:p> ?o"
+NESTED = "SELECT * WHERE {?s <urn:y> ?o FILTER EXISTS {?s <urn:y> ?q"
 
 # (id, text, the form answered, or the refusal's message)
 CORPUS = [
@@ -126,6 +127,44 @@ CORPUS = [
     ),
     ("22-prov", f"{PREFIXES} SELECT ?a ?w WHERE {{ ?a prov:wasAssociatedWith ?w }}", S),
     ("22-dcterms", f"{PREFIXES} SELECT ?c WHERE {{ ?g dcterms:creator ?c }}", S),
+    # D-20: a FILTER nested in EXISTS keeps its inner filters in a ParseResults, which the walk must enter
+    (
+        "23-nested-exists",
+        f"{NESTED} FILTER EXISTS {{?q <{RP}fileKey> ?w}}}}}}",
+        not_served("fileKey"),
+    ),
+    (
+        "23-nested-not-exists",
+        f"{NESTED} FILTER(NOT EXISTS {{?q <{RP}fileKey> ?w}})}}}}",
+        not_served("fileKey"),
+    ),
+    ("23-nested-variable", f"{NESTED} FILTER EXISTS {{?q ?p ?w}}}}}}", NO_VARIABLE),
+    (
+        "23-nested-service",
+        f"{NESTED} FILTER EXISTS {{SERVICE <http://evil/> {{?q <urn:y> ?w}}}}}}}}",
+        NO_SERVICE,
+    ),
+    (
+        "23-nested-arq",
+        f"{NESTED} FILTER(<urn:x-arq:f>(?q))}}}}",
+        "the IRI urn:x-arq:f names a store extension",
+    ),
+    (
+        "23-nested-java",
+        f"{NESTED} FILTER(<java:x>(?q))}}}}",
+        "the IRI java:x names a store extension",
+    ),
+    (
+        "23-exists-in-exists",
+        f"SELECT * WHERE {{?s <urn:y> ?o FILTER EXISTS {{FILTER EXISTS {{?q <{RP}fileKey> ?w}}}}}}",
+        not_served("fileKey"),
+    ),
+    (
+        "23-exists-in-subselect",
+        f"SELECT * WHERE {{?s <urn:y> ?o FILTER EXISTS {{{{SELECT * WHERE {{?q <urn:y> ?z "
+        f"FILTER EXISTS {{?q <{RP}fileKey> ?w}}}}}}}}}}",
+        not_served("fileKey"),
+    ),
 ]
 
 

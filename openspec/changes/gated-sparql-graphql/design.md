@@ -679,6 +679,38 @@ caller (401), access (404/403), `admit`, then the text (415, 413, 400), so an un
 malformed request gets 401; `query-surfaces-reach` lists only `sparql_routes` (importlinter fails
 on an absent module), stage 2 adds the rest; `route_assembly.py` has a size ceiling of 302.
 
+### D-19
+
+**Stage 1 full gates: eight misses of the narrow checks, fixed in the stage.** The builders ran only
+their edited test files, so `make check-all` found: 15 `spec` marks that named a scenario where the
+requirement belongs (`check-map`); the served TypeScript golden and the shape snapshot lacking
+`GraphqlRequest`; five tests (the `FakeStore` face, a problems-table row for `QueryRefused`
+(400, `bad-query`), media types instead of rdflib short names in `FakeStore`, the settings-defaults
+table); and the model guard refusing the hand-written `QueryForm(StrEnum)`, now a `Literal` alias
+with the same three values (no LinkML enum: `make generate` is the lead's). One UI test
+(`test_s4_decide`) timed out under load and passed alone: a flake, not caused by this stage. Undo:
+none.
+
+### D-20
+
+**Stage 1 security review, Critical S1: a FILTER nested in `FILTER EXISTS { }` was not walked.**
+`_inspect` of `core/domain/client_query.py` read only the items of a node; rdflib's
+`translateExists` sets the translated EXISTS pattern (which holds the nested filters) as an
+attribute of the node, not as an item (the fixer found this; the review's guess, a pyparsing
+`ParseResults`, was wrong), and the walk now also enters a node's attributes. Rows 4, 5,
+7 and 8 of D-2 (SERVICE, variable predicate, refused predicate, extension IRI) were bypassed there
+(a boolean oracle on a refused predicate; an outbound SERVICE call). Reproduced:
+`... FILTER EXISTS {?s <urn:y> ?q FILTER EXISTS {?q ?p ?w}}` was answered. Accepted under the
+floor; one fixer, test-first, one test per failing input. Undo: none.
+
+Under the floor (not fixed in this stage, one follow-up note): the wall-clock cap is a per-read
+timeout, not a total, so a slow-drip answer holds one of `max_concurrent` slots (fix: a total
+deadline around the stream); a relative IRI under an opaque `BASE` is not resolved as Jena would
+(fix: refuse a `BASE`); `max_result_bytes` has no upper bound; the feature tier has no row for the
+timeout (the integration test covers it, the fake store ignores it); the how-to §3 sentence on the
+`dcterms:` predicates and §5 on the timeout cover the cases less than the review wants; a stale
+comment in `gated_sparql.feature` about the `forbidden` row.
+
 ### D-13
 
 **Task 0.3: the archive of `graphql-read-api`.** Already done: `openspec/changes/archive/2026-12-05-graphql-read-api`

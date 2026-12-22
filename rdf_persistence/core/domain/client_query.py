@@ -77,7 +77,9 @@ def _inspect_node(node: dict, refused: frozenset[str], note: Note) -> list:
             _served(predicate, refused, note)
     # shortcut: a CONSTRUCT template only writes out what its WHERE bound (D-2), so it is not walked
     skipped = "template" if name == _CONSTRUCT else None
-    return [value for key, value in node.items() if key != skipped]
+    items = [value for key, value in node.items() if key != skipped]
+    # D-20: EXISTS keeps its translated pattern (with the filters nested in it) as an attribute, not an item
+    return [*items, *getattr(node, "__dict__", {}).values()]
 
 
 def _inspect_iri(iri: URIRef, note: Note) -> list:
