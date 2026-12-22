@@ -23,7 +23,24 @@ Accepted `DEC-` ids: none.
 | 6 | wrong anchor for `_refusing_among` | `commit_refusals.py:94`, and `aggregate_reads.py:239` for `heads` |
 | 7 | "the five paths" undefined | defined above the Invariants table |
 
-## Open at the gate
+## Re-gate after the re-shape to LARGE
+
+The owner's answer "join everything" re-shaped the EPIC (stage 4, `decisions-log.md`); a second
+plan attack was folded in, then `gate-runner` scored the whole pair again.
+
+re-gate run 1, 2026-12-22, 9.2/10, pass
+
+Its nine gaps, none blocking, folded in after the run: a Fuseki case for the `head_graph` sample
+(task 1.8); the OQ-5 exception in the spec delta, task 4.6 and the proposal's Impact; task
+numbers in "Tests moved or rewritten"; two clauses that still waited for answered questions; the
+proposal's Impact list; test ids for INV-4 and the unreadable referrer in INV-3's steps; 4.4c
+ordered after 4.4b; "D-2's counts"; task 1.7 limited to the stage-1 steps.
+
+Not checked by the re-gate: whether the SPARQL of D-1 to D-3 runs on the fake store and on
+Fuseki (tasks 1.3, 1.4, 1.8 and stage 4 test it); most line anchors (tasks 1.1 and 4.1 re-read
+them).
+
+## Open at the gate (runs 1 and 2, the MEDIUM plan)
 
 - INV-5's two new unit tests sit in the conditional task 3.2. Folded in after run 2: one line
   under the Invariants table says what INV-5 rests on when 3.2 is not taken.

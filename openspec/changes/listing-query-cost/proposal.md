@@ -37,9 +37,10 @@ archived, so this is the next step.
 
 ## Appetite
 
-**MEDIUM** (3 stages). One capability, the cost of the read queries behind listings, changes in
+**LARGE** (4 stages; MEDIUM until the re-shape of 2026-12-22, when the owner asked that rules and
+`deep` be joined too). One capability, the cost of the read queries behind listings, changes in
 four places. The largest part moves the membership filter and its access check from Python into
-the query (DEC-2). Neighbours are touched lightly: the perf lane gains budgets, the docs name
+the query (DEC-2), in two stages. Neighbours are touched lightly: the perf lane gains budgets, the docs name
 none. No route, payload or model changes.
 
 ## Solution outline
@@ -58,6 +59,9 @@ shows its figure moved.
 3. **The stream (#971).** The keyset page query of `25291d760` is made cheaper while it keeps
    counting roots. If the correct answer provably costs more, the budget is re-baselined on the
    record (DEC-4).
+4. **Rules and `deep` in the query (#963).** After stage 1: a collection's membership rule is
+   joined in the query too, and a `deep` request walks only the collections in Python, joining
+   the members of each.
 
 **Success measure.** Inputs: the profile runs `tests/perf/store/test_profile_listing.py`,
 `test_profile_referrers.py` and the stream test of `test_catalogue_budgets.py`, three runs each,
@@ -137,7 +141,8 @@ ranges, taken on a quiet machine (DEC-6), and can run any row with
 
 ## What Changes
 
-- A listing filtered with `held_by` or `not_held_by` joins the members in its query.
+- A listing filtered with `held_by` or `not_held_by` joins the members in its query, those named
+  and those a rule holds, at every depth of a `deep` request.
 - The referrers route builds only the items of the page it answers.
 - The diagnosis of a refused cascade reads rows for the first referenced root only.
 - The keyset page query of the summaries stream is made cheaper.
@@ -157,7 +162,10 @@ None.
 ## Impact
 
 - `rdf_persistence/api/entrypoints/listing_membership.py`, `rdf_persistence/persistence/services/`
-  (`listing.py`, `sparql_catalogue.py`, `referrers.py`),
-  `rdf_persistence/collaboration/services/collaboration.py`.
+  (`listing_query.py`, `sparql_catalogue.py`, `referrers.py`, `commit_refusals.py`),
+  `rdf_persistence/collaboration/services/` (`collaboration.py`, `collection_reads.py`).
 - `tests/perf/store/`: the profile runs gain budgets.
-- No dependency, API or generated artefact changes.
+- Generated: `ListPlan` gains optional fields, which also appear in the served TypeScript types
+  (accepted by the owner, `design.md` OQ-4). No dependency, route, payload or OpenAPI change.
+- A collection with a plain literal in `has_part`, a data fault, keeps the member list
+  (`design.md` OQ-5).
