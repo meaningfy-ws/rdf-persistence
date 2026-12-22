@@ -51,9 +51,10 @@ shows its figure moved.
    the collection's members inside its SPARQL query. No member list is resolved in Python or
    written into the query text. A collection of any size keeps working, and no new refusal is
    added.
-2. **Referrers and the refused cascade (#252).** The referrers route reads and judges only the
-   referrers of the page it answers. The diagnosis of a refused cascade reads rows for the first
-   referenced root and asks a yes-or-no question for the rest.
+2. **Referrers and the refused cascade (#252).** The referrers route builds the items of
+   the page it answers only; it still reads and judges every referrer, because the counts are
+   the whole answer's (DEC-3). The diagnosis of a refused cascade reads rows for the first
+   referenced root and asks one question for all the rest.
 3. **The stream (#971).** The keyset page query of `25291d760` is made cheaper while it keeps
    counting roots. If the correct answer provably costs more, the budget is re-baselined on the
    record (DEC-4).
@@ -137,7 +138,7 @@ ranges, taken on a quiet machine (DEC-6), and can run any row with
 ## What Changes
 
 - A listing filtered with `held_by` or `not_held_by` joins the members in its query.
-- The referrers route reads only the referrers of the page it answers.
+- The referrers route builds only the items of the page it answers.
 - The diagnosis of a refused cascade reads rows for the first referenced root only.
 - The keyset page query of the summaries stream is made cheaper.
 - New budget tests in the perf lane for the held listing, the referrers page and the cascade.
@@ -150,7 +151,8 @@ None.
 
 ### Modified Capabilities
 
-None: no requirement changes. The PLAN confirms it per capability when it writes the spec deltas.
+- `rp-service-api`: adds "A collection filter is joined inside the listing query" and "A referrers page builds only its own items".
+- `rp-reverse-references`: adds "A refused removal is diagnosed in two reads".
 
 ## Impact
 
