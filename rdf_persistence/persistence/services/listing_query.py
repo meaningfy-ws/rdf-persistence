@@ -32,9 +32,11 @@ from rdf_persistence.schema.services.generated.templates.rp_schema_templates imp
 
 # The aggregates of the class whose graphs are registered, that hold every filter's statement and are
 # not hidden from the caller. Used by the count and by the page, which differ in what they select.
+# The graph pattern comes before the registry: Fuseki joins as written, and the registry read first
+# scans every aggregate (D-10).
 MATCHING = """
-  GRAPH $registry { ?graph $p_kind $aggregate ; $p_owned_by ?root }
   GRAPH ?graph { ?root a ?type . VALUES ?type { $targets } $patterns }
+  GRAPH $registry { ?graph $p_kind $aggregate ; $p_owned_by ?root }
   FILTER (?graph NOT IN ($hidden))
 """
 COUNT = "SELECT (COUNT(DISTINCT ?root) AS ?total) WHERE { " + MATCHING + " }"

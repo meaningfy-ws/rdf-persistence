@@ -20,6 +20,7 @@ from rdf_persistence.iris.services.generated.rp_iris_services import (
     ServiceSettings,
 )
 from rdf_persistence.iris.services.iris import DEFAULT_IRIS, Iris
+from rdf_persistence.persistence.services.catalogue_queries import summary_query
 from rdf_persistence.persistence.services.cursor import next_cursor, position_after
 from rdf_persistence.persistence.services.generated.rp_persistence_services import (
     Condition,
@@ -477,12 +478,12 @@ BEFORE_CONTAINS = (
 )
 BEFORE_ABSENT = f"FILTER NOT EXISTS {{ ?root <{PUBLISHED}> ?root_a0 . }}"
 _BEFORE_MATCHING = (
-    "\n  GRAPH <https://example.org/t/registry> { ?graph "
+    "\n  GRAPH ?graph { ?root a ?type . VALUES ?type { <http://purl.org/ontology/bibo/Book> } "
+    f"{BEFORE_EQUAL} {BEFORE_CONTAINS} {BEFORE_ABSENT} }}\n"
+    "  GRAPH <https://example.org/t/registry> { ?graph "
     "<https://meaningfy.ws/ns/rdf-persistence#kind> "
     "<https://meaningfy.ws/ns/rdf-persistence#Aggregate> ; "
     "<https://meaningfy.ws/ns/rdf-persistence#ownedBy> ?root }\n"
-    "  GRAPH ?graph { ?root a ?type . VALUES ?type { <http://purl.org/ontology/bibo/Book> } "
-    f"{BEFORE_EQUAL} {BEFORE_CONTAINS} {BEFORE_ABSENT} }}\n"
     "  FILTER (?graph NOT IN (<https://example.org/t/a/graph>, <https://example.org/t/b/graph>))\n"
 )
 BEFORE_QUERY_WITH_HIDDEN = (
@@ -851,6 +852,17 @@ def test_the_sort_value_is_the_slots_value_or_the_graphs_stamp(view, key, expect
 def test_a_listing_by_iri_has_no_sort_value(view):
     plan = Listings(view).plan(view.get_class("Book"), list_request([]), [])
     assert plan_terms(_REGISTRY, plan).sort_value is None, "no value to bind"
+
+
+@pytest.mark.spec(none="design decision D-10")
+def test_the_summary_joins_the_page_roots_to_the_registry_by_their_owner_first(view):
+    """Fuseki reads the patterns as written: with the kind first it scans every aggregate."""
+    plan = Listings(view).plan(view.get_class("Book"), list_request([]), [])
+    joined = summary_query(_REGISTRY, plan).partition("OFFSET 0 }")[2]
+    owner_first = (
+        f"GRAPH <{_REGISTRY}> {{ ?graph <https://meaningfy.ws/ns/rdf-persistence#ownedBy> ?root ; "
+    )
+    assert joined.lstrip().startswith(owner_first), "the pattern on the bound ?root comes first"
 
 
 HELD_BY = "A listing filters by the collections that hold its aggregates"
