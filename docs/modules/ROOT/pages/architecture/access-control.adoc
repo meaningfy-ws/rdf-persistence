@@ -293,8 +293,11 @@ gate decides the tenant, and `AccessPolicy.visible_graphs` and `readable_slots` 
 The caller must read the whole tenant with no slot rule, or the endpoint refuses (404 or 403); the
 toolkit then sends the store only the graphs the caller may read, and the store answers over those
 alone, so a query text cannot name a graph outside the dataset. The tenant's provenance graph is
-sent only when nothing is hidden, since it names aggregates. A checked subset of SPARQL keeps out a
-value the HTTP API never shows (an internal slot, the relay's bookkeeping), and a test per caller
+sent only when nothing is hidden, since it names aggregates. A value the HTTP API never shows (an
+internal slot, the relay's bookkeeping) is kept out by allow-lists
+(xref:howto/gated-sparql.adoc#subset[The subset of SPARQL that runs]): the toolkit writes the query
+again from the parts it knows, sends the store only that text, and lets it name only served
+predicates, since a store answers some others with code. A test per caller
 compares the aggregates a query finds with the ones the HTTP API lists. The statements about an
 aggregate's graph IRI (who made it, who changed it, when) stay in the dataset: they are what the event
 stream already tells the same reader.

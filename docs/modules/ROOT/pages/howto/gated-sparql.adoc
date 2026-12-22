@@ -22,6 +22,10 @@ xref:howto/serve.adoc[Serve the application], with a policy file
 [#switch-on]
 == 1. Switch it on
 
+WARNING: Do not switch it on with 0.42.0: there a query can read values the model hides. A later
+version refuses those queries, and some others that 0.42.0 ran
+(xref:reference/upgrade-notes.adoc#unreleased[Upgrade notes]).
+
 The route is mounted by `install_service` when the `sparql` group of `ToolkitSettings` has
 `enabled` true. Nothing else is installed:
 
