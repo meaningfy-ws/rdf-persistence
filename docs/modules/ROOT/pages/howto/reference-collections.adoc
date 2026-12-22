@@ -371,8 +371,12 @@ reference collection. A `next_cursor` is bound to the collection as sent, not to
 moment, so a member added between two pages does not void it. The parameters are in
 xref:reference/http-api.adoc#listings[Listings and paging].
 
-*The cost of a page.* Every page resolves the membership again (the walk above) and hands the
-member IRIs to the listing query, with no cap on their number.
+*The cost of a page.* For a collection with no rule, read without `deep`, the listing query joins the
+collection's `has_part` itself: no member IRI is resolved first or written into the query. One
+difference from `members` follows: an imported member whose IRI the IRI policy does not mint is held
+by the listing. In every other case (a rule, `deep=true`, or no `has_part` IRI the caller may read)
+every page resolves the membership again (the walk above) and hands the member IRIs to the listing
+query, with no cap on their number.
 
 == Find the collections of a resource
 

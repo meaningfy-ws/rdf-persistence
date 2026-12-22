@@ -19,6 +19,13 @@ What each version asks of you beyond regenerating is in the upgrade notes,
   store is sent only the query the toolkit writes again from the checked parts, never the client's
   text. A predicate the model does not serve, accepted before, is now refused.
 
+### Changed
+- **A collection filter is joined inside the listing query** (`listing-query-cost` stage 1, #963).
+  `held_by` and `not_held_by` on a collection with no rule, read without `deep`, no longer resolve
+  the members first and write their IRIs into the query. The answers are the same, with one
+  exception: an imported member whose IRI the IRI policy does not mint is now held by the listing,
+  though `members` does not list it. `ListPlan` gains `held_join` and `excluded_join`.
+
 ## [0.42.0] - 2026-12-22
 
 ### ⚠ BREAKING
