@@ -103,9 +103,10 @@ def _inspect(node: object, refused: frozenset[str], note: Note) -> list:
 def check_client_query(text: str, *, refused_predicates: frozenset[str]) -> QueryForm:
     """The form of a client's query, or ``QueryRefused`` naming the first rule it breaks (D-2's table order)."""
     try:
-        algebra = prepare_query(text).algebra
+        query = prepare_query(text)
     except Exception:  # noqa: BLE001 - rdflib raises parse errors, translation errors and RecursionError alike
         raise QueryRefused(_NOT_A_QUERY) from None
+    algebra = query.algebra
     found: dict[int, str] = {}
 
     def note(row: int, message: str) -> None:
@@ -115,6 +116,9 @@ def check_client_query(text: str, *, refused_predicates: frozenset[str]) -> Quer
         note(2, "DESCRIBE is not run; use CONSTRUCT")
     if algebra.datasetClause:
         note(3, "the service names the dataset; remove FROM and FROM NAMED")
+    # rdflib and the store resolve a relative IRI differently; a declared base is a URIRef, else a plain ""
+    if isinstance(query.prologue.base, URIRef):
+        note(10, "BASE is not accepted; write IRIs in full or with PREFIX")
 
     stack: list = [algebra]
     while stack:

@@ -67,8 +67,8 @@ The endpoint SHALL run only `SELECT`, `ASK` and `CONSTRUCT` queries, and SHALL r
 query, before reaching the store and naming the reason: any update, a `DESCRIBE`, a query that names
 its own dataset, a request that names a dataset, a `SERVICE` call, a predicate that is a variable
 or a negated property set, a path that may match zero steps, a predicate the HTTP API never shows
-(an internal slot or the relay's bookkeeping), and an IRI of a store
-extension.
+(an internal slot or the relay's bookkeeping), an IRI of a store
+extension, and a `BASE` declaration.
 
 #### Scenario: a refused query
 - **GIVEN** an editor of a tenant with gated SPARQL switched on
@@ -85,6 +85,7 @@ extension.
     | the storage key of a stored file             | the predicate is not served     |
     | a query naming the store's union graph       | a store extension               |
     | a path of zero or more steps                 | a path that may match zero steps |
+    | a query declaring a base IRI                 | BASE is not accepted            |
 
 #### Scenario: an injection in a filter value stays a value
 - **GIVEN** an editor of a tenant with gated SPARQL switched on

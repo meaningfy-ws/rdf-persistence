@@ -103,8 +103,9 @@ B9 writes the last two, so every surface DEC-13 names answers from one policy.
   endpoint accepts `SELECT`, `ASK` and `CONSTRUCT`; it refuses, before any store call: updates,
   `DESCRIBE`, a dataset clause (`FROM`, `FROM NAMED`), `SERVICE`, a variable or a negated property
   set in a predicate position, a path that may match zero steps (`?`, `*`), a predicate REST never
-  shows (an `internal` slot, the relay's plumbing), and any IRI in the
-  store's extension namespaces (`urn:x-arq:`, `java:`, Jena's ARQ and text namespaces). So a value
+  shows (an `internal` slot, the relay's plumbing), any IRI in the
+  store's extension namespaces (`urn:x-arq:`, `java:`, Jena's ARQ and text namespaces), and a
+  `BASE` declaration. So a value
   is reached only through a predicate the query names. Rejected: everything the store accepts
   (`?s ?p ?o` or `?s <p>* ?o` reads internal values such as a stored file's key, which no REST
   read shows).

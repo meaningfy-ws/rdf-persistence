@@ -298,7 +298,7 @@ changed); the review set and the checker; GitNexus `detect_changes`; PR into `de
 
 ## 3. Fix stage: refuse `BASE` (D-28)
 
-- [ ] 3.1 `check_client_query` refuses a query that declares `BASE`. Tier unit. Layer domain. Files:
+- [x] 3.1 `check_client_query` refuses a query that declares `BASE`. Tier unit. Layer domain. Files:
   `core/domain/client_query.py`, `tests/unit/core/test_client_query.py`,
   `howto/gated-sparql.adoc`, `specs/rp-sparql-surface/spec.md`, `CHANGELOG.md`. Test first:
   TC-3.1-1, red because the query is answered as `select`. Impact: one caller,

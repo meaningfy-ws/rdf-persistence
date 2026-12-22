@@ -177,6 +177,10 @@ text`); a `POST` body that is neither `application/sparql-query` nor a form is a
 |9
 |`SELECT ?s WHERE { ?s <urn:p>* ?o }`
 |`a path that may match zero steps is not run; use +`
+
+|10
+|`BASE <http://acme.example/> SELECT ?s WHERE { ?s <p> ?o }`
+|`BASE is not accepted; write IRIs in full or with PREFIX`
 |===
 
 Rows 6 and 9 apply to a property path, and rows 5 and 7 also to each predicate at the leaves of

@@ -72,6 +72,7 @@ QUERIES = {
     "the storage key of a stored file": f"SELECT ?k WHERE {{ ?f <{FILE_KEY}> ?k }}",
     "a query naming the store's union graph": "SELECT ?s WHERE { GRAPH <urn:x-arq:UnionGraph> { ?s <urn:p> ?o } }",
     "a path of zero or more steps": "SELECT ?s WHERE { ?s <urn:p>* ?o }",
+    "a query declaring a base IRI": "BASE <urn:acme:vocab> SELECT ?o WHERE { ?s <#secret> ?o }",
     "a query of 200 bytes": "ASK { ?s <urn:p> ?o } #" + "x" * 177,
     "any query on a tenant of 3 books": BOOKS,
     "a construction of every book": f"CONSTRUCT {{ ?b <{SKOS_LABEL}> ?t }} WHERE {{ ?b <{SKOS_LABEL}> ?t }}",

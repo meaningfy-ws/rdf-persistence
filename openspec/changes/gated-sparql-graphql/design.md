@@ -104,6 +104,7 @@ order:
 | 7 | a predicate IRI (in a triple or inside a path) in `refused_predicates` | `the predicate <iri> is not served` |
 | 8 | any `URIRef` starting with one of `EXTENSION_NAMESPACES` | `the IRI <iri> names a store extension` |
 | 9 | a `MulPath` whose `mod` is `?` or `*` (a path that may match zero steps binds every node of a graph, literals included, without naming a predicate) | `a path that may match zero steps is not run; use +` |
+| 10 | the query declares a `BASE` (rdflib and Jena resolve a relative IRI under it differently, so a refused predicate could pass row 7) | `BASE is not accepted; write IRIs in full or with PREFIX` |
 
 Rows 5, 6, 7 and 9 together mean a value is reached only through a predicate the query names, so
 row 7 is enough to keep a value out. Else it answers the form from the algebra's name
@@ -449,7 +450,7 @@ SPARQL (`rp-sparql`); every answer is a REST problem (`problems.py`).
 | Body or `GET` text over `max_query_bytes` | `limited_body` / the route | as REST | 413 |
 | `POST` of another media type | the route | as REST | 415 |
 | `default-graph-uri` or `named-graph-uri` in the request | the route | `QueryRefused` | 400 |
-| Not a query; an update; `DESCRIBE`; `FROM`; `SERVICE`; variable predicate; negated set; refused predicate; extension IRI | `check_client_query` (D-2 rows 1-8) | `QueryRefused` | 400 with the row's message |
+| Not a query; an update; `DESCRIBE`; `FROM`; `SERVICE`; variable predicate; negated set; refused predicate; extension IRI; `BASE` | `check_client_query` (D-2 rows 1-10) | `QueryRefused` | 400 with the row's message |
 | `Accept` admits neither the form's type nor `*/*` | `answer` step 2 | `NotAcceptable` | 406 |
 | `max_concurrent` queries running | `answer` step 3 | `StoreUnavailable` | 503 |
 | More readable aggregates than `max_graphs` | `dataset` | `QueryRefused` | 400 |

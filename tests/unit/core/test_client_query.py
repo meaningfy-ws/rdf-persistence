@@ -11,7 +11,7 @@ pytestmark = pytest.mark.spec(
 )
 
 RP = "https://meaningfy.ws/ns/rdf-persistence#"
-REFUSED = frozenset({f"{RP}fileKey", f"{RP}pendingSince"})
+REFUSED = frozenset({f"{RP}fileKey", f"{RP}pendingSince", "urn:acme:vocab#secret"})
 PREFIXES = f"PREFIX rp: <{RP}> PREFIX prov: <http://www.w3.org/ns/prov#> PREFIX dcterms: <http://purl.org/dc/terms/> "
 
 NOT_A_QUERY = "only a SPARQL SELECT, ASK or CONSTRUCT query is run"
@@ -21,6 +21,7 @@ NO_SERVICE = "SERVICE is not run"
 NO_VARIABLE = "a predicate must be an IRI, not a variable"
 NO_NEGATION = "a negated property set is not run"
 NO_ZERO_STEPS = "a path that may match zero steps is not run; use +"
+NO_BASE = "BASE is not accepted; write IRIs in full or with PREFIX"
 
 
 def not_served(name: str) -> str:
@@ -165,6 +166,18 @@ CORPUS = [
         f"FILTER EXISTS {{?q <{RP}fileKey> ?w}}}}}}}}}}",
         not_served("fileKey"),
     ),
+    # TC-3.1: rdflib leaves <#secret> relative under an opaque BASE, where Jena resolves it
+    (
+        "24-base-opaque",
+        "BASE <urn:acme:vocab> SELECT ?v WHERE { GRAPH ?g { ?s <#secret> ?v } }",
+        NO_BASE,
+    ),
+    ("24-base-after-prefix", f"{PREFIXES} BASE <urn:acme:vocab> SELECT * WHERE {{ {T} }}", NO_BASE),
+    ("24-base-lower-case", f"base <urn:acme:vocab> SELECT * WHERE {{ {T} }}", NO_BASE),
+    ("24-base-unused", f"BASE <http://acme.example/> ASK {{ {T} }}", NO_BASE),
+    ("24-base-empty", f"BASE <> SELECT * WHERE {{ {T} }}", NO_BASE),
+    ("24-prefix-only", f"{PREFIXES} SELECT * WHERE {{ {T} }}", S),
+    ("24-base-literal", 'SELECT * WHERE { ?s <ex:p> "BASE" }', S),
 ]
 
 
