@@ -185,9 +185,9 @@ class FakeStore(Instrumented):
         except ParseException as error:
             raise BadQuery(str(error)) from error
         if result.graph is not None:  # only a CONSTRUCT (or DESCRIBE) answers a graph
-            body, media = cast(Graph, result.graph).serialize(format="turtle").encode(), TURTLE
+            body, media = cast(Graph, result.graph).serialize(format=TURTLE).encode(), TURTLE
         else:
-            body, media = cast(bytes, result.serialize(format="json")), _RESULTS_JSON
+            body, media = cast(bytes, result.serialize(format=_RESULTS_JSON)), _RESULTS_JSON
         if len(body) > max_bytes:
             raise QueryRefused(f"the answer passed {max_bytes} bytes")
         return body, media
