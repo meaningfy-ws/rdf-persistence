@@ -1,34 +1,35 @@
 > Derives from: EPIC `oversized-modules` (proposal.md); `split-the-themes` D-1 (the split rule) and its
-> DEC-4, DEC-7, DEC-15. Decisions DEC-1 to DEC-11 are the EPIC's
+> DEC-4, DEC-7, DEC-15 (archived 2026-12-21). Decisions DEC-1 to DEC-11 are the EPIC's
 > ([proposal.md#key-decisions](proposal.md#key-decisions)); D-1 to D-9 below are the PLAN's. Clarity
-> gate: [evidence/clarity-gate.md](evidence/clarity-gate.md). No open question: the owner answered
-> on 2026-12-22 (DEC-9 `Session` breaks, DEC-10 `ServiceKit` stays listed, DEC-11 MEDIUM).
+> gate: [evidence/clarity-gate.md](evidence/clarity-gate.md). The owner answered on 2026-12-22
+> (DEC-9 `Session` breaks, DEC-10 `ServiceKit` stays listed, DEC-11 MEDIUM); one question is open,
+> OQ-4, with a default the PLAN follows.
 
 ## Context
 
-Read on `origin/develop` at `14f0666a7` (2026-12-21). `floor` is what the module measures with every
-docstring cut to its first line (`temp/est.py`, an `ast` count of the lines each multi-line docstring
-holds beyond its first); it is the least a docstring trim alone can reach.
+Read on `origin/develop` at `17cbe10a5` (2026-12-22); D-8 re-reads each row on its stage's day.
+`floor` is what the module measures with every docstring cut to its first line; the method and the
+figures are in [evidence/measurement.md](evidence/measurement.md).
 
 | Module | Lines | Floor | What it is today |
 |---|---|---|---|
-| `persistence/services/session.py` | 685 | 392 | `Session`: 40 public delegates to `SessionParts`, `KeyReads`, `Outbox`; `open_session` (69 lines); a 20-keyword constructor |
+| `persistence/services/session.py` | 698 | 396 | `Session`: 41 public delegates to `SessionParts`, `KeyReads`, `Outbox`; `open_session` (69 lines); a 20-keyword constructor |
 | `api/entrypoints/kit.py` | 658 | 443 | `ServiceKit`: about 35 public delegates to `KitEvents`, `KitAccess`, `KitTenants`, `KitFiles`, `KitLookup`, `KitWrites`, `KitCollaboration`, `CallerSessions`; a 135-line constructor |
-| `api/services/aggregates.py` | 563 | 455 | `Aggregates`: seven public methods and eleven private helpers of four responsibilities |
+| `api/services/aggregates.py` | 548 | 440 | `Aggregates`: seven public methods and eleven private helpers of four responsibilities |
 | `api/entrypoints/problems.py` | 408 | 376 | the kinds table and its constants (`:43-175`), the builders and the handlers (`:178-408`) |
 | `api/services/documents.py` | 315 | 197 | `Documents`: a face over six parts already; 118 lines of delegate docstring |
 | `api/entrypoints/kit_wiring.py` | 308 | 304 | `KitParts` (`:91-124`), three helpers (`:127-147`), `wire` (`:150-308`) |
-| `api/entrypoints/service.py` | 301 | 147 | `install_service` (a 154-line docstring) and `require_same_principals` (`:293-301`) |
 
-- Importers of the moved names are found by `ast-grep` and Grep on the stage's day (D-8). Known: the
-  one importer of `require_same_principals` is `api/entrypoints/mcp_server.py:20`; `open_session`
-  has 60 files that mention it, the root name and its lazy-module row among them
+`service.py` is 300 lines and out of `CEILINGS` (`public-faces` stage 2): it left the EPIC (DEC-6).
+
+- Importers of the moved names are found by `ast-grep` and Grep on the stage's day (D-8). Known:
+  `open_session` has 60 files that mention it, the root name and its lazy-module row among them
   (`rdf_persistence/__init__.py`, `tests/fixtures/public-surface.json`).
 - `Session` is constructed directly by about 20 tests (`Session(store, database=..., ...)`): its
   constructor is public, and no stage changes it.
 - `Documents`, `Session` and `ServiceKit` are faces already (`split-the-session` B4,
   `split-the-api-kit` B6): this EPIC does not make them; it takes out what still makes them long.
-- None of the seven modules is an input of an `rp-manifest.json` (`library_interface.READING` lists
+- None of the six modules is an input of an `rp-manifest.json` (`library_interface.READING` lists
   `schema.py`, `schema_structure.py`, `vocabulary.py`, `artifacts.py`, `sparql.py`, `layout.py`,
   `list_parameters.py`): no stage runs `make generate`.
 - `tests/unit/persistence/test_session_face.py` and `tests/unit/api/test_api_faces.py` pin faces
@@ -36,9 +37,10 @@ holds beyond its first); it is the least a docstring trim alone can reach.
 
 ## Goals / Non-Goals
 
-**Goals:** `problems`, `kit_wiring`, `service`, `documents` and `aggregates` at or under 300 lines
-and out of `CEILINGS`; `session` at or under 300 by the outbox break (DEC-9); `kit` as short as a
-non-breaking trim makes it, listed at that count (DEC-10); each stage green on its own.
+**Goals:** `problems`, `kit_wiring`, `documents` and `aggregates` at or under 300 lines
+and out of `CEILINGS`; `session` as short as the outbox break (DEC-9) makes it, about 325, listed at its measured count
+unless OQ-4 is answered B; `kit` as short as a non-breaking trim makes it, listed at that count
+(DEC-10); each stage green on its own.
 
 **Non-Goals:** the EPIC's no-gos; the layers of the generator (DEC-4); a new public interface.
 
@@ -64,24 +66,23 @@ Three things are this EPIC's:
 
 ### D-2
 
-**Stage 1, the four small modules.** Four independent moves, one PR, the tasks in parallel on
+**Stage 1, the three small modules.** Three independent moves, one PR, the tasks in parallel on
 disjoint files. Estimates are from source ranges; the guard measures.
 
 | Module | Holds (from) | Est. |
 |---|---|---|
 | `kit_parts.py` (new) | `KitParts` `:91-124`; `wrapped_stores` (was `_wrapped_stores` `:127`), `body_limits` (`:137`), `context_url` (`:144`) | 85 |
 | `kit_wiring.py` (face) | `wire` `:150-308`, and its imports | 235 |
-| `problem_kinds.py` (new) | `_ROWS` `:44`, `_kind`, the nineteen constants `INVALID_TOKEN` … `PREFIX_TAKEN` `:78-96`, `KINDS` `:98`, `ERROR_KINDS` `:101`, `kind_of` `:169`, `status_kind` `:267`, and the sets only those two read (`_OF_THE_FRAMEWORK`, `_EXPLAINED`, `_REFUSAL_STATUSES` `:150-166`, if the re-read confirms) | 165 |
-| `problems.py` (face) | `WWW_AUTHENTICATE`, `BEARER`, `PROBLEMS_PATH`; `problem_for`, `in_use_problem`, `prefix_problem`, `structured_problem`, `problem_response`, `validation_detail`, `refusal_response`, `refusal_problem`, `problem_of`, `marked`, `install_problem_handlers` | 270 |
+| `problem_kinds.py` (new) | `_ROWS` `:44`, `_kind`, the nineteen constants `INVALID_TOKEN` … `PREFIX_TAKEN` `:78-96`, `KINDS` `:98`, `ERROR_KINDS` `:101`, `kind_of` `:169`, `status_kind` `:267`, and `_OF_THE_FRAMEWORK` (`:152`, read only by `status_kind`, `:269`) | 150 |
+| `problems.py` (face) | `WWW_AUTHENTICATE`, `BEARER`, `PROBLEMS_PATH`; `_EXPLAINED` (`:157`, read by `problem_for`, `:180`) and `_REFUSAL_STATUSES` (`:150`, read by `refusal_problem`, `:309`), which stay; `problem_for`, `in_use_problem`, `prefix_problem`, `structured_problem`, `problem_response`, `validation_detail`, `refusal_response`, `refusal_problem`, `problem_of`, `marked`, `install_problem_handlers` | 285 |
 | `documents.py` (face) | its delegates cut to their first sentence, text checked on `DocumentScope`, `DocumentClasses`, `PlainBodies`, `PartSettler`, `Renderer`, `BodyParser` | 230 |
-| `service_startup.py` | gains `require_same_principals` (`service.py:293-301`) and its `InvalidIri` import | 75 |
-| `service.py` (face) | `install_service`; `__all__` loses `require_same_principals` | 290 |
 
-Orders: `kit_wiring > kit_parts`; `problems > problem_kinds`; `mcp_server > service_startup`;
-`service > service_startup`. The constants of `problem_kinds` are imported by about 14 files, each
-one import line; `problems.py` imports the ones it uses. Fallbacks: `problems.py` over 300 after the
-move moves `install_problem_handlers` and `marked` to `problem_handlers.py` (about 60); `service.py`
-at 301 after the move cannot happen, since the move takes 10 lines.
+Orders: `kit_wiring > kit_parts`; `problems > problem_kinds`. The constants of `problem_kinds` are
+read by 11 files, 59 uses, most as `problems.NOT_FOUND` (`aggregate_openapi.py` 15,
+`tenant_openapi.py` 14, `file_openapi.py` 9 and others): each use changes its qualifier or import,
+with no re-export (DEC-3), a mechanical edit that task 1.2 counts. `problems.py` imports the
+constants it uses. Fallbacks: `problems.py` over 300 after the move moves `install_problem_handlers`
+and `marked` to `problem_handlers.py` (about 60); the re-read of D-8 settles the estimates.
 
 ### D-3
 
@@ -91,11 +92,11 @@ parts, each a class built with what it uses:
 
 | Module | Holds (from) | Est. |
 |---|---|---|
-| `stored_classes.py` | `StoredClasses(documents)`: `require_class` (`_require_class` `:81`), `replace_class` (`:90`), `replacement` (`:466`), `require_own_parts` (`:485`) | 75 |
-| `write_transforms.py` | `WriteTransforms(documents, transformers, require_class)`: `transforms` (`:105`), `transformed` (`:109`), `_plain` (`:155`), `_stored_model` (`:172`) | 120 |
-| `written_triples.py` | `WrittenTriples(documents)`: `triples` (`:491`), `replace_triples` (`:508`), `_completed` (`:538`), `_validated` (`:550`), `require_no_parts` (`:461`) | 115 |
-| `write_planning.py` | `Planned` (`:45`), `WritePlanning(documents, tenancy, stored_classes, transforms, triples, new_iri)`: `write_all` body (`:330`), `plan` (`:381`), `_planning_read` (`:421`), `_apply` (`:433`) | 190 |
-| `aggregates.py` (face) | the rest; `_new_iri` (`:456`) stays; `transforms` stays a public delegate (only `Aggregates` calls it today; no public member is removed) | 200 |
+| `stored_classes.py` | `StoredClasses(documents)`: `require_class` (`_require_class` `:81`), `replace_class` (`_replace_class` `:90`), `replacement` (`_replacement` `:453`), `require_own_parts` (`_require_own_parts` `:472`) | 75 |
+| `write_transforms.py` | `WriteTransforms(documents, transformers, require_class)`: `transforms` (`:105`), `transformed` (`_transformed` `:109`), `_plain` (`:153`), `_stored_model` (`:170`) | 120 |
+| `written_triples.py` | `WrittenTriples(documents)`: `triples` (`_triples` `:478`), `replace_triples` (`_replace_triples` `:495`), `_completed` (`:523`), `_validated` (after it), `require_no_parts` (`_require_no_parts` `:448`) | 115 |
+| `write_planning.py` | `Planned` (`_Planned` `:45`, public in its new module; the `HAND_WRITTEN` pin of `test_model_guard.py:139` changes with it), `WritePlanning(documents, tenancy, stored_classes, transforms, triples, new_iri)`: the `write_all` body (`:320`), `plan` (`_plan` `:371`), `_planning_read` (`:408`), `_apply` (`:420`) | 190 |
+| `aggregates.py` (face) | `__init__`, `iri_of`, `read`, `create`, `replace`, `remove` (`:182-319`, about 140 lines) and the `write_all` delegate; `_new_iri` (`:443`) stays; `transforms` stays a public delegate (only `Aggregates` calls it today; no public member is removed) | 250 |
 
 Order: `aggregates > write_planning > write_transforms | written_triples > stored_classes`.
 `write_planning` receives the other three as objects and `new_iri` as a callable (D-1). The face
@@ -108,13 +109,33 @@ added (`_replace_triples`, `_completed`, `_validated`) move whole.
 **Stage 3, `Session`.** Moves: `open_session` (`:617-685`, its 22-line docstring kept whole: it is the
 consumer's entry point) to `session_open.py` (new, about 95 with imports). Then the first-sentence
 trim of the delegates (`:174-576`), D-1.1 checking each against `SessionParts`, `KeyReads`,
-`Outbox`, `LoadedGraphs`. The face measures about 340 (floor 392 less about 50). Then the outbox
-break (DEC-9, D-9): `Session.outbox` is a public `Outbox`, built in `__init__`, and the seven
-outbox delegates go (about 50 lines): about 290.
+`Outbox`, `LoadedGraphs`. Measured with the first-sentence cut of
+[evidence/measurement.md](evidence/measurement.md): 698, less the 69 lines of
+`open_session`, less about 259 of trim, leaves about 370. Then the outbox break (DEC-9, D-9):
+`Session.outbox` is a public `Outbox`, built in `__init__` (a property of about 4 lines), and the
+eight outbox delegates go (about 6 lines each trimmed, `history` included): **about 325, not 300**.
+The break does not reach the guard alone (OQ-4); `session.py` stays listed at its measured count
+unless the owner drops a second group.
 `rdf_persistence/__init__.py`'s `_LAZY_MODULES` and `public-surface.json` change the module of
 `open_session` and nothing else. `Session` and its constructor stay in `session.py`. The
 `session-parts` contract of `.importlinter` (`:392`) names the face as the edge parts do not
-import; `session_open` is above the face.
+import; `session_open` is above the face, and the layers chain of `.importlinter` (`:346-385`) names
+`session` and gets a row for the new module. The importers of `open_session` that change their
+import line are `tenant_sessions.py`, `schema_sessions.py`, `testkit/fakes.py` and the tests that
+import it from `session`.
+
+**The break's callers** (grep of the eight names, 29 files and 88 hits at planning; the lead
+re-greps at the stage start): the library's `relay.py`, `kit_events.py`, `collaboration.py`,
+`events/services/event_stream.py` (its `Reader` protocol requires `relayed_since`; it takes the
+outbox), `api/entrypoints/sse.py` (the real `Session` reaches the `Reader`),
+`provenance/services/activity_reads.py` (`activities`); the tests and testkit that call them
+(`tests/relay_helpers.py`, `tests/feature/test_testkit_faults.py`,
+`tests/perf/store/test_profile_events.py`; the grep's file list is the done-when of task 3.6); the docs `howto/access.adoc`,
+`howto/event-driven.adoc`, `howto/iri-policy.adoc`, `howto/serve-collaboration-routes.adoc`,
+`howto/test.adoc`, `architecture/access-control.adoc`, and the docstrings of `messagebus.py` and
+`provenance.py`. A fake that satisfies `Reader` structurally passes the suite whatever the real
+`Session` does, so task 3.5 switches the callers while the delegates still exist, and task 3.7
+removes them with a test that fails if the real `Session` still has one.
 
 ### D-5
 
@@ -137,7 +158,7 @@ else "has no row in LAYOUT"), `test_lazy_exports.py` (`HEAVY`), `test_model_guar
 **The face tests.** Each stage's first task records, before the move, the public members of its
 faces with `face_of` (`tests/face_helpers.py`) and checks them after. `Session` and `ServiceKit`
 extend `test_session_face.py` and `test_api_faces.py`; `Aggregates`, `Documents`, the problems
-module, `kit_wiring.wire` and `install_service` get a case in a new `tests/unit/api/test_oversized_faces.py`
+module and `kit_wiring.wire` get a case in a new `tests/unit/api/test_oversized_faces.py`
 (one module, one table). A face test fails on a changed or missing member, and on a moved name still
 in a face's `__all__`.
 
@@ -155,30 +176,31 @@ the owner; `kit.py` is the one the owner already chose to keep (D-9).
 
 | Stage | Answer | What the PLAN does |
 |---|---|---|
-| 3 `Session` | DEC-9, break | `Session.outbox` is the public `Outbox` part, built in `__init__`; the seven delegates go; callers change (`relay.py`, `kit_events.py`, the tests, `howto/access.adoc`); the break is its own `feat!` PR after the stage's move PR, with a CHANGELOG migration note, as `Tenancy`'s. `CEILINGS` loses `session.py` in that PR |
+| 3 `Session` | DEC-9, break | `Session.outbox` is the public `Outbox` part, built in `__init__`; the eight delegates go (`history` included, DEC-9); callers change (`relay.py`, `kit_events.py`, `collaboration.py`, the tests, `howto/access.adoc`); the break is its own `feat!` PR after the stage's move PR, with a CHANGELOG migration note, as `Tenancy`'s. The face lands at about 325 (D-4): `CEILINGS` keeps `session.py` at the measured count, the reason beside it (OQ-4 default A; B re-plans task 3.7) |
 | 4 `ServiceKit` | DEC-10, no break | `CEILINGS` keeps `kit.py` at its measured count, with the reason beside it; a later EPIC owns the group-wide break |
 
 ## Invariants
 
-*Proposed by the planner, not confirmed by the owner.* The EPIC writes no data; the rows are the
-behaviours a move must keep, and each path is the call that reaches the moved code.
-
-| Id | Invariant | Example | Write paths that can break it | Test |
-|---|---|---|---|---|
-| INV-1 | A face keeps every public member's name, kind and parameters | holds: `Session.find(cls, **equals)` after the move; breaks: `find` loses `**equals` | create: none; update: none; replace: none; delete: none; bulk or import: none; internal: none (a face changes by an edit of its source, not by a write) | the face test of D-7, one table row per face |
-| INV-2 | A write through the moved code is all or nothing, guarded in the same order | holds: a stale `replace` raises `Conflict` before `require_references`; breaks: the planning pass runs the transform after the guard | create: `Aggregates.create`; update and replace: `Aggregates.replace`; delete: `Aggregates.remove`; bulk or import: `Aggregates.write_all`, `Session.load_graph`; internal: `Session.mark_relayed` | the unchanged suite, by name: `test_write_all.py`, `test_write_round_trips.py`, `test_aggregates_completed.py`, `test_session_transaction.py`, `test_session_loaded_graphs.py`, `test_pending_mark.py`, each green before and after the stage |
-| INV-3 | A problem answer is the same bytes: type, title, status, detail, headers | holds: a missing aggregate answers `404 not-found` with no detail; breaks: `NOT_FOUND` imported from a module that builds `409` | none of the six: the problems module answers, it does not write | the unchanged suite, by name: `tests/unit/api/test_problems.py` and `test_problem_of.py`, the feature tests that assert a problem, and a table of the 19 kinds' slug, title and status (task 1.2) |
+None: this EPIC adds no stored fact and changes no write path; DEC-3 holds every behaviour in
+place, so the facts that must stay true are the ones the specs already state (`rp-aggregate-store`,
+the atomic write; `rp-problem-details`, the answer's type, title and status; `rp-package-boundaries`,
+a face keeps its members), cited and not restated. What proves a move changed nothing is
+D-7's face tests, the unchanged suites each task names (`test_write_all.py`,
+`test_write_round_trips.py`, `test_aggregates_completed.py`, `test_session_transaction.py`,
+`test_session_loaded_graphs.py`, `test_pending_mark.py`, `test_problems.py`, `test_problem_of.py`),
+green before and after the stage, and the call-order test of task 2.1.
 
 ## Error matrix
 
-| Situation | What happens | Row |
-|---|---|---|
-| A stage's face measures over 300 after its fallbacks | the task stops; the lead asks the owner (but `kit.py`, kept by DEC-10) | D-1.2, D-9 |
-| A moved name still imported from the old path | `ImportError` in the suite; the importer is fixed in the same task | DEC-3 |
-| A trimmed docstring's sentence is on no part | the task's accept line fails: the sentence is added to the part | D-1.1 |
-| `public-faces` landed first and `service.py` is at or under 300 | task 1.4 drops; its `CEILINGS` entry is already gone | RISK-2 |
-| `model-extension` still holds `session.py` or `kit.py` | the stage does not start (Starts after) | RISK-1 |
-| `make check-architecture` fails: a part imports its face | the part takes a callable (D-1) | D-1 |
+| Situation | Found by | What happens | Row |
+|---|---|---|---|
+| A stage's face measures over 300 after its fallbacks | `test_module_size.py` | the task stops; the lead asks the owner (but `kit.py`, kept by DEC-10, and `session.py`, kept by OQ-4's default) | D-1.2, D-9 |
+| A moved name still imported from the old path | the suite (`ImportError`) | the importer is fixed in the same task | DEC-3 |
+| A trimmed docstring's sentence is on no part | the task's accept line (D-1.1 check) | the sentence is added to the part | D-1.1 |
+| `public-faces` edits `kit.py` or `api/__init__.py` between planning and a stage | the D-8 re-read at the stage start | a row moved by more than 40 lines goes back to the planner | RISK-2 |
+| A caller of an outbox delegate is missed by the break | the suite (`AttributeError`) and `make typecheck` | the caller is fixed in the same task | RISK-5 |
+| `make check-architecture` fails: a part imports its face | `make check-architecture` | the part takes a callable (D-1) | D-1 |
+| A test patches a moved name at its old module path | the suite (`AttributeError` on `patch`) | the patch target changes in the same task | RISK-4 |
 
 ## Anti-patterns
 
@@ -192,18 +214,19 @@ behaviours a move must keep, and each path is the call that reaches the moved co
 
 ## Risks
 
-- **RISK-1 `model-extension` edits `session.py` and `kit.py` under the split.** Likely if the order
-  is ignored; costly (every line moves). Mitigate: Starts after `model-extension` archived; the
-  lead checks that before stage 3 and 4 (D-8).
-- **RISK-2 `public-faces` edits `service.py` and its imports.** Possible; cheap. Mitigate: the second
-  to land rebases; task 1.4 drops if the file is already at or under 300 (error matrix).
+- **RISK-1 A change lands on `session.py` or `kit.py` between planning and its stage.** `model-extension`
+  did (it is archived, and this PLAN's counts include it). Possible again; costly (every line
+  moves). Mitigate: D-8's re-read at each stage start; a file edited by a merged change goes back
+  to the planner.
+- **RISK-2 `public-faces` edits `kit.py`, `kit_arguments.py` or `api/__init__.py`.** Possible; cheap.
+  Mitigate: the second to land rebases; D-8 re-reads the rows (error matrix).
 - **RISK-3 A trim loses an exception sentence** the API reference printed from the face. Possible;
   moderate. Mitigate: D-1.1, and the regenerated `python-api.adoc` diffs only where a first
   sentence changed.
 - **RISK-4 A move changes a patch target** (`patch("…problems.kind_of")`). Likely in tests that patch
   by module path; cheap. Mitigate: DEC-3 allows a test to change a patch target; the stage's first
   task greps for `patch(` and `monkeypatch.setattr` on the moved names.
-- **RISK-5 The outbox break (DEC-9) breaks the first consumer's calls** to the seven delegates, if
+- **RISK-5 The outbox break (DEC-9) breaks the first consumer's calls** to the eight delegates, if
   it makes any. Likely low (they serve the relay and the bus, and `howto/access.adoc`); moderate if
   it does. Mitigate: the break is a `feat!` PR of its own after the stage's move PR, with a CHANGELOG
   migration note (old call → `session.outbox.<name>`); the consumer's repository is not read from

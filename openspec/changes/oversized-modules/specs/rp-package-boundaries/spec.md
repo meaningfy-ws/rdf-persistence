@@ -5,8 +5,8 @@
 A module that `oversized-modules` split SHALL keep its face at its old path, each public member
 keeping its name and signature, and each concern it held SHALL live in a part of at most 300 lines.
 A face SHALL compose its parts and no part SHALL import its face outside `TYPE_CHECKING`. A moved
-name SHALL be imported from its part, never re-exported. The face SHALL hold at most 300 lines, but
-a face the owner chose to keep longer SHALL be listed in the size guard, measured, with the reason.
+name SHALL be imported from its part, never re-exported. The face SHALL hold at most 300 lines; a
+face kept longer SHALL be listed in the size guard at its measured count, with the reason.
 
 #### Scenario: a face keeps its members
 - **GIVEN** the names, kinds and parameters of the public members of a face, recorded before its split
@@ -34,4 +34,4 @@ a face the owner chose to keep longer SHALL be listed in the size guard, measure
 
 #### Scenario: the size guard after the last stage
 - **WHEN** the size check runs after the last stage of `oversized-modules`
-- **THEN** `problems.py`, `kit_wiring.py`, `service.py`, `documents.py` and `aggregates.py` and `session.py` are not listed with a ceiling, and `kit.py` is the only entry left, at its measured count with the reason beside it
+- **THEN** `problems.py`, `kit_wiring.py`, `documents.py`, and `aggregates.py` are not listed with a ceiling, and `session.py` and `kit.py` are each listed at their measured count with the reason beside it
