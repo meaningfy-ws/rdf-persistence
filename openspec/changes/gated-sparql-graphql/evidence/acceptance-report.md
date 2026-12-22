@@ -1,8 +1,8 @@
 # Acceptance report: gated SPARQL and GraphQL (`gated-sparql-graphql`)
 
-Written 2026-12-22 by the team lead, on `develop` after both stages; updated the same day after fix
-stage 3. **Verdict: ready for acceptance. Every criterion passes**, with one limit on how far the
-SPARQL check is proven (section 8).
+Written 2026-12-22 by the team lead; updated the same day after fix stages 3 and 4. **Verdict: every
+criterion passes on `develop`, for every route tried. It does not pass in the released 0.42.0:** that
+release carries the stage 3 check, which lets a SPARQL query read values REST never shows.
 
 ## 1. In short
 
@@ -10,23 +10,32 @@ The toolkit answered only its ordinary web (REST) interface. It now has two more
 endpoints, both off until a deployment switches them on. SPARQL (the query language of RDF data)
 lets a person who may read a whole tenant (one customer's data space) ask questions across
 documents, including who changed what. GraphQL (a query language for web clients) reads a document
-and the documents it refers to in one request. Both use the same access rules as REST. The first
-version of this report found a way for a SPARQL query to read a value REST never shows; you rejected
-on it, and the fix stage closed it together with five further ways found while fixing.
+and the documents it refers to in one request. Both use the same access rules as REST.
+
+**Act on this:** do not switch SPARQL on with 0.42.0. The fix (stage 4) is merged into `develop` and
+is in no release yet. In 0.42.0 the endpoint is off by default.
 
 ## 2. What was done
 
 - Stage 1, the SPARQL endpoint: [PR 1182](https://github.com/meaningfy-ws/rdf-persistence/pull/1182).
 - Stage 2, the GraphQL endpoint: [PR 1183](https://github.com/meaningfy-ws/rdf-persistence/pull/1183).
-- Stage 3, the fix of the SPARQL check: [PR 1186](https://github.com/meaningfy-ws/rdf-persistence/pull/1186).
+- Stage 3, `BASE` and five further ways past the SPARQL check:
+  [PR 1186](https://github.com/meaningfy-ws/rdf-persistence/pull/1186).
+- Stage 4, the check rebuilt on lists of what is allowed:
+  [PR 1188](https://github.com/meaningfy-ws/rdf-persistence/pull/1188).
+
+PR 1184 (this report after stage 3, saying every criterion passed) was merged, and 0.42.0 was
+released ([PR 1041](https://github.com/meaningfy-ws/rdf-persistence/pull/1041)), before stage 4
+was merged.
 
 ## 3. How it was done
 
-For SPARQL, the query is sent unchanged to the database together with the list of the data sets
-(graphs) the caller may read, after a check that refuses writes and ways round that list. For
-GraphQL, the shape of the answers is built from the data model at start-up, and every document is
-read through the same access check as REST. Each stage had tests first, code and security review and
-an independent check.
+For SPARQL, the toolkit cuts the client's text into the pieces it knows, writes the query again from
+them, checks it, and sends the database only that text with the list of data sets (graphs) the
+caller may read. A query may name only the properties the data model serves and those of the
+change history. Anything on no list is refused. For GraphQL, the shape of the answers is built from
+the data model at start-up, and every document is read through the same access check as REST. Each
+stage had tests first, code and security review and an independent check.
 
 ## 4. Decisions to vet
 
@@ -41,13 +50,14 @@ These were taken during delivery. "D-n" numbers are entries in
 | D-16: a very large SPARQL query (about 100 patterns) is refused by the query reader's own limit. | Keep; the how-to says so |
 | D-23: in GraphQL a hidden referenced document reads as empty with an error, and whole numbers are limited to 32 bits. | Keep; fix the number limit in the follow-up |
 | D-20: five weaker findings on SPARQL were left unfixed. One of them, `BASE`, is now fixed (D-28). | Keep the other four for the follow-up |
-| D-29: the fix refuses more than you asked: `BASE`, and also some rarely needed ways of writing a query (short relative addresses, character codes, escaped names, and some patterns in an existence test outside a filter). A client writing these gets a refusal that says why. | Keep |
+| D-30 (replaces D-29): the database never reads the client's text. Names with accents or other non-ASCII letters, character codes and `BASE` are refused, as are functions other than the basic type conversions. | Keep |
+| D-31: a query may name only properties the model serves and those of the change history. Data stored under any other property, and all map-location (GeoSPARQL) queries, are refused. It was agreed while the endpoint was unreleased; 0.42.0 has since released it without this rule, so the next release refuses some queries 0.42.0 accepts. | Keep, and say so in the release notes (the change log already does) |
 
 ## 5. Demo and assessment
 
 **What was run.** The toy library (the toolkit's example model) with both endpoints switched on,
 over a real Fuseki database (the graph database the toolkit uses), by a temporary script that was
-not committed.
+not committed. This was after stage 2.
 
 **What was seen.**
 
@@ -58,24 +68,32 @@ not committed.
 - A query with a free property position and a write were refused; a GraphQL write was refused.
 - With both switched off, both addresses answered "not found".
 
-**The failure found, and its fix.** The toolkit checks a query's text with one reader and the
-database reads the same text with another. Where the two disagreed, a hidden value passed. The first
-case was a declared base address of the `urn:` kind. Review and attack tests in stage 3 then found
-five more, among them ones that reached the toolkit's own internal properties and made the database
-call another server. All six are now refused; 26 attack queries run against a real Fuseki, and none
-gets through. The demo above was not re-run after stage 3; the SPARQL feature tests pass. The
-endpoint is off by default and in no release (latest: 0.41.0).
+The demo was not re-run after stages 3 and 4; the SPARQL feature tests pass.
 
-**Against the plan.** "DEC-n" numbers are the key decisions in [the proposal](../proposal.md).
+**The two failures found, and their fixes.**
+
+1. The toolkit checked a query's text with one reader and the database read the same text with
+   another; where they disagreed, a hidden value passed (a declared base address, then five more
+   ways). Stage 3 refused all six.
+2. Stage 4's review found that a stock Fuseki computes some ordinary-looking properties by its own
+   code (`rdfs:member`, the GeoSPARQL relations), and so reads hidden values without the query
+   naming them. **This is what 0.42.0 ships.** It matters where a model hides such data: an internal
+   numbered-list entry (`rdf:_1` and so on) or a hidden map coordinate. No model in this repository
+   does; a consumer's model was not checked.
+
+Every way found is now a test, and the attack queries against a real Fuseki all fail.
+
+**Against the plan**, on `develop`. "DEC-n" numbers are the key decisions in
+[the proposal](../proposal.md).
 
 | Criterion | Evidence | Result |
 |---|---|---|
 | Need: query data and audit across documents in SPARQL | demo; parity tests | pass |
 | Need: one GraphQL request reads a document and its references | demo; `graphql_read.feature` | pass |
-| Need and no-go: nothing shows what REST hides; no internal value | stage 3 attack tests on Fuseki | pass for every route tried (section 8) |
+| Need and no-go: nothing shows what REST hides; no internal value | stages 3 and 4 attack tests on Fuseki | pass for every route tried (section 8); fails in 0.42.0 |
 | DEC-1: the earlier GraphQL plan absorbed | archived 2026-12-05; scenarios in the new specification | pass |
 | DEC-2, DEC-3: the database gets only the readable graphs | stage 1 tests on Fuseki and unit tests; demo | pass |
-| DEC-4: only a checked subset of queries, so no hidden value is reached | unit cases and stage 3 attack tests | pass for every route tried (section 8) |
+| DEC-4: only a checked subset of queries, so no hidden value is reached | unit cases, comparison and attack tests | pass for every route tried (section 8); fails in 0.42.0 |
 | DEC-5: off by default; whole-tenant readers only | route tests; demo | pass, as amended by D-18 |
 | DEC-6: time, size, graph count and concurrency bounded | settings and limit tests | pass; the time limit is the database's, not a total for the transfer |
 | DEC-7, DEC-8: optional library; schema built from the model; no writes | dependency and schema tests; demo | pass |
@@ -83,32 +101,28 @@ endpoint is off by default and in no release (latest: 0.41.0).
 | DEC-10: one set of error answers | route tests | pass, with three cases answering "internal error" (section 7) |
 | DEC-11: addresses per tenant, absent when off, no access decision in them | route and layer tests; demo | pass |
 | DEC-12: one new database method | type check and tests | pass |
-| DEC-13: two stages | PRs 1182 and 1183; stage 3 added by your rejection | pass |
+| DEC-13: two stages | PRs 1182 and 1183; stages 3 and 4 added after your rejection and hold | pass |
 | No-gos: no writes, no cross-tenant query, no new client or schema files | refusal tests; demo | pass |
 | No-go: REST unchanged | REST tests; only the GraphQL request shape added to the published component list | pass |
 | No-gos: no consumer terms; earlier plan's folder not edited | documentation check | pass |
 | Appetite MEDIUM, two stages; documentation and specifications | how-tos for both; `make check-docs` passed | pass |
 
-The full test run on this PR's head commit is recorded in the PR body. The container tests were not
-re-run here, as no database adapter changed since stage 1 ran them.
-
-**Files both stages changed** were read together after the merge: documentation, change log,
-settings pages and wiring agree. One code comment in `.importlinter` (the layer rules) still says
-stage 2 is to come.
+The full local test run passed on the head of PR 1188, after `develop` (with 0.42.0) was merged into
+it. The container tests were not re-run, as no database adapter changed since stage 1 ran them.
 
 ## 6. Measurements
 
 - Graphs per query (limit 5000): 1000 took 0.03 to 0.05 s, 5000 took 0.14 to 0.47 s.
 - A runaway query with a 1 s limit was stopped within 3 s.
-- A nested 14 KiB query was checked in under 0.01 s.
+- A nested 14 KiB query was checked in under 0.01 s (measured before stage 4).
 - GraphQL response time: no measure taken.
+- Random queries in stage 4, run before the property list (D-31) was added: the tester generated
+  66,560 and reported no leak; the reviewer's 1,479 were all refused.
 
 ## 7. Left open
 
-- **The limit in section 8.** The lasting remedy is to send the database a query rebuilt from what
-  was checked, not the client's own text. It is not planned.
-- From stage 3, harmless (no value is reached): two odd spellings are still accepted where they only
-  affect how a result is written, and one test file's description is out of date (D-29).
+- When a query offers two alternative properties across two data sets, Fuseki can answer "success"
+  with a cut-off answer. This is a fault of the database, seen also without the toolkit's rewriting.
 - One follow-up, not yet filed, for the findings left unfixed in stages 1 and 2 (D-20 and D-25 in
   [the design](../design.md#delivery-decisions)): no total time limit on a slow answer; no upper
   bound on the answer-size setting; a missing timeout scenario; GraphQL answers "internal error" for
@@ -122,13 +136,14 @@ stage 2 is to come.
 
 ## 8. Your answer
 
-Every criterion passes, so your standing acceptance applies once this report is merged; no answer is
-needed for that.
+Every criterion passes on `develop`, so your standing acceptance applies once this report is merged.
+If you do not accept that, answer `reject gated-sparql-graphql: <what to change>`.
 
-**Read this limit first.** The protection is a list of refused forms. Six ways past it were found in
-one day, five of them only by deliberate attack; all are closed, but nothing proves there is no
-seventh, and the two readers were not tested with random input. Before switching SPARQL on for
-callers you do not trust, consider the rebuild in section 7. If you do not accept the endpoint on
-these terms, answer `reject gated-sparql-graphql: send the database a rebuilt query`.
+**What is not proven.**
 
-Release PR 1041 was held for the failure above. That reason is gone; releasing is your call.
+- The database reads the rewritten query the same way the toolkit does.
+- The database answers no served property by its own code or by inference. A stock Fuseki was
+  tried; a differently configured one was not.
+
+**Yours to decide, apart from acceptance:** whether to release the stage 4 fix now. Until then, keep
+SPARQL switched off on 0.42.0. This report releases nothing.
