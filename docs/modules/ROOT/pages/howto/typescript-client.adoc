@@ -137,7 +137,7 @@ from pathlib import Path
 from fastapi import FastAPI
 from library.domain import generated
 
-from rdf_persistence import install_service
+from rdf_persistence.api import install_service
 from rdf_persistence.testkit import FakeFileStore, FakeIdentity, FakeStore
 
 from library.settings import settings, verifier  # your own: the same values as the real service

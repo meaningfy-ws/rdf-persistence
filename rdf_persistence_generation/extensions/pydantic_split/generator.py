@@ -34,6 +34,7 @@ from rdf_persistence_generation.extensions.pydantic_split.aliases import (
     drop_imports,
     import_type_checking,
 )
+from rdf_persistence_generation.extensions.pydantic_split.faces import face_imports, face_of
 from rdf_persistence_generation.extensions.pydantic_split.fields import (
     internal_attribute,
     python_import,
@@ -45,7 +46,6 @@ from rdf_persistence_generation.extensions.pydantic_split.modules import (
     RpModule,
     base_model_module,
     metamodel_module,
-    public_package,
     target_module,
 )
 from rdf_persistence_generation.extensions.pydantic_validators import with_validators
@@ -86,9 +86,7 @@ class SplitPydanticGenerator(PydanticGenerator):
         if source.parent == METAMODEL_DIR:
             return metamodel_module(schema, toolkit=self.toolkit)
         if not self.toolkit and is_toolkit_technical(source):
-            return (
-                public_package()
-            )  # a toolkit technical class, imported as the package exports it (PD-2)
+            return face_of(schema)  # a toolkit technical class, imported from its face (PD-2)
         if annotation_text(schema, GenerationAnnotation.PYTHON_PACKAGE) is not None:
             return target_module(schema)  # a module of another target (PD-3)
         raise SchemaGenerationError(
@@ -131,7 +129,7 @@ class SplitPydanticGenerator(PydanticGenerator):
         if (
             not self.toolkit
         ):  # the root imports every class of its closure; only the exported ones exist (PD-2)
-            drop_imports(module.python_imports, unexported_technical(sv), only=public_package())
+            face_imports(module.python_imports, unexported_technical(sv))
         self.class_names = list(module.class_names)
         if not self.in_cycle:
             return module

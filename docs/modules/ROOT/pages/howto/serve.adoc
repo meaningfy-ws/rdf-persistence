@@ -1,7 +1,7 @@
 = Serve the application
 :description: Serve the generated API with FastAPI: the routes, the representations and the composition root.
 :page-quadrant: how-to
-:page-checked: 2026-12-09
+:page-checked: 2026-12-22
 :page-aliases: user-manual/serve.adoc
 
 _How do I serve it over HTTP?_
@@ -31,8 +31,8 @@ from rdf_persistence import (
     ServiceSettings,
     Store,
     TokenVerifier,
-    install_service,
 )
+from rdf_persistence.api import install_service
 
 from library.domain import generated
 
@@ -90,7 +90,8 @@ def build_library_app(
 `rules` is the path of the roles file: pass the path, and `install_service` loads it. Pass an
 `AccessRules` built with `load_role_definitions` only when you change the definitions in code
 before the service reads them. The file names here are those `rp-uml2linkml` writes; a
-hand-written file may have any name.
+hand-written file may have any name. A first project may leave `rules` out: the default gives
+`settings.creator_role` every action on its tenant, and start-up logs a warning that it is in use.
 
 `migrations` is the folder of your migration files. At start-up the service brings every database
 to the version the schema runs, before it serves. A tenant whose migration failed is set aside:
@@ -270,7 +271,8 @@ and set `kit.bus`; see xref:howto/event-driven.adoc[React to changes with comman
 [#smallest]
 == The smallest composition root
 
-The shortest call serves a schema with no workflow and the roles file as `rules`:
+The shortest call serves a schema with no workflow and the roles file as `rules` (a first project
+leaves `rules` out and takes the default, with a warning):
 
 [source,python]
 ----

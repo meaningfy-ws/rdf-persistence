@@ -6,7 +6,8 @@ from pathlib import Path
 from fastapi import FastAPI
 from library.domain import generated
 
-from rdf_persistence import DEFAULT_IRIS, JwksTokenVerifier, ServiceSettings, install_service
+from rdf_persistence import DEFAULT_IRIS, JwksTokenVerifier, ServiceSettings
+from rdf_persistence.api import install_service
 from rdf_persistence.testkit import FakeFileStore, FakeIdentity, FakeStore, TokenSigner, file_key
 
 ISSUER = "https://idp.test"  # the issuer TokenSigner signs for
@@ -38,7 +39,6 @@ kit = install_service(
     verifier=verifier,
     settings=settings,
     migrations=Path("migrations"),
-    rules=Path("library/domain/generated/library.roles.yaml"),
 )
 # end::service[]
 

@@ -5,8 +5,8 @@ from mcp import MCPError
 from mcp.types import INVALID_PARAMS
 from pydantic import BaseModel
 
-from rdf_persistence import ServiceKit
 from rdf_persistence.access.adapters.generated.callers.rp_access_callers import VerifiedCaller
+from rdf_persistence.api import ServiceKit
 from rdf_persistence.api.entrypoints.generated.settings.rp_api_settings import McpSettings
 from rdf_persistence.api.entrypoints.mcp_catalogue import (
     CREATE_AGGREGATE,

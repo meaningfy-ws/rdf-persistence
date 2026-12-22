@@ -86,7 +86,8 @@ xref:howto/tenants.adoc#create-a-tenant[Create a tenant]:
 import httpx
 from fastapi import FastAPI
 
-from rdf_persistence import Iris, JwksTokenVerifier, install_service
+from rdf_persistence import Iris, JwksTokenVerifier
+from rdf_persistence.api import install_service
 from rdf_persistence.testkit import ISSUER, FakeFileStore, FakeIdentity, FakeStore, TokenSigner
 
 signer = TokenSigner()

@@ -17,7 +17,7 @@ from fastapi import FastAPI
 from fastapi.routing import APIRoute
 from rdflib import RDF, Literal, URIRef
 
-from rdf_persistence import AccessRules, GrantSet, Problem, bootstrap, load_role_definitions
+from rdf_persistence import AccessRules, GrantSet, bootstrap, load_role_definitions
 from rdf_persistence.access.adapters.generated.callers.rp_access_callers import VerifiedCaller
 from rdf_persistence.access.domain.generated.rp_access import (
     Action,
@@ -27,6 +27,7 @@ from rdf_persistence.access.domain.generated.rp_access import (
     SlotRule,
 )
 from rdf_persistence.access.services.policy import AccessPolicy
+from rdf_persistence.api import Problem
 from rdf_persistence.api.entrypoints.generated.settings.rp_api_settings import (
     SseSettings,
     ToolkitSettings,

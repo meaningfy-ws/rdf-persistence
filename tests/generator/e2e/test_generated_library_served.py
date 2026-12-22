@@ -25,13 +25,12 @@ from rdf_persistence import (
     GrantSet,
     JwksTokenVerifier,
     S3FileStore,
-    TenantCreate,
     TenantSummary,
     ZitadelIdentity,
-    install_service,
     load_role_definitions,
     zitadel_roles_claim,
 )
+from rdf_persistence.api import TenantCreate, install_service
 from rdf_persistence.testkit import access_token
 from tests.e2e.world import Callers
 from tests.generator.e2e.generated_toy import PACKAGE, generated_toy

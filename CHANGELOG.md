@@ -11,6 +11,21 @@ What each version asks of you beyond regenerating is in the upgrade notes,
 ## [Unreleased]
 
 ### ⚠ BREAKING
+- **`feat!`: the service names move from `rdf_persistence` to `rdf_persistence.api`** (`public-faces`
+  stage 1, #860, #782, #946's name list). The root `rdf_persistence` lists the library names only;
+  the 21 service names are on the service face and importing one from the root raises
+  `ImportError`, with no alias. Before `from rdf_persistence import install_service`, after
+  `from rdf_persistence.api import install_service`; the same for `Authorised`, `LabelUpdate`,
+  `MemberPage`, `Problem`, `ProblemKind`, `ReferrerPage`, `TenantCreate`, `WriteBatch`,
+  `WriteBatchResult`, `WriteOperation`, `WriteResult`, `SseSettings`, `ToolkitSettings`,
+  `ServiceKit`, `install_mcp`, `limited_body`, `expected_version`, `matched_version`,
+  `remove_with_files` and `settings_from_env`. The generator imports a consumer's technical
+  classes from the face that exports them, so regenerate generated code (DEC-9); the testkit no
+  longer imports the service face.
+- **`rules` is optional on `install_service`** (`public-faces` stage 2, DEC-5). Left out, the
+  creator role (`settings.creator_role`) holds every action on its tenant and start-up logs one
+  warning; a first project needs no roles file. Rules you pass, an `AccessPolicy` or a path are
+  used as before. The first-api example and tutorial lose their role step.
 - **`feat!`: file uploads and content stream, and the file routes are bounded** (`file-routes-per-class`
   stage 3, #947, #948). `FileStore` gains `write_from(bucket, key, source)` and `read_into(bucket,
   key, sink)`: an adapter of your own must implement both. `kit.content` takes a binary `sink` and

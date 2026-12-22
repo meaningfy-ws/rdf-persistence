@@ -688,42 +688,6 @@ type alias
 AfterCommit = Callable[[FileCommit], Awaitable[None] | None]
 ----
 
-[#api-Authorised]
-==== Authorised
-
-class
-
-* `principal`: `str`, required
-* `agent`: `str | None`, none
-* `caller_access`: `CallerAccess`, required
-* `checked_target`: `str`, required
-* `global_roles`: `list[str] | None`, none
-
-
-....
-What a route's access check settled: the caller's principal, its access to the tenant, and the IRI of the tenant or aggregate it was checked on, which the route then acts on, and the global roles the token granted the caller.
-....
-
-[#api-expected_version]
-==== expected_version
-
-function
-
-[source,python]
-----
-expected_version(if_match: str | None) -> str
-----
-
-....
-The version an update or a delete expects, from an ``If-Match`` with one strong entity tag; no read.
-
-``*`` and lists need the current version to be matched: use ``matched_version``.
-
-Raises:
-    PreconditionRequired: The header is missing or empty, or is not one entity tag.
-    Conflict: The tag is weak, which never matches (RFC 9110 strong comparison).
-....
-
 [#api-FileChange]
 ==== FileChange
 
@@ -763,630 +727,6 @@ type alias
 ----
 FileValidator = Callable[[str | None, str, bytes], Awaitable[None] | None]
 ----
-
-[#api-install_mcp]
-==== install_mcp
-
-function
-
-[source,python]
-----
-install_mcp(app: FastAPI, kit: ServiceKit, *, verifier: TokenVerifier) -> None
-----
-
-....
-Serve the kit's schema over MCP at ``kit.toolkit.mcp.path``, after ``install_service``.
-
-``verifier`` verifies the endpoint's own tokens, those whose audience is
-``settings.mcp.resource``; the HTTP API's verifier is refused. A call acts for its token's user
-through the agent the token names, else ``settings.mcp.agent``, whose ceiling the policy must
-hold. The endpoint is a route of ``app``; its protected-resource metadata is a public ``GET``.
-
-Raises:
-    ImportError: The extra ``rdf-persistence[mcp]`` is not installed.
-    ValueError: ``settings.mcp.resource``, ``authorization_servers`` or ``agent`` is unset;
-        ``verifier`` is ``kit.verifier``, or states an audience that is not the resource; the
-        path of the resource is not ``settings.mcp.path``; the policy holds no ceiling for the
-        agent; or a route of ``app`` already answers the endpoint's path or its metadata's.
-    InvalidIri: ``verifier`` mints principals by another template than the kit's.
-....
-
-[#api-install_service]
-==== install_service
-
-function
-
-[source,python]
-----
-install_service(
-    app: FastAPI,
-    *,
-    schema: Path,
-    generated: module,
-    store: Store,
-    files: FileStore,
-    identity: Identity | None = None,
-    verifier: TokenVerifier,
-    rules: AccessRules | AccessPolicy | Path,
-    settings: ServiceSettings,
-    migrations: Path,
-    prefix: str = '',
-    id_source: Callable[[IdSpec], str] = draw_id,
-    grant_validators: Sequence[Callable[[GrantSet, GrantSet, Principal], None]] = (),
-    root_validators: Sequence[Callable[[BaseModel | None, BaseModel, Principal], None]] = (),
-    aggregate_validators: Mapping[str, Sequence[Callable[[BaseModel | None, BaseModel, Principal, AggregateReader], Awaitable[None] | None]]] = <dict>,
-    delete_validators: Mapping[str, Sequence[Callable[[BaseModel, Principal, AggregateReader], Awaitable[None] | None]]] = <dict>,
-    write_transformers: Mapping[str, Sequence[Callable[[BaseModel | None, dict[str, Any], Principal, AggregateReader], Mapping[str, Any] | None | Awaitable[Mapping[str, Any] | None]]]] = <dict>,
-    workflows: Sequence[Path] | Workflows = (),
-    bus: MessageBus | None = None,
-    stores: Mapping[str, Store] = <dict>,
-    event_bus: EventBus | None = None,
-    toolkit: ToolkitSettings | None = None,
-    refusal_problems: Iterable[type[BaseModel]] = (),
-    declined_moves: Iterable[str] = (),
-    declined_routes: Collection[str] = (),
-    declined_file_classes: Iterable[str] = (),
-    file_validators: Mapping[str, Sequence[Callable[[str | None, str, bytes], Awaitable[None] | None]]] = <dict>,
-    after_commit: Mapping[str, Sequence[Callable[[FileCommit], Awaitable[None] | None]]] = <dict>,
-    publish_behaviour: bool = True,
-) -> ServiceKit
-----
-
-....
-Serve the application's schema on ``app``: its routes, its problem responses, its start-up.
-
-``schema`` is the root LinkML file and ``generated`` the package the generator wrote for it (the
-context, frames and shapes are read from its folder). ``rules`` is the access rules, an
-``AccessPolicy`` (rules and agent ceilings), or the path of the policy file. The routes are those of the schema now, so a
-class added to it is served after a restart. Start-up creates the system database if it is
-missing, records the IRI policy or refuses to start when it differs from the recorded one
-(``IriPolicyChanged``), creates the application database, migrates the shared databases
-(``MigrationFailed`` stops the start), runs the sweep, then migrates the tenants, before the app
-serves. The policy comes first: the sweep reads the access records through it. The shared
-databases are migrated before the sweep, which decodes the access records in their current shape.
-A tenant whose migration fails is set aside: its requests answer ``503`` (``tenant-behind``) and
-the other tenants are served.
-
-``migrations`` is the folder of the application's migration files, one chain for the schema's
-``version``; the toolkit's own chain ships in the package. Both are checked here, so a bad chain
-stops the service before it serves.
-
-``prefix`` is the path the routes are mounted under; the ``Link`` header names the context at
-``settings.base`` plus that prefix, never at the ``Host`` the request came with. A request body
-may hold at most ``settings.max_body_bytes``. ``id_source`` draws the raw ids of new tenants and
-objects: for tests that need to force a clash; leave it out in a running service.
-
-``grant_validators`` and ``root_validators`` are the consumer's own rules on tenant writes: each
-refuses a write by raising ``InvalidBody`` (422), before anything is written (see ``Tenancy``).
-
-``aggregate_validators`` maps the name of a class of the schema to the rules a consumer enforces on
-the write of a root of that class, or of a class derived from it, whichever way it is written
-(see ``AggregateValidator``). A key that is not a root class of the schema, or a parent of one,
-stops the start-up (``ValueError``, naming it).
-
-``delete_validators`` maps the name of a class to the rules that refuse the removal of a root of
-that class, or of a class derived from it: each is called as ``(old, principal, reader)`` and
-refuses by raising ``Refused``, which the generic delete answers as the 409 ``refused`` problem
-with the message as its ``detail``. They run on
-every removal through a transaction, a cascade's included, and are keyed and checked like
-``aggregate_validators``.
-
-``write_transformers`` maps the name of a class of the schema to the rules that derive fields of the
-body a client sends to the generic create or replace of a root of that class, or of a class derived
-from it (see ``WriteTransformer``). A key that is not a root class of the schema, a parent of one,
-or that no class written through the generic routes is or derives from (the tenant root, a class
-the consumer writes through a session) stops the start-up (``ValueError``, naming it).
-
-``workflows`` are the paths of the workflow files, one per workflow, that the classes of the schema
-name with the ``workflow`` annotation. They are checked here, so a bad file stops the service
-before it serves. Pass a ``Workflows`` instead when you need it before the kit exists (to ask
-``for_class`` for a rule): build it over ``service_view`` of the same schema and the same rules;
-the kit re-checks it (``InvalidWorkflow`` on a mismatch) and keeps that object as ``kit.workflows``.
-
-``identity`` is the port to the identity provider's account administration (``kit.identity``). Leave
-it out when the service never administers accounts: ``kit.identity`` is then a ``NoIdentity``, whose
-every method raises ``IdentityNotWired`` (a 500 ``internal-error`` in a route).
-
-``bus`` is the message bus the commits of tenant and application databases are published to; it is
-``kit.bus``, which the consumer may also set later, once the handlers' dependencies exist.
-
-``store`` is the ``default`` store, which holds the system database and the tenants the generic
-``POST`` creates (DEC-1). ``stores`` are further stores by name; a consumer creates a tenant on one
-with ``kit.tenancy.create(..., store=name)``. A name is never ``default``, and one ``Store`` object is
-wired once. Start-up refuses (``StoreNotWired``) an access record that names a store not wired here,
-before any route is served.
-
-``event_bus`` carries the commits to the other deployments (aggregate-events). Its consumer starts
-with the app, with ``kit.receive``, and stops with it. Every commit is relayed (to the live
-subscribers too) whether or not there is an event bus.
-
-``toolkit`` holds the deployment values of the toolkit's own pieces (a fresh ``ToolkitSettings``,
-every default, unless given): the kit gives ``limits`` to its documents, mapper and restore,
-``events`` to its hub and relay, and the events route its ``sse``. The ``http``, ``jwks`` and
-``directory`` groups are for the adapters your composition root builds.
-
-``refusal_problems`` are the classes of problem a rule may refuse with, by raising ``RuleRefusal``:
-each is a subclass of ``Problem`` (else ``TypeError``, naming it). Every write that runs the rules
-(the generic create, replace and every other guarded write) answers a refusal whose problem is
-exactly one of them, at 409 or 422, as the rule built it, extra fields included; any other
-refusal is a 500 ``internal-error``, logged once. They are listed in the OpenAPI document: as
-component schemas, in the ``409`` and ``422`` of the generic create and replace, and in every
-operation's ``default``.
-
-``declined_moves`` names the served root classes under a workflow whose ``POST …/transitions`` the
-toolkit does not mount, so the consumer serves its own: the ``GET`` history stays, and a ``POST``
-with no consumer route answers 405. A consumer route added after this call that repeats the
-method and path of a route the toolkit mounted stops the start-up (``ValueError``): decline the
-move first to serve your own on its path.
-
-``declined_routes`` names the families of toolkit routes the consumer serves itself, among
-``comments``, ``assignees``, ``files`` and ``tenant-dump``: a declined family has no route and
-no OpenAPI operation. A repeated route of a family points at it in the start-up error.
-
-``declined_file_classes`` names the served root classes with the ``StoredFile`` mixin whose file
-routes (upload, content read, content replace, delete) the toolkit does not mount, so the consumer
-serves its own: no route and no OpenAPI operation for them, while the read, listing, referrers and
-collections routes stay, and every other file class keeps its file routes. A consumer route added
-after this call that repeats a file route the toolkit mounted stops the start-up (``ValueError``),
-naming ``declined_file_classes`` and ``declined_routes``. The family ``files`` of ``declined_routes``
-declines the file routes of every class.
-
-``file_validators`` maps a file class (``StoredFile``, or a class derived from it, that is or is an
-ancestor of a served root class) to ``FileValidator`` rules, called with ``(file_name, media_type,
-content)`` on every upload and bytes replacement, the most general class's first, before the bytes
-are put. A rule only refuses: ``InvalidBody`` is 422, ``RuleRefusal`` its own problem, any other
-error 500; a result other than ``None`` is a ``TypeError``. A key that is no such class is a
-``ValueError`` naming it; a rule that is not callable, a ``TypeError``.
-
-``after_commit`` maps a file class, keyed as ``file_validators`` (same errors), to ``AfterCommit``
-callbacks, called with a ``FileCommit`` (tenant, aggregate IRI, version, principal and ``change``:
-``upload``, ``replace`` or ``document``) once an upload, a bytes replacement or a document change
-is committed, the most general class's first, before the answer. A callback that raises is logged
-at ``warning`` (step ``after-commit-failed``) and the answer and the next callback are unchanged;
-a removal calls none.
-
-``publish_behaviour`` (default true) serves ``GET /shapes.ttl`` and ``GET /workflows.json``,
-public, beside the context; false mounts and describes neither.
-
-Returns the kit the routes share, for the consumer's own routes: its ``tenancy``, ``store``,
-``files`` and ``identity``, and ``require`` and ``require_aggregate``, the token and access check
-of the toolkit's routes.
-
-Raises:
-    ValueError: A class of ``refusal_problems`` is named like a component schema of the document,
-        like another listed class or like one FastAPI names (``HTTPValidationError``,
-        ``ValidationError``); or a definition it brings has one of FastAPI's two names (any
-        body) or the name of a component already there with another body; the message names
-        it. An equal shared definition is listed once.
-    ValueError: A key of ``aggregate_validators`` or ``delete_validators`` is not a root class or a parent of one.
-    ValueError: A key of ``write_transformers`` is not a root class or a parent of one, or no class
-        the generic routes write is or derives from it (the message names the key).
-    ValueError: ``stores`` has the key ``default``, or one ``Store`` object is wired under two names
-        (the default included); the message names the key.
-    ValueError: ``declined_moves`` names a class that is no served root class under a workflow;
-        the message names it.
-    ValueError: ``declined_routes`` names a family other than the four; the message names it.
-    ValueError: ``declined_file_classes`` names a class that is no served root class with the
-        ``StoredFile`` mixin (the message names the first, sorted), or any class while
-        ``declined_routes`` holds ``files``.
-    ValueError: ``event_bus`` is given and ``settings.deployment`` is empty: the deployments
-        could not tell their own messages from the others'.
-    ValueError: (at start-up) a route added after this call has the method and path (parameter
-        names aside) of a route the toolkit mounted; the message names both, and, for the move,
-        ``declined_moves``. Nothing is created before it.
-    StoreNotWired: (at start-up) an access record names a store that is not wired.
-    InvalidIri: the verifier mints principals by another ``principal_template`` than ``settings``
-        say (build it with ``iris=Iris(settings)``).
-    InvalidRoleDefinition: ``rules`` is a file that is not a valid list of role definitions;
-        the message names the entry.
-    InvalidWorkflow: A workflow file is not valid, or a class of the schema names a workflow no
-        file defines; the message names the file or the workflow and the element.
-    InvalidMigration: A chain of migration files is not valid (a fork, a gap, a file that does not
-        load); the message names the files.
-    IriPolicyChanged: (at start-up) ``settings.iri_policy`` differs from the recorded policy.
-    MigrationFailed: (at start-up) a migration of the system or the application database failed.
-    LookupError: The schema has no tenant root class, or no (or several) access record classes.
-    OSError: The generated folder lacks the context, the shapes, a frame or the OpenAPI components.
-....
-
-[#api-LabelUpdate]
-==== LabelUpdate
-
-class
-
-* `label`: `str`, required
-
-
-....
-The body that replaces the label of a tenant.
-....
-
-[#api-limited_body]
-==== limited_body
-
-function
-
-[source,python]
-----
-limited_body(request: Request, limit: int) -> bytes
-----
-
-....
-The body of the request, if it is at most ``limit`` bytes; ``limited_stream`` joined.
-....
-
-[#api-matched_version]
-==== matched_version
-
-function
-
-[source,python]
-----
-matched_version(if_match: str | None, current: Callable[[], Awaitable[str]]) -> str
-----
-
-....
-The one version a guarded write takes, from its ``If-Match``.
-
-``*`` matches any version. Otherwise the header lists entity tags: a strong ``"v"`` names ``v``,
-a weak ``W/"v"`` names nothing. One strong tag is the version, with no read; ``*`` or a longer
-list awaits ``current()`` and gives it when ``*`` or named.
-
-Raises:
-    PreconditionRequired: The header is missing, blank, or neither ``*`` alone nor entity tags.
-    Conflict: Only weak tags, or none of them names the current version.
-....
-
-[#api-MemberPage]
-==== MemberPage
-
-class
-
-* `items`: `list[Any]`, required
-* `total`: `int`, required
-* `limit`: `int`, required
-* `offset`: `int`, required
-* `hidden_count`: `int`, required
-
-
-....
-One page of the members of a collection that the caller may read, and the number of members left out because the caller may not read them. It pages by offset, so it carries no cursor.
-....
-
-[#api-Problem]
-==== Problem
-
-class
-
-* `type`: `str`, required
-* `title`: `str`, required
-* `status`: `int`, required
-* `detail`: `str | None`, none
-* `instance`: `str | None`, none
-
-
-....
-An RFC 9457 problem detail, the body of every error answer of the service.
-....
-
-[#api-ProblemKind]
-==== ProblemKind
-
-class
-
-* `slug`: `str`, required
-* `title`: `str`, required
-* `status`: `int`, required
-
-
-....
-A kind of problem the service answers with: the slug that ends its problem type IRI, its fixed title and the HTTP status it comes with.
-....
-
-[#api-ReferrerPage]
-==== ReferrerPage
-
-class
-
-* `referrers`: `list[Referrer]`, required
-* `total`: `int`, required
-* `limit`: `int`, required
-* `offset`: `int`, required
-* `hidden_count`: `int`, required
-
-
-....
-One page of the aggregates that refer to one aggregate and that the caller may read, and the number of referrer aggregates left out because the caller may not read them.
-....
-
-[#api-remove_with_files]
-==== remove_with_files
-
-function
-
-[source,python]
-----
-remove_with_files(
-    tenancy: Tenancy,
-    files: FileStore,
-    tenant: str,
-    principal: Principal,
-    iri: str,
-    if_version: str,
-    mapper: Mapper | None = None,
-    *,
-    readable: Callable[[str, Sequence[ReferrerRow]], Awaitable[set[str]]] | None = None,
-    guard: ScopeGuard | None,
-) -> None
-----
-
-....
-Remove the aggregate ``iri`` at ``if_version``, then delete from the tenant's bucket the blobs
-it named in ``rp:fileKey`` that no other graph names. A blob that cannot be deleted is logged and
-left for the live-tenant sweep. The removal's activity is a ``DeleteFile``, built with ``mapper``;
-without one it is the standard ``Remove``. ``readable`` is what ``Session.remove`` takes: a
-consumer route passes its collaboration's ``readable_referrers`` to have the readable referrers
-of a refused removal named; without it the refusal is unfiltered and names nobody over HTTP.
-``guard`` is the caller's check, so a delete rule's reader hides what the caller may not read
-(``None``: system reach, said outright); a route passes ``ServiceKit.guard``.
-
-Raises:
-    NotFound: The aggregate has no graph, or the tenant has no access record.
-    Conflict: The aggregate is not at ``if_version``; nothing changed.
-    InUse: The aggregate is a refusing class and another aggregate still refers to it.
-....
-
-[#api-ServiceKit]
-==== ServiceKit
-
-class
-
-[source,python]
-----
-ServiceKit(
-    *,
-    schema: Path,
-    generated: module,
-    store: Store,
-    files: FileStore,
-    identity: Identity | None = None,
-    verifier: TokenVerifier,
-    rules: AccessRules | AccessPolicy,
-    settings: ServiceSettings,
-    migrations: Path,
-    prefix: str = '',
-    id_source: Callable[[IdSpec], str] = draw_id,
-    grant_validators: Sequence[Callable[[GrantSet, GrantSet, Principal], None]] = (),
-    root_validators: Sequence[Callable[[BaseModel | None, BaseModel, Principal], None]] = (),
-    aggregate_validators: Mapping[str, Sequence[Callable[[BaseModel | None, BaseModel, Principal, AggregateReader], Awaitable[None] | None]]] = <dict>,
-    delete_validators: Mapping[str, Sequence[Callable[[BaseModel, Principal, AggregateReader], Awaitable[None] | None]]] = <dict>,
-    write_transformers: Mapping[str, Sequence[Callable[[BaseModel | None, dict[str, Any], Principal, AggregateReader], Mapping[str, Any] | None | Awaitable[Mapping[str, Any] | None]]]] = <dict>,
-    workflows: Sequence[Path] | Workflows = (),
-    stores: Mapping[str, Store] = <dict>,
-    event_bus: EventBus | None = None,
-    toolkit: ToolkitSettings | None = None,
-    refusal_problems: Iterable[type[BaseModel]] = (),
-    declined_moves: Iterable[str] = (),
-) -> None
-----
-.Methods
-[source,python]
-----
-# What the event bus delivers to this deployment: hand another deployment's activity to the bus (PD-10).
-receive(envelope: EventEnvelope, body: bytes) -> None
-# The IRI of the tenant whose id is ``tenant_id`` in a path.
-tenant_iri(tenant_id: str) -> str
-# The caller's principal and access to the tenant, once its token is verified and it may take ``action`` there; ``checked_target`` is the tenant IRI.
-require(authorization: str | None, tenant_id: str, action: Action) -> Authorised
-# The access of ``principal`` to the tenant, once it may take ``action`` there, for trusted code that acts for a principal without a request, such as a background job.
-require_principal(tenant: str, principal: str, action: Action, *, agent: str | None) -> Authorised
-# Like ``require``, for ``action`` on one aggregate, whose rules (a Prohibition on it) apply too.
-require_aggregate(authorization: str | None, tenant_id: str, rp_path: str, aggregate_id: str, action: Action) -> Authorised
-# Deprecated, use ``authorise_related``: it warns, and goes in a later major release.
-authorise(checked: Authorised, iri: str, action: Action) -> Authorised
-# Like ``authorise``, deciding with the caller's relations to ``iri``: a role held only for assignees counts for an assignee.
-authorise_related(checked: Authorised, iri: str, action: Action) -> Authorised
-# The verified caller ``checked`` was answered for: its principal, global roles and agent (D-3).
-caller_of(checked: Authorised) -> VerifiedCaller
-# Raise unless the caller may create a tenant: by ``settings.tenant_creator_roles``, then its agent's ceiling.
-require_tenant_creator(caller: VerifiedCaller) -> None
-# Raise unless the caller may restore a tenant; see ``rdf_persistence.api.entrypoints.kit_access.KitAccess.require_tenant_restorer``.
-require_tenant_restorer(caller: VerifiedCaller) -> None
-# The tenant's file bucket: the database name its access record stores; see ``rdf_persistence.api.entrypoints.kit_tenants.KitTenants.bucket_of``.
-bucket_of(tenant: str) -> str
-# The store that holds the database of ``tenant``; see ``rdf_persistence.api.entrypoints.kit_tenants.KitTenants.store_of``.
-store_of(tenant: str) -> Store
-# Find the loaded graphs no commit owns and the blobs no graph names in the active tenant; see ``rdf_persistence.api.entrypoints.kit_tenants.KitTenants.sweep_tenant``.
-sweep_tenant(tenant: str, *, remove: bool = False, remove_blobs: bool = False, older_than: timedelta = <timedelta>) -> TenantSweepReport
-# Write the active tenant, its graphs and its blobs, to ``out`` as one gzipped tar archive; see ``rdf_persistence.api.entrypoints.kit_tenants.KitTenants.dump_tenant``.
-dump_tenant(tenant: str, out: BinaryIO) -> TenantDump
-# Create a new tenant, with a new IRI, from the archive ``dump_tenant`` wrote; see ``rdf_persistence.api.entrypoints.kit_tenants.KitTenants.restore_tenant``.
-restore_tenant(src: BinaryIO, creator: str, *, store: str | None = None) -> TenantSummary
-# Remove the aggregate ``iri`` at ``if_version`` and the blobs only it names in ``rp:fileKey``; a route passes ``guard`` and ``readable`` and checks the class first; see ``rdf_persistence.api.entrypoints.kit_files.KitFiles.remove_with_files``.
-remove_with_files(tenant: str, principal: str, iri: str, if_version: str, *, readable: Callable[[str, Sequence[ReferrerRow]], Awaitable[set[str]]] | None = None, guard: ScopeGuard | None = None) -> None
-# Store a ``multipart/form-data`` body as a new file aggregate, or over ``replacing``; see ``rdf_persistence.api.entrypoints.kit_files.KitFiles.upload``.
-upload(tenant: str, principal: str, cls: ClassDefinition, rp_path: str, content_type: str, body: bytes | AsyncIterable[bytes], *, represented_as: str = 'application/json', replacing: str | None = None, if_version: str | None = None, guard: ScopeGuard | None) -> tuple[str, tuple[Graph, URIRef, str]]
-# Change the JSON document of a file aggregate, keeping its bytes; see ``rdf_persistence.api.entrypoints.kit_files.KitFiles.change_document``.
-change_document(tenant: str, principal: str, cls: ClassDefinition, iri: str, document: bytes, if_version: str, *, represented_as: str = 'application/json', guard: ScopeGuard | None) -> tuple[Graph, URIRef, str]
-# Write a stored file's bytes to ``sink``; answer its media type, file name and version; see ``rdf_persistence.api.entrypoints.kit_files.KitFiles.content``.
-content(tenant: str, principal: str, iri: str, sink: BinaryIO, *, guard: ScopeGuard | None) -> tuple[str, str | None, str]
-# The lookup service over the kit's current rules (a test may swap them).
-lookups  (property)
-# The aggregates of the tenant ``text`` finds across types, best match first, at most ``limit`` (D-14, D-17).
-lookup(tenant: str, caller: VerifiedCaller, text: str, types: Sequence[str] | None = None, limit: int = 20) -> LookupPage
-# The aggregates holding every word of ``text``, a page; see ``rdf_persistence.api.entrypoints.kit_lookup.KitLookup.search``.
-search(tenant: str, caller: VerifiedCaller, text: str, types: Sequence[str] | None = None, *, lang: str | None = None, limit: int = 20, offset: int = 0) -> SearchPage
-# The aggregates of ``cls`` (its family included) whose slots equal ``equals``, each as its most specific stored class (a ``cls`` or a subclass), in IRI order, for the caller of ``checked``: the public, stable read by slot value.
-aggregates_with(checked: Authorised, cls: type[M], **equals: object) -> AsyncGenerator[M]
-# Apply ``writes`` in one transaction, all or nothing; see ``rdf_persistence.api.entrypoints.kit_writes.KitWrites.write_all``.
-write_all(checked: Authorised, writes: Sequence[PlannedWrite]) -> list[PlannedWrite]
-# A collaboration on the tenant of ``authorised``, acting as its principal; see ``rdf_persistence.api.entrypoints.kit_collaboration.KitCollaboration.collaboration``.
-collaboration(authorised: Authorised) -> AsyncIterator[Collaboration]
-# Release, on every aggregate under a workflow, the assignees who may no longer read it; see ``rdf_persistence.api.entrypoints.kit_collaboration.KitCollaboration.release_assignees``.
-release_assignees(tenant: str, caller: VerifiedCaller) -> None
-# One page of the principals of the tenant of ``access`` who may be assigned, named when the identity knows them; see ``rdf_persistence.api.entrypoints.kit_collaboration.KitCollaboration.assignable``.
-assignable(access: CallerAccess, limit: int, offset: int) -> AssignablePage
-# Replace the grants of ``tenant`` and release the assignees who may no longer read it; see ``rdf_persistence.api.entrypoints.kit_collaboration.KitCollaboration.set_grants``.
-set_grants(tenant: str, grants: GrantSet, if_version: str, principal: Principal) -> str
-# Release the unreadable assignees of every active tenant; see ``rdf_persistence.api.entrypoints.kit_collaboration.KitCollaboration.release_assignees_everywhere``.
-release_assignees_everywhere() -> None
-# Whether ``caller``, holding ``access``, may read an aggregate IRI: ``guard(caller, access).may_read``.
-readable_by(caller: VerifiedCaller, access: CallerAccess) -> Callable[[str], bool]
-# The guard of ``caller`` holding ``access``: what a session of the caller is opened with.
-guard(caller: VerifiedCaller, access: CallerAccess) -> CallerGuard
-# A session on the tenant of ``access`` that checks every read and write of ``caller``.
-checked_session(caller: VerifiedCaller, access: CallerAccess) -> AbstractAsyncContextManager[Session]
-# ``checked_session`` once ``action`` on the tenant of the path id ``tenant_id`` is allowed (one access query).
-caller_session(caller: VerifiedCaller, tenant_id: str, action: Action = <Action.READ: 'read'>) -> AbstractAsyncContextManager[Session]
-# A session on the tenant's database for ``principal``: no access is checked; for trusted code; a caller's session is ``checked_session``.
-session(tenant: str, principal: str) -> AbstractAsyncContextManager[Session]
-# The caller's principal, once its token is verified and its global roles permit ``action`` on application data; ``checked_target`` is the application IRI.
-require_application(authorization: str | None, action: Action) -> Authorised
-# A session on the application database for ``principal``; it takes application classes only.
-application_session(principal: str) -> AbstractAsyncContextManager[Session]
-# A new aggregate IRI of the application for the application class ``cls``.
-application_iri(cls: type[BaseModel]) -> str
-----
-
-....
-The collaborators of the routes. The consumer's composition root wires the ports in.
-
-A consumer's own route uses ``require`` and ``require_aggregate`` to get the same token check and
-access check the toolkit's routes have.
-
-Attributes:
-    view: The schema view of the service. It is shared by every kit built from the same schema
-        file (``service_view``): never modify it; copy it (``deepcopy``) or ``load_schema`` your own.
-....
-
-[#api-settings_from_env]
-==== settings_from_env
-
-function
-
-[source,python]
-----
-settings_from_env(
-    model: type[M],
-    *,
-    prefix: str = 'RP_',
-    environ: Mapping[str, str] | None = None,
-) -> M
-----
-
-....
-Build ``model`` from the variables ``<prefix><SLOT>`` and ``<prefix><GROUP>__<SLOT>``.
-
-A value that is not set keeps the model's default, a group's ``default_factory`` included. A list
-is given as JSON. ``environ`` defaults to ``os.environ``, read when this is called. The values are
-validated once, by ``model``; an invalid one raises its ``ValidationError``, and nothing is built.
-....
-
-[#api-SseSettings]
-==== SseSettings
-
-class
-
-* `max_lifetime_seconds`: `float`, 300.0
-* `access_ttl_seconds`: `float`, 1.0
-* `keep_alive_seconds`: `float`, 15.0
-* `resume_window_seconds`: `float`, 604800
-
-
-....
-The lifetime, the access check, the keep-alive and the resume window of the events route.
-....
-
-[#api-TenantCreate]
-==== TenantCreate
-
-class
-
-* `label`: `str`, required
-* `root`: `Any`, required
-* `store`: `str | None`, none
-
-
-....
-The body that creates a tenant, its label and the slots of the tenant's root object.
-....
-
-[#api-ToolkitSettings]
-==== ToolkitSettings
-
-class
-
-* `http`: `HttpSettings`, HttpSettings(connect_timeout_seconds=5.0, read_timeout_seconds=30.0, max_attempts=3)
-* `jwks`: `JwksSettings`, JwksSettings(ttl_seconds=600.0, unknown_kid_cooldown_seconds=10.0, allowed_algorithms=['RS256', 'RS384', 'RS512', 'PS256', 'PS384', 'PS512', 'ES256', 'ES384', 'ES512', 'EdDSA'], leeway_seconds=30.0)
-* `directory`: `DirectorySettings`, DirectorySettings(page_size=100)
-* `events`: `EventSettings`, EventSettings(stream='rp-events', retention_seconds=604800.0, claim_idle_seconds=30.0, polling_interval_ms=100, relay_interval_seconds=5.0, publish_timeout_seconds=10.0, hub_queue_size=1000)
-* `sse`: `SseSettings`, SseSettings(max_lifetime_seconds=300.0, access_ttl_seconds=1.0, keep_alive_seconds=15.0, resume_window_seconds=604800.0)
-* `limits`: `LimitSettings`, LimitSettings(max_messages=100, max_roots=500, max_named_referrers=20, max_document_nodes=10000, max_manifest_bytes=65536)
-* `mcp`: `McpSettings`, McpSettings(path='/mcp', resource=None, authorization_servers=None, agent=None, allow_writes=False, allow_deletes=False, max_page=50)
-* `sparql`: `SparqlSettings`, SparqlSettings(enabled=False, timeout_seconds=10, max_result_bytes=10485760, max_query_bytes=16384, max_graphs=5000, max_concurrent=4)
-* `graphql`: `GraphqlSettings`, GraphqlSettings(enabled=False, max_depth=4, max_aggregates=200, max_root_fields=10, max_query_bytes=16384)
-
-
-....
-Every group of settings; each group is a new instance of its class with its own defaults, never absent.
-....
-
-[#api-WriteBatch]
-==== WriteBatch
-
-class
-
-* `operations`: `list[WriteOperation]`, required
-
-
-....
-The writes a client asks the service to apply in one transaction, all or none.
-....
-
-[#api-WriteBatchResult]
-==== WriteBatchResult
-
-class
-
-* `results`: `list[WriteResult]`, required
-
-
-....
-The result of each write of a transaction, in the order the client sent them.
-....
-
-[#api-WriteOperation]
-==== WriteOperation
-
-class
-
-* `method`: `WriteMethod`, required
-* `rp_path`: `str`, required
-* `id`: `str | None`, none
-* `if_match`: `str | None`, none
-* `body`: `Any | None`, none
-* `content_type`: `BodyMediaType | None`, none
-
-
-....
-One write of a transaction a client asks for: the method, the path of the aggregate's class, the id of the aggregate it replaces or deletes, the version it expects and the body it writes.
-....
-
-[#api-WriteResult]
-==== WriteResult
-
-class
-
-* `status`: `int`, required
-* `iri`: `str`, required
-* `rp_path`: `str`, required
-* `id`: `str`, required
-* `version`: `str | None`, none
-
-
-....
-What one write of a transaction did: the HTTP status its own route would answer, the IRI and address of the aggregate and its new version, none for a delete.
-....
 
 === collaboration
 
@@ -4793,7 +4133,7 @@ function
 [source,python]
 ----
 prohibit(
-    kit: ServiceKit,
+    kit: _Kit,
     tenant: str,
     principal: str,
     target: str,
@@ -5078,4 +4418,667 @@ write_snapshot(path: str | Path, shapes: list[ClassShape]) -> None
 
 ....
 Write the shapes as YAML rows.
+....
+
+=== api
+
+[#api-Authorised]
+==== Authorised
+
+class
+
+* `principal`: `str`, required
+* `agent`: `str | None`, none
+* `caller_access`: `CallerAccess`, required
+* `checked_target`: `str`, required
+* `global_roles`: `list[str] | None`, none
+
+
+....
+What a route's access check settled: the caller's principal, its access to the tenant, and the IRI of the tenant or aggregate it was checked on, which the route then acts on, and the global roles the token granted the caller.
+....
+
+[#api-expected_version]
+==== expected_version
+
+function
+
+[source,python]
+----
+expected_version(if_match: str | None) -> str
+----
+
+....
+The version an update or a delete expects, from an ``If-Match`` with one strong entity tag; no read.
+
+``*`` and lists need the current version to be matched: use ``matched_version``.
+
+Raises:
+    PreconditionRequired: The header is missing or empty, or is not one entity tag.
+    Conflict: The tag is weak, which never matches (RFC 9110 strong comparison).
+....
+
+[#api-install_mcp]
+==== install_mcp
+
+function
+
+[source,python]
+----
+install_mcp(app: FastAPI, kit: ServiceKit, *, verifier: TokenVerifier) -> None
+----
+
+....
+Serve the kit's schema over MCP at ``kit.toolkit.mcp.path``, after ``install_service``.
+
+``verifier`` verifies the endpoint's own tokens, those whose audience is
+``settings.mcp.resource``; the HTTP API's verifier is refused. A call acts for its token's user
+through the agent the token names, else ``settings.mcp.agent``, whose ceiling the policy must
+hold. The endpoint is a route of ``app``; its protected-resource metadata is a public ``GET``.
+
+Raises:
+    ImportError: The extra ``rdf-persistence[mcp]`` is not installed.
+    ValueError: ``settings.mcp.resource``, ``authorization_servers`` or ``agent`` is unset;
+        ``verifier`` is ``kit.verifier``, or states an audience that is not the resource; the
+        path of the resource is not ``settings.mcp.path``; the policy holds no ceiling for the
+        agent; or a route of ``app`` already answers the endpoint's path or its metadata's.
+    InvalidIri: ``verifier`` mints principals by another template than the kit's.
+....
+
+[#api-install_service]
+==== install_service
+
+function
+
+[source,python]
+----
+install_service(
+    app: FastAPI,
+    *,
+    schema: Path,
+    generated: module,
+    store: Store,
+    files: FileStore,
+    identity: Identity | None = None,
+    verifier: TokenVerifier,
+    rules: AccessRules | AccessPolicy | Path | None = None,
+    settings: ServiceSettings,
+    migrations: Path,
+    prefix: str = '',
+    id_source: Callable[[IdSpec], str] = draw_id,
+    grant_validators: Sequence[Callable[[GrantSet, GrantSet, Principal], None]] = (),
+    root_validators: Sequence[Callable[[BaseModel | None, BaseModel, Principal], None]] = (),
+    aggregate_validators: Mapping[str, Sequence[Callable[[BaseModel | None, BaseModel, Principal, AggregateReader], Awaitable[None] | None]]] = <dict>,
+    delete_validators: Mapping[str, Sequence[Callable[[BaseModel, Principal, AggregateReader], Awaitable[None] | None]]] = <dict>,
+    write_transformers: Mapping[str, Sequence[Callable[[BaseModel | None, dict[str, Any], Principal, AggregateReader], Mapping[str, Any] | None | Awaitable[Mapping[str, Any] | None]]]] = <dict>,
+    workflows: Sequence[Path] | Workflows = (),
+    bus: MessageBus | None = None,
+    stores: Mapping[str, Store] = <dict>,
+    event_bus: EventBus | None = None,
+    toolkit: ToolkitSettings | None = None,
+    refusal_problems: Iterable[type[BaseModel]] = (),
+    declined_moves: Iterable[str] = (),
+    declined_routes: Collection[str] = (),
+    declined_file_classes: Iterable[str] = (),
+    file_validators: Mapping[str, Sequence[Callable[[str | None, str, bytes], Awaitable[None] | None]]] = <dict>,
+    after_commit: Mapping[str, Sequence[Callable[[FileCommit], Awaitable[None] | None]]] = <dict>,
+    publish_behaviour: bool = True,
+) -> ServiceKit
+----
+
+....
+Serve the application's schema on ``app``: its routes, its problem responses, its start-up.
+
+``schema`` is the root LinkML file and ``generated`` the package the generator wrote for it (the
+context, frames and shapes are read from its folder). ``rules`` is the access rules, an
+``AccessPolicy`` (rules and agent ceilings), or the path of the policy file; left out, the creator
+role holds every action on its tenant, with a warning. The routes are those of the schema now, so a
+class added to it is served after a restart. Start-up creates the system database if it is
+missing, records the IRI policy or refuses to start when it differs from the recorded one
+(``IriPolicyChanged``), creates the application database, migrates the shared databases
+(``MigrationFailed`` stops the start), runs the sweep, then migrates the tenants, before the app
+serves. The policy comes first: the sweep reads the access records through it. The shared
+databases are migrated before the sweep, which decodes the access records in their current shape.
+A tenant whose migration fails is set aside: its requests answer ``503`` (``tenant-behind``) and
+the other tenants are served.
+
+``migrations`` is the folder of the application's migration files, one chain for the schema's
+``version``; the toolkit's own chain ships in the package. Both are checked here, so a bad chain
+stops the service before it serves.
+
+``prefix`` is the path the routes are mounted under; the ``Link`` header names the context at
+``settings.base`` plus that prefix, never at the ``Host`` the request came with. A request body
+may hold at most ``settings.max_body_bytes``. ``id_source`` draws the raw ids of new tenants and
+objects: for tests that need to force a clash; leave it out in a running service.
+
+``grant_validators`` and ``root_validators`` are the consumer's own rules on tenant writes: each
+refuses a write by raising ``InvalidBody`` (422), before anything is written (see ``Tenancy``).
+
+``aggregate_validators`` maps the name of a class of the schema to the rules a consumer enforces on
+the write of a root of that class, or of a class derived from it, whichever way it is written
+(see ``AggregateValidator``). A key that is not a root class of the schema, or a parent of one,
+stops the start-up (``ValueError``, naming it).
+
+``delete_validators`` maps the name of a class to the rules that refuse the removal of a root of
+that class, or of a class derived from it: each is called as ``(old, principal, reader)`` and
+refuses by raising ``Refused``, which the generic delete answers as the 409 ``refused`` problem
+with the message as its ``detail``. They run on
+every removal through a transaction, a cascade's included, and are keyed and checked like
+``aggregate_validators``.
+
+``write_transformers`` maps the name of a class of the schema to the rules that derive fields of the
+body a client sends to the generic create or replace of a root of that class, or of a class derived
+from it (see ``WriteTransformer``). A key that is not a root class of the schema, a parent of one,
+or that no class written through the generic routes is or derives from (the tenant root, a class
+the consumer writes through a session) stops the start-up (``ValueError``, naming it).
+
+``workflows`` are the paths of the workflow files, one per workflow, that the classes of the schema
+name with the ``workflow`` annotation. They are checked here, so a bad file stops the service
+before it serves. Pass a ``Workflows`` instead when you need it before the kit exists (to ask
+``for_class`` for a rule): build it over ``service_view`` of the same schema and the same rules;
+the kit re-checks it (``InvalidWorkflow`` on a mismatch) and keeps that object as ``kit.workflows``.
+
+``identity`` is the port to the identity provider's account administration (``kit.identity``). Leave
+it out when the service never administers accounts: ``kit.identity`` is then a ``NoIdentity``, whose
+every method raises ``IdentityNotWired`` (a 500 ``internal-error`` in a route).
+
+``bus`` is the message bus the commits of tenant and application databases are published to; it is
+``kit.bus``, which the consumer may also set later, once the handlers' dependencies exist.
+
+``store`` is the ``default`` store, which holds the system database and the tenants the generic
+``POST`` creates (DEC-1). ``stores`` are further stores by name; a consumer creates a tenant on one
+with ``kit.tenancy.create(..., store=name)``. A name is never ``default``, and one ``Store`` object is
+wired once. Start-up refuses (``StoreNotWired``) an access record that names a store not wired here,
+before any route is served.
+
+``event_bus`` carries the commits to the other deployments (aggregate-events). Its consumer starts
+with the app, with ``kit.receive``, and stops with it. Every commit is relayed (to the live
+subscribers too) whether or not there is an event bus.
+
+``toolkit`` holds the deployment values of the toolkit's own pieces (a fresh ``ToolkitSettings``,
+every default, unless given): the kit gives ``limits`` to its documents, mapper and restore,
+``events`` to its hub and relay, and the events route its ``sse``. The ``http``, ``jwks`` and
+``directory`` groups are for the adapters your composition root builds.
+
+``refusal_problems`` are the classes of problem a rule may refuse with, by raising ``RuleRefusal``:
+each is a subclass of ``Problem`` (else ``TypeError``, naming it). Every write that runs the rules
+(the generic create, replace and every other guarded write) answers a refusal whose problem is
+exactly one of them, at 409 or 422, as the rule built it, extra fields included; any other
+refusal is a 500 ``internal-error``, logged once. They are listed in the OpenAPI document: as
+component schemas, in the ``409`` and ``422`` of the generic create and replace, and in every
+operation's ``default``.
+
+``declined_moves`` names the served root classes under a workflow whose ``POST …/transitions`` the
+toolkit does not mount, so the consumer serves its own: the ``GET`` history stays, and a ``POST``
+with no consumer route answers 405. A consumer route added after this call that repeats the
+method and path of a route the toolkit mounted stops the start-up (``ValueError``): decline the
+move first to serve your own on its path.
+
+``declined_routes`` names the families of toolkit routes the consumer serves itself, among
+``comments``, ``assignees``, ``files`` and ``tenant-dump``: a declined family has no route and
+no OpenAPI operation. A repeated route of a family points at it in the start-up error.
+
+``declined_file_classes`` names the served root classes with the ``StoredFile`` mixin whose file
+routes (upload, content read, content replace, delete) the toolkit does not mount, so the consumer
+serves its own: no route and no OpenAPI operation for them, while the read, listing, referrers and
+collections routes stay, and every other file class keeps its file routes. A consumer route added
+after this call that repeats a file route the toolkit mounted stops the start-up (``ValueError``),
+naming ``declined_file_classes`` and ``declined_routes``. The family ``files`` of ``declined_routes``
+declines the file routes of every class.
+
+``file_validators`` maps a file class (``StoredFile``, or a class derived from it, that is or is an
+ancestor of a served root class) to ``FileValidator`` rules, called with ``(file_name, media_type,
+content)`` on every upload and bytes replacement, the most general class's first, before the bytes
+are put. A rule only refuses: ``InvalidBody`` is 422, ``RuleRefusal`` its own problem, any other
+error 500; a result other than ``None`` is a ``TypeError``. A key that is no such class is a
+``ValueError`` naming it; a rule that is not callable, a ``TypeError``.
+
+``after_commit`` maps a file class, keyed as ``file_validators`` (same errors), to ``AfterCommit``
+callbacks, called with a ``FileCommit`` (tenant, aggregate IRI, version, principal and ``change``:
+``upload``, ``replace`` or ``document``) once an upload, a bytes replacement or a document change
+is committed, the most general class's first, before the answer. A callback that raises is logged
+at ``warning`` (step ``after-commit-failed``) and the answer and the next callback are unchanged;
+a removal calls none.
+
+``publish_behaviour`` (default true) serves ``GET /shapes.ttl`` and ``GET /workflows.json``,
+public, beside the context; false mounts and describes neither.
+
+Returns the kit the routes share, for the consumer's own routes: its ``tenancy``, ``store``,
+``files`` and ``identity``, and ``require`` and ``require_aggregate``, the token and access check
+of the toolkit's routes.
+
+Raises:
+    ValueError: A class of ``refusal_problems`` is named like a component schema of the document,
+        like another listed class or like one FastAPI names (``HTTPValidationError``,
+        ``ValidationError``); or a definition it brings has one of FastAPI's two names (any
+        body) or the name of a component already there with another body; the message names
+        it. An equal shared definition is listed once.
+    ValueError: A key of ``aggregate_validators`` or ``delete_validators`` is not a root class or a parent of one.
+    ValueError: A key of ``write_transformers`` is not a root class or a parent of one, or no class
+        the generic routes write is or derives from it (the message names the key).
+    ValueError: ``stores`` has the key ``default``, or one ``Store`` object is wired under two names
+        (the default included); the message names the key.
+    ValueError: ``declined_moves`` names a class that is no served root class under a workflow;
+        the message names it.
+    ValueError: ``declined_routes`` names a family other than the four; the message names it.
+    ValueError: ``declined_file_classes`` names a class that is no served root class with the
+        ``StoredFile`` mixin (the message names the first, sorted), or any class while
+        ``declined_routes`` holds ``files``.
+    ValueError: ``event_bus`` is given and ``settings.deployment`` is empty: the deployments
+        could not tell their own messages from the others'.
+    ValueError: (at start-up) a route added after this call has the method and path (parameter
+        names aside) of a route the toolkit mounted; the message names both, and, for the move,
+        ``declined_moves``. Nothing is created before it.
+    StoreNotWired: (at start-up) an access record names a store that is not wired.
+    InvalidIri: the verifier mints principals by another ``principal_template`` than ``settings``
+        say (build it with ``iris=Iris(settings)``).
+    InvalidRoleDefinition: ``rules`` is a file that is not a valid list of role definitions;
+        the message names the entry.
+    InvalidWorkflow: A workflow file is not valid, or a class of the schema names a workflow no
+        file defines; the message names the file or the workflow and the element.
+    InvalidMigration: A chain of migration files is not valid (a fork, a gap, a file that does not
+        load); the message names the files.
+    IriPolicyChanged: (at start-up) ``settings.iri_policy`` differs from the recorded policy.
+    MigrationFailed: (at start-up) a migration of the system or the application database failed.
+    LookupError: The schema has no tenant root class, or no (or several) access record classes.
+    OSError: The generated folder lacks the context, the shapes, a frame or the OpenAPI components.
+....
+
+[#api-LabelUpdate]
+==== LabelUpdate
+
+class
+
+* `label`: `str`, required
+
+
+....
+The body that replaces the label of a tenant.
+....
+
+[#api-limited_body]
+==== limited_body
+
+function
+
+[source,python]
+----
+limited_body(request: Request, limit: int) -> bytes
+----
+
+....
+The body of the request, if it is at most ``limit`` bytes; ``limited_stream`` joined.
+....
+
+[#api-matched_version]
+==== matched_version
+
+function
+
+[source,python]
+----
+matched_version(if_match: str | None, current: Callable[[], Awaitable[str]]) -> str
+----
+
+....
+The one version a guarded write takes, from its ``If-Match``.
+
+``*`` matches any version. Otherwise the header lists entity tags: a strong ``"v"`` names ``v``,
+a weak ``W/"v"`` names nothing. One strong tag is the version, with no read; ``*`` or a longer
+list awaits ``current()`` and gives it when ``*`` or named.
+
+Raises:
+    PreconditionRequired: The header is missing, blank, or neither ``*`` alone nor entity tags.
+    Conflict: Only weak tags, or none of them names the current version.
+....
+
+[#api-MemberPage]
+==== MemberPage
+
+class
+
+* `items`: `list[Any]`, required
+* `total`: `int`, required
+* `limit`: `int`, required
+* `offset`: `int`, required
+* `hidden_count`: `int`, required
+
+
+....
+One page of the members of a collection that the caller may read, and the number of members left out because the caller may not read them. It pages by offset, so it carries no cursor.
+....
+
+[#api-Problem]
+==== Problem
+
+class
+
+* `type`: `str`, required
+* `title`: `str`, required
+* `status`: `int`, required
+* `detail`: `str | None`, none
+* `instance`: `str | None`, none
+
+
+....
+An RFC 9457 problem detail, the body of every error answer of the service.
+....
+
+[#api-ProblemKind]
+==== ProblemKind
+
+class
+
+* `slug`: `str`, required
+* `title`: `str`, required
+* `status`: `int`, required
+
+
+....
+A kind of problem the service answers with: the slug that ends its problem type IRI, its fixed title and the HTTP status it comes with.
+....
+
+[#api-ReferrerPage]
+==== ReferrerPage
+
+class
+
+* `referrers`: `list[Referrer]`, required
+* `total`: `int`, required
+* `limit`: `int`, required
+* `offset`: `int`, required
+* `hidden_count`: `int`, required
+
+
+....
+One page of the aggregates that refer to one aggregate and that the caller may read, and the number of referrer aggregates left out because the caller may not read them.
+....
+
+[#api-remove_with_files]
+==== remove_with_files
+
+function
+
+[source,python]
+----
+remove_with_files(
+    tenancy: Tenancy,
+    files: FileStore,
+    tenant: str,
+    principal: Principal,
+    iri: str,
+    if_version: str,
+    mapper: Mapper | None = None,
+    *,
+    readable: Callable[[str, Sequence[ReferrerRow]], Awaitable[set[str]]] | None = None,
+    guard: ScopeGuard | None,
+) -> None
+----
+
+....
+Remove the aggregate ``iri`` at ``if_version``, then delete from the tenant's bucket the blobs
+it named in ``rp:fileKey`` that no other graph names. A blob that cannot be deleted is logged and
+left for the live-tenant sweep. The removal's activity is a ``DeleteFile``, built with ``mapper``;
+without one it is the standard ``Remove``. ``readable`` is what ``Session.remove`` takes: a
+consumer route passes its collaboration's ``readable_referrers`` to have the readable referrers
+of a refused removal named; without it the refusal is unfiltered and names nobody over HTTP.
+``guard`` is the caller's check, so a delete rule's reader hides what the caller may not read
+(``None``: system reach, said outright); a route passes ``ServiceKit.guard``.
+
+Raises:
+    NotFound: The aggregate has no graph, or the tenant has no access record.
+    Conflict: The aggregate is not at ``if_version``; nothing changed.
+    InUse: The aggregate is a refusing class and another aggregate still refers to it.
+....
+
+[#api-ServiceKit]
+==== ServiceKit
+
+class
+
+[source,python]
+----
+ServiceKit(
+    *,
+    schema: Path,
+    generated: module,
+    store: Store,
+    files: FileStore,
+    identity: Identity | None = None,
+    verifier: TokenVerifier,
+    rules: AccessRules | AccessPolicy,
+    settings: ServiceSettings,
+    migrations: Path,
+    prefix: str = '',
+    id_source: Callable[[IdSpec], str] = draw_id,
+    grant_validators: Sequence[Callable[[GrantSet, GrantSet, Principal], None]] = (),
+    root_validators: Sequence[Callable[[BaseModel | None, BaseModel, Principal], None]] = (),
+    aggregate_validators: Mapping[str, Sequence[Callable[[BaseModel | None, BaseModel, Principal, AggregateReader], Awaitable[None] | None]]] = <dict>,
+    delete_validators: Mapping[str, Sequence[Callable[[BaseModel, Principal, AggregateReader], Awaitable[None] | None]]] = <dict>,
+    write_transformers: Mapping[str, Sequence[Callable[[BaseModel | None, dict[str, Any], Principal, AggregateReader], Mapping[str, Any] | None | Awaitable[Mapping[str, Any] | None]]]] = <dict>,
+    workflows: Sequence[Path] | Workflows = (),
+    stores: Mapping[str, Store] = <dict>,
+    event_bus: EventBus | None = None,
+    toolkit: ToolkitSettings | None = None,
+    refusal_problems: Iterable[type[BaseModel]] = (),
+    declined_moves: Iterable[str] = (),
+) -> None
+----
+.Methods
+[source,python]
+----
+# What the event bus delivers to this deployment: hand another deployment's activity to the bus (PD-10).
+receive(envelope: EventEnvelope, body: bytes) -> None
+# The IRI of the tenant whose id is ``tenant_id`` in a path.
+tenant_iri(tenant_id: str) -> str
+# The caller's principal and access to the tenant, once its token is verified and it may take ``action`` there; ``checked_target`` is the tenant IRI.
+require(authorization: str | None, tenant_id: str, action: Action) -> Authorised
+# The access of ``principal`` to the tenant, once it may take ``action`` there, for trusted code that acts for a principal without a request, such as a background job.
+require_principal(tenant: str, principal: str, action: Action, *, agent: str | None) -> Authorised
+# Like ``require``, for ``action`` on one aggregate, whose rules (a Prohibition on it) apply too.
+require_aggregate(authorization: str | None, tenant_id: str, rp_path: str, aggregate_id: str, action: Action) -> Authorised
+# Deprecated, use ``authorise_related``: it warns, and goes in a later major release.
+authorise(checked: Authorised, iri: str, action: Action) -> Authorised
+# Like ``authorise``, deciding with the caller's relations to ``iri``: a role held only for assignees counts for an assignee.
+authorise_related(checked: Authorised, iri: str, action: Action) -> Authorised
+# The verified caller ``checked`` was answered for: its principal, global roles and agent (D-3).
+caller_of(checked: Authorised) -> VerifiedCaller
+# Raise unless the caller may create a tenant: by ``settings.tenant_creator_roles``, then its agent's ceiling.
+require_tenant_creator(caller: VerifiedCaller) -> None
+# Raise unless the caller may restore a tenant; see ``rdf_persistence.api.entrypoints.kit_access.KitAccess.require_tenant_restorer``.
+require_tenant_restorer(caller: VerifiedCaller) -> None
+# The tenant's file bucket: the database name its access record stores; see ``rdf_persistence.api.entrypoints.kit_tenants.KitTenants.bucket_of``.
+bucket_of(tenant: str) -> str
+# The store that holds the database of ``tenant``; see ``rdf_persistence.api.entrypoints.kit_tenants.KitTenants.store_of``.
+store_of(tenant: str) -> Store
+# Find the loaded graphs no commit owns and the blobs no graph names in the active tenant; see ``rdf_persistence.api.entrypoints.kit_tenants.KitTenants.sweep_tenant``.
+sweep_tenant(tenant: str, *, remove: bool = False, remove_blobs: bool = False, older_than: timedelta = <timedelta>) -> TenantSweepReport
+# Write the active tenant, its graphs and its blobs, to ``out`` as one gzipped tar archive; see ``rdf_persistence.api.entrypoints.kit_tenants.KitTenants.dump_tenant``.
+dump_tenant(tenant: str, out: BinaryIO) -> TenantDump
+# Create a new tenant, with a new IRI, from the archive ``dump_tenant`` wrote; see ``rdf_persistence.api.entrypoints.kit_tenants.KitTenants.restore_tenant``.
+restore_tenant(src: BinaryIO, creator: str, *, store: str | None = None) -> TenantSummary
+# Remove the aggregate ``iri`` at ``if_version`` and the blobs only it names in ``rp:fileKey``; a route passes ``guard`` and ``readable`` and checks the class first; see ``rdf_persistence.api.entrypoints.kit_files.KitFiles.remove_with_files``.
+remove_with_files(tenant: str, principal: str, iri: str, if_version: str, *, readable: Callable[[str, Sequence[ReferrerRow]], Awaitable[set[str]]] | None = None, guard: ScopeGuard | None = None) -> None
+# Store a ``multipart/form-data`` body as a new file aggregate, or over ``replacing``; see ``rdf_persistence.api.entrypoints.kit_files.KitFiles.upload``.
+upload(tenant: str, principal: str, cls: ClassDefinition, rp_path: str, content_type: str, body: bytes | AsyncIterable[bytes], *, represented_as: str = 'application/json', replacing: str | None = None, if_version: str | None = None, guard: ScopeGuard | None) -> tuple[str, tuple[Graph, URIRef, str]]
+# Change the JSON document of a file aggregate, keeping its bytes; see ``rdf_persistence.api.entrypoints.kit_files.KitFiles.change_document``.
+change_document(tenant: str, principal: str, cls: ClassDefinition, iri: str, document: bytes, if_version: str, *, represented_as: str = 'application/json', guard: ScopeGuard | None) -> tuple[Graph, URIRef, str]
+# Write a stored file's bytes to ``sink``; answer its media type, file name and version; see ``rdf_persistence.api.entrypoints.kit_files.KitFiles.content``.
+content(tenant: str, principal: str, iri: str, sink: BinaryIO, *, guard: ScopeGuard | None) -> tuple[str, str | None, str]
+# The lookup service over the kit's current rules (a test may swap them).
+lookups  (property)
+# The aggregates of the tenant ``text`` finds across types, best match first, at most ``limit`` (D-14, D-17).
+lookup(tenant: str, caller: VerifiedCaller, text: str, types: Sequence[str] | None = None, limit: int = 20) -> LookupPage
+# The aggregates holding every word of ``text``, a page; see ``rdf_persistence.api.entrypoints.kit_lookup.KitLookup.search``.
+search(tenant: str, caller: VerifiedCaller, text: str, types: Sequence[str] | None = None, *, lang: str | None = None, limit: int = 20, offset: int = 0) -> SearchPage
+# The aggregates of ``cls`` (its family included) whose slots equal ``equals``, each as its most specific stored class (a ``cls`` or a subclass), in IRI order, for the caller of ``checked``: the public, stable read by slot value.
+aggregates_with(checked: Authorised, cls: type[M], **equals: object) -> AsyncGenerator[M]
+# Apply ``writes`` in one transaction, all or nothing; see ``rdf_persistence.api.entrypoints.kit_writes.KitWrites.write_all``.
+write_all(checked: Authorised, writes: Sequence[PlannedWrite]) -> list[PlannedWrite]
+# A collaboration on the tenant of ``authorised``, acting as its principal; see ``rdf_persistence.api.entrypoints.kit_collaboration.KitCollaboration.collaboration``.
+collaboration(authorised: Authorised) -> AsyncIterator[Collaboration]
+# Release, on every aggregate under a workflow, the assignees who may no longer read it; see ``rdf_persistence.api.entrypoints.kit_collaboration.KitCollaboration.release_assignees``.
+release_assignees(tenant: str, caller: VerifiedCaller) -> None
+# One page of the principals of the tenant of ``access`` who may be assigned, named when the identity knows them; see ``rdf_persistence.api.entrypoints.kit_collaboration.KitCollaboration.assignable``.
+assignable(access: CallerAccess, limit: int, offset: int) -> AssignablePage
+# Replace the grants of ``tenant`` and release the assignees who may no longer read it; see ``rdf_persistence.api.entrypoints.kit_collaboration.KitCollaboration.set_grants``.
+set_grants(tenant: str, grants: GrantSet, if_version: str, principal: Principal) -> str
+# Release the unreadable assignees of every active tenant; see ``rdf_persistence.api.entrypoints.kit_collaboration.KitCollaboration.release_assignees_everywhere``.
+release_assignees_everywhere() -> None
+# Whether ``caller``, holding ``access``, may read an aggregate IRI: ``guard(caller, access).may_read``.
+readable_by(caller: VerifiedCaller, access: CallerAccess) -> Callable[[str], bool]
+# The guard of ``caller`` holding ``access``: what a session of the caller is opened with.
+guard(caller: VerifiedCaller, access: CallerAccess) -> CallerGuard
+# A session on the tenant of ``access`` that checks every read and write of ``caller``.
+checked_session(caller: VerifiedCaller, access: CallerAccess) -> AbstractAsyncContextManager[Session]
+# ``checked_session`` once ``action`` on the tenant of the path id ``tenant_id`` is allowed (one access query).
+caller_session(caller: VerifiedCaller, tenant_id: str, action: Action = <Action.READ: 'read'>) -> AbstractAsyncContextManager[Session]
+# A session on the tenant's database for ``principal``: no access is checked; for trusted code; a caller's session is ``checked_session``.
+session(tenant: str, principal: str) -> AbstractAsyncContextManager[Session]
+# The caller's principal, once its token is verified and its global roles permit ``action`` on application data; ``checked_target`` is the application IRI.
+require_application(authorization: str | None, action: Action) -> Authorised
+# A session on the application database for ``principal``; it takes application classes only.
+application_session(principal: str) -> AbstractAsyncContextManager[Session]
+# A new aggregate IRI of the application for the application class ``cls``.
+application_iri(cls: type[BaseModel]) -> str
+----
+
+....
+The collaborators of the routes. The consumer's composition root wires the ports in.
+
+A consumer's own route uses ``require`` and ``require_aggregate`` to get the same token check and
+access check the toolkit's routes have.
+
+Attributes:
+    view: The schema view of the service. It is shared by every kit built from the same schema
+        file (``service_view``): never modify it; copy it (``deepcopy``) or ``load_schema`` your own.
+....
+
+[#api-settings_from_env]
+==== settings_from_env
+
+function
+
+[source,python]
+----
+settings_from_env(
+    model: type[M],
+    *,
+    prefix: str = 'RP_',
+    environ: Mapping[str, str] | None = None,
+) -> M
+----
+
+....
+Build ``model`` from the variables ``<prefix><SLOT>`` and ``<prefix><GROUP>__<SLOT>``.
+
+A value that is not set keeps the model's default, a group's ``default_factory`` included. A list
+is given as JSON. ``environ`` defaults to ``os.environ``, read when this is called. The values are
+validated once, by ``model``; an invalid one raises its ``ValidationError``, and nothing is built.
+....
+
+[#api-SseSettings]
+==== SseSettings
+
+class
+
+* `max_lifetime_seconds`: `float`, 300.0
+* `access_ttl_seconds`: `float`, 1.0
+* `keep_alive_seconds`: `float`, 15.0
+* `resume_window_seconds`: `float`, 604800
+
+
+....
+The lifetime, the access check, the keep-alive and the resume window of the events route.
+....
+
+[#api-TenantCreate]
+==== TenantCreate
+
+class
+
+* `label`: `str`, required
+* `root`: `Any`, required
+* `store`: `str | None`, none
+
+
+....
+The body that creates a tenant, its label and the slots of the tenant's root object.
+....
+
+[#api-ToolkitSettings]
+==== ToolkitSettings
+
+class
+
+* `http`: `HttpSettings`, HttpSettings(connect_timeout_seconds=5.0, read_timeout_seconds=30.0, max_attempts=3)
+* `jwks`: `JwksSettings`, JwksSettings(ttl_seconds=600.0, unknown_kid_cooldown_seconds=10.0, allowed_algorithms=['RS256', 'RS384', 'RS512', 'PS256', 'PS384', 'PS512', 'ES256', 'ES384', 'ES512', 'EdDSA'], leeway_seconds=30.0)
+* `directory`: `DirectorySettings`, DirectorySettings(page_size=100)
+* `events`: `EventSettings`, EventSettings(stream='rp-events', retention_seconds=604800.0, claim_idle_seconds=30.0, polling_interval_ms=100, relay_interval_seconds=5.0, publish_timeout_seconds=10.0, hub_queue_size=1000)
+* `sse`: `SseSettings`, SseSettings(max_lifetime_seconds=300.0, access_ttl_seconds=1.0, keep_alive_seconds=15.0, resume_window_seconds=604800.0)
+* `limits`: `LimitSettings`, LimitSettings(max_messages=100, max_roots=500, max_named_referrers=20, max_document_nodes=10000, max_manifest_bytes=65536)
+* `mcp`: `McpSettings`, McpSettings(path='/mcp', resource=None, authorization_servers=None, agent=None, allow_writes=False, allow_deletes=False, max_page=50)
+* `sparql`: `SparqlSettings`, SparqlSettings(enabled=False, timeout_seconds=10, max_result_bytes=10485760, max_query_bytes=16384, max_graphs=5000, max_concurrent=4)
+* `graphql`: `GraphqlSettings`, GraphqlSettings(enabled=False, max_depth=4, max_aggregates=200, max_root_fields=10, max_query_bytes=16384)
+
+
+....
+Every group of settings; each group is a new instance of its class with its own defaults, never absent.
+....
+
+[#api-WriteBatch]
+==== WriteBatch
+
+class
+
+* `operations`: `list[WriteOperation]`, required
+
+
+....
+The writes a client asks the service to apply in one transaction, all or none.
+....
+
+[#api-WriteBatchResult]
+==== WriteBatchResult
+
+class
+
+* `results`: `list[WriteResult]`, required
+
+
+....
+The result of each write of a transaction, in the order the client sent them.
+....
+
+[#api-WriteOperation]
+==== WriteOperation
+
+class
+
+* `method`: `WriteMethod`, required
+* `rp_path`: `str`, required
+* `id`: `str | None`, none
+* `if_match`: `str | None`, none
+* `body`: `Any | None`, none
+* `content_type`: `BodyMediaType | None`, none
+
+
+....
+One write of a transaction a client asks for: the method, the path of the aggregate's class, the id of the aggregate it replaces or deletes, the version it expects and the body it writes.
+....
+
+[#api-WriteResult]
+==== WriteResult
+
+class
+
+* `status`: `int`, required
+* `iri`: `str`, required
+* `rp_path`: `str`, required
+* `id`: `str`, required
+* `version`: `str | None`, none
+
+
+....
+What one write of a transaction did: the HTTP status its own route would answer, the IRI and address of the aggregate and its new version, none for a delete.
 ....

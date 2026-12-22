@@ -22,7 +22,6 @@
 |<<api-AggregateValidator,`AggregateValidator`>> |collaboration |type alias |
 |<<api-Anchor,`Anchor`>> |collaboration |class |The part of the target a comment is about, and the text it selects there.
 |<<api-Assignment,`Assignment`>> |collaboration |class |One change of the assignees of an aggregate, as an activity: which aggregate it used, which principals it added and which it removed, when and by whom.
-|<<api-Authorised,`Authorised`>> |api |class |What a route's access check settled: the caller's principal, its access to the tenant, and the IRI of the tenant or aggregate it was checked on, which the route then acts on, and the global roles the token granted the caller.
 |<<api-BadQuery,`BadQuery`>> |core |class |The store refused the SPARQL text as malformed.
 |<<api-BlobEntry,`BlobEntry`>> |files |class |One object in a tenant's bucket, as a listing of the bucket reports it.
 |<<api-bootstrap,`bootstrap`>> |messaging |function |A bus with the toolkit's ``Transition``, ``PostComment`` and ``PostReply`` handlers (each unless ``commands`` names its class; there is none for ``DeleteFile``) and the handlers and observers given, each with the ``dependencies`` its parameters name bound (PD-14).
@@ -47,7 +46,6 @@
 |<<api-EventBus,`EventBus`>> |events |class |
 |<<api-EventEnvelope,`EventEnvelope`>> |events |class |What travels beside an activity on the event bus: the tenant it happened in, the deployment that published it, the class of its body and where to find the JSON-LD context that reads it.
 |<<api-EventSettings,`EventSettings`>> |events |class |The event bus, the relay that publishes from the outbox, and the hub that fans events out.
-|<<api-expected_version,`expected_version`>> |api |function |The version an update or a delete expects, from an ``If-Match`` with one strong entity tag; no read.
 |<<api-FileChange,`FileChange`>> |api |class |The change of a stored file that an ``after_commit`` callback is told of.
 |<<api-FileCommit,`FileCommit`>> |api |class |What a file commit tells an ``after_commit`` callback: the tenant, the IRI and the version the aggregate was committed at, the principal that stored it, and which change it was.
 |<<api-FileStore,`FileStore`>> |files |class |An object store with buckets, over S3 or in memory.
@@ -67,8 +65,6 @@
 |<<api-IdKind,`IdKind`>> |iris |class |The ways an id is drawn.
 |<<api-IdSource,`IdSource`>> |iris |type alias |
 |<<api-IdSpec,`IdSpec`>> |iris |class |How the toolkit draws an id: a UUIDv4, or `length` characters drawn from `alphabet`.
-|<<api-install_mcp,`install_mcp`>> |api |function |Serve the kit's schema over MCP at ``kit.toolkit.mcp.path``, after ``install_service``.
-|<<api-install_service,`install_service`>> |api |function |Serve the application's schema on ``app``: its routes, its problem responses, its start-up.
 |<<api-InUse,`InUse`>> |core |class |A removal is refused because an aggregate of the tenant still refers to a root it removes.
 |<<api-Invalidation,`Invalidation`>> |provenance |class |The invalidation of one version of an entity by an activity.
 |<<api-InvalidBody,`InvalidBody`>> |core |class |A request body is not a valid representation for its route: it fails the shape, names an IRI the client may not choose, or describes another aggregate than the one in the path.
@@ -87,18 +83,14 @@
 |<<api-JwksTokenVerifier,`JwksTokenVerifier`>> |access |class |Verifies JWT access tokens against the keys of an OIDC issuer.
 |<<api-KeyConflict,`KeyConflict`>> |core |class |A commit claims a value of a unique key that another aggregate of the tenant holds.
 |<<api-KeyDuplicate,`KeyDuplicate`>> |core |class |A set of aggregate roots of one class that hold the same values for a key across aggregates, found in a tenant's database by the duplicates report.
-|<<api-LabelUpdate,`LabelUpdate`>> |api |class |The body that replaces the label of a tenant.
 |<<api-LangString,`LangString`>> |core |type alias |
-|<<api-limited_body,`limited_body`>> |api |function |The body of the request, if it is at most ``limit`` bytes; ``limited_stream`` joined.
 |<<api-LimitSettings,`LimitSettings`>> |persistence |class |The most the toolkit takes in one message bus run, one commit, one body and one restore manifest.
 |<<api-Listings,`Listings`>> |persistence |class |Turns a ``ListRequest`` into a ``ListPlan`` against the classes of one schema.
 |<<api-load_caller_access,`load_caller_access`>> |access |function |The tenant's state and the grants and prohibitions that name ``principal``, in one query.
 |<<api-load_role_definitions,`load_role_definitions`>> |access |function |The role definitions in the YAML file ``path``, validated against ``rp_access``.
 |<<api-load_schema,`load_schema`>> |schema |function |Open the schema at ``path``; ``rdf_persistence/model/<module>`` imports find the package's modules.
 |<<api-Mapper,`Mapper`>> |persistence |class |Maps the generated classes of a schema to and from the triples of an aggregate.
-|<<api-matched_version,`matched_version`>> |api |function |The one version a guarded write takes, from its ``If-Match``.
 |<<api-MemberList,`MemberList`>> |collaboration |class |The members of a collection that the caller may read, and the number of members left out because the caller may not read them.
-|<<api-MemberPage,`MemberPage`>> |api |class |One page of the members of a collection that the caller may read, and the number of members left out because the caller may not read them.
 |<<api-MembershipRule,`MembershipRule`>> |collaboration |class |The rule of a collection, a part of its graph with no identifier of its own.
 |<<api-MessageBus,`MessageBus`>> |messaging |class |Dispatches commands to handlers (``handle``) and committed activities to observers (``publish``).
 |<<api-MessageLimitExceeded,`MessageLimitExceeded`>> |core |class |A message bus started or published more messages in one chain than its ``limit`` allows.
@@ -127,8 +119,6 @@
 |<<api-PrefixTaken,`PrefixTaken`>> |core |class |A tenant already declares the prefix name that a declaration sends (tenant-prefix-registry D-4).
 |<<api-Principal,`Principal`>> |core |class |A reference to a user account in the identity provider, by IRI only.
 |<<api-PrincipalIris,`PrincipalIris`>> |access |class |What the verifier needs of an IRI policy: the principal it mints, and the template it mints by.
-|<<api-Problem,`Problem`>> |api |class |An RFC 9457 problem detail, the body of every error answer of the service.
-|<<api-ProblemKind,`ProblemKind`>> |api |class |A kind of problem the service answers with: the slug that ends its problem type IRI, its fixed title and the HTTP status it comes with.
 |<<api-Prohibition,`Prohibition`>> |access |class |The ODRL prohibition that forbids an assignee an action on a target; it wins over any permission.
 |<<api-Provenanced,`Provenanced`>> |provenance |class |A mixin for entities whose derivation, generating activity and attribution are recorded.
 |<<api-RdfFormat,`RdfFormat`>> |files |class |The serialisations a file of RDF can be loaded from.
@@ -136,13 +126,11 @@
 |<<api-ReferenceCollection,`ReferenceCollection`>> |collaboration |class |A mixin for an aggregate that collects other aggregates of one class: the members it names, and a rule that says which aggregates of that class belong.
 |<<api-Referrer,`Referrer`>> |collaboration |class |One aggregate that points at another: its IRI, its schema class and the slot that holds the reference.
 |<<api-ReferrerList,`ReferrerList`>> |collaboration |class |The aggregates that point at one resource and that the caller may read, and the number of referrers left out because the caller may not read them.
-|<<api-ReferrerPage,`ReferrerPage`>> |api |class |One page of the aggregates that refer to one aggregate and that the caller may read, and the number of referrer aggregates left out because the caller may not read them.
 |<<api-Refused,`Refused`>> |core |class |A delete rule of the application refuses the removal of a root (aggregate-guards D-12).
 |<<api-RegistryEntry,`RegistryEntry`>> |core |class |An entry of a tenant's registry graph, naming a graph that belongs to an aggregate.
 |<<api-RegistryKind,`RegistryKind`>> |core |class |The kinds of graph a registry entry can name.
 |<<api-RelationCondition,`RelationCondition`>> |access |class |The relations of a caller to an object that a role can require.
 |<<api-Remove,`Remove`>> |provenance |class |An activity that removed an aggregate.
-|<<api-remove_with_files,`remove_with_files`>> |api |function |Remove the aggregate ``iri`` at ``if_version``, then delete from the tenant's bucket the blobs it named in ``rp:fileKey`` that no other graph names.
 |<<api-Replace,`Replace`>> |provenance |class |An activity that replaced an aggregate with a new version.
 |<<api-RoleDefinition,`RoleDefinition`>> |access |class |What a role may do and where it applies.
 |<<api-RoleLevel,`RoleLevel`>> |access |class |The levels at which a role applies.
@@ -155,14 +143,11 @@
 |<<api-schema_invariants,`schema_invariants`>> |collaboration |function |The invariants of ``view``, less the fields named in ``without`` (each gives its empty value).
 |<<api-Selector,`Selector`>> |collaboration |class |How to find the selected text in the anchored part; a concrete selector says how.
 |<<api-service_view,`service_view`>> |schema |function |The view of the schema at ``path``, shared by every caller until the file's content changes.
-|<<api-ServiceKit,`ServiceKit`>> |api |class |The collaborators of the routes.
 |<<api-ServiceSettings,`ServiceSettings`>> |iris |class |The settings of `install_service`: where the service is mounted, how it names tenants and which role its callers get on a tenant they create.
 |<<api-Session,`Session`>> |persistence |class |Reads and commits whole graphs of one tenant database on behalf of one principal.
 |<<api-SessionInvariants,`SessionInvariants`>> |persistence |class |What a session enforces that the schema decides: the keys across aggregates, the removal refusal, the records a remove drops and the links of dependence.
-|<<api-settings_from_env,`settings_from_env`>> |api |function |Build ``model`` from the variables ``<prefix><SLOT>`` and ``<prefix><GROUP>__<SLOT>``.
 |<<api-SlotEquality,`SlotEquality`>> |collaboration |class |One condition of a membership rule, a slot of the member class and the value it must equal.
 |<<api-SlotRule,`SlotRule`>> |access |class |Protects one slot of one class: the roles that may read it and the roles that may modify it.
-|<<api-SseSettings,`SseSettings`>> |api |class |The lifetime, the access check, the keep-alive and the resume window of the events route.
 |<<api-state_iri,`state_iri`>> |collaboration |function |The IRI of the state named ``state``: the workflow's identifier, a slash and the name.
 |<<api-state_name,`state_name`>> |collaboration |function |The name of the state with IRI ``iri``, the inverse of ``state_iri``.
 |<<api-Store,`Store`>> |persistence |class |A SPARQL 1.1 store with a Graph Store endpoint and dataset administration.
@@ -175,7 +160,6 @@
 |<<api-Tenancy,`Tenancy`>> |tenancy |class |Creates, reads and deletes tenants: their databases, buckets and access records (``records``).
 |<<api-TenantAccess,`TenantAccess`>> |access |class |The access record of a tenant: its label, state and database name, with the grants and prohibitions that say who may do what in it.
 |<<api-TenantBehind,`TenantBehind`>> |core |class |A request reached a tenant whose migration failed at start-up and that is set aside (PD-11).
-|<<api-TenantCreate,`TenantCreate`>> |api |class |The body that creates a tenant, its label and the slots of the tenant's root object.
 |<<api-TenantDump,`TenantDump`>> |tenancy |class |The manifest of a tenant dump archive, written by `dump_tenant` and read by `restore_tenant`: where and when the dump was taken, which schema and toolkit it came from, the tenant it holds and the IRI policy that minted its IRIs, so a restore can check that the dump was made under the same schema and policy.
 |<<api-TenantGone,`TenantGone`>> |core |class |The bucket a file operation names does not exist: the tenant was deleted, or never created.
 |<<api-TenantLabelled,`TenantLabelled`>> |access |class |A mixin for what carries a tenant's label, one line of 1 to 200 characters that neither starts nor ends in a space; the access record and the service's request bodies share it, so the label is checked the same everywhere.
@@ -186,7 +170,6 @@
 |<<api-TextPositionSelector,`TextPositionSelector`>> |collaboration |class |Selects text by its start and end offsets in the anchored property's value.
 |<<api-TextQuoteSelector,`TextQuoteSelector`>> |collaboration |class |Selects text by quoting it, with the text just before and just after it to tell repeats apart.
 |<<api-TokenVerifier,`TokenVerifier`>> |access |class |Turns an access token into the caller it identifies.
-|<<api-ToolkitSettings,`ToolkitSettings`>> |api |class |Every group of settings; each group is a new instance of its class with its own defaults, never absent.
 |<<api-Tracked,`Tracked`>> |core |class |A mixin for the tracking statements of a commit.
 |<<api-Transition,`Transition`>> |collaboration |class |One transition of an aggregate, as an activity: which aggregate it used, from which state to which, when, by whom and with which comment.
 |<<api-UnderWorkflow,`UnderWorkflow`>> |collaboration |class |A mixin for an aggregate root that follows a workflow, which its class names with the workflow annotation.
@@ -200,10 +183,6 @@
 |<<api-Workflow,`Workflow`>> |collaboration |class |The definition of a workflow, read from a file when the service starts and never stored: its name, its states, the state an aggregate starts in and the transitions between states.
 |<<api-Workflows,`Workflows`>> |collaboration |class |The workflows of a service, checked, and the class each one governs.
 |<<api-WorkflowTransition,`WorkflowTransition`>> |collaboration |class |One transition of a workflow, from one state to another, with the roles that may make it.
-|<<api-WriteBatch,`WriteBatch`>> |api |class |The writes a client asks the service to apply in one transaction, all or none.
-|<<api-WriteBatchResult,`WriteBatchResult`>> |api |class |The result of each write of a transaction, in the order the client sent them.
-|<<api-WriteOperation,`WriteOperation`>> |api |class |One write of a transaction a client asks for: the method, the path of the aggregate's class, the id of the aggregate it replaces or deletes, the version it expects and the body it writes.
-|<<api-WriteResult,`WriteResult`>> |api |class |What one write of a transaction did: the HTTP status its own route would answer, the IRI and address of the aggregate and its new version, none for a delete.
 |<<api-WritesKind,`WritesKind`>> |core |class |How an aggregate root is written, the values of the rp_writes annotation.
 |<<api-WriteTransformer,`WriteTransformer`>> |collaboration |type alias |
 |<<api-zitadel_roles_claim,`zitadel_roles_claim`>> |access |function |The claim that holds a project's roles in a token: Zitadel names it after the project.
@@ -255,4 +234,33 @@
 |<<api-wait_until,`wait_until`>> |testkit |function |Call ``probe`` until it returns something truthy, and return that value.
 |<<api-wait_until_async,`wait_until_async`>> |testkit |function |Await ``probe`` until it returns something truthy, and return that value.
 |<<api-write_snapshot,`write_snapshot`>> |testkit |function |Write the shapes as YAML rows.
+|===
+
+=== `rdf_persistence.api`
+
+[cols="2,1,1,6",options="header"]
+|===
+|Name |Theme |Kind |What it is
+
+|<<api-Authorised,`Authorised`>> |api |class |What a route's access check settled: the caller's principal, its access to the tenant, and the IRI of the tenant or aggregate it was checked on, which the route then acts on, and the global roles the token granted the caller.
+|<<api-expected_version,`expected_version`>> |api |function |The version an update or a delete expects, from an ``If-Match`` with one strong entity tag; no read.
+|<<api-install_mcp,`install_mcp`>> |api |function |Serve the kit's schema over MCP at ``kit.toolkit.mcp.path``, after ``install_service``.
+|<<api-install_service,`install_service`>> |api |function |Serve the application's schema on ``app``: its routes, its problem responses, its start-up.
+|<<api-LabelUpdate,`LabelUpdate`>> |api |class |The body that replaces the label of a tenant.
+|<<api-limited_body,`limited_body`>> |api |function |The body of the request, if it is at most ``limit`` bytes; ``limited_stream`` joined.
+|<<api-matched_version,`matched_version`>> |api |function |The one version a guarded write takes, from its ``If-Match``.
+|<<api-MemberPage,`MemberPage`>> |api |class |One page of the members of a collection that the caller may read, and the number of members left out because the caller may not read them.
+|<<api-Problem,`Problem`>> |api |class |An RFC 9457 problem detail, the body of every error answer of the service.
+|<<api-ProblemKind,`ProblemKind`>> |api |class |A kind of problem the service answers with: the slug that ends its problem type IRI, its fixed title and the HTTP status it comes with.
+|<<api-ReferrerPage,`ReferrerPage`>> |api |class |One page of the aggregates that refer to one aggregate and that the caller may read, and the number of referrer aggregates left out because the caller may not read them.
+|<<api-remove_with_files,`remove_with_files`>> |api |function |Remove the aggregate ``iri`` at ``if_version``, then delete from the tenant's bucket the blobs it named in ``rp:fileKey`` that no other graph names.
+|<<api-ServiceKit,`ServiceKit`>> |api |class |The collaborators of the routes.
+|<<api-settings_from_env,`settings_from_env`>> |api |function |Build ``model`` from the variables ``<prefix><SLOT>`` and ``<prefix><GROUP>__<SLOT>``.
+|<<api-SseSettings,`SseSettings`>> |api |class |The lifetime, the access check, the keep-alive and the resume window of the events route.
+|<<api-TenantCreate,`TenantCreate`>> |api |class |The body that creates a tenant, its label and the slots of the tenant's root object.
+|<<api-ToolkitSettings,`ToolkitSettings`>> |api |class |Every group of settings; each group is a new instance of its class with its own defaults, never absent.
+|<<api-WriteBatch,`WriteBatch`>> |api |class |The writes a client asks the service to apply in one transaction, all or none.
+|<<api-WriteBatchResult,`WriteBatchResult`>> |api |class |The result of each write of a transaction, in the order the client sent them.
+|<<api-WriteOperation,`WriteOperation`>> |api |class |One write of a transaction a client asks for: the method, the path of the aggregate's class, the id of the aggregate it replaces or deletes, the version it expects and the body it writes.
+|<<api-WriteResult,`WriteResult`>> |api |class |What one write of a transaction did: the HTTP status its own route would answer, the IRI and address of the aggregate and its new version, none for a delete.
 |===

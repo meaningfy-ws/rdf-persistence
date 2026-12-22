@@ -11,13 +11,11 @@ from starlette.routing import BaseRoute
 from rdf_persistence.api.entrypoints.kit import ServiceKit
 from rdf_persistence.api.entrypoints.route_assembly import lift_fixed_routes
 from rdf_persistence.api.entrypoints.route_checks import refuse_shadowed
+from rdf_persistence.core.domain.lifespan import LIFESPAN_STARTED
 from rdf_persistence.tenancy.services.grant_report import report_grants
 from rdf_persistence.tenancy.services.iri_policy_guard import guard_iri_policy
 from rdf_persistence.tenancy.services.migration_runner import migrate_shared, migrate_tenants
 from rdf_persistence.tenancy.services.sweep import sweep
-
-LIFESPAN_STARTED = "rp_lifespan_started"
-"""The ``app.state`` attribute that is true while the lifespan the toolkit installs runs (PD-3)."""
 
 
 def _run_at_startup(

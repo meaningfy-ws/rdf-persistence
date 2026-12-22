@@ -9,7 +9,8 @@ from collections.abc import AsyncIterator
 import httpx
 import pytest
 
-from rdf_persistence import FusekiStore, ToolkitSettings
+from rdf_persistence import FusekiStore
+from rdf_persistence.api import ToolkitSettings
 from tests.toy_service import DUNE_BODY, TENANT_BODY, ToyService, drop_databases, unique_prefix
 
 

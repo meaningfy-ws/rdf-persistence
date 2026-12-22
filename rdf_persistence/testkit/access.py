@@ -1,17 +1,31 @@
 """Access helpers for tests: forbid a principal an action through the kit's public API (DEC-6, D-3)."""
 
-from typing import TYPE_CHECKING
+from typing import Protocol
 
 from rdf_persistence.access.adapters.generated.callers.rp_access_callers import GrantSet
 from rdf_persistence.access.domain.generated.rp_access import Action, Prohibition
+from rdf_persistence.core.domain.generated.rp_core import Principal
 from rdf_persistence.iris.domain.layout import graph_iri
+from rdf_persistence.iris.services.iris import Iris
+from rdf_persistence.tenancy.services.tenancy import Tenancy
 
-if TYPE_CHECKING:
-    from rdf_persistence.api.entrypoints.kit import ServiceKit
+
+class _Kit(Protocol):
+    """What ``prohibit`` reads of a ``ServiceKit``; typed here so the testkit never imports ``api`` (D-3)."""
+
+    @property
+    def tenancy(self) -> Tenancy: ...
+
+    @property
+    def iris(self) -> Iris: ...
+
+    async def set_grants(
+        self, tenant: str, grants: GrantSet, if_version: str, principal: Principal
+    ) -> str: ...
 
 
 async def prohibit(
-    kit: "ServiceKit",
+    kit: _Kit,
     tenant: str,
     principal: str,
     target: str,
@@ -36,7 +50,7 @@ async def prohibit(
     return await kit.set_grants(tenant, grants, version, kit.tenancy.toolkit)
 
 
-def _scope(kit: "ServiceKit", tenant: str, target: str) -> str:
+def _scope(kit: _Kit, tenant: str, target: str) -> str:
     """The tenant, or the graph IRI of one of its aggregates; ``ValueError`` for anything else."""
     if target == tenant:
         return tenant

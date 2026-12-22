@@ -12,7 +12,8 @@ from collections.abc import AsyncIterator
 import httpx
 import pytest
 
-from rdf_persistence import FusekiStore, ToolkitSettings
+from rdf_persistence import FusekiStore
+from rdf_persistence.api import ToolkitSettings
 from rdf_persistence.events.adapters.generated.settings.rp_events_settings import EventSettings
 from tests.perf.store.profile_support import book_of, timed
 from tests.toy_service import ADA, TENANT_BODY, ToyService, drop_databases, unique_prefix

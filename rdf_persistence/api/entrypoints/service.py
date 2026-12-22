@@ -11,18 +11,15 @@ from pydantic import BaseModel
 from rdf_persistence.access.services.access import AccessRules
 from rdf_persistence.access.services.identity import Identity
 from rdf_persistence.access.services.policy import AccessPolicy
-from rdf_persistence.access.services.policy_file import load_policy
 from rdf_persistence.access.services.tokens import TokenVerifier
 from rdf_persistence.api.entrypoints.file_commit import AfterCommit
 from rdf_persistence.api.entrypoints.generated.settings.rp_api_settings import ToolkitSettings
 from rdf_persistence.api.entrypoints.kit import ServiceKit
+from rdf_persistence.api.entrypoints.kit_arguments import service_rules
 from rdf_persistence.api.entrypoints.openapi import install_openapi
 from rdf_persistence.api.entrypoints.problems import install_problem_handlers
 from rdf_persistence.api.entrypoints.route_assembly import build_router, checked_families
-from rdf_persistence.api.entrypoints.service_startup import (
-    LIFESPAN_STARTED,
-    _run_at_startup,
-)
+from rdf_persistence.api.entrypoints.service_startup import _run_at_startup
 from rdf_persistence.api.services.file_hooks import FileHooks, FileValidator
 from rdf_persistence.collaboration.services.referrer_naming import located
 from rdf_persistence.collaboration.services.rule_types import (
@@ -32,6 +29,7 @@ from rdf_persistence.collaboration.services.rule_types import (
 )
 from rdf_persistence.collaboration.services.workflows import Workflows
 from rdf_persistence.core.domain.exceptions import InvalidIri
+from rdf_persistence.core.domain.lifespan import LIFESPAN_STARTED
 from rdf_persistence.events.services.events import EventBus
 from rdf_persistence.files.services.files import FileStore
 from rdf_persistence.iris.services.generated.rp_iris_services import ServiceSettings
@@ -52,7 +50,7 @@ def install_service(
     files: FileStore,
     identity: Identity | None = None,
     verifier: TokenVerifier,
-    rules: AccessRules | AccessPolicy | Path,
+    rules: AccessRules | AccessPolicy | Path | None = None,
     settings: ServiceSettings,
     migrations: Path,
     prefix: str = "",
@@ -79,7 +77,8 @@ def install_service(
 
     ``schema`` is the root LinkML file and ``generated`` the package the generator wrote for it (the
     context, frames and shapes are read from its folder). ``rules`` is the access rules, an
-    ``AccessPolicy`` (rules and agent ceilings), or the path of the policy file. The routes are those of the schema now, so a
+    ``AccessPolicy`` (rules and agent ceilings), or the path of the policy file; left out, the creator
+    role holds every action on its tenant, with a warning. The routes are those of the schema now, so a
     class added to it is served after a restart. Start-up creates the system database if it is
     missing, records the IRI policy or refuses to start when it differs from the recorded one
     (``IriPolicyChanged``), creates the application database, migrates the shared databases
@@ -242,7 +241,7 @@ def install_service(
         files=files,
         identity=identity,
         verifier=verifier,
-        rules=AccessPolicy.from_document(load_policy(rules)) if isinstance(rules, Path) else rules,
+        rules=service_rules(rules, settings),
         settings=settings,
         migrations=migrations,
         prefix=prefix,

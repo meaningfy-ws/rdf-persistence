@@ -37,7 +37,6 @@ from rdf_persistence import (
     AggregateRoot,
     Anchor,
     Assignment,
-    Authorised,
     CallerAccess,
     Comment,
     CommitMarker,
@@ -53,9 +52,7 @@ from rdf_persistence import (
     GraphKind,
     Invalidation,
     KeyDuplicate,
-    LabelUpdate,
     MemberList,
-    MemberPage,
     ModuleKind,
     Motivation,
     OnReferencedDelete,
@@ -69,13 +66,10 @@ from rdf_persistence import (
     PrefixEntry,
     PrefixList,
     Principal,
-    Problem,
-    ProblemKind,
     Prohibition,
     Provenanced,
     Referrer,
     ReferrerList,
-    ReferrerPage,
     RegistryEntry,
     RegistryKind,
     RelationCondition,
@@ -88,7 +82,6 @@ from rdf_persistence import (
     Selector,
     SlotRule,
     TenantAccess,
-    TenantCreate,
     TenantLabelled,
     TenantState,
     TenantSweepReport,
@@ -102,11 +95,20 @@ from rdf_persistence import (
     Visibility,
     Workflow,
     WorkflowTransition,
+    WritesKind
+)
+from rdf_persistence.api import (
+    Authorised,
+    LabelUpdate,
+    MemberPage,
+    Problem,
+    ProblemKind,
+    ReferrerPage,
+    TenantCreate,
     WriteBatch,
     WriteBatchResult,
     WriteOperation,
-    WriteResult,
-    WritesKind
+    WriteResult
 )
 from tests.fixtures.library.domain.generated.values.loan_checks import (
     LoanCheck,

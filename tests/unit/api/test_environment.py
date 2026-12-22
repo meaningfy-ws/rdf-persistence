@@ -8,6 +8,7 @@ import pytest
 from pydantic import BaseModel, Field, SecretStr, ValidationError
 
 import rdf_persistence
+import rdf_persistence.api
 from rdf_persistence.api.entrypoints.environment import settings_from_env
 from rdf_persistence.api.entrypoints.generated.settings.rp_api_settings import ToolkitSettings
 from rdf_persistence.iris.services.generated.rp_iris_services import ServiceSettings
@@ -147,8 +148,13 @@ def test_tc44_a_missing_required_field_is_a_validation_error_naming_it() -> None
     ],
 )
 def test_the_function_and_the_groups_are_exported_from_the_top_level(name: str) -> None:
-    assert name in rdf_persistence.__all__
-    assert getattr(rdf_persistence, name) is not None
+    face = (
+        rdf_persistence.api
+        if name in {"settings_from_env", "ToolkitSettings", "SseSettings"}
+        else rdf_persistence
+    )
+    assert name in face.__all__
+    assert getattr(face, name) is not None
 
 
 class _Credentials(BaseModel):

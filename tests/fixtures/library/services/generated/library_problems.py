@@ -27,7 +27,7 @@ from pydantic import (
     field_validator,
     model_serializer
 )
-from rdf_persistence import Problem
+from rdf_persistence.api import Problem
 
 
 metamodel_version = "1.12.0"

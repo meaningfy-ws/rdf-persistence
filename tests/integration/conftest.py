@@ -4,7 +4,8 @@ from collections.abc import AsyncIterator
 
 import pytest
 
-from rdf_persistence import FusekiStore, ToolkitSettings
+from rdf_persistence import FusekiStore
+from rdf_persistence.api import ToolkitSettings
 from tests.conftest import load_container_plugin
 
 

@@ -9,7 +9,8 @@ from typing import ClassVar
 import pytest
 from pydantic import ConfigDict, ValidationError
 
-from rdf_persistence import IdKind, IdSpec, Principal, Problem, RpModel, TenantAccess
+from rdf_persistence import IdKind, IdSpec, Principal, RpModel, TenantAccess
+from rdf_persistence.api import Problem
 from tests.fixtures.library.domain.generated.books import Book, Chapter, MarginNote, Note
 from tests.unit.builders import ALICE, tenant_access
 

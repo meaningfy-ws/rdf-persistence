@@ -39,9 +39,9 @@ from rdf_persistence import (
     JwksTokenVerifier,
     LimitSettings,
     S3FileStore,
-    ToolkitSettings,
     ZitadelIdentity,
 )
+from rdf_persistence.api import ToolkitSettings
 
 settings = ToolkitSettings(
     http=HttpSettings(read_timeout_seconds=60),
@@ -71,7 +71,7 @@ its `sse`):
 
 [source,python]
 ----
-from rdf_persistence import install_service
+from rdf_persistence.api import install_service
 
 kit = install_service(
     app,
@@ -161,7 +161,7 @@ uv add 'rdf-persistence[settings]'      # pydantic-settings
 
 [source,python]
 ----
-from rdf_persistence import ToolkitSettings, settings_from_env
+from rdf_persistence.api import ToolkitSettings, settings_from_env
 
 settings = settings_from_env(ToolkitSettings)
 ----

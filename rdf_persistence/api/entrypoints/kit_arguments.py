@@ -1,5 +1,6 @@
 """The kit's constructor arguments, checked and turned into what the kit wires (split-the-api-kit DD-10)."""
 
+import logging
 from collections.abc import Iterable, Mapping, Sequence
 from pathlib import Path
 
@@ -7,13 +8,18 @@ from linkml_runtime.utils.schemaview import SchemaView
 from pydantic import BaseModel
 from rdflib import Graph, URIRef
 
+from rdf_persistence.access.domain.generated.rp_access import Action, RoleDefinition, RoleLevel
 from rdf_persistence.access.services.access import AccessRules
 from rdf_persistence.access.services.identity import Identity, NoIdentity
+from rdf_persistence.access.services.policy import AccessPolicy
+from rdf_persistence.access.services.policy_file import load_policy
 from rdf_persistence.api.entrypoints.generated.rp_api_entrypoints import Problem
 from rdf_persistence.collaboration.services.file_reads import FileReads
 from rdf_persistence.collaboration.services.rule_types import WriteTransformer
 from rdf_persistence.collaboration.services.workflows import Workflows
 from rdf_persistence.collaboration.services.write_transformers import WriteTransformers
+from rdf_persistence.core.adapters.generated.rp_core_adapters import LogContext
+from rdf_persistence.core.adapters.telemetry import log_extra
 from rdf_persistence.files.services.file_classes import FileClasses
 from rdf_persistence.files.services.files import FileStore
 from rdf_persistence.iris.services.generated.rp_iris_services import ServiceSettings
@@ -30,6 +36,8 @@ from rdf_persistence.schema.services.schema_families import (
     family,
 )
 
+log = logging.getLogger(__name__)
+
 
 def toolkit_store(raw: Store) -> ToolkitStore:
     """The store the kit's services use: ``raw`` traced under its system name, then guarded (DEC-6)."""
@@ -45,6 +53,28 @@ def checked_refusal_problems(
         if not (isinstance(cls, type) and issubclass(cls, Problem)):
             raise TypeError(f"refusal problem {cls!r} is not a subclass of Problem")
     return classes
+
+
+def service_rules(
+    rules: AccessRules | AccessPolicy | Path | None, settings: ServiceSettings
+) -> AccessRules | AccessPolicy:
+    """The rules the kit uses: ``rules`` as given, the policy a ``Path`` names, or the default (D-8).
+
+    The default is one tenant-level role, ``settings.creator_role``, holding every action, with a warning.
+    """
+    if rules is None:
+        log.warning(
+            "install_service uses the default access rules: the creator role holds every action on its tenant",
+            extra=log_extra(LogContext(step="default-rules")),
+        )
+        return AccessRules(
+            [
+                RoleDefinition(
+                    role=settings.creator_role, level=RoleLevel.TENANT, actions=list(Action)
+                )
+            ]
+        )
+    return AccessPolicy.from_document(load_policy(rules)) if isinstance(rules, Path) else rules
 
 
 def identity_or_none_wired(identity: Identity | None) -> Identity:

@@ -11,7 +11,7 @@ import pytest
 from openapi_spec_validator import validate
 from pydantic import create_model
 
-from rdf_persistence import Problem
+from rdf_persistence.api import Problem
 from rdf_persistence.api.entrypoints.aggregate_openapi import AggregateOpenApi
 from rdf_persistence.api.entrypoints.need import MODIFY_IT, MODIFY_TENANT
 from rdf_persistence.api.entrypoints.problems import CONFLICT as VERSION_CONFLICT

@@ -13,7 +13,8 @@ import httpx
 import pytest
 from rdflib import Literal
 
-from rdf_persistence import FusekiStore, ToolkitSettings
+from rdf_persistence import FusekiStore
+from rdf_persistence.api import ToolkitSettings
 from rdf_persistence.events.adapters.generated.settings.rp_events_settings import EventSettings
 from rdf_persistence.schema.services import vocabulary as v
 from tests.perf.store import catalogue_fixture as fx

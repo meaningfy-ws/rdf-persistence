@@ -2,7 +2,7 @@
 :description: Grant and check access per tenant and per aggregate; verify the caller's token; enforce your own rules on writes.
 :page-aliases: user-manual/access.adoc
 :page-quadrant: how-to
-:page-checked: 2026-12-20
+:page-checked: 2026-12-22
 
 _Who may do what?_
 
@@ -35,6 +35,10 @@ annotations:
         - {role: librarian, level: tenant, actions: [read, modify, delete, administer]}
         - {role: reviewer, level: tenant, actions: [read]}
 ----
+
+A first project may leave `rules` out: `install_service` then gives `settings.creator_role` every
+action on its tenant, and logs one warning that these default rules are in use; a workflow that
+names another role stops the start as `InvalidWorkflow`.
 
 A role that may change but not administer a tenant is one more entry; the toy has none. Extended
 with this one, a `member` can delete the tenant's aggregates but not the tenant, which needs
@@ -416,7 +420,8 @@ and nothing is written.
 ----
 from pathlib import Path
 
-from rdf_persistence import GrantSet, InvalidBody, Principal, install_service
+from rdf_persistence import GrantSet, InvalidBody, Principal
+from rdf_persistence.api import install_service
 
 
 def keep_a_librarian(old: GrantSet, new: GrantSet, who: Principal) -> None:
@@ -459,7 +464,8 @@ class derived from it. It receives the old root (`None` on create), the new root
 
 [source,python]
 ----
-from rdf_persistence import InvalidBody, install_service
+from rdf_persistence import InvalidBody
+from rdf_persistence.api import install_service
 
 
 def one_of_each_kind(old, new, who, reader):  # plain: ignores the reader
@@ -542,7 +548,8 @@ must be a subclass of `Problem`, else start-up raises `TypeError` naming it.
 +
 [source,python]
 ----
-from rdf_persistence import aggregate_rules, install_service
+from rdf_persistence import aggregate_rules
+from rdf_persistence.api import install_service
 
 install_service(
     app,
@@ -768,7 +775,8 @@ entries with `aggregate_rules(cls, *rules)` and `delete_rules(cls, *rules)`; eac
 
 [source,python]
 ----
-from rdf_persistence import aggregate_rules, delete_rules, install_service
+from rdf_persistence import aggregate_rules, delete_rules
+from rdf_persistence.api import install_service
 
 install_service(
     app,
@@ -934,7 +942,7 @@ or `async`. Derived slots overwrite what the client sent for them.
 
 [source,python]
 ----
-from rdf_persistence import install_service
+from rdf_persistence.api import install_service
 
 
 async def label_from_author(old, body, principal, reader):
@@ -1026,7 +1034,8 @@ same *reader* the write rules get. To refuse, raise `Refused`: nothing is remove
 
 [source,python]
 ----
-from rdf_persistence import Refused, install_service
+from rdf_persistence import Refused
+from rdf_persistence.api import install_service
 
 
 def not_while_on_loan(old, who, reader):  # plain or async, as a write rule

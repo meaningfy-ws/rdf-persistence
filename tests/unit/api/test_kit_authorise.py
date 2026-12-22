@@ -2,8 +2,8 @@
 
 import pytest
 
-from rdf_persistence import Authorised
 from rdf_persistence.access.domain.generated.rp_access import Action
+from rdf_persistence.api import Authorised
 from rdf_persistence.core.domain.exceptions import Forbidden, NotFound
 from tests.scene import Scene, ban_reading, grant_role, use_roles
 from tests.toy_service import ADA, DUNE_BODY, RITA, TENANT_BODY, principal_of

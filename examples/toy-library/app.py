@@ -6,7 +6,8 @@ from pathlib import Path
 from fastapi import FastAPI
 from library.domain import generated
 
-from rdf_persistence import DEFAULT_IRIS, JwksTokenVerifier, ServiceSettings, install_service
+from rdf_persistence import DEFAULT_IRIS, JwksTokenVerifier, ServiceSettings
+from rdf_persistence.api import install_service
 from rdf_persistence.testkit import (
     ISSUER,
     FakeFileStore,

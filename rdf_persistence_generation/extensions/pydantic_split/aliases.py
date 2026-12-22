@@ -52,6 +52,34 @@ def drop_imports(imports: Imports, names: set[str], *, only: str | None = None) 
     imports.imports = [each for each in imports.imports if each.objects != []]
 
 
+def reroute_imports(imports: Imports, *, source: str, keep: frozenset[str], target: str) -> None:
+    """Import from ``target`` the names ``source`` does not export (``keep`` is what it exports)."""
+    moved = [
+        name for each in imports.imports if each.module == source for name in _unlist(each, keep)
+    ]
+    if moved:
+        home = _import_of(imports, target)
+        home.objects = sorted([*(home.objects or []), *moved], key=lambda name: name.name)
+    imports.imports = [each for each in imports.imports if each.objects != []]
+
+
+def _import_of(imports: Imports, module: str) -> Import:
+    """The import of ``module`` in ``imports``, added empty when there is none."""
+    for each in imports.imports:
+        if each.module == module:
+            return each
+    added = Import(module=module, objects=[])
+    imports.imports.append(added)
+    return added
+
+
+def _unlist(each: Import, keep: frozenset[str]) -> list[ObjectImport]:
+    """Remove from ``each`` the names not in ``keep``; the removed ones."""
+    names = each.objects or []
+    each.objects = [name for name in names if name.name in keep]
+    return [name for name in names if name.name not in keep]
+
+
 def _is_schema_import(each: Import, only: str | None) -> bool:
     return bool(each.module not in LIBRARY_MODULES and each.objects and only in (None, each.module))
 

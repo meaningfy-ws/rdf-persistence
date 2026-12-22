@@ -8,7 +8,8 @@ import pytest
 from fastapi import FastAPI, HTTPException, Request
 from pydantic import BaseModel, ValidationError
 
-from rdf_persistence import LabelUpdate, Problem, ProblemKind, Referrer
+from rdf_persistence import Referrer
+from rdf_persistence.api import LabelUpdate, Problem, ProblemKind
 from rdf_persistence.api.entrypoints.generated.rp_api_entrypoints import (
     InUseProblem,
     PrefixProblem,

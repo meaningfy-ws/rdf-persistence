@@ -9,7 +9,7 @@ from collections.abc import AsyncIterator
 
 import pytest
 
-from rdf_persistence import ToolkitSettings
+from rdf_persistence.api import ToolkitSettings
 from rdf_persistence.files.adapters.s3 import S3FileStore
 from rdf_persistence.files.services.files import FileStore
 from rdf_persistence.iris.services.generated.rp_iris_services import ServiceSettings

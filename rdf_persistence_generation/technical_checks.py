@@ -25,11 +25,18 @@ def is_toolkit_technical(path: Path) -> bool:
     return (METAMODEL_DIR / "technical").resolve() in path.resolve().parents
 
 
-def _exported_names() -> frozenset[str]:
-    """The names ``rdf_persistence`` exports."""
-    import rdf_persistence  # here: the generated code may not exist yet on a toolkit run
+def api_names() -> frozenset[str]:
+    """The names the service face, ``rdf_persistence.api``, exports."""
+    from rdf_persistence.api import __all__ as names  # here: generated code may not exist yet
 
-    return frozenset(rdf_persistence.__all__)
+    return frozenset(names)
+
+
+def _exported_names() -> frozenset[str]:
+    """The names the two faces, ``rdf_persistence`` and ``rdf_persistence.api``, export."""
+    import rdf_persistence
+
+    return frozenset(rdf_persistence.__all__) | api_names()
 
 
 def _technical_classes(view: SchemaView) -> dict[str, str]:
@@ -86,7 +93,7 @@ def refuse_unsupported_extensions(view: SchemaView, folder: Path) -> None:
                 if name in named and camelcase(name) not in exported:
                     raise SchemaGenerationError(
                         f"{cls.name} uses {name} of {named[name]}, "
-                        "which rdf_persistence does not export"
+                        "which neither rdf_persistence nor rdf_persistence.api exports"
                     )
             _refuse_shadowing(cls, view, technical)
 

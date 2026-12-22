@@ -2,7 +2,8 @@
 
 import pytest
 
-from rdf_persistence import AccessRules, ServiceKit, Workflows, load_role_definitions, service_view
+from rdf_persistence import AccessRules, Workflows, load_role_definitions, service_view
+from rdf_persistence.api import ServiceKit
 from rdf_persistence.core.domain.exceptions import InvalidWorkflow
 from rdf_persistence.schema.services.schema import load_schema
 from tests.fixtures.library.domain import generated

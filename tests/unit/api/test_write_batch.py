@@ -3,7 +3,7 @@
 import pytest
 from pydantic import ValidationError
 
-from rdf_persistence import WriteBatch, WriteOperation
+from rdf_persistence.api import WriteBatch, WriteOperation
 
 pytestmark = pytest.mark.spec("rp-service-api", "Several aggregates are written in one transaction")
 

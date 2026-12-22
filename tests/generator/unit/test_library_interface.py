@@ -11,9 +11,10 @@ from typing import NamedTuple
 import pytest
 
 import rdf_persistence
+import rdf_persistence.api
 import rdf_persistence_generation
 from rdf_persistence_generation import library_interface as interface
-from rdf_persistence_generation.library_interface import LIBRARY, is_allowed
+from rdf_persistence_generation.library_interface import LIBRARY, SERVICE_FACE, is_allowed
 
 pytestmark = pytest.mark.spec(
     "rp-package-boundaries", "The generator imports the library only across its interface"
@@ -201,7 +202,7 @@ def facade_names_not_exported(source: str, exported: frozenset[str]) -> set[str]
     } | {
         a.name
         for n in ast.walk(tree)
-        if isinstance(n, ast.ImportFrom) and n.module == LIBRARY
+        if isinstance(n, ast.ImportFrom) and n.module in (LIBRARY, SERVICE_FACE)
         for a in n.names
     }
     return used - exported - {"__all__"}
@@ -281,6 +282,8 @@ def _tree(root: Path, files: dict[str, str]) -> Path:
         ),
         ("TC-1.1-5", "rdf_persistence_generation.cli", "rdf_persistence", False),
         ("TC-1.1-8", "rdf_persistence_generation.technical_checks", "rdf_persistence", True),
+        ("D-5a", "rdf_persistence_generation.technical_checks", "rdf_persistence.api", True),
+        ("D-5b", "rdf_persistence_generation.cli", "rdf_persistence.api", False),
         (
             "TC-1.1-18",
             "rdf_persistence_generation.testkit_extra",
@@ -402,6 +405,7 @@ def test_scan_refuses_an_aliased_bypass(
         ("TC-1.1-17c", "import rdf_persistence\nrdf_persistence.nope\n", {"nope"}),
         ("TC-1.1-17d", "import rdf_persistence as rp\nrp.nope\n", {"nope"}),
         ("TC-1.1-17e", "from rdf_persistence import nope\n", {"nope"}),
+        ("D-5c", "from rdf_persistence.api import nope\n", {"nope"}),
     ],
 )
 def test_facade_names_not_exported_are_found(case: str, source: str, expected: set[str]) -> None:
@@ -414,8 +418,9 @@ def test_facade_readers_use_only_exported_names() -> None:
         assert spec is not None, f"{name} is not importable"
         assert spec.origin, f"{name} has no source file"
         source = Path(spec.origin).read_text(encoding="utf-8")
-        used = facade_names_not_exported(source, frozenset(rdf_persistence.__all__))
-        assert used == set(), f"TC-1.1-17: {name} uses names the facade does not export: {used}"
+        exported = frozenset(rdf_persistence.__all__) | frozenset(rdf_persistence.api.__all__)
+        used = facade_names_not_exported(source, exported)
+        assert used == set(), f"TC-1.1-17: {name} uses names the faces do not export: {used}"
 
 
 def missing_in_interface() -> list[str]:

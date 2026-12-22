@@ -26,7 +26,7 @@ what the schema configures).
 ## Appetite
 
 **MEDIUM** (2 stages; SMALL from 2026-12-19 until the PLAN showed its size: three capabilities
-modified, a generator change, 37 importers repointed, consumers regenerate once). One capability, the public surface of the package, cut in two faces, plus
+modified, a generator change, 41 importers repointed, consumers regenerate once). One capability, the public surface of the package, cut in two faces, plus
 a default for `rules`: the faces and the lists that declare them (stage 1), the optional `rules`
 of `install_service` (stage 2). Neighbours are touched lightly: the testkit's two `api` imports,
 the guards of the public names, the tutorial and the how-tos that build a composition root. It was

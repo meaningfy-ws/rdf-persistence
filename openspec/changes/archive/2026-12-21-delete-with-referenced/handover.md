@@ -1,5 +1,8 @@
 # Hand-over: delete-with-referenced, after stage 1
 
+**Closed 2026-12-21.** Archive and spec merge: PR #1172. Acceptance note (standing accept) and docs row in
+`reference/rules-and-checks.adoc` (`evidence/docs-owed.md`): this close PR. Nothing owed.
+
 ## Done
 
 - **Stage 1, the only stage** (tasks 1.1 to 1.7, branch `feat/delete-with-referenced-1`): the
