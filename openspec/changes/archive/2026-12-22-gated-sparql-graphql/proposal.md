@@ -249,3 +249,20 @@ kit's constructor, B8's `mcp_calls.py` whose two read calls move), `model/techni
 `tests/unit/persistence/`, `tests/integration/`, `tests/feature/`; `tests/audit/scenario-map.csv`;
 docs as above; `CHANGELOG.md`. The first consumer: nothing changes until it switches a surface on;
 a `Store` of its own (none known) must add `query_within`.
+
+---
+
+## As delivered
+
+| Stage | PR | Delivered |
+|---|---|---|
+| 1 | #1182 | the gated SPARQL endpoint |
+| 2 | #1183 | the GraphQL endpoint |
+| 3 | #1186 | `BASE` and five further ways past the check refused (D-28, D-29) |
+| 4 | #1188 | the check rebuilt on allow-lists, predicates included (D-30, D-31); released in 0.42.1 |
+
+Beyond the lists above: `core/domain/client_query_text.py` (the query written again),
+`api/entrypoints/kit_sparql.py`, and `howto/graphql.adoc` with the reference and architecture pages
+of the docs stage (#1195). Not as shaped: the subset is narrower (a predicate the model does not
+serve is refused), and 0.42.0 shipped the stage 3 check, which did not keep every hidden value out.
+The open issues in `tasks.md` are not delivered and not filed.

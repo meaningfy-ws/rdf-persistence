@@ -14,8 +14,10 @@ dump and restore). This EPIC is about **which product** a store is and **how a w
 moves through the port**; **where** a tenant lives (several wired stores) is already built
 (`tenant-stores`, archived).
 
-**Starts after:** `gated-sparql-graphql` archived (DEC-13). It adds `query_within` to the port and
-to the files stages 2 and 3 edit.
+**Starts after:** nothing open.
+
+The change DEC-13 waited for is archived (2026-12-22): it added `query_within` to the port and to the
+files stages 2 and 3 edit.
 
 **Kind:** development
 
