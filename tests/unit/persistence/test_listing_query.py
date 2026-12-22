@@ -24,6 +24,8 @@ from rdf_persistence.persistence.services.cursor import next_cursor, position_af
 from rdf_persistence.persistence.services.generated.rp_persistence_services import (
     Condition,
     ListPlan,
+    MemberJoin,
+    MemberSource,
 )
 from rdf_persistence.persistence.services.list_request import list_request
 from rdf_persistence.persistence.services.listing import Listings, condition_patterns
@@ -909,6 +911,56 @@ def test_the_query_with_a_membership_is_valid_sparql(view):
     plan = Listings(view).plan(view.get_class("Book"), list_request([]), [])
     plan = plan.model_copy(update={"held_iris": [BOOK_A, BOOK_B], "excluded_iris": [BOOK_B]})
     prepareQuery(listing_query(_REGISTRY, plan))
+
+
+JOINED = "A collection filter is joined inside the listing query"
+HAS_PART = f"{DCTERMS}hasPart"
+HIDDEN = "https://example.org/t1/book/h/graph"
+
+
+def _join(shelf: str) -> MemberJoin:
+    return MemberJoin(
+        join_sources=[MemberSource(source_collection=shelf, source_graph=f"{shelf}/graph")]
+    )
+
+
+def _joined(side: str, shelf: str) -> str:
+    """D-1's pattern of one source, as the one-row table of D-2, its variables named by ``side``."""
+    return (
+        f"VALUES (?{side}_source ?{side}_source_graph) {{ (<{shelf}> <{shelf}/graph>) }} "
+        f"GRAPH ?{side}_source_graph {{ ?{side}_source <{HAS_PART}> ?root }} "
+        f'FILTER (IRI(CONCAT(STR(?root), "/graph")) NOT IN (<{HIDDEN}>))'
+    )
+
+
+def _left_out(shelf: str) -> str:
+    return f"FILTER NOT EXISTS {{ {_joined('excluded', shelf)} }}"
+
+
+@pytest.mark.spec("rp-service-api", JOINED, "a plain shelf is joined")
+@pytest.mark.parametrize(
+    ("membership", "expected"),
+    [
+        ({"held_join": _join(SHELF_A)}, [_joined("held", SHELF_A)]),
+        ({"excluded_join": _join(SHELF_B)}, [_left_out(SHELF_B)]),
+        (
+            {"held_join": _join(SHELF_A), "excluded_join": _join(SHELF_B)},
+            [_joined("held", SHELF_A), _left_out(SHELF_B)],
+        ),
+    ],
+    ids=["held", "excluded", "both"],
+)
+def test_a_member_join_is_read_from_its_collection_by_the_query(view, membership, expected):
+    text = _patterns(view, hidden_graphs=[HIDDEN], **membership)
+    for part in expected:
+        assert text.count(part) == 1, f"{part} is in the patterns once"
+    assert text.count("GRAPH ?") == len(expected), "one pattern per join"
+    assert "VALUES ?root" not in text, "no member IRI is listed"
+    assert ("FILTER NOT EXISTS" in text) == ("excluded_join" in membership), (
+        "only the excluded join negates"
+    )
+    plan = Listings(view).plan(view.get_class("Book"), list_request([]), [HIDDEN])
+    prepareQuery(listing_query(_REGISTRY, plan.model_copy(update=membership)))
 
 
 def _answer(stamps: dict[int, tuple[datetime, datetime | None]]) -> Graph:

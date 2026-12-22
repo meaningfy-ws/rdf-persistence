@@ -18,9 +18,12 @@ from rdf_persistence.core.domain.sparql import (
     term_list,
 )
 from rdf_persistence.core.domain.sparql_patterns import order_by
-from rdf_persistence.iris.domain.layout import graph_iri, root_of_graph
+from rdf_persistence.iris.domain.layout import GRAPH_SUFFIX, graph_iri, root_of_graph
 from rdf_persistence.persistence.services.any_of_patterns import any_of_patterns
-from rdf_persistence.persistence.services.generated.rp_persistence_services import ListPlan
+from rdf_persistence.persistence.services.generated.rp_persistence_services import (
+    ListPlan,
+    MemberJoin,
+)
 from rdf_persistence.persistence.services.listing import condition_patterns
 from rdf_persistence.persistence.services.text_match import match_patterns
 from rdf_persistence.schema.services import template_terms
@@ -55,6 +58,12 @@ CONSTRUCT { ?s ?p ?o . ?s $p_listed_in ?graph . $target $p_total ?total } WHERE 
   { { %s } GRAPH ?graph { ?s ?p ?o } }
 }
 """
+# The members of the collections a join names (D-1), as a one-row-per-collection table (D-2).
+_MEMBERS = (
+    "VALUES (?%(side)s_source ?%(side)s_source_graph) { $rows } "
+    "GRAPH ?%(side)s_source_graph { ?%(side)s_source $p_has_part ?root } "
+    "FILTER (IRI(CONCAT(STR(?root), $suffix)) NOT IN ($hidden))"
+)
 
 
 def plan_targets(plan: ListPlan) -> SparqlTerm:
@@ -69,15 +78,39 @@ def _asked_roots(iris: list[str]) -> SparqlTerm:
     return fragment("VALUES ?root { $roots }", roots=join(term(URIRef(iri)) for iri in iris))
 
 
+def _joined_members(side: str, sources: MemberJoin, hidden: list[str]) -> SparqlTerm:
+    """D-1: the roots the sources' ``has_part`` names whose own graph is not hidden; variables start ``?<side>_``."""
+    rows = join(
+        fragment(
+            "($collection $graph)",
+            collection=term(URIRef(source.source_collection)),
+            graph=term(URIRef(source.source_graph)),
+        )
+        for source in sources.join_sources
+    )
+    return fragment(
+        _MEMBERS % {"side": side},
+        rows=rows,
+        p_has_part=term(v.HAS_PART),
+        suffix=term(Literal(GRAPH_SUFFIX)),
+        hidden=term_list(map(URIRef, hidden)),
+    )
+
+
 def _membership_parts(plan: ListPlan) -> list[SparqlTerm]:
-    """The patterns of the resolved membership: the roots held (none held keeps none), then the roots left out."""
+    """The patterns of the membership: the roots held (none held keeps none), then the roots left out, then the joins."""
     held = [] if plan.held_iris is None else [_asked_roots(plan.held_iris)]
     excluded = (
         [fragment("FILTER (?root NOT IN ($left))", left=term_list(map(URIRef, plan.excluded_iris)))]
         if plan.excluded_iris
         else []
     )
-    return [*held, *excluded]
+    hidden = plan.hidden_graphs or []
+    joined = [] if plan.held_join is None else [_joined_members("held", plan.held_join, hidden)]
+    if plan.excluded_join:
+        left = _joined_members("excluded", plan.excluded_join, hidden)
+        joined.append(fragment("FILTER NOT EXISTS { $left }", left=left))
+    return [*held, *excluded, *joined]
 
 
 def _slot_sort_value(predicate: str) -> SparqlTerm:

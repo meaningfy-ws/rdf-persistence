@@ -3,10 +3,15 @@
 import pytest
 from linkml_runtime.linkml_model.meta import SlotDefinition, TypeDefinition
 from linkml_runtime.utils.schemaview import SchemaView
-from rdflib import XSD, Literal, URIRef
+from rdflib import RDF, XSD, Literal, URIRef
 
 from rdf_persistence.api.services.summaries import checked_sort
 from rdf_persistence.core.domain.exceptions import BadQuery
+from rdf_persistence.core.domain.generated.rp_core import RegistryKind
+from rdf_persistence.core.domain.sparql import term
+from rdf_persistence.iris.domain.layout import graph_iri
+from rdf_persistence.iris.services.iris import DEFAULT_IRIS
+from rdf_persistence.persistence.services.cursor import next_cursor, position_after
 from rdf_persistence.persistence.services.generated.rp_persistence_services import (
     Condition,
     Filter,
@@ -17,10 +22,22 @@ from rdf_persistence.persistence.services.generated.rp_persistence_services impo
 )
 from rdf_persistence.persistence.services.list_request import list_request, sort_keys
 from rdf_persistence.persistence.services.listing import Listings
+from rdf_persistence.persistence.services.listing_query import items_of, total_of
 from rdf_persistence.persistence.services.typed_values import typed_value
+from rdf_persistence.schema.services import vocabulary as v
 from rdf_persistence.schema.services.schema import load_schema
 from rdf_persistence.schema.services.schema_families import RESERVED, listable_slots
-from tests.toy import TOY_SCHEMA, dune, toy_mapper
+from rdf_persistence.testkit import FakeStore, fake_session
+from rdf_persistence.testkit.fakes import FAKE_DATABASE
+from tests.toy import (
+    BOOK_CLASS,
+    TENANT,
+    TOY_SCHEMA,
+    book_iri,
+    dune,
+    shelf_iri,
+    toy_mapper,
+)
 
 pytestmark = pytest.mark.spec("rp-service-api", "Listings are filtered and paged")
 
@@ -752,3 +769,81 @@ def test_a_plan_takes_a_member_join_for_each_collection_filter():
     )
     assert (plan.held_join, plan.excluded_join) == (join, join), "the plan takes both joins"
     assert join.join_sources == [source], "a join holds its sources"
+
+
+JOINED = "A collection filter is joined inside the listing query"
+
+
+@pytest.fixture
+async def shelved():
+    """Books 1 to 5 and a shelf naming books 1, 2 and 3: the store and a session on it."""
+    store = FakeStore()
+    listed = Listings(load_schema(TOY_SCHEMA))
+    async with fake_session(store, tenant_iri=TENANT, listings=listed) as session:
+        for n in range(1, 6):
+            await session.add_graph(book_iri(n), [(URIRef(book_iri(n)), RDF.type, BOOK_CLASS)])
+        named = ", ".join(term(URIRef(book_iri(n))) for n in (1, 2, 3))
+        await store.update(
+            FAKE_DATABASE,
+            f"INSERT DATA {{ GRAPH {term(graph_iri(shelf_iri(1)))} "
+            f"{{ {term(URIRef(shelf_iri(1)))} {term(v.HAS_PART)} {named} }} }}",
+        )
+        yield store, session
+
+
+def joined_plan(listings, view, side: str, hidden=(), limit=10) -> ListPlan:
+    source = MemberSource(source_collection=shelf_iri(1), source_graph=str(graph_iri(shelf_iri(1))))
+    plan = plan_of(listings, view, ("limit", str(limit)), hidden=hidden)
+    return plan.model_copy(update={side: MemberJoin(join_sources=[source])})
+
+
+async def walked(session, plan: ListPlan) -> tuple[list[list[str]], set[int]]:
+    """The roots of each keyset page to the last one, and the totals the pages state."""
+    pages, totals, after = [], set(), None
+    while True:
+        page = await session.catalogue.page(plan.replaced(after=after))
+        pages.append([str(root) for root, _ in page.items])
+        totals.add(page.total)
+        if page.next_after is None:
+            return pages, totals
+        after = position_after(next_cursor(plan, page.next_after), plan)
+
+
+@pytest.mark.spec("rp-service-api", JOINED, "a plain shelf is joined")
+@pytest.mark.parametrize(
+    ("side", "pages", "total"),
+    [("held_join", [[1, 2], [3]], 3), ("excluded_join", [[4], [5]], 2)],
+    ids=["held", "excluded"],
+)
+async def test_a_joined_listing_pages_and_counts(shelved, listings, view, side, pages, total):
+    _, session = shelved
+    plan = joined_plan(listings, view, side, limit=len(pages[0]))
+    expected = [[book_iri(n) for n in page] for page in pages]
+    assert await walked(session, plan) == (expected, {total}), "the pages by cursor and the total"
+    answer = await session.page(plan)
+    assert [str(root) for root, _ in items_of(answer, plan)] == expected[0], "the CONSTRUCT page"
+    assert total_of(answer, plan) == total, "the CONSTRUCT total"
+
+
+@pytest.mark.spec("rp-service-api", JOINED, "the join answers as the member list")
+@pytest.mark.parametrize(
+    ("side", "numbers"),
+    [("held_join", [2, 3]), ("excluded_join", [1, 4, 5])],
+    ids=["held", "excluded"],
+)
+async def test_a_member_whose_own_graph_is_hidden_is_neither_held_nor_left_out(
+    shelved, listings, view, side, numbers
+):
+    store, session = shelved
+    root, extra = URIRef(book_iri(1)), URIRef("https://example.org/second-graph")
+    await store.update(
+        FAKE_DATABASE,
+        f"INSERT DATA {{ GRAPH {term(extra)} {{ {term(root)} {term(RDF.type)} "
+        f"{term(BOOK_CLASS)} }} "
+        f"GRAPH {term(DEFAULT_IRIS.registry(TENANT))} {{ {term(extra)} {term(v.REGISTRY_KIND)} "
+        f"{term(v.REGISTRY_KIND_IRIS[RegistryKind.AGGREGATE])} ; "
+        f"{term(v.REGISTRY_OWNED_BY)} {term(root)} }} }}",
+    )
+    plan = joined_plan(listings, view, side, hidden=[str(graph_iri(str(root)))])
+    expected = ([[book_iri(n) for n in numbers]], {len(numbers)})
+    assert await walked(session, plan) == expected, "book 1 is listed, and counts as no member"
