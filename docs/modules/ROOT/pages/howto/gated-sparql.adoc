@@ -30,14 +30,30 @@ The route is mounted by `install_service` when the `sparql` group of `ToolkitSet
 from rdf_persistence import ToolkitSettings, install_service
 
 settings = ToolkitSettings(sparql={"enabled": True})
-kit = install_service(app, ..., toolkit=settings)   # the other keyword arguments of step 12
+kit = install_service(app, ..., toolkit=settings)   # the other keyword arguments as in the smallest root
 ----
 
-From the environment (xref:howto/settings.adoc#environment[Read them from the environment]) the same
-is `RP_SPARQL__ENABLED=true`. The other slots are in <<limits>>.
+The other keyword arguments are those of
+xref:howto/serve.adoc#smallest[The smallest composition root]. From the environment
+(xref:howto/settings.adoc#environment[Read them from the environment]) the same is
+`RP_SPARQL__ENABLED=true`. The other slots are in <<limits>>.
 
-The route is `GET` or `POST <prefix>/<tenant segment>/<tenant id>/rp-sparql`, for example
-`/libraries/3f2a.../rp-sparql`. It follows the SPARQL 1.1 Protocol, the W3C's rules for a SPARQL
+The route is `GET` or `POST /{tenant_segment}/{t}/rp-sparql`, where `{tenant_segment}` is the path
+the schema gives the tenants and `{t}` the tenant's id, for example `/libraries/3f2a.../rp-sparql`.
+If `install_service` is given a `prefix` argument (the path the routes are mounted under, empty by
+default), it comes first. This is not the `prefix` setting of the composition root, which names
+databases and buckets. A query by `curl`:
+
+[source,shell]
+----
+curl -G "https://example.org/libraries/3f2a.../rp-sparql" \
+  -H "Authorization: Bearer $TOKEN" \
+  --data-urlencode 'query=SELECT ?t WHERE { ?b a <http://purl.org/ontology/bibo/Book> ; <http://www.w3.org/2004/02/skos/core#prefLabel> ?t }'
+----
+
+A `SELECT` answer is the SPARQL 1.1 Query Results JSON format: the rows are in
+`results.bindings`, each a map from a variable's name to `{"type": ..., "value": ...}`. The route
+follows the SPARQL 1.1 Protocol, the W3C's rules for a SPARQL
 endpoint over HTTP: the query goes in the `query` parameter of a `GET`, in a `POST` body of type
 `application/sparql-query`, or in a `POST` form. The caller sends the same bearer token as for the
 HTTP API. The route is not listed in the OpenAPI document of the service. A request that names
@@ -116,6 +132,12 @@ Only `SELECT`, `ASK` and `CONSTRUCT` run. The toolkit reads the query before the
 refuses the first rule below that it breaks, with a 400 `bad-query` that names the reason. The
 parse error of the query is not passed on, so the answer shows nothing of the parser.
 
+A refusal, here and in <<limits>>, is a problem of the HTTP API: an `application/problem+json` body
+(xref:reference/http-api.adoc#problems[Problem responses]) whose `detail` holds the message. Three
+more refusals come before the table, all 400 `bad-query`: a request with no `query` or with several
+(`a request carries one query`), and a query that is not UTF-8 text (`the query is not UTF-8
+text`); a `POST` body that is neither `application/sparql-query` nor a form is a 415.
+
 [cols="1,3,3",options="header"]
 |===
 |# |Refused, for example |The one message
@@ -157,6 +179,9 @@ parse error of the query is not passed on, so the answer shows nothing of the pa
 |`a path that may match zero steps is not run; use +`
 |===
 
+Rows 6 and 9 apply to a property path, and rows 5 and 7 also to each predicate at the leaves of
+one: `?s <urn:a>/<urn:b> ?o` refuses `<urn:a>` or `<urn:b>` when it is not served.
+
 Rows 5, 6, 7 and 9 together mean a value is reached only through a predicate the query names, so
 refusing a predicate is enough to keep its values out. Row 7 refuses the predicates the HTTP API
 never shows of a thing it does show: the internal slots of your model (the storage key of a stored
@@ -177,7 +202,9 @@ split it.
 == 5. The limits
 
 The `sparql` group bounds what one query costs. Each refusal is a problem of the HTTP API that
-names the limit.
+names the limit. Every slot reads `RP_SPARQL__<SLOT>` from the environment, for example
+`RP_SPARQL__TIMEOUT_SECONDS=30`
+(xref:howto/settings.adoc#environment[Read them from the environment]).
 
 [cols="2,3,1,2",options="header"]
 |===
@@ -189,12 +216,12 @@ names the limit.
 |404, no route
 
 |`timeout_seconds`
-|The most seconds a query runs, 1 to 300. The store stops the query.
+|The most seconds a query runs, 1 to 300 (<<timeout>>).
 |`10`
 |400, naming the seconds
 
 |`max_result_bytes`
-|The largest answer passed on.
+|The largest answer passed on, at least 1.
 |`10485760`
 |400, naming the bytes
 
@@ -204,7 +231,7 @@ names the limit.
 |413
 
 |`max_graphs`
-|The most readable aggregate graphs a dataset may name.
+|The most readable aggregate graphs a dataset may name, at least 1.
 |`5000`
 |400, naming the number
 
@@ -213,6 +240,16 @@ names the limit.
 |`4`
 |503, retry
 |===
+
+[#timeout]
+The toolkit passes `timeout` to Fuseki, which stops the query. The client waits `timeout_seconds + 2`
+for each read, and a 503 that comes after at least `timeout_seconds` is taken as the query running
+past the limit and answered 400, naming the seconds, whatever its real cause. A faster 503 stays a
+503. The bound is the store's, not a total deadline of the toolkit.
+
+When `max_concurrent` queries are already running, the next is answered 503 `unavailable`, with no
+`detail`: a 5xx carries none. The reason (`gated SPARQL is answering its most queries at once;
+retry`) is the message the toolkit logs; the client should retry after a moment.
 
 The default of `max_graphs` follows a measurement against Fuseki: a dataset of 5000 graphs takes
 0.14 to 0.47 seconds to send, 20000 take 2.2 seconds and 100000 take 27 seconds. A tenant of

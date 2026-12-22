@@ -205,7 +205,7 @@ changed); the review set and the checker; GitNexus `detect_changes`; PR into `de
   | TC-1.7-5 | S6 end to end over HTTP: an editor with nothing hidden sends `SELECT ?a ?w WHERE { GRAPH ?g { ?a prov:wasAssociatedWith ?w } }` after two users changed books; then the same editor with a Prohibition on b1 | 200 naming both users; 200 with no rows (scenarios "the audit while nothing is hidden", "while a book is hidden") |
   | TC-1.7-4 | a whole-tenant reader, after a book's creation and a comment for librarians only; the activities SPARQL lists in the provenance graph and those the event stream replays to the same reader; the users SPARQL finds as `dcterms:creator` and `dcterms:contributor` of each book's graph IRI and the users those activities name | the same sets (RISK-6); a difference stops the stage and the lead takes RISK-6's fallback to the developer |
 
-- [ ] 1.8 Close stage 1 (lead): the stage's end steps (above).
+- [x] 1.8 Close stage 1 (lead): the stage's end steps (above).
 
 ## 2. Stage 2: GraphQL
 

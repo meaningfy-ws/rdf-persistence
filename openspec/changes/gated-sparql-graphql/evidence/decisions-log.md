@@ -16,4 +16,5 @@ in delivery; the full text of each is under `## Delivery decisions` in `design.m
 | D-18 | 1 | Task 1.6: one-aggregate reader gets 404 (gate), spec row and text amended from `forbidden`; vet after merge | restore the row; route such callers through `admit` |
 | D-19 | 1 | Full gates found eight misses of the narrow checks (marks, goldens, snapshot, five tests, `QueryForm` as `Literal`); fixed in the stage; one UI flake | none |
 | D-20 | 1 | Security review Critical S1: a FILTER inside `FILTER EXISTS` was not walked by `check_client_query`; fixed in the stage; the Warnings are under the floor (listed in design.md) | none |
+| D-21 | 1 | Cold read of the SPARQL how-to: seven gaps fixed in the stage (URL, example, refusals, timeout, settings); full gates rerun after it | none |
 | D-15 | 1 | Task 1.1 findings: `timeout` in seconds, Fuseki stops the query; `max_graphs` stays 5000; SERVICE attempted by Fuseki | none, a record |

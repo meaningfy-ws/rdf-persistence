@@ -707,9 +707,20 @@ Under the floor (not fixed in this stage, one follow-up note): the wall-clock ca
 timeout, not a total, so a slow-drip answer holds one of `max_concurrent` slots (fix: a total
 deadline around the stream); a relative IRI under an opaque `BASE` is not resolved as Jena would
 (fix: refuse a `BASE`); `max_result_bytes` has no upper bound; the feature tier has no row for the
-timeout (the integration test covers it, the fake store ignores it); the how-to §3 sentence on the
-`dcterms:` predicates and §5 on the timeout cover the cases less than the review wants; a stale
-comment in `gated_sparql.feature` about the `forbidden` row.
+timeout (the integration test covers it, the fake store ignores it); a stale comment in
+`gated_sparql.feature` about the `forbidden` row.
+
+### D-21
+
+**Stage 1 cold read of `howto/gated-sparql.adoc`: seven gaps fixed once, in the stage.** The reader
+could turn the endpoint on and set the limits from the page alone, but not send a query without
+guessing: a dead pointer ("step 12" of `serve.adoc`), an undefined `<prefix>` in the URL, no
+example, no word on where a refusal appears, three refusals missing (one query only, UTF-8 text,
+415), a timeout described as the toolkit's when it is Fuseki's (with a 503 after the timeout
+reported as the timeout), and settings minimums and environment names missing. The page now says
+each; the 503 for `max_concurrent` carries no message to the client (a 5xx has no `detail`), and
+the page says so. Because only the hand-over note may change after the gate commit, the full gates
+ran again after this edit. Undo: none.
 
 ### D-13
 
