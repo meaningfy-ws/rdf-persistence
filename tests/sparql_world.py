@@ -10,8 +10,10 @@ import json
 
 import httpx
 
-from rdf_persistence import ToolkitSettings
-from rdf_persistence.api.entrypoints.generated.settings.rp_api_settings import SparqlSettings
+from rdf_persistence.api.entrypoints.generated.settings.rp_api_settings import (
+    SparqlSettings,
+    ToolkitSettings,
+)
 from rdf_persistence.testkit import FakeStore
 from tests.scene import Scene
 from tests.toy_service import ADA, DUNE_BODY, ToyService
