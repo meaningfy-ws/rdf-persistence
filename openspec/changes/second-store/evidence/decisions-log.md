@@ -173,7 +173,7 @@
 - 2026-12-23 · D-16 · rejected under the floor, one line each in the follow-up issue: raw errors for
   a 256-character name and a damaged database (W1, tester 2 and 3), a symlink under the root
   (tester 4), a kept `BadQuery` holding the lock (tester 5), review W2 to W6; their failing tests
-  are deleted.
+  are deleted. The follow-up issue: meaningfy-ws/rdf-persistence#1203.
 - 2026-12-23 · D-17 · under D-14 a client query text over 128 KiB is `QueryRefused` on Oxigraph,
   whatever `max_query_bytes` says (default 16 KiB), and `import_quads` refuses triple terms nested
   past 8 · 1 MiB would reserve 4 GiB of stack a query; factor measured on x86-64, `pyoxigraph`

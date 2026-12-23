@@ -124,7 +124,7 @@ GitNexus `impact`: the one existing symbol of the package that is edited is the 
   - Files: the test; `oxigraph.py` only if a case is red.
   - Done when: the test green.
 
-- [ ] 1.8 **Close (lead).** · DEC-2 · `make reindex-graph` when the slot is granted; `make check-all`;
+- [x] 1.8 **Close (lead).** · DEC-2 · `make reindex-graph` when the slot is granted; `make check-all`;
   `make test-containers`; review set.
   - Done when: the gates green; review findings fixed or logged.
 
@@ -155,7 +155,7 @@ GitNexus `impact`: the one existing symbol of the package that is edited is the 
     `test_migration_requests.py`, `test_referenced_removal.py`, `test_client_query_attacks.py`,
     `test_client_query_differential.py`, `test_query_within_fuseki.py`.
   - Files: `test_query_within_fuseki.py` (its Fuseki-record cases take `fuseki_store`, named in
-    1.1); `tests/integration/store/sessions.py` (the annotation `FusekiStore` becomes `Store`).
+    1.1, with `test_the_union_graph_names_read_no_more_than_the_dataset`, D-9); `tests/integration/store/sessions.py` (the annotation `FusekiStore` becomes `Store`).
     An adapter matter is not fixed here: the builder stops and the lead adds a task (design.md,
     error matrix, first row).
   - Keep: every case and its expectation.
@@ -260,7 +260,7 @@ GitNexus `impact`: the one existing symbol of the package that is edited is the 
 
 ## Roadmap
 
-- [x] 1.1 · [x] 1.2 · [x] 1.3 · [x] 1.4 · [x] 1.5 · [x] 1.6 · [x] 1.7 · [ ] 1.8
+- [x] 1.1 · [x] 1.2 · [x] 1.3 · [x] 1.4 · [x] 1.5 · [x] 1.6 · [x] 1.7 · [x] 1.8
 - [ ] 2.1 · [ ] 2.2 · [ ] 2.3 · [ ] 2.4 · [ ] 2.5 · [ ] 2.6 · [ ] 2.7 · [ ] 2.8 · [ ] 2.9
 - [ ] 3.1 · [ ] 3.2 · [ ] 3.3 · [ ] 3.4 · [ ] 3.5 · [ ] 3.6 · [ ] 3.7 · [ ] 3.8
 
