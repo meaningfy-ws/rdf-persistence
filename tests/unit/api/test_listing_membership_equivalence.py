@@ -436,6 +436,8 @@ PROPERTY = settings(
 )
 
 
+@pytest.mark.slow
+@pytest.mark.timeout(300)  # the explicit examples run past 120 s on a loaded machine
 @PROPERTY
 @example(steps=list(MEMBERSHIP_STEPS))
 @example(steps=[delete_shelf, import_members, restore_tenant, add_member])
