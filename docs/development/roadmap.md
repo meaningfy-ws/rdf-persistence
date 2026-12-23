@@ -54,13 +54,15 @@ Waves are derived from the dependencies. Bars show order and relative appetite, 
 
 | Wave | EPIC | Appetite | Starts after | Position | Branch | Summary |
 |---|---|---|---|---|---|---|
-| 1 | [`second-store`](../../openspec/changes/second-store/proposal.md) | LARGE | none | gated 9.0 | — | A streaming Store port, dump and restore (#1051), then GraphDB behind it with a capability descriptor checked at start-up; LARGE, planned, not gated. |
+| 1 | [`second-store`](../../openspec/changes/second-store/proposal.md) | MEDIUM | none | gated 9.0 | — | Oxigraph, embedded through pyoxigraph, as the second store, one directory per database; MEDIUM, planned and gated (9.2). |
 
 ### Deferred pool
 
 | Wave | EPIC | Appetite | Starts after | Position | Branch | Summary |
 |---|---|---|---|---|---|---|
 | 1 | [`ldes-view`](../../openspec/changes/ldes-view/proposal.md) | MEDIUM | none | shaped | — | A Linked Data Event Stream view of a tenant's history. |
+| 2 | [`streamed-dump-restore`](../../openspec/changes/streamed-dump-restore/proposal.md) | MEDIUM | `second-store` | shaped | — | A tenant's dump and restore stream their quads through the Store port (#1051); parked 2026-12-22. |
+| 3 | [`graphdb-store`](../../openspec/changes/graphdb-store/proposal.md) | MEDIUM | `second-store`, `streamed-dump-restore` | shaped | — | GraphDB as a store, with a capability descriptor checked at start-up; parked 2026-12-22. |
 
 ## General
 
@@ -116,8 +118,13 @@ flowchart LR
   subgraph g4["Further surfaces and stores"]
     n11["ldes-view<br/>shaped"]
     n12["second-store<br/>gated 9.0"]
+    n13["streamed-dump-restore<br/>shaped"]
+    n14["graphdb-store<br/>shaped"]
   end
   n6 --> n2
+  n12 --> n13
+  n12 --> n14
+  n13 --> n14
 ```
 
 ## Relative appetite
@@ -147,5 +154,7 @@ gantt
   listing-query-cost · gated 9.2 :t10, 0, 5d
   section Further surfaces and stores
   ldes-view · shaped :t11, 0, 3d
-  second-store · gated 9.0 :t12, 0, 5d
+  second-store · gated 9.0 :t12, 0, 3d
+  streamed-dump-restore · shaped :t13, 259200, 3d
+  graphdb-store · shaped :t14, 518400, 3d
 ```
