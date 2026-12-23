@@ -6,14 +6,14 @@
 schema: roadmap/1
 repository: meaningfy-ws/rdf-persistence
 groups:
+  - id: assurance
+    title: First, the two upgrade EPICs, assurance then architecture records (owner, 2026-12-23)
+    kind: epics
   - id: structure
     title: Structure first (owner, 2026-12-09)
     kind: epics
   - id: finishing
     title: Finishing what has started
-    kind: epics
-  - id: assurance
-    title: Assurance for access and data integrity, then one home for architecture facts (owner, 2026-12-23)
     kind: epics
   - id: consumer
     title: New EPICs from the consumer's issues
