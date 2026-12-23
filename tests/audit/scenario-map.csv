@@ -2649,6 +2649,7 @@ tests/unit/api/test_allowed_actions_adversarial.py::test_write_responses_and_the
 tests/unit/api/test_api_faces.py::test_a_built_kit_has_the_recorded_public_attributes,scenario,rp-package-boundaries,A theme module's concerns live in parts behind its face,a face keeps its members,high,marker
 tests/unit/api/test_api_faces.py::test_a_planted_difference_names_its_member,scenario,rp-package-boundaries,A theme module's concerns live in parts behind its face,a face keeps its members,high,marker
 tests/unit/api/test_api_faces.py::test_the_face_is_the_recorded_literal,scenario,rp-package-boundaries,A theme module's concerns live in parts behind its face,a face keeps its members,high,marker
+tests/unit/api/test_api_faces.py::test_the_service_kit_face_is_the_recorded_literal,scenario,rp-package-boundaries,An oversized service module lives in parts behind its face,a face keeps its members,high,marker
 tests/unit/api/test_api_parts.py::test_a_contract_the_file_lacks_has_no_edges_and_no_modules,scenario,rp-package-boundaries,The API kit's concerns live in their own modules behind their faces,a kit part reads a private attribute,high,marker
 tests/unit/api/test_api_parts.py::test_the_kit_parts_never_go_round_the_kit,scenario,rp-package-boundaries,An oversized service module lives in parts behind its face,a part imports its face,high,marker
 tests/unit/api/test_api_parts.py::test_the_planted_cases,scenario,rp-package-boundaries,The API kit's concerns live in their own modules behind their faces,a kit part reads a private attribute,high,marker

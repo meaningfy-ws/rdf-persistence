@@ -223,67 +223,25 @@ class ServiceKit:
         self.sparql = parts.sparql
 
     async def receive(self, envelope: EventEnvelope, body: bytes) -> None:
-        """What the event bus delivers to this deployment: hand another deployment's activity to the bus (PD-10).
-
-        Returning acks the message; what is raised is not acked and comes again at the next start.
-        Skipped, logged and acked: a message of this deployment's own origin, one received with no
-        bus, one of an unknown class (or of a class that is not an activity) or whose body does not
-        validate, one for a tenant this deployment lacks or whose id is no IRI, and one over the
-        bus's message limit.
-
-        Raises:
-            TenantBehind: The tenant's migration failed at start-up.
-            StoreUnavailable: The store does not answer.
-        """
+        """What the event bus delivers to this deployment: hand another deployment's activity to the bus (PD-10)."""
         await self._events.receive(envelope, body)
 
     def tenant_iri(self, tenant_id: str) -> str:
-        """The IRI of the tenant whose id is ``tenant_id`` in a path.
-
-        Raises:
-            NotFound: ``tenant_id`` is not an id the IRI policy mints, so no tenant has it.
-        """
+        """The IRI of the tenant whose id is ``tenant_id`` in a path."""
         return self._access.tenant_iri(tenant_id)
 
     async def require(
         self, authorization: str | None, tenant_id: str, action: Action
     ) -> Authorised:
         """The caller's principal and access to the tenant, once its token is verified and it may take
-        ``action`` there; ``checked_target`` is the tenant IRI.
-
-        ``authorization`` is the ``Authorization`` header of the request; ``tenant_id`` is the tenant's
-        id in the path.
-
-        Raises:
-            InvalidToken: No bearer token, or one the verifier refuses.
-            NotFound: The tenant is not a tenant, or not visible to the caller.
-            Forbidden: The caller may see the tenant but not take ``action`` in it.
-        """
+        ``action`` there; ``checked_target`` is the tenant IRI."""
         return await self._access.require(authorization, tenant_id, action)
 
     async def require_principal(
         self, tenant: str, principal: str, action: Action, *, agent: str | None
     ) -> Authorised:
         """The access of ``principal`` to the tenant, once it may take ``action`` there, for trusted code
-        that acts for a principal without a request, such as a background job.
-
-        No token is verified: the caller is trusted to name a principal (and agent) that a verified
-        request gave it, never one read from an incoming message. The grants are read at the call,
-        and no global role counts. ``checked_target`` is the tenant IRI.
-
-        Args:
-            tenant: The IRI of the tenant.
-            principal: The IRI of the principal to act for.
-            action: What the principal means to do there.
-            agent: Required keyword: the agent the job acts through (``caller_of(request).agent``),
-                which holds it to the ceiling; ``None``: the job acts for the user alone.
-
-        Raises:
-            NotFound: The tenant has no access record, is not active, is not a tenant IRI, or the
-                principal sees nothing of it.
-            Forbidden: A Prohibition of ``action`` on the tenant, ``action`` is not permitted, or
-                the agent is unnamed by the policy or its ceiling lacks ``action``.
-        """
+        that acts for a principal without a request, such as a background job."""
         return await self._access.require_principal(tenant, principal, action, agent=agent)
 
     async def require_aggregate(
@@ -294,70 +252,17 @@ class ServiceKit:
         aggregate_id: str,
         action: Action,
     ) -> Authorised:
-        """Like ``require``, for ``action`` on one aggregate, whose rules (a Prohibition on it) apply too.
-
-        The answer holds the IRI of the aggregate that was checked, to act on.
-
-        Raises:
-            InvalidToken: No bearer token, or one the verifier refuses.
-            NotFound: The tenant or the aggregate id is not one, or not visible to the caller.
-            Forbidden: The caller may see the aggregate but not take ``action`` on it.
-        """
+        """Like ``require``, for ``action`` on one aggregate, whose rules (a Prohibition on it) apply too."""
         return await self._access.require_aggregate(
             authorization, tenant_id, rp_path, aggregate_id, action
         )
 
     def authorise(self, checked: Authorised, iri: str, action: Action) -> Authorised:
-        """Deprecated, use ``authorise_related``: it warns, and goes in a later major release.
-
-        Like ``require_aggregate``, for a further aggregate known by its IRI, from the access already held.
-        ``checked`` is what ``require`` or ``require_aggregate`` answered: its principal, global roles
-        and access to the tenant are used as they are. No store is read and no token is verified, so a
-        grant revoked since ``checked`` was answered still counts. The answer holds ``iri`` as
-        ``checked_target``. It does not count a role that holds only for the aggregate's assignees.
-
-        Args:
-            checked: An authorisation on a tenant or on one of its aggregates.
-            iri: The IRI of the tenant or of one of its aggregates.
-            action: What the caller means to do there.
-
-        Returns:
-            The same principal, global roles and tenant access as ``checked``, with ``iri`` as the
-            target that was checked.
-
-        Raises:
-            ValueError: ``checked`` was answered by ``require_application``, which is no tenant
-                authorisation; use ``require_application`` again for application data.
-            NotFound: ``iri`` is not the tenant or one of its aggregates, or the caller can see
-                nothing of it.
-            Forbidden: A Prohibition forbids ``action`` on ``iri``, or the caller may see it but not
-                take ``action``.
-        """
+        """Deprecated, use ``authorise_related``: it warns, and goes in a later major release."""
         return self._access.authorise(checked, iri, action)
 
     async def authorise_related(self, checked: Authorised, iri: str, action: Action) -> Authorised:
-        """Like ``authorise``, deciding with the caller's relations to ``iri``: a role held only for assignees counts for an assignee.
-
-        Reads the aggregate's assignees when a grant of the caller names a relation role; the rest is
-        as ``authorise``: ``checked`` and its access are used as they are, no token is verified.
-
-        Args:
-            checked: An authorisation on a tenant or on one of its aggregates.
-            iri: The IRI of the tenant or of one of its aggregates.
-            action: What the caller means to do there.
-
-        Returns:
-            The same principal, global roles and tenant access as ``checked``, with ``iri`` as the
-            target that was checked.
-
-        Raises:
-            ValueError: ``checked`` was answered by ``require_application``, which is no tenant
-                authorisation; use ``require_application`` again for application data.
-            NotFound: ``iri`` is not the tenant or one of its aggregates, or the caller can see
-                nothing of it.
-            Forbidden: A Prohibition forbids ``action`` on ``iri``, or the caller may see it but not
-                take ``action``.
-        """
+        """Like ``authorise``, deciding with the caller's relations to ``iri``: a role held only for assignees counts for an assignee."""
         return await self._access.authorise_related(checked, iri, action)
 
     @staticmethod
@@ -366,14 +271,7 @@ class ServiceKit:
         return KitAccess.caller_of(checked)
 
     def require_tenant_creator(self, caller: VerifiedCaller) -> None:
-        """Raise unless the caller may create a tenant: by ``settings.tenant_creator_roles``, then its agent's ceiling.
-
-        The check of ``POST /{tenant_segment}``, for a consumer's own route that creates a tenant, such as one
-        that calls ``restore_tenant``. An unset setting means nobody may create.
-
-        Raises:
-            Forbidden: No global role of the caller is in the setting, or its agent lacks ``modify``.
-        """
+        """Raise unless the caller may create a tenant: by ``settings.tenant_creator_roles``, then its agent's ceiling."""
         self._access.require_tenant_creator(caller)
 
     def require_tenant_restorer(self, caller: VerifiedCaller) -> None:
@@ -408,13 +306,7 @@ class ServiceKit:
     async def restore_tenant(
         self, src: BinaryIO, creator: str, *, store: str | None = None
     ) -> TenantSummary:
-        """Create a new tenant, with a new IRI, from the archive ``dump_tenant`` wrote; see ``rdf_persistence.api.entrypoints.kit_tenants.KitTenants.restore_tenant``.
-
-        Restore only an archive your own deployment wrote, or one from a party you trust as much as a
-        tenant creator: the restore checks the archive's structure (its graph names, its root, its blob
-        keys), not each object against its shapes, and not the workflow rule: the states of the
-        aggregates and their transition records are restored as they were dumped.
-        """
+        """Create a new tenant, with a new IRI, from the archive ``dump_tenant`` wrote; see ``rdf_persistence.api.entrypoints.kit_tenants.KitTenants.restore_tenant``."""
         return await self._tenants.restore_tenant(src, creator, store=store)
 
     async def remove_with_files(
@@ -503,19 +395,7 @@ class ServiceKit:
         types: Sequence[str] | None = None,
         limit: int = DEFAULT_LIMIT,
     ) -> LookupPage:
-        """The aggregates of the tenant ``text`` finds across types, best match first, at most ``limit`` (D-14, D-17).
-
-        ``tenant`` is the tenant's id in a path and ``caller`` the verified caller. ``types`` are the
-        paths to look in (each with its family; none: every served path). The text matches an
-        aggregate's IRI exactly, its labels and the slots marked for lookup by contained text, ignoring
-        case; aggregates a ``read`` Prohibition hides from the caller are left out, and nothing is counted.
-
-        Raises:
-            NotFound: The tenant is not a tenant, or not visible to the caller.
-            Forbidden: The caller may see the tenant but not read it.
-            BadQuery: The text is empty or over 200 characters, ``limit`` is not between 1 and 200,
-                or a type is no path the service serves.
-        """
+        """The aggregates of the tenant ``text`` finds across types, best match first, at most ``limit`` (D-14, D-17)."""
         return await self._lookup.lookup(tenant, caller, text, types, limit)
 
     async def search(
@@ -538,26 +418,7 @@ class ServiceKit:
         self, checked: Authorised, cls: type[M], **equals: object
     ) -> AsyncGenerator[M]:
         """The aggregates of ``cls`` (its family included) whose slots equal ``equals``, each as its
-        most specific stored class (a ``cls`` or a subclass), in IRI order, for the caller of ``checked``: the public, stable read by slot value.
-
-        ``equals`` takes the forms of ``Session.find``: a value, a list (all its items), a
-        ``Contains``, ``None`` for absence, a dotted path through references. Each aggregate is
-        decoded from its whole graph, so a subject another aggregate stores too stays in both.
-        Aggregates a ``read`` Prohibition hides from the caller are left out. A slot a body may not
-        show is not checked here (``fine-grained-access``).
-
-        ``checked`` is the answer of ``require`` or ``require_principal``; ``read`` on the tenant is
-        checked again here. Nothing is read until the iteration starts. A caller who stops early
-        closes the generator with ``contextlib.aclosing``, which closes the read session before the
-        ``async with`` exits.
-
-        Raises:
-            NotFound: The tenant is not active or the caller can see nothing of it.
-            Forbidden: The caller may see the tenant but not read it.
-            BadQuery: A name is not a slot of ``cls`` a listing may filter on, or a value is not a
-                value of its slot (see ``Session.find``).
-            ValueError: ``cls`` is not an aggregate root with a path.
-        """
+        most specific stored class (a ``cls`` or a subclass), in IRI order, for the caller of ``checked``: the public, stable read by slot value."""
         async with aclosing(self._lookup.aggregates_with(checked, cls, **equals)) as found_all:
             async for found in found_all:
                 yield found
@@ -609,12 +470,7 @@ class ServiceKit:
     def caller_session(
         self, caller: VerifiedCaller, tenant_id: str, action: Action = Action.READ
     ) -> AbstractAsyncContextManager[Session]:
-        """``checked_session`` once ``action`` on the tenant of the path id ``tenant_id`` is allowed (one access query).
-
-        Raises:
-            NotFound: The tenant is not visible to the caller.
-            Forbidden: The caller may see the tenant but not take ``action``.
-        """
+        """``checked_session`` once ``action`` on the tenant of the path id ``tenant_id`` is allowed (one access query)."""
         return self._sessions.caller_session(caller, tenant_id, action)
 
     def session(self, tenant: str, principal: str) -> AbstractAsyncContextManager[Session]:
