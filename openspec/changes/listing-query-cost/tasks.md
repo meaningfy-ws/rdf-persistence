@@ -126,12 +126,12 @@ LOW, 2 direct callers; `CommitRefusals._still_referenced` LOW, 1 direct caller; 
     stage 4, and task 4.8 gives them the budget.
   - Done when: the Fuseki test green; the perf file collects.
 
-- [ ] 1.9 **Figures and close (lead).** Profile run of `test_profile_listing.py`; before and
+- [x] 1.9 **Figures and close (lead).** Profile run of `test_profile_listing.py`; before and
   after in `evidence/figures.md`; `CHANGELOG.md` under `[Unreleased]`; `docs` pages
   `reference/http-api.adoc` and `howto/reference-collections.adoc` re-read, changed only where
   they say how members are resolved; `make check-all`, `make test-containers`. · DEC-5 · DEC-6
   - Done when: both pages are at or under 300 ms at 10,000 in three runs and not superlinear from
-    1,000, or the error matrix row "over 300 ms after stage 1" is followed.
+    1,000, or the error matrix row "over 300 ms after stage 1" is followed. (excluded page: D-11)
 
 ## 2. Stage 2: referrers and the refused cascade (#252)
 
@@ -357,7 +357,7 @@ Starts after stage 1 is merged: it builds on `MemberJoin`, `head_graph` and `mem
 
 ## Roadmap
 
-- [x] 1.1 · [x] 1.2 · [x] 1.3 and 1.4 · [x] 1.5 · [x] 1.6 · [x] 1.7 and 1.8 · [ ] 1.9
+- [x] 1.1 · [x] 1.2 · [x] 1.3 and 1.4 · [x] 1.5 · [x] 1.6 · [x] 1.7 and 1.8 · [x] 1.9
 - [ ] 2.1 · [ ] 2.2 and 2.3 (conditional) · [ ] 2.3b (conditional) · [ ] 2.4 · [ ] 2.5
 - [ ] 3.1 · [ ] 3.2 (conditional) · [ ] 3.2b · [ ] 3.3 (conditional) · [ ] 3.4
 - [ ] 4.1 · [ ] 4.2 · [ ] 4.3 and 4.4 · [ ] 4.3b and 4.4b · [ ] 4.3c and 4.4c · [ ] 4.5 · [ ] 4.6 · [ ] 4.6b, 4.7 and 4.8 · [ ] 4.9

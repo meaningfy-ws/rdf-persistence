@@ -98,3 +98,10 @@
   being `FILTER NOT EXISTS`, run once in the count and once in the page. `MINUS` and moving the
   join out of the graph group gave no gain on the whole query, so neither was taken. An excluded
   page over 300 ms goes to the owner (OQ-3).
+- D-11 · 2026-12-23 · recorded and carried on, under the owner's standing order as the coordinator
+  relays it. Final figures at `66146a6d2` (`figures.md`, "Stage 1, final"): the held page meets
+  300 ms at 10,000 in all three runs; the excluded page misses it in one of three (325.9 ms; 262.2
+  and 272.8 in the others). Recommendation: stage 1 merges; the 300 ms assertion in `tests/perf`
+  stays unchanged (it is in the perf lane, not in `check-all`); the remaining `FILTER NOT EXISTS`
+  cost goes to stage 4's profile (task 4.9), and OQ-3 is opened there if it persists on a quiet
+  machine. No budget is raised.
