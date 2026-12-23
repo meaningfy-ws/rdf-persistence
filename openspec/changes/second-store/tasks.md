@@ -1,12 +1,7 @@
-> Derives from: EPIC `second-store` (proposal.md), DEC-1 to DEC-15. Decisions D-1 to D-9, invariants INV-1 to INV-6, error matrix, risks and open questions: design.md.
+> Derives from: EPIC `second-store` (proposal.md), DEC-1 to DEC-20. Decisions D-1 to D-8, invariants INV-1 to INV-3, error matrix and risks: design.md.
 
-Appetite LARGE: seven stages, each its own branch `feat/second-store-<n>` from `develop` and its
-own PR; review set and checker per `epic-delivery` for LARGE. Starts after: `gated-sparql-graphql`
-archived (DEC-13). Stage 1 is a spike: if any pass-or-fail point fails, the EPIC stops there and the
-lead returns to the owner (DEC-5). **Every task after 1.2 depends on the spike's outcome, which is
-unknown today**; a task that names a spike point (`S-n`) uses what task 1.2 recorded. Stages 3 and
-4 (the streaming port, the streaming dump and restore) come before stage 5 so that the GraphDB
-adapter is written once, against the streaming port (DEC-12).
+Appetite MEDIUM: three stages, each its own branch `feat/second-store-<n>` from `develop` and its
+own PR; review set and checker per `epic-delivery` for MEDIUM. Starts after: none.
 
 Every builder task: the failing test first, in the tier named, seen red for the reason the test
 names; narrow checks `uv run pytest <file>` (each edited test file only) and `make lint`; task
@@ -19,540 +14,258 @@ never `tail --pid`, `tail -f … | grep -m1` or a `timeout` around a wait; only 
 any kill by pattern. A task that edits a file listed under `inputs` of an `rp-manifest.json` (the
 generator package and the library modules in `rdf_persistence_generation/library_interface.py`
 `READING`) stops every pytest session until `make generate` runs: its brief says so, and its
-builder works in its own worktree and runs `make generate` there. Here that is tasks 2.1 and 5.2
-(the LinkML schema), and any task whose file task 1.1 finds under `inputs` or in `READING`.
+builder works in its own worktree and runs `make generate` there. No task here edits a LinkML
+schema; task 1.1 confirms that `rdf_persistence/__init__.py` (task 3.1) is no such file.
 Commit body `Refs: second-store <task> <D-n>`.
 
-**Integration and e2e tests** need containers; a builder runs only the files its task names, one
-`uv run pytest <file>` each; the lead runs `make test-containers` once per stage close.
+**Integration and e2e tests.** The Oxigraph side needs no container: a builder runs
+`uv run pytest <file> -k oxigraph`, and `-k fuseki` only with the containers up. The lead runs
+`make test-containers` once per stage close. Lanes from the `Makefile`: `test-containers` runs
+`-m "integration or e2e"`; `test-perf` runs `tests/perf` and is not part of `check-all`.
 
-**Tests moved or rewritten** (D-6, D-8), each listed again in its task:
-- `test_fuseki_conforms` in `tests/integration/store/test_store_conformance.py` becomes
-  `test_conforms` on the parametrised `store` (6.1); `test_graphdb_conforms` of 5.6 is folded in.
-- `tests/integration/store/test_listing_queries_fuseki.py` is renamed `test_listing_queries.py`
-  (6.6).
-- The own `FusekiStore` fixtures of seven integration files are replaced by the shared `store`
-  (6.4 to 6.7); `RendezvousStore` becomes a forwarding wrapper (6.7).
-- The test files that call `export_quads` or `import_quads` move onto `testkit/quads.py`
-  (3.6 to 3.11); the `on(...)` gates and overrides of those members move in the stage 4 task that
-  stops them firing (4.1, 4.7); the members' own tests go in 4.9 to 4.12. No assertion changes.
-- The 343 rows of `tests/audit/scenario-map.csv` keyed under `tests/integration` change ids when
-  `store` is parametrised; each task of stage 6 that changes a file's ids edits that file's rows
-  (6.1, 6.4 to 6.7; 12 rows for the listing rename in 6.6).
-The Fuseki cases keep running in `make test-containers` under the id `fuseki` (`-k fuseki`, also
-the way out when the GraphDB container cannot start, D-6).
-
-Lanes from the `Makefile` (markers by folder, `tests/conftest.py:104-117`): `test-unit` runs
-`tests/unit` (also through `make test`); `test-containers` runs `-m "integration or e2e"`;
-`test-perf` runs `tests/perf` and is not part of `check-all`.
+**Tests moved or rewritten** (D-7), each listed again in its task:
 
 | Test (task) | Lane | What it still proves |
 |---|---|---|
-| `tests/integration/api/test_listing.py` (3.6) | `make test-containers` | the listing outcomes, checked on the store's quads, now read with `read_quads` |
-| `tests/unit/api/test_mcp_write_attacks.py`, and the unit tests importing `tests/toy_mcp.py` (3.6) | `make test-unit` | the MCP write refusals leave the store's quads unchanged |
-| `tests/unit/api/test_write_all.py`, `test_batch_refactor_attack.py`, the tests importing `transition_scene.py` (3.7) | `make test-unit` | the write and transition outcomes, checked on the store's quads |
-| `test_session_referenced_removal.py`, `test_application_session.py`, `test_restore_across_versions_adversarial.py` (3.8) | `make test-unit` | removal, session and older-dump restore outcomes, checked on the store's quads |
-| `tests/unit/tenancy/test_tenant_dump.py`, `test_tenant_dump_adversarial.py` (3.9; gates 4.1, 4.7) | `make test-unit` | dump and restore outcomes and their failure paths, gated on the streamed members |
-| `tests/perf/store/test_catalogue_budgets.py` and its helpers `catalogue_fixture.py`, `profile_support.py` (3.10) | `make test-perf` | the catalogue budgets, over data loaded with `write_quads` |
-| `tests/perf/store/test_profile_listing.py`, `test_profile_referrers.py` (3.11) | `make test-perf` | the listing and referrer profiles, over data loaded with `write_quads` |
-| `test_tenant_dump.py::test_tc15e` (4.5) | `make test-unit` | `Tenancy.restore` of a dump's data, now given as a source of one batch |
-| `tests/e2e/test_library.py` through `tests/e2e/world.py` (7.3) | `make test-containers` | the toy library end to end, on Fuseki and on GraphDB |
+| `test_fuseki_store.py`, `test_fuseki_smoke.py`, `tests/integration/tenancy/test_tenant_stores.py` take `fuseki_store` (2.1) | `make test-containers` | Fuseki's own answers and two Fuseki servers, unchanged |
+| `test_fuseki_conforms`, `test_oxigraph_conforms` in `tests/integration/store/test_store_conformance.py` become `test_conforms` on `store` (2.2) | `make test-containers` | every conformance case, on Fuseki and on Oxigraph |
+| The Fuseki-record cases of `test_query_within_fuseki.py` take `fuseki_store` (2.3) | `make test-containers` | Fuseki's own answers, unchanged |
+| The own `FusekiStore` fixtures of `test_catalogue.py`, `test_catalogue_search.py`, `test_catalogue_lookup.py`, `test_transaction.py`, `test_unique_keys.py` are replaced by `store` (2.5 to 2.7) | `make test-containers` | the same cases, on both stores |
+| `test_listing_queries_fuseki.py` is renamed `test_listing_queries.py` (2.7) | `make test-containers` | the listing queries, on both stores |
+| `RendezvousStore` in `test_session.py` forwards to any store (2.8) | `make test-containers` | the concurrent-writer cases, on both stores |
+| `tests/e2e/test_library.py` through `tests/e2e/world.py` (3.4) | `make test-containers` | the toy library end to end, on Fuseki and on Oxigraph |
 
-**Scenario map.** Builders list their new test ids with the scenario each marks
+**Scenario map.** Rows are keyed by test name without parameters, so only a renamed test or file
+changes rows (2.2, 2.7). Builders list their new test ids with the scenario each marks
 (`@pytest.mark.spec`); the lead adds the rows to `tests/audit/scenario-map.csv` at each close.
 
-GitNexus `impact`: index stale, not run. Task 1.1 runs it on a fresh index for `Store`,
-`ToolkitStore`, `TracedStore`, `checked_stores`, `SparqlProtocolStore`, `FakeStore`, `FusekiStore`,
-`Tenancy.restore`, `rewrite`, `check_graphs` and `read_graphs`; HIGH or CRITICAL goes to the owner.
+GitNexus `impact`: the one existing symbol of the package that is edited is the export table of
+`rdf_persistence/__init__.py` (one added entry, task 3.1); the lead runs `impact` on it at stage
+3's start on a fresh index, and HIGH or CRITICAL goes to the owner.
 
-## 1. Stage 1: the spike (DEC-5)
+## 1. Stage 1: the adapter (`feat/second-store-1`)
 
-- [ ] 1.1 **Re-ground (lead).** Confirm `gated-sparql-graphql` is archived (DEC-13). `make
-  reindex-graph` once the slot is granted, then `impact` on the symbols above. Re-read design.md's
-  Context rows on the branch. Record: the file that tests `query_within` and whether it uses the
-  shared `store`; for each SPARQL form of D-6 item 1, the integration test that runs it, or none;
-  which public faces name `export_quads`, `import_quads` or `Tenancy.restore`; how
-  `tests/audit/scenario-map.csv` keys a test (RISK-11); every file under `tests/integration/`
-  that asks for `fuseki` directly. · D-6 · D-8
-  - Done when: each anchor holds or its drift is back with the planner; the records are in
-    `evidence/re-ground-1-1.md`; a SPARQL form no test runs is named to the owner.
+- [ ] 1.1 **Inventory (lead).** · D-1 · D-4 · D-5 · D-7
+  - Write `evidence/inventory.md`: every database name the toolkit makes
+    (`iris/domain/layout.py`, `tenancy/services/tenancy.py`), checked against D-1's pattern;
+    whether the Fuseki test container's default graph is the union; the base's two `QueryRefused`
+    wordings (`sparql_protocol.py`); each test file under `tests/integration` that uses `store`,
+    with the tests that go on `fuseki_store` named one by one and why (D-7 item 3); the test that
+    runs each SPARQL form of DEC-15; that `rdf_persistence/__init__.py` is under no `inputs` and
+    not in `READING`.
+  - Done when: the file exists; a name outside the pattern or a SPARQL form no test runs is with
+    the owner.
 
-- [ ] 1.2 **The spike on the GraphDB container (lead, or one builder in a scratch worktree whose
-  code is never merged).** One container from the image the spike chooses, by hand. One row per
-  point in `evidence/spike.md`: pass or fail, the request sent and the answer seen. Every point is
-  pass or fail except S-8's measurements, which are recorded. · D-5 · D-7 · D-8 · DEC-5
-  - S-1 Repository create, list and drop over REST, with ids of the toolkit's form
-    (`{prefix}-t-{32 hex}`, `{prefix}-system`), from one fixed configuration document; the status
-    of a create of an existing id and of a drop of a missing one; the shape of the list answer
-    (JSON or SPARQL results).
-  - S-2 A Graph Store `PUT` replaces one named graph and only it, with a graph IRI holding `?`,
-    `&` and `#`.
-  - S-3 Atomicity with evidence that the first operation ran. Send the suite's request
-    (`store_conformance.py:192-194`: an `INSERT DATA`, then a `LOAD` of a missing file) and the
-    same request with its second operation replaced by one that succeeds; pass only if the second
-    request applies the first operation, the first request fails, its answer or GraphDB's log shows
-    the failure was met while running (not at parse or permission time), and the first operation is
-    undone. Do not assume a local `LOAD` is allowed: if it is refused before running, look for
-    another second operation that fails at run time and record it (OQ-3).
-  - S-4 Whole-repository N-Quads: export as a stream and import as one request with a chunked
-    body; two named graphs, a language-tagged and a typed literal, one blank node in two triples
-    placed in different chunks, the default graph empty; the blank node comes back as one node.
-  - S-5 The status of a query, an update, a `PUT`, an export and an import on a dropped repository.
-  - S-6 Evaluation, each answer compared with Fuseki's on the same data: the date filter of
-    `store_conformance.py:95-105` answers only `2021-01-01`; the three escape texts of `:84-92` come
-    back as sent; and one request as the service builds it for each form of D-6 item 1 (property
-    paths and the sub-select ordering unbound values first, `outbox.py:41`; the dateTime
-    comparison, `outbox.py:69`; `NOT EXISTS` in a `FILTER`, `tenant_sweep.py:57`; `STRUUID`,
-    `step_operations.py:45`; `COALESCE`, `listing_query.py`; the language filter,
-    `search_query.py`; `NOW()`).
-  - S-7 `query_within`'s request (form fields `query`, `default-graph-uri`, `named-graph-uri`,
-    `timeout`, the fields `query_within` sends): the protocol dataset is honoured; a query
-    longer than its timeout is cut off with an error. Pass if GraphDB honours the `timeout` field,
-    or another request parameter the adapter can send (recorded for task 5.5); fail otherwise.
-  - S-8 The image: name, tag, digest; what its licence allows for local container test runs (the
-    licence text, quoted, with its source; pass or fail); start time and memory on this machine.
-  - S-9 Basic auth: with security switched on (how, recorded), an authenticated request is
-    answered and an anonymous one refused with 401.
-  - S-10 Two overlapping guarded updates (the form of a transaction's guarded commit, both on the
-    same aggregate at the same version, sent at the same moment): exactly one applies, the other's
-    guard finds the new version and changes nothing.
-  - S-11 Inference and the default graph: the fixed configuration names its ruleset; after
-    inserting data with `rdf:type` and `rdfs:subClassOf` statements in two named graphs, a
-    `GRAPH ?g` select, the sweep's graph list request and the export hold only the inserted quads
-    and graphs. Record what a query without `GRAPH` answers (the toolkit does not rely on it).
-  - S-12 (recorded, not pass or fail; RISK-13) On GraphDB and on Fuseki: cut a chunked import
-    half way, drop the database at once, and record whether the drop succeeds and the database
-    stays gone.
-  - Done when: `evidence/spike.md` has S-1 to S-12 with evidence; any fail of S-1 to S-11 stops
-    the EPIC.
+- [ ] 1.2 **The dependency (lead).** · D-8 · DEC-19 · small 1
+  - Files: `pyproject.toml` (`"pyoxigraph>=0.5.13,<0.6"` in `dependencies`), `uv.lock` (`uv lock`).
+  - Done when: `uv lock --check` passes and the lock still names `pyoxigraph` 0.5.13.
 
-- [ ] 1.3 **Close (lead).** The owner reads `evidence/spike.md` (and OQ-3 if S-3 raised it); a line
-  in `evidence/decisions-log.md` records go or stop. The PR holds `evidence/` only.
-  - Done when: the go or stop line is logged and the PR is merged or the EPIC is parked.
-
-## 2. Stage 2: the descriptor and the start-up refusal (after 1.3 says go)
-
-- [ ] 2.1 **`StoreCapabilities` in the adapters' schema** (builder, own worktree, the generate
-  guard). · D-1 · DEC-3 · DEC-7 · small 40
-  - Test first (unit) `tests/unit/persistence/test_store_capabilities.py` (new): the model takes
-    the four booleans; one missing is refused by validation.
-  - Files: `rdf_persistence/model/technical/persistence/rp_persistence_adapters.yaml`, the test;
-    generated files by `make generate` only.
-  - Keep: `FusekiDatasetList` and `FusekiDataset` unchanged.
-  - Done when: the test green; the `make generate` diff holds only the new class, its slots and the
-    widened description.
-
-- [ ] 2.2 **The fake declares its capabilities** (builder; after 2.1). · D-2 · DEC-8 · small 10
-  - Test first (unit) `tests/unit/persistence/test_store_capabilities.py`: `FakeStore().capabilities`
-    is all true.
-  - Files: `rdf_persistence/testkit/fake_store.py`, the test,
-    `tests/unit/testkit/test_testkit_faces.py` (the new attribute listed).
-  - Done when: the three green.
-
-- [ ] 2.3 **Fuseki declares its capabilities** (builder; after 2.1; parallel with 2.2). · D-2 ·
-  small 10
-  - Test first (unit) `tests/unit/persistence/test_store_capabilities.py`: `FusekiStore.capabilities`
-    is all true.
-  - Files: `rdf_persistence/persistence/adapters/fuseki.py`, the test,
-    `tests/unit/persistence/test_fuseki_store_parity.py` (the new attribute listed).
-  - Done when: both tests green.
-
-- [ ] 2.4 **`capabilities` on the port and its wrappers** (builder; after 2.2 and 2.3). · D-2 ·
-  small 15
-  - Test first (unit) `tests/unit/persistence/test_store.py`: `toolkit_store(FakeStore()).capabilities`
-    is the fake's.
-  - Files: `rdf_persistence/persistence/services/store.py` (Protocol member, both wrappers, the
-    docstring), the test.
-  - Keep: every method's behaviour; `SparqlProtocolStore` unchanged.
-  - Done when: the test green; `make check-architecture`.
-
-- [ ] 2.5 **The start-up refusal** (builder; after 2.4). · D-3 · DEC-7 · DEC-11 · INV-1 · small 20
-  - Test first (unit) `tests/unit/tenancy/test_tenancy_stores.py`: a default store declaring
-    `atomic_update_request` false is refused naming `'default'` and `'atomic_update_request'`; a
-    named store with no `capabilities` is refused naming it and `capabilities`; all true passes.
-    `tests/unit/api/test_service_kit.py`: `install_service` over such a default store raises the
-    same `ValueError`.
-  - Files: `rdf_persistence/tenancy/services/store_wiring.py`, the two tests.
-  - Keep: the existing name and twin refusals and their messages.
-  - Done when: both tests green, and green with no edit (RISK-5):
-    `tests/unit/api/test_service_migrations.py`, `test_service_grant_report.py`,
-    `test_assignee_release.py`; `tests/unit/persistence/test_loading.py`, `test_store.py`,
-    `test_session_scope_unit.py`, `test_sparql_protocol_store.py`, and the tests that import
-    `dependent_helpers.py`; `tests/unit/tenancy/test_tenant_dump.py`,
-    `test_migration_runner_adversarial.py`, `test_validators_adversarial.py`,
-    `test_tenant_stores_adversarial.py`, `test_tenancy.py`, `test_iri_policy_guard.py`;
-    `tests/feature/test_observability.py`; and the tests that import `tests/tenancy_world.py`.
-
-- [ ] 2.6 **The suite checks the declaration** (builder; after 2.4; parallel with 2.5). · D-4 ·
-  DEC-8 · small 10
-  - Test first (unit) `tests/unit/testkit/test_fake_store.py`: the new case passes on the fake and
-    fails, naming the field, on a fake subclass declaring `graph_store_put` false.
-  - Files: `rdf_persistence/testkit/store_conformance.py`, the test.
-  - Keep: the 22 existing cases.
-  - Done when: the test green; `test_store_conformance.py` picks it up by `CASES` with no edit.
-
-- [ ] 2.7 **Close (lead).** `CHANGELOG.md`: **BREAKING**, a consumer's own `Store` must declare
-  `capabilities`. `make check-all`; `make test-containers` (Fuseki changed); review set.
-  - Done when: the gates green; review findings fixed or logged.
-
-## 3. Stage 3: the streaming port, expanded beside the old members (after stage 2)
-
-- [ ] 3.1 **The fake streams** (builder). · D-8 · small 30
-  - Test first (unit) `tests/unit/testkit/test_fake_store.py`: `export_quad_stream` yields more
-    than one chunk for a dataset larger than `QUAD_CHUNK_BYTES` (64 KiB, D-8), and the chunks join to what
-    `export_quads` answers; `import_quad_stream` of chunks cut inside a line adds the quads; each
-    is gated by its own name; both raise `DatabaseGone` for a missing name.
-  - Files: `rdf_persistence/testkit/fake_store.py`, the test.
-  - Keep: `export_quads` and `import_quads`.
-  - Done when: the test green.
-
-- [ ] 3.2 **The protocol half sends streamed requests** (builder). · D-8 · small 40
-  - Test first (unit) `tests/unit/persistence/test_sparql_protocol_store.py`, over an
-    `httpx.MockTransport`: a streamed GET maps a 404 to `DatabaseGone` before any chunk and yields
-    the body's chunks; a 400 is read in full, then raised as `BadQuery`; a transport error before
-    the answer, and a `RemoteProtocolError` raised while iterating, are each `StoreUnavailable`; a
-    streamed POST sends an async iterable as the body; neither is retried.
-  - Files: `rdf_persistence/persistence/adapters/sparql_protocol.py`, the test.
-  - Keep: `_send` and its retries for every other request.
-  - Done when: the test green.
-
-- [ ] 3.3 **Fuseki streams** (builder; after 3.2). · D-8 · small 20
-  - Test first (unit) `tests/unit/persistence/test_fuseki_store.py`: `export_quad_stream` and
-    `import_quad_stream` use the graph store path and the N-Quads media type, as the old members
-    do.
-  - Files: `rdf_persistence/persistence/adapters/fuseki.py`, the test.
-  - Done when: the test green.
-
-- [ ] 3.4 **The port and its wrappers stream** (builder; after 3.1 and 3.3). · D-8 · RISK-12 ·
-  small 30
-  - Test first (unit) `tests/unit/persistence/test_store.py`: `toolkit_store(FakeStore())` passes
-    each chunk and each error through unchanged; the traced span ends when the iteration ends, when
-    it is closed early, and when the reading task is cancelled by an anyio cancel scope.
-  - Files: `rdf_persistence/persistence/services/store.py`, the test.
-  - Done when: the test green; `make check-architecture`.
-
-- [ ] 3.5 **Test helpers for whole quads** (builder; after 3.4). · D-8 · small 20
-  - Test first (unit) `tests/unit/testkit/test_quads.py` (new): `read_quads` returns what the
-    fake holds as N-Quads; `write_quads` adds them; both raise `DatabaseGone` for a missing name.
-  - Files: `rdf_persistence/testkit/quads.py` (new, over the streamed members), the test.
-  - Done when: the test green.
-
-- [ ] 3.6 **Callers onto the helpers, part 1** (builder; after 3.5). · D-8 · small 10
-  - Files: `tests/integration/api/test_listing.py`, `tests/toy_mcp.py`,
-    `tests/unit/api/test_mcp_write_attacks.py`: each `export_quads` call becomes `read_quads`.
-  - Done when: each file green unchanged in its assertions (the integration file with Fuseki up).
-
-- [ ] 3.7 **Callers onto the helpers, part 2** (builder; after 3.5). · D-8 · small 10
-  - Files: `tests/unit/api/test_write_all.py`, `test_batch_refactor_attack.py`,
-    `transition_scene.py`.
-  - Done when: the two test files and the tests importing `transition_scene.py` green.
-
-- [ ] 3.8 **Callers onto the helpers, part 3** (builder; after 3.5). · D-8 · small 10
-  - Files: `tests/unit/persistence/test_session_referenced_removal.py`,
-    `tests/unit/tenancy/test_application_session.py`,
-    `tests/unit/tenancy/test_restore_across_versions_adversarial.py`.
-  - Done when: the three green.
-
-- [ ] 3.9 **Callers onto the helpers, part 4** (builder; after 3.5). · D-8 · small 10
-  - Files: `tests/unit/tenancy/test_tenant_dump.py` (`:976`, `:1031`, `:1034`),
-    `tests/unit/tenancy/test_tenant_dump_adversarial.py` (`:276`, `:708`).
-  - Keep: the overrides and `on(...)` gates; they move in 4.1 and 4.7.
-  - Done when: both green.
-
-- [ ] 3.10 **Callers onto the helpers, part 5** (builder; after 3.5). · D-8 · small 10
-  - Files: `tests/perf/store/catalogue_fixture.py`, `profile_support.py`,
-    `test_catalogue_budgets.py`: each `import_quads` becomes `write_quads`.
-  - Done when: `test_catalogue_budgets.py` green with Fuseki up.
-
-- [ ] 3.11 **Callers onto the helpers, part 6** (builder; after 3.5). · D-8 · small 10
-  - Files: `tests/perf/store/test_profile_listing.py`, `test_profile_referrers.py`.
-  - Done when: both green with Fuseki up.
-
-- [ ] 3.12 **The suite streams** (builder; after 3.4). · D-8 · D-4 · small 30
-  - Test first (unit) `tests/unit/testkit/test_fake_store.py`: the round trip and the two
-    `DatabaseGone` cases use the streamed members; `a_blank_node_split_across_chunks_stays_one_node`
-    passes on the fake.
-  - Files: `rdf_persistence/testkit/store_conformance.py`, the test.
-  - Done when: the test green; on Fuseki, `test_store_conformance.py` green with no edit.
-
-- [ ] 3.13 **Close (lead).** `CHANGELOG.md`: the streamed members, added. `make check-all`;
-  `make test-containers`; review set.
-  - Done when: the gates green; review findings fixed or logged.
-
-## 4. Stage 4: the dump and the restore stream; the old members go (after stage 3; `Closes #1051`)
-
-- [ ] 4.1 **The dump spools the export** (builder). · D-9 · INV-5 · INV-6 · small 40
-  - Test first (unit) `tests/unit/tenancy/test_tenant_dump_adversarial.py`: an export stream that
-    fails after its first chunk raises and the sink received nothing; over a recording
-    `TemporaryFile`, the dump's file is closed after a dump that succeeds and after one that fails.
-    The `on("export_quads")` gate at `:528` moves to `export_quad_stream`.
-  - Files: `rdf_persistence/tenancy/services/tenant_dump.py` (closes the file in `dump`'s
-    `finally`), `rdf_persistence/tenancy/services/tenant_archive.py` (`add_member_file`), the test.
-  - Keep: the order export, writer, manifest, graphs, blobs, `end`; the member names.
-  - Done when: the test green; `tests/unit/tenancy/test_tenant_dump.py` green.
-
-- [ ] 4.2 **Batches of quads with one blank-node scope** (builder). · D-9 · small 30
-  - Test first (unit) `tests/unit/tenancy/test_tenant_archive.py` (new if absent): a file whose
-    two triples on one blank node fall in different batches of `QUAD_BATCH_LINES` (D-9; the test
-    sets it small) parses to one node (one
-    `bnode_context` dict passed to each parse, D-9); an unparsable line is refused with an
-    `InvalidBody` whose text begins `graphs.nq is not N-Quads:` (its line number counts from the
-    batch's first line, error matrix).
-  - Files: `rdf_persistence/tenancy/services/tenant_archive.py`, the test.
-  - Done when: the test green.
-
-- [ ] 4.3 **The smallest offending graph name** (builder; parallel with 4.2). · D-9 · small 15
-  - Test first (unit) `tests/unit/tenancy/test_tenant_move.py`: `offending_graph` folds one
-    batch's graph names into the smallest name `check_graphs` would refuse (the default graph, a
-    foreign graph); `check_graphs` keeps its messages by calling it.
-  - Files: `rdf_persistence/tenancy/services/tenant_move.py`, the test.
-  - Done when: the test green.
-
-- [ ] 4.4 **The restore spools the graphs member** (builder; after 4.2). · D-9 · INV-4 · INV-6 ·
-  small 30
-  - Test first (unit) `tests/unit/tenancy/test_tenant_dump.py`: a graphs member larger than
-    `max_restore_bytes` is refused from its header as today; a full temporary directory (a writer
-    that raises `OSError`) raises it and creates nothing; over a recording `TemporaryFile`, the
-    file is closed after a restore and after a refusal; the older-version path still restores from
-    the spooled file.
-  - Files: `rdf_persistence/tenancy/services/tenant_dump.py` (`_head`),
-    `rdf_persistence/tenancy/services/tenant_archive.py` (`Head` holds the file, `close_reader`
-    closes it, shielded), the test.
-  - Done when: the test green.
-
-- [ ] 4.5 **`Tenancy.restore` takes a source of batches** (builder; after 4.4). · D-9 · OQ-5 ·
-  small 20
-  - Test first (unit) `tests/unit/tenancy/test_tenant_dump.py`: `test_tc15e` passes
-    `lambda: iter([dataset])`; a source of two batches restores as their union does today.
-  - Files: `rdf_persistence/tenancy/services/tenancy.py` (the facade joins the batches into one
-    `Dataset` for now), `rdf_persistence/tenancy/services/tenant_dump.py` (passes
-    `lambda: iter([parsed])`), the test.
-  - Keep: every other restore test green with no edit.
-  - Done when: the test green.
-
-- [ ] 4.6 **Pass 2 collects, then checks in today's order** (builder; after 4.3 and 4.5). · D-9 ·
-  INV-4 · small 40
-  - Test first (unit) `tests/unit/tenancy/test_tenant_dump.py`: a source of two batches, one with
-    a foreign graph and one with an application-class object, is refused naming the graph, as
-    today's order does; each refusal of "A restore refuses a dump it cannot trust" still creates
-    nothing.
-  - Files: `rdf_persistence/tenancy/services/tenant_restore.py`,
-    `rdf_persistence/tenancy/services/tenancy.py` (the interim join goes), the test.
-  - Done when: the test green; `tests/unit/tenancy/test_tenant_dump_adversarial.py` green.
-
-- [ ] 4.7 **Pass 3 imports as a stream** (builder; after 4.6). · D-9 · INV-4 · small 30
-  - Test first (unit) `tests/unit/tenancy/test_tenant_dump_adversarial.py`: an import stream that
-    fails after its first chunk, and a cancellation during the import, each leave no record, no
-    database and no bucket. The gates and overrides of `import_quads` follow
-    `import_quad_stream`: `test_tenant_dump.py` `:1303`, `:1312`, `:1653-1654` (`VanishingStore`),
-    `:1694`; `test_tenant_dump_adversarial.py` `:484-490`.
-  - Files: `rdf_persistence/tenancy/services/tenant_restore.py`, the two tests.
-  - Done when: both tests green.
-
-- [ ] 4.8 **The restore at the running versions streams** (builder; after 4.7). · D-9 · small 30
-  - Test first (unit) `tests/unit/tenancy/test_tenant_dump.py`: with `read_graphs` made to fail if
-    called, a dump at the running versions restores and reads back as today, and the fake's import
-    received more than one chunk; an older-version dump takes the in-memory path.
-  - Files: `rdf_persistence/tenancy/services/tenant_dump.py` (pass 1, the stamps, and the switch),
-    the test.
-  - Done when: the test green; `test_restore_across_versions_adversarial.py` green.
-
-- [ ] 4.9 **The port drops the old members** (builder; after 4.1 and 4.8). · D-8 · small 20
-  - Files: `rdf_persistence/persistence/services/store.py`, `tests/unit/persistence/test_store.py`,
-    `tests/unit/package/test_session_scope.py` (`:121`, `:141-142`, `:170`).
-  - Done when: both tests green.
-
-- [ ] 4.10 **The fake drops the old members** (builder; after 4.9). · D-8 · small 10
-  - Files: `rdf_persistence/testkit/fake_store.py`, `tests/unit/testkit/test_fake_store.py`,
-    `tests/unit/testkit/test_testkit_faces.py`.
-  - Done when: the tests green.
-
-- [ ] 4.11 **The protocol half drops the old members** (builder; after 4.9). · D-8 · small 10
-  - Files: `rdf_persistence/persistence/adapters/sparql_protocol.py`,
-    `tests/unit/persistence/test_sparql_protocol_store.py` (`ToyStore`).
-  - Done when: the test green.
-
-- [ ] 4.12 **Fuseki drops the old members** (builder; after 4.11). · D-8 · small 10
-  - Files: `rdf_persistence/persistence/adapters/fuseki.py`,
-    `tests/unit/persistence/test_fuseki_store_parity.py`.
-  - Done when: the test green; Grep finds no `export_quads` or `import_quads` in the package.
-
-- [ ] 4.13 **Close (lead).** `CHANGELOG.md`: **BREAKING**, `export_quads` and `import_quads`
-  replaced; **BREAKING** (OQ-5), `Tenancy.restore` takes a source of batches (a caller
-  with a `Dataset` passes `lambda: iter([dataset])`); a dump and a restore need temporary disk in
-  `TMPDIR` (RISK-14). PR body `Closes #1051`. `make check-all`;
-  `make test-containers`; review set.
-  - Done when: the gates green; review findings fixed or logged.
-
-## 5. Stage 5: the GraphDB adapter and its container (after stage 4)
-
-- [ ] 5.1 **The GraphDB container and fixture** (builder; uses S-8, S-9, S-11). · D-7 · small 40
-  - Test first (integration) `tests/integration/store/test_graphdb_smoke.py` (new): the fixture
-    answers an authenticated repository list; an anonymous call is refused.
-  - Files: `rdf_persistence/testkit/containers/compose.yaml`,
-    `rdf_persistence/testkit/containers/fixtures.py`, the test.
-  - Keep: every other service and fixture; ports bound to 127.0.0.1.
-  - Done when: the smoke test green, run alone.
-
-- [ ] 5.2 **The repository list model** (builder, own worktree, the generate guard; only if S-1
-  found a JSON answer, otherwise the lead marks it dropped). · D-5 · small 30
-  - Test first (unit) `tests/unit/persistence/test_graphdb_list_model.py` (new): a recorded S-1
-    answer validates into the model; a body without the id field is refused.
-  - Files: `rdf_persistence/model/technical/persistence/rp_persistence_adapters.yaml` (after 2.1
-    merged), the test; generated files by `make generate` only.
-  - Done when: the test green; the `make generate` diff holds only the new classes.
-
-- [ ] 5.3 **`GraphDbStore`: paths, admin and declaration** (builder; after 5.1, and after 5.2
-  unless dropped; uses S-1, S-5, S-11). · D-5 · DEC-1 · DEC-14 · small 70
-  - Test first (unit) `tests/unit/persistence/test_graphdb_store.py` (new), over an
-    `httpx.MockTransport`: each path; create sends the fixed configuration naming the ruleset S-11
-    recorded; create, list and drop send the requests S-1 recorded; an existing id is `Conflict`,
-    a missing one `NotFound`; an unreadable list is `StoreUnavailable`; `capabilities` all true;
-    `db_system_name` `graphdb`.
-  - Files: `rdf_persistence/persistence/adapters/graphdb.py` (new), `rdf_persistence/__init__.py`
-    (the export beside `FusekiStore`), the test.
-  - Done when: the test green; `make check-architecture`; the public-import check green.
-
-- [ ] 5.4 **`GraphDbStore`: streamed quads** (builder; after 5.3; uses S-4). · D-5 · D-8 · small 20
-  - Test first (unit) `tests/unit/persistence/test_graphdb_store.py`: the streamed export and
-    import use the path and media type S-4 recorded, through the protocol half's streamed requests.
-  - Files: `rdf_persistence/persistence/adapters/graphdb.py`, the test.
-  - Done when: the test green.
-
-- [ ] 5.5 **`query_within`'s bound on GraphDB** (builder; after 5.3; only if S-7 recorded a
-  parameter other than `timeout`, otherwise the lead marks it dropped). · D-5 · small 15
-  - Test first (unit) `tests/unit/persistence/test_graphdb_store.py`: `query_within` sends the
-    recorded parameter with the timeout given.
-  - Files: `rdf_persistence/persistence/adapters/graphdb.py`, the test.
-  - Done when: the test green.
-
-- [ ] 5.6 **The suite on GraphDB** (builder; after 5.4 and 5.5). · D-6 · DEC-2 · INV-2 · INV-3 ·
-  small 15
-  - Test first (integration) `tests/integration/store/test_store_conformance.py`: a
-    `test_graphdb_conforms` over `CASES` and the guard case, on a `graphdb_store` fixture added to
+- [ ] 1.3 **Databases are directories** (builder; after 1.2). · D-1 · D-2 · D-4 · INV-3 · small 80
+  - Test first (integration) `tests/integration/store/test_oxigraph_store.py` (new), on an
+    `oxigraph_store` fixture added to `tests/integration/conftest.py` (where today's `store` body
+    becomes `fuseki_store` and `store` answers it): create, list and drop; an existing name is
+    `Conflict`; a missing one `NotFound`; `../outside`, `a/b`, `.hidden` and the empty name raise
+    `ValueError` and make no directory (spec scenario "a name that would leave the root"); an
+    empty directory left under the root lists and opens as an empty database; a `.dropped-x` tree
+    is never listed and is gone after entering; a second adapter object on the same root, after
+    the first is left, lists the database.
+  - Files: `rdf_persistence/persistence/adapters/oxigraph.py` (new), the test,
     `tests/integration/conftest.py`.
-  - Files: those two.
-  - Keep: `test_fuseki_conforms` and every case's expectations.
-  - Done when: every case green on GraphDB. A failure that is not the adapter's stops the builder
-    (error matrix; OQ-4).
+  - Keep: `FusekiStore` untouched; every test on `store` still runs on Fuseki only.
+  - Done when: the test green; `make check-architecture` green.
 
-- [ ] 5.7 **Close (lead).** `make check-all`; `make test-containers`; review set.
+- [ ] 1.4 **Query and update** (builder; after 1.3). · D-3 · D-4 · INV-2 · small 60
+  - Test first (integration) `tests/integration/store/test_store_conformance.py`:
+    `test_oxigraph_conforms`, the cases of `CASES` on `oxigraph_store`, beside
+    `test_fuseki_conforms`.
+  - Files: `oxigraph.py`, the test.
+  - Done when: every case that uses only `query`, `update` and the dataset members is green,
+    the atomicity case and the dropped-database cases among them; the cases that use `put_graph`,
+    `export_quads` or `import_quads` are red for the missing member only. A case red for how a
+    query is evaluated is back with the lead (error matrix, RISK-3).
+
+- [ ] 1.5 **Replace a graph; export and import a database** (builder; after 1.4). · D-4 · D-6 ·
+  DEC-18 · INV-2 · small 40
+  - Test first (integration) `tests/integration/store/test_oxigraph_store.py`: a graph with a
+    blank node and a language-tagged literal is replaced and reads back the same; an empty graph
+    removes the graph; malformed N-Quads raise `BadQuery` and import nothing; the data is there
+    after the adapter is left and entered again (spec scenario "the data outlives the process").
+  - Files: `oxigraph.py`, the test.
+  - Done when: the test green and `test_oxigraph_conforms` green on all of `CASES` (spec scenario
+    "the conformance suite on Oxigraph").
+
+- [ ] 1.6 **A client's read within its dataset, size and time** (builder; after 1.4). · D-5 ·
+  DEC-17 · small 60
+  - Test first (integration) `tests/integration/store/test_oxigraph_query_within.py` (new): the
+    answer holds only the named graphs' values, whatever `FROM` or `GRAPH` the text names; rows
+    come as SPARQL JSON and a construction as Turtle, with `accept` as the media type; empty
+    `graphs` and an unknown `accept` raise `ValueError`; an answer past `max_bytes` is
+    `QueryRefused`; an aggregate over a join that needs about two seconds, run with a limit of
+    one second, is `QueryRefused` within three seconds, and a second query sent at once is
+    answered (spec scenario "a client query past its time"); with `client_queries=1` a second
+    query sent while the first still runs is refused at its limit, and one sent after the first
+    has ended is answered.
+  - Files: `oxigraph.py`, the test.
+  - Keep: the refusals' wording as the base's (1.1). The test first runs the slow query through
+    `query` and asserts it took between two and ten seconds, so a machine on which it is too fast
+    or too slow fails with that message, and no thread outlives the test run.
+  - Done when: the test green.
+
+- [ ] 1.7 **Writers, a second process, a drop under a read** (builder; after 1.5). · D-2 · D-3 ·
+  D-4 · INV-2 · INV-3 · small 15
+  - Test first (integration) `tests/integration/store/test_oxigraph_concurrency.py` (new): twenty
+    guarded updates sent at once on one version, exactly one applies, repeated ten times in the
+    test (spec scenario "two writers on one version"); a child process (`sys.executable`) that
+    queries a database this process holds gets `StoreUnavailable` naming the directory (spec
+    scenario "a second process on the same directory"); a database dropped while a slow query on
+    it runs is not listed, the query ends without error, and the name is created again (spec
+    scenario "a dropped database is not listed"); an update that waits behind a drop raises
+    `DatabaseGone`.
+  - Files: the test; `oxigraph.py` only if a case is red.
+  - Done when: the test green.
+
+- [ ] 1.8 **Close (lead).** · DEC-2 · `make reindex-graph` when the slot is granted; `make check-all`;
+  `make test-containers`; review set.
   - Done when: the gates green; review findings fixed or logged.
 
-## 6. Stage 6: the services' SPARQL on GraphDB (after stage 5; DEC-15)
+## 2. Stage 2: the services' SPARQL on Oxigraph (`feat/second-store-2`; after stage 1; DEC-15)
 
-- [ ] 6.1 **The shared `store` runs on both stores** (builder). · D-6 · small 20
+- [ ] 2.1 **The Fuseki-only files name their store** (builder). · D-7 · small 6
+  - Files: `tests/integration/store/test_fuseki_store.py`, `test_fuseki_smoke.py`,
+    `tests/integration/tenancy/test_tenant_stores.py`: each use of `store` becomes `fuseki_store`.
+  - Keep: every case and its expectation.
+  - Done when: the three files green with the containers up, the same number of tests as before.
+
+- [ ] 2.2 **The shared `store` runs on both stores** (builder; after 2.1). · D-7 · small 20
   - Test first (integration): `tests/integration/conftest.py`'s `store` is parametrised over
-    `fuseki_store` and `graphdb_store` (ids `fuseki`, `graphdb`); `test_fuseki_conforms` becomes
-    `test_conforms` on `store` and `test_graphdb_conforms` is removed.
+    `fuseki_store` and `oxigraph_store` (ids `fuseki`, `oxigraph`), resolved with
+    `request.getfixturevalue`; `test_fuseki_conforms` and `test_oxigraph_conforms` become one
+    `test_conforms` on `store`.
   - Files: `tests/integration/conftest.py`, `tests/integration/store/test_store_conformance.py`,
-    `tests/audit/scenario-map.csv` (the rows of the files that use `store` and keep their own
-    code, whose ids gain `[fuseki]`).
-  - Done when: `test_store_conformance.py` green under both ids. The other files on `store` may
-    be red under `graphdb` until 6.2 and 6.3 make them green (their `fuseki` cases stay green);
-    builders of 6.4 to 6.7 run only their own files; the lead runs `make test-containers` at 6.8
-    only.
+    `tests/audit/scenario-map.csv` (the rows of the renamed tests).
+  - Done when: `test_store_conformance.py` green under both ids, and under `-k oxigraph` with no
+    container running (spec scenario "the shared store fixture runs on both stores"). The other
+    files on `store` may be red under `oxigraph` until 2.3 and 2.4 make them green (their
+    `fuseki` cases stay green); the lead runs `make test-containers` at 2.9 only.
 
-- [ ] 6.2 **The store files on GraphDB** (builder; after 6.1). · D-6 · RISK-2 · small 0
-  - Run each with `uv run pytest <file> -k graphdb`: under `tests/integration/store/`
+- [ ] 2.3 **The store files on Oxigraph** (builder; after 2.2). · D-7 · RISK-3 · small 5
+  - Run each with `uv run pytest <file> -k oxigraph`: under `tests/integration/store/`
     `test_activity_cost.py`, `test_activity_iri_policy.py`, `test_collaboration.py`,
     `test_dependent_aggregates.py`, `test_history.py`, `test_loading.py`, `test_mapper.py`,
-    `test_migration_requests.py`, `test_referenced_removal.py`, and the `query_within` file 1.1
-    named.
-  - Files: none, or `graphdb.py` and its unit test for an adapter matter; a Fuseki-only detail per
-    D-6.
-  - Done when: each green under `graphdb`; any evaluation difference is back with the lead.
+    `test_migration_requests.py`, `test_referenced_removal.py`, `test_client_query_attacks.py`,
+    `test_client_query_differential.py`, `test_query_within_fuseki.py`.
+  - Files: `test_query_within_fuseki.py` (its Fuseki-record cases take `fuseki_store`, named in
+    1.1); `tests/integration/store/sessions.py` (the annotation `FusekiStore` becomes `Store`).
+    An adapter matter is not fixed here: the builder stops and the lead adds a task (design.md,
+    error matrix, first row).
+  - Keep: every case and its expectation.
+  - Done when: each green under `oxigraph` (spec scenario "the services' queries on Oxigraph");
+    any evaluation difference is back with the lead.
 
-- [ ] 6.3 **The tenancy and api files on GraphDB** (builder; after 6.1). · D-6 · RISK-2 · small 0
-  - Run each with `uv run pytest <file> -k graphdb`: under `tests/integration/tenancy/`
+- [ ] 2.4 **The tenancy and api files on Oxigraph** (builder; after 2.2). · D-7 · RISK-3 · small 2
+  - Run each with `uv run pytest <file> -k oxigraph`: under `tests/integration/tenancy/`
     `test_access_loading.py`, `test_application_data.py`, `test_iri_policy_guard.py`,
     `test_sweep.py`, `test_tenancy.py`, `test_tenant_dump.py`, `test_tenant_sweep.py`; under
     `tests/integration/api/` `test_listing.py`, `test_router.py`.
-  - Files and done when: as 6.2.
+  - Files: `tests/integration/api/conftest.py` (the annotation). An adapter matter: as 2.3.
+  - Done when: as 2.3.
 
-- [ ] 6.4 **The catalogue files onto the shared `store`** (builder; after 6.1). · D-6 · small 10
+- [ ] 2.5 **The catalogue files onto the shared `store`** (builder; after 2.2). · D-7 · small 10
   - Files: `tests/integration/store/test_catalogue.py`, `test_catalogue_search.py`: the local
-    `store` fixture is removed; `tests/audit/scenario-map.csv`, their rows.
+    `store` fixture is removed.
   - Done when: both green under both ids.
 
-- [ ] 6.5 **Lookup and transaction files onto the shared `store`** (builder; after 6.1). · D-6 ·
+- [ ] 2.6 **Lookup and transaction files onto the shared `store`** (builder; after 2.2). · D-7 ·
   small 10
-  - Files: `tests/integration/store/test_catalogue_lookup.py`, `test_transaction.py`;
-    `tests/audit/scenario-map.csv`, their rows.
+  - Files: `tests/integration/store/test_catalogue_lookup.py`, `test_transaction.py`.
   - Done when: both green under both ids.
 
-- [ ] 6.6 **Key and listing files onto the shared `store`** (builder; after 6.1). · D-6 · small 10
+- [ ] 2.7 **Key and listing files onto the shared `store`** (builder; after 2.2). · D-7 · small 10
   - Files: `tests/integration/store/test_unique_keys.py`, `test_listing_queries_fuseki.py`
-    (renamed `test_listing_queries.py`); `tests/audit/scenario-map.csv`, their rows (12 for the
-    rename).
+    (renamed `test_listing_queries.py`); `tests/audit/scenario-map.csv`, the renamed file's rows.
   - Done when: both green under both ids.
 
-- [ ] 6.7 **Concurrent writers on both stores** (builder; after 6.1). · D-6 · INV-3 · small 20
+- [ ] 2.8 **Concurrent writers on both stores** (builder; after 2.2). · D-7 · INV-2 · small 20
   - Test first (integration) `tests/integration/store/test_session.py`: `RendezvousStore` forwards
     to any store and holds `update` at its barrier; its local fixture wraps the shared `store`.
-  - Files: the test, `tests/audit/scenario-map.csv` (its rows).
+  - Files: the test.
   - Keep: every case and its expectation.
   - Done when: the file green under both ids.
 
-- [ ] 6.8 **Close (lead).** `make check-all`; `make test-containers` (both ids); review set,
-  including each test moved onto `fuseki_store` and why.
+- [ ] 2.9 **Close (lead).** · DEC-15 · `make check-all`; `make test-containers` (both ids); review set,
+  including each test on `fuseki_store` and why.
   - Done when: the gates green; review findings fixed or logged.
 
-## 7. Stage 7: tenancy and the toy library on GraphDB, and the docs (after stage 6)
+## 3. Stage 3: the public name, tenancy and the toy library on Oxigraph, and the docs (`feat/second-store-3`; after stage 2)
 
-- [ ] 7.1 **Tenants apart, deleted and swept on GraphDB as a named store** (builder). · D-6 ·
-  INV-2 · small 0
-  - Test first (integration) `tests/integration/tenancy/test_graphdb_tenants.py` (new), a world as
-    in `test_tenant_stores.py` with Fuseki the default and `graphdb` a named store: two tenants on
-    GraphDB each create, replace and load a graph, and neither session reads the other's
-    aggregates, loaded graphs or registry; a deleted tenant's repository is gone; an orphan
-    repository with the service's prefix is dropped at start-up and the active tenant keeps its
-    book.
+- [ ] 3.1 **The public name** (builder). · D-8 · small 4
+  - Test first (unit) `tests/unit/package/test_public_surface.py` red for the new name; then
+    `make refresh-surface` and review the diff: one added name.
+  - Files: `rdf_persistence/__init__.py` (the lazy export table and the typing import, as
+    `FusekiStore` at `:447` and `:562`), `public-surface.json` (generated).
+  - Done when: `from rdf_persistence import OxigraphStore` works and the surface test is green.
+
+- [ ] 3.2 **Tenants apart, deleted and swept on Oxigraph as a named store** (builder). · D-7 ·
+  INV-1 · small 0
+  - Test first (integration) `tests/integration/tenancy/test_oxigraph_tenants.py` (new), a world as
+    in `test_tenant_stores.py` with Fuseki the default and `oxigraph` a named store: two tenants on
+    Oxigraph each create, replace and load a graph, and neither session reads the other's
+    aggregates, loaded graphs or registry; a deleted tenant's directory is gone and the other's
+    kept; an orphan database with the service's prefix is dropped at start-up and the active
+    tenant keeps its book.
   - Files: the test.
   - Done when: the test green.
 
-- [ ] 7.2 **Restores across stores, and a hostile one** (builder; after 7.1). · D-6 · INV-2 ·
-  INV-4 · small 0
+- [ ] 3.3 **Restores across stores, and a hostile one** (builder; after 3.2). · D-7 · INV-1 ·
+  small 0
   - Test first (integration) the same file: a tenant on Fuseki dumped and restored with
-    `store="graphdb"`, and a tenant on GraphDB dumped and restored on Fuseki, each read back the
-    same books; a restore whose drawn id names a repository that already holds another tenant's
-    data raises `Conflict`, leaves that repository's quads unchanged and writes no record.
-  - Files: `tests/integration/tenancy/test_graphdb_tenants.py`.
+    `store="oxigraph"`, and a tenant on Oxigraph dumped and restored on Fuseki, each read back the
+    same books; a restore whose drawn id names a database that already holds another tenant's
+    data raises `Conflict`, leaves that database's quads unchanged and writes no record.
+  - Files: `tests/integration/tenancy/test_oxigraph_tenants.py`.
   - Done when: the test green.
 
-- [ ] 7.3 **The toy library end to end on GraphDB** (builder). · D-6 · DEC-4 · small 10
+- [ ] 3.4 **The toy library end to end on Oxigraph** (builder; after 3.1). · D-7 · DEC-4 · small 10
   - Test first (e2e) `tests/e2e/test_library.py`: its `world` fixture parametrised over `fuseki`
-    and `graphdb`; `running_world` takes the store to build, defaulting to Fuseki.
+    and `oxigraph`; `running_world` takes the store to build, defaulting to Fuseki.
   - Files: `tests/e2e/world.py`, `tests/e2e/test_library.py`.
   - Keep: Fuseki the default of `running_world`, so `tests/e2e/test_library_policy.py` and
     `tests/generator/e2e/test_generated_library_served.py` run unchanged.
   - Done when: every case of `test_library.py` green on both; the two other files green unedited.
 
-- [ ] 7.4 **Docs: the building block and the data flows** (builder). · D-5 · D-9 · DEC-5 · small 0
-  - Files: `docs/modules/ROOT/pages/architecture/index.adoc` (the building block row: built, the
-    adapter, the descriptor, the streamed quads), `docs/modules/ROOT/pages/questions.adoc` (the
-    future line at :806), `docs/modules/ROOT/pages/architecture/data-flows.adoc` (the dump and
-    restore flows: the streamed members, the spool, the three passes). Each changed page's
-    `:page-checked:` moves.
+- [ ] 3.5 **Docs: the building block** (builder). · D-1 · D-4 · small 0
+  - Files: `docs/modules/ROOT/pages/architecture/index.adoc` (the adapter row at `:227`, the
+    deferred row at `:334`, the port table at `:549`, the future list at `:563`: Oxigraph is
+    built, embedded, a directory per database; GraphDB and the descriptor stay deferred, under
+    `graphdb-store`). The page's `:page-checked:` moves.
   - Done when: `make check-docs` green.
 
-- [ ] 7.5 **Docs: serving, access and telemetry** (builder; parallel with 7.4). · D-3 · D-8 · D-9
-  · small 0
-  - Files: `docs/modules/ROOT/pages/howto/serve.adoc` (wiring `GraphDbStore`, the descriptor and
-    the refusal, that a bare `Session` trusts its store (RISK-7), the temporary disk a dump and a
-    restore need, and pointing `TMPDIR` at disk where `/tmp` is memory, RISK-14),
-    `docs/modules/ROOT/pages/howto/access.adoc` (`:860`, the member names),
-    `docs/modules/ROOT/pages/reference/telemetry.adoc` (`:39`, the span names). Each
-    `:page-checked:` moves.
+- [ ] 3.6 **Docs: serving with Oxigraph** (builder; parallel with 3.5). · D-1 · D-5 · RISK-1 ·
+  RISK-2 · RISK-4 · RISK-6 · RISK-10 · small 0
+  - Files: `docs/modules/ROOT/pages/howto/serve.adoc` (wiring `OxigraphStore(root)`; one process
+    per root; a client query past its time and `client_queries`; open stores are kept; backup is
+    a tenant dump; the `<0.6` pin; Linux and macOS), `docs/modules/ROOT/pages/howto/tenant-stores.adoc`
+    (Oxigraph as a named store beside Fuseki), `docs/modules/ROOT/pages/reference/telemetry.adoc`
+    (`:52`, `oxigraph`). Each `:page-checked:` moves.
   - Done when: `make check-docs` green.
 
-- [ ] 7.6 **The Python API reference** (builder; after 4.12). · D-8 · small 0
+- [ ] 3.7 **The Python API reference** (builder; after 3.1). · D-8 · small 0
   - Run `make docs-reference`: `docs/modules/ROOT/partials/reference/python-api.adoc` is
-    generated (its entries for the `Store` members and `Tenancy.restore` follow); no hand
-    edit.
-  - Done when: the regenerated page names no `export_quads` or `import_quads`; `make check-docs`
-    green.
+    generated; no hand edit.
+  - Done when: the regenerated page names `OxigraphStore`; `make check-docs` green.
 
-- [ ] 7.7 **Close (lead).** `CHANGELOG.md` entry; `make check-all`; `make test-containers`;
+- [ ] 3.8 **Close (lead).** · DEC-9 · `CHANGELOG.md` entry; `make check-all`; `make test-containers`;
   `make check-docs`; review set; the acceptance demo of the EPIC with the owner.
   - Done when: the gates green and the owner accepts the demo.
+
+## Roadmap
+
+- [ ] 1.1 · [ ] 1.2 · [ ] 1.3 · [ ] 1.4 · [ ] 1.5 · [ ] 1.6 · [ ] 1.7 · [ ] 1.8
+- [ ] 2.1 · [ ] 2.2 · [ ] 2.3 · [ ] 2.4 · [ ] 2.5 · [ ] 2.6 · [ ] 2.7 · [ ] 2.8 · [ ] 2.9
+- [ ] 3.1 · [ ] 3.2 · [ ] 3.3 · [ ] 3.4 · [ ] 3.5 · [ ] 3.6 · [ ] 3.7 · [ ] 3.8
+
+## Verification
+
+`make check-all` and `make test-containers` green at each stage close, every shared-fixture test
+under the ids `fuseki` and `oxigraph`; `openspec validate second-store --strict`; the clarity gate
+(`evidence/clarity-gate.md`); the owner's acceptance demo.

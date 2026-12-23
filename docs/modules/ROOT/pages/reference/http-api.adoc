@@ -1,7 +1,7 @@
 = The HTTP API
 :description: The contract a client of the generated service meets: the token, the routes (a table that says what each route does and what the caller needs), the headers, the bodies, listings, problem responses and the event stream.
 :page-quadrant: reference
-:page-checked: 2026-12-21
+:page-checked: 2026-12-22
 
 _How does a front end or another system call the service?_
 
@@ -77,6 +77,7 @@ xref:howto/serve-collaboration-routes.adoc#files[Files] and xref:howto/files.ado
 * `rp-lookup`: xref:howto/summaries-lookup-and-streams.adoc#lookup[Look up aggregates of any type by text]; `rp-search`: xref:howto/summaries-lookup-and-streams.adoc#search[Search by words in text].
 * `rp-assignable`: xref:howto/serve-collaboration-routes.adoc#assignable[List who may be assigned].
 * `rp-events`: <<events>>.
+* `rp-sparql` and `rp-graphql`, per tenant, off by default and not in the table above: xref:howto/gated-sparql.adoc[Let an administrator query your data in SPARQL] and xref:howto/graphql.adoc[Read aggregates over GraphQL].
 
 [#headers]
 == The headers

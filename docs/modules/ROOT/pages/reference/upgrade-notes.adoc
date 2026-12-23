@@ -16,6 +16,22 @@ changes. From 0.15.0 on, a version with no note needs nothing beyond regeneratin
 [#unreleased]
 == Unreleased
 
+[#v0-42-1]
+== 0.42.1
+
+*Gated SPARQL refuses some queries that 0.42.0 ran.* Do not switch `sparql.enabled` on with 0.42.0:
+a query could read values the model hides, through `rdfs:member` and GeoSPARQL predicates. A query
+now runs only if it is within the allow-lists of
+xref:howto/gated-sparql.adoc#subset[The subset of SPARQL that runs]. A client that sends one of
+these gets 400 `bad-query`:
+
+* a predicate that is neither served by your model nor on the provenance graph's list, such as one
+  that loaded data brought: declare a slot for it (xref:howto/gated-sparql.adoc#predicates[Which
+  predicates may be queried]);
+* any GeoSPARQL IRI, a datatype such as `geo:wktLiteral` included, and `rdfs:member`;
+* a function named by an IRI, other than the casts to an XSD datatype;
+* a variable or prefixed name that is not ASCII or holds a backslash.
+
 [#v0-42-0]
 == 0.42.0
 

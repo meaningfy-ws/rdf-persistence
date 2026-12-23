@@ -21,12 +21,6 @@ Waves are derived from the dependencies. Bars show order and relative appetite, 
 
 ## Stages left on started EPICs, each finished head to tail, in parallel (owner, 2026-12-20)
 
-### Finishing what has started
-
-| Wave | EPIC | Appetite | Starts after | Position | Branch | Summary |
-|---|---|---|---|---|---|---|
-| 1 | [`gated-sparql-graphql`](../../openspec/changes/gated-sparql-graphql/proposal.md) | MEDIUM | none | delivered | — | Gated SPARQL, and GraphQL on the same policy; stage 1 in delivery, first in line (owner, 2026-12-22). |
-
 ### Implemented EPICs
 
 | Wave | EPIC | Appetite | Starts after | Position | Branch | Summary |
@@ -60,13 +54,15 @@ Waves are derived from the dependencies. Bars show order and relative appetite, 
 
 | Wave | EPIC | Appetite | Starts after | Position | Branch | Summary |
 |---|---|---|---|---|---|---|
-| 2 | [`second-store`](../../openspec/changes/second-store/proposal.md) | LARGE | `gated-sparql-graphql` | gated 9.0 | — | A streaming Store port, dump and restore (#1051), then GraphDB behind it with a capability descriptor checked at start-up; LARGE, planned, not gated. |
+| 1 | [`second-store`](../../openspec/changes/second-store/proposal.md) | MEDIUM | none | gated 9.0 | — | Oxigraph, embedded through pyoxigraph, as the second store, one directory per database; MEDIUM, planned and gated (9.2). |
 
 ### Deferred pool
 
 | Wave | EPIC | Appetite | Starts after | Position | Branch | Summary |
 |---|---|---|---|---|---|---|
 | 1 | [`ldes-view`](../../openspec/changes/ldes-view/proposal.md) | MEDIUM | none | shaped | — | A Linked Data Event Stream view of a tenant's history. |
+| 2 | [`streamed-dump-restore`](../../openspec/changes/streamed-dump-restore/proposal.md) | MEDIUM | `second-store` | shaped | — | A tenant's dump and restore stream their quads through the Store port (#1051); parked 2026-12-22. |
+| 3 | [`graphdb-store`](../../openspec/changes/graphdb-store/proposal.md) | MEDIUM | `second-store`, `streamed-dump-restore` | shaped | — | GraphDB as a store, with a capability descriptor checked at start-up; parked 2026-12-22. |
 
 ## General
 
@@ -106,26 +102,29 @@ flowchart LR
     n2["oversized-modules<br/>delivering stage 2 of 5"]
   end
   subgraph g1["Stages left on started EPICs, each finished head to tail, in parallel (owner, 2026-12-20)"]
-    n3["gated-sparql-graphql<br/>delivered"]
-    n4["docs-generated-reference<br/>archived 2026-12-20"]
-    n5["file-routes-per-class<br/>archived 2026-12-20"]
-    n6["collaboration-for-clients<br/>archived 2026-12-20"]
-    n7["model-extension<br/>archived 2026-12-21"]
+    n3["docs-generated-reference<br/>archived 2026-12-20"]
+    n4["file-routes-per-class<br/>archived 2026-12-20"]
+    n5["collaboration-for-clients<br/>archived 2026-12-20"]
+    n6["model-extension<br/>archived 2026-12-21"]
   end
   subgraph g2["The consumer's asks"]
-    n8["search-in-list-screens<br/>archived 2026-12-21"]
-    n9["delete-with-referenced<br/>archived 2026-12-21"]
-    n10["client-for-servers<br/>archived 2026-12-21"]
+    n7["search-in-list-screens<br/>archived 2026-12-21"]
+    n8["delete-with-referenced<br/>archived 2026-12-21"]
+    n9["client-for-servers<br/>archived 2026-12-21"]
   end
   subgraph g3["Clean code from the open issues, then performance"]
-    n11["listing-query-cost<br/>gated 9.2"]
+    n10["listing-query-cost<br/>gated 9.2"]
   end
   subgraph g4["Further surfaces and stores"]
-    n12["ldes-view<br/>shaped"]
-    n13["second-store<br/>gated 9.0"]
+    n11["ldes-view<br/>shaped"]
+    n12["second-store<br/>gated 9.0"]
+    n13["streamed-dump-restore<br/>shaped"]
+    n14["graphdb-store<br/>shaped"]
   end
-  n7 --> n2
-  n3 --> n13
+  n6 --> n2
+  n12 --> n13
+  n12 --> n14
+  n13 --> n14
 ```
 
 ## Relative appetite
@@ -143,18 +142,19 @@ gantt
   review-floor-sweep-two · archived 2026-12-21 :done, t1, 0, 2d
   oversized-modules · delivering stage 2 of 5 :active, t2, 259200, 3d
   section Stages left on started EPICs, each finished head to tail, in parallel (owner, 2026-12-20)
-  gated-sparql-graphql · delivered :active, t3, 0, 3d
-  docs-generated-reference · archived 2026-12-20 :done, t4, 0, 3d
-  file-routes-per-class · archived 2026-12-20 :done, t5, 0, 5d
-  collaboration-for-clients · archived 2026-12-20 :done, t6, 0, 3d
-  model-extension · archived 2026-12-21 :done, t7, 0, 3d
+  docs-generated-reference · archived 2026-12-20 :done, t3, 0, 3d
+  file-routes-per-class · archived 2026-12-20 :done, t4, 0, 5d
+  collaboration-for-clients · archived 2026-12-20 :done, t5, 0, 3d
+  model-extension · archived 2026-12-21 :done, t6, 0, 3d
   section The consumer's asks
-  search-in-list-screens · archived 2026-12-21 :done, t8, 0, 2d
-  delete-with-referenced · archived 2026-12-21 :done, t9, 0, 2d
-  client-for-servers · archived 2026-12-21 :done, t10, 0, 3d
+  search-in-list-screens · archived 2026-12-21 :done, t7, 0, 2d
+  delete-with-referenced · archived 2026-12-21 :done, t8, 0, 2d
+  client-for-servers · archived 2026-12-21 :done, t9, 0, 3d
   section Clean code from the open issues, then performance
-  listing-query-cost · gated 9.2 :t11, 0, 5d
+  listing-query-cost · gated 9.2 :t10, 0, 5d
   section Further surfaces and stores
-  ldes-view · shaped :t12, 0, 3d
-  second-store · gated 9.0 :t13, 259200, 5d
+  ldes-view · shaped :t11, 0, 3d
+  second-store · gated 9.0 :t12, 0, 3d
+  streamed-dump-restore · shaped :t13, 259200, 3d
+  graphdb-store · shaped :t14, 518400, 3d
 ```

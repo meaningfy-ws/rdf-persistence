@@ -10,6 +10,8 @@ What each version asks of you beyond regenerating is in the upgrade notes,
 
 ## [Unreleased]
 
+## [0.42.1] - 2026-12-22
+
 ### Security
 - **Gated SPARQL checks against allow-lists** (`gated-sparql-graphql`). In 0.42.0 a caller of
   `rp-sparql` (off by default) could read values the model hides through Jena property functions
@@ -17,7 +19,11 @@ What each version asks of you beyond regenerating is in the upgrade notes,
   only the predicates the model serves and the provenance graph's; store-extension IRIs
   (GeoSPARQL's and `rdfs:member` included) and functions other than the XSD casts are refused; the
   store is sent only the query the toolkit writes again from the checked parts, never the client's
-  text. A predicate the model does not serve, accepted before, is now refused.
+  text. **Some queries 0.42.0 accepted are now refused:** a predicate the model does not serve, any
+  GeoSPARQL IRI, a function named by an IRI other than an XSD cast, a non-ASCII or backslashed name
+  (upgrade notes).
+
+Every commit: [the GitHub release](https://github.com/meaningfy-ws/rdf-persistence/releases/tag/v0.42.1).
 
 ### Changed
 - **A collection filter is joined inside the listing query** (`listing-query-cost` stage 1, #963).
@@ -2961,7 +2967,8 @@ capabilities in `openspec/specs/`.
 
 <!-- Release process: docs/modules/ROOT/pages/develop/index.adoc#release -->
 
-[Unreleased]: https://github.com/meaningfy-ws/rdf-persistence/compare/v0.42.0...HEAD
+[Unreleased]: https://github.com/meaningfy-ws/rdf-persistence/compare/v0.42.1...HEAD
+[0.42.1]: https://github.com/meaningfy-ws/rdf-persistence/compare/v0.42.0...v0.42.1
 [0.42.0]: https://github.com/meaningfy-ws/rdf-persistence/compare/v0.41.0...v0.42.0
 [0.41.0]: https://github.com/meaningfy-ws/rdf-persistence/compare/v0.40.0...v0.41.0
 [0.40.0]: https://github.com/meaningfy-ws/rdf-persistence/compare/v0.39.0...v0.40.0

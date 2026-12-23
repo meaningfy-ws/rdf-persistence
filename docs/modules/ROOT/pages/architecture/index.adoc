@@ -1,7 +1,7 @@
 = Architecture overview
 :description: What rdf-persistence commits to: the needs it serves, its components and building blocks, the decisions that shape them, its public API and its layers.
 :page-quadrant: explanation
-:page-checked: 2026-12-21
+:page-checked: 2026-12-22
 
 _What does the toolkit commit to, and where is each part explained?_
 
@@ -344,6 +344,11 @@ and buckets, and the sweep inside a live tenant is the next building block (belo
 |Property- or triple-level access; OpenFGA as the decision engine
 |deferred
 |Per-aggregate access is built (access check). OpenFGA is reused if a cheap opportunity appears (D-4).
+|
+
+|Gated SPARQL, read-only, one endpoint per tenant
+|built
+|Off by default; a checked subset over the graphs the caller may read. See xref:howto/gated-sparql.adoc[Let an administrator query your data in SPARQL].
 |
 
 |GraphQL, read-only, over the same schema and context
