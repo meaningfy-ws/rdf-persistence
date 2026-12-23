@@ -49,7 +49,6 @@ issues:
   - {id: events-several-processes-1056, number: 1056, group: triggers, title: "Live events over several processes of one deployment"}
   - {id: class-write-rule-752, number: 752, group: triggers, title: "A root class's writes limited to a role, when the consumer asks again"}
   - {id: key-conflict-disclosure-742, number: 742, group: triggers, title: "A key conflict discloses a hidden holder: waits for the owner's answer"}
-  - {id: openfga-role-source, group: triggers, title: "Shape openfga-role-source when a consumer needs roles derived from relations"}
 initiatives:
   - id: structure
     title: Clean, maintainable code
@@ -110,6 +109,10 @@ initiatives:
       - id: ldes-view
         group: pool
         summary: A Linked Data Event Stream view of a tenant's history.
+        starts_after: []
+      - id: openfga-role-source
+        group: pool
+        summary: OpenFGA as a second source of a caller's roles behind the one access policy; planned; delivery waits for a consumer's request.
         starts_after: []
       - id: second-store
         summary: Oxigraph, embedded through pyoxigraph, as the second store, one directory per database; MEDIUM, planned and gated (9.2).
