@@ -1,11 +1,13 @@
 """Load the container fixtures for the integration tests; the unit lane never imports testcontainers."""
 
 from collections.abc import AsyncIterator
+from pathlib import Path
 
 import pytest
 
 from rdf_persistence import FusekiStore
 from rdf_persistence.api import ToolkitSettings
+from rdf_persistence.persistence.adapters.oxigraph import OxigraphStore
 from tests.conftest import load_container_plugin
 
 
@@ -25,7 +27,20 @@ def toolkit() -> ToolkitSettings:
 
 
 @pytest.fixture
-async def store(fuseki, toolkit: ToolkitSettings) -> AsyncIterator[FusekiStore]:
+async def fuseki_store(fuseki, toolkit: ToolkitSettings) -> AsyncIterator[FusekiStore]:
     """A client of the session's Fuseki container."""
     async with FusekiStore(fuseki.url, fuseki.user, fuseki.password, http=toolkit.http) as client:
         yield client
+
+
+@pytest.fixture
+async def oxigraph_store(tmp_path: Path) -> AsyncIterator[OxigraphStore]:
+    """An embedded store on an empty directory; no container."""
+    async with OxigraphStore(tmp_path / "oxigraph") as adapter:
+        yield adapter
+
+
+@pytest.fixture
+def store(fuseki_store: FusekiStore) -> FusekiStore:
+    """The store the lane's tests run on."""
+    return fuseki_store
