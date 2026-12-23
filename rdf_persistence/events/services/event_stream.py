@@ -32,12 +32,19 @@ KEEP_ALIVE: Final = (
 Signal = Literal["reset", "keep-alive"]
 
 
-class Reader(Protocol):
-    """What the stream asks of a session."""
+class Relayed(Protocol):
+    """What the stream asks of a session's outbox."""
 
     async def relayed_since(
         self, iri: str, window: timedelta, now: datetime
     ) -> list[tuple[str, Graph]] | None: ...
+
+
+class Reader(Protocol):
+    """What the stream asks of a session."""
+
+    @property
+    def outbox(self) -> Relayed: ...
 
 
 async def event_stream(
@@ -100,7 +107,7 @@ async def _resumed(
     found = None
     if is_activity(last_event_id):  # a client-sent header: anything else is simply unknown (D-21)
         async with open_session() as session:
-            found = await session.relayed_since(last_event_id, window, clock())
+            found = await session.outbox.relayed_since(last_event_id, window, clock())
     if found is None:
         yield RESET
     for iri, graph in found or []:

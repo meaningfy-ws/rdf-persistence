@@ -16,6 +16,11 @@ changes. From 0.15.0 on, a version with no note needs nothing beyond regeneratin
 [#unreleased]
 == Unreleased
 
+*`Session` no longer has the outbox methods.* Read `activities`, `history`, `pending_activities`,
+`relayed_since`, `mark_relayed`, `mark_failed`, `activity_iri` and `is_recorded` through
+`session.outbox`: `session.pending_activities()` becomes `session.outbox.pending_activities()`.
+Arguments, answers and exceptions are unchanged.
+
 [#v0-42-1]
 == 0.42.1
 

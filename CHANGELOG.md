@@ -34,6 +34,16 @@ What each version asks of you beyond regenerating is in the upgrade notes,
   `rdf_persistence.persistence.services.session.open_session` →
   `rdf_persistence.persistence.services.session_open.open_session`. The root name
   `rdf_persistence.open_session` is unchanged.
+- **BREAKING: `Session` no longer has the outbox methods** (`oversized-modules` stage 3). Read them
+  through `Session.outbox`; arguments, answers and exceptions are unchanged.
+  - `session.activities(...)` → `session.outbox.activities(...)`
+  - `session.history(...)` → `session.outbox.history(...)`
+  - `session.pending_activities()` → `session.outbox.pending_activities()`
+  - `session.relayed_since(...)` → `session.outbox.relayed_since(...)`
+  - `session.mark_relayed(iri)` → `session.outbox.mark_relayed(iri)`
+  - `session.mark_failed(iri)` → `session.outbox.mark_failed(iri)`
+  - `session.activity_iri(command_id)` → `session.outbox.activity_iri(command_id)`
+  - `session.is_recorded(activity_iri)` → `session.outbox.is_recorded(activity_iri)`
 
 ## [0.42.1] - 2026-12-22
 

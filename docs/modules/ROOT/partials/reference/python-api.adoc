@@ -2552,7 +2552,7 @@ command(cls: type[A], **slots: Any) -> A
 A command of ``cls`` with a provisional ``urn:uuid:`` id.
 
 The commit that serves it places the id under the IRI policy's ``activity_template`` (the same
-UUID); a handler that stores the id reads it from ``Session.activity_iri``.
+UUID); a handler that stores the id reads it from ``Session.outbox.activity_iri``.
 ....
 
 [#api-MessageBus]
@@ -2940,6 +2940,8 @@ max_roots  (property)
 guard  (property)
 # Whether the principal may read an aggregate IRI: the guard's when the session has one, else the predicate the caller gave (``None`` if none).
 may_read  (property)
+# The activities of the provenance graph and their relay marks.
+outbox  (property)
 # The time by this session's clock, the one its writes are stamped with.
 now() -> datetime
 # The principals assigned to ``root``, in one query; the read is checked by the guard.
@@ -2966,22 +2968,6 @@ not_aggregates(iris: Iterable[str]) -> list[str]
 heads(iris: Sequence[str]) -> list[AggregateHead]
 # The stored triples of each registered aggregate whose root has ``predicate`` (with ``obj`` as its object, when given), one ``Graph`` per root, keyed by the root's IRI.
 graphs_with(predicate: URIRef, obj: URIRef | Literal | None = None) -> dict[str, Graph]
-# The activities of the provenance graph typed ``type_iri`` that have the statement ``(activity, predicate, obj)``, each with all its own statements and those of its generations and invalidations, one ``Graph`` per activity, keyed by its IRI.
-activities(type_iri: URIRef, predicate: URIRef, obj: URIRef, *, entity: URIRef | None = None) -> dict[str, Graph]
-# One page of the activities of the provenance graph that generated or invalidated a version of the aggregate ``iri``, oldest first by start time and then IRI as the page is selected: the graphs by activity IRI, unordered (the caller orders them), each with its own statements and those of its generations and invalidations (the relay plumbing left out), and the number of activities the page selected.
-history(iri: str, *, limit: int, offset: int) -> tuple[dict[str, Graph], int]
-# The activities of the provenance graph that wait to be relayed, each with its own statements and those of its parts (the relay plumbing left out), by ``pendingSince`` and then by IRI.
-pending_activities() -> list[tuple[str, Graph]]
-# The activities relayed no earlier than the activity ``iri`` and no earlier than ``now - window``, ``iri`` itself left out, each with its own statements and those of its parts (the relay plumbing left out), by ``relayedAt`` and then by IRI; ``None`` when ``iri`` is unknown, was never relayed (or its mark is no timestamp), or was relayed before the window.
-relayed_since(iri: str, window: timedelta, now: datetime) -> list[tuple[str, Graph]] | None
-# Replace the pending mark of the activity ``iri`` by ``rp:relayedAt`` at the store's clock; nothing happens if it is not pending, so a second call changes nothing.
-mark_relayed(iri: str) -> None
-# As ``mark_relayed``, with ``rp:publicationFailed``: the activity is given up.
-mark_failed(iri: str) -> None
-# The IRI the commit serving the command ``command_id`` records as its activity under the IRI policy (activity-iri-policy PD-6): the activity template filled with the command's UUID.
-activity_iri(command_id: str) -> str
-# Whether the provenance graph holds a statement about ``activity_iri``: one cheap ``ASK`` that also shows the tenant database is there and the store answers.
-is_recorded(activity_iri: str) -> bool
 # Whether the aggregate ``iri`` is of exactly the class ``class_iri`` and holds every condition.
 matches(iri: str, class_iri: str, conditions: Sequence[Condition]) -> bool
 # The IRIs of the tenant's aggregates of ``cls`` whose slots equal ``equals``, in IRI order.

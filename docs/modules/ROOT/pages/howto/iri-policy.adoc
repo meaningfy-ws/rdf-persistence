@@ -146,7 +146,7 @@ restore of a dump made under another template is refused the same way. Set it be
 tenant is created.
 
 In your own code, `Iris.activity(tenant, uuid)` mints the IRI, `Iris.is_activity(tenant, iri)` checks
-it, `Iris.activity_uuid(iri)` reads the UUID back, and `Session.activity_iri(command_id)` answers the
+it, `Iris.activity_uuid(iri)` reads the UUID back, and `Session.outbox.activity_iri(command_id)` answers the
 IRI a command's commit will record.
 
 [#policy-cannot-change]

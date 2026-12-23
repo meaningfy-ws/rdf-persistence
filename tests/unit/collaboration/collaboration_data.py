@@ -231,7 +231,7 @@ async def status_of(session: Session, iri: str) -> list[str]:
 
 async def records_of(session: Session, iri: str) -> list[str]:
     """The IRIs of the transition activities that used ``iri``, as the provenance graph holds them."""
-    return sorted(await session.activities(v.TRANSITION, v.USED, URIRef(iri)))
+    return sorted(await session.outbox.activities(v.TRANSITION, v.USED, URIRef(iri)))
 
 
 async def comments_on(session: Session, iri: str) -> list[str]:

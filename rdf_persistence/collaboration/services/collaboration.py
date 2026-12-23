@@ -245,7 +245,7 @@ class Collaboration:
         self._policy.decide(self._caller, self._access, iri, Action.READ)
         if not await self._session.heads([iri]):
             raise NotFound(f"no graph for {iri}")
-        graphs, selected = await self._session.history(iri, limit=limit, offset=offset)
+        graphs, selected = await self._session.outbox.history(iri, limit=limit, offset=offset)
         decode = activity_decoder(self._view, self._models, self._mapper)
         return History(
             history_activities=aggregate_history(graphs, iri, decode),

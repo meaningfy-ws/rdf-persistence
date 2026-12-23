@@ -22,7 +22,7 @@ from rdf_persistence.messaging.services.messagebus import command
 from rdf_persistence.persistence.services.generated.settings.rp_persistence_settings import (
     LimitSettings,
 )
-from rdf_persistence.persistence.services.session import Session
+from rdf_persistence.persistence.services.outbox import Outbox
 from rdf_persistence.persistence.services.unit_of_work import UnitOfWork
 from rdf_persistence.provenance.domain.generated.rp_provenance import Activity, Add, Replace
 from rdf_persistence.testkit import (
@@ -371,7 +371,7 @@ async def test_a_key_error_while_handing_over_leaves_the_message_unacked(
     async def broken(self, activity_iri: str) -> bool:
         raise KeyError("a lookup that is not a missing tenant")
 
-    monkeypatch.setattr(Session, "is_recorded", broken)  # X3
+    monkeypatch.setattr(Outbox, "is_recorded", broken)  # X3
     await sent(world)
     assert len(world.there.activities) == 1, "not handed over"
     monkeypatch.undo()

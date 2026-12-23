@@ -13,7 +13,7 @@ guard per key a change claims, so the check and the write are one request; a cla
 import logging
 from collections.abc import AsyncIterator, Callable, Iterable, Sequence
 from contextlib import asynccontextmanager
-from datetime import datetime, timedelta
+from datetime import datetime
 
 from pydantic import BaseModel
 from rdflib import BNode, Graph, Literal, URIRef
@@ -165,6 +165,11 @@ class Session:
         """Whether the principal may read an aggregate IRI: the guard's when the session has one, else
         the predicate the caller gave (``None`` if none). Only the guard is checked by the session."""
         return self._scope.may_read
+
+    @property
+    def outbox(self) -> Outbox:
+        """The activities of the provenance graph and their relay marks."""
+        return self._outbox
 
     def now(self) -> datetime:
         """The time by this session's clock, the one its writes are stamped with."""
@@ -323,56 +328,6 @@ class Session:
             DatabaseGone: The tenant database does not exist.
         """
         return await self._reads.graphs_with(predicate, obj)
-
-    async def activities(
-        self, type_iri: URIRef, predicate: URIRef, obj: URIRef, *, entity: URIRef | None = None
-    ) -> dict[str, Graph]:
-        """The activities of the provenance graph typed ``type_iri`` that have the statement
-        ``(activity, predicate, obj)``, each with all its own statements and those of its
-        generations and invalidations, one ``Graph`` per activity, keyed by its IRI."""
-        return await self._outbox.activities(type_iri, predicate, obj, entity=entity)
-
-    async def history(self, iri: str, *, limit: int, offset: int) -> tuple[dict[str, Graph], int]:
-        """One page of the activities of the provenance graph that generated or invalidated a
-        version of the aggregate ``iri``, oldest first by start time and then IRI as the page is
-        selected: the graphs by activity IRI, unordered (the caller orders them), each with its own
-        statements and those of its generations and invalidations (the relay plumbing left out), and
-        the number of activities the page selected."""
-        return await self._outbox.history(iri, limit=limit, offset=offset)
-
-    async def pending_activities(self) -> list[tuple[str, Graph]]:
-        """The activities of the provenance graph that wait to be relayed, each with its own
-        statements and those of its parts (the relay plumbing left out), by ``pendingSince`` and
-        then by IRI."""
-        return await self._outbox.pending_activities()
-
-    async def relayed_since(
-        self, iri: str, window: timedelta, now: datetime
-    ) -> list[tuple[str, Graph]] | None:
-        """The activities relayed no earlier than the activity ``iri`` and no earlier than ``now - window``,
-        ``iri`` itself left out, each with its own statements and those of its parts (the relay plumbing
-        left out), by ``relayedAt`` and then by IRI; ``None`` when ``iri`` is unknown, was never relayed
-        (or its mark is no timestamp), or was relayed before the window."""
-        return await self._outbox.relayed_since(iri, window, now)
-
-    async def mark_relayed(self, iri: str) -> None:
-        """Replace the pending mark of the activity ``iri`` by ``rp:relayedAt`` at the store's
-        clock; nothing happens if it is not pending, so a second call changes nothing."""
-        await self._outbox.mark_relayed(iri)
-
-    async def mark_failed(self, iri: str) -> None:
-        """As ``mark_relayed``, with ``rp:publicationFailed``: the activity is given up."""
-        await self._outbox.mark_failed(iri)
-
-    def activity_iri(self, command_id: str) -> str:
-        """The IRI the commit serving the command ``command_id`` records as its activity under the
-        IRI policy (activity-iri-policy PD-6): the activity template filled with the command's UUID."""
-        return self._outbox.activity_iri(command_id)
-
-    async def is_recorded(self, activity_iri: str) -> bool:
-        """Whether the provenance graph holds a statement about ``activity_iri``: one cheap ``ASK``
-        that also shows the tenant database is there and the store answers."""
-        return await self._outbox.is_recorded(activity_iri)
 
     async def matches(self, iri: str, class_iri: str, conditions: Sequence[Condition]) -> bool:
         """Whether the aggregate ``iri`` is of exactly the class ``class_iri`` and holds every condition.

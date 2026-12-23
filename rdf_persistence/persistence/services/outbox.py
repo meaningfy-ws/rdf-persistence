@@ -1,7 +1,6 @@
 """The session's outbox: the activities of the provenance graph and their relay marks (split-the-session D-1).
 
-``Outbox`` is built by ``Session`` with the scope; the session's public members for activities
-delegate to it, with their docstrings (D-6).
+``Outbox`` is built by ``Session`` with the scope and is its public ``outbox``.
 """
 
 from datetime import UTC, datetime, timedelta
@@ -115,7 +114,9 @@ class Outbox:
     ) -> dict[str, Graph]:
         """The activities typed ``type_iri`` that have the statement ``(activity, predicate, obj)``.
 
-        With ``entity``, only those with a generation of that entity.
+        With ``entity``, only those with a generation of that entity. Each comes with all its own
+        statements and those of its generations and invalidations, one ``Graph`` per activity,
+        keyed by its IRI.
 
         No access is checked and no schema name is known: the caller decodes each graph.
 
@@ -148,8 +149,11 @@ class Outbox:
 
     async def history(self, iri: str, *, limit: int, offset: int) -> tuple[dict[str, Graph], int]:
         """One page of the activities that generated or invalidated a version of ``iri`` (oldest
-        first by start time, then IRI, as selected), each one's graph unordered, and how many the
-        page selected. No access is checked.
+        first by start time, then IRI, as selected), and how many the page selected. No access is
+        checked.
+
+        The graphs are keyed by activity IRI and unordered (the caller orders them), each with its
+        own statements and those of its generations and invalidations, the relay plumbing left out.
 
         Raises:
             SparqlError: ``iri`` could change the meaning of the query.
@@ -173,6 +177,7 @@ class Outbox:
     async def pending_activities(self) -> list[tuple[str, Graph]]:
         """The activities that wait to be relayed, by ``pendingSince`` and then by IRI.
 
+        Each comes with its own statements and those of its parts, the relay plumbing left out.
         No access is checked.
 
         Raises:
@@ -194,6 +199,9 @@ class Outbox:
     ) -> list[tuple[str, Graph]] | None:
         """The activities relayed no earlier than ``iri`` and no earlier than ``now - window``.
 
+        ``iri`` itself is left out. Each comes with its own statements and those of its parts (the
+        relay plumbing left out), by ``relayedAt`` and then by IRI; ``None`` when ``iri`` is
+        unknown, was never relayed (or its mark is no timestamp), or was relayed before the window.
         No access is checked.
 
         Raises:
@@ -228,7 +236,8 @@ class Outbox:
         return [(i, graphs[i]) for i in sorted(graphs, key=lambda i: _mark_key(relayed[i], i))]
 
     async def mark_relayed(self, iri: str) -> None:
-        """Replace the pending mark of the activity ``iri`` by ``rp:relayedAt``.
+        """Replace the pending mark of the activity ``iri`` by ``rp:relayedAt`` at the store's
+        clock; nothing happens if it is not pending, so a second call changes nothing.
 
         Raises:
             DatabaseGone: The tenant database does not exist.
@@ -236,7 +245,7 @@ class Outbox:
         await self._mark(iri, v.RELAYED_AT)
 
     async def mark_failed(self, iri: str) -> None:
-        """As ``mark_relayed``, with ``rp:publicationFailed``."""
+        """As ``mark_relayed``, with ``rp:publicationFailed``: the activity is given up."""
         await self._mark(iri, v.PUBLICATION_FAILED)
 
     async def _mark(self, iri: str, mark: URIRef) -> None:
@@ -252,6 +261,9 @@ class Outbox:
 
     def activity_iri(self, command_id: str) -> str:
         """The IRI the commit serving the command ``command_id`` records as its activity.
+
+        It is the one of the IRI policy (activity-iri-policy PD-6): the activity template filled
+        with the command's UUID.
 
         Args:
             command_id: A command's ``urn:uuid:`` id, or an activity IRI this tenant's policy minted.
@@ -276,6 +288,7 @@ class Outbox:
     async def is_recorded(self, activity_iri: str) -> bool:
         """Whether the provenance graph holds a statement about ``activity_iri``.
 
+        One cheap ``ASK`` that also shows the tenant database is there and the store answers.
         No access is checked.
 
         Raises:

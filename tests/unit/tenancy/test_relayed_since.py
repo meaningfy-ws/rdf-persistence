@@ -1,4 +1,4 @@
-"""``Session.relayed_since``: the activities relayed at or after a named one, for a resume (aggregate-events 3.1; PD-12)."""
+"""``Outbox.relayed_since``: the activities relayed at or after a named one, for a resume (aggregate-events 3.1; PD-12)."""
 
 from datetime import UTC, datetime, timedelta
 
@@ -50,7 +50,7 @@ async def test_the_activities_relayed_after_the_named_one_come_ordered_by_time_t
             store,
             {a: "2026-11-15T10:00:00Z", c: "2026-11-15T10:00:01Z", b: "2026-11-15T10:00:01Z"},
         )
-        found = await session.relayed_since(a, WEEK, NOW)
+        found = await session.outbox.relayed_since(a, WEEK, NOW)
     assert found is not None, "the named activity is found"
     assert [iri for iri, _ in found] == [b, c], "the named one excluded; time, then IRI"
     assert all((URIRef(i), RDF.type, v.ACTIVITY) in g for i, g in found), "each with its activity"
@@ -66,7 +66,7 @@ async def test_an_activity_relayed_at_the_same_time_as_the_named_one_is_included
             store,
             {a: "2026-11-15T10:00:00Z", b: "2026-11-15T10:00:00Z", c: "2026-11-14T10:00:00Z"},
         )
-        found = await session.relayed_since(a, WEEK, NOW)
+        found = await session.outbox.relayed_since(a, WEEK, NOW)
     assert found is not None, "the named activity is found"
     assert [iri for iri, _ in found] == [b], "later or the same instant; never earlier"
 
@@ -75,7 +75,7 @@ async def test_an_activity_applied_early_but_relayed_late_is_found(store):  # TC
     async with opened(store) as session:
         a, b, c = await three_ids(store, session)  # the order of the IRIs is not the order applied
         await relay_marks(store, {c: "2026-11-15T10:00:00Z", a: "2026-11-15T10:05:00Z"})
-        found = await session.relayed_since(c, WEEK, NOW)
+        found = await session.outbox.relayed_since(c, WEEK, NOW)
     assert found is not None, "the named activity is found"
     assert [iri for iri, _ in found] == [a], "the one relayed after the named one, whenever applied"
 
@@ -98,14 +98,14 @@ async def test_the_named_activity_that_cannot_anchor_a_resume_gives_none(
         if mark not in (None, "pending"):
             await relay_marks(store, {a: mark})
         named = X if mark is None else a
-        assert await session.relayed_since(named, WEEK, NOW) is None, case
+        assert await session.outbox.relayed_since(named, WEEK, NOW) is None, case
 
 
 async def test_the_window_edge_is_inside(store):
     async with opened(store) as session:
         a, b, _ = await three_ids(store, session)
         await relay_marks(store, {a: "2026-11-09T12:00:00Z", b: "2026-11-15T10:00:00Z"})
-        found = await session.relayed_since(a, WEEK, NOW)
+        found = await session.outbox.relayed_since(a, WEEK, NOW)
     assert found is not None, "exactly seven days ago counts"
     assert [iri for iri, _ in found] == [b], "exactly seven days ago counts"
 
@@ -116,7 +116,7 @@ async def test_a_bad_mark_never_fails_the_read_and_sorts_after_every_valid_one(s
         await relay_marks(
             store, {a: "2026-11-15T10:00:00Z", b: '"later"', c: "2026-11-15T10:00:02Z"}
         )
-        found = await session.relayed_since(a, WEEK, NOW)
+        found = await session.outbox.relayed_since(a, WEEK, NOW)
     assert found is not None, "the named activity is found"
     ids = [iri for iri, _ in found]  # a store may compare "later" with a time or drop it
     assert ids[0] == c, "the valid one first; the bad one, if any, last"
@@ -127,4 +127,4 @@ async def test_a_database_that_is_gone_raises_database_gone(store):
     async with opened(store) as session:
         await store.drop_dataset(FAKE_DATABASE)
         with pytest.raises(DatabaseGone):
-            await session.relayed_since(X, WEEK, NOW)
+            await session.outbox.relayed_since(X, WEEK, NOW)
