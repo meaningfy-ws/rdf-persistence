@@ -124,3 +124,10 @@
   Stage 2 merges; no budget is raised and the 300 ms assertion in `tests/perf` (not in
   `check-all`) stands. For the owner: a budget from the measured figure, or a deeper change
   (redefining `total` is breaking). Undo: none needed until the owner answers.
+- Stage 2 review (PR #1216) · 2026-12-23: the one Critical finding (stale per-root text in
+  `data-flows.adoc`) is fixed. Rejected findings are in the follow-up issue #1206.
+  - Rejected under the floor: correctness 1, a race on the first root yields a lost-race
+    `Conflict` instead of `InUse` (#1206).
+  - Rejected under the floor: correctness 2, "exactly two reads" omits the `heads` read (#1206).
+  - Rejected under the floor: design 1, the `hidden_count` rule written twice (#1206).
+  - Rejected under the floor: design suggestions, negative `offset` and query placement (#1206).
