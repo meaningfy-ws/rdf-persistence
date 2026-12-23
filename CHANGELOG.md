@@ -16,6 +16,9 @@ What each version asks of you beyond regenerating is in the upgrade notes,
   the members first and write their IRIs into the query. The answers are the same, with one
   exception: an imported member whose IRI the IRI policy does not mint is now held by the listing,
   though `members` does not list it. `ListPlan` gains `held_join` and `excluded_join`.
+- **Referrers and refused removals do less work** (`listing-query-cost` stage 2, #252); the answers
+  are the same. A referrers page builds only its own items (new `Collaboration.referrer_page`), and
+  a refused removal of many roots reads their referrers twice, not once per root.
 - **Deep module paths moved, with no alias at the old path** (`oversized-modules` stage 1); no
   behaviour changes.
   - `rdf_persistence.api.entrypoints.problems` → `rdf_persistence.api.entrypoints.problem_kinds`:

@@ -1,7 +1,8 @@
 """Profile of #252 b, c and d on a real Fuseki: a delete, a refused cascade, a referrers page (performance-assessment D-1, D-3).
 
-Each test prints one line per figure (run the file alone with ``-s``) and asserts only that the
-operation answered right, never a time (DEC-13). The data is imported as quads, never written through the API.
+Each test prints one line per figure (run the file alone with ``-s``). The referrers page at 10,000
+and the refused cascade at 499 assert a time budget (listing-query-cost DEC-5); the rest assert only
+that the operation answered right. The data is imported as quads, never written through the API.
 """
 
 import time
@@ -32,6 +33,8 @@ CASCADE_SIZES = [
 ]  # 499 members and the shelf: max_roots
 DELETES = 23  # 3 warm-ups and 20 runs, each of a book of its own (D-2)
 PAGE = 50
+PAGE_MEDIAN_MS = 300  # DEC-5: a page of referrers at 10,000, as the plain page's budget
+CASCADE_MEDIAN_MS = 10_400  # DEC-5: the after median at 499 (8656 ms) times 1.2
 
 
 @dataclass(frozen=True)
@@ -163,6 +166,8 @@ async def test_a_referrers_page(store: FusekiStore, toy, record_property, size: 
 
     timing = await timed(page, runs=20, warmups=3, record_property=record_property)
     report("referrers", size, 20, timing)
+    if size == 10_000:
+        assert timing.median <= PAGE_MEDIAN_MS, f"median {timing.median:.0f} ms of a referrers page"
 
 
 @pytest.mark.slow
@@ -198,3 +203,5 @@ async def test_a_refused_cascade(store: FusekiStore, toy, record_property, membe
     stored = await tenant.http.get(shelf, headers=tenant.headers)
     assert stored.status_code == 200, "the shelf is still stored"
     report("refused-cascade", members, 5, timing)
+    if members == 499:
+        assert timing.median <= CASCADE_MEDIAN_MS, f"median {timing.median:.0f} ms of a refusal"

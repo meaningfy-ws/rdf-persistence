@@ -182,3 +182,30 @@ Item building is the largest share of the page, so task 2.3 is built (D-5).
 (`_still_referenced`) reads the referrers 499 times. The process waits for the store 65.4 % of the
 wall; the diagnosis's own Python is 14.1 %, `InUse` and naming under 1 %. This wall is the whole
 request, the cascade's reads and the refused commit included.
+
+## Stage 2, after
+
+Commit `84db33e30`, 2026-12-23, the same machine. Not an acceptance figure (DEC-6). The load was two
+to three times that of the before runs, so before (`92a191876`, a second checkout) and after were
+measured again, alternating, in one session. Load average (1 min) before each run of a pair: 18.23
+and 26.03 · 20.38 and 39.16 · 39.70 and 25.89.
+
+| Case | Size | Median ms before, 3 runs | Median ms after, 3 runs | p95 ms after |
+|---|---|---|---|---|
+| referrers page | 10,000 | 1218.2 to 1518.3 | 552.6 to 952.5 | 1001.1 to 2310.5 |
+| refused cascade | 499 | 9569.1 to 15033.4 | 7976.3 to 9490.8 | 8746.2 to 10539.2 |
+
+* The cascade's after range lies below its before range, by little at the edge (9490.8 against
+  9569.1). `CASCADE_MEDIAN_MS` is the middle after median, 8656 ms, times 1.2: 10,400 ms.
+* The referrers page is **not** at or under 300 ms: OQ-3 (D-14).
+
+An earlier set of three after runs, not paired, at load 39 to 47: page at 1,000, 112.7 to 137.2 ms;
+at 10,000, 758.6 to 877.2 ms; cascade at 10, 296.1 to 377.8; at 100, 1288.6 to 1582.8; at 499,
+8827.6 to 9729.3 ms.
+
+### The diagnosis alone
+
+One refused delete of a shelf of 499 authors, the old loop and the new two reads timed inside the
+same request, six times (load 27): the old loop 2189 to 3202 ms, the new diagnosis 252 to 287 ms.
+The rest of the request is the cascade's own reads and the refused commit, which this stage does not
+change.
