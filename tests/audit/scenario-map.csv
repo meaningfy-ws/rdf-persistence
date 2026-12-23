@@ -6369,6 +6369,9 @@ tests/unit/persistence/test_guarded_catalogue_slots.py::test_a_membership_listin
 tests/unit/persistence/test_guarded_catalogue_slots.py::test_a_stored_rule_on_a_protected_slot_is_refused_by_find,requirement,rp-access,Protected slots are hidden from callers without access,,high,marker
 tests/unit/persistence/test_guarded_catalogue_slots.py::test_a_trusted_block_refuses_no_filter,requirement,rp-access,Protected slots are hidden from callers without access,,high,marker
 tests/unit/persistence/test_guarded_catalogue_slots.py::test_the_results_of_a_listing_leave_out_hidden_slots,requirement,rp-access,Protected slots are hidden from callers without access,,high,marker
+tests/unit/persistence/test_inv_1_commit.py::test_a_batch_applies_whole_or_not_at_all,requirement,rp-aggregate-store,Several aggregates of one tenant commit atomically,,high,marker
+tests/unit/persistence/test_inv_1_commit.py::test_a_change_without_the_guard_of_the_version_read_breaks_inv_1,requirement,rp-aggregate-store,Several aggregates of one tenant commit atomically,,high,marker
+tests/unit/persistence/test_inv_1_commit.py::test_a_part_changed_between_discovery_and_commit_refuses_the_removal,requirement,rp-aggregate-store,Deleting a whole deletes its dependent parts,,high,marker
 tests/unit/persistence/test_jsonld.py::test_a_body_naming_a_graph_is_refused,requirement,rp-service-api,"Plain JSON by default, RDF serialisations on request",,medium,marker
 tests/unit/persistence/test_jsonld.py::test_a_body_with_a_relative_reference_is_refused,requirement,rp-service-api,"Plain JSON by default, RDF serialisations on request",,medium,marker
 tests/unit/persistence/test_jsonld.py::test_a_body_with_an_iri_that_is_not_valid_is_refused,requirement,rp-service-api,"Plain JSON by default, RDF serialisations on request",,medium,marker

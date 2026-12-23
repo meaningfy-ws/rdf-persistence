@@ -10,6 +10,7 @@ from collections.abc import Iterable, Sequence
 from dataclasses import dataclass, field
 from types import MappingProxyType
 
+from icontract import require
 from pydantic import BaseModel
 from rdflib import RDF, URIRef
 
@@ -32,7 +33,7 @@ from rdf_persistence.persistence.services.session_scope import (
 )
 from rdf_persistence.persistence.services.stored_triples import new_marker
 from rdf_persistence.persistence.services.unique_keys import KeyClaim
-from rdf_persistence.persistence.services.write_request import at_version, changed_text
+from rdf_persistence.persistence.services.write_request import absent, at_version, changed_text
 from rdf_persistence.provenance.services.activity_ids import new_activity_id
 from rdf_persistence.provenance.services.provenance import Change, Served
 
@@ -49,6 +50,15 @@ def refuse_foreign(rules: CommitRules, iri: str, triples: Iterable[Triple]) -> l
     elif not types & rules.allowed_types or types & rules.refused_types:
         raise InvalidIri(f"{iri!r} is not an application aggregate")  # D-6 c: no other root class
     return kept
+
+
+def _guards_the_version_read(
+    self: "Ledger", graph: URIRef, read_at: str | None, parts: tuple[SparqlTerm, str]
+) -> bool:
+    """Whether the change's guard is the one of what was read: no graph, or that version (INV-1)."""
+    if read_at is None:
+        return parts[0] == absent(graph, len(self.roots))
+    return parts[0] == at_version(graph, read_at)
 
 
 @dataclass
@@ -101,6 +111,11 @@ class Ledger(LedgerGuards):
         refusing = frozenset() if removals is None else frozenset(removals.refusing)
         return cls(scope, rules, served=served, refusing=refusing, marker=new_marker(scope.clock()))
 
+    @require(
+        _guards_the_version_read,
+        "INV-1: a change carries the guard of the version read",
+        enabled=True,
+    )
     def collect(  # noqa: PLR0913 - one change: its root, versions, parts, confirmation and event
         self,
         iri: str,
@@ -113,6 +128,18 @@ class Ledger(LedgerGuards):
     ) -> None:
         """Keep one change: its root, the version read, the token it writes (None for a remove),
         its guard and operations, the pattern the commit confirms and what its event records."""
+        self._keep(iri, graph, read_at, wrote, parts, confirm, change)
+
+    def _keep(  # noqa: PLR0913 - ``collect``'s body, undecorated so mutmut mutates it (DEC-15)
+        self,
+        iri: str,
+        graph: URIRef,
+        read_at: str | None,
+        wrote: str | None,
+        parts: tuple[SparqlTerm, str],
+        confirm: SparqlTerm,
+        change: Change,
+    ) -> None:
         self.changes.append(change)
         self.roots[graph] = str(iri)  # Conflict.iris holds str, whatever the caller passed (PD-7)
         self.read_at[graph] = read_at
