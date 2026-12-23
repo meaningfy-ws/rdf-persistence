@@ -116,7 +116,7 @@ taken, so the lead re-runs them). **Each stage ends** (its close task): the CHAN
     write_transforms | written_triples > stored_classes`; `CEILINGS` loses `aggregates.py`.
   - Keep: `write_all` is all-or-nothing (the write suites); the 59 lines of `fine-grained-access` move whole.
   - Done when: `aggregates.py` ≤ 300 and every new module ≤ 300; fallback `write_steps.py` (D-3).
-- [ ] 2.4 Close stage 2 · D-6
+- [x] 2.4 Close stage 2 · D-6
   - Files: `CHANGELOG.md`, `tests/audit/scenario-map.csv`.
   - Done when: as 1.5.
 
