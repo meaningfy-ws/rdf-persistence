@@ -105,8 +105,8 @@ class ReachApi:
     ) -> Response:
         """One page of the aggregates that refer to the one ``checked`` names (PD-6).
 
-        The referrers, their order and ``hidden_count`` are ``Collaboration.referrers``'s own (DEC-5);
-        ``total`` counts those listed, and both are taken before the page is cut. The answer is JSON.
+        The page, ``total`` and ``hidden_count`` are ``Collaboration.referrer_page``'s own: the slice of
+        ``Collaboration.referrers`` (DEC-5), with the counts of the whole answer. The answer is JSON.
         With ``with=label``, each item of the page that states a label carries it, read in one
         query for the page's items only (D-3).
 
@@ -119,9 +119,10 @@ class ReachApi:
         async with self._kit.checked_session(caller, checked.caller_access) as session:
             await self._documents._require_stored(session, iri)
         async with self._kit.collaboration(checked) as collaboration:
-            listed = await collaboration.referrers(iri)
-            items = listed.referrers or []
-            shown = items[paging.offset : paging.offset + paging.limit]
+            listed, total = await collaboration.referrer_page(
+                iri, offset=paging.offset, limit=paging.limit
+            )
+            shown = listed.referrers or []
             if labelled:
                 labels = await collaboration.session.root_texts(
                     sorted({r.referrer for r in shown}), self._label
@@ -131,7 +132,7 @@ class ReachApi:
                 ]
         page = ReferrerPage(
             referrers=shown,
-            total=len(items),
+            total=total,
             limit=paging.limit,
             offset=paging.offset,
             hidden_count=listed.hidden_count,

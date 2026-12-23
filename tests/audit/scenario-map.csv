@@ -3761,6 +3761,7 @@ tests/unit/api/test_referrers_route.py::test_no_aggregate_of_the_route_s_class_i
 tests/unit/api/test_referrers_route.py::test_pages_and_hidden_referrers_keep_their_counts,scenario,rp-service-api,The router serves an aggregate's referrers,pages keep their counts,high,marker; part
 tests/unit/api/test_referrers_route.py::test_refused_queries,scenario,rp-service-api,The router serves an aggregate's referrers,a filter is refused,medium,marker; part
 tests/unit/api/test_referrers_route.py::test_the_read_right_on_the_aggregate,requirement,rp-service-api,The router serves an aggregate's referrers,,high,marker
+tests/unit/api/test_referrers_route.py::test_the_route_asks_for_its_page,scenario,rp-service-api,A referrers page builds only its own items,a middle page,high,marker; part
 tests/unit/api/test_remove_with_files.py::test_a_blob_another_aggregate_names_stays,scenario,rp-tenancy,A file aggregate can be removed with its blobs,a shared blob stays,high,marker
 tests/unit/api/test_remove_with_files.py::test_a_deleted_blob_is_logged,requirement,rp-tenancy,A file aggregate can be removed with its blobs,,high,marker
 tests/unit/api/test_remove_with_files.py::test_a_failing_blob_delete_still_removes_the_aggregate_and_logs,scenario,rp-tenancy,A file aggregate can be removed with its blobs,the object store fails,high,marker
@@ -4842,6 +4843,7 @@ tests/unit/collaboration/test_collaboration_referrers.py::test_a_link_is_dropped
 tests/unit/collaboration/test_collaboration_referrers.py::test_a_referrer_that_is_an_extended_comment_is_named_as_the_extension,scenario,rp-discussion,A declared extension of the comment adds the consumer's slots,a severity on a comment,high,marker
 tests/unit/collaboration/test_collaboration_referrers.py::test_a_referrer_that_refers_by_two_slots_is_listed_twice_and_hidden_once,requirement,rp-reverse-references,"Referrers the caller may not read are counted, not listed",,high,marker
 tests/unit/collaboration/test_collaboration_referrers.py::test_a_referrer_the_caller_may_not_read_is_counted_and_not_named,scenario,rp-reverse-references,"Referrers the caller may not read are counted, not listed",a hidden referrer,high,marker
+tests/unit/collaboration/test_collaboration_referrers.py::test_a_referrers_page_is_a_slice_that_locates_only_its_own_items,scenario,rp-service-api,A referrers page builds only its own items,a middle page,high,marker
 tests/unit/collaboration/test_collaboration_referrers.py::test_a_resource_lists_the_aggregates_that_point_at_it_by_slot,scenario,rp-reverse-references,A session lists the referrers of a resource,two books on the same shelf,high,marker
 tests/unit/collaboration/test_collaboration_referrers.py::test_an_iri_the_policy_does_not_mint_is_refused,requirement,rp-reverse-references,A session lists the referrers of a resource,,high,marker
 tests/unit/collaboration/test_collaboration_referrers.py::test_an_unused_resource_gives_an_empty_result,scenario,rp-reverse-references,A session lists the referrers of a resource,an unused resource,high,marker
@@ -6913,6 +6915,7 @@ tests/unit/persistence/test_session_referenced_removal.py::test_a_key_held_elsew
 tests/unit/persistence/test_session_referenced_removal.py::test_a_literal_in_an_added_graph_equal_to_the_removed_iri_is_no_refusal,requirement,rp-reverse-references,A class may refuse deletion while referenced,,medium,marker
 tests/unit/persistence/test_session_referenced_removal.py::test_a_part_added_in_the_commit_that_names_the_removed_author_is_refused,requirement,rp-reverse-references,A class may refuse deletion while referenced,,high,marker
 tests/unit/persistence/test_session_referenced_removal.py::test_a_part_of_another_aggregate_referring_to_the_author_blocks,requirement,rp-reverse-references,A class may refuse deletion while referenced,,high,marker
+tests/unit/persistence/test_session_referenced_removal.py::test_a_referrer_gone_between_the_two_reads_is_a_lost_race,requirement,rp-reverse-references,A class may refuse deletion while referenced,,high,marker
 tests/unit/persistence/test_session_referenced_removal.py::test_a_referrer_removed_by_the_same_transaction_does_not_count,requirement,rp-reverse-references,A class may refuse deletion while referenced,,medium,marker
 tests/unit/persistence/test_session_referenced_removal.py::test_a_referrer_removed_with_a_different_author_does_not_free_this_one,requirement,rp-reverse-references,A class may refuse deletion while referenced,,high,marker
 tests/unit/persistence/test_session_referenced_removal.py::test_a_refused_removal_changes_nothing_in_the_store,requirement,rp-reverse-references,A class may refuse deletion while referenced,,medium,marker
@@ -6924,6 +6927,11 @@ tests/unit/persistence/test_session_referenced_removal.py::test_e10_an_add_namin
 tests/unit/persistence/test_session_referenced_removal.py::test_e1_a_referenced_author_is_refused_and_stays,scenario,rp-reverse-references,A class may refuse deletion while referenced,a referenced aggregate,high,marker
 tests/unit/persistence/test_session_referenced_removal.py::test_e3_an_author_nobody_refers_to_is_removed,scenario,rp-reverse-references,A class may refuse deletion while referenced,no referrer,high,marker
 tests/unit/persistence/test_session_referenced_removal.py::test_e4_a_referenced_book_is_removed_as_before,scenario,rp-reverse-references,A class may refuse deletion while referenced,opt-in only,high,marker
+tests/unit/persistence/test_session_referenced_removal.py::test_in_use_counts_a_referrer_created_in_the_transaction,requirement,rp-reverse-references,A class may refuse deletion while referenced,,high,marker
+tests/unit/persistence/test_session_referenced_removal.py::test_in_use_counts_an_imported_referrer,requirement,rp-reverse-references,A class may refuse deletion while referenced,,high,marker
+tests/unit/persistence/test_session_referenced_removal.py::test_in_use_drops_a_referrer_deleted_in_the_transaction,requirement,rp-reverse-references,A class may refuse deletion while referenced,,high,marker
+tests/unit/persistence/test_session_referenced_removal.py::test_in_use_drops_a_referrer_repointed_elsewhere,requirement,rp-reverse-references,A class may refuse deletion while referenced,,high,marker
+tests/unit/persistence/test_session_referenced_removal.py::test_in_use_follows_a_replaced_referrer,requirement,rp-reverse-references,A class may refuse deletion while referenced,,high,marker
 tests/unit/persistence/test_session_referenced_removal.py::test_matrix_13_a_batch_that_removes_the_author_before_its_referrer_is_refused,requirement,rp-reverse-references,A class may refuse deletion while referenced,,high,marker
 tests/unit/persistence/test_session_referenced_removal.py::test_matrix_13_author_and_referrer_in_the_same_batch_are_removed,requirement,rp-reverse-references,A class may refuse deletion while referenced,,high,marker
 tests/unit/persistence/test_session_referenced_removal.py::test_matrix_13_referrer_first_in_a_later_batch_order_works,requirement,rp-reverse-references,A class may refuse deletion while referenced,,high,marker
@@ -6940,7 +6948,9 @@ tests/unit/persistence/test_session_referenced_removal.py::test_replacing_the_re
 tests/unit/persistence/test_session_referenced_removal.py::test_tc5_a_session_that_refuses_nothing_sends_the_request_as_before,scenario,rp-reverse-references,A class may refuse deletion while referenced,opt-in only,medium,marker
 tests/unit/persistence/test_session_referenced_removal.py::test_tc5_a_session_with_a_refusing_class_adds_one_guard_per_removed_root,requirement,rp-reverse-references,A class may refuse deletion while referenced,,high,marker
 tests/unit/persistence/test_session_referenced_removal.py::test_tc5_a_session_without_removals_deletes_a_referenced_author,scenario,rp-reverse-references,A class may refuse deletion while referenced,opt-in only,medium,marker
+tests/unit/persistence/test_session_referenced_removal.py::test_the_diagnosis_reads_in_system_reach,requirement,rp-reverse-references,A class may refuse deletion while referenced,,high,marker
 tests/unit/persistence/test_session_referenced_removal.py::test_the_readable_callable_reaches_the_schema_side,requirement,rp-reverse-references,"Referrers the caller may not read are counted, not listed",,medium,marker
+tests/unit/persistence/test_session_referenced_removal.py::test_three_refused_roots_are_diagnosed_in_two_reads,scenario,rp-reverse-references,A refused removal is diagnosed in two reads,three refused roots,high,marker
 tests/unit/persistence/test_session_referenced_removal.py::test_twelve_removed_roots_each_get_their_own_guard,requirement,rp-reverse-references,A class may refuse deletion while referenced,,medium,marker
 tests/unit/persistence/test_session_referenced_removal.py::test_two_refused_roots_are_named_together_and_the_first_one_gives_the_rows,requirement,rp-reverse-references,A class may refuse deletion while referenced,,medium,marker
 tests/unit/persistence/test_session_referenced_removal_dependents.py::test_a_comment_added_for_the_author_the_same_commit_removes_is_refused_unsent,requirement,rp-discussion,Comments are found through what they reference,,medium,marker

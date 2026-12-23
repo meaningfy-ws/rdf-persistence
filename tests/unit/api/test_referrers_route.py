@@ -14,6 +14,7 @@ from rdflib import URIRef
 
 from rdf_persistence.access.domain.generated.rp_access import Action, Prohibition
 from rdf_persistence.api.entrypoints.generated.rp_api_entrypoints import ReferrerPage
+from rdf_persistence.collaboration.services.collaboration import Collaboration
 from rdf_persistence.collaboration.services.generated.rp_collaboration_services import Referrer
 from rdf_persistence.schema.services import vocabulary as v
 from tests.scene import Scene, everyone_has_a_role
@@ -128,6 +129,25 @@ async def test_pages_and_hidden_referrers_keep_their_counts(
     assert (page.total, page.hidden_count) == (total, hidden), "the counts are the whole answer's"
     if who == "rita":
         assert authored.iris["b2"] not in response.text, "the hidden book's IRI is nowhere"
+
+
+@pytest.mark.spec(
+    "rp-service-api", "A referrers page builds only its own items", "a middle page", part=True
+)
+async def test_the_route_asks_for_its_page(
+    authored: Authored, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    asked: list[tuple[int, int]] = []
+    real = Collaboration.referrer_page
+
+    async def spy(self, iri, *, offset, limit):
+        asked.append((offset, limit))
+        return await real(self, iri, offset=offset, limit=limit)
+
+    monkeypatch.setattr(Collaboration, "referrer_page", spy)  # X2
+    page = await authored.page("limit=1&offset=2")
+    assert asked == [(2, 1)], "the route hands its window to the service"
+    assert authored.named(page) == ordered(authored, "b1", "b2", "b3")[2:], "and slices no further"
 
 
 @pytest.mark.spec("rp-reverse-references", "A session lists the referrers of a resource")
