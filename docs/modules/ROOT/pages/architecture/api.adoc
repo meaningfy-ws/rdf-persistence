@@ -434,7 +434,7 @@ write: the check that the aggregate is of the route's class (for a class with de
 also gives the class the body is read as), the `old` value of the write transformers, the
 completion of the slots the caller may not read (between the parse and the validation) and the
 `internal` values added back in step 12. The session stays open for the commit and the answer.
-|`Aggregates.replace`: `Tenancy.tenant_session`, `Session.stored_graph`, `_replace_class`
+|`Aggregates.replace`: `Tenancy.tenant_session`, `Session.stored_graph`, `StoredClasses.replace_class` (`api/services/stored_classes.py`)
 |404
 
 |8
@@ -478,7 +478,7 @@ graph read in step 7a (no second read). The aggregate must be of the route's cla
 may name only parts it stores; for a class without descendants the class is checked here, not in
 step 7a, unless a write transformer applies: then it is checked in step 7a, before a rule decodes
 `old`.
-|`Aggregates._replacement`: `Documents.internal_values`, on the `found` of `Session.stored_graph`
+|`StoredClasses.replacement` (`api/services/stored_classes.py`): `Documents.internal_values`, on the `found` of `Session.stored_graph`
 |404, 422
 
 |13
@@ -510,7 +510,8 @@ A batch on the transaction route (`Aggregates.write_all`) opens one session for 
 before it plans the first write. Planning a replace reads the stored aggregate once, through
 `Session.stored_graph`, only when the class has descendants, a write transformer applies or the
 caller's guard has slot rules; the commit then reads each replaced aggregate again, inside the
-transaction (`_apply`), so a write earlier in the same batch is seen.
+transaction (`WritePlanning._apply`, `api/services/write_planning.py`), so a write earlier in the
+same batch is seen.
 
 [#anatomy-listing]
 === A listing and a lookup

@@ -729,6 +729,18 @@ layers =
     document_classes
     document_scope
 
+; oversized-modules D-3: the parts of Aggregates sit under their face.
+[importlinter:contract:aggregates-parts]
+name = the parts of Aggregates keep their order (oversized-modules D-3)
+type = layers
+containers =
+    rdf_persistence.api.services
+layers =
+    aggregates
+    write_planning
+    write_transforms | written_triples
+    stored_classes
+
 ; oversized-modules D-2: the problem answers sit on the table of kinds.
 [importlinter:contract:problems-parts]
 name = the parts of the problem answers keep their order (oversized-modules D-2)

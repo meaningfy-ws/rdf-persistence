@@ -3584,8 +3584,10 @@ tests/unit/api/test_openapi_dump.py::test_the_document_goes_to_stdout_without_ou
 tests/unit/api/test_openapi_dump.py::test_the_document_is_written_to_the_out_file,scenario,rp-typescript-client,The served document is written without serving it,a consumer writes its document,high,marker
 tests/unit/api/test_openapi_served.py::test_the_document_equals_the_golden_file,requirement,rp-service-api,The contract is published,,medium,marker
 tests/unit/api/test_openapi_served.py::test_the_document_equals_the_golden_file,scenario,rp-package-boundaries,The API kit's concerns live in their own modules behind their faces,the split leaves the REST contract unchanged,high,marker
+tests/unit/api/test_oversized_faces.py::test_a_write_keeps_the_order_of_its_calls,scenario,rp-package-boundaries,An oversized service module lives in parts behind its face,a face keeps its members,high,marker
 tests/unit/api/test_oversized_faces.py::test_every_problem_kind_answers_as_recorded,scenario,rp-package-boundaries,An oversized service module lives in parts behind its face,a problem answer keeps its bytes,high,marker
 tests/unit/api/test_oversized_faces.py::test_the_face_keeps_its_members,scenario,rp-package-boundaries,An oversized service module lives in parts behind its face,a face keeps its members,high,marker
+tests/unit/api/test_oversized_faces.py::test_the_parts_of_aggregates_hold_the_moved_helpers,scenario,rp-package-boundaries,An oversized service module lives in parts behind its face,a face keeps its members,high,marker
 tests/unit/api/test_oversized_faces.py::test_the_problems_face_keeps_its_constants,scenario,rp-package-boundaries,An oversized service module lives in parts behind its face,a face keeps its members,high,marker
 tests/unit/api/test_part_types.py::test_a_part_is_refused_by_the_first_check_it_fails,scenario,rp-service-api,A plain JSON part is typed by the class it names,a part without a type over an abstract range,high,marker
 tests/unit/api/test_part_types.py::test_a_part_is_the_most_specific_class_it_names,scenario,rp-service-api,A plain JSON part is typed by the class it names,a typed part,high,marker

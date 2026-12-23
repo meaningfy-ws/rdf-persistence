@@ -34,3 +34,7 @@
   - `test_api_parts.py:180` marks "a part imports its face" but checks only imports of `kit`; `make check-architecture` is the proof
   - `file_openapi.py:91`, `:128`, `:148` still spell out the pair `TAKES_A_KEY` names
 - 2026-12-23 · D-7 (stage 1) · checker: pass, 0 findings; `detect_changes` CRITICAL over the 33 planned files, pre-approved for a move PR (DEC-8)
+- 2026-12-23 · D-1 (stage 2) · one builder did tasks 2.1 to 2.3, one commit · they edit the same face and pin files; undo: none needed
+- 2026-12-23 · D-2 (stage 2) · one reindex, after the build; the full gates run once on the closed stage commit, in parallel with the review · the gates take over 30 minutes; a Critical finding would cost a second run; undo: none needed
+- 2026-12-23 · D-3 (stage 2) · task 2.1 says a stale `replace` raises `Conflict` before any transform; the unmoved code runs the transform and the commit raises `Conflict`. The order test pins the code · DEC-3 holds behaviour in place; undo: change the behaviour in its own change and the test with it
+- 2026-12-23 · D-4 (stage 2) · accepted the builder's deviations: `_mark_conflicting` in `write_planning.py` (complexity gate), `ruff.toml` `PLR0913` entries for the new modules; `:page-checked:` not moved on the two pages where only method names changed · undo: move the dates after a whole-page check

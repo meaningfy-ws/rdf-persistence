@@ -5,52 +5,26 @@ and the aggregate is read back so the caller can answer with what was stored. Wh
 for itself is HTTP: negotiation, headers and status.
 """
 
-import json
 from collections.abc import Callable
-from typing import NamedTuple, cast
 
 from linkml_runtime.linkml_model.meta import ClassDefinition
-from pydantic import BaseModel
-from rdflib import RDF, Graph, URIRef
 
-from rdf_persistence.access.services.body_completion import not_a_part_message
 from rdf_persistence.api.services.documents import Documents
-from rdf_persistence.api.services.reference_check import (
-    require_batch_references,
-    require_references,
-)
-from rdf_persistence.collaboration.services.write_transformers import (
-    WriteTransformers,
-    run_write_transformers,
-)
-from rdf_persistence.core.domain.exceptions import Conflict, InvalidBody, NotFound
+from rdf_persistence.api.services.reference_check import require_references
+from rdf_persistence.api.services.stored_classes import StoredClasses
+from rdf_persistence.api.services.write_planning import WritePlanning
+from rdf_persistence.api.services.write_transforms import WriteTransforms
+from rdf_persistence.api.services.written_triples import WrittenTriples
+from rdf_persistence.collaboration.services.write_transformers import WriteTransformers
 from rdf_persistence.core.domain.generated.rp_core import Principal
-from rdf_persistence.core.domain.media import JSON, JSON_LD
-from rdf_persistence.core.domain.sparql import Triple
+from rdf_persistence.core.domain.media import JSON
 from rdf_persistence.iris.services.iris import DEFAULT_IRIS, Iris
 from rdf_persistence.persistence.services.aggregate_reads import Stored
-from rdf_persistence.persistence.services.generated.rows.rp_persistence_rows import Reference
-from rdf_persistence.persistence.services.generated.rp_persistence_services import (
-    PlannedWrite,
-    WriteMethod,
-)
+from rdf_persistence.persistence.services.generated.rp_persistence_services import PlannedWrite
 from rdf_persistence.persistence.services.referrers import Readable
 from rdf_persistence.persistence.services.scope_guard import ScopeGuard
-from rdf_persistence.persistence.services.session import Session
-from rdf_persistence.persistence.services.transaction import Transaction
 from rdf_persistence.schema.services.schema_roots import iri_type_of
 from rdf_persistence.tenancy.services.tenancy import Tenancy
-
-
-class _Planned(NamedTuple):
-    """One write of ``write_all`` after its planning: its IRI, class and validated triples."""
-
-    write: PlannedWrite
-    iri: str
-    cls: ClassDefinition
-    triples: list[Triple]
-    named: set[URIRef]
-    references: list[Reference]  # the body's own, checked once the batch is collected (#932)
 
 
 class Aggregates:
@@ -67,8 +41,20 @@ class Aggregates:
         self._documents = documents
         self._tenancy = tenancy
         self._iris = iris
-        self._transformers = transformers
         self._types = {rp_path: iri_type_of(cls) for rp_path, cls in documents.aggregates.items()}
+        self._stored_classes = StoredClasses(documents)
+        self._transforms = WriteTransforms(
+            documents, transformers, self._stored_classes.require_class
+        )
+        self._written = WrittenTriples(documents)
+        self._planning = WritePlanning(
+            documents,
+            tenancy,
+            self._stored_classes,
+            self._transforms,
+            self._written,
+            self._new_iri,
+        )
 
     def iri_of(self, tenant: str, rp_path: str, aggregate_id: str) -> str:
         """The IRI of the aggregate served at ``rp_path`` whose id in a path is ``aggregate_id``.
@@ -78,106 +64,9 @@ class Aggregates:
         """
         return str(self._iris.aggregate(tenant, self._types[rp_path], rp_path, aggregate_id))
 
-    def _require_class(self, stored: Stored, iri: str, cls: ClassDefinition) -> None:
-        """A route answers only for an aggregate of its own class, or one derived from it (PD-30).
-
-        The refusal reads as a missing aggregate, so it tells nothing of what else has the IRI.
-        """
-        graph, graph_iri, _ = stored
-        if not self._documents.serves(cls, (str(t) for t in graph.objects(URIRef(iri), RDF.type))):
-            raise NotFound(f"no graph {graph_iri}")
-
-    def _replace_class(self, found: Stored, iri: str, cls: ClassDefinition) -> ClassDefinition:
-        """The class a replace body is read as, the class the aggregate ``iri`` is stored as (DEC-2, DEC-3).
-
-        ``found`` is the aggregate as the caller read it; nothing is read here. A class without a
-        descendant is its own stored class.
-
-        Raises:
-            NotFound: ``found`` is not of ``cls`` (a class derived from it will do).
-        """
-        if len(self._documents.family(cls)) == 1:
-            return cls
-        self._require_class(found, iri, cls)
-        types = (str(t) for t in found[0].objects(URIRef(iri), RDF.type))
-        return self._documents.stored_class(cls, types)
-
     def transforms(self, cls: ClassDefinition) -> bool:
         """Whether a write transformer applies to an aggregate of ``cls`` (the class, an ancestor or a descendant)."""
-        return self._transformers is not None and self._transformers.applies_to(cls.name)
-
-    async def _transformed(
-        self,
-        session: Session,
-        cls: ClassDefinition,
-        iri: str,
-        data: bytes,
-        media_type: str,
-        *,
-        creating: bool,
-        stored: Stored | None = None,
-    ) -> tuple[bytes, str]:
-        """The body and its media type after the write transformers of ``cls`` (PD-7, DEC-5 to DEC-7).
-
-        Runs in the write's ``session``, which it does not open. A class without a transformer is
-        left as it is: nothing is read. Else the body is the plain JSON (a JSON-LD one framed first)
-        and the answer is that body with the derived slots set, as JSON. ``stored`` is the aggregate
-        ``iri`` as the caller already read it; the transformers' ``old`` is then decoded from it, not
-        read again, once it is checked to be of ``cls``.
-        """
-        transformers = self._transformers
-        if transformers is None or not self.transforms(cls):
-            return data, media_type
-        body = await self._plain(session.tenant, cls, iri, data, media_type, creating=creating)
-        named = self._documents.body_class(body, cls)
-        rules = transformers.select(named.name)
-        if not rules:
-            return data, media_type
-        if creating:
-            old = None
-        elif stored is not None:
-            self._require_class(stored, iri, cls)  # a lone class is not checked before (D-4)
-            old = transformers.decode_stored(iri, stored)
-        else:
-            old = await self._stored_model(transformers, session, cls, iri)
-        body = await run_write_transformers(
-            rules,
-            old,
-            body,
-            session.principal,
-            transformers.reader(session, iri),
-            fields=self._documents.field_names(named) - {"id", "type"},
-        )
-        return json.dumps(body).encode(), JSON
-
-    async def _plain(
-        self,
-        tenant: str,
-        cls: ClassDefinition,
-        iri: str,
-        data: bytes,
-        media_type: str,
-        *,
-        creating: bool,
-    ) -> dict:
-        """The plain JSON body of a write: JSON as sent, JSON-LD framed as a read gives it (DEC-7)."""
-        if media_type == JSON_LD:
-            return await self._documents.framed_body(
-                data, cls, iri, creating=creating, tenant=tenant
-            )
-        return self._documents.plain_body(data)
-
-    async def _stored_model(
-        self, transformers: WriteTransformers, session: Session, cls: ClassDefinition, iri: str
-    ) -> BaseModel:
-        """The stored aggregate ``iri`` as its class, for a transformer's ``old``.
-
-        Raises:
-            NotFound: The aggregate has no graph, or is not of ``cls``.
-        """
-        stored = await session.stored_graph(iri)
-        self._require_class(stored, iri, cls)
-        return transformers.decode_stored(iri, stored)
+        return self._transforms.transforms(cls)
 
     async def read(
         self,
@@ -195,7 +84,7 @@ class Aggregates:
         """
         async with self._tenancy.tenant_session(tenant, principal, guard=guard) as session:
             stored = await session.get_graph(iri)
-        self._require_class(stored, iri, cls)
+        self._stored_classes.require_class(stored, iri, cls)
         return stored
 
     async def create(
@@ -223,13 +112,13 @@ class Aggregates:
         """
         iri = self._new_iri(tenant, cls, rp_path)
         async with self._tenancy.tenant_session(tenant, principal, guard=guard) as session:
-            data, media_type = await self._transformed(
+            data, media_type = await self._transforms.transformed(
                 session, cls, iri, data, media_type, creating=True
             )
-            triples, named, references = await self._triples(
+            triples, named, references = await self._written.triples(
                 tenant, data, media_type, cls, iri, creating=True
             )
-            self._require_no_parts(cls, named)
+            self._written.require_no_parts(cls, named)
             self._documents.require_form(triples, represented_as)
             async with session.transaction() as t:  # the check and the write are one transaction
                 await t.add_graph(iri, triples)
@@ -269,17 +158,17 @@ class Aggregates:
         """
         async with self._tenancy.tenant_session(tenant, principal, guard=guard) as session:
             found = await session.stored_graph(iri)
-            kind = self._replace_class(found, iri, cls)
-            data, media_type = await self._transformed(
+            kind = self._stored_classes.replace_class(found, iri, cls)
+            data, media_type = await self._transforms.transformed(
                 session, kind, iri, data, media_type, creating=False, stored=found
             )
-            triples, named, references = await self._replace_triples(
+            triples, named, references = await self._written.replace_triples(
                 session, data, media_type, kind, iri, found
             )
             self._documents.require_form(triples, represented_as)
             if iri == tenant:
                 await self._tenancy.vet_root(tenant, triples, principal)
-            replacement = self._replacement(found, cls, named, iri, triples)
+            replacement = self._stored_classes.replacement(found, cls, named, iri, triples)
             async with session.transaction() as t:  # the check and the write are one transaction
                 await t.replace_graph(iri, replacement, if_version)
                 if not t.probe.is_stale(
@@ -314,7 +203,7 @@ class Aggregates:
                 still refers to it; nothing changed.
         """
         async with self._tenancy.tenant_session(tenant, principal, guard=guard) as session:
-            self._require_class(await session.stored_graph(iri), iri, cls)
+            self._stored_classes.require_class(await session.stored_graph(iri), iri, cls)
             await session.remove(iri, if_version, readable=readable)
 
     async def write_all(
@@ -342,207 +231,10 @@ class Aggregates:
             Conflict: (or ``KeyConflict``, ``InUse``, ``Refused``) a version changed, or a guard
                 or rule refuses; nothing changed.
         """
-        planned: list[_Planned] = []
-        done: list[PlannedWrite] = []
-        committing = False
-        async with self._tenancy.tenant_session(tenant, principal, guard=guard) as session:
-            for i, write in enumerate(writes):
-                at(i)
-                planned.append(await self._plan(session, tenant, write, guard))
-            try:
-                async with session.transaction(readable=readable) as t:
-                    for i, step in enumerate(planned):
-                        at(i)
-                        done.append(await self._apply(session, t, step))
-                    # all collected: a stale write is left to the commit's Conflict (#932, #708)
-                    stale = t.probe.is_stale
-                    current = [(i, s.references) for i, s in enumerate(planned) if not stale(s.iri)]
-                    await require_batch_references(t, tenant, current, at)
-                    at(None)
-                    committing = True
-            except Conflict as error:
-                if committing:
-                    named = [i for i, step in enumerate(planned) if step.iri in error.iris]
-                    if named:
-                        at(named[0])
-                raise
-        return done
-
-    async def _plan(
-        self,
-        session: Session,
-        tenant: str,
-        write: PlannedWrite,
-        guard: ScopeGuard | None,
-    ) -> "_Planned":
-        """The IRI (minted for a create) and the validated triples of one write (PD-12 step 1)."""
-        cls = self._documents.aggregates[write.planned_rp_path]
-        creating = write.planned_method == WriteMethod.POST
-        iri = write.planned_iri or ""
-        if creating:
-            iri = self._new_iri(tenant, cls, write.planned_rp_path)
-        if write.planned_method == WriteMethod.DELETE:
-            return _Planned(write, iri, cls, [], set(), [])
-        read = None if creating else await self._planning_read(session, cls, iri, guard)
-        kind = cls if read is None else self._replace_class(read, iri, cls)
-        body, media_type = await self._transformed(
-            session,
-            kind,
-            iri,
-            (write.planned_body or "").encode(),
-            write.planned_media_type or JSON,
-            creating=creating,
-            stored=read,
-        )
-        if creating:
-            triples, named, refs = await self._triples(
-                tenant, body, media_type, kind, iri, creating=True
-            )
-            self._require_no_parts(cls, named)
-        else:
-            triples, named, refs = await self._replace_triples(
-                session, body, media_type, kind, iri, read
-            )
-        return _Planned(write, iri, cls, triples, named, refs)
-
-    async def _planning_read(
-        self, session: Session, cls: ClassDefinition, iri: str, guard: ScopeGuard | None
-    ) -> Stored | None:
-        """The aggregate ``iri`` as the planning of a replace needs it, else ``None`` (``_apply`` reads it to write).
-
-        A family, a write transformer or a guard with slot rules needs the stored graph (DD-13).
-        """
-        slots = guard is not None and guard.has_slot_rules
-        if len(self._documents.family(cls)) > 1 or self.transforms(cls) or slots:
-            return await session.stored_graph(iri)
-        return None
-
-    async def _apply(self, session: Session, t: "Transaction", step: "_Planned") -> PlannedWrite:
-        """Collect one write in the transaction ``t``; answers it with its IRI and new version."""
-        write, iri = step.write, step.iri
-        version: str | None = None
-        if write.planned_method == WriteMethod.POST:
-            version = await t.add_graph(iri, step.triples)
-        else:
-            found = await session.stored_graph(iri)
-            expected = write.planned_version or ""
-            if write.planned_method == WriteMethod.PUT:
-                replacement = self._replacement(found, step.cls, step.named, iri, step.triples)
-                version = await t.replace_graph(iri, replacement, expected)
-            else:
-                self._require_class(found, iri, step.cls)
-                await t.remove(iri, expected)
-        return PlannedWrite(
-            planned_method=write.planned_method,
-            planned_rp_path=write.planned_rp_path,
-            planned_iri=iri,
-            planned_version=version,
-            planned_body=write.planned_body,
+        return await self._planning.write_all(
+            tenant, principal, writes, at=at, guard=guard, readable=readable
         )
 
     def _new_iri(self, tenant: str, cls: ClassDefinition, rp_path: str) -> str:
         """The IRI a new aggregate of ``cls`` served at ``rp_path`` gets."""
         return str(self._iris.mint_aggregate(tenant, iri_type_of(cls), rp_path))
-
-    @staticmethod
-    def _require_no_parts(cls: ClassDefinition, named: set[URIRef]) -> None:
-        """A new aggregate may name no part: none is stored yet (PD-7)."""
-        if named:
-            raise InvalidBody(f"a new {cls.name} cannot name its parts, found {min(named)}")
-
-    def _replacement(
-        self,
-        found: Stored,
-        cls: ClassDefinition,
-        named: set[URIRef],
-        iri: str,
-        triples: list[Triple],
-    ) -> list[Triple]:
-        """The triples a replace stores: the body's, and the service's ``internal`` values kept.
-
-        Raises:
-            NotFound: ``found`` is not an aggregate of ``cls``.
-            InvalidBody: The body names a part ``found`` does not have.
-        """
-        self._require_class(found, iri, cls)
-        self._require_own_parts(found, named, iri)
-        return [*triples, *self._documents.internal_values(found[0], triples)]
-
-    @staticmethod
-    def _require_own_parts(found: Stored, named: set[URIRef], iri: str) -> None:
-        """A body may name only parts the stored aggregate has."""
-        foreign = named - set(found[0].subjects())
-        if foreign:
-            raise InvalidBody(not_a_part_message(min(foreign), iri))
-
-    async def _triples(
-        self,
-        tenant: str,
-        data: bytes,
-        media_type: str,
-        cls: ClassDefinition,
-        iri: str,
-        *,
-        creating: bool,
-    ) -> tuple[list[Triple], set[URIRef], list[Reference]]:
-        """The validated triples of the body, rooted at ``iri``, the subjects it names (see ``Documents.parse``) and its references (#932)."""
-        graph, named = await self._documents.parse(
-            data, media_type, cls, iri, creating=creating, tenant=tenant
-        )
-        triples = await self._validated(graph, completed=False)
-        return triples, named, self._documents.references_in(graph)
-
-    async def _replace_triples(
-        self,
-        session: Session,
-        data: bytes,
-        media_type: str,
-        cls: ClassDefinition,
-        iri: str,
-        stored: Stored | None,
-    ) -> tuple[list[Triple], set[URIRef], list[Reference]]:
-        """The triples a replace body gives: parsed, completed with what its caller may not read, then validated (D-5).
-
-        ``stored`` is the aggregate as the write read it in ``session``; a guard with slot rules always has it.
-        With the references of the body as sent: the statements added to complete it are no body's.
-
-        Raises:
-            InvalidBody: See ``_triples``; the body names a part outside the caller's view; or the
-                completed body does not conform (no slot is named).
-            NotFound: The caller may not see the aggregate.
-            Forbidden: The body drops, re-mints or states a hidden slot.
-        """
-        graph, named = await self._documents.parse(
-            data, media_type, cls, iri, creating=False, tenant=session.tenant
-        )
-        whole, added = await self._completed(session, iri, graph, session.guard, stored)
-        triples = await self._validated(whole, completed=added)
-        return triples, named, self._documents.references_in(graph)
-
-    @staticmethod
-    async def _completed(
-        session: Session, iri: str, graph: Graph, guard: ScopeGuard | None, stored: Stored | None
-    ) -> tuple[Graph, bool]:
-        """``graph``, a replace body, with the statements its caller may not read kept, and whether any was added (D-5).
-
-        System reach (``guard`` none) keeps nothing apart. ``stored`` is not read again (DD-12).
-        """
-        if guard is None:
-            return graph, False
-        whole = await session.completed(iri, graph, stored=stored)
-        return whole, whole is not graph
-
-    async def _validated(self, graph: Graph, *, completed: bool) -> list[Triple]:
-        """The triples of ``graph``, once it conforms; a ``completed`` graph never has its failure name a slot (D-5).
-
-        Raises:
-            InvalidBody: A shape is violated.
-        """
-        try:
-            await self._documents.validate(graph)
-        except InvalidBody:
-            if completed:  # the message could quote a value the caller may not read
-                raise InvalidBody("the body does not conform") from None
-            raise
-        # rdflib types a graph's terms as Node; a parsed body holds only URIs, literals and blank nodes
-        return cast(list[Triple], list(graph))
