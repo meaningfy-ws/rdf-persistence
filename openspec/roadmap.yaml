@@ -30,6 +30,9 @@ groups:
   - id: pool
     title: Deferred pool
     kind: epics
+  - id: deferred-epics
+    title: Planned; delivery waits for a consumer's request
+    kind: epics
   - id: triggers
     title: Trigger-gated issues
     kind: issues
@@ -111,7 +114,7 @@ initiatives:
         summary: A Linked Data Event Stream view of a tenant's history.
         starts_after: []
       - id: openfga-role-source
-        group: pool
+        group: deferred-epics
         summary: OpenFGA as a second source of a caller's roles behind the one access policy; planned; delivery waits for a consumer's request.
         starts_after: []
       - id: second-store
