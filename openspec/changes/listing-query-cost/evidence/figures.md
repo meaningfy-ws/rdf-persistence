@@ -120,3 +120,23 @@ compare within a row only.
 The membership alone is cheap (the collection's `has_part` answers in 20 ms). Pinning its graph
 without `VALUES`, or dropping the own-graph filter, changed the count by under 40 ms. Left in an
 excluded page: `FILTER NOT EXISTS`, about 100 to 150 ms in each of the count and the page.
+
+## Stage 1, final
+
+Commit `66146a6d2`, 2026-12-23, the same machine and command, three runs one after another. Not an
+acceptance figure (DEC-6).
+
+Load average (1, 5, 15 min) before each run: 3.24, 1.49, 1.19 · 16.77, 21.89, 15.02 · 45.76, 38.37,
+28.21; after the third: 41.38, 34.85, 31.92.
+
+| Filter | Held | Median ms, 3 runs | p95 ms, 3 runs | 300 ms at 10,000 |
+|---|---|---|---|---|
+| `held_by` | 1,000 | 59.9 to 116.4 | 66.8 to 186.3 | |
+| `held_by` | 10,000 | 147.3 to 206.5 | 154.6 to 338.9 | met in all three |
+| `not_held_by` | 1,000 | 62.6 to 98.1 | 68.6 to 116.0 | |
+| `not_held_by` | 10,000 | 262.2 to 325.9 | 280.3 to 440.5 | **not met**: 325.9 in run 1; 262.2 and 272.8 in runs 2 and 3 |
+| `held_by`, `deep` | 10,000 | 832.3 to 885.4 | 901.9 to 967.1 | no budget yet |
+| `held_by`, ruled | 10,000 | 3608.0 to 5428.2 | 5542.0 to 6622.8 | no budget yet |
+| both | 100,000 | not measured (`StoreUnavailable` at import) | not measured | not a criterion |
+
+Not superlinear from 1,000 to 10,000 in any run. The excluded page goes to the owner (D-10, OQ-3).
