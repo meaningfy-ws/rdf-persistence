@@ -39,6 +39,9 @@ class KitAccess:
         """The caller's principal and access to the tenant, once its token is verified and it may take
         ``action`` there; ``checked_target`` is the tenant IRI.
 
+        ``authorization`` is the ``Authorization`` header of the request; ``tenant_id`` is the tenant's
+        id in the path.
+
         Raises:
             InvalidToken: No bearer token, or one the verifier refuses.
             NotFound: The tenant is not a tenant, or not visible to the caller.
@@ -53,6 +56,18 @@ class KitAccess:
         self, tenant: str, principal: str, action: Action, *, agent: str | None
     ) -> Authorised:
         """The access of ``principal`` to the tenant, once it may take ``action`` there, without a request.
+
+        For trusted code that acts for a principal, such as a background job. No token is verified:
+        the caller is trusted to name a principal (and agent) that a verified request gave it, never
+        one read from an incoming message. The grants are read at the call, and no global role
+        counts. ``checked_target`` is the tenant IRI.
+
+        Args:
+            tenant: The IRI of the tenant.
+            principal: The IRI of the principal to act for.
+            action: What the principal means to do there.
+            agent: Required keyword: the agent the job acts through (``caller_of(request).agent``),
+                which holds it to the ceiling; ``None``: the job acts for the user alone.
 
         Raises:
             NotFound: The tenant has no access record, is not active, is not a tenant IRI, or the
@@ -75,6 +90,8 @@ class KitAccess:
     ) -> Authorised:
         """Like ``require``, for ``action`` on one aggregate, whose rules (a Prohibition on it) apply too.
 
+        The answer holds the IRI of the aggregate that was checked, to act on.
+
         Raises:
             InvalidToken: No bearer token, or one the verifier refuses.
             NotFound: The tenant or the aggregate id is not one, or not visible to the caller.
@@ -87,7 +104,20 @@ class KitAccess:
     def authorise(self, checked: Authorised, iri: str, action: Action) -> Authorised:
         """Like ``require_aggregate``, for a further aggregate known by its IRI, from the access already held.
 
-        It does not count a role that holds only for the aggregate's assignees; use ``authorise_related``.
+        ``checked`` is what ``require`` or ``require_aggregate`` answered: its principal, global roles
+        and access to the tenant are used as they are. No store is read and no token is verified, so a
+        grant revoked since ``checked`` was answered still counts. The answer holds ``iri`` as
+        ``checked_target``. It does not count a role that holds only for the aggregate's assignees;
+        use ``authorise_related``.
+
+        Args:
+            checked: An authorisation on a tenant or on one of its aggregates.
+            iri: The IRI of the tenant or of one of its aggregates.
+            action: What the caller means to do there.
+
+        Returns:
+            The same principal, global roles and tenant access as ``checked``, with ``iri`` as the
+            target that was checked.
 
         Raises:
             ValueError: ``checked`` was answered by ``require_application``, which is no tenant
@@ -111,8 +141,21 @@ class KitAccess:
     async def authorise_related(self, checked: Authorised, iri: str, action: Action) -> Authorised:
         """Like ``authorise``, deciding with the caller's relations to ``iri``: a role held only for assignees counts for an assignee.
 
+        Reads the aggregate's assignees when a grant of the caller names a relation role; the rest is
+        as ``authorise``: ``checked`` and its access are used as they are, no token is verified.
+
+        Args:
+            checked: An authorisation on a tenant or on one of its aggregates.
+            iri: The IRI of the tenant or of one of its aggregates.
+            action: What the caller means to do there.
+
+        Returns:
+            The same principal, global roles and tenant access as ``checked``, with ``iri`` as the
+            target that was checked.
+
         Raises:
-            ValueError: ``checked`` was answered by ``require_application``.
+            ValueError: ``checked`` was answered by ``require_application``, which is no tenant
+                authorisation; use ``require_application`` again for application data.
             NotFound: ``iri`` is not the tenant or one of its aggregates, or the caller can see
                 nothing of it.
             Forbidden: A Prohibition forbids ``action`` on ``iri``, or the caller may see it but not
@@ -146,6 +189,9 @@ class KitAccess:
 
     def require_tenant_creator(self, caller: VerifiedCaller) -> None:
         """Raise unless the caller may create a tenant: by ``settings.tenant_creator_roles``, then its agent's ceiling.
+
+        The check of ``POST /{tenant_segment}``, for a consumer's own route that creates a tenant, such as one
+        that calls ``restore_tenant``. An unset setting means nobody may create.
 
         Raises:
             Forbidden: No global role of the caller is in the setting, or its agent lacks ``modify``.

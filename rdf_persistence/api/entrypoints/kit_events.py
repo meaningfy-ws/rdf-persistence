@@ -41,6 +41,14 @@ class KitEvents:
         """What the event bus delivers to this deployment: hand another deployment's activity to the bus (PD-10).
 
         Returning acks the message; what is raised is not acked and comes again at the next start.
+        Skipped, logged and acked: a message of this deployment's own origin, one received with no
+        bus, one of an unknown class (or of a class that is not an activity) or whose body does not
+        validate, one for a tenant this deployment lacks or whose id is no IRI, and one over the
+        bus's message limit.
+
+        Raises:
+            TenantBehind: The tenant's migration failed at start-up.
+            StoreUnavailable: The store does not answer.
         """
         kit = self._kit
         if envelope.origin == kit.settings.deployment:

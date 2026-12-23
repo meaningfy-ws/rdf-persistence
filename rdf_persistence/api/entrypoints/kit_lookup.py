@@ -124,7 +124,9 @@ class KitLookup:
         catalogue narrows the graphs).
 
         ``checked`` is the answer of ``require`` or ``require_principal``; ``read`` on the tenant is
-        checked again here. Nothing is read until the iteration starts.
+        checked again here. Nothing is read until the iteration starts. A caller who stops early
+        closes the generator with ``contextlib.aclosing``, which closes the read session before the
+        ``async with`` exits.
 
         Raises:
             NotFound: The tenant is not active or the caller can see nothing of it.

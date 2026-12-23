@@ -362,7 +362,6 @@ INSTALL_SERVICE_FACE = {
     ("subject", "expected"),
     [
         pytest.param(Documents, DOCUMENTS_FACE, id="Documents"),
-        pytest.param(ServiceKit, SERVICE_KIT_FACE, id="ServiceKit"),
         pytest.param(DocumentApi, DOCUMENT_API_FACE, id="DocumentApi"),
         pytest.param(build_router, BUILD_ROUTER_FACE, id="build_router"),
         pytest.param(install_openapi, INSTALL_OPENAPI_FACE, id="install_openapi"),
@@ -372,6 +371,17 @@ INSTALL_SERVICE_FACE = {
 def test_the_face_is_the_recorded_literal(subject, expected):
     """TC-1.1a: the face on this commit equals its literal; a difference names its member."""
     assert differences(face_of(subject), expected) == [], "the public face of the API kit moved"
+
+
+@pytest.mark.spec(
+    "rp-package-boundaries",
+    "An oversized service module lives in parts behind its face",
+    "a face keeps its members",
+)
+def test_the_service_kit_face_is_the_recorded_literal():
+    """TC-1.1a for ``ServiceKit``, apart from the table: its parts are behind this face."""
+    found = differences(face_of(ServiceKit), SERVICE_KIT_FACE)
+    assert found == [], "the public face of ServiceKit moved"
 
 
 def _planted():

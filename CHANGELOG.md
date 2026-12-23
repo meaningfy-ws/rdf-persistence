@@ -39,6 +39,8 @@ What each version asks of you beyond regenerating is in the upgrade notes,
   - `session.mark_failed(iri)` → `session.outbox.mark_failed(iri)`
   - `session.activity_iri(command_id)` → `session.outbox.activity_iri(command_id)`
   - `session.is_recorded(activity_iri)` → `session.outbox.is_recorded(activity_iri)`
+- **The `ServiceKit` delegates' docstrings are their first sentence** (`oversized-modules` stage 4);
+  the full text is on the part methods; no behaviour changes.
 
 ## [0.42.1] - 2026-12-22
 

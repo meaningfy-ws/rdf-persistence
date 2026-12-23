@@ -340,6 +340,7 @@ follow-ups. The owner decided each home on 2026-12-02.
 |---|---|---|---|---|---|---|
 | F4–F7 | `split-the-themes` | VERY LARGE (5 stages, 8 PRs) | #819, #820, #821, #822 | per stage: B4 always; B14 (stages 1, 2, 4a); B5 (2, 3, 4a, 4b); B6 (2, 4a, 4b); B10 (3, 4b) | none (structure); **BREAKING** `Tenancy`'s constructor (stage 2) | planned 2026-12-05; PLAN gated by a fresh reviewer (`evidence/clarity-gate.md`); re-checked against the code 2026-12-09 (8.8, accepted under R-0005) |
 | – | `themes-follow-features` | LARGE (planner's estimate) | none | `split-the-themes` stages 4a and 4b | none | seed only (`inputs/seed.md`), the owner's split of `split-the-themes` (its DEC-6); not shaped |
+| – | `service-kit-groups` | not sized | none | `oversized-modules` stage 4 | none (structure); **BREAKING** `ServiceKit` | the group-wide break of `ServiceKit` (`oversized-modules` DEC-10): `kit.py` stays in `CEILINGS` until then; not shaped |
 
 ### The ninth wave (shaped 2026-12-08)
 

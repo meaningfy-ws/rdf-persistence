@@ -186,15 +186,15 @@ files, 88 hits at planning). Like a move task, 3.6 lists many files whose edit i
 
 ## 4. Stage 4: `ServiceKit` (D-5, D-9). Waits: stage 3 merged. Stops at the non-breaking trim (DEC-10).
 
-- [ ] 4.1 Extend the face test of `ServiceKit` · D-7 · DEC-3 · small 20
+- [x] 4.1 Extend the face test of `ServiceKit` · D-7 · DEC-3 · small 20
   - Files: `tests/unit/api/test_api_faces.py`.
   - Done when: green on the unmoved code.
-- [ ] 4.2 Trim the delegates of `ServiceKit` · D-5 · D-1.1 · small 0 (removes about 215 lines)
+- [x] 4.2 Trim the delegates of `ServiceKit` · D-5 · D-1.1 · small 0 (removes about 215 lines)
   - Impact: `ServiceKit` CRITICAL (42), pre-approved (DEC-8).
   - Files: `rdf_persistence/api/entrypoints/kit.py`.
   - Steps: as the Trims paragraph, against the eight `Kit*` parts and `CallerSessions`.
   - Done when: measured about 443; the checked methods are listed.
-- [ ] 4.3 Close stage 4 · D-9 · DEC-10
+- [x] 4.3 Close stage 4 · D-9 · DEC-10
   - Files: `tests/unit/tooling/test_module_size.py`, `CHANGELOG.md`, `tests/audit/scenario-map.csv`.
   - Steps: `CEILINGS` keeps `kit.py` at the measured count with the reason beside it, and names
     the later EPIC that owns the group-wide break (a backlog line in `openspec/changes/README.md`).
