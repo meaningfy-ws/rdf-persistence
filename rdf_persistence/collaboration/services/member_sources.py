@@ -101,8 +101,11 @@ class MemberSources:
 
     async def _members_of(self, source: MemberSource, classes: list[str]) -> set[str]:
         """The members of ``source``, by name or rule, that are aggregates of ``classes``: in system
-        reach, as the heads of the members are read, so the caller decides in ``descend``."""
+        reach, as the heads of the members are read, so the caller decides in ``descend``; but no
+        graph hidden from the caller meets a rule."""
+        guard = self._session.guard
         plan = ListPlan(
+            hidden_graphs=sorted(guard.hidden()) or None if guard else None,
             target=classes[0],
             targets=classes,
             held_join=MemberJoin(join_sources=[source]),

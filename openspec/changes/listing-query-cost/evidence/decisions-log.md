@@ -145,3 +145,8 @@
   add a module for the `deep` walk for the same reason. Task 4.6 also rewrites
   `test_each_filter_of_a_plan_takes_one_form`, which the "Tests moved or rewritten" paragraph
   omits: a ruled shelf is now joined (DEC-2). Recommendation as written. Undo: revert the move.
+- D-19 · 2026-12-23 · the tester of task 4.5 showed a leak (INV-2): a collection of collections
+  entered a sub-collection by a rule met only in a graph hidden from the caller, and the join
+  listed its members, which `members(deep=True)` does not. The level walk now carries the guard's
+  hidden graphs, as `find` does. This departs from D-2 ("it adds no hidden graph"); DEC-3 wins.
+  Recommendation: keep. Undo: none that keeps INV-2.

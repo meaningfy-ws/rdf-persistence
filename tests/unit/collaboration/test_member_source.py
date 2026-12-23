@@ -1,13 +1,23 @@
 """ReferenceCollections.member_source: the join of a plain shelf, else the list of ``members`` (listing-query-cost D-2, D-3)."""
 
+import asyncio
 from contextlib import asynccontextmanager
 from functools import partial
 from pathlib import Path
 
 import pytest
-from rdflib import Graph, Literal, URIRef
+from hypothesis import given
+from hypothesis import strategies as st
+from rdflib import Dataset, Graph, Literal, URIRef
 
-from rdf_persistence import BadQuery, Forbidden, NotFound, StoredDataInvalid, generated_models
+from rdf_persistence import (
+    BadQuery,
+    Forbidden,
+    InvalidIri,
+    NotFound,
+    StoredDataInvalid,
+    generated_models,
+)
 from rdf_persistence.access.services.access import AccessRules
 from rdf_persistence.access.services.guard import CallerGuard
 from rdf_persistence.access.services.policy import AccessPolicy
@@ -15,9 +25,11 @@ from rdf_persistence.access.services.policy_file import load_policy, load_role_d
 from rdf_persistence.collaboration.services.collection_rules import rule_plan
 from rdf_persistence.collaboration.services.collection_shape import collection_classes
 from rdf_persistence.collaboration.services.reference_collections import ReferenceCollections
-from rdf_persistence.core.domain.generated.rp_core import Principal
+from rdf_persistence.core.domain.generated.rp_core import Principal, RegistryKind
 from rdf_persistence.iris.services.iris import DEFAULT_IRIS
 from rdf_persistence.persistence.services.generated.rp_persistence_services import (
+    ListPlan,
+    ListProjection,
     MemberJoin,
     MemberSource,
 )
@@ -27,6 +39,7 @@ from rdf_persistence.schema.services import vocabulary as v
 from rdf_persistence.schema.services.schema import load_schema
 from rdf_persistence.testkit import FakeStore, fake_session
 from rdf_persistence.testkit.fakes import FAKE_DATABASE
+from tests.fixtures.library.domain.generated.books import Genre
 from tests.toy import (
     ADA,
     MODULES,
@@ -38,6 +51,7 @@ from tests.toy import (
     book_iri,
     caller,
     direct,
+    dune,
     graph_of,
     held,
     poetry,
@@ -414,3 +428,164 @@ async def test_a_refused_sub_collection_raises_where_members_raises(
         refused = await refusal(partial(collections.member_source, deep=True), S1)
         assert refused == await refusal(partial(collections.members, deep=True), S1)
     assert refused[0] is error
+
+
+# -- the join against ``members``, run under the caller's guard -----------------------------------
+
+SHELVES, BOOKS = (S1, S2, S3), (B1, B2)
+# an aggregate the tenant does not hold, and an IRI that is no aggregate of the tenant
+STRAYS = (book_iri(9), "https://example.org/elsewhere/thing")
+LISTED = [str(VIEW.get_uri(name, expand=True)) for name in ("Book", "Shelf")]
+AGGREGATE_KIND = URIRef(str(v.REGISTRY_KIND_IRIS[RegistryKind.AGGREGATE]))
+
+
+async def put_book(store: FakeStore, iri: str, genre: Genre) -> None:
+    book = dune(iri, chapters=1).model_copy(update={"genre": genre.value})
+    async with fake_session(store, tenant_iri=TENANT) as session:
+        await session.add_graph(iri, toy_mapper().to_triples(book))
+
+
+async def second_graph(store: FakeStore, model, other: str) -> None:
+    """Gives the root of ``model`` a second typed aggregate graph, that of ``other``, stating ``model``."""
+    extra = URIRef(graph_of(other))
+    registry = URIRef(str(DEFAULT_IRIS.registry(TENANT)))
+    data = Dataset()
+    for triple in toy_mapper().to_triples(model):
+        data.graph(extra).add(triple)
+    data.graph(registry).add((extra, v.REGISTRY_KIND, AGGREGATE_KIND))
+    data.graph(registry).add((extra, v.REGISTRY_OWNED_BY, URIRef(model.id)))
+    await store.import_quads(FAKE_DATABASE, data.serialize(format="nquads").encode())
+
+
+async def both_answers(store: FakeStore, access) -> tuple[object, object]:
+    """What a listing held by S1, deep, and one that leaves it out show: by the join, and by
+    ``members``; a refusal of the source is its type and text."""
+    guard = CallerGuard(POLICY, caller(principal=ADA), access)
+    answers = []
+    for read in ("member_source", "members"):
+        listings = Listings(VIEW)
+        async with open_session(
+            store,
+            database=FAKE_DATABASE,
+            tenant_iri=TENANT,
+            principal=Principal(id=ADA),
+            listings=listings,
+            guard=guard,
+        ) as session:
+            collections = ReferenceCollections(
+                session,
+                view=VIEW,
+                policy=POLICY,
+                iris=DEFAULT_IRIS,
+                mapper=toy_mapper(),
+                models=generated_models(*MODULES),
+                listings=listings,
+                caller=caller(principal=ADA),
+                access=access,
+            )
+            try:
+                found = await getattr(collections, read)(S1, deep=True)
+            except (BadQuery, Forbidden, NotFound, StoredDataInvalid, InvalidIri) as error:
+                answers.append((type(error).__name__, str(error)))
+                continue
+            if isinstance(found, MemberJoin):
+                filters = ({"held_join": found}, {"excluded_join": found})
+            else:
+                iris = found.member_iris or []
+                filters = ({"held_iris": iris}, {"excluded_iris": iris})
+            pages = []
+            for filtered in filters:
+                plan = ListPlan(
+                    target=LISTED[0],
+                    targets=LISTED,
+                    projection=ListProjection.IRI,
+                    limit=200,
+                    offset=0,
+                    **filtered,
+                )
+                page = await session.catalogue.page(plan)
+                pages.append((page.total, sorted(str(root) for root, _ in page.items)))
+            answers.append(pages)
+    return answers[0], answers[1]
+
+
+@st.composite
+def a_nest(draw) -> dict:
+    """The slots of three shelves that may hold each other, cycles and strays included."""
+    nest = {}
+    for iri in SHELVES:
+        member_class = draw(st.sampled_from(["Book", "Shelf"]))
+        rule = poetry("label", "picked") if member_class == "Shelf" else cascade_poetry()
+        held_by_name = st.lists(st.sampled_from([*SHELVES, *BOOKS, *STRAYS]), unique=True)
+        nest[iri] = {
+            "member_class": member_class,
+            "nests": draw(st.booleans()),
+            "has_part": draw(held_by_name) or None,
+            "membership_rule": draw(st.sampled_from([None, rule])),
+            "label": draw(st.sampled_from(["picked", "other"])),
+        }
+    return nest
+
+
+async def build(nest: dict) -> FakeStore:
+    store = FakeStore()
+    await store.create_dataset(FAKE_DATABASE)
+    await put_book(store, B1, Genre.POETRY)
+    await put_book(store, B2, Genre.FICTION)
+    for iri, slots in nest.items():
+        await put(store, iri=iri, **slots)
+    return store
+
+
+@DEEP
+@pytest.mark.slow
+@given(nest=a_nest())
+def test_a_deep_join_lists_what_members_lists(nest) -> None:
+    """INV-1 over nests of nesting shelves and collections of collections; probe of D-4."""
+
+    async def case() -> None:
+        store = await build(nest)
+        joined_answer, listed_answer = await both_answers(store, held(role("librarian")))
+        assert joined_answer == listed_answer, "the join answers as the member list"
+
+    asyncio.run(case())
+
+
+@DEEP
+@pytest.mark.slow
+@given(
+    nest=a_nest(),
+    banned=st.sets(st.sampled_from([S2, S3, B1, B2])),
+    seconds=st.sets(st.sampled_from(BOOKS)),
+    hidden_seconds=st.booleans(),
+)
+def test_a_deep_join_hides_what_members_hides(nest, banned, seconds, hidden_seconds) -> None:
+    """INV-2 with unreadable sub-collections and members, and books of two typed graphs whose second
+    graph may be hidden; probe of D-2. A shelf of two typed graphs is the next test."""
+
+    async def case() -> None:
+        store = await build(nest)
+        bans = [graph_of(iri) for iri in banned]
+        for n, iri in enumerate(sorted(seconds)):
+            other = book_iri(100 + n)
+            await second_graph(store, dune(iri, chapters=1), other)
+            bans += [graph_of(other)] if hidden_seconds else []
+        access = held(role("librarian"), bans=[ban(Action.READ, g) for g in bans] or None)
+        joined_answer, listed_answer = await both_answers(store, access)
+        assert joined_answer == listed_answer, "the join answers as the member list"
+
+    asyncio.run(case())
+
+
+@DEEP
+async def test_a_rule_met_only_in_a_hidden_graph_enters_no_collection(store) -> None:
+    """S1, a collection of collections, holds S2 by rule only; only a hidden graph of S2 meets it."""
+    await put_book(store, B2, Genre.FICTION)
+    await put(store, member_class="Shelf", membership_rule=poetry("label", "picked"))
+    await put(store, iri=S2, has_part=[B2], label="other")
+    await second_graph(store, a_shelf(S2, label="picked"), shelf_iri(100))
+    access = held(role("librarian"), bans=[ban(Action.READ, graph_of(shelf_iri(100)))])
+    joined_answer, listed_answer = await both_answers(store, access)
+    assert joined_answer == listed_answer, (
+        "B2 is held only through a collection members never enters"
+    )
