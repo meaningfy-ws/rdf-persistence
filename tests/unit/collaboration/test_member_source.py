@@ -1,6 +1,7 @@
 """ReferenceCollections.member_source: the join of a plain shelf, else the list of ``members`` (listing-query-cost D-2, D-3)."""
 
 from contextlib import asynccontextmanager
+from functools import partial
 from pathlib import Path
 
 import pytest
@@ -12,6 +13,7 @@ from rdf_persistence.access.services.guard import CallerGuard
 from rdf_persistence.access.services.policy import AccessPolicy
 from rdf_persistence.access.services.policy_file import load_policy, load_role_definitions
 from rdf_persistence.collaboration.services.collection_rules import rule_plan
+from rdf_persistence.collaboration.services.collection_shape import collection_classes
 from rdf_persistence.collaboration.services.reference_collections import ReferenceCollections
 from rdf_persistence.core.domain.generated.rp_core import Principal
 from rdf_persistence.iris.services.iris import DEFAULT_IRIS
@@ -102,13 +104,13 @@ async def shelves(store: FakeStore, access=None, guard=None):
         )
 
 
-async def put(store: FakeStore, *extra: Literal, **slots) -> None:
-    """Stores the shelf S1 with ``slots``, and ``extra`` as further ``has_part`` objects."""
-    model = a_shelf(S1, **slots)
+async def put(store: FakeStore, *extra: Literal, iri: str = S1, **slots) -> None:
+    """Stores the shelf ``iri`` with ``slots``, and ``extra`` as further ``has_part`` objects."""
+    model = a_shelf(iri, **slots)
     triples = list(toy_mapper().to_triples(model))
-    triples += [(URIRef(S1), v.HAS_PART, value) for value in extra]
+    triples += [(URIRef(iri), v.HAS_PART, value) for value in extra]
     async with fake_session(store, tenant_iri=TENANT) as session:
-        await session.add_graph(S1, triples)
+        await session.add_graph(iri, triples)
 
 
 @pytest.mark.spec("rp-service-api", JOINED, "a plain shelf is joined")
@@ -202,16 +204,9 @@ async def test_a_rule_members_refuses_is_refused_the_same(
 
 
 @AS_THE_LIST
-@pytest.mark.parametrize(
-    ("slots", "extra", "deep"),
-    [
-        ({"has_part": [B1]}, (), True),
-        ({"has_part": [B1]}, (Literal("loose"),), False),
-    ],
-    ids=["deep", "one plain literal"],
-)
-async def test_any_other_shelf_gives_the_member_list(store, slots, extra, deep) -> None:
-    await put(store, *extra, **slots)
+@pytest.mark.parametrize("deep", [False, True], ids=["shallow", "deep"])
+async def test_a_shelf_with_one_plain_literal_gives_the_member_list(store, deep) -> None:
+    await put(store, Literal("loose"), has_part=[B1])
     async with shelves(store) as collections:
         found = await collections.member_source(S1, deep=deep)
         assert found == await collections.members(S1, deep=deep)
@@ -259,4 +254,163 @@ async def test_what_members_refuses_is_refused_the_same(store, iri, banned, erro
     async with shelves(store, held(role("librarian"), bans=bans)) as collections:
         refused = await refusal(collections.member_source, iri)
         assert refused == await refusal(collections.members, iri)
+    assert refused[0] is error
+
+
+# -- the deep walk --------------------------------------------------------------------------------
+
+S2, S3, B2 = shelf_iri(2), shelf_iri(3), book_iri(2)
+DEEP = pytest.mark.spec(
+    "rp-service-api", JOINED, "a deep listing names only the collections it enters"
+)
+
+
+class Recording(FakeStore):
+    """A store that keeps the text of every query it is asked."""
+
+    def __init__(self) -> None:
+        super().__init__()
+        self.asked: list[str] = []
+
+    async def query(self, dataset: str, sparql: str):
+        self.asked.append(sparql)
+        return await super().query(dataset, sparql)
+
+
+def source(iri: str, *, names: bool = True, rule=None) -> MemberSource:
+    one = joined(source_names=names, rule=rule).join_sources[0]
+    return one.model_copy(update={"source_collection": iri, "source_graph": graph_of(iri)})
+
+
+async def deep_source(store: FakeStore, access=None, guard=None):
+    async with shelves(store, access, guard) as collections:
+        return await collections.member_source(S1, deep=True)
+
+
+async def two_levels(store: FakeStore, **of_s2) -> None:
+    """S1 nests B1 and S2; S2 nests B2."""
+    await put(store, nests=True, has_part=[B1, S2])
+    await put(store, iri=S2, **{"nests": True, "has_part": [B2], **of_s2})
+
+
+@DEEP
+async def test_a_deep_nesting_shelf_gives_one_source_per_collection_and_the_structure(
+    store,
+) -> None:
+    await two_levels(store)
+    found = await deep_source(store)
+    assert found == MemberJoin(join_sources=[source(S1), source(S2)], join_structure=[S2])
+
+
+@DEEP
+async def test_a_sub_shelf_the_caller_may_not_read_is_not_entered(store) -> None:
+    await two_levels(store)
+    found = await deep_source(store, held(role("librarian"), bans=[ban(Action.READ, graph_of(S2))]))
+    assert found == MemberJoin(join_sources=[source(S1)])
+
+
+@DEEP
+async def test_a_sub_shelf_gives_its_own_rule(store) -> None:
+    await two_levels(store, membership_rule=cascade_poetry())
+    found = await deep_source(store)
+    expected = [source(S1), source(S2, rule=cascade_poetry())]
+    assert found == MemberJoin(join_sources=expected, join_structure=[S2])
+
+
+@DEEP
+async def test_a_cycle_of_shelves_ends(store) -> None:
+    await two_levels(store, has_part=[S1])
+    found = await deep_source(store)
+    expected = [source(S1), source(S2)]
+    assert found == MemberJoin(join_sources=expected, join_structure=sorted([S1, S2]))
+
+
+@pytest.mark.spec("rp-service-api", JOINED, "a deep listing of collections")
+async def test_a_collection_of_collections_keeps_those_it_enters_as_members(store) -> None:
+    await put(store, member_class="Shelf", has_part=[S2])
+    await put(store, iri=S2, has_part=[B2])
+    found = await deep_source(store)
+    assert found == MemberJoin(join_sources=[source(S1), source(S2)])
+
+
+@DEEP
+@pytest.mark.parametrize(
+    ("of_s2", "extra"),
+    [({"has_part": [B2]}, (Literal("loose"),)), ({"has_part": [B2]}, ())],
+    ids=["a plain literal in a sub-shelf", "no literal"],
+)
+async def test_one_plain_literal_anywhere_gives_the_member_list(store, of_s2, extra) -> None:
+    await put(store, nests=True, has_part=[B1, S2])
+    await put(store, *extra, iri=S2, **of_s2)
+    async with shelves(store) as collections:
+        found = await collections.member_source(S1, deep=True)
+        listed = await collections.members(S1, deep=True)
+    assert (found == listed) is bool(extra), "the member list with a literal, else the join"
+
+
+@DEEP
+@pytest.mark.parametrize(
+    "walked",
+    [{"nests": True, "has_part": [B1, S2]}, {"member_class": "Shelf", "has_part": [S2]}],
+    ids=["nesting", "of collections"],
+)
+async def test_the_walk_asks_for_no_member_and_reads_no_whole_collection(walked) -> None:
+    store = Recording()
+    await store.create_dataset(FAKE_DATABASE)
+    await put(store, **walked)
+    await put(store, iri=S2, has_part=[B2], membership_rule=cascade_poetry())
+    store.asked.clear()
+    await deep_source(store)
+    text = "\n".join(store.asked)
+    assert not [b for b in (B1, B2) if b in text], "no query holds a member"
+    assert "VALUES ?m" not in text, "no heads of the members are read"
+    constructs = [q for q in store.asked if "CONSTRUCT" in q]
+    assert all("isLiteral" in q for q in constructs), "every collection is read by its head"
+    walks = [q for q in store.asked if "?held_source " in q]
+    assert len(walks) == 1, "one walk, of the one collection that enters something"
+    targets = (
+        list(map(str, collection_classes(VIEW)))
+        if "member_class" in walked
+        else [str(VIEW.get_uri("Shelf", expand=True))]
+    )
+    assert all(f"<{t}>" in walks[0] for t in targets), "over the classes D-2 names for the case"
+    assert len(constructs) == 2, "one head read per collection entered"
+
+
+@DEEP
+async def test_the_walk_is_trusted_and_asks_no_right_to_list(store) -> None:
+    await two_levels(store)
+    access = held(direct(Action.READ, graph_of(S1)), direct(Action.READ, graph_of(S2)))
+    found = await deep_source(store, access, CallerGuard(POLICY, caller(principal=ADA), access))
+    assert found == MemberJoin(join_sources=[source(S1), source(S2)], join_structure=[S2])
+
+
+@DEEP
+@pytest.mark.parametrize(
+    ("of_s2", "of_s3", "listable", "error"),
+    [
+        ({}, {"member_class": "Author"}, True, StoredDataInvalid),
+        (
+            {"membership_rule": poetry("written_by.label")},
+            {"member_class": "Author"},
+            True,
+            StoredDataInvalid,
+        ),
+        ({"membership_rule": poetry("written_by.label")}, {}, True, StoredDataInvalid),
+        ({"membership_rule": cascade_poetry()}, {}, False, Forbidden),
+    ],
+    ids=["another member class", "that before the rule", "a rule with a path", "may not list"],
+)
+async def test_a_refused_sub_collection_raises_where_members_raises(
+    store, of_s2, of_s3, listable, error
+) -> None:
+    await put(store, nests=True, has_part=[S2, S3])
+    await put(store, iri=S2, **of_s2)
+    await put(store, iri=S3, **of_s3)
+    grants = [direct(Action.READ, graph_of(iri)) for iri in (S1, S2, S3)]
+    access = held(role("librarian")) if listable else held(*grants)
+    guard = CallerGuard(POLICY, caller(principal=ADA), access)
+    async with shelves(store, access, guard) as collections:
+        refused = await refusal(partial(collections.member_source, deep=True), S1)
+        assert refused == await refusal(partial(collections.members, deep=True), S1)
     assert refused[0] is error

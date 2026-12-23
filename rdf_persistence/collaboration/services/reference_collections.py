@@ -7,7 +7,7 @@ these three over to it. What a collection is lives in ``collection_shape``, the 
 """
 
 from linkml_runtime.utils.schemaview import SchemaView
-from rdflib import Literal, URIRef
+from rdflib import URIRef
 
 from rdf_persistence.access.adapters.generated.callers.rp_access_callers import (
     CallerAccess,
@@ -15,18 +15,12 @@ from rdf_persistence.access.adapters.generated.callers.rp_access_callers import 
 )
 from rdf_persistence.access.domain.generated.rp_access import Action
 from rdf_persistence.access.services.policy import AccessPolicy
-from rdf_persistence.collaboration.domain.generated.rp_collections import ReferenceCollection
 from rdf_persistence.collaboration.services.collection_cascade import CollectionCascade
 from rdf_persistence.collaboration.services.collection_reads import CollectionReads
-from rdf_persistence.collaboration.services.collection_rules import rule_filters, rule_plan
 from rdf_persistence.collaboration.services.generated.rp_collaboration_services import MemberList
-from rdf_persistence.core.domain.exceptions import BadQuery
+from rdf_persistence.collaboration.services.member_sources import MemberSources
 from rdf_persistence.iris.services.iris import Iris
-from rdf_persistence.persistence.services.generated.rp_persistence_services import (
-    ListPlan,
-    MemberJoin,
-    MemberSource,
-)
+from rdf_persistence.persistence.services.generated.rp_persistence_services import MemberJoin
 from rdf_persistence.persistence.services.listing import Listings
 from rdf_persistence.persistence.services.mapper import GeneratedModels, Mapper
 from rdf_persistence.persistence.services.referrers import Readable
@@ -54,8 +48,6 @@ class ReferenceCollections:
         self._policy = policy
         self._caller = caller
         self._access = access
-        self._listings = listings
-        self._models = models
         self._reads = CollectionReads(
             session,
             view=view,
@@ -66,6 +58,13 @@ class ReferenceCollections:
             listings=listings,
             caller=caller,
             access=access,
+        )
+        self._sources = MemberSources(
+            self._reads,
+            session=session,
+            view=view,
+            models=models,
+            listings=listings,
         )
         self._cascade = CollectionCascade(
             self._reads,
@@ -105,59 +104,20 @@ class ReferenceCollections:
     async def member_source(
         self, collection: str, *, deep: bool = False
     ) -> MemberJoin | MemberList:
-        """What a listing filters by ``collection`` reads its members from: for a shallow read, the
-        join of that one source, with its rule if the caller sees one, the members unread; for a
-        ``deep`` read, or a ``has_part`` the caller sees that holds a literal, what ``members`` answers.
+        """What a listing filters by ``collection`` reads its members from: the join of the
+        collection, and with ``deep`` of the collections it enters, the members unread; where a
+        ``has_part`` the caller sees holds a plain literal, what ``members`` answers.
 
         Raises:
             As ``members``.
         """
-        if not deep:  # a deep read is known to need ``members``: no read of its own
-            reads = self._reads
-            reads.require_collections()
-            reads.require_aggregate(collection)
-            self._policy.decide(self._caller, self._access, collection, Action.READ)
-            if (join := await self._member_join(collection)) is not None:
-                return join
+        reads = self._reads
+        reads.require_collections()
+        reads.require_aggregate(collection)
+        self._policy.decide(self._caller, self._access, collection, Action.READ)
+        if (join := await self._sources.join(collection, deep)) is not None:
+            return join
         return await self.members(collection, deep=deep)
-
-    async def _member_join(self, iri: str) -> MemberJoin | None:
-        """The join that reads the members of ``iri`` in a query, or none where they must be resolved:
-        a ``has_part`` literal the caller sees (listing-query-cost D-2, D-3)."""
-        graph, graph_iri, _ = await self._session.head_graph(iri, sample=v.HAS_PART)
-        collection = self._reads.decoded(iri, graph)  # refuses the sample as ``members`` would
-        sampled = graph.value(URIRef(iri), v.HAS_PART)  # a literal if the store holds any
-        if isinstance(sampled, Literal):
-            return None
-        plan = None
-        if collection.membership_rule is not None:
-            plan = self._checked_plan(iri, collection)
-        source = MemberSource(
-            source_collection=iri,
-            source_graph=str(graph_iri),
-            source_names=sampled is not None,
-            rule_targets=plan.targets if plan else None,
-            rule_conditions=plan.conditions if plan else None,
-        )
-        return MemberJoin(join_sources=[source])
-
-    def _checked_plan(self, iri: str, collection: ReferenceCollection) -> ListPlan:
-        """The listing of the collection's rule, refused as ``CollectionReads.direct`` and its
-        ``find`` refuse it, in their order: the query that joins the rule runs no ``find``."""
-        with self._reads.stored_valid(iri, BadQuery, ValueError, LookupError):
-            rule_filters(collection)  # a path is refused before the class is looked up
-            self._models.named(collection.member_class)
-            plan = rule_plan(self._listings, collection)
-            if (guard := self._session.guard) is not None:
-                guard.require_listing()  # ``Forbidden``, which ``stored_valid`` lets through
-                predicates = [c.predicate for c in plan.conditions or []]
-                for predicate in [*predicates, *([plan.sort_by] if plan.sort_by else [])]:
-                    slot = guard.refused_slot(predicate, plan.targets or [plan.target])
-                    if slot is not None:
-                        raise BadQuery(
-                            f"the slot {slot} cannot be used to filter or sort this listing"
-                        )
-        return plan
 
     async def collections_of(self, iri: str) -> MemberList:
         """The collections that hold ``iri``, by name or by rule, that the caller may read, sorted

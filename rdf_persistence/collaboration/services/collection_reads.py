@@ -5,7 +5,7 @@ it for the members and the holders; ``CollectionCascade`` asks it for what a cas
 What a collection is lives in ``collection_shape``.
 """
 
-from collections.abc import Iterator
+from collections.abc import Callable, Coroutine, Iterator
 from collections.abc import Set as AbstractSet
 from contextlib import contextmanager, suppress
 from functools import cached_property
@@ -42,6 +42,8 @@ from rdf_persistence.persistence.services.listing import Listings
 from rdf_persistence.persistence.services.mapper import GeneratedModels, Mapper
 from rdf_persistence.persistence.services.session import Session
 from rdf_persistence.schema.services import vocabulary as v
+
+Read = Callable[[str], Coroutine[None, None, ReferenceCollection]]  # reads a collection by IRI
 
 
 class CollectionReads:
@@ -127,48 +129,70 @@ class CollectionReads:
             named |= found[0]
             ruled |= found[1]
             if deep:
-                entered, subs = await self.descend(iri, collection, found[0] | found[1], visited)
+                members = found[0] | found[1]
+                if collection.nests and not self._of_collections(collection):
+                    members = await self.of_own_class(collection, members)
+                entered, subs = await self.descend(
+                    iri, collection, members, visited, self.collection
+                )
                 queue += entered
                 structure |= subs
         return named - structure, ruled - named - structure
 
+    def entered_classes(self, collection: ReferenceCollection) -> list[str] | None:
+        """The classes whose aggregates ``descend`` enters from among the members, none entering none."""
+        if self._of_collections(collection):
+            return sorted(map(str, self.collection_classes))
+        return [self._own_class(collection)] if collection.nests else None
+
+    def _of_collections(self, collection: ReferenceCollection) -> bool:
+        return COLLECTION_MIXIN in self._view.class_ancestors(collection.member_class)
+
+    def _own_class(self, collection: ReferenceCollection) -> str:
+        return str(self._view.get_uri(type(collection).__name__, expand=True))
+
+    async def of_own_class(self, collection: ReferenceCollection, members: set[str]) -> set[str]:
+        """The ``members`` that are registered aggregates of the class of ``collection``."""
+        own = self._own_class(collection)
+        heads = await self._session.heads(sorted(members))
+        return {str(h.head_iri) for h in heads if own in h.head_types}
+
     async def descend(
-        self, iri: str, collection: ReferenceCollection, members: set[str], visited: set[str]
+        self,
+        iri: str,
+        collection: ReferenceCollection,
+        members: set[str],
+        visited: set[str],
+        read: Read,
     ) -> tuple[list[tuple[str, ReferenceCollection]], set[str]]:
         """The collections among ``members`` to read next, and the ones of them that are structure.
 
         A collection of collections enters its members that are collections, which stay members; a
-        nesting one enters its sub-collections, which are structure. ``visited`` grows by those entered.
+        nesting one enters its sub-collections, which are structure. ``members`` of a nesting one are
+        of its own class. ``visited`` grows by those entered; ``read`` reads a collection.
         """
-        if COLLECTION_MIXIN in self._view.class_ancestors(collection.member_class):
-            return await self.nested(members, visited), set()
+        if self._of_collections(collection):
+            return await self.nested(members, visited, read), set()
         if not collection.nests:
             return [], set()
-        subs = await self.sub_collections(iri, collection, members)
+        subs = await self.sub_collections(iri, collection, members, read)
         entered = [(sub, c) for sub, c in subs if sub not in visited]
         visited |= {sub for sub, _ in entered}
         return entered, {sub for sub, _ in subs}
 
     async def sub_collections(
-        self, iri: str, collection: ReferenceCollection, members: set[str]
+        self, iri: str, collection: ReferenceCollection, members: set[str], read: Read
     ) -> list[tuple[str, ReferenceCollection]]:
-        """The members of a nesting ``collection`` that are collections of its own class, that the caller
-        may read (PD-2), sorted.
+        """The ``members`` of a nesting ``collection``, of its own class, that the caller may read
+        (PD-2), sorted, each read by ``read``.
 
         Raises:
             StoredDataInvalid: One of them has another member class than ``collection``.
         """
-        own = self._view.get_uri(type(collection).__name__, expand=True)
-        heads = await self._session.heads(sorted(members))
-        candidates = sorted(
-            str(h.head_iri)
-            for h in heads
-            if own in h.head_types and self.may(str(h.head_iri), Action.READ)
-        )
         subs = []
-        for sub in candidates:
+        for sub in sorted(m for m in members if self.may(m, Action.READ)):
             with suppress(NotFound, BadQuery):  # a member that is gone, or no longer a collection
-                found = await self.collection(sub)
+                found = await read(sub)
                 if found.member_class != collection.member_class:
                     raise StoredDataInvalid(
                         f"the collection {sub} is nested in {iri} but has another member class "
@@ -178,7 +202,7 @@ class CollectionReads:
         return subs
 
     async def nested(
-        self, members: set[str], visited: set[str]
+        self, members: set[str], visited: set[str], read: Read
     ) -> list[tuple[str, ReferenceCollection]]:
         """The collections among ``members`` that the caller may read and that are not visited yet."""
         unseen = {m for m in members - visited if self.may(m, Action.READ)}
@@ -186,7 +210,7 @@ class CollectionReads:
         nested = []
         for iri in sorted(unseen):
             with suppress(NotFound, BadQuery):  # a member that is gone, or no longer a collection
-                nested.append((iri, await self.collection(iri)))
+                nested.append((iri, await read(iri)))
         return nested
 
     async def direct(self, iri: str, collection: ReferenceCollection) -> Held:
