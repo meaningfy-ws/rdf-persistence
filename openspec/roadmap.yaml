@@ -12,6 +12,9 @@ groups:
   - id: finishing
     title: Finishing what has started
     kind: epics
+  - id: assurance
+    title: Assurance for access and data integrity, then one home for architecture facts (owner, 2026-12-23)
+    kind: epics
   - id: consumer
     title: New EPICs from the consumer's issues
     kind: epics
@@ -85,6 +88,16 @@ initiatives:
       - id: model-extension
         summary: A declared extension of a toolkit class, and W3C vocabularies; all stages merged and accepted.
         starts_after: []
+  - id: assurance
+    title: Assurance and architecture records
+    group: assurance
+    epics:
+      - id: assurance-retrofit
+        summary: Tier Critical, four invariants as contracts and suite rows, mutation on the access, persistence and tenancy services.
+        starts_after: []
+      - id: architecture-records-adoption
+        summary: Architecture records beside the docs site, and the shared checks of the 5.x setup.
+        starts_after: [assurance-retrofit]
   - id: consumer
     title: The consumer's asks
     group: consumer
