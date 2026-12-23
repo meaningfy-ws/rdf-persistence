@@ -117,6 +117,8 @@ from rdf_persistence.persistence.services.generated.rp_persistence_services impo
     LookupKind,
     LookupPlan,
     LookupRow,
+    MemberJoin,
+    MemberSource,
     Page,
     PagePosition,
     PlannedWrite,

@@ -337,6 +337,10 @@
          "@container": "@set",
          "@id": "excludedIri"
       },
+      "excluded_join": {
+         "@type": "@id",
+         "@id": "excludedJoin"
+      },
       "expected_version": {
          "@id": "expectedVersion"
       },
@@ -462,6 +466,10 @@
          "@container": "@set",
          "@id": "heldIri"
       },
+      "held_join": {
+         "@type": "@id",
+         "@id": "heldJoin"
+      },
       "hidden": {
          "@type": "@id",
          "@container": "@set",
@@ -505,6 +513,11 @@
          "@type": "@id",
          "@container": "@set",
          "@id": "items"
+      },
+      "join_sources": {
+         "@type": "@id",
+         "@container": "@set",
+         "@id": "joinSource"
       },
       "key_counts_absent": {
          "@id": "keyCountsAbsent"
@@ -914,6 +927,14 @@
       "sort": {
          "@id": "sort"
       },
+      "source_collection": {
+         "@type": "@id",
+         "@id": "sourceCollection"
+      },
+      "source_graph": {
+         "@type": "@id",
+         "@id": "sourceGraph"
+      },
       "start_position": {
          "@id": "oa:start"
       },
@@ -1228,11 +1249,17 @@
       "LookupRow": {
          "@id": "LookupRow"
       },
+      "MemberJoin": {
+         "@id": "MemberJoin"
+      },
       "MemberList": {
          "@id": "MemberList"
       },
       "MemberPage": {
          "@id": "MemberPage"
+      },
+      "MemberSource": {
+         "@id": "MemberSource"
       },
       "MoveArguments": {
          "@id": "MoveArguments"

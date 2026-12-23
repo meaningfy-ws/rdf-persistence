@@ -87,6 +87,10 @@
          "@container": "@set",
          "@id": "excludedIri"
       },
+      "excluded_join": {
+         "@type": "@id",
+         "@id": "excludedJoin"
+      },
       "fields": {
          "@container": "@set",
          "@id": "field"
@@ -130,6 +134,10 @@
          "@container": "@set",
          "@id": "heldIri"
       },
+      "held_join": {
+         "@type": "@id",
+         "@id": "heldJoin"
+      },
       "hidden_graphs": {
          "@type": "@id",
          "@container": "@set",
@@ -149,6 +157,11 @@
          "@type": "@id",
          "@container": "@set",
          "@id": "items"
+      },
+      "join_sources": {
+         "@type": "@id",
+         "@container": "@set",
+         "@id": "joinSource"
       },
       "limit": {
          "@id": "limit"
@@ -283,6 +296,14 @@
       "sort": {
          "@id": "sort"
       },
+      "source_collection": {
+         "@type": "@id",
+         "@id": "sourceCollection"
+      },
+      "source_graph": {
+         "@type": "@id",
+         "@id": "sourceGraph"
+      },
       "total": {
          "@id": "total"
       },
@@ -323,6 +344,12 @@
       },
       "LookupRow": {
          "@id": "LookupRow"
+      },
+      "MemberJoin": {
+         "@id": "MemberJoin"
+      },
+      "MemberSource": {
+         "@id": "MemberSource"
       },
       "Page": {
          "@id": "Page"

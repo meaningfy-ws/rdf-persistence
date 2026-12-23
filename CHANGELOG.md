@@ -11,6 +11,11 @@ What each version asks of you beyond regenerating is in the upgrade notes,
 ## [Unreleased]
 
 ### Changed
+- **A collection filter is joined inside the listing query** (`listing-query-cost` stage 1, #963).
+  `held_by` and `not_held_by` on a collection with no rule, read without `deep`, no longer resolve
+  the members first and write their IRIs into the query. The answers are the same, with one
+  exception: an imported member whose IRI the IRI policy does not mint is now held by the listing,
+  though `members` does not list it. `ListPlan` gains `held_join` and `excluded_join`.
 - **Deep module paths moved, with no alias at the old path** (`oversized-modules` stage 1); no
   behaviour changes.
   - `rdf_persistence.api.entrypoints.problems` → `rdf_persistence.api.entrypoints.problem_kinds`:

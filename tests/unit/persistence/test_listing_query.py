@@ -20,10 +20,13 @@ from rdf_persistence.iris.services.generated.rp_iris_services import (
     ServiceSettings,
 )
 from rdf_persistence.iris.services.iris import DEFAULT_IRIS, Iris
+from rdf_persistence.persistence.services.catalogue_queries import summary_query
 from rdf_persistence.persistence.services.cursor import next_cursor, position_after
 from rdf_persistence.persistence.services.generated.rp_persistence_services import (
     Condition,
     ListPlan,
+    MemberJoin,
+    MemberSource,
 )
 from rdf_persistence.persistence.services.list_request import list_request
 from rdf_persistence.persistence.services.listing import Listings, condition_patterns
@@ -475,12 +478,12 @@ BEFORE_CONTAINS = (
 )
 BEFORE_ABSENT = f"FILTER NOT EXISTS {{ ?root <{PUBLISHED}> ?root_a0 . }}"
 _BEFORE_MATCHING = (
-    "\n  GRAPH <https://example.org/t/registry> { ?graph "
+    "\n  GRAPH ?graph { ?root a ?type . VALUES ?type { <http://purl.org/ontology/bibo/Book> } "
+    f"{BEFORE_EQUAL} {BEFORE_CONTAINS} {BEFORE_ABSENT} }}\n"
+    "  GRAPH <https://example.org/t/registry> { ?graph "
     "<https://meaningfy.ws/ns/rdf-persistence#kind> "
     "<https://meaningfy.ws/ns/rdf-persistence#Aggregate> ; "
     "<https://meaningfy.ws/ns/rdf-persistence#ownedBy> ?root }\n"
-    "  GRAPH ?graph { ?root a ?type . VALUES ?type { <http://purl.org/ontology/bibo/Book> } "
-    f"{BEFORE_EQUAL} {BEFORE_CONTAINS} {BEFORE_ABSENT} }}\n"
     "  FILTER (?graph NOT IN (<https://example.org/t/a/graph>, <https://example.org/t/b/graph>))\n"
 )
 BEFORE_QUERY_WITH_HIDDEN = (
@@ -851,6 +854,17 @@ def test_a_listing_by_iri_has_no_sort_value(view):
     assert plan_terms(_REGISTRY, plan).sort_value is None, "no value to bind"
 
 
+@pytest.mark.spec(none="design decision D-10")
+def test_the_summary_joins_the_page_roots_to_the_registry_by_their_owner_first(view):
+    """Fuseki reads the patterns as written: with the kind first it scans every aggregate."""
+    plan = Listings(view).plan(view.get_class("Book"), list_request([]), [])
+    joined = summary_query(_REGISTRY, plan).partition("OFFSET 0 }")[2]
+    owner_first = (
+        f"GRAPH <{_REGISTRY}> {{ ?graph <https://meaningfy.ws/ns/rdf-persistence#ownedBy> ?root ; "
+    )
+    assert joined.lstrip().startswith(owner_first), "the pattern on the bound ?root comes first"
+
+
 HELD_BY = "A listing filters by the collections that hold its aggregates"
 SHELF_A, SHELF_B = "https://example.org/t1/shelf/a1", "https://example.org/t1/shelf/b2"
 BOOK_A, BOOK_B = "https://example.org/t1/book/a", "https://example.org/t1/book/b"
@@ -909,6 +923,56 @@ def test_the_query_with_a_membership_is_valid_sparql(view):
     plan = Listings(view).plan(view.get_class("Book"), list_request([]), [])
     plan = plan.model_copy(update={"held_iris": [BOOK_A, BOOK_B], "excluded_iris": [BOOK_B]})
     prepareQuery(listing_query(_REGISTRY, plan))
+
+
+JOINED = "A collection filter is joined inside the listing query"
+HAS_PART = f"{DCTERMS}hasPart"
+HIDDEN = "https://example.org/t1/book/h/graph"
+
+
+def _join(shelf: str) -> MemberJoin:
+    return MemberJoin(
+        join_sources=[MemberSource(source_collection=shelf, source_graph=f"{shelf}/graph")]
+    )
+
+
+def _joined(side: str, shelf: str) -> str:
+    """D-1's pattern of one source, as the one-row table of D-2, its variables named by ``side``."""
+    return (
+        f"VALUES (?{side}_source ?{side}_source_graph) {{ (<{shelf}> <{shelf}/graph>) }} "
+        f"GRAPH ?{side}_source_graph {{ ?{side}_source <{HAS_PART}> ?root }} "
+        f'FILTER (IRI(CONCAT(STR(?root), "/graph")) NOT IN (<{HIDDEN}>))'
+    )
+
+
+def _left_out(shelf: str) -> str:
+    return f"FILTER NOT EXISTS {{ {_joined('excluded', shelf)} }}"
+
+
+@pytest.mark.spec("rp-service-api", JOINED, "a plain shelf is joined")
+@pytest.mark.parametrize(
+    ("membership", "expected"),
+    [
+        ({"held_join": _join(SHELF_A)}, [_joined("held", SHELF_A)]),
+        ({"excluded_join": _join(SHELF_B)}, [_left_out(SHELF_B)]),
+        (
+            {"held_join": _join(SHELF_A), "excluded_join": _join(SHELF_B)},
+            [_joined("held", SHELF_A), _left_out(SHELF_B)],
+        ),
+    ],
+    ids=["held", "excluded", "both"],
+)
+def test_a_member_join_is_read_from_its_collection_by_the_query(view, membership, expected):
+    text = _patterns(view, hidden_graphs=[HIDDEN], **membership)
+    for part in expected:
+        assert text.count(part) == 1, f"{part} is in the patterns once"
+    assert text.count("GRAPH ?") == len(expected), "one pattern per join"
+    assert "VALUES ?root" not in text, "no member IRI is listed"
+    assert ("FILTER NOT EXISTS" in text) == ("excluded_join" in membership), (
+        "only the excluded join negates"
+    )
+    plan = Listings(view).plan(view.get_class("Book"), list_request([]), [HIDDEN])
+    prepareQuery(listing_query(_REGISTRY, plan.model_copy(update=membership)))
 
 
 def _answer(stamps: dict[int, tuple[datetime, datetime | None]]) -> Graph:

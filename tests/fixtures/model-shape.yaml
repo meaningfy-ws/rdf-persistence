@@ -1692,10 +1692,18 @@
     required: false
     multivalued: true
     range: string
+  - name: excluded_join
+    required: false
+    multivalued: false
+    range: MemberJoin
   - name: held_iris
     required: false
     multivalued: true
     range: string
+  - name: held_join
+    required: false
+    multivalued: false
+    range: MemberJoin
   - name: hidden_graphs
     required: false
     multivalued: true
@@ -2021,6 +2029,12 @@
     required: false
     multivalued: false
     range: string
+- class_name: MemberJoin
+  slots:
+  - name: join_sources
+    required: true
+    multivalued: true
+    range: MemberSource
 - class_name: MemberList
   slots:
   - name: by_rule_iris
@@ -2057,6 +2071,16 @@
     required: true
     multivalued: false
     range: integer
+- class_name: MemberSource
+  slots:
+  - name: source_collection
+    required: true
+    multivalued: false
+    range: uri
+  - name: source_graph
+    required: true
+    multivalued: false
+    range: uri
 - class_name: MembershipRule
   slots:
   - name: rule_equalities

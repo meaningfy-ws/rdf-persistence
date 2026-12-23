@@ -111,7 +111,10 @@ class AggregateReads:
     async def get_graph(self, iri: str) -> Stored:
         """The stored triples of the aggregate, the graph IRI that holds them and its version."""
         graph = self._scope.graph(iri)
-        result = await self._scope.query(fill(READ_GRAPH, graph=term(graph)))
+        return await self.constructed(graph, fill(READ_GRAPH, graph=term(graph)))
+
+    async def constructed(self, graph: URIRef, text: str) -> Stored:
+        result = await self._scope.query(text)
         stored = result.graph or Graph()
         version = stored.value(graph, v.VERSION)
         if version is None:

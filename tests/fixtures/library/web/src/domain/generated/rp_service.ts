@@ -271,6 +271,20 @@ export interface Condition {
   any_of?: string[];
 }
 
+/** One collection a membership filter joins in the listing query: the collection and the named graph that holds it (listing-query-cost D-1). */
+export interface MemberSource {
+  /** The IRI of the collection a member source names (listing-query-cost D-1). */
+  source_collection: string;
+  /** The IRI of the named graph that holds the source's collection (listing-query-cost D-1). */
+  source_graph: string;
+}
+
+/** A membership filter the listing query resolves itself, from the collections it joins (listing-query-cost D-1). */
+export interface MemberJoin {
+  /** The collections a membership join reads (listing-query-cost D-1). */
+  join_sources: MemberSource[];
+}
+
 /** A listing resolved against the slots of the listed type: the class, the typed conditions, the predicate to order by (none orders by IRI), the page, and the graphs of the aggregates the caller may not read. */
 export interface ListPlan {
   /** The IRI of the class of the aggregates listed. */
@@ -315,6 +329,10 @@ export interface ListPlan {
   held_iris?: string[];
   /** The IRIs of the aggregates the collection of not_held_by holds for the caller; set by the API entrypoint, never fingerprinted (listing-queries D-3). */
   excluded_iris?: string[];
+  /** The collections whose members a listing keeps, joined in the query; set by the API entrypoint, never fingerprinted (listing-query-cost D-1). */
+  held_join?: MemberJoin;
+  /** The collections whose members a listing leaves out, joined in the query; set by the API entrypoint, never fingerprinted (listing-query-cost D-1). */
+  excluded_join?: MemberJoin;
 }
 
 /** One slot a lookup reads: the class IRI it belongs to, the predicate that holds its value, and whether it is a label slot or another marked one. */

@@ -137,6 +137,31 @@ classes:
         ifabsent: "false"
       filter_absent:
         ifabsent: "false"
+  MemberSource:
+    title: Member source
+    description: >-
+      One collection a membership filter joins in the listing query: the collection and the named
+      graph that holds it (listing-query-cost D-1).
+    class_uri: rp:MemberSource
+    slots:
+      - source_collection
+      - source_graph
+    slot_usage:
+      source_collection:
+        required: true
+      source_graph:
+        required: true
+  MemberJoin:
+    title: Member join
+    description: >-
+      A membership filter the listing query resolves itself, from the collections it joins
+      (listing-query-cost D-1).
+    class_uri: rp:MemberJoin
+    slots:
+      - join_sources
+    slot_usage:
+      join_sources:
+        required: true
   ListPlan:
     title: List plan
     description: >-
@@ -166,6 +191,8 @@ classes:
       - plan_held_deep
       - held_iris
       - excluded_iris
+      - held_join
+      - excluded_join
     slot_usage:
       plan_class:
         required: true
@@ -507,6 +534,37 @@ slots:
     slot_uri: rp:excludedIri
     range: string
     multivalued: true
+  held_join:
+    title: Held join
+    description: >-
+      The collections whose members a listing keeps, joined in the query; set by the API
+      entrypoint, never fingerprinted (listing-query-cost D-1).
+    slot_uri: rp:heldJoin
+    range: MemberJoin
+  excluded_join:
+    title: Excluded join
+    description: >-
+      The collections whose members a listing leaves out, joined in the query; set by the API
+      entrypoint, never fingerprinted (listing-query-cost D-1).
+    slot_uri: rp:excludedJoin
+    range: MemberJoin
+  join_sources:
+    title: Join sources
+    description: The collections a membership join reads (listing-query-cost D-1).
+    slot_uri: rp:joinSource
+    range: MemberSource
+    multivalued: true
+    inlined_as_list: true
+  source_collection:
+    title: Source collection
+    description: The IRI of the collection a member source names (listing-query-cost D-1).
+    slot_uri: rp:sourceCollection
+    range: uri
+  source_graph:
+    title: Source graph
+    description: The IRI of the named graph that holds the source's collection (listing-query-cost D-1).
+    slot_uri: rp:sourceGraph
+    range: uri
   filter_absent:
     title: Filter absent
     description: >-

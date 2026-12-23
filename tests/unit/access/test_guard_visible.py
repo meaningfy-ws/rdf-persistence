@@ -10,16 +10,21 @@ from rdf_persistence.core.domain.exceptions import InvalidRoleDefinition
 from rdf_persistence.iris.domain.layout import graph_iri
 from rdf_persistence.schema.services.vocabulary import VERSION
 from tests.toy import BIBO, book_iri, caller, dune, held, role, toy_mapper
-from tests.unit.access.slot_fixtures import DOCUMENT, NOTES, PUBLISHED, VIEW
+from tests.unit.access.slot_fixtures import (
+    BOOK,
+    DOCUMENT,
+    NOTES,
+    POLICY,
+    PUBLISHED,
+    TITLE,
+    VIEW,
+)
 
 pytestmark = pytest.mark.spec("rp-access", "Protected slots are hidden from callers without access")
 
 B1 = book_iri(1)
-BOOK = BIBO + "Book"
 CHAPTER = BIBO + "Chapter"
-TITLE = URIRef("http://purl.org/dc/terms/title")
 
-POLICY = AccessPolicy.from_document(DOCUMENT).with_slot_rules(VIEW)
 OPEN_POLICY = AccessPolicy.from_document(
     DOCUMENT.model_copy(update={"slots": None})
 ).with_slot_rules(VIEW)

@@ -42,6 +42,7 @@ from rdf_persistence.persistence.services.generated.settings.rp_persistence_sett
     LimitSettings,
 )
 from rdf_persistence.persistence.services.guard_port import WriteGuard
+from rdf_persistence.persistence.services.head_reads import head_graph
 from rdf_persistence.persistence.services.key_reads import KeyReads
 from rdf_persistence.persistence.services.listing import Listings
 from rdf_persistence.persistence.services.outbox import Outbox
@@ -194,6 +195,20 @@ class Session:
             DatabaseGone: The tenant database does not exist.
         """
         graph, graph_iri, version = await self._reads.get_graph(iri)
+        guard = self._scope.checking
+        return (graph if guard is None else guard.visible(iri, graph)), graph_iri, version
+
+    async def head_graph(self, iri: str, *, sample: URIRef) -> Stored:
+        """As ``get_graph``, where the graph holds at most one statement of the predicate ``sample``:
+        a literal one if the store holds any.
+
+        For a read that needs whether the caller sees a large slot, not its values.
+
+        Raises:
+            NotFound: The aggregate has no graph.
+            DatabaseGone: The tenant database does not exist.
+        """
+        graph, graph_iri, version = await head_graph(self._scope, self._reads, iri, sample)
         guard = self._scope.checking
         return (graph if guard is None else guard.visible(iri, graph)), graph_iri, version
 
