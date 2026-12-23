@@ -140,3 +140,45 @@ Load average (1, 5, 15 min) before each run: 3.24, 1.49, 1.19 · 16.77, 21.89, 1
 | both | 100,000 | not measured (`StoreUnavailable` at import) | not measured | not a criterion |
 
 Not superlinear from 1,000 to 10,000 in any run. The excluded page goes to the owner (D-10, OQ-3).
+
+## Stage 2, before
+
+Commit `92a191876`, 2026-12-23, the same machine as stage 1. Fuseki in a test container. Not an
+acceptance figure (DEC-6).
+
+`uv run pytest tests/perf/store/test_profile_referrers.py -m perf -s -p no:randomly -k
+"referrers_page or refused_cascade"`, three runs, one after another. The referrers page is the first
+50 of the referrers of one author (20 requests after 3 warm-ups); the cascade is a refused delete of
+a shelf of authors (5 after 1).
+
+Load average (1, 5, 15 min) before each run: 24.84, 31.89, 28.86 · 21.12, 26.86, 27.69 · 14.22,
+19.60, 24.46.
+
+| Case | Size | Median ms, range of 3 runs | p95 ms, range of 3 runs |
+|---|---|---|---|
+| referrers page | 1,000 | 146.3 to 161.5 | 163.7 to 358.9 |
+| referrers page | 10,000 | 1289.7 to 1532.4 | 1634.2 to 2398.0 |
+| refused cascade | 10 | 234.0 to 375.5 | 243.3 to 416.9 |
+| refused cascade | 100 | 1212.3 to 1688.1 | 1286.2 to 1924.2 |
+| refused cascade | 499 | 8897.0 to 9536.7 | 9339.4 to 10305.0 |
+| referrers page | 100,000 | not measured (the case failed in all three runs) | not a criterion |
+
+### One request under `cProfile`
+
+One request after 3 (2 and 1 timed) warm-ups; load average before: 12.02, 15.43, 21.54.
+
+**Referrers page at 10,000.** Wall 2059 ms without the profiler, 2956 ms with it.
+
+| Part | Share of the profiled wall | Note |
+|---|---|---|
+| item building (`located`, `referrer_item`) | 62.7 % | 10,000 calls of each, for a page of 50 |
+| naming and sorting | 16.7 % | `named` 16.3 %, the sort inside `listed` under 1 % |
+| store read and row decode | about 15 % | `referrer_rows` 444 ms of wall |
+| judgement | 4.6 % | `policy.may`, 10,000 calls |
+
+Item building is the largest share of the page, so task 2.3 is built (D-5).
+
+**Refused cascade at 499.** Wall 7980 ms without the profiler, 10,087 ms with it. The diagnosis
+(`_still_referenced`) reads the referrers 499 times. The process waits for the store 65.4 % of the
+wall; the diagnosis's own Python is 14.1 %, `InUse` and naming under 1 %. This wall is the whole
+request, the cascade's reads and the refused commit included.
