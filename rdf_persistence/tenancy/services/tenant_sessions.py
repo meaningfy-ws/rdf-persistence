@@ -21,7 +21,8 @@ from rdf_persistence.persistence.services.listing import Listings
 from rdf_persistence.persistence.services.mapper import Mapper
 from rdf_persistence.persistence.services.referrers import DependentRecords, RemovalRefusal
 from rdf_persistence.persistence.services.scope_guard import ScopeGuard
-from rdf_persistence.persistence.services.session import Session, open_session
+from rdf_persistence.persistence.services.session import Session
+from rdf_persistence.persistence.services.session_open import open_session
 from rdf_persistence.persistence.services.session_scope import Clock, OnCommit, utc_now
 from rdf_persistence.persistence.services.store import Store
 from rdf_persistence.persistence.services.unit_of_work import UnitOfWork

@@ -23,7 +23,8 @@ from rdf_persistence.persistence.adapters.fuseki import FusekiStore
 from rdf_persistence.persistence.services.generated.settings.rp_persistence_settings import (
     LimitSettings,
 )
-from rdf_persistence.persistence.services.session import Session, open_session
+from rdf_persistence.persistence.services.session import Session
+from rdf_persistence.persistence.services.session_open import open_session
 from tests.integration.store.pausing_store import PausingStore
 from tests.toy import TENANT
 from tests.unit.persistence.dependent_helpers import (

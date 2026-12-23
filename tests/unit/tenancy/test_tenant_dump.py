@@ -43,7 +43,7 @@ from rdf_persistence.migrations.services.generated.rp_migrations_services import
 from rdf_persistence.persistence.services.generated.settings.rp_persistence_settings import (
     LimitSettings,
 )
-from rdf_persistence.persistence.services.session import utc_now
+from rdf_persistence.persistence.services.session_scope import utc_now
 from rdf_persistence.persistence.services.unit_of_work import UnitOfWork
 from rdf_persistence.schema.services import vocabulary as v
 from rdf_persistence.schema.services.served_structure import iri_types

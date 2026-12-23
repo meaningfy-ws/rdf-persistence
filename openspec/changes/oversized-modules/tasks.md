@@ -116,16 +116,16 @@ taken, so the lead re-runs them). **Each stage ends** (its close task): the CHAN
     write_transforms | written_triples > stored_classes`; `CEILINGS` loses `aggregates.py`.
   - Keep: `write_all` is all-or-nothing (the write suites); the 59 lines of `fine-grained-access` move whole.
   - Done when: `aggregates.py` ≤ 300 and every new module ≤ 300; fallback `write_steps.py` (D-3).
-- [ ] 2.4 Close stage 2 · D-6
+- [x] 2.4 Close stage 2 · D-6
   - Files: `CHANGELOG.md`, `tests/audit/scenario-map.csv`.
   - Done when: as 1.5.
 
 ## 3. Stage 3: `Session` (D-4, D-9). Waits: stage 2 merged. Two PRs: the move (3.1 to 3.4, `refactor:`), then the break (3.5 to 3.8, `feat!:`).
 
-- [ ] 3.1 Extend the face test of `Session` · D-7 · DEC-3 · small 20
+- [x] 3.1 Extend the face test of `Session` · D-7 · DEC-3 · small 20
   - Files: `tests/unit/persistence/test_session_face.py`.
   - Done when: green on the unmoved code.
-- [ ] 3.2 Move `open_session` · D-4 · DEC-3 · small 95
+- [x] 3.2 Move `open_session` · D-4 · DEC-3 · small 95
   - Impact: `Session` CRITICAL (130 direct), pre-approved (DEC-8); `open_session` is a root name.
   - Files: `rdf_persistence/persistence/services/session.py`, `session_open.py` (new),
     `rdf_persistence/__init__.py`, `tests/fixtures/public-surface.json`, `tests/unit/layout_table.py`,
@@ -135,11 +135,12 @@ taken, so the lead re-runs them). **Each stage ends** (its close task): the CHAN
     update the lazy row and the surface's module; `.importlinter` `session_open` above the face.
   - Keep: the root name and its docstring (22 lines).
   - Done when: root `open_session` resolves; 60 files that mention it checked by the suite.
-- [ ] 3.3 Trim the delegates of `Session` · D-4 · D-1.1 · small 0 (removes about 259 lines)
+- [x] 3.3 Trim the delegates of `Session` · D-4 · D-1.1 · small 0 (removes about 259 lines)
+  - Checked on the part (D-16 lists what stayed): `activities`, `history`, `pending_activities`, `relayed_since`, `mark_relayed`, `activity_iri`, `is_recorded`, `load_graph`, `loaded_graph`, `loaded_graphs`, `key_duplicates`, `remove`.
   - Files: `rdf_persistence/persistence/services/session.py`.
   - Steps: as the Trims paragraph, against `SessionParts`, `KeyReads`, `Outbox`, `LoadedGraphs`.
   - Done when: measured about 370 (D-4); the checked methods are listed.
-- [ ] 3.4 Close the move PR of stage 3 · D-9
+- [x] 3.4 Close the move PR of stage 3 · D-9
   - Files: `tests/unit/tooling/test_module_size.py`, `CHANGELOG.md`, `tests/audit/scenario-map.csv`.
   - Steps: `CEILINGS` lowers `session.py` to the measured count (about 370), the reason beside it.
   - Done when: as 1.5; PR `refactor:` merged before 3.5 starts.

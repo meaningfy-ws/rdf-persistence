@@ -467,7 +467,7 @@ if TYPE_CHECKING:  # what the lazy names are, for type checkers and editors
     from rdf_persistence.persistence.services.session import (
         Session as Session,
     )
-    from rdf_persistence.persistence.services.session import (
+    from rdf_persistence.persistence.services.session_open import (
         open_session as open_session,
     )
     from rdf_persistence.persistence.services.session_scope import (
@@ -586,7 +586,7 @@ _LAZY_MODULES = {
     "service_view": _SERVICE_VIEWS,
     **dict.fromkeys(("aggregate_keys", "iri_types"), _SERVED_STRUCTURE),
     "Session": f"{_PERSISTENCE}.session",
-    "open_session": f"{_PERSISTENCE}.session",
+    "open_session": f"{_PERSISTENCE}.session_open",
     "Store": f"{_PERSISTENCE}.store",
     "sweep": f"{_TENANCY}.sweep",
     "sweep_tenant": f"{_TENANCY}.tenant_sweep",
