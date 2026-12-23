@@ -105,6 +105,7 @@ COLLABORATION_FACE = {
     "referrers": _async(SELF, *_req("iri"), ("class_name", K, "None"), ("slot", K, "None")),
     "readable_referrers": _async(SELF, *_req("iri", "rows")),
     "members": _async(SELF, *_req("collection"), ("deep", K, "False")),
+    "member_source": _async(SELF, *_req("collection"), ("deep", K, "False")),
     "collections_of": _async(SELF, *_req("iri")),
     "comment": _COMMENT,
     "thread": _async(SELF, *_req("iri")),
