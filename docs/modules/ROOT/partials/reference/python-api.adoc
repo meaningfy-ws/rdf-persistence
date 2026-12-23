@@ -847,6 +847,8 @@ tenant  (property)
 prefixes  (property)
 # The aggregates of the tenant that refer to ``iri`` and that the caller may read, one item per referrer and slot, sorted by IRI and slot; ``hidden_count`` is the number of other referring aggregates, each counted once and never named.
 referrers(iri: str, *, class_name: str | None = None, slot: str | None = None) -> ReferrerList
+# One page of ``referrers`` and the number of items of the whole answer (``ReferrerReads.referrer_page``).
+referrer_page(iri: str, *, class_name: str | None = None, slot: str | None = None, offset: int, limit: int) -> tuple[ReferrerList, int]
 # Of the referrers of ``iri`` in ``rows``, the IRIs the caller may read (PD-9, DEC-3).
 readable_referrers(iri: str, rows: Sequence[ReferrerRow]) -> set[str]
 # The members of the collection that the caller may read, sorted; ``hidden_count`` is the number of other members, each counted once and never named.

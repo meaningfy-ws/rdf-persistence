@@ -4,6 +4,7 @@ import pytest
 from rdflib import URIRef
 
 from rdf_persistence import Action
+from rdf_persistence.collaboration.services import referrer_reads
 from rdf_persistence.collaboration.services.generated.rp_collaboration_services import (
     Referrer,
     ReferrerList,
@@ -252,3 +253,30 @@ async def test_a_link_is_dropped_only_for_the_class_a_dependent_pair_names():
         await put_book(other, B1, shelf=S1)
         kept = await other.referrer_rows(S1)
     assert [r.referrer for r in kept] == [B1], "the same predicate on another class still counts"
+
+
+@pytest.mark.spec("rp-service-api", "A referrers page builds only its own items", "a middle page")
+@pytest.mark.parametrize(
+    ("narrow", "total"),
+    [({}, 6), ({"class_name": "Shelf"}, 0)],
+    ids=["a middle page", "narrowed to nothing"],
+)
+async def test_a_referrers_page_is_a_slice_that_locates_only_its_own_items(
+    toy_session, collaboration, monkeypatch, narrow, total
+):
+    for n in range(1, 8):
+        await put_book(toy_session, book_iri(n), shelf=S1)
+    bob = as_bob(collaboration)
+    whole = await bob.referrers(S1, **narrow)
+    located, real = [], referrer_reads.located
+
+    def spy(view, iris, class_name, iri):
+        located.append(iri)
+        return real(view, iris, class_name, iri)
+
+    monkeypatch.setattr(referrer_reads, "located", spy)  # X2
+    page, counted = await bob.referrer_page(S1, offset=2, limit=2, **narrow)
+    window = (whole.referrers or [])[2:4]
+    assert (page.referrers or []) == window, "the third and fourth items of the whole answer"
+    assert (counted, page.hidden_count) == (total, 1), "the whole answer's counts"
+    assert located == [item.referrer for item in window], "only the page's items are located"

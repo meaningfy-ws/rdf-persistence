@@ -135,7 +135,7 @@ LOW, 2 direct callers; `CommitRefusals._still_referenced` LOW, 1 direct caller; 
 
 ## 2. Stage 2: referrers and the refused cascade (#252)
 
-- [ ] 2.1 **Re-ground and baseline (lead).** `impact` on `ReferrerReads.referrers`,
+- [x] 2.1 **Re-ground and baseline (lead).** `impact` on `ReferrerReads.referrers`,
   `ReachApi.referrers`, `CommitRefusals._still_referenced`. Profile run of
   `test_profile_referrers.py`; one referrers page at 10,000 and one refused cascade at 499 under
   `cProfile`, with the shares of the store read, the judgement, naming and sorting, and the item
@@ -143,7 +143,7 @@ LOW, 2 direct callers; `CommitRefusals._still_referenced` LOW, 1 direct caller; 
   - Done when: the before figures and the shares are in `evidence/figures.md`, with one line
     saying whether item building is the largest share of the page (the condition of 2.3).
 
-- [ ] 2.2 **The diagnosis reads rows once** (builder). · D-6 · INV-4 · small 40
+- [x] 2.2 **The diagnosis reads rows once** (builder). · D-6 · INV-4 · small 40
   - Test first (unit) `tests/unit/persistence/test_session_referenced_removal.py`: the cases at
     :145, :158 and :379 stay; new: with three refused roots the store is asked exactly two reads
     by the diagnosis, and `InUse` equals the one built before the change; a removed root the
@@ -152,7 +152,7 @@ LOW, 2 direct callers; `CommitRefusals._still_referenced` LOW, 1 direct caller; 
   - Done when: the file green; `tests/unit/collaboration/test_referenced_removals.py` and
     `tests/unit/api/test_delete_in_use.py` green.
 
-- [ ] 2.3 **The referrers page builds its own items** (builder; parallel with 2.2; only if 2.1
+- [x] 2.3 **The referrers page builds its own items** (builder; parallel with 2.2; only if 2.1
   shows item building as the largest share of the page, else OQ-3 goes to the owner and the
   page part of 2.4 and 2.5 is dropped, with the requirement "A referrers page builds only its
   own items" taken out of `specs/rp-service-api/spec.md` by the lead). · D-5 · INV-3 · small 40
@@ -163,25 +163,25 @@ LOW, 2 direct callers; `CommitRefusals._still_referenced` LOW, 1 direct caller; 
   - Keep: `Collaboration.referrers`.
   - Done when: the file green.
 
-- [ ] 2.3b **The route asks for its page** (builder; after 2.3, same condition). · D-5 · small 10
+- [x] 2.3b **The route asks for its page** (builder; after 2.3, same condition). · D-5 · small 10
   - Test first (unit) `tests/unit/api/test_referrers_route.py`: every case stays; new: the route
     calls `referrer_page` with its offset and limit and slices nothing itself.
   - Files: `rdf_persistence/api/entrypoints/reach_api.py`.
   - Done when: the file green.
 
-- [ ] 2.4 **Page property and Fuseki** (tester; after 2.2 and 2.3b). · D-5 · D-6 · INV-2 · INV-3 · INV-4
+- [x] 2.4 **Page property and Fuseki** (tester; after 2.2 and 2.3b). · D-5 · D-6 · INV-2 · INV-3 · INV-4
   - The property of INV-3 in `tests/unit/api/test_referrers_route.py`, with the steps the
     Invariants table names;
     `tests/integration/store/test_referenced_removal.py`: a refused removal of three roots on
     Fuseki carries the same `InUse`.
   - Done when: both green.
 
-- [ ] 2.5 **Figures, budgets and close (lead).** Profile run of `test_profile_referrers.py`.
+- [x] 2.5 **Figures, budgets and close (lead).** Profile run of `test_profile_referrers.py`.
   The referrers page asserts `PAGE_MEDIAN_MS` at 10,000. `CASCADE_MEDIAN_MS` is set to the after
   median at 499 times 1.2 and asserted. `evidence/figures.md`, `CHANGELOG.md`, `make check-all`,
   `make test-containers`. · DEC-5
   - Done when: the cascade's after range lies below its before range and the page is at or under
-    300 ms, or the matching error matrix row is followed.
+    300 ms, or the matching error matrix row is followed. (referrers page: OQ-3, D-14)
 
 ## 3. Stage 3: the stream (#971)
 
@@ -358,7 +358,7 @@ Starts after stage 1 is merged: it builds on `MemberJoin`, `head_graph` and `mem
 ## Roadmap
 
 - [x] 1.1 · [x] 1.2 · [x] 1.3 and 1.4 · [x] 1.5 · [x] 1.6 · [x] 1.7 and 1.8 · [x] 1.9
-- [ ] 2.1 · [ ] 2.2 and 2.3 (conditional) · [ ] 2.3b (conditional) · [ ] 2.4 · [ ] 2.5
+- [x] 2.1 · [x] 2.2 and 2.3 (conditional) · [x] 2.3b (conditional) · [x] 2.4 · [x] 2.5
 - [ ] 3.1 · [ ] 3.2 (conditional) · [ ] 3.2b · [ ] 3.3 (conditional) · [ ] 3.4
 - [ ] 4.1 · [ ] 4.2 · [ ] 4.3 and 4.4 · [ ] 4.3b and 4.4b · [ ] 4.3c and 4.4c · [ ] 4.5 · [ ] 4.6 · [ ] 4.6b, 4.7 and 4.8 · [ ] 4.9
 

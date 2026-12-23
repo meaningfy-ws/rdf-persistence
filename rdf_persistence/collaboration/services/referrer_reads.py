@@ -61,17 +61,44 @@ class ReferrerReads:
             BadQuery: ``class_name`` or ``slot`` is not a name of the schema.
             DatabaseGone: The tenant database does not exist.
         """
+        links, readable = await self._judged_links(iri, class_name, slot)
+        return self.listed(
+            links, class_name, slot, readable, partial(located, self._view, self._iris)
+        )
+
+    async def referrer_page(
+        self,
+        iri: str,
+        *,
+        class_name: str | None = None,
+        slot: str | None = None,
+        offset: int,
+        limit: int,
+    ) -> tuple[ReferrerList, int]:
+        """The page of ``referrers`` from ``offset``, at most ``limit`` items, and the number of items
+        of the whole answer; ``hidden_count`` is the whole answer's too.
+
+        Every referrer is read and judged; only the page's items are built. The ``Raises`` are those
+        of ``referrers``.
+        """
+        links, readable = await self._judged_links(iri, class_name, slot)
+        kept = self._kept(links, class_name, slot, readable)
+        items = [
+            referrer_item(r, c, s, located(self._view, self._iris, c, r))
+            for r, c, s in kept[offset : offset + limit]
+        ]
+        hidden = len({referrer for referrer, _, _ in links} - readable)
+        return ReferrerList(referrers=items or None, hidden_count=hidden), len(kept)
+
+    async def _judged_links(
+        self, iri: str, class_name: str | None, slot: str | None
+    ) -> tuple[set[tuple[str, str, str]], set[str]]:
+        """Every link to ``iri``, named, and the referrers the caller may read, after ``referrers``'s checks."""
         self.require_readable(iri)
         self.require_names(class_name, slot)
         rows = await self._session.referrer_rows(iri)
         readable = await self.readable_referrers(iri, rows)
-        return self.listed(
-            named(self._view, rows),
-            class_name,
-            slot,
-            readable,
-            partial(located, self._view, self._iris),
-        )
+        return named(self._view, rows), readable
 
     async def readable_referrers(self, iri: str, rows: Sequence[ReferrerRow]) -> set[str]:
         """Of the referrers of ``iri`` in ``rows``, the IRIs the caller may read (PD-9, DEC-3).
@@ -102,6 +129,20 @@ class ReferrerReads:
             raise BadQuery(f"the schema has no slot {slot!r}")
 
     @staticmethod
+    def _kept(
+        named: set[tuple[str, str, str]],
+        class_name: str | None,
+        slot: str | None,
+        readable: set[str],
+    ) -> list[tuple[str, str, str]]:
+        """The links of the ``readable`` referrers, narrowed and sorted."""
+        return [
+            (r, c, s)
+            for r, c, s in sorted(named)
+            if r in readable and class_name in (None, c) and slot in (None, s)
+        ]
+
+    @staticmethod
     def listed(
         named: set[tuple[str, str, str]],
         class_name: str | None,
@@ -117,7 +158,6 @@ class ReferrerReads:
         referrers = {referrer for referrer, _, _ in named}
         items = [
             referrer_item(r, c, s, locate(c, r))
-            for r, c, s in sorted(named)
-            if r in readable and class_name in (None, c) and slot in (None, s)
+            for r, c, s in ReferrerReads._kept(named, class_name, slot, readable)
         ]
         return ReferrerList(referrers=items or None, hidden_count=len(referrers - readable))

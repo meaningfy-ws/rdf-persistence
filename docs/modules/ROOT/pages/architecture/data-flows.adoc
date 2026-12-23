@@ -1,7 +1,7 @@
 = Where data lives and what each operation does
 :description: The databases, graphs and buckets the toolkit writes, shown on the toy library, and what each operation does from the HTTP call or Python call down to the triple store.
 :page-quadrant: explanation
-:page-checked: 2026-12-20
+:page-checked: 2026-12-23
 
 _Where does the toolkit keep tenants, their data and its own bookkeeping? What happens, step by
 step, when an aggregate is created, read, listed, replaced or deleted, and when a tenant is?_
@@ -661,10 +661,11 @@ taken as a success after a false `ASK`. Otherwise nothing was written, and the s
 the version read, an added root that now exists. The list is sorted. When no version explains the
 refusal, the session looks for the other causes, in this order: a key another aggregate holds
 (`KeyConflict`); a removed root that another aggregate still refers to (`InUse`); an activity IRI
-already taken. `InUse` is read after the refusal like the version reasons: for each removed root
-of a refusing class, in IRI order, the session reads its referrers, leaves out the ones this
-transaction removes, and refuses when any root has some left: `InUse.iris` holds every such
-root, and the referrers named are those of the first. Only when none of these is found does it say that the commit lost a race.
+already taken. `InUse` is read after the refusal like the version reasons: one query asks which
+removed roots of a refusing class are still referred to, leaving out the referrers this
+transaction removes; a second reads the referrers of the first such root, in IRI order.
+`InUse.iris` holds every such root, and the referrers named are those of the first. Only when
+none of these is found does it say that the commit lost a race.
 
 [IMPORTANT]
 ====

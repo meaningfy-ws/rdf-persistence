@@ -113,3 +113,21 @@
   - Rejected under the floor: correctness 4, cursor docstring omits the joins (#1206).
   - Rejected under the floor: design 1, access checks copied into `member_source` (#1206).
   - Rejected under the floor: design 2, shape of `head_graph` and `constructed` (#1206).
+- D-13 · 2026-12-23 · task 2.2: D-6 and one error-matrix row said a removed root the caller cannot
+  read is not asked about. The code says otherwise: the diagnosis reads in system reach
+  (`session_parts.py:79`, DD-31). Today's behaviour is kept and tested (DEC-3, INV-4); the two
+  texts in `design.md` are corrected. Undo: revert that text.
+- D-14 · 2026-12-23 · OQ-3 for the referrers page, recorded and carried on as D-11 did for the
+  excluded page. At 10,000 referrers the page is 552.6 to 952.5 ms, from 1218.2 to 1518.3 ms
+  (`figures.md`, "Stage 2, after"): under half to two thirds, but over 300 ms. What is left is the
+  read, naming and judgement of every referrer, which `total` and `hidden_count` need (D-5).
+  Stage 2 merges; no budget is raised and the 300 ms assertion in `tests/perf` (not in
+  `check-all`) stands. For the owner: a budget from the measured figure, or a deeper change
+  (redefining `total` is breaking). Undo: none needed until the owner answers.
+- Stage 2 review (PR #1216) · 2026-12-23: the one Critical finding (stale per-root text in
+  `data-flows.adoc`) is fixed. Rejected findings are in the follow-up issue #1206.
+  - Rejected under the floor: correctness 1, a race on the first root yields a lost-race
+    `Conflict` instead of `InUse` (#1206).
+  - Rejected under the floor: correctness 2, "exactly two reads" omits the `heads` read (#1206).
+  - Rejected under the floor: design 1, the `hidden_count` rule written twice (#1206).
+  - Rejected under the floor: design suggestions, negative `offset` and query placement (#1206).

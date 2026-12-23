@@ -30,6 +30,7 @@ from rdf_persistence.persistence.services.generated.settings.rp_persistence_sett
     LimitSettings,
 )
 from rdf_persistence.persistence.services.listing import Listings
+from rdf_persistence.persistence.services.referrers import referenced_query
 from rdf_persistence.persistence.services.session import Session
 from rdf_persistence.persistence.services.session_open import open_session
 from rdf_persistence.schema.services import vocabulary as v
@@ -290,6 +291,57 @@ async def test_matrix_14_a_part_referring_to_its_own_root_is_no_referrer(session
     version = await session.add_graph(A1, [*triples, (part, WRITTEN_BY, URIRef(A1))])
     await session.remove(A1, version)
     assert not await stored(session, A1), "its own part does not refuse the removal"
+
+
+async def test_three_referenced_authors_are_refused_together_with_the_first_ones_referrer(
+    session,
+):
+    """listing-query-cost D-6, INV-4: the two-read diagnosis on Fuseki."""
+    authors = [author_iri(n) for n in (3, 1, 2)]
+    for n, author in zip((3, 1, 2), authors, strict=True):
+        await put_author(session, author)
+        await put_book(session, book_iri(n), written_by=author)
+    versions = {author: await version_of(session, author) for author in authors}
+    with pytest.raises(InUse) as refused:
+        async with session.transaction() as t:
+            for author, version in versions.items():
+                await t.remove(author, version)
+    assert refused.value.iris == (A1, A2, author_iri(3)), "every referred root, in IRI order"
+    assert refused.value.referrers == ((B1, "Book", "written_by"),), "the first root's referrers"
+    assert (refused.value.more_count, refused.value.hidden_count) == (0, 0), "counts"
+    assert all([await stored(session, author) for author in authors]), "nothing was removed"
+
+
+async def test_the_referenced_read_agrees_with_the_per_root_read(store, database, session, rules):
+    """D-6 on Fuseki: A1 is referred to only by a dependent record (its comment), A2 only by a book
+    the same removal takes, A3 by a book that stays."""
+    a3 = author_iri(3)
+    for author in (A1, A2, a3):
+        await put_author(session, author)
+    await put_book(session, B1, written_by=A2)
+    await put_book(session, book_iri(2), written_by=a3)
+    reviewer = collaboration(
+        session,
+        rules,
+        caller(principal=BOB),
+        held(role("reader", who=BOB), role("annotator", who=BOB)),
+    )
+    await reviewer.comment(A1, "a note on the author")
+    roots, removed = [A1, A2, a3], frozenset({A1, A2, a3, B1})
+    records = dependent_records(load_schema(TOY_SCHEMA))
+
+    async def referenced(pairs) -> set[str]:
+        query = referenced_query(roots, removed, DEFAULT_IRIS.registry(TENANT), pairs)
+        return {str(row.target) for row in await store.query(database, query)}
+
+    per_root = {
+        root
+        for root in roots
+        if any(row.referrer not in removed for row in await session.referrer_rows(root))
+    }
+    assert per_root == {a3}, "the per-root read: only the book that stays"
+    assert await referenced(records) == per_root, "the one query answers the same"
+    assert await referenced(()) == {A1, a3}, "the comment does link A1: the pairs drop it"
 
 
 @pytest.mark.spec(

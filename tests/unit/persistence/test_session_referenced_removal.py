@@ -27,6 +27,7 @@ from tests.fixtures.library.domain.generated.books import Author, Book
 from tests.toy import BOOK_CLASS, TENANT, WRITTEN_BY, author_iri, book_iri, dune, toy_mapper_limited
 from tests.unit.activity_helpers import KEYS, isbn_book
 from tests.unit.persistence.referrer_helpers import NOW, StubRefusal, author, opened, stored
+from tests.unit.persistence.scope_guard_helpers import RecordingGuard
 
 pytestmark = pytest.mark.spec(
     "rp-reverse-references", "A class may refuse deletion while referenced"
@@ -35,7 +36,7 @@ pytestmark = pytest.mark.spec(
 LIB = "https://example.org/ns/library#"
 SHELF_CLASS = URIRef(LIB + "Shelf")
 SEQUEL_OF = URIRef(LIB + "sequelOf")
-A1, A2 = (author_iri(n) for n in (1, 2))
+A1, A2, A3 = (author_iri(n) for n in (1, 2, 3))
 B1, B2, B3 = (book_iri(n) for n in (1, 2, 3))
 NOTE = URIRef(LIB + "note")
 
@@ -623,3 +624,143 @@ async def test_tc5_a_session_without_removals_deletes_a_referenced_author(store)
         await session.add_graph(B1, book(B1, by=A1))
         await session.remove(A1, version)
         assert not await stored(session, A1)
+
+
+# --- the diagnosis reads rows once (listing-query-cost D-6, INV-4) -------------------------------
+
+
+def referrer_reads(store: FakeStore, since: int) -> list[str]:
+    """The queries sent after the first ``since`` that ask who refers to a root."""
+    return [text for text in store.sent("query")[since:] if "?referrer" in text]
+
+
+async def remove_authors(session: Session, versions: dict[str, str]) -> InUse:
+    """The ``InUse`` of the one transaction that removes the roots of ``versions``."""
+    with pytest.raises(InUse) as refused:
+        async with session.transaction() as t:
+            for iri, version in versions.items():
+                await t.remove(iri, version)
+    return refused.value
+
+
+async def two_authors(session: Session) -> dict[str, str]:
+    """A1 and A2 stored, with B2 referring to A2."""
+    versions = {iri: await session.add_graph(iri, author(iri)) for iri in (A1, A2)}
+    await session.add_graph(B2, book(B2, by=A2))
+    return versions
+
+
+@pytest.mark.spec(
+    "rp-reverse-references", "A refused removal is diagnosed in two reads", "three refused roots"
+)
+async def test_three_refused_roots_are_diagnosed_in_two_reads(session, store, refusal):
+    versions = {iri: await session.add_graph(iri, author(iri)) for iri in (A3, A1, A2)}
+    for book_of, by in ((B1, A1), (B2, A2), (B3, A3)):
+        await session.add_graph(book_of, book(book_of, by=by))
+    sent = len(store.sent("query"))
+    refused = await remove_authors(session, versions)
+    assert len(referrer_reads(store, sent)) == 2, "which roots are referred to, then one's rows"
+    assert refused.iris == (A1, A2, A3), "every referred root, in IRI order"
+    assert refused.referrers == ((B1, "Book", "written_by"),), "the referrers of the first"
+    assert refusal.asked[0][3] == A1, "the root the rows refer to"
+
+
+async def test_in_use_counts_a_referrer_created_in_the_transaction(session):
+    version = await session.add_graph(A1, author(A1))
+    with pytest.raises(InUse) as refused:
+        async with session.transaction() as t:
+            await t.add_graph(B1, book(B1, by=A1))
+            await t.remove(A1, version)
+    assert refused.value.iris == (A1,), "the removed author"
+    assert refused.value.referrers == ((B1, "Book", "written_by"),), "the created book"
+
+
+async def test_in_use_drops_a_referrer_repointed_elsewhere(session):
+    versions = await two_authors(session)
+    version_b = await session.add_graph(B1, book(B1, by=A1))
+    await session.replace_graph(B1, book(B1, by=A3), version_b)
+    refused = await remove_authors(session, versions)
+    assert refused.iris == (A2,), "nobody refers to A1 any more"
+
+
+async def test_in_use_follows_a_replaced_referrer(session):
+    versions = await two_authors(session)
+    version_b = await session.add_graph(B1, book(B1, by=A3))
+    await session.replace_graph(B1, book(B1, by=A1), version_b)
+    refused = await remove_authors(session, versions)
+    assert refused.iris == (A1, A2), "A1 is referred to now"
+    assert refused.referrers == ((B1, "Book", "written_by"),), "by the replaced book"
+
+
+async def test_in_use_drops_a_referrer_deleted_in_the_transaction(session):
+    versions = await two_authors(session)
+    versions[B1] = await session.add_graph(B1, book(B1, by=A1))
+    refused = await remove_authors(session, versions)
+    assert refused.iris == (A2,), "A1's only referrer goes with it"
+    assert refused.referrers == ((B2, "Book", "written_by"),), "the book that stays"
+
+
+async def test_in_use_counts_an_imported_referrer(session, store):
+    version = await session.add_graph(A1, author(A1))
+    source = FakeStore()
+    await source.create_dataset(FAKE_DATABASE)
+    async with opened(source, None) as writer:
+        await writer.add_graph(B1, book(B1, by=A1))
+    await store.import_quads(FAKE_DATABASE, await source.export_quads(FAKE_DATABASE))
+    refused = await remove_authors(session, {A1: version})
+    assert refused.iris == (A1,), "the imported book refers to A1"
+    assert refused.referrers == ((B1, "Book", "written_by"),), "and is named"
+
+
+class BlindGuard(RecordingGuard):
+    """A guard whose ``may_read`` denies ``A1``."""
+
+    def may_read(self, iri: str) -> bool:
+        return iri != A1
+
+
+async def test_the_diagnosis_reads_in_system_reach(store, refusal):
+    """DD-31: a removed root the guard hides from the listing reads still counts."""
+    async with opened(store, refusal) as seed:
+        version = await seed.add_graph(A1, author(A1))
+        await seed.add_graph(B1, book(B1, by=A1))
+    async with open_session(
+        store,
+        database=FAKE_DATABASE,
+        tenant_iri=TENANT,
+        principal=Principal(id="https://example.org/people/ada"),
+        clock=lambda: NOW,
+        removals=refusal,
+        guard=BlindGuard(),
+    ) as guarded:
+        refused = await remove_authors(guarded, {A1: version})
+    assert refused.iris == (A1,), "the refusal still names it"
+
+
+class ReferrerGoesStore(FakeStore):
+    """Runs ``then`` once, right after it answered which roots are referred to."""
+
+    then = None
+
+    async def query(self, dataset: str, text: str):
+        result = await super().query(dataset, text)
+        if "?target" in text and self.then is not None:
+            then, self.then = self.then, None
+            await then()
+        return result
+
+
+async def test_a_referrer_gone_between_the_two_reads_is_a_lost_race(refusal):
+    store = ReferrerGoesStore()
+    await store.create_dataset(FAKE_DATABASE)
+    async with opened(store, refusal) as session, opened(store, refusal, "ben") as other:
+        version = await session.add_graph(A1, author(A1))
+        version_b = await session.add_graph(B1, book(B1, by=A1))
+
+        async def referrer_goes() -> None:
+            await other.remove(B1, version_b)
+
+        store.then = referrer_goes
+        with pytest.raises(Conflict, match="lost a race") as refused:
+            await session.remove(A1, version)
+        assert not isinstance(refused.value, InUse), "no refusal without a referrer"
