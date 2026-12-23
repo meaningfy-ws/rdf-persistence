@@ -139,3 +139,14 @@
 - gate 1 · gap 6 · 6.1's done-when states plainly that other files on `store` may be red under `graphdb` until 6.2 and 6.3, and that `make test-containers` runs at 6.8 only (fewer edits than an opt-in parameter).
 - gate 1 · gap 8 · D-5 gives the ADR's full path; `python-api.adoc:3410` replaced by the symbol `Tenancy.restore` (design Context, OQ-5, task 7.6).
 - 2026-12-22 · closing round, third part · answered · OQ-5 (a): `Tenancy.restore` breaks and takes only a source of batches; BREAKING in the changelog task.
+
+## Delivery decisions
+
+- 2026-12-23 · D-9 · `test_the_union_graph_names_read_no_more_than_the_dataset` goes on `fuseki_store`
+  in task 2.3, added to D-7 item 3 · it records Jena's own `urn:x-arq:` graph names, which answer
+  nothing on Oxigraph (probe, `inventory.md` finding 1), so no graph beyond the dataset is read on
+  either store; task 1.6 adds that case for Oxigraph. Undo: leave it on `store` with a per-store
+  expectation.
+- 2026-12-23 · D-10 · the default graph not being the union on the Fuseki test container is taken from
+  the container files (`inventory.md`), not from a running container; `make test-containers` at the
+  stage close runs both. Undo: query the running container.

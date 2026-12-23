@@ -45,7 +45,7 @@ GitNexus `impact`: the one existing symbol of the package that is edited is the 
 
 ## 1. Stage 1: the adapter (`feat/second-store-1`)
 
-- [ ] 1.1 **Inventory (lead).** · D-1 · D-4 · D-5 · D-7
+- [x] 1.1 **Inventory (lead).** · D-1 · D-4 · D-5 · D-7
   - Write `evidence/inventory.md`: every database name the toolkit makes
     (`iris/domain/layout.py`, `tenancy/services/tenancy.py`), checked against D-1's pattern;
     whether the Fuseki test container's default graph is the union; the base's two `QueryRefused`
@@ -56,7 +56,7 @@ GitNexus `impact`: the one existing symbol of the package that is edited is the 
   - Done when: the file exists; a name outside the pattern or a SPARQL form no test runs is with
     the owner.
 
-- [ ] 1.2 **The dependency (lead).** · D-8 · DEC-19 · small 1
+- [x] 1.2 **The dependency (lead).** · D-8 · DEC-19 · small 1
   - Files: `pyproject.toml` (`"pyoxigraph>=0.5.13,<0.6"` in `dependencies`), `uv.lock` (`uv lock`).
   - Done when: `uv lock --check` passes and the lock still names `pyoxigraph` 0.5.13.
 
@@ -260,7 +260,7 @@ GitNexus `impact`: the one existing symbol of the package that is edited is the 
 
 ## Roadmap
 
-- [ ] 1.1 · [ ] 1.2 · [ ] 1.3 · [ ] 1.4 · [ ] 1.5 · [ ] 1.6 · [ ] 1.7 · [ ] 1.8
+- [x] 1.1 · [x] 1.2 · [ ] 1.3 · [ ] 1.4 · [ ] 1.5 · [ ] 1.6 · [ ] 1.7 · [ ] 1.8
 - [ ] 2.1 · [ ] 2.2 · [ ] 2.3 · [ ] 2.4 · [ ] 2.5 · [ ] 2.6 · [ ] 2.7 · [ ] 2.8 · [ ] 2.9
 - [ ] 3.1 · [ ] 3.2 · [ ] 3.3 · [ ] 3.4 · [ ] 3.5 · [ ] 3.6 · [ ] 3.7 · [ ] 3.8
 
