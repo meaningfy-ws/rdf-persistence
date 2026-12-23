@@ -116,6 +116,10 @@ The thread call is wrapped in `anyio.fail_after` for the time left, with
 `max_bytes` is `QueryRefused` with the base's wording for size (task 1.1 records both wordings).
 A result whose kind does not fit the format (rows asked as Turtle) is `BadQuery`.
 
+The library's calls of a client query run on their own thread, whose stack grows with the text,
+because `pyoxigraph` overflows a normal stack on deep nesting and kills the process; a text over
+128 KiB is `QueryRefused` (delivery decisions D-14, D-17).
+
 Not: `anyio.CapacityLimiter` for the slots (an abandoned call gives its token back at once, so it
 would cap nothing).
 

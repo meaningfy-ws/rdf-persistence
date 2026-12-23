@@ -24,7 +24,10 @@ from rdf_persistence.persistence.adapters.oxigraph import OxigraphStore
 
 async def main():
     async with OxigraphStore(Path(sys.argv[1])) as store:
-        await store.query("t-1", "ASK {}")
+        if sys.argv[2:] == ["drop"]:
+            await store.drop_dataset("t-1")
+        else:
+            await store.query("t-1", "ASK {}")
 
 try:
     anyio.run(main)
@@ -63,14 +66,27 @@ async def test_of_guarded_writers_on_one_version_exactly_one_applies(oxigraph_st
 
 
 @pytest.mark.spec(*DIRECTORY, "a second process on the same directory")
-async def test_a_second_process_is_refused_naming_the_directory(oxigraph_store, tmp_path: Path):
+@pytest.mark.parametrize("member", ["query", "drop"])
+async def test_a_second_process_is_refused_naming_the_directory(
+    oxigraph_store, tmp_path: Path, member
+):
     await oxigraph_store.create_dataset("t-1")
     root = tmp_path / "oxigraph"
     with anyio.fail_after(60):
-        child = await anyio.run_process([sys.executable, "-c", SECOND_PROCESS, str(root)])
+        child = await anyio.run_process([sys.executable, "-c", SECOND_PROCESS, str(root), member])
     answered = child.stdout.decode()
     assert answered.startswith("StoreUnavailable:"), answered
     assert str(root / "t-1") in answered, "the directory is named"
+    assert [path.name for path in root.iterdir()] == ["t-1"], "nothing is renamed"
+    await oxigraph_store.update("t-1", triple_text(INSERT, Literal("kept")))
+
+
+async def test_a_damaged_database_is_still_dropped(oxigraph_store, tmp_path: Path):
+    generation = tmp_path / "oxigraph" / "t-1" / "0"
+    generation.mkdir(parents=True)
+    (generation / "CURRENT").write_bytes(b"\x00garbage")
+    await oxigraph_store.drop_dataset("t-1")
+    assert await oxigraph_store.list_datasets() == []
 
 
 @pytest.mark.slow

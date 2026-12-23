@@ -4,6 +4,7 @@ import threading
 import time
 from collections.abc import Callable, Iterator, Sequence
 from contextlib import contextmanager
+from functools import partial
 from io import BytesIO
 
 import anyio
@@ -13,6 +14,37 @@ import pyoxigraph
 from rdf_persistence.core.domain.exceptions import BadQuery, QueryRefused, StoreUnavailable
 
 SLOT_RETRY_SECONDS = 0.05
+# pyoxigraph recurses on the text's nesting and overflows the thread's stack, which kills the process
+# (D-14). Nested braces need most, about 1 900 stack bytes per text byte (pyoxigraph 0.5.13, x86-64);
+# twice that and more is reserved, and only the pages a query touches are committed.
+STACK_BASE_BYTES = 8 * 1024 * 1024
+STACK_BYTES_PER_TEXT_BYTE = 4096
+# shortcut: a longer text is refused, whatever ``max_query_bytes`` says (its largest, 1 MiB, would
+# reserve 4 GiB of stack a query); raise it when a client needs longer texts.
+MAX_TEXT_BYTES = 128 * 1024
+_stack_size = threading.Lock()  # ``threading.stack_size`` is the process's, not a thread's
+
+
+def _on_stack_for(text_bytes: int, call: Callable[[], None]) -> None:
+    """Run ``call`` to its end on a thread whose stack fits a text of ``text_bytes``."""
+    raised: list[BaseException] = []
+
+    def target() -> None:
+        try:
+            call()
+        except BaseException as error:  # noqa: BLE001 - raised again in the caller's thread
+            raised.append(error)
+
+    thread = threading.Thread(target=target, name="oxigraph-query")
+    with _stack_size:
+        previous = threading.stack_size(STACK_BASE_BYTES + STACK_BYTES_PER_TEXT_BYTE * text_bytes)
+        try:
+            thread.start()
+        finally:
+            threading.stack_size(previous)
+    thread.join()
+    if raised:
+        raise raised.pop()
 
 
 @contextmanager
@@ -95,6 +127,9 @@ async def answer_within(  # noqa: PLR0913 - the port's arguments, the slots and 
     ) or pyoxigraph.RdfFormat.from_media_type(accept)
     if form is None:
         raise ValueError(f"Oxigraph writes no {accept}")
+    text_bytes = len(sparql.encode())
+    if text_bytes > MAX_TEXT_BYTES:
+        raise QueryRefused(f"the query text passed {MAX_TEXT_BYTES} bytes")
     ran_past = f"the query ran past {timeout_seconds} s"
     deadline = time.monotonic() + timeout_seconds
     # Tried on the event loop, so a waiting query holds no thread.
@@ -110,7 +145,9 @@ async def answer_within(  # noqa: PLR0913 - the port's arguments, the slots and 
         if not owner.acquire(blocking=False):
             return
         try:
-            _run(open_store(), sparql, graphs, form, answer)
+            store = open_store()
+            with toolkit_errors():  # a stack the machine will not give is a RuntimeError
+                _on_stack_for(text_bytes, partial(_run, store, sparql, graphs, form, answer))
         finally:
             slots.release()
 

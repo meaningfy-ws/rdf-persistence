@@ -2145,6 +2145,21 @@ tests/integration/store/test_migration_requests.py::test_the_toolkits_two_to_thr
 tests/integration/store/test_migration_requests.py::test_the_value_moves_to_the_new_predicate,scenario,rp-schema-migrations,"Migrations run once, in order, and leave a tenant usable",a renamed slot,high,marker
 tests/integration/store/test_migration_requests.py::test_two_conditional_first_stamps_at_once_leave_one_stamp,requirement,rp-schema-migrations,Each database records the schema version its data follows,,high,marker
 tests/integration/store/test_migration_requests.py::test_two_runners_at_once_migrate_a_database_exactly_once,scenario,rp-schema-migrations,"Migrations run once, in order, and leave a tenant usable",a second start,high,marker
+tests/integration/store/test_oxigraph_adversarial.py::test_a_deeply_nested_text_does_not_kill_the_process,requirement,rp-aggregate-store,The Oxigraph store passes the same contract,,low,marker
+tests/integration/store/test_oxigraph_adversarial.py::test_a_dropped_symlink_never_removes_its_target,requirement,rp-aggregate-store,An Oxigraph database is a directory,,medium,marker
+tests/integration/store/test_oxigraph_adversarial.py::test_a_hostile_term_is_refused_and_changes_nothing,requirement,rp-aggregate-store,An Oxigraph database is a directory,,medium,marker
+tests/integration/store/test_oxigraph_adversarial.py::test_an_import_nests_triple_terms_a_few_deep_at_most,requirement,rp-aggregate-store,An Oxigraph database is a directory,,medium,marker
+tests/integration/store/test_oxigraph_adversarial.py::test_equal_blank_labels_of_two_graphs_are_two_nodes,requirement,rp-aggregate-store,An Oxigraph database is a directory,,medium,marker
+tests/integration/store/test_oxigraph_adversarial.py::test_every_member_refuses_a_hostile_name,requirement,rp-aggregate-store,An Oxigraph database is a directory,,medium,marker
+tests/integration/store/test_oxigraph_adversarial.py::test_inv1_what_is_written_to_one_database_is_in_no_other,requirement,rp-aggregate-store,An Oxigraph database is a directory,,medium,marker
+tests/integration/store/test_oxigraph_adversarial.py::test_inv2_a_literal_is_data_never_update_text,requirement,rp-aggregate-store,An Oxigraph database is a directory,,medium,marker
+tests/integration/store/test_oxigraph_adversarial.py::test_inv2_a_request_with_a_failing_operation_applies_nothing,requirement,rp-aggregate-store,An Oxigraph database is a directory,,medium,marker
+tests/integration/store/test_oxigraph_adversarial.py::test_inv3_no_name_makes_or_removes_anything_outside_the_root,requirement,rp-aggregate-store,An Oxigraph database is a directory,,medium,marker
+tests/integration/store/test_oxigraph_adversarial.py::test_no_construction_reads_a_graph_outside_the_dataset,requirement,rp-aggregate-store,An Oxigraph database is a directory,,medium,marker
+tests/integration/store/test_oxigraph_adversarial.py::test_no_query_shape_reads_a_graph_outside_the_dataset,requirement,rp-aggregate-store,An Oxigraph database is a directory,,medium,marker
+tests/integration/store/test_oxigraph_adversarial.py::test_no_refusal_keeps_the_only_slot,requirement,rp-aggregate-store,An Oxigraph database is a directory,,medium,marker
+tests/integration/store/test_oxigraph_adversarial.py::test_the_answer_may_be_exactly_max_bytes,requirement,rp-aggregate-store,An Oxigraph database is a directory,,medium,marker
+tests/integration/store/test_oxigraph_concurrency.py::test_a_damaged_database_is_still_dropped,requirement,rp-aggregate-store,An Oxigraph database is a directory,,high,marker
 tests/integration/store/test_oxigraph_concurrency.py::test_a_database_dropped_under_a_query_is_not_listed,scenario,rp-aggregate-store,An Oxigraph database is a directory,a dropped database is not listed,high,marker
 tests/integration/store/test_oxigraph_concurrency.py::test_a_second_process_is_refused_naming_the_directory,scenario,rp-aggregate-store,An Oxigraph database is a directory,a second process on the same directory,high,marker
 tests/integration/store/test_oxigraph_concurrency.py::test_an_update_that_waits_behind_a_drop_is_gone,requirement,rp-aggregate-store,An Oxigraph database is a directory,,high,marker

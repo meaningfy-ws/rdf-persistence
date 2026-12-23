@@ -19,6 +19,7 @@ from rdflib.query import Result
 from rdf_persistence.core.adapters.generated.rp_core_adapters import LogContext
 from rdf_persistence.core.adapters.telemetry import log_extra
 from rdf_persistence.core.domain.exceptions import (
+    BadQuery,
     Conflict,
     DatabaseGone,
     NotFound,
@@ -35,8 +36,23 @@ DROPPED_PREFIX = ".dropped-"
 # The files of a database are in ``root / name / <generation>``. An empty ``root / name`` (a create
 # cut short) gets this one, the same for every process, so a second process still finds the lock.
 FIRST_GENERATION = "0"
+# The library's parser recurses on nested triple terms and overflows the stack (D-14).
+MAX_TRIPLE_TERM_DEPTH = 8
+# The opening and closing of a triple term, and what may hold the same characters as data.
+TRIPLE_TERM_TOKENS = re.compile(rb'"(?:[^"\\\n]++|\\.)*+"|<[^<>"\s]*+>|#[^\n]*+|<<\(|\)>>')
 
 log = logging.getLogger(__name__)
+
+
+def _refuse_deep_triple_terms(nquads: bytes) -> None:
+    depth = 0
+    for token in TRIPLE_TERM_TOKENS.finditer(nquads):
+        if token[0] == b"<<(":
+            depth += 1
+            if depth > MAX_TRIPLE_TERM_DEPTH:
+                raise BadQuery(f"triple terms nest past {MAX_TRIPLE_TERM_DEPTH}")
+        elif token[0] == b")>>":
+            depth -= 1
 
 
 def _remove_dropped(tree: Path) -> None:
@@ -101,14 +117,17 @@ class OxigraphStore:
                 raise DatabaseGone(f"no database {name}")
             if name not in self._stores:
                 try:
-                    generation = next(
-                        (entry for entry in path.iterdir() if entry.is_dir()),
-                        path / FIRST_GENERATION,
-                    )
-                    self._stores[name] = pyoxigraph.Store(generation)
+                    self._stores[name] = self._open(path)
                 except OSError as error:
                     raise StoreUnavailable(f"Oxigraph cannot open {path}") from error
             return self._stores[name]
+
+    @staticmethod
+    def _open(path: Path) -> pyoxigraph.Store:
+        generation = next(
+            (entry for entry in path.iterdir() if entry.is_dir()), path / FIRST_GENERATION
+        )
+        return pyoxigraph.Store(generation)
 
     async def query(self, dataset: str, sparql: str) -> Result:
         self._path(dataset)
@@ -197,6 +216,7 @@ class OxigraphStore:
         await anyio.to_thread.run_sync(self._import, dataset, nquads)
 
     def _import(self, dataset: str, nquads: bytes) -> None:
+        _refuse_deep_triple_terms(nquads)
         with self._write_lock(dataset):
             store = self._store(dataset)
             with toolkit_errors():
@@ -227,8 +247,19 @@ class OxigraphStore:
         with self._write_lock(name), self._guard, toolkit_errors():
             if not path.is_dir():
                 raise NotFound(f"no database {name}")
-            self._stores.pop(name, None)
+            # Held until the rename: the lock of a database another process holds is not ours.
+            held = self._stores.pop(name, None)
+            if held is None:  # not ``or``: an empty store is false
+                try:
+                    held = self._open(path)
+                except FileNotFoundError:
+                    pass  # damaged: a file it names is gone, and it is dropped all the same
+                except OSError as error:
+                    raise StoreUnavailable(f"Oxigraph cannot open {path}") from error
+                except RuntimeError:
+                    pass  # damaged
             path.rename(dropped)  # this is the drop: the name is free and no longer listed
+            del held
         _remove_dropped(dropped)
 
     async def list_datasets(self) -> list[str]:

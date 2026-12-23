@@ -160,3 +160,24 @@
   itself (narrows D-1 and D-4) · `pyoxigraph` keys its directory lock by the path string, so after
   a drop under a running query the name could not be created again and a half-made directory was
   left listed (builder's probe, INV-3). Undo: flat layout, with a drop that waits for reads.
+- 2026-12-23 · D-13 · stage 1 runs its review and adversarial tester before the full gates, and the
+  gates once, on the fixed head · the machine is heavily loaded and the owner's order is one gate run
+  per stage. Undo: the stage loop's order.
+- 2026-12-23 · D-14 · accepted Critical: a client query the gate admits, under 16 KB, segfaults the
+  process inside `pyoxigraph` (review C1, tester 1) · the adapter gives the library a stack sized to
+  the longest text it can be handed, and refuses nested triple terms in `import_quads` past a small
+  depth; no public behaviour changes. External library, no fork. Undo: drop the thread and the bound.
+- 2026-12-23 · D-15 · accepted Critical: a second process can drop and recreate a held database and
+  the holder then loses acknowledged writes (review C2) · `drop_dataset` of a database this adapter
+  has not opened takes its lock first, so a held one is `StoreUnavailable`. Undo: the unlocked drop.
+- 2026-12-23 · D-16 · rejected under the floor, one line each in the follow-up issue: raw errors for
+  a 256-character name and a damaged database (W1, tester 2 and 3), a symlink under the root
+  (tester 4), a kept `BadQuery` holding the lock (tester 5), review W2 to W6; their failing tests
+  are deleted.
+- 2026-12-23 · D-17 · under D-14 a client query text over 128 KiB is `QueryRefused` on Oxigraph,
+  whatever `max_query_bytes` says (default 16 KiB), and `import_quads` refuses triple terms nested
+  past 8 · 1 MiB would reserve 4 GiB of stack a query; factor measured on x86-64, `pyoxigraph`
+  0.5.13. Documented with task 3.6. Undo: a higher limit, or process isolation.
+- 2026-12-23 · D-18 · open, with the owner (RISK-3): a triple held in two of `graphs` is answered
+  once by Fuseki (`COUNT(*)` 1) and twice by Oxigraph (`COUNT(*)` 2) in `query_within`; no
+  adapter-only way in `pyoxigraph` 0.5.13.
