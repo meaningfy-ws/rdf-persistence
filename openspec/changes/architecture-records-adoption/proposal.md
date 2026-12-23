@@ -86,6 +86,13 @@ The owner answered the shaping round of 2026-12-23 with "Accept all seven".
 - **DEC-3** The owner alone reads records back (`architecture/readers.txt`), and the record set stays
   small: drivers, stakeholders, decisions, components, a few risks.
 
+- **DEC-4** Owner, 2026-12-23: "after assurance-retrofit, plan and deliver the second epic too".
+  This change is planned and delivered once `assurance-retrofit` is finished, led by the rp-lead
+  bot; no further word is needed to start it.
+- **DEC-5** Owner, 2026-12-23: "prioritise this upgrade (along with the followup epic also for the
+  upgrade) over other epics and the delivery and implementation". It comes directly after
+  `assurance-retrofit` in the roadmap.
+
 ## Rabbit-holes
 
 - Turning every architecture paragraph into a record; only tables a check reads become records.

@@ -81,6 +81,10 @@ the shaping round with "Accept all seven" (DEC-6 to DEC-10).
   that each fake and adapter runs its suite. Because: the check looks for `<Thing>ABC` classes, finds
   none beside 27 `Protocol` classes and exits 0 (run 2026-12-23).
 
+- **DEC-16** Owner, 2026-12-23: "prioritise this upgrade (along with the followup epic also for
+  the upgrade) over other epics and the delivery and implementation". This change comes first in
+  the roadmap, `architecture-records-adoption` directly after it.
+
 ## Rabbit-holes
 
 - Chasing every mutmut survivor of the wider selection: triage by invariant first.

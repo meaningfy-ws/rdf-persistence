@@ -1,4 +1,2 @@
 schema: meaningfy
 created: 2026-12-23
-# Shaped only: the PLAN removes this line when it writes the deltas the proposal names.
-skip_specs: true
