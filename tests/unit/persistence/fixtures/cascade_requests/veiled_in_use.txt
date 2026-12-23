@@ -120,6 +120,19 @@ SELECT ?m ?type ?version WHERE {
 }
 
 ## query 10
+
+SELECT DISTINCT ?target WHERE {
+  VALUES ?target { <https://example.org/libraries/6f1c0c1e/findings/<uuid-2>> }
+  
+GRAPH ?g { ?s ?p ?target . ?referrer a ?class . OPTIONAL { ?s a ?subject_class FILTER (?s != ?referrer) } }
+GRAPH <https://example.org/libraries/6f1c0c1e/registry> { ?g <https://meaningfy.ws/ns/rdf-persistence#kind> <https://meaningfy.ws/ns/rdf-persistence#Aggregate> ; <https://meaningfy.ws/ns/rdf-persistence#ownedBy> ?referrer }
+FILTER (?s != ?g && ?p != <http://www.w3.org/1999/02/22-rdf-syntax-ns#type>)
+
+
+  FILTER (?referrer NOT IN (<https://example.org/libraries/6f1c0c1e/audits/<uuid-2>>, <https://example.org/libraries/6f1c0c1e/findings/<uuid-2>>, <https://example.org/libraries/6f1c0c1e/results/<uuid-2>>))
+}
+
+## query 11
 SELECT DISTINCT ?referrer ?class ?subject_class ?p WHERE { 
 GRAPH ?g { ?s ?p <https://example.org/libraries/6f1c0c1e/findings/<uuid-2>> . ?referrer a ?class . OPTIONAL { ?s a ?subject_class FILTER (?s != ?referrer) } }
 GRAPH <https://example.org/libraries/6f1c0c1e/registry> { ?g <https://meaningfy.ws/ns/rdf-persistence#kind> <https://meaningfy.ws/ns/rdf-persistence#Aggregate> ; <https://meaningfy.ws/ns/rdf-persistence#ownedBy> ?referrer }

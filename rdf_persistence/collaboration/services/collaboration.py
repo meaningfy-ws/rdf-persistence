@@ -157,6 +157,20 @@ class Collaboration:
         """
         return await self._referrer_reads.referrers(iri, class_name=class_name, slot=slot)
 
+    async def referrer_page(
+        self,
+        iri: str,
+        *,
+        class_name: str | None = None,
+        slot: str | None = None,
+        offset: int,
+        limit: int,
+    ) -> tuple[ReferrerList, int]:
+        """One page of ``referrers`` and the number of items of the whole answer (``ReferrerReads.referrer_page``)."""
+        return await self._referrer_reads.referrer_page(
+            iri, class_name=class_name, slot=slot, offset=offset, limit=limit
+        )
+
     async def readable_referrers(self, iri: str, rows: Sequence[ReferrerRow]) -> set[str]:
         """Of the referrers of ``iri`` in ``rows``, the IRIs the caller may read (PD-9, DEC-3)."""
         return await self._referrer_reads.readable_referrers(iri, rows)
