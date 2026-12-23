@@ -15,7 +15,7 @@ import httpx
 import pytest
 from hypothesis import HealthCheck, Phase, example, given, settings
 from hypothesis import strategies as st
-from rdflib import RDF, Dataset, Literal, URIRef
+from rdflib import RDF, SKOS, Dataset, Literal, URIRef
 
 from rdf_persistence.access.domain.generated.rp_access import (
     Action,
@@ -556,6 +556,26 @@ def test_a_banned_root_with_a_second_graph_is_never_listed() -> None:  # INV-2 a
         for query in ((), LEFT_OUT):
             shown = (await world.get(query, world.headers("rita"))).text
             assert world.iris["a"] not in shown, f"rita is shown the banned a by {query}"
+
+    run(case)
+
+
+@pytest.mark.parametrize("route", ["rp-lookup", "rp-search"])
+def test_a_banned_root_with_a_second_graph_is_never_found(route: str) -> None:
+    """#1193: the second graph states the label, so the text finds the root through it, ahead of z."""
+
+    async def case(world: World) -> None:
+        await world.second_graph("a", "other")
+        a, second = URIRef(world.iris["a"]), URIRef(graph_of(world.iris["other"]))
+        await world.import_([(a, SKOS.prefLabel, Literal("zanzibar"), second)])
+        await world.add_book("zanzibar z")
+        await world.prohibit("a")
+        url = f"{world.scene.tenant}/{route}?text=zanzibar&limit=1"
+        found = await world.scene.http.get(url, headers=world.headers("ada"))
+        assert world.iris["a"] in found.text, "ada finds a first, through its second graph"
+        shown = await world.scene.http.get(url, headers=world.headers("rita"))
+        assert world.iris["a"] not in shown.text, "rita is shown the banned a"
+        assert world.iris["zanzibar z"] in shown.text, "the banned a takes no place on the page"
 
     run(case)
 

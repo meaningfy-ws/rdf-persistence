@@ -11,9 +11,11 @@ What each version asks of you beyond regenerating is in the upgrade notes,
 ## [Unreleased]
 
 ### Security
-- **A listing no longer shows an aggregate the caller is banned from through its second graph**
-  (#1193). Listings hid a banned graph, not its root, so a root that also had another typed
-  aggregate graph, as an import can bring, was still listed. The root's own graph now decides.
+- **An aggregate the caller is banned from no longer shows through its second graph** (#1193).
+  Reads hid a banned graph, not its root, so a root that also had another typed aggregate graph, as
+  an import can bring, was still listed, its second graph was still in the dataset of gated SPARQL,
+  and it still took a place on a lookup or search page. The root's own graph now decides in all
+  four.
 
 ### Fixed
 - **Gated SPARQL refuses an answer Fuseki cut short at the timeout** (#1198). Fuseki had already

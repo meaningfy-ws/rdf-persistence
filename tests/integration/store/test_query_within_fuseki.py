@@ -164,13 +164,11 @@ ROWS_THEN_NOTHING = (
 )
 
 
-@pytest.mark.parametrize(
-    ("form", "accept"),
-    [("SELECT ?s ?p ?v", RESULTS_JSON), ("CONSTRUCT { ?s ?p ?v }", TURTLE)],
-    ids=["rows", "turtle"],
-)
-async def test_an_answer_cut_by_the_timeout_is_refused(store, dataset, form, accept):
-    """#1198: Fuseki has sent its 200 when the time ends, so it cuts the answer and says so at the end."""
+async def test_an_answer_cut_by_the_timeout_is_refused(store, dataset):
+    """#1198: Fuseki has sent its 200 when the time ends, so it cuts the answer and says so at the end.
+
+    Record (Fuseki 5.6.0): the same query as a CONSTRUCT answers 503, as a query with no rows does.
+    """
     big = Graph()
     for n in range(12_000):
         big.add((URIRef(f"urn:rp:test:big{n}"), P, Literal(n)))
@@ -178,9 +176,9 @@ async def test_an_answer_cut_by_the_timeout_is_refused(store, dataset, form, acc
     with pytest.raises(QueryRefused, match="2 s"):
         await store.query_within(
             dataset,
-            f"{form} WHERE {{ {ROWS_THEN_NOTHING} }}",
+            f"SELECT ?s ?p ?v WHERE {{ {ROWS_THEN_NOTHING} }}",
             graphs=[str(G3)],
-            accept=accept,
+            accept=RESULTS_JSON,
             timeout_seconds=2,
             max_bytes=10**8,
         )
@@ -194,7 +192,7 @@ CUT = b"##  Query cancelled due to timeout during execution   ##\n##  ****      
     [
         pytest.param(b"<urn:s> <urn:p> 1 .\n" + CUT, True, id="cut"),
         pytest.param(
-            b'<urn:s> <urn:p> "## Incomplete results" .\n', False, id="data-says-the-same"
+            b'<urn:s> <urn:p> """a\n## Incomplete results""" .\n', False, id="data-says-the-same"
         ),
     ],
 )

@@ -20,6 +20,7 @@ from rdf_persistence.core.domain.sparql import (
     term_list,
 )
 from rdf_persistence.core.domain.sparql_patterns import order_by
+from rdf_persistence.iris.domain.layout import GRAPH_SUFFIX
 from rdf_persistence.persistence.services.generated.rp_persistence_services import (
     LookupKind,
     LookupRow,
@@ -37,7 +38,7 @@ SELECT ?root WHERE {
   { SELECT ?root (MIN(?group) AS ?best) (MIN(?k) AS ?key) WHERE {
       { SELECT DISTINCT ?root ?graph ?type ?group WHERE {
           GRAPH $registry { ?graph $p_kind $aggregate ; $p_owned_by ?root }
-          FILTER (?graph NOT IN ($hidden))
+          FILTER (?graph NOT IN ($hidden) && IRI(CONCAT(STR(?root), $suffix)) NOT IN ($hidden))
           GRAPH ?graph { ?root a ?type } VALUES ?type { $types }
           $words
           BIND ($group AS ?group)
@@ -102,6 +103,7 @@ def search_query(registry: URIRef, plan: SearchPlan) -> str:
         template_terms.registry_terms(registry),
         aggregate=term(v.REGISTRY_KIND_IRIS[RegistryKind.AGGREGATE]),
         hidden=term_list(URIRef(graph) for graph in plan.hidden_graphs or []),
+        suffix=term(Literal(GRAPH_SUFFIX)),  # a root's own graph decides (#1193)
         types=join(term(URIRef(iri)) for iri in plan.types or []),
         words=words,
         group=_group(plan, labels),
