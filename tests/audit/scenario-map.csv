@@ -2189,10 +2189,12 @@ tests/integration/store/test_oxigraph_store.py::test_the_data_is_there_after_the
 tests/integration/store/test_query_within_fuseki.py::test_a_list_of_graphs_is_answered_within_the_timeout,capability,rp-sparql-surface,,,medium,marker
 tests/integration/store/test_query_within_fuseki.py::test_a_query_past_its_timeout_is_refused_and_stops,capability,rp-sparql-surface,,,medium,marker
 tests/integration/store/test_query_within_fuseki.py::test_an_absent_database_is_gone,capability,rp-sparql-surface,,,medium,marker
+tests/integration/store/test_query_within_fuseki.py::test_an_answer_cut_by_the_timeout_is_refused,capability,rp-sparql-surface,,,medium,marker
 tests/integration/store/test_query_within_fuseki.py::test_an_answer_past_max_bytes_is_refused,capability,rp-sparql-surface,,,medium,marker
 tests/integration/store/test_query_within_fuseki.py::test_an_answer_that_breaks_off_is_never_passed_on,capability,rp-sparql-surface,,,medium,marker
 tests/integration/store/test_query_within_fuseki.py::test_an_empty_graph_list_is_refused_before_any_request,capability,rp-sparql-surface,,,medium,marker
 tests/integration/store/test_query_within_fuseki.py::test_malformed_text_is_a_bad_query,capability,rp-sparql-surface,,,medium,marker
+tests/integration/store/test_query_within_fuseki.py::test_only_the_stores_own_last_line_marks_a_cut_turtle_answer,capability,rp-sparql-surface,,,medium,marker
 tests/integration/store/test_query_within_fuseki.py::test_service_to_an_unreachable_host_is_attempted_by_the_store,capability,rp-sparql-surface,,,medium,marker
 tests/integration/store/test_query_within_fuseki.py::test_the_dataset_restricts_what_a_query_reads,capability,rp-sparql-surface,,,medium,marker
 tests/integration/store/test_query_within_fuseki.py::test_the_union_graph_names_read_no_more_than_the_dataset,capability,rp-sparql-surface,,,medium,marker

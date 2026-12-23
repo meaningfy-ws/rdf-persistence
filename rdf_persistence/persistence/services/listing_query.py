@@ -144,9 +144,21 @@ def _sort_value(plan: ListPlan) -> SparqlTerm | None:
 
 
 def _condition_parts(plan: ListPlan) -> list[SparqlTerm]:
-    """The patterns of the plan's conditions, then of its any-of conditions when it has any (D-7)."""
+    """The patterns of the plan's conditions, then of its any-of conditions when it has any (D-7).
+
+    With hidden graphs, also the filter on the root's own graph: ``MATCHING`` tests only the graph
+    a root was found in, which a second typed graph passes.
+    """
     hidden = plan.hidden_graphs or []
     parts = [condition_patterns("root", plan.conditions or [], hidden)]
+    if hidden:
+        parts.append(
+            fragment(
+                "FILTER (IRI(CONCAT(STR(?root), $suffix)) NOT IN ($hidden))",
+                suffix=term(Literal(GRAPH_SUFFIX)),
+                hidden=term_list(map(URIRef, hidden)),
+            )
+        )
     if plan.any_of:
         parts.append(any_of_patterns("root", plan.any_of, hidden))
     if plan.match_any:  # an HTTP text match (search-in-list-screens D-2)

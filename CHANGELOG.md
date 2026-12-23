@@ -10,6 +10,21 @@ What each version asks of you beyond regenerating is in the upgrade notes,
 
 ## [Unreleased]
 
+### Security
+- **A listing no longer shows an aggregate the caller is banned from through its second graph**
+  (#1193). Listings hid a banned graph, not its root, so a root that also had another typed
+  aggregate graph, as an import can bring, was still listed. The root's own graph now decides.
+
+### Fixed
+- **Gated SPARQL refuses an answer Fuseki cut short at the timeout** (#1198). Fuseki had already
+  sent its 200, so the client got part of the rows as a success. It now gets the same refusal as any
+  query past its time.
+
+### Added
+- **An embedded Oxigraph store adapter, experimental and not ready to use** (`second-store` stage
+  1). No public name exports it, no setting selects it, and Fuseki stays the only supported store.
+  It brings a new required dependency, `pyoxigraph>=0.5.13,<0.6`.
+
 ### Changed
 - **Listing-query costs, measured** (`listing-query-cost` stage 3, #971). No code change: the stream
   of all summaries is within its budget. The `not_held_by` page and the first referrers page, at

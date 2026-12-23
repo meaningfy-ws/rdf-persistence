@@ -205,6 +205,10 @@ class SparqlProtocolStore(HttpAdapter, ABC):
         )
         if len(body) > max_bytes:
             raise QueryRefused(f"the answer passed {max_bytes} bytes")
+        # Fuseki past its 200 can only cut the answer; its last line says so, a comment to a Turtle parser
+        last_line = body.rstrip().rpartition(b"\n")[2]
+        if last_line.startswith(b"##") and b"Incomplete results" in last_line:
+            raise QueryRefused(ran_past)
         return body, headers.get(CONTENT_TYPE, "")
 
     async def update(self, dataset: str, sparql: str) -> None:
