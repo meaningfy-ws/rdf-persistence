@@ -1,8 +1,10 @@
-"""``query_within`` against a real Fuseki: the protocol dataset restricts what a query reads (RISK-1)."""
+"""``query_within`` against a real store: the protocol dataset restricts what a query reads (RISK-1);
+the cases that record Fuseki's own answers run on Fuseki only."""
 
 import time
 import uuid
 from collections.abc import AsyncIterator
+from contextlib import asynccontextmanager
 from io import BytesIO
 
 import httpx
@@ -19,6 +21,7 @@ from rdf_persistence.core.domain.exceptions import (
 from rdf_persistence.core.domain.media import ACCEPT, TURTLE
 from rdf_persistence.iris.domain.layout import graph_iri
 from rdf_persistence.persistence.adapters.fuseki import FusekiStore
+from rdf_persistence.persistence.services.store import Store
 
 pytestmark = pytest.mark.spec("rp-sparql-surface", confidence="medium")
 
@@ -36,8 +39,9 @@ def graph_of(n: int | str) -> Graph:
     return graph
 
 
-@pytest.fixture
-async def dataset(store: FusekiStore) -> AsyncIterator[str]:
+@asynccontextmanager
+async def filled(store: Store) -> AsyncIterator[str]:
+    """A database of its own holding one value in each of the four graphs."""
     name = f"t-{uuid.uuid4().hex}"
     await store.create_dataset(name)
     for n, iri in enumerate((G1, G2, G3, REGISTRY), start=1):
@@ -46,7 +50,19 @@ async def dataset(store: FusekiStore) -> AsyncIterator[str]:
     await store.drop_dataset(name)
 
 
-async def values(store: FusekiStore, dataset: str, sparql: str, graphs: list[str]) -> set[str]:
+@pytest.fixture
+async def dataset(store: Store) -> AsyncIterator[str]:
+    async with filled(store) as name:
+        yield name
+
+
+@pytest.fixture
+async def fuseki_dataset(fuseki_store: FusekiStore) -> AsyncIterator[str]:
+    async with filled(fuseki_store) as name:
+        yield name
+
+
+async def values(store: Store, dataset: str, sparql: str, graphs: list[str]) -> set[str]:
     body, media = await store.query_within(
         dataset,
         sparql,
@@ -87,11 +103,12 @@ async def test_the_dataset_restricts_what_a_query_reads(store, dataset, sparql, 
 
 
 @pytest.mark.parametrize("name", ["urn:x-arq:UnionGraph", "urn:x-arq:DefaultGraph"])
-async def test_the_union_graph_names_read_no_more_than_the_dataset(store, dataset, name):
+async def test_the_union_graph_names_read_no_more_than_the_dataset(
+    fuseki_store, fuseki_dataset, name
+):
     """Record (Fuseki 5.6.0, TDB2): both names answer the dataset's own merge, ``v1`` with graphs [g1]."""
-    answered = await values(
-        store, dataset, f"SELECT ?v WHERE {{ GRAPH <{name}> {{ ?s ?p ?v }} }}", [str(G1)]
-    )
+    text = f"SELECT ?v WHERE {{ GRAPH <{name}> {{ ?s ?p ?v }} }}"
+    answered = await values(fuseki_store, fuseki_dataset, text, [str(G1)])
     assert answered == {"v1"}, "a union-graph name reaches no graph beyond the dataset"
 
 
@@ -125,7 +142,7 @@ async def test_an_absent_database_is_gone(store):
 JOIN = "SELECT (COUNT(*) AS ?n) WHERE { ?a ?p ?x . ?b ?p ?y . ?c ?p ?z . ?d ?p ?w }"
 
 
-async def test_a_query_past_its_timeout_is_refused_and_stops(store, dataset):
+async def test_a_query_past_its_timeout_is_refused_and_stops(fuseki_store, fuseki_dataset):
     """Record (Fuseki 5.6.0): ``timeout`` is read in seconds (``timeout=1`` ends the query at
     1.0 s), Fuseki answers 503 with the body "Query timed out" and the query stops with the
     answer. The container sets no ``arq:queryTimeout``, so a cap by it is not measured here.
@@ -133,11 +150,11 @@ async def test_a_query_past_its_timeout_is_refused_and_stops(store, dataset):
     big = Graph()
     for n in range(2000):
         big.add((URIRef(f"urn:rp:test:big{n}"), P, Literal(n)))
-    await store.put_graph(dataset, G3, big)
+    await fuseki_store.put_graph(fuseki_dataset, G3, big)
     started = time.monotonic()
     with pytest.raises(QueryRefused, match="1 s"):
-        await store.query_within(
-            dataset,
+        await fuseki_store.query_within(
+            fuseki_dataset,
             JOIN,
             graphs=[str(G3)],
             accept=RESULTS_JSON,
@@ -146,9 +163,9 @@ async def test_a_query_past_its_timeout_is_refused_and_stops(store, dataset):
         )
     assert time.monotonic() - started < 3, "the refusal comes within three seconds"
     raw_started = time.monotonic()
-    raw = await store.request(
+    raw = await fuseki_store.request(
         "POST",
-        store.query_path(dataset),
+        fuseki_store.query_path(fuseki_dataset),
         data={"query": JOIN, "timeout": "1", "default-graph-uri": str(G3)},
         headers={ACCEPT: RESULTS_JSON},
         timeout=30,
@@ -191,15 +208,17 @@ async def test_a_list_of_graphs_is_answered_within_the_timeout(store, dataset, c
     assert answered == set(), "graphs that hold nothing answer nothing"
 
 
-async def test_service_to_an_unreachable_host_is_attempted_by_the_store(store, dataset):
+async def test_service_to_an_unreachable_host_is_attempted_by_the_store(
+    fuseki_store, fuseki_dataset
+):
     """Record (Fuseki 5.6.0 as the test container is configured): a ``SERVICE`` clause is not
     refused; Fuseki tries the call (answer 502 "Unexpected error making the query: GET
     http://localhost:1/?query=..."), so only the toolkit's own subset check keeps it out.
     """
-    raw = await store.request(
+    raw = await fuseki_store.request(
         "POST",
-        store.query_path(dataset),
-        data={"query": "SELECT * WHERE { SERVICE <http://localhost:1/> { ?s ?p ?o } }"},
+        fuseki_store.query_path(fuseki_dataset),
+        data={"query": "SELECT *WHERE { SERVICE <http://localhost:1/> { ?s ?p ?o } }"},
         headers={ACCEPT: RESULTS_JSON},
     )
     assert "http://localhost:1/" in raw.text, "the store attempted the call"

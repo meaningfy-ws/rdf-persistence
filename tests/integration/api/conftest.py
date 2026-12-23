@@ -1,4 +1,4 @@
-"""The toy library served over the API against Fuseki: one service per test, with a prefix of its own.
+"""The toy library served over the API against the shared store: one service per test, with a prefix of its own.
 
 The prefix names the system database and every tenant database, so tests never see each other's data;
 everything a test made is dropped afterwards.
@@ -9,8 +9,8 @@ from collections.abc import AsyncIterator
 import httpx
 import pytest
 
-from rdf_persistence import FusekiStore
 from rdf_persistence.api import ToolkitSettings
+from rdf_persistence.persistence.services.store import Store
 from tests.toy_service import DUNE_BODY, TENANT_BODY, ToyService, drop_databases, unique_prefix
 
 
@@ -20,9 +20,7 @@ def prefix() -> str:
 
 
 @pytest.fixture
-async def toy(
-    store: FusekiStore, prefix: str, toolkit: ToolkitSettings
-) -> AsyncIterator[ToyService]:
+async def toy(store: Store, prefix: str, toolkit: ToolkitSettings) -> AsyncIterator[ToyService]:
     service = ToyService(store, prefix=prefix, toolkit=toolkit)
     async with service.app.router.lifespan_context(service.app):
         yield service

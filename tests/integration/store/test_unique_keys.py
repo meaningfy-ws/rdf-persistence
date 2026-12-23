@@ -1,4 +1,4 @@
-"""Unique keys across aggregates against a real Fuseki.
+"""Unique keys across aggregates against each real store.
 
 cross-aggregate-unique-keys 1.4: IT-01, IT-02, IT-04, IT-05. unique-key-nulls-equal 1.6: IT-NE-1
 (concurrent adds of one title with no subtitle), IT-NE-2 (the report names the shared absence).
@@ -17,8 +17,8 @@ from rdflib.namespace import XSD
 from rdf_persistence.core.domain.exceptions import Conflict, KeyConflict, NotFound
 from rdf_persistence.core.domain.generated.rp_core import AggregateKey, KeyDuplicate
 from rdf_persistence.core.domain.sparql import fill, term
-from rdf_persistence.persistence.adapters.fuseki import FusekiStore
 from rdf_persistence.persistence.services.session import Session
+from rdf_persistence.persistence.services.store import Store
 from tests.integration.store.sessions import (
     BEN,
     BOOK,
@@ -37,14 +37,14 @@ WITH_ISBN = "SELECT DISTINCT ?g WHERE { GRAPH ?g { ?root $isbn $value } }"
 HAS_ISBN = "ASK { GRAPH ?g { $root $isbn $value } }"
 
 
-async def graphs_holding(store: FusekiStore, database: str, isbn: str) -> int:
+async def graphs_holding(store: Store, database: str, isbn: str) -> int:
     answer = await store.query(
         database, fill(WITH_ISBN, isbn=term(ISBN), value=term(Literal(isbn)))
     )
     return len(list(answer))
 
 
-async def holds_isbn(store: FusekiStore, database: str, root: str, isbn: str) -> bool:
+async def holds_isbn(store: Store, database: str, root: str, isbn: str) -> bool:
     text = fill(HAS_ISBN, root=term(URIRef(root)), isbn=term(ISBN), value=term(Literal(isbn)))
     return bool((await store.query(database, text)).askAnswer)
 
@@ -58,13 +58,7 @@ async def stored(session: Session, root: str) -> bool:
 
 
 @pytest.fixture
-async def store(fuseki, toolkit) -> AsyncIterator[FusekiStore]:
-    async with FusekiStore(fuseki.url, fuseki.user, fuseki.password, http=toolkit.http) as client:
-        yield client
-
-
-@pytest.fixture
-async def database(store: FusekiStore) -> AsyncIterator[str]:
+async def database(store: Store) -> AsyncIterator[str]:
     name = f"t-{uuid.uuid4().hex}"
     await store.create_dataset(name)
     yield name
@@ -202,7 +196,7 @@ MARKER_TEXT = "https://meaningfy.ws/ns/rdf-persistence#absentKeyValue"
 WITH_TITLE = "SELECT DISTINCT ?g WHERE { GRAPH ?g { ?root a $book ; $title $value } }"
 
 
-async def books_titled(store: FusekiStore, database: str, title: str) -> int:
+async def books_titled(store: Store, database: str, title: str) -> int:
     text = fill(WITH_TITLE, book=term(BOOK), title=term(TITLE), value=term(Literal(title)))
     return len(list(await store.query(database, text)))
 

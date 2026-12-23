@@ -1,4 +1,4 @@
-"""The session against a real Fuseki: scenarios 'graph name', 'two editors', 'a commit records who and when'."""
+"""The session against each real store: scenarios 'graph name', 'two editors', 'a commit records who and when'."""
 
 import asyncio
 import uuid
@@ -11,9 +11,9 @@ from rdf_persistence.core.domain.exceptions import Conflict, DatabaseGone, Inval
 from rdf_persistence.core.domain.sparql import fill, term
 from rdf_persistence.iris.domain.layout import graph_iri
 from rdf_persistence.iris.services.iris import DEFAULT_IRIS
-from rdf_persistence.persistence.adapters.fuseki import FusekiStore
 from rdf_persistence.persistence.services.session import Session
 from rdf_persistence.persistence.services.session_open import open_session
+from rdf_persistence.persistence.services.store import Store
 from rdf_persistence.schema.services import vocabulary as v
 from rdf_persistence.testkit import assert_isomorphic
 from tests.integration.store.sessions import (
@@ -34,15 +34,22 @@ pytestmark = pytest.mark.spec("rp-aggregate-store")
 SELECT_GRAPHS = "SELECT DISTINCT ?g WHERE { GRAPH ?g { ?s ?p ?o } }"
 
 
-class RendezvousStore(FusekiStore):
-    """Holds each update until ``parties`` have reached it, so two commits are in flight together."""
+class RendezvousStore:
+    """Delegates to ``store``; holds each update until ``parties`` have reached it, so two commits
+    are in flight together."""
 
     barrier: asyncio.Barrier | None = None
+
+    def __init__(self, store: Store) -> None:
+        self._store = store
+
+    def __getattr__(self, name: str):
+        return getattr(self._store, name)
 
     async def update(self, dataset: str, sparql: str) -> None:
         if self.barrier is not None:
             await self.barrier.wait()
-        await super().update(dataset, sparql)
+        await self._store.update(dataset, sparql)
 
 
 def without_bookkeeping(graph: Graph) -> Graph:
@@ -54,9 +61,8 @@ def without_bookkeeping(graph: Graph) -> Graph:
 
 
 @pytest.fixture
-async def store(fuseki) -> AsyncIterator[RendezvousStore]:
-    async with RendezvousStore(fuseki.url, fuseki.user, fuseki.password) as client:
-        yield client
+def store(store: Store) -> RendezvousStore:
+    return RendezvousStore(store)
 
 
 @pytest.fixture

@@ -1,4 +1,4 @@
-"""Sessions, clocks and book graphs on a real Fuseki, shared by the integration store tests and the store budgets."""
+"""Sessions, clocks and book graphs on a real store, shared by the integration store tests and the store budgets."""
 
 from datetime import UTC, datetime, timedelta
 from uuid import UUID
@@ -6,8 +6,8 @@ from uuid import UUID
 from rdflib import RDF, Graph, Literal, URIRef
 
 from rdf_persistence.core.domain.generated.rp_core import Principal
-from rdf_persistence.persistence.adapters.fuseki import FusekiStore
 from rdf_persistence.persistence.services.session import Session
+from rdf_persistence.persistence.services.store import Store
 from rdf_persistence.schema.services.schema import load_schema
 from rdf_persistence.schema.services.served_structure import aggregate_keys
 from tests.toy import BIBO, TITLE, TOY_SCHEMA
@@ -71,7 +71,7 @@ def session_for(store, database, principal=ADA, clock=None) -> Session:
     )
 
 
-def session_of(store: FusekiStore, database: str, principal: Principal = ADA, keys=KEYS) -> Session:
+def session_of(store: Store, database: str, principal: Principal = ADA, keys=KEYS) -> Session:
     """A session as ``session_for`` makes, with the toy schema's unique keys (or ``keys``)."""
     return Session(
         store,

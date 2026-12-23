@@ -1,4 +1,4 @@
-"""The SPARQL Catalogue's lookup query on a real Fuseki (catalogue-port D-14, D-17): ranks, labels in any language, types in scope."""
+"""The SPARQL Catalogue's lookup query on each real store (catalogue-port D-14, D-17): ranks, labels in any language, types in scope."""
 
 import uuid
 from collections.abc import AsyncIterator
@@ -7,13 +7,13 @@ import pytest
 from rdflib import RDF, RDFS, SKOS, Literal, URIRef
 
 from rdf_persistence.iris.domain.layout import graph_iri
-from rdf_persistence.persistence.adapters.fuseki import FusekiStore
 from rdf_persistence.persistence.services.generated.rp_persistence_services import (
     LookupKind,
     LookupPlan,
     LookupRow,
 )
 from rdf_persistence.persistence.services.session import Session
+from rdf_persistence.persistence.services.store import Store
 from tests.integration.store.sessions import BOOK, book, session_for
 
 pytestmark = pytest.mark.spec(
@@ -31,13 +31,7 @@ ROWS = [
 
 
 @pytest.fixture
-async def store(fuseki) -> AsyncIterator[FusekiStore]:
-    async with FusekiStore(fuseki.url, fuseki.user, fuseki.password) as client:
-        yield client
-
-
-@pytest.fixture
-async def session(store: FusekiStore) -> AsyncIterator[Session]:
+async def session(store: Store) -> AsyncIterator[Session]:
     database = f"t-{uuid.uuid4().hex}"
     await store.create_dataset(database)
     yield session_for(store, database)

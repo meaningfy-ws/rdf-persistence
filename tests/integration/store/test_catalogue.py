@@ -1,4 +1,4 @@
-"""The SPARQL Catalogue's queries on a real Fuseki: the IRI and graph projections, ``iris`` and the keyset walk."""
+"""The SPARQL Catalogue's queries on each real store: the IRI and graph projections, ``iris`` and the keyset walk."""
 
 import uuid
 from collections.abc import AsyncIterator
@@ -7,7 +7,6 @@ import pytest
 from rdflib import RDF, RDFS, XSD, Literal, URIRef
 
 from rdf_persistence.iris.domain.layout import graph_iri
-from rdf_persistence.persistence.adapters.fuseki import FusekiStore
 from rdf_persistence.persistence.services.catalogue import CataloguePage
 from rdf_persistence.persistence.services.generated.rp_persistence_services import (
     KeysetPosition,
@@ -15,6 +14,7 @@ from rdf_persistence.persistence.services.generated.rp_persistence_services impo
     ListProjection,
 )
 from rdf_persistence.persistence.services.session import Session
+from rdf_persistence.persistence.services.store import Store
 from tests.integration.store.sessions import BOOK, book, session_for, title
 from tests.toy import TITLE, WRITTEN_BY, author_iri
 
@@ -24,13 +24,7 @@ pytestmark = pytest.mark.spec(
 
 
 @pytest.fixture
-async def store(fuseki) -> AsyncIterator[FusekiStore]:
-    async with FusekiStore(fuseki.url, fuseki.user, fuseki.password) as client:
-        yield client
-
-
-@pytest.fixture
-async def empty(store: FusekiStore) -> AsyncIterator[Session]:
+async def empty(store: Store) -> AsyncIterator[Session]:
     database = f"t-{uuid.uuid4().hex}"
     await store.create_dataset(database)
     yield session_for(store, database)

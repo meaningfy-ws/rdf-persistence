@@ -1,4 +1,4 @@
-"""The any-of filter and the stamp sort of a listing, as their SPARQL runs on a real Fuseki (listing-queries TC-13)."""
+"""The any-of filter and the stamp sort of a listing, as their SPARQL runs on each real store (listing-queries TC-13)."""
 
 import statistics
 import time
@@ -8,7 +8,6 @@ from collections.abc import AsyncIterator
 import pytest
 from rdflib import RDF, SKOS, XSD, Literal, URIRef
 
-from rdf_persistence.persistence.adapters.fuseki import FusekiStore
 from rdf_persistence.persistence.services.catalogue import CataloguePage
 from rdf_persistence.persistence.services.generated.rp_persistence_services import (
     Condition,
@@ -19,6 +18,7 @@ from rdf_persistence.persistence.services.generated.rp_persistence_services impo
 )
 from rdf_persistence.persistence.services.listing import Listings
 from rdf_persistence.persistence.services.session import Session
+from rdf_persistence.persistence.services.store import Store
 from rdf_persistence.schema.services.schema import load_schema
 from rdf_persistence.schema.services.vocabulary import CREATED, MODIFIED
 from tests.integration.store.sessions import BOOK, book, session_for, title
@@ -46,13 +46,7 @@ BOOKS = {
 
 
 @pytest.fixture
-async def store(fuseki) -> AsyncIterator[FusekiStore]:
-    async with FusekiStore(fuseki.url, fuseki.user, fuseki.password) as client:
-        yield client
-
-
-@pytest.fixture
-async def empty(store: FusekiStore) -> AsyncIterator[Session]:
+async def empty(store: Store) -> AsyncIterator[Session]:
     database = f"t-{uuid.uuid4().hex}"
     await store.create_dataset(database)
     yield session_for(store, database)

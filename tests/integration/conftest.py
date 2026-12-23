@@ -8,6 +8,8 @@ import pytest
 from rdf_persistence import FusekiStore
 from rdf_persistence.api import ToolkitSettings
 from rdf_persistence.persistence.adapters.oxigraph import OxigraphStore
+from rdf_persistence.persistence.services.store import Store
+from rdf_persistence.testkit.markers import FUSEKI, containers_for
 from tests.conftest import load_container_plugin
 
 
@@ -40,7 +42,17 @@ async def oxigraph_store(tmp_path: Path) -> AsyncIterator[OxigraphStore]:
         yield adapter
 
 
-@pytest.fixture
-def store(fuseki_store: FusekiStore) -> FusekiStore:
-    """The store the lane's tests run on."""
-    return fuseki_store
+@pytest.fixture(autouse=True)
+def _containers_for_markers(request: pytest.FixtureRequest) -> None:
+    """The testkit plugin's fixture, but the ``oxigraph`` case of ``store`` starts no Fuseki."""
+    callspec = getattr(request.node, "callspec", None)
+    on_oxigraph = callspec is not None and callspec.params.get("store") == "oxigraph"
+    for container in containers_for(marker.name for marker in request.node.iter_markers()):
+        if not (on_oxigraph and container == FUSEKI):
+            request.getfixturevalue(container)
+
+
+@pytest.fixture(params=["fuseki", "oxigraph"])
+def store(request: pytest.FixtureRequest) -> Store:
+    """The store the lane's tests run on, each in turn; only the chosen one is set up."""
+    return request.getfixturevalue(f"{request.param}_store")

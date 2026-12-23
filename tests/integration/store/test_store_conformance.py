@@ -1,4 +1,4 @@
-"""The Store conformance suite against a real Fuseki; the same cases run on the fake."""
+"""The Store conformance suite on each real store; the same cases run on the fake."""
 
 import pytest
 from rdflib import Literal, URIRef
@@ -37,19 +37,19 @@ WHERE { FILTER NOT EXISTS { GRAPH $other { $s $p ?seen } } }
 @pytest.mark.spec(
     "rp-aggregate-store", "Several aggregates of one tenant commit atomically", confidence="medium"
 )
-@pytest.mark.parametrize("case", CASES, ids=lambda case: case.__name__)
-async def test_fuseki_conforms(case, store):
-    await run_case(case, store)
-
-
 @pytest.mark.spec(
     "rp-aggregate-store",
     "The Oxigraph store passes the same contract",
     "the conformance suite on Oxigraph",
 )
+@pytest.mark.spec(
+    "rp-testkit",
+    "Adapters are tested against real containers",
+    "the shared store fixture runs on both stores",
+)
 @pytest.mark.parametrize("case", CASES, ids=lambda case: case.__name__)
-async def test_oxigraph_conforms(case, oxigraph_store):
-    await run_case(case, oxigraph_store)
+async def test_conforms(case, store):
+    await run_case(case, store)
 
 
 def guarded(template: str, obj: Literal) -> str:

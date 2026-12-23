@@ -1,4 +1,4 @@
-"""``Session.transaction`` against a real Fuseki: several aggregate writes in one request (atomic-commit 1.4).
+"""``Session.transaction`` against each real store: several aggregate writes in one request (atomic-commit 1.4).
 
 A and B are stored books, C a new one; "another session" is a second session on the same dataset.
 """
@@ -17,9 +17,9 @@ from rdf_persistence.core.domain.exceptions import Conflict, NotFound
 from rdf_persistence.core.domain.sparql import fill, term
 from rdf_persistence.iris.domain.layout import graph_iri
 from rdf_persistence.iris.services.iris import DEFAULT_IRIS
-from rdf_persistence.persistence.adapters.fuseki import FusekiStore
 from rdf_persistence.persistence.services.listing import Listings
 from rdf_persistence.persistence.services.session import Session
+from rdf_persistence.persistence.services.store import Store
 from rdf_persistence.persistence.services.unit_of_work import UnitOfWork
 from rdf_persistence.schema.services import vocabulary as v
 from rdf_persistence.schema.services.schema import load_schema
@@ -84,13 +84,7 @@ async def stored_title(session: Session, root: str) -> str:
 
 
 @pytest.fixture
-async def store(fuseki, toolkit) -> AsyncIterator[FusekiStore]:
-    async with FusekiStore(fuseki.url, fuseki.user, fuseki.password, http=toolkit.http) as client:
-        yield client
-
-
-@pytest.fixture
-async def database(store: FusekiStore) -> AsyncIterator[str]:
+async def database(store: Store) -> AsyncIterator[str]:
     name = f"t-{uuid.uuid4().hex}"
     await store.create_dataset(name)
     yield name
