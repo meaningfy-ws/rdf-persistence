@@ -282,3 +282,32 @@ Load average (1, 5, 15 min) before and after each run:
   `StoreUnavailable`; the referrers page did too in runs 1 and 2 and read 5649.6 ms in run 3.
 * The other failures of the two profile files are the budget assertions of the two rows that read
   not met.
+
+## Stage 4, before (task 4.1)
+
+Commit `f6a84eba3`, 2026-12-23, the same machine as stage 1 (20 cores), no other work of this stage
+running. Fuseki in a test container. Not an acceptance figure (DEC-6).
+
+`uv run pytest tests/perf/store/test_profile_listing.py -m perf -s -p no:randomly -k
+deep_or_ruled`, three runs, one after another: a `held_by` page of 50 at 10,000 held, 20 requests
+after 3 warm-ups.
+
+| Shape | Run 1 median / p95 ms | Run 2 | Run 3 |
+|---|---|---|---|
+| `deep` | 722.7 / 757.5 | 724.7 / 755.3 | 730.6 / 763.4 |
+| ruled | 3346.6 / 3625.1 | 3419.9 / 3720.7 | 3347.7 / 3489.1 |
+
+Load average (1, 5, 15 min) before each run: 2.86, 5.93, 10.18 · 2.26, 4.53, 9.06 · 2.69, 3.87,
+8.18; after the third: 1.99, 3.26, 7.35.
+
+### Store requests of one `deep` read, per collection entered
+
+One `held_by=…&deep=true` request at 10,000, HTTP requests counted inside `gather` by a temporary
+test that is not committed.
+
+| Shape | Collections entered | Requests | Against D-2's count of today |
+|---|---|---|---|
+| nesting shelf with 10 plain sub-shelves | 11 | 11 graph reads, 1 `heads`: 2 for the nesting shelf, 1 for each sub-shelf | matches |
+| ruled shelf | 1 | 2 for the graph read, 51 for `find` | the pages of `find` match; the graph read takes one request more than D-2 says |
+
+A collection of collections was not counted: from the code, one graph read and no `heads`.

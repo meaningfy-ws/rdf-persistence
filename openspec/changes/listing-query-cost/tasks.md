@@ -225,7 +225,7 @@ LOW, 2 direct callers; `CommitRefusals._still_referenced` LOW, 1 direct caller; 
 
 Starts after stage 1 is merged: it builds on `MemberJoin`, `head_graph` and `member_source`.
 
-- [ ] 4.1 **Re-ground and baseline (lead).** `make reindex-graph` once the slot is granted, then
+- [x] 4.1 **Re-ground and baseline (lead).** `make reindex-graph` once the slot is granted, then
   `impact` on `CollectionReads.gather`, `descend`, `direct`, `ReferenceCollections.member_source`,
   `_membership_parts`; HIGH or CRITICAL goes to the owner. Re-read design.md's Context row and
   facts on rules and the walk on the branch, and count the requests of one `deep` read per
@@ -360,7 +360,7 @@ Starts after stage 1 is merged: it builds on `MemberJoin`, `head_graph` and `mem
 - [x] 1.1 · [x] 1.2 · [x] 1.3 and 1.4 · [x] 1.5 · [x] 1.6 · [x] 1.7 and 1.8 · [x] 1.9
 - [x] 2.1 · [x] 2.2 and 2.3 (conditional) · [x] 2.3b (conditional) · [x] 2.4 · [x] 2.5
 - [x] 3.1 · [ ] 3.2 (conditional) · [x] 3.2b · [ ] 3.3 (conditional) · [x] 3.4
-- [ ] 4.1 · [ ] 4.2 · [ ] 4.3 and 4.4 · [ ] 4.3b and 4.4b · [ ] 4.3c and 4.4c · [ ] 4.5 · [ ] 4.6 · [ ] 4.6b, 4.7 and 4.8 · [ ] 4.9
+- [x] 4.1 · [ ] 4.2 · [ ] 4.3 and 4.4 · [ ] 4.3b and 4.4b · [ ] 4.3c and 4.4c · [ ] 4.5 · [ ] 4.6 · [ ] 4.6b, 4.7 and 4.8 · [ ] 4.9
 
 A task's file limit of 3 counts every file it edits, tests included, generated files aside.
 
