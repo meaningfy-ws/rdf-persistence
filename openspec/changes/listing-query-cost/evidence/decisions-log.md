@@ -105,3 +105,11 @@
   stays unchanged (it is in the perf lane, not in `check-all`); the remaining `FILTER NOT EXISTS`
   cost goes to stage 4's profile (task 4.9), and OQ-3 is opened there if it persists on a quiet
   machine. No budget is raised.
+- D-12 · 2026-12-23 · stage 1 review of PR #1205 (correctness and design lenses); only the Critical
+  is fixed. Rejected findings are in the follow-up issue #1206.
+  - Accepted: correctness 1 (Critical), the delta spec states D-9 and the #1193 gap.
+  - Rejected under the floor: correctness 2, the sampled `has_part` against class constraints (#1206).
+  - Rejected under the floor: correctness 3, how-to and changelog omit cases resolved first (#1206).
+  - Rejected under the floor: correctness 4, cursor docstring omits the joins (#1206).
+  - Rejected under the floor: design 1, access checks copied into `member_source` (#1206).
+  - Rejected under the floor: design 2, shape of `head_graph` and `constructed` (#1206).
