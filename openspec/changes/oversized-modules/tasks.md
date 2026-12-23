@@ -194,6 +194,7 @@ files, 88 hits at planning). Like a move task, 3.6 lists many files whose edit i
   - Files: `rdf_persistence/api/entrypoints/kit.py`.
   - Steps: as the Trims paragraph, against the eight `Kit*` parts and `CallerSessions`.
   - Done when: measured about 443; the checked methods are listed.
+  - Checked on the part: `receive`, `tenant_iri`, `require`, `require_principal`, `require_aggregate`, `authorise`, `authorise_related`, `require_tenant_creator`, `restore_tenant`, `lookup`, `aggregates_with`, `caller_session` (measured 515, D-22).
 - [x] 4.3 Close stage 4 · D-9 · DEC-10
   - Files: `tests/unit/tooling/test_module_size.py`, `CHANGELOG.md`, `tests/audit/scenario-map.csv`.
   - Steps: `CEILINGS` keeps `kit.py` at the measured count with the reason beside it, and names
