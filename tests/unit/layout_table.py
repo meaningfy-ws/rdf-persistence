@@ -187,7 +187,12 @@ LAYOUT: tuple[Move, ...] = (
             "graph_reader",
         ),
     ),
-    *_rows("persistence", "adapters", "fuseki", created=("sparql_protocol", "oxigraph")),
+    *_rows(
+        "persistence",
+        "adapters",
+        "fuseki",
+        created=("sparql_protocol", "oxigraph", "oxigraph_query"),
+    ),
     *_rows(
         "migrations",
         "services",

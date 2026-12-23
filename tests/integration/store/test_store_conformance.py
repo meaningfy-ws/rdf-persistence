@@ -43,7 +43,9 @@ async def test_fuseki_conforms(case, store):
 
 
 @pytest.mark.spec(
-    "rp-aggregate-store", "The Oxigraph store passes the same contract", confidence="high"
+    "rp-aggregate-store",
+    "The Oxigraph store passes the same contract",
+    "the conformance suite on Oxigraph",
 )
 @pytest.mark.parametrize("case", CASES, ids=lambda case: case.__name__)
 async def test_oxigraph_conforms(case, oxigraph_store):

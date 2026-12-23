@@ -150,3 +150,13 @@
 - 2026-12-23 · D-10 · the default graph not being the union on the Fuseki test container is taken from
   the container files (`inventory.md`), not from a running container; `make test-containers` at the
   stage close runs both. Undo: query the running container.
+- 2026-12-23 · D-11 · `pyoxigraph` 0.5.13 sends outbound requests for `SERVICE` (query and update)
+  and `LOAD` (update), with no option to switch it off (builder's loopback probe) · accepted as a
+  documented risk, no code: the gated surface refuses `SERVICE` before `query_within`
+  (`core/domain/client_query.py`), update texts are the toolkit's, Fuseki attempts `SERVICE` too,
+  and an adapter builds and filters no SPARQL. Stage 3's `howto/serve.adoc` (task 3.6) says to
+  restrict the process's outbound network. Undo: a task that refuses such texts in the adapter.
+- 2026-12-23 · D-12 · a database's files live in `root/<name>/<generation>/`, not in `root/<name>`
+  itself (narrows D-1 and D-4) · `pyoxigraph` keys its directory lock by the path string, so after
+  a drop under a running query the name could not be created again and a half-made directory was
+  left listed (builder's probe, INV-3). Undo: flat layout, with a drop that waits for reads.

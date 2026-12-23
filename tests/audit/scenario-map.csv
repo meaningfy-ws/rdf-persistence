@@ -2145,6 +2145,29 @@ tests/integration/store/test_migration_requests.py::test_the_toolkits_two_to_thr
 tests/integration/store/test_migration_requests.py::test_the_value_moves_to_the_new_predicate,scenario,rp-schema-migrations,"Migrations run once, in order, and leave a tenant usable",a renamed slot,high,marker
 tests/integration/store/test_migration_requests.py::test_two_conditional_first_stamps_at_once_leave_one_stamp,requirement,rp-schema-migrations,Each database records the schema version its data follows,,high,marker
 tests/integration/store/test_migration_requests.py::test_two_runners_at_once_migrate_a_database_exactly_once,scenario,rp-schema-migrations,"Migrations run once, in order, and leave a tenant usable",a second start,high,marker
+tests/integration/store/test_oxigraph_concurrency.py::test_a_database_dropped_under_a_query_is_not_listed,scenario,rp-aggregate-store,An Oxigraph database is a directory,a dropped database is not listed,high,marker
+tests/integration/store/test_oxigraph_concurrency.py::test_a_second_process_is_refused_naming_the_directory,scenario,rp-aggregate-store,An Oxigraph database is a directory,a second process on the same directory,high,marker
+tests/integration/store/test_oxigraph_concurrency.py::test_an_update_that_waits_behind_a_drop_is_gone,requirement,rp-aggregate-store,An Oxigraph database is a directory,,high,marker
+tests/integration/store/test_oxigraph_concurrency.py::test_of_guarded_writers_on_one_version_exactly_one_applies,scenario,rp-aggregate-store,The Oxigraph store passes the same contract,two writers on one version,high,marker
+tests/integration/store/test_oxigraph_query_within.py::test_a_query_past_its_time_is_refused_and_the_next_is_answered,scenario,rp-aggregate-store,The Oxigraph store passes the same contract,a client query past its time,high,marker
+tests/integration/store/test_oxigraph_query_within.py::test_a_query_that_is_refused,requirement,rp-aggregate-store,The Oxigraph store passes the same contract,,medium,marker
+tests/integration/store/test_oxigraph_query_within.py::test_a_query_waits_for_a_slot_no_longer_than_its_time,scenario,rp-aggregate-store,The Oxigraph store passes the same contract,a client query past its time,high,marker
+tests/integration/store/test_oxigraph_query_within.py::test_rows_come_as_sparql_json_and_a_construction_as_turtle,requirement,rp-aggregate-store,The Oxigraph store passes the same contract,,medium,marker
+tests/integration/store/test_oxigraph_query_within.py::test_the_dataset_is_the_named_graphs_whatever_the_text_says,requirement,rp-aggregate-store,The Oxigraph store passes the same contract,,medium,marker
+tests/integration/store/test_oxigraph_store.py::test_a_create_that_fails_leaves_no_database,requirement,rp-aggregate-store,An Oxigraph database is a directory,,high,marker
+tests/integration/store/test_oxigraph_store.py::test_a_dropped_tree_is_not_listed_and_is_removed_on_entering,requirement,rp-aggregate-store,An Oxigraph database is a directory,,high,marker
+tests/integration/store/test_oxigraph_store.py::test_a_name_that_would_leave_the_root_is_refused,scenario,rp-aggregate-store,An Oxigraph database is a directory,a name that would leave the root,high,marker
+tests/integration/store/test_oxigraph_store.py::test_a_put_graph_that_fails_leaves_the_old_graph,requirement,rp-aggregate-store,An Oxigraph database is a directory,,high,marker
+tests/integration/store/test_oxigraph_store.py::test_a_second_adapter_on_the_root_lists_the_database,requirement,rp-aggregate-store,An Oxigraph database is a directory,,high,marker
+tests/integration/store/test_oxigraph_store.py::test_an_empty_directory_left_under_the_root_is_a_database,requirement,rp-aggregate-store,An Oxigraph database is a directory,,high,marker
+tests/integration/store/test_oxigraph_store.py::test_an_empty_directory_opens_as_one_store_for_every_adapter,requirement,rp-aggregate-store,An Oxigraph database is a directory,,high,marker
+tests/integration/store/test_oxigraph_store.py::test_create_list_and_drop_a_database,requirement,rp-aggregate-store,An Oxigraph database is a directory,,high,marker
+tests/integration/store/test_oxigraph_store.py::test_creating_an_existing_database_is_a_conflict,requirement,rp-aggregate-store,An Oxigraph database is a directory,,high,marker
+tests/integration/store/test_oxigraph_store.py::test_dropping_a_missing_database_is_not_found,requirement,rp-aggregate-store,An Oxigraph database is a directory,,high,marker
+tests/integration/store/test_oxigraph_store.py::test_malformed_nquads_are_refused_and_import_nothing,requirement,rp-aggregate-store,An Oxigraph database is a directory,,high,marker
+tests/integration/store/test_oxigraph_store.py::test_put_graph_replaces_a_graph_and_reads_it_back,requirement,rp-aggregate-store,An Oxigraph database is a directory,,high,marker
+tests/integration/store/test_oxigraph_store.py::test_putting_an_empty_graph_removes_the_graph,requirement,rp-aggregate-store,An Oxigraph database is a directory,,high,marker
+tests/integration/store/test_oxigraph_store.py::test_the_data_is_there_after_the_adapter_is_entered_again,scenario,rp-aggregate-store,An Oxigraph database is a directory,the data outlives the process,high,marker
 tests/integration/store/test_query_within_fuseki.py::test_a_list_of_graphs_is_answered_within_the_timeout,capability,rp-sparql-surface,,,medium,marker
 tests/integration/store/test_query_within_fuseki.py::test_a_query_past_its_timeout_is_refused_and_stops,capability,rp-sparql-surface,,,medium,marker
 tests/integration/store/test_query_within_fuseki.py::test_an_absent_database_is_gone,capability,rp-sparql-surface,,,medium,marker
@@ -2190,6 +2213,7 @@ tests/integration/store/test_session.py::test_two_adds_of_one_iri_give_one_succe
 tests/integration/store/test_session.py::test_two_editors_who_read_the_same_version_get_one_commit_and_one_conflict,scenario,rp-aggregate-store,Stale writes are refused,two editors,high,marker
 tests/integration/store/test_store_conformance.py::test_fuseki_a_guard_reads_a_graph_the_request_does_not_write,requirement,rp-aggregate-store,A dependent part is written only while its whole exists,,medium,marker
 tests/integration/store/test_store_conformance.py::test_fuseki_conforms,requirement,rp-aggregate-store,Several aggregates of one tenant commit atomically,,medium,marker
+tests/integration/store/test_store_conformance.py::test_oxigraph_conforms,scenario,rp-aggregate-store,The Oxigraph store passes the same contract,the conformance suite on Oxigraph,high,marker
 tests/integration/store/test_transaction.py::test_it01_replace_add_and_remove_commit_together,scenario,rp-aggregate-store,Several aggregates of one tenant commit atomically,adds and a remove together,high,marker
 tests/integration/store/test_transaction.py::test_it02_a_replaced_root_changed_meanwhile_refuses_everything,requirement,rp-aggregate-store,Several aggregates of one tenant commit atomically,,high,marker
 tests/integration/store/test_transaction.py::test_it03_a_unit_of_work_that_changes_a_and_adds_b_refuses_both_when_b_changed_meanwhile,scenario,rp-aggregate-store,Several aggregates of one tenant commit atomically,one root changed meanwhile,high,marker

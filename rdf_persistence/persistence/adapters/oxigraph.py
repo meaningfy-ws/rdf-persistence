@@ -5,43 +5,38 @@ import re
 import shutil
 import threading
 import uuid
-from collections.abc import Iterator
-from contextlib import contextmanager
+from collections.abc import Iterable, Sequence
+from functools import partial
 from io import BytesIO
 from pathlib import Path
-from typing import Self
+from typing import Self, cast
 
 import anyio.to_thread
 import pyoxigraph
-from rdflib import Graph
+from rdflib import Graph, URIRef
 from rdflib.query import Result
 
 from rdf_persistence.core.adapters.generated.rp_core_adapters import LogContext
 from rdf_persistence.core.adapters.telemetry import log_extra
 from rdf_persistence.core.domain.exceptions import (
-    BadQuery,
     Conflict,
     DatabaseGone,
     NotFound,
     StoreUnavailable,
 )
+from rdf_persistence.core.domain.sparql import Triple, fill, term, triples_block
+from rdf_persistence.persistence.adapters.oxigraph_query import answer_within, toolkit_errors
 
+DROP_GRAPH = "DROP SILENT GRAPH $graph"
+INSERT_GRAPH = "INSERT DATA { GRAPH $graph { $triples } }"
 # A letter or digit first and no separator, so a name is one plain directory under the root.
 DATABASE_NAME = re.compile(r"[A-Za-z0-9][A-Za-z0-9._-]*")
 DROPPED_PREFIX = ".dropped-"
+# The files of a database are in ``root / name / <generation>``. An empty ``root / name`` (a create
+# cut short) gets this one, the same for every process, so a second process still finds the lock.
+FIRST_GENERATION = "0"
 
 log = logging.getLogger(__name__)
-
-
-@contextmanager
-def _toolkit_errors() -> Iterator[None]:
-    """Map what the library and the disk raise to the toolkit's errors."""
-    try:
-        yield
-    except SyntaxError as error:
-        raise BadQuery("Oxigraph refused the text as malformed") from error
-    except (OSError, RuntimeError) as error:
-        raise StoreUnavailable(f"Oxigraph failed: {type(error).__name__}") from error
 
 
 def _remove_dropped(tree: Path) -> None:
@@ -58,7 +53,7 @@ def _remove_dropped(tree: Path) -> None:
 
 
 class OxigraphStore:
-    """A ``Store`` over ``pyoxigraph``, each database an embedded store in ``root / name``.
+    """A ``Store`` over ``pyoxigraph``, each database an embedded store under ``root / name``.
 
     One process holds a database at a time. Entering makes ``root`` and removes what an interrupted
     drop left; leaving releases every directory.
@@ -66,8 +61,10 @@ class OxigraphStore:
 
     db_system_name = "oxigraph"
 
-    def __init__(self, root: Path) -> None:
+    def __init__(self, root: Path, *, client_queries: int = 4) -> None:
+        """``client_queries`` is the number of client queries that may run at once."""
         self._root = root
+        self._slots = threading.BoundedSemaphore(client_queries)
         self._guard = threading.Lock()  # guards the two dicts and the opening of a directory
         self._stores: dict[str, pyoxigraph.Store] = {}
         self._write_locks: dict[str, threading.Lock] = {}
@@ -81,7 +78,7 @@ class OxigraphStore:
             self._stores.clear()
 
     def _enter(self) -> None:
-        with _toolkit_errors():
+        with toolkit_errors():
             self._root.mkdir(parents=True, exist_ok=True)
             for tree in self._root.glob(f"{DROPPED_PREFIX}*"):
                 _remove_dropped(tree)
@@ -104,7 +101,11 @@ class OxigraphStore:
                 raise DatabaseGone(f"no database {name}")
             if name not in self._stores:
                 try:
-                    self._stores[name] = pyoxigraph.Store(path)
+                    generation = next(
+                        (entry for entry in path.iterdir() if entry.is_dir()),
+                        path / FIRST_GENERATION,
+                    )
+                    self._stores[name] = pyoxigraph.Store(generation)
                 except OSError as error:
                     raise StoreUnavailable(f"Oxigraph cannot open {path}") from error
             return self._stores[name]
@@ -115,17 +116,52 @@ class OxigraphStore:
 
     def _query(self, dataset: str, sparql: str) -> Result:
         store = self._store(dataset)
-        with _toolkit_errors():
+        with toolkit_errors():
             answer = store.query(sparql)  # lazy: serialising is what evaluates it
-            if isinstance(answer, pyoxigraph.QueryTriples):
-                triples = answer.serialize(format=pyoxigraph.RdfFormat.N_TRIPLES)
-                result = Result("CONSTRUCT")
-                result.graph = Graph().parse(data=triples, format="nt")
-                return result
-            rows = BytesIO()
-            answer.serialize(rows, format=pyoxigraph.QueryResultsFormat.JSON)
+            try:
+                if isinstance(answer, pyoxigraph.QueryTriples):
+                    triples = answer.serialize(format=pyoxigraph.RdfFormat.N_TRIPLES)
+                    result = Result("CONSTRUCT")
+                    result.graph = Graph().parse(data=triples, format="nt")
+                    return result
+                rows = BytesIO()
+                answer.serialize(rows, format=pyoxigraph.QueryResultsFormat.JSON)
+            finally:
+                del answer  # as in _query_within
         rows.seek(0)
         return Result.parse(rows, format="json")
+
+    async def query_within(  # noqa: PLR0913 - the port of D-3: the text, its dataset and the three limits
+        self,
+        dataset: str,
+        sparql: str,
+        *,
+        graphs: Sequence[str],
+        accept: str,
+        timeout_seconds: int,
+        max_bytes: int,
+    ) -> tuple[bytes, str]:
+        """Run a client's read with the dataset ``graphs`` names, whatever the text says.
+
+        A query that produces rows stops at its next write past the time; one that produces nothing
+        until its end cannot be stopped: it is refused at the time, runs on and keeps its slot.
+
+        Raises:
+            ValueError: ``graphs`` is empty, or ``accept`` names no format of the library.
+            DatabaseGone, StoreUnavailable: As ``query``.
+            BadQuery: The text does not parse, or its answer does not fit ``accept``.
+            QueryRefused: The query ran past ``timeout_seconds`` or its answer past ``max_bytes``.
+        """
+        self._path(dataset)
+        return await answer_within(
+            self._slots,
+            partial(self._store, dataset),
+            sparql,
+            graphs=graphs,
+            accept=accept,
+            timeout_seconds=timeout_seconds,
+            max_bytes=max_bytes,
+        )
 
     async def update(self, dataset: str, sparql: str) -> None:
         self._path(dataset)
@@ -135,26 +171,60 @@ class OxigraphStore:
         # The store is looked up under the lock: a write that waited behind a drop finds no directory.
         with self._write_lock(dataset):
             store = self._store(dataset)
-            with _toolkit_errors():
+            with toolkit_errors():
                 store.update(sparql)
+
+    async def put_graph(self, dataset: str, graph_iri: URIRef, graph: Graph) -> None:
+        # One request, so one transaction: a reader never sees the graph half replaced.
+        target = term(graph_iri)
+        text = fill(DROP_GRAPH, graph=target)
+        if len(graph):
+            text = f"{text} ; {fill(INSERT_GRAPH, graph=target, triples=triples_block(cast(Iterable[Triple], graph)))}"
+        await self.update(dataset, text)
+
+    async def export_quads(self, dataset: str) -> bytes:
+        self._path(dataset)
+        return await anyio.to_thread.run_sync(self._export, dataset)
+
+    def _export(self, dataset: str) -> bytes:
+        store = self._store(dataset)
+        with toolkit_errors():
+            # bytes whenever no output is given
+            return cast(bytes, store.dump(format=pyoxigraph.RdfFormat.N_QUADS))
+
+    async def import_quads(self, dataset: str, nquads: bytes) -> None:
+        self._path(dataset)
+        await anyio.to_thread.run_sync(self._import, dataset, nquads)
+
+    def _import(self, dataset: str, nquads: bytes) -> None:
+        with self._write_lock(dataset):
+            store = self._store(dataset)
+            with toolkit_errors():
+                store.load(nquads, format=pyoxigraph.RdfFormat.N_QUADS)
 
     async def create_dataset(self, name: str) -> None:
         await anyio.to_thread.run_sync(self._create, name, self._path(name))
 
     def _create(self, name: str, path: Path) -> None:
-        with self._guard, _toolkit_errors():
+        with self._guard, toolkit_errors():
             try:
                 path.mkdir()
             except FileExistsError as error:
                 raise Conflict(f"the database {name} exists") from error
-            self._stores[name] = pyoxigraph.Store(path)
+            try:
+                # A new path each time: the library locks a path while any object of it is held,
+                # so a dropped database still being read would block its name.
+                self._stores[name] = pyoxigraph.Store(path / uuid.uuid4().hex)
+            except (OSError, RuntimeError):
+                shutil.rmtree(path, ignore_errors=True)  # no half-made database stays listed
+                raise
 
     async def drop_dataset(self, name: str) -> None:
         await anyio.to_thread.run_sync(self._drop, name, self._path(name))
 
     def _drop(self, name: str, path: Path) -> None:
         dropped = self._root / f"{DROPPED_PREFIX}{uuid.uuid4()}"
-        with self._write_lock(name), self._guard, _toolkit_errors():
+        with self._write_lock(name), self._guard, toolkit_errors():
             if not path.is_dir():
                 raise NotFound(f"no database {name}")
             self._stores.pop(name, None)
@@ -165,7 +235,7 @@ class OxigraphStore:
         return await anyio.to_thread.run_sync(self._list)
 
     def _list(self) -> list[str]:
-        with _toolkit_errors():
+        with toolkit_errors():
             return sorted(
                 path.name
                 for path in self._root.iterdir()
