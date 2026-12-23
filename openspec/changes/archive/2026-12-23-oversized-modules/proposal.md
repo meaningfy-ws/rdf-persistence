@@ -197,6 +197,10 @@ The reasoning of OQ-4, kept for the record:
 - New tests: one face test for each of the six faces; the existing `test_session_face.py` and
   `test_api_faces.py` are extended, not replaced.
 
+**As delivered** (archive, 2026-12-23; PRs #1202, #1204, #1207, #1209, #1212): `session.py` is
+listed at 493 lines, not about 325 (D-16, D-19), and `kit.py` at 515 (D-22). The sentences of the
+delegates were not all moved into the parts, which had no room for them.
+
 ## Capabilities
 
 ### New Capabilities
@@ -205,7 +209,9 @@ The reasoning of OQ-4, kept for the record:
 
 ### Modified Capabilities
 
-- `rp-package-boundaries`: ADDED "An oversized service module lives in parts behind its face".
+- `rp-package-boundaries`: ADDED "An oversized service module lives in parts behind its face";
+  MODIFIED "A session's concerns live in their own modules behind one face" (added at the archive,
+  D-28).
   `rp-developer-checks` is not modified: `split-the-themes` (archived) merged its text of "A module
   holds at most 300 lines", and this change adds nothing to that requirement.
 
