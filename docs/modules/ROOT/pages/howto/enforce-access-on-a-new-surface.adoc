@@ -56,7 +56,8 @@ hand-built caller drops it, so the service would act with its user's full rights
 
 == 3. Map the core's refusals
 
-The core raises four errors that a surface turns into its own answers, as REST does in
+The core raises four errors that a surface turns into its own answers. REST looks each one up in
+`ERROR_KINDS` (`api/entrypoints/problem_kinds.py`) and writes the answer in
 `api/entrypoints/problems.py`:
 
 [cols="2,2,2",options="header"]
