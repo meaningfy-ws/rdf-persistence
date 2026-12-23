@@ -1,8 +1,4 @@
-"""The query of a listing (PD-15) and its answer.
-
-The plan becomes one ``CONSTRUCT`` that returns the triples of the page's aggregates and the size
-of the whole listing; the answer is read back into the aggregates of the page, in order.
-"""
+"""The query of a listing (PD-15): one ``CONSTRUCT`` of the page's triples and the total, and its answer."""
 
 from collections import defaultdict
 
@@ -77,6 +73,7 @@ _RULE = (
 )
 # A member counts only when its own graph is not hidden, however it is a member.
 _OWN_GRAPH = "$branches FILTER (IRI(CONCAT(STR(?root), $suffix)) NOT IN ($hidden))"
+_HELD = "held"  # the side that keeps its members; the other is "excluded"
 
 
 def plan_targets(plan: ListPlan) -> SparqlTerm:
@@ -148,8 +145,12 @@ def _joined_members(
     )
     if not sources.join_structure:
         return found
-    structure = term_list(map(URIRef, sources.join_structure))
-    return join([found, fragment("FILTER (?root NOT IN ($structure))", structure=structure)])
+    structure = [URIRef(iri) for iri in sources.join_structure]
+    if side == _HELD:  # Fuseki answers this MINUS at once, a NOT IN of 1,000 IRIs never
+        roots = join(map(term, structure))
+        return fragment("{ $found MINUS { VALUES ?root { $roots } } }", found=found, roots=roots)
+    # excluded stays: under NOT EXISTS a MINUS may not see ?root
+    return join([found, fragment("FILTER (?root NOT IN ($left))", left=term_list(structure))])
 
 
 def _membership_parts(registry: URIRef, plan: ListPlan) -> list[SparqlTerm]:
@@ -163,7 +164,7 @@ def _membership_parts(registry: URIRef, plan: ListPlan) -> list[SparqlTerm]:
     hidden = plan.hidden_graphs or []
     joined = []
     if plan.held_join is not None:
-        found = _joined_members("held", registry, plan.held_join, hidden)
+        found = _joined_members(_HELD, registry, plan.held_join, hidden)
         joined.append(found or _asked_roots([]))
     if plan.excluded_join and (
         left := _joined_members("excluded", registry, plan.excluded_join, hidden)
@@ -281,11 +282,10 @@ def _by_listed_graph(answer: Graph) -> defaultdict[str, Graph]:
 def items_of(answer: Graph, plan: ListPlan) -> list[tuple[URIRef, Graph]]:
     """The aggregates of the page with their triples, in the order of the listing.
 
-    The query selects the page but returns triples, which carry no order, so the order is rebuilt:
-    by IRI, then by the sort slot's smallest value with the IRI breaking ties. Each item is the
-    aggregate's root and its triples, the statements about its graph included. A triple belongs to
-    the aggregate whose graph the query found its subject in (``listedIn``, PD-7), whatever the
-    subject's IRI looks like.
+    Triples carry no order, so it is rebuilt: by IRI, then by the sort slot's smallest value with
+    the IRI breaking ties. An item is a root and its triples, the statements about its graph
+    included. A triple belongs to the aggregate whose graph the query found its subject in
+    (``listedIn``, PD-7), whatever the subject's IRI looks like.
     """
     roots = {
         str(root_of_graph(s)) for s, p, _ in answer if p == v.VERSION and isinstance(s, URIRef)

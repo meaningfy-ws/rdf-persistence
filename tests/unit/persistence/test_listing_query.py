@@ -1123,26 +1123,28 @@ def test_several_sources_are_one_join(view, membership, present, absent):
     prepareQuery(listing_query(_REGISTRY, plan.model_copy(update=membership)))
 
 
-STRUCTURE = f"FILTER (?root NOT IN (<{SHELF_B}>))"
-
-
 @pytest.mark.spec("rp-service-api", JOINED, "a deep listing of collections")
 @pytest.mark.parametrize(
     ("side", "expected"),
     [
-        ("held_join", f"{_held(_has_part('held', SHELF_A))} {STRUCTURE}"),
+        # grouped with MINUS: Fuseki never answers a NOT IN of 1,000 sub-collections in time
+        (
+            "held_join",
+            f"{{ {_held(_has_part('held', SHELF_A))} MINUS {{ VALUES ?root {{ <{SHELF_B}> }} }} }}",
+        ),
         (
             "excluded_join",
-            f"FILTER NOT EXISTS {{ {_held(_has_part('excluded', SHELF_A))} {STRUCTURE} }}",
+            f"FILTER NOT EXISTS {{ {_held(_has_part('excluded', SHELF_A))} "
+            f"FILTER (?root NOT IN (<{SHELF_B}>)) }}",
         ),
     ],
     ids=["held", "excluded"],
 )
-def test_the_structure_of_a_join_is_filtered_out_after_its_branches(view, side, expected):
+def test_the_structure_of_a_join_is_left_out_after_its_branches(view, side, expected):
     join = MemberJoin(join_sources=[_plain(SHELF_A)], join_structure=[SHELF_B])
     text = _patterns(view, hidden_graphs=[HIDDEN], **{side: join})
-    assert text.count(expected) == 1, "the filter follows the branches, inside the join"
-    assert text.count("?root NOT IN") == 1, "one structure filter"
+    assert text.count(expected) == 1, "left out after the branches, inside the join"
+    assert text.count(SHELF_B) == 1, "the structure is named once"
 
 
 def _answer(stamps: dict[int, tuple[datetime, datetime | None]]) -> Graph:

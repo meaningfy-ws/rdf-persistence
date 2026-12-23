@@ -150,3 +150,7 @@
   listed its members, which `members(deep=True)` does not. The level walk now carries the guard's
   hidden graphs, as `find` does. This departs from D-2 ("it adds no hidden graph"); DEC-3 wins.
   Recommendation: keep. Undo: none that keeps INV-2.
+- D-20 · 2026-12-23 · a deep held page over 1,000 sub-shelves answered 503, where the member-list
+  form before stage 4 answered 200. Fuseki does not finish `FILTER (?root NOT IN (1,000 IRIs))` on
+  joined members, so the held side leaves the structure out with a grouped `MINUS`; this departs
+  from D-2. The excluded side is unchanged. Recommendation: keep. Undo: revert that commit.
