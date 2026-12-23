@@ -99,7 +99,8 @@ Each rests on the recommendation of a question the owner has not yet answered
 
 ### Modified Capabilities
 
-- `rp-package-boundaries`: MODIFIED "Themes import in one order".
+- `rp-package-boundaries`: MODIFIED "Themes import in one order"; ADDED "Each collaboration feature
+  has a theme of its own".
 - `rp-generation`: MODIFIED "Each domain module is generated in its theme".
 
 ## Impact
