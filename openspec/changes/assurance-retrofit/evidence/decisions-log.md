@@ -5,3 +5,11 @@
 2026-12-23 · assurance-retrofit · DEC-16, first in the roadmap · owner: "prioritise this upgrade"
 2026-12-23 · assurance-retrofit · GitNexus impact read from an index 606 commits behind · a reindex needs the coordinator's slot
 2026-12-23 · architecture-records-adoption · planned and delivered after this change · owner: "plan and deliver the second epic too"
+2026-12-23 · assurance-retrofit · closing round · answered · taken by the lead on the owner's standing order: "accept all your recommendations"; "when the plan is gated, start delivering it stage by stage, use the bot to lead the process"
+2026-12-23 · assurance-retrofit · Q1 gate gaps · none, nothing to decide
+2026-12-23 · assurance-retrofit · Q2 RISK-1 · accepted, mitigated by the suites
+2026-12-23 · assurance-retrofit · Q3 RISK-2 and RISK-3 · accepted; the lead splits a theme if needed
+2026-12-23 · assurance-retrofit · Q4 RISK-4 · accepted; behaviour unchanged
+2026-12-23 · assurance-retrofit · Q5 RISK-5 · accepted as a known limit; changing the commit protocol is out of scope and would need the owner
+2026-12-23 · assurance-retrofit · Q6 merge policy · yes: the lead merges each stage PR into develop after review and green CI
+2026-12-23 · assurance-retrofit · Q7 libraries · yes: icontract==2.7.3 at runtime, fermut==0.10.0 for the trial only
