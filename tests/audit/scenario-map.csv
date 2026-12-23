@@ -6456,6 +6456,7 @@ tests/unit/persistence/test_listing_query.py::test_the_query_is_one_construct_wi
 tests/unit/persistence/test_listing_query.py::test_the_query_with_a_membership_is_valid_sparql,requirement,rp-service-api,A listing filters by the collections that hold its aggregates,,high,marker
 tests/unit/persistence/test_listing_query.py::test_the_resolved_membership_joins_the_patterns_of_the_listing,requirement,rp-service-api,A listing filters by the collections that hold its aggregates,,high,marker
 tests/unit/persistence/test_listing_query.py::test_the_sort_value_is_the_slots_value_or_the_graphs_stamp,requirement,rp-service-api,A listing sorts by an aggregate's creation and modification times,,high,marker
+tests/unit/persistence/test_listing_query.py::test_the_summary_joins_the_page_roots_to_the_registry_by_their_owner_first,none,,,,none,design decision D-10; marker
 tests/unit/persistence/test_listing_query.py::test_the_triples_of_a_page_are_split_by_aggregate_with_their_parts,requirement,rp-service-api,Listings are filtered and paged,,high,marker
 tests/unit/persistence/test_loading.py::test_a_broken_file_is_refused_with_the_parsers_message_and_nothing_is_sent,scenario,rp-aggregate-store,RDF files load into a graph of their own,a broken file,high,marker
 tests/unit/persistence/test_loading.py::test_a_commit_of_the_loaded_graph_keeps_its_registry_entry_and_listing,requirement,rp-aggregate-store,An aggregate's loaded graphs can be listed,,high,marker
