@@ -51,7 +51,7 @@ class World:
 
     async def pending(self) -> int:
         async with self.service.kit.session(self.iri, ADA) as session:
-            return len(await session.pending_activities())
+            return len(await session.outbox.pending_activities())
 
 
 def report(suspect: str, size: int, timing: Timing) -> None:

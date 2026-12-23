@@ -33,7 +33,7 @@ xref:howto/iri-policy.adoc#activity-iris[IRI policy]. Under the default policy t
 keeps the id as it is. Under an `activity_template` such as `{tenant}/activity/{id}` the record, the
 observers and the event stream get `<tenant>/activity/<uuid>`, with the same UUID. A handler that
 stores the id (in an aggregate, or in a slot of a later command) asks the session for the placed
-one, `work.session.activity_iri(cmd.id)`, which raises `ValueError` for an id that is no activity
+one, `work.session.outbox.activity_iri(cmd.id)`, which raises `ValueError` for an id that is no activity
 id of this tenant. The logs of the bus show the provisional id; the record holds the placed one.
 
 A *handler* is an async function that carries a command out. It gets the command and a `Work`

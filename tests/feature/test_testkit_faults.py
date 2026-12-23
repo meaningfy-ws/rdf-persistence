@@ -71,7 +71,7 @@ class Faults:
         """The activities of the tenant that wait to be relayed."""
         tenancy = self.kit.tenancy
         async with tenancy.tenant_session(self.scene.tenant_iri, tenancy.toolkit) as session:
-            return {iri for iri, _ in await session.pending_activities()}
+            return {iri for iri, _ in await session.outbox.pending_activities()}
 
     async def relayed(self, activity: str) -> bool:
         """Whether the activity carries a ``relayed_at``."""

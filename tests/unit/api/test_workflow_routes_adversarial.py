@@ -135,7 +135,7 @@ async def test_no_generic_route_reads_replaces_or_deletes_a_transition(policy):
         answers = [(r.status_code, problem_of(r).type) for r in responses]
         assert answers == [(404, f"{PROBLEMS}not-found")] * 5, f"every route answers 404: {answers}"
         async with service.kit.session(scene.tenant_iri, principal_of("ada")) as session:
-            kept = await session.activities(v.TRANSITION, v.USED, URIRef(scene.book_iri))
+            kept = await session.outbox.activities(v.TRANSITION, v.USED, URIRef(scene.book_iri))
         assert_isomorphic(kept[scene.record_iri], stored)
 
 
@@ -162,7 +162,9 @@ async def a_record(service: ToyService, scene: Scene) -> tuple[str, Graph]:
         )
         [record] = await moves.transitions(scene.book_iri)
         scene.record_iri = record.id
-        stored = (await session.activities(v.TRANSITION, v.USED, URIRef(scene.book_iri)))[record.id]
+        stored = (await session.outbox.activities(v.TRANSITION, v.USED, URIRef(scene.book_iri)))[
+            record.id
+        ]
         return record.id.removeprefix("urn:uuid:"), stored
 
 
@@ -185,6 +187,6 @@ async def test_the_generic_delete_of_a_book_keeps_its_transitions_and_removes_it
     )
     assert gone.status_code == 204, gone.text
     async with scene.service.kit.session(scene.tenant_iri, principal_of("ada")) as session:
-        kept = await session.activities(v.TRANSITION, v.USED, URIRef(scene.book_iri))
+        kept = await session.outbox.activities(v.TRANSITION, v.USED, URIRef(scene.book_iri))
         assert list(kept) == [scene.record_iri], "the transition is kept"
         assert await session.graphs_with(v.HAS_TARGET, URIRef(scene.book_iri)) == {}, "no comment"

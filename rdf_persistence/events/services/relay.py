@@ -178,7 +178,7 @@ class Relay:
             )
 
     async def _drain(self, session: Session, tenant: str, offers: bool) -> None:
-        for iri, activity in chain_order(self._decoded(await session.pending_activities())):
+        for iri, activity in chain_order(self._decoded(await session.outbox.pending_activities())):
             if isinstance(activity, Exception):
                 # a validation error's traceback would print the record's values
                 trace = None if isinstance(activity, ValidationError) else activity
@@ -194,11 +194,11 @@ class Relay:
                         )
                     ),
                 )
-                await session.mark_failed(iri)
+                await session.outbox.mark_failed(iri)
             elif not await self._publish(tenant, activity):
                 return
             else:
-                await session.mark_relayed(iri)
+                await session.outbox.mark_relayed(iri)
                 if offers and self._hub is not None:
                     self._hub.offer(tenant, activity)
 

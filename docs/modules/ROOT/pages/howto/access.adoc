@@ -319,8 +319,8 @@ caller's request. Inside a block the guard checks nothing. Three consequences fo
   so the handler is not checked. Queue it with `Work.send` instead: the bus runs a queued command
   after the observer's block has closed, under the collaboration's checked session. An observer must
   not act on a caller's request.
-* `Session.load_graph`, `Session.mark_relayed` and `Session.mark_failed` check at most the read of
-  one IRI, and `mark_relayed` and `mark_failed` take any activity IRI. They are for toolkit and
+* `Session.load_graph`, `Session.outbox.mark_relayed` and `Session.outbox.mark_failed` check at most
+  the read of one IRI, and `mark_relayed` and `mark_failed` take any activity IRI. They are for toolkit and
   consumer code, such as a relay; never call them with an IRI that came from a caller's data.
 
 == Grant and prohibit

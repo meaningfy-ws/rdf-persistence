@@ -105,8 +105,8 @@ async def relay(store, database: str, iri: str, at: str, iris: Iris) -> None:
 )
 async def test_a_served_commit_records_its_activity_at_the_placed_iri(session):  # IT-A1
     await add_book(session, 1, FIRST)
-    assert await session.is_recorded(placed(FIRST)), "the placed IRI is recorded"
-    assert not await session.is_recorded(f"urn:uuid:{FIRST}"), "the provisional IRI is not"
+    assert await session.outbox.is_recorded(placed(FIRST)), "the placed IRI is recorded"
+    assert not await session.outbox.is_recorded(f"urn:uuid:{FIRST}"), "the provisional IRI is not"
 
 
 async def test_a_second_commit_of_a_command_with_the_same_uuid_is_refused_and_writes_nothing(
@@ -133,6 +133,6 @@ async def test_relayed_since_the_placed_iri_returns_the_later_activity(
     await add_book(session, 2, SECOND)
     await relay(store, database, placed(FIRST), "2026-11-15T10:00:00Z", iris)
     await relay(store, database, placed(SECOND), "2026-11-15T10:00:01Z", iris)
-    found = await session.relayed_since(placed(FIRST), WEEK, NOW)
+    found = await session.outbox.relayed_since(placed(FIRST), WEEK, NOW)
     assert found is not None, "the first activity is known and relayed"
     assert [iri for iri, _ in found] == [placed(SECOND)], "the later activity, not the first"

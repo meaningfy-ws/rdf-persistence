@@ -65,6 +65,7 @@ class FakeSession:
 
     def __init__(self, found: list[Activity] | None, during: Callable[[], None] = lambda: None):
         self.found, self.during, self.asked = found, during, []
+        self.outbox = self
 
     async def relayed_since(self, iri, window, now):
         self.asked.append((iri, window, now))

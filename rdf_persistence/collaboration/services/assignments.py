@@ -174,7 +174,9 @@ class Assignments:
         self._policy.decide(self._caller, self._access, iri, Action.READ)
         if not await self._session.heads([iri]):  # an aggregate that is not stored has no changes
             raise NotFound(f"no graph for {iri}")
-        return await activities_about(self._session, self._mapper, Assignment, v.ASSIGNMENT, iri)
+        return await activities_about(
+            self._session.outbox, self._mapper, Assignment, v.ASSIGNMENT, iri
+        )
 
     async def release_unreadable(self) -> None:
         """Release, on every aggregate under a workflow, the assignees who may no longer read it.

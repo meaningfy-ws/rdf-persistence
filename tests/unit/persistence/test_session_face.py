@@ -114,11 +114,6 @@ SESSION_FACE = {
             ("catalogue", K, "None"),
         ),
     ),
-    "activities": (
-        "async method",
-        (SELF, ("type_iri", P, REQ), ("predicate", P, REQ), ("obj", P, REQ), ("entity", K, "None")),
-    ),
-    "activity_iri": ("method", (SELF, ("command_id", P, REQ))),
     "add_graph": (
         "async method",
         (
@@ -143,8 +138,6 @@ SESSION_FACE = {
     "graphs_with": ("async method", (SELF, ("predicate", P, REQ), ("obj", P, "None"))),
     "guard": ("property", ()),
     "heads": ("async method", (SELF, ("iris", P, REQ))),
-    "history": ("async method", (SELF, ("iri", P, REQ), ("limit", K, REQ), ("offset", K, REQ))),
-    "is_recorded": ("async method", (SELF, ("activity_iri", P, REQ))),
     "key_duplicates": ("async method", (SELF,)),
     "load_graph": (
         "async method",
@@ -152,8 +145,6 @@ SESSION_FACE = {
     ),
     "loaded_graph": ("async method", (SELF, ("iri", P, REQ), ("graph_iri", P, REQ))),
     "loaded_graphs": ("async method", (SELF, ("iri", P, REQ))),
-    "mark_failed": ("async method", (SELF, ("iri", P, REQ))),
-    "mark_relayed": ("async method", (SELF, ("iri", P, REQ))),
     "matches": (
         "async method",
         (SELF, ("iri", P, REQ), ("class_iri", P, REQ), ("conditions", P, REQ)),
@@ -164,13 +155,9 @@ SESSION_FACE = {
     "not_aggregates": ("method", (SELF, ("iris", P, REQ))),
     "now": ("method", (SELF,)),
     "page": ("async method", (SELF, ("plan", P, REQ))),
-    "pending_activities": ("async method", (SELF,)),
+    "outbox": ("property", ()),  # oversized-modules 3.5: the eight activity delegates went (DEC-9)
     "principal": ("property", ()),
     "referrer_rows": ("async method", (SELF, ("iri", P, REQ))),
-    "relayed_since": (
-        "async method",
-        (SELF, ("iri", P, REQ), ("window", P, REQ), ("now", P, REQ)),
-    ),
     "remove": (
         "async method",
         (
@@ -289,9 +276,35 @@ def test_open_session_is_not_re_exported_by_the_session_module():
 @pytest.mark.spec(
     "rp-package-boundaries", "A session's concerns live in their own modules behind one face"
 )
-def test_session_records_40_public_members():
-    """Accept: 34 ``Session`` members of B4 plus ``guard`` and ``assignees`` (enforcement-in-the-core), ``completed`` (fine-grained-access D-5), ``database`` (file-routes-per-class D-9) and ``history`` (model-extension D-6), ``__init__`` apart."""
-    assert len([n for n in SESSION_FACE if n != "__init__"]) == 40, "the literal lost a member"
+def test_session_records_33_public_members():
+    """Accept: 34 ``Session`` members of B4 plus ``guard`` and ``assignees`` (enforcement-in-the-core), ``completed`` (fine-grained-access D-5), ``database`` (file-routes-per-class D-9) and ``outbox``, less the outbox's eight (oversized-modules DEC-9, ``history`` of model-extension D-6 among them), ``__init__`` apart."""
+    assert len([n for n in SESSION_FACE if n != "__init__"]) == 33, "the literal lost a member"
+
+
+OUTBOX_NAMES = (
+    "activities",
+    "history",
+    "pending_activities",
+    "relayed_since",
+    "mark_relayed",
+    "mark_failed",
+    "activity_iri",
+    "is_recorded",
+)
+
+
+@pytest.mark.spec(
+    "rp-package-boundaries",
+    "An oversized service module lives in parts behind its face",
+    "the outbox is read through its part",
+)
+@pytest.mark.parametrize("name", OUTBOX_NAMES)
+def test_the_outbox_is_read_through_its_part(name):
+    session = Session(
+        None, database="t", tenant_iri="https://example.org/t", principal=None, clock=None
+    )
+    assert callable(getattr(session.outbox, name)), f"session.outbox has no {name}"
+    assert not hasattr(Session, name), f"Session still has {name}"
 
 
 def _planted(change: str):

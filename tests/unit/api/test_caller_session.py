@@ -126,7 +126,7 @@ async def test_tc246_the_replay_leaves_out_the_event_of_a_hidden_book(
         await put(scene, scene.book, one, "Two")
         await put(scene, emma, emma_etag, "Emma 2")
         async with kit.session(scene.tenant_iri, kit.tenancy.toolkit.id) as session:
-            made = [iri for iri, _ in await session.pending_activities()]
+            made = [iri for iri, _ in await session.outbox.pending_activities()]
     await kit.relay.run_once()
     anchor, *after = made
     before = reaches_of(spans).count("caller")  # the puts above also ran in checked sessions
