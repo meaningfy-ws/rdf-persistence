@@ -244,7 +244,7 @@ GitNexus `impact`: the one existing symbol of the package that is edited is the 
   RISK-2 · RISK-4 · RISK-6 · RISK-10 · small 0
   - Files: `docs/modules/ROOT/pages/howto/serve.adoc` (wiring `OxigraphStore(root)`; one process
     per root; a client query past its time and `client_queries`; open stores are kept; backup is
-    a tenant dump; the `<0.6` pin; Linux and macOS; outbound `SERVICE` and `LOAD`, D-11; the 128 KiB client text limit, D-17), `docs/modules/ROOT/pages/howto/tenant-stores.adoc`
+    a tenant dump; the `<0.6` pin; Linux and macOS; outbound `SERVICE` and `LOAD`, D-11; the 128 KiB client text limit, D-17; a triple shared by several graphs counted once per graph, D-19, which the public name of task 3.1 waits for), `docs/modules/ROOT/pages/howto/tenant-stores.adoc`
     (Oxigraph as a named store beside Fuseki), `docs/modules/ROOT/pages/reference/telemetry.adoc`
     (`:52`, `oxigraph`). Each `:page-checked:` moves.
   - Done when: `make check-docs` green.

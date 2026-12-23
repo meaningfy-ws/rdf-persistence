@@ -181,3 +181,8 @@
 - 2026-12-23 · D-18 · open, with the owner (RISK-3): a triple held in two of `graphs` is answered
   once by Fuseki (`COUNT(*)` 1) and twice by Oxigraph (`COUNT(*)` 2) in `query_within`; no
   adapter-only way in `pyoxigraph` 0.5.13.
+- 2026-12-23 · D-19 · closes D-18: the owner accepted the recommendation · merge stage 1 as it is,
+  state the `COUNT(*)` difference in the port docstring and the spec delta, let stage 2 go on, and
+  claim the public name (stage 3, task 3.1) only once the difference is stated in the docs. The
+  upstream issue is drafted in `upstream-pyoxigraph-issue.md`, not filed: that needs the owner's
+  yes. Undo: hold the EPIC until upstream deduplicates.
