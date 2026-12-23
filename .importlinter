@@ -364,6 +364,7 @@ layers =
     rdf_persistence.collaboration.services.collection_cascade
     rdf_persistence.collaboration.services.collection_reads
     rdf_persistence.access.services.access
+    rdf_persistence.persistence.services.session_open
     rdf_persistence.persistence.services.session
     rdf_persistence.persistence.services.transaction
     rdf_persistence.persistence.services.session_parts
@@ -390,6 +391,7 @@ ignore_imports =
 name = the session and the activity shape never import the mapper, which imports the session (message-bus PD-6)
 type = forbidden
 source_modules =
+    rdf_persistence.persistence.services.session_open
     rdf_persistence.persistence.services.session
     rdf_persistence.persistence.services.transaction
     rdf_persistence.persistence.services.session_parts
@@ -845,8 +847,9 @@ forbidden_modules =
     rdf_persistence.*.adapters
     rdf_persistence.tenancy.services.tenancy
     rdf_persistence.persistence.services.session
+    rdf_persistence.persistence.services.session_open
 ignore_imports =
-    rdf_persistence.api.entrypoints.mcp_catalogue -> rdf_persistence.access.adapters.generated.**
+    rdf_persistence.api.entrypoints.mcp_catalogue ->rdf_persistence.access.adapters.generated.**
     rdf_persistence.api.entrypoints.mcp_calls -> rdf_persistence.access.adapters.generated.**
     rdf_persistence.api.entrypoints.mcp_server -> rdf_persistence.core.adapters.generated.rp_core_adapters
     rdf_persistence.api.entrypoints.mcp_server -> rdf_persistence.core.adapters.telemetry
@@ -886,8 +889,9 @@ forbidden_modules =
     rdf_persistence.*.adapters
     rdf_persistence.tenancy.services.tenancy
     rdf_persistence.persistence.services.session
+    rdf_persistence.persistence.services.session_open
 ignore_imports =
-    rdf_persistence.api.entrypoints.sparql_routes -> rdf_persistence.access.adapters.generated.**
+    rdf_persistence.api.entrypoints.sparql_routes ->rdf_persistence.access.adapters.generated.**
     rdf_persistence.api.entrypoints.surface_reads -> rdf_persistence.access.adapters.generated.**
     rdf_persistence.api.entrypoints.graphql_calls -> rdf_persistence.access.adapters.generated.**
     rdf_persistence.api.entrypoints.graphql_routes -> rdf_persistence.access.adapters.generated.**

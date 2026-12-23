@@ -17,7 +17,8 @@ from rdf_persistence.core.domain.generated.rp_core import Principal
 from rdf_persistence.core.domain.sparql import fill, term
 from rdf_persistence.iris.services.generated.rp_iris_services import IriPolicy
 from rdf_persistence.iris.services.iris import Iris
-from rdf_persistence.persistence.services.session import Session, open_session
+from rdf_persistence.persistence.services.session import Session
+from rdf_persistence.persistence.services.session_open import open_session
 from rdf_persistence.provenance.services.provenance import Served
 from rdf_persistence.schema.services import vocabulary as v
 from rdf_persistence.testkit import assert_isomorphic

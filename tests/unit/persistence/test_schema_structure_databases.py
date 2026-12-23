@@ -11,7 +11,7 @@ from rdf_persistence.core.domain.generated.rp_core import DatabaseKind, Principa
 from rdf_persistence.iris.domain.layout import graph_iri
 from rdf_persistence.iris.services.iris import Iris
 from rdf_persistence.persistence.services.listing import Listings
-from rdf_persistence.persistence.services.session import open_session
+from rdf_persistence.persistence.services.session_open import open_session
 from rdf_persistence.schema.services.schema import load_schema
 from rdf_persistence.schema.services.schema_roots import database_of, iri_type_of, served_roots
 from rdf_persistence.schema.services.served_structure import iri_types, root_class_iris

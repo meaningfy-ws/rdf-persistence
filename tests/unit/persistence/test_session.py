@@ -5,7 +5,7 @@ import pytest
 
 from rdf_persistence.core.domain.generated.rp_core import Principal
 from rdf_persistence.persistence.adapters.fuseki import FusekiStore
-from rdf_persistence.persistence.services.session import open_session
+from rdf_persistence.persistence.services.session_open import open_session
 
 pytestmark = pytest.mark.spec("rp-iri-policy", "Only IRIs the policy would mint are accepted")
 

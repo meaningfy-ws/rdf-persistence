@@ -113,7 +113,15 @@ class Outbox:
     async def activities(
         self, type_iri: URIRef, predicate: URIRef, obj: URIRef, *, entity: URIRef | None = None
     ) -> dict[str, Graph]:
-        """The activities typed ``type_iri`` that have the statement ``(activity, predicate, obj)``."""
+        """The activities typed ``type_iri`` that have the statement ``(activity, predicate, obj)``.
+
+        With ``entity``, only those with a generation of that entity.
+
+        No access is checked and no schema name is known: the caller decodes each graph.
+
+        Raises:
+            DatabaseGone: The tenant database does not exist.
+        """
         of_entity = (
             SparqlTerm("")
             if entity is None
@@ -141,7 +149,12 @@ class Outbox:
     async def history(self, iri: str, *, limit: int, offset: int) -> tuple[dict[str, Graph], int]:
         """One page of the activities that generated or invalidated a version of ``iri`` (oldest
         first by start time, then IRI, as selected), each one's graph unordered, and how many the
-        page selected."""
+        page selected. No access is checked.
+
+        Raises:
+            SparqlError: ``iri`` could change the meaning of the query.
+            DatabaseGone: The tenant database does not exist.
+        """
         text = fill(
             READ_HISTORY,
             provenance=term(self._scope.provenance),
@@ -158,7 +171,13 @@ class Outbox:
         return graphs, len(graphs)
 
     async def pending_activities(self) -> list[tuple[str, Graph]]:
-        """The activities that wait to be relayed, by ``pendingSince`` and then by IRI."""
+        """The activities that wait to be relayed, by ``pendingSince`` and then by IRI.
+
+        No access is checked.
+
+        Raises:
+            DatabaseGone: The tenant database does not exist.
+        """
         text = fill(
             READ_PENDING,
             provenance=term(self._scope.provenance),
@@ -173,7 +192,13 @@ class Outbox:
     async def relayed_since(
         self, iri: str, window: timedelta, now: datetime
     ) -> list[tuple[str, Graph]] | None:
-        """The activities relayed no earlier than ``iri`` and no earlier than ``now - window``."""
+        """The activities relayed no earlier than ``iri`` and no earlier than ``now - window``.
+
+        No access is checked.
+
+        Raises:
+            DatabaseGone: The tenant database does not exist.
+        """
         named = URIRef(iri)
         marks = [
             Literal(row.at).toPython()
@@ -203,7 +228,11 @@ class Outbox:
         return [(i, graphs[i]) for i in sorted(graphs, key=lambda i: _mark_key(relayed[i], i))]
 
     async def mark_relayed(self, iri: str) -> None:
-        """Replace the pending mark of the activity ``iri`` by ``rp:relayedAt``."""
+        """Replace the pending mark of the activity ``iri`` by ``rp:relayedAt``.
+
+        Raises:
+            DatabaseGone: The tenant database does not exist.
+        """
         await self._mark(iri, v.RELAYED_AT)
 
     async def mark_failed(self, iri: str) -> None:
@@ -222,7 +251,15 @@ class Outbox:
         await self._scope.update(text)
 
     def activity_iri(self, command_id: str) -> str:
-        """The IRI the commit serving the command ``command_id`` records as its activity."""
+        """The IRI the commit serving the command ``command_id`` records as its activity.
+
+        Args:
+            command_id: A command's ``urn:uuid:`` id, or an activity IRI this tenant's policy minted.
+
+        Raises:
+            ValueError: ``command_id`` is neither, for example a foreign activity IRI or another
+                tenant's.
+        """
         if not (
             is_activity_id(command_id)
             or self._scope.iris.is_activity(self._scope.tenant, command_id)
@@ -237,7 +274,14 @@ class Outbox:
         )
 
     async def is_recorded(self, activity_iri: str) -> bool:
-        """Whether the provenance graph holds a statement about ``activity_iri``."""
+        """Whether the provenance graph holds a statement about ``activity_iri``.
+
+        No access is checked.
+
+        Raises:
+            DatabaseGone: The tenant database does not exist.
+            StoreUnavailable: The store does not answer.
+        """
         return await self._scope.ask(
             ID_TAKEN, provenance=term(self._scope.provenance), id=term(URIRef(activity_iri))
         )

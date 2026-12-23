@@ -195,6 +195,10 @@ class Transaction:
 
         Raises:
             NotFound: The aggregate has no graph.
+            Conflict: (at the commit) Its version is not ``if_version``; nothing changed.
+            InUse: (a ``Conflict``, at the commit) The session has ``removals``, the aggregate is of a
+                refusing class and another aggregate refers to it; nothing changed. ``readable`` is
+                what ``Session.transaction`` takes.
         """
         graph = self._ledger.claim(iri)
         _, _, was = await self._reads.stored(graph, iri)

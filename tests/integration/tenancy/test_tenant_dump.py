@@ -13,7 +13,7 @@ from rdflib import URIRef
 
 from rdf_persistence.core.domain.exceptions import InvalidBody
 from rdf_persistence.files.domain.generated.rp_files import RdfFormat
-from rdf_persistence.persistence.services.session import open_session
+from rdf_persistence.persistence.services.session_open import open_session
 from rdf_persistence.persistence.services.unit_of_work import UnitOfWork
 from rdf_persistence.tenancy.services.generated.rp_tenancy_services import TenantDump
 from rdf_persistence.tenancy.services.tenancy import Tenancy

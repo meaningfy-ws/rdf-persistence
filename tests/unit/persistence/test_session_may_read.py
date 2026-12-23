@@ -6,7 +6,7 @@ The session itself checks nothing with it: the reader of the collaboration layer
 import pytest
 
 from rdf_persistence.iris.services.iris import Iris
-from rdf_persistence.persistence.services.session import open_session
+from rdf_persistence.persistence.services.session_open import open_session
 from rdf_persistence.testkit import FakeStore
 from tests.tenancy_world import CREATOR, NOW, make_world
 from tests.toy import SETTINGS

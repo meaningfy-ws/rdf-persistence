@@ -167,6 +167,7 @@ LAYOUT: tuple[Move, ...] = (
             "commit_state",
             "ledger_guards",
             "session_parts",
+            "session_open",  # oversized-modules D-4
             "commit_types",
             "commit_refusals",
             "commit_request",
