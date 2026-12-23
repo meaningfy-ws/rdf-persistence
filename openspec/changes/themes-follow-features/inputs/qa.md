@@ -61,6 +61,20 @@ themselves do not change. **Recommendation: accept the one reviewed golden refre
 DEC-8). The alternative, leaving `MemberList` in collaboration's schema, makes a lower theme import
 a higher one.
 
+# Answers, round 1 (the owner, 2026-12-23)
+
+"Accept all six". This supersedes "no question is answered yet" above. Each recommendation stands:
+
+- Q-1: the split of `collaboration` alone; F-2 with F-3, and F-6, are changes of their own; F-8 is
+  the next EPIC.
+- Q-2: four themes.
+- Q-3: no shim; breaking; all three stages in one release.
+- Q-4: the catalogue is settled for the four features.
+- Q-5: invariants INV-1 to INV-4 confirmed.
+- Q-6: `MemberList` moves, with one reviewed golden refresh.
+
+Risks RISK-1 to RISK-3 (`design.md`) are accepted.
+
 # Test scenarios (what the EPIC must prove)
 
 Not interviewed; derived from the seed and from `split-the-themes` DEC-13, and carried as the spec

@@ -72,7 +72,9 @@ generation target. Until then the root imports only the domain modules still in 
    `rdf_persistence.<theme>.services.generated`, `openapi` as
    `rp_collaboration_services` has it, before the target of `rp_collaboration_services` and of
    `rp_api_entrypoints`), listed in `SERVED_SCHEMAS` as DEC-8 orders. Generate it before
-   repointing the importers of its classes.
+   repointing the importers of its classes. `rp_api_entrypoints.yaml` names none of the moved
+   classes as a range, so it gets no new import unless `make generate` or a golden fails; task 3.2
+   corrects its description, which places members in `collaboration`.
 5. Tests whose subject is one moved theme move to `tests/unit/<theme>/`; its `conftest.py` imports
    the fixtures it needs from `tests.unit.collaboration.conftest`. Shared helper modules stay.
 6. CHANGELOG (old → new), the docs pages that name a moved path, the generated reference,
@@ -120,14 +122,17 @@ Because: `rp_service.ts` writes the types in that order, so stages 1 and 2 leave
 `MemberList` sits between collaboration's classes today and no file order keeps it there. So:
 task 3.2 refreshes the TypeScript golden once, and the diff moves the `MemberList` block only.
 Not: keeping `MemberList` in collaboration's schema (a lower theme would import a higher one).
+Accepted by the owner, 2026-12-23 ("Accept all six", inputs/qa.md Q-6).
 
 ### D-6 Task size
 
-**DEC-6** A move task changes more than `task_max_files` files and touches symbols whose `impact`
+**DEC-6** A move task changes more than `task_max_files` (3, `guardrails`
+`assets/session-thresholds.json`) files and touches symbols whose `impact`
 is CRITICAL by fan-in (`Workflows` 544, `PrefixRegistry` 404, `Discussion` 302,
 `ReferenceCollections` 299). Because: with no shim, a move and its importers are one commit or the
 tree is red. So: each task is one theme's one half (domain, services, tests), bodies unchanged
-(DEC-4); the CRITICAL rating is RISK-1. Precedent: `split-the-themes` move tasks.
+(DEC-4); the CRITICAL rating is RISK-1. Precedent: the move tasks in
+`openspec/changes/archive/2026-12-21-split-the-themes/tasks.md`.
 
 **DEC-7** The planner wrote the spec deltas inline, not a subagent. Because: the planning brief
 allows only the gate and attack agents.
@@ -153,15 +158,16 @@ idempotent; a half-done move is discarded with the branch, no data is written.
 
 ## Invariants
 
-Proposed by the planner, not confirmed by the owner (inputs/qa.md Q-5). The write paths are those of
-a structural change: no data write path (create, update, replace, delete, bulk or import) can break
-them, so those are "none" in every row; "internal" is what the tooling does by itself.
+Confirmed by the owner, 2026-12-23 ("Accept all six", inputs/qa.md Q-5). No data write
+(create, update, replace, delete, bulk or import) can break a structural change, so INV-1 and INV-2
+say "none" for them. INV-3 and INV-4 read the same paths as edits to code and config. "internal" is
+what the tooling does by itself.
 
 | Id | Invariant | Example | Write paths that can break it | Test |
 |---|---|---|---|---|
 | INV-1 | Every root name of `rdf_persistence` stays, and is the object its module defines | holds: `PrefixEntry` from the root is the moved class; breaks: a lazy entry still names the old module | create: none; update: none; replace: none; delete: none; bulk or import: none; internal: the lazy map, `make refresh-surface` | internal: `tests/unit/package/test_public_surface.py`; the key set of `public-surface.json` unchanged |
-| INV-2 | The served OpenAPI document and the combined core shapes, context and frames are unchanged; the TypeScript declares the same types, byte-identical but for the place of `MemberList` (DEC-8) | holds: the golden matches after the schema split; breaks: the component of `MemberList` loses `hidden_count` | create: none; update: none; replace: none; delete: none; bulk or import: none; internal: `make generate` | internal: `tests/unit/api/test_openapi_served.py`, the TypeScript golden test; `git diff` of `core/domain/generated/` shows manifests only |
-| INV-3 | Every moved module stays under the import contracts and lint rules that covered it | holds: a route module importing `rdf_persistence.prefixes.services` breaks `toolkit-route-modules`; breaks: the contract still names only `collaboration.services` | create: a new theme folder; update: a contract edit; replace: none; delete: a removed contract line; bulk or import: none; internal: none | create, update, delete: one planted-import test per new theme in `tests/unit/package/test_theme_contracts.py` |
+| INV-2 | The served OpenAPI document and the combined core shapes, context and frames are unchanged; the TypeScript declares the same types, byte-identical but for the place of `MemberList` (DEC-8) | holds: the golden matches after the schema split; breaks: the component of `MemberList` loses `hidden_count` | create: none; update: none; replace: none; delete: none; bulk or import: none; internal: `make generate` | internal: `tests/unit/api/test_openapi_served.py`, `tests/generator/unit/test_ext_typescript.py::test_the_toy_typescript_equals_the_golden_files` (golden `tests/fixtures/library/golden/served_typescript/rp_service.ts`); `git diff` of `core/domain/generated/` shows manifests only |
+| INV-3 | Every moved module stays under the import contracts and lint rules that covered it | holds: a route module importing `rdf_persistence.prefixes.services` breaks `toolkit-route-modules`; breaks: the contract still names only `collaboration.services` | create: a new theme folder; update: a contract edit; replace: none; delete: a removed contract line; bulk or import: none; internal: none | create, update, delete: in `tests/unit/package/test_theme_contracts.py`, one planted-import test per new theme, and the D-8 layer lists pinned beside `collaboration-rule-parts` (`test_the_tenancy_and_migrations_parts_lists_are_pinned`); `ruff.toml` ignores: `make lint` fails on a moved file whose ignore did not follow |
 | INV-4 | A moved module or generated class has one home; the old path does not import | holds: `import rdf_persistence.collaboration.services.prefixes` raises; breaks: a stale generated `rp_prefixes.py` stays in `collaboration` | create: a copy instead of a move; update: none; replace: none; delete: none; bulk or import: none; internal: a stale generated file | create, internal: one parametrised test in `tests/unit/package/test_theme_layout.py` over the moved module names |
 
 ## Error matrix
@@ -169,7 +175,7 @@ them, so those are "none" in every row; "internal" is what the tooling does by i
 | Failure mode | How it is detected | Expected handling |
 |---|---|---|
 | An importer is missed | `make lint check-quality`, import error in tests | repoint it |
-| A string patch target or logger name still names the old module | the test fails, or silently patches nothing | grep the old dotted path over the repo before closing the task; zero hits outside CHANGELOG and archives |
+| A string patch target or logger name still names the old module | the test fails, or silently patches nothing | grep the old dotted path over code, tests and config before closing the task; zero hits (docs: tasks 1.4, 2.6, 3.3) |
 | A stale generated file stays in `collaboration` | INV-4 test, `make check-freshness` | delete it |
 | The split schema reorders or drops an OpenAPI component | `test_openapi_served.py` | fix schema import order; never refresh the golden |
 | A new technical schema is not in `SERVED_SCHEMAS` | served golden, `test_hard_check.py` package list | add it |
@@ -182,6 +188,8 @@ them, so those are "none" in every row; "internal" is what the tooling does by i
 Retries: every step is a file edit or a regeneration; safe to repeat.
 
 ## Risks / Trade-offs
+
+RISK-1 to RISK-3 accepted by the owner, 2026-12-23.
 
 - **RISK-1** CRITICAL fan-in on the moved classes: a missed importer breaks much. Likely low (import
   errors are loud), bad medium. Mitigate: full gate per stage.
@@ -197,5 +205,4 @@ Retries: every step is a file edit or a regeneration; safe to repeat.
 
 ## Open Questions
 
-Q-1 to Q-5 of [inputs/qa.md](inputs/qa.md), and DEC-8 (Q-6 there): the plan assumes each
-recommendation.
+None: the owner answered Q-1 to Q-6 of [inputs/qa.md](inputs/qa.md) on 2026-12-23.

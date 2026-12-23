@@ -8,7 +8,8 @@ are of `92a191876`. A task that runs `make generate` builds in its own worktree 
 them fail, then move (a domain or technical module: generate it first,
 [D-4](design.md#d-4-the-recipe-for-one-theme) steps 2 and 4). Every task ends with `make lint
 check-quality` green, the D-7 pins of its row updated, and no hit for the old path, dotted or
-slash, outside CHANGELOG and archives ([DEC-4](proposal.md#key-decisions)). Paths below:
+slash, in code, tests and config (`docs/`, `openspec/` and CHANGELOG aside); 1.4, 2.6 and 3.3
+extend that search to `docs/` ([DEC-4](proposal.md#key-decisions)). Paths below:
 `rp/` = `rdf_persistence/`, `c/` = `rp/collaboration/`, `gen/` = `rdf_persistence_generation/`.
 
 "Registration" = [D-4](design.md#d-4-the-recipe-for-one-theme) step 1, plus one planted-import
@@ -52,7 +53,8 @@ test for the theme in `test_theme_contracts.py` (INV-3).
   `tests/unit/prefixes/` (with `__init__.py`, `conftest.py`); `CHANGELOG.md`; under
   `docs/modules/ROOT/pages/`: `howto/prefix-registry.adoc`, `architecture/data-flows.adoc`,
   `reference/python-api.adoc` (generated); `tests/audit/scenario-map.csv`.
-  Done when: `make check-docs check-map` pass and the moved tests collect and pass.
+  Done when: `make check-docs check-map` pass, the moved tests collect and pass, and `docs/` has no
+  old `prefixes` or helper path.
 
 ## 2. Stage 2: `discussion`, then `workflow`
 
@@ -93,8 +95,8 @@ test for the theme in `test_theme_contracts.py` (INV-3).
   `technical/workflow/rp_workflow_services.yaml` (new), `rp_collaboration_services.yaml`,
   `pyproject.toml`, `schema.py`; importers `rp/__init__.py`,
   `c/services/{collaboration,write_guards}.py`,
-  `api/entrypoints/{kit_arguments,kit_collaboration,service,kit,kit_wiring,kit_parts,
-  route_doc_constants}.py`, `gen/{library_interface,behaviour_documents}.py`,
+  `api/entrypoints/{kit_arguments,kit_collaboration,service,kit,kit_wiring,kit_parts}.py`,
+  `gen/{library_interface,behaviour_documents}.py`,
   `gen/uml/services/workflows/statechart.py`; `.importlinter`, `ruff.toml`, `layout_table.py`,
   `test_theme_layout.py`.
   Steps: test first; D-4 step 4; move; `make generate` (a generator input moved);
@@ -109,7 +111,8 @@ test for the theme in `test_theme_contracts.py` (INV-3).
   move_ceiling}.py` → `tests/unit/workflow/`; `CHANGELOG.md`; under `docs/modules/ROOT/pages/`:
   `howto/workflow.adoc`, `develop/generator.adoc`, `architecture/{data-flows,index,generation}.adoc`
   (the discussion and workflow paths), `reference/python-api.adoc`; `scenario-map.csv`.
-  Done when: `make check-docs check-map` pass and the moved tests pass.
+  Done when: `make check-docs check-map` pass, the moved tests pass, and `docs/` has no old
+  `discussion` or `workflow` path.
 
 ## 3. Stage 3: `reference_collections`
 
@@ -121,15 +124,15 @@ test for the theme in `test_theme_contracts.py` (INV-3).
   collection modules of D-1; `layout_table.py` (the `collaboration` `domain` row goes),
   `test_theme_layout.py`, `test_theme_domain_targets.py` (the two tests of the root go),
   `test_theme_map.py`, `test_schema.py`, `test_rp_model.py`.
-  Keep: the combined core artefacts. Done when: no file names `rp_collaboration.yaml` but
-  CHANGELOG and archives.
+  Keep: the combined core artefacts. Done when: no code, test or config file names
+  `rp_collaboration.yaml` (the docs follow in 3.3).
 - [ ] 3.2 Move the collection modules and `MemberList` · D-1 · D-8 · DEC-6 · DEC-8 · after 3.1
   Files: the eight modules of D-1 → `rp/reference_collections/services/`;
   `technical/reference_collections/rp_reference_collections_services.yaml` (new: `MemberList`,
   its slots, `hidden_count`), `rp_collaboration_services.yaml` (imports it), `pyproject.toml`,
   `schema.py`; importers `rp/__init__.py`, `c/services/{collaboration,write_guards}.py`,
-  `api/entrypoints/{aggregate_routes,route_assembly,reach_queries,openapi_components,
-  route_doc_constants}.py`; `.importlinter`, `ruff.toml`, `layout_table.py` (the `Placed` row of
+  `api/entrypoints/{aggregate_routes,route_assembly,reach_queries,openapi_components}.py`;
+  `technical/api/rp_api_entrypoints.yaml` (description only); `.importlinter`, `ruff.toml`, `layout_table.py` (the `Placed` row of
   `MemberList`), `test_theme_layout.py`, `test_theme_contracts.py`.
   Steps: test first; D-4 step 4; move; `make refresh-surface`; `make refresh-served-golden` and
   check the diff moves the `MemberList` block of `rp_service.ts` only and leaves `openapi.json`.
@@ -145,7 +148,8 @@ test for the theme in `test_theme_contracts.py` (INV-3).
   `howto/{store-and-read,generate}.adoc`, `develop/index.adoc`,
   `architecture/{data-flows,index,generation}.adoc`, `reference/python-api.adoc`;
   `scenario-map.csv`.
-  Done when: `make check-docs check-map CHANGE=themes-follow-features` pass.
+  Done when: `make check-docs check-map CHANGE=themes-follow-features` pass and `docs/` has no
+  moved path, `rp_collaboration.yaml` included.
 
 ## Moved and rewritten tests
 

@@ -43,12 +43,12 @@ Each feature the catalogue names gets its own theme; `collaboration` keeps only 
 
 ## Key decisions
 
-Each rests on the recommendation of a question the owner has not yet answered
-([inputs/qa.md](inputs/qa.md)): **assumed**.
+Decided by the owner, 2026-12-23, on Q-1 to Q-6 of [inputs/qa.md](inputs/qa.md): "Accept all six".
 
 - **DEC-1** This EPIC splits `collaboration` by feature and nothing else (Q-1). Because: that is the
   seed; the other findings are independent bets. So: the structure feedback's F-2 to F-6 and F-8 are
-  No-gos here. Not: F-8 in this EPIC (VERY LARGE, and its shared API base moves first).
+  No-gos here; F-2 with F-3, and F-6, are changes of their own, and F-8 is the next EPIC. Not: F-8 in
+  this EPIC (VERY LARGE, and its shared API base moves first).
 - **DEC-2** Four themes, `discussion`, `workflow`, `reference_collections`, `prefixes`, named after
   the capabilities; `collaboration` stays on top (Q-2). Because: they import each other in one
   direction only. So: the order is `tenancy` < `discussion` < `prefixes`, `reference_collections`,
