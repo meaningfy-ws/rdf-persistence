@@ -20,3 +20,11 @@
 - 2026-12-22 · DEC-12 · `session.py` stays listed at its measured count (was OQ-4, answer A) · owner-delegated: the owner's delegate (mail `msg_17a6a1b1d285`) decided by the planner's recommendation
 - 2026-12-22 · DEC-13 · `Session.history` is the eighth outbox delegate of the DEC-9 break; its one library caller is `Collaboration.history`, named in task 3.5 · owner-delegated, same mail, same basis
 - 2026-12-22 · closing round · answered: DEC-9 to DEC-11 by the owner, DEC-12 and DEC-13 by the owner's delegate; no question open
+
+## Delivery decisions
+
+- 2026-12-23 · D-1 (stage 1) · one builder did tasks 1.1 to 1.5's file parts, one commit · the tasks share the two pin files; undo: none needed
+- 2026-12-23 · D-2 (stage 1) · the full gates run once, after the review and any fix pass, not before the PR · the machine is heavily loaded and the order is one run; reviewers read the task gate; undo: run `make check-all` before review from stage 2
+- 2026-12-23 · D-3 (stage 1) · branch `feat/oversized-modules-1`, not `feature/oversized-modules` · the coordinator named it; undo: rename at stage 2
+- 2026-12-23 · D-4 (stage 1) · no reindex at stage start, one before the gate · a move only, impact lines already in `tasks.md`
+- 2026-12-23 · D-5 (stage 1) · accepted the builder's deviations: `TAKES_A_KEY` in `route_doc_constants.py`, private `_policy_of` in `kit_wiring.py`, no second `Documents` face case (`test_api_faces.py` holds it); it ran `uv sync` in a worktree with no `.venv` (T1: no other session used it; the full gates cover the head)

@@ -11,7 +11,7 @@ from fastapi.openapi.models import Parameter, Reference, Schema
 from linkml_runtime.linkml_model.meta import ClassDefinition, SlotDefinition
 from linkml_runtime.utils.schemaview import SchemaView
 
-from rdf_persistence.api.entrypoints import filter_openapi, problems
+from rdf_persistence.api.entrypoints import filter_openapi, problem_kinds
 from rdf_persistence.api.entrypoints import route_doc_constants as notes
 from rdf_persistence.api.entrypoints.catalogue_openapi import (
     LISTING_ANSWER,
@@ -39,6 +39,7 @@ from rdf_persistence.api.entrypoints.route_doc_constants import (
     MEMBERS,
     PATH_FILTER_DESCRIPTION,
     READS,
+    TAKES_A_KEY,
     WITH,
     WITH_LABEL,
     WRITES,
@@ -154,7 +155,7 @@ class AggregateOpenApi:
             f"List the {self._tag}",
             self._tag,
             (HTTPStatus.OK, page),
-            (*READS, problems.BAD_QUERY),
+            (*READS, problem_kinds.BAD_QUERY),
             need=need,
             parameters=self._query_parameters(),
             description=PATH_FILTER_DESCRIPTION,
@@ -166,7 +167,7 @@ class AggregateOpenApi:
             f"Create a {self._cls.name}",
             self._tag,
             (HTTPStatus.CREATED, created),
-            (*AUTHENTICATED, *IN_A_TENANT, problems.KEY_CONFLICT, problems.NOT_ACCEPTABLE, *BODY),
+            (*AUTHENTICATED, *IN_A_TENANT, *TAKES_A_KEY, *BODY),
             need=need,
             request=body(self._create, documents=True),
         )
@@ -191,7 +192,7 @@ class AggregateOpenApi:
             f"List the members of a {self._cls.name}",
             self._tag,
             (HTTPStatus.OK, page),
-            (*READS, problems.BAD_QUERY),
+            (*READS, problem_kinds.BAD_QUERY),
             need=need,
             parameters=[deep, *PAGING],
             description=notes.SERVED_ON_COLLECTIONS,
@@ -204,7 +205,7 @@ class AggregateOpenApi:
             f"List what refers to a {self._cls.name}",
             self._tag,
             (HTTPStatus.OK, page),
-            (*READS, problems.BAD_QUERY),
+            (*READS, problem_kinds.BAD_QUERY),
             need=need,
             description=notes.REFERRERS_DESCRIPTION,
             parameters=[
@@ -220,7 +221,7 @@ class AggregateOpenApi:
             f"List the collections that hold a {self._cls.name}",
             self._tag,
             (HTTPStatus.OK, page),
-            (*READS, problems.BAD_QUERY),
+            (*READS, problem_kinds.BAD_QUERY),
             need=need,
             parameters=PAGING,
             description=notes.COLLECTIONS_DESCRIPTION,
@@ -233,7 +234,7 @@ class AggregateOpenApi:
             f"The moves of a {self._cls.name}",
             self._tag,
             (HTTPStatus.OK, page),
-            (*READS, problems.BAD_QUERY),
+            (*READS, problem_kinds.BAD_QUERY),
             need=need,
             parameters=PAGING,
             description=notes.TRANSITIONS_DESCRIPTION,
@@ -243,10 +244,9 @@ class AggregateOpenApi:
         replaced = success(document_media(self._schema), versioned=True)
         kinds = (
             *WRITES,
-            problems.KEY_CONFLICT,
-            problems.NOT_ACCEPTABLE,
+            *TAKES_A_KEY,
             *BODY,
-            problems.PRECONDITION_REQUIRED,
+            problem_kinds.PRECONDITION_REQUIRED,
         )
         return route_options(
             f"Replace a {self._cls.name}",
@@ -261,7 +261,7 @@ class AggregateOpenApi:
     def transition(self, need: Need) -> RouteDocs:
         """``POST …/{aggregate_id}/transitions``: move the aggregate along its workflow."""
         moved = success(document_media(self._schema), versioned=True)
-        kinds = (*WRITES, problems.NOT_ACCEPTABLE, *BODY, problems.PRECONDITION_REQUIRED)
+        kinds = (*WRITES, problem_kinds.NOT_ACCEPTABLE, *BODY, problem_kinds.PRECONDITION_REQUIRED)
         return route_options(
             f"Move a {self._cls.name} along its workflow",
             self._tag,
@@ -277,23 +277,23 @@ class AggregateOpenApi:
         deleted = (HTTPStatus.NO_CONTENT, success(description="Deleted"))
         kinds = [*WRITES]
         if refuses_deletion(self._view, self._cls.name):
-            kinds.append(problems.IN_USE)
+            kinds.append(problem_kinds.IN_USE)
         # a whole's delete removes its dependent parts, and a cascade above max_roots is refused
         if self._view.get_uri(self._cls.name, expand=True) in self._wholes:
-            kinds.append(problems.PAYLOAD_TOO_LARGE)
+            kinds.append(problem_kinds.PAYLOAD_TOO_LARGE)
         parameters = [EXPECTED_VERSION]
         if self._cascades:
             parameters.append(query(CASCADE, Schema(type="string", enum=[MEMBERS]), CASCADE_NOTE))
             # the cascade may be refused for a member too, or name too many roots (PD-8)
-            wanted = [problems.BAD_QUERY, problems.PAYLOAD_TOO_LARGE]
+            wanted = [problem_kinds.BAD_QUERY, problem_kinds.PAYLOAD_TOO_LARGE]
             if refusing_classes(self._view):
-                wanted.append(problems.IN_USE)
+                wanted.append(problem_kinds.IN_USE)
             kinds.extend(kind for kind in wanted if kind not in kinds)
         return route_options(
             f"Delete a {self._cls.name}",
             self._tag,
             deleted,
-            (*kinds, problems.PRECONDITION_REQUIRED),
+            (*kinds, problem_kinds.PRECONDITION_REQUIRED),
             need=need,
             parameters=parameters,
             description=notes.CASCADE_DESCRIPTION if self._cascades else None,

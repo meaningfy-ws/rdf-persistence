@@ -56,13 +56,13 @@ taken, so the lead re-runs them). **Each stage ends** (its close task): the CHAN
 
 ## 1. Stage 1: the three small modules (D-2). Waits: nothing (`model-extension` is archived).
 
-- [ ] 1.1 Face test for the three faces · D-7 · DEC-3 · small 60
+- [x] 1.1 Face test for the three faces · D-7 · DEC-3 · small 60
   - Files: `tests/unit/api/test_oversized_faces.py` (new).
   - Steps: for `problems`, `kit_wiring`, `documents`: record the public members with
     `face_of` and a table of the 19 problem kinds' slug, title and status; grep `patch(`
     and `monkeypatch.setattr` on the names the stage moves (RISK-4) and list them in the task report.
   - Done when: the new test is green on the unmoved code.
-- [ ] 1.2 Move the kinds table out of `problems.py` · D-2 · DEC-3 · small 170
+- [x] 1.2 Move the kinds table out of `problems.py` · D-2 · DEC-3 · small 170
   - Impact (index 258 commits behind): `problem_of` LOW, 4 direct.
   - Files: `rdf_persistence/api/entrypoints/problems.py`, `problem_kinds.py` (new); the 11 importers
     of the constants (59 uses, qualifier or import edits), `tests/unit/layout_table.py`,
@@ -72,14 +72,14 @@ taken, so the lead re-runs them). **Each stage ends** (its close task): the CHAN
     loses `problems.py`.
   - Keep: the bytes of every answer; `test_problems.py`, `test_problem_of.py` unchanged.
   - Done when: `problems.py` ≤ 300; fallback `problem_handlers.py` (D-2) used if not.
-- [ ] 1.3 Move `KitParts` out of `kit_wiring.py` · D-2 · DEC-3 · small 90
+- [x] 1.3 Move `KitParts` out of `kit_wiring.py` · D-2 · DEC-3 · small 90
   - Impact: `ServiceKit` CRITICAL (42), unchanged by this task (a name moves, not the kit).
   - Files: `rdf_persistence/api/entrypoints/kit_wiring.py`, `kit_parts.py` (new), `kit.py` and the
     other importers' import lines, `tests/unit/layout_table.py`, `tests/unit/tooling/test_module_size.py`.
   - Steps: test first; move `KitParts`, `wrapped_stores`, `body_limits`, `context_url`; the face
     `wire` imports them; `.importlinter` order `kit_wiring > kit_parts`.
   - Done when: `kit_wiring.py` ≤ 300, its `CEILINGS` entry gone.
-- [ ] 1.4 Trim the delegates of `Documents` · D-2 · DEC-7 · small 0 (removes about 85 lines)
+- [x] 1.4 Trim the delegates of `Documents` · D-2 · DEC-7 · small 0 (removes about 85 lines)
   - Files: `rdf_persistence/api/services/documents.py`, `tests/unit/tooling/test_module_size.py`.
   - Steps: trim (D-1.1) and check the later sentences on `DocumentScope`, `DocumentClasses`,
     `PlainBodies`, `PartSettler`, `Renderer`, `BodyParser`.

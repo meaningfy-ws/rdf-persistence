@@ -15,7 +15,7 @@ from fastapi.openapi.models import Schema
 from linkml_runtime.linkml_model.meta import ClassDefinition
 
 from rdf_persistence.access.adapters.generated.callers.rp_access_callers import VerifiedCaller
-from rdf_persistence.api.entrypoints import problems
+from rdf_persistence.api.entrypoints import problem_kinds
 from rdf_persistence.api.entrypoints.auth import Gate
 from rdf_persistence.api.entrypoints.generated.rp_api_entrypoints import (
     AssigneesRequest,
@@ -168,7 +168,7 @@ def _self_docs(
         f"{verb} a {cls.name}",
         rp_path,
         (HTTPStatus.OK, success(document_media(schema), versioned=True)),
-        (*WRITES, problems.NOT_ACCEPTABLE),
+        (*WRITES, problem_kinds.NOT_ACCEPTABLE),
         need=need,
         description=SELF_DECIDES,
     )
@@ -182,7 +182,7 @@ def _assign_docs(kit: ServiceKit, cls: ClassDefinition, rp_path: str, need: Need
         f"Assign a {cls.name}",
         rp_path,
         (HTTPStatus.OK, success(document_media(schema), versioned=True)),
-        (*WRITES, problems.NOT_ACCEPTABLE, *BODY, problems.PRECONDITION_REQUIRED),
+        (*WRITES, problem_kinds.NOT_ACCEPTABLE, *BODY, problem_kinds.PRECONDITION_REQUIRED),
         need=need,
         parameters=[EXPECTED_VERSION],
         request=body(ref(AssigneesRequest.__name__)),
@@ -196,7 +196,7 @@ def _assignments_docs(cls: ClassDefinition, rp_path: str, need: Need) -> RouteDo
         f"The changes of the assignees of a {cls.name}",
         rp_path,
         (HTTPStatus.OK, success(media(ref(AssignmentPage.__name__), JSON))),
-        (*AUTHENTICATED, *IN_A_TENANT, problems.BAD_QUERY),  # the answer is JSON: no 406
+        (*AUTHENTICATED, *IN_A_TENANT, problem_kinds.BAD_QUERY),  # the answer is JSON: no 406
         need=need,
         parameters=PAGING,
         description=ASSIGNMENTS_DESCRIPTION,

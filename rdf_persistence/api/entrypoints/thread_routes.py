@@ -16,7 +16,7 @@ from fastapi import APIRouter, Depends, Request, Response
 
 from rdf_persistence.access.domain.generated.rp_access import RoleLevel
 from rdf_persistence.access.services.identity import named_principals
-from rdf_persistence.api.entrypoints import problems
+from rdf_persistence.api.entrypoints import problem_kinds
 from rdf_persistence.api.entrypoints.auth import TARGET, Gate
 from rdf_persistence.api.entrypoints.generated.rp_api_entrypoints import (
     Authorised,
@@ -72,7 +72,7 @@ def thread_docs(tag: str, need: Need) -> RouteDocs:
         "The comments on an aggregate",
         tag,
         (HTTPStatus.OK, page),
-        (*AUTHENTICATED, *IN_A_TENANT, problems.BAD_QUERY),
+        (*AUTHENTICATED, *IN_A_TENANT, problem_kinds.BAD_QUERY),
         need=need,
         parameters=PAGING,
         description=THREAD_DESCRIPTION,
@@ -86,7 +86,7 @@ def comment_docs(tag: str, need: Need) -> RouteDocs:
         "Comment on an aggregate",
         tag,
         (HTTPStatus.CREATED, posted),
-        (*AUTHENTICATED, *IN_A_TENANT, problems.CONFLICT, *BODY),
+        (*AUTHENTICATED, *IN_A_TENANT, problem_kinds.CONFLICT, *BODY),
         need=need,
         request=body(ref(CommentRequest.__name__)),
         description=COMMENT_DESCRIPTION,
@@ -100,7 +100,7 @@ def target_thread_docs() -> RouteDocs:
         "The comments on an aggregate, by its IRI",
         TenantOpenApi.TAG,
         (HTTPStatus.OK, page),
-        (*AUTHENTICATED, *IN_A_TENANT, problems.BAD_QUERY),
+        (*AUTHENTICATED, *IN_A_TENANT, problem_kinds.BAD_QUERY),
         need=READ_IT,
         parameters=(TARGET_QUERY, *PAGING),
         description=TARGET_THREAD_DESCRIPTION,
@@ -114,7 +114,7 @@ def target_comment_docs() -> RouteDocs:
         "Comment on an aggregate, by its IRI",
         TenantOpenApi.TAG,
         (HTTPStatus.CREATED, posted),
-        (*AUTHENTICATED, *IN_A_TENANT, problems.BAD_QUERY, problems.CONFLICT, *BODY),
+        (*AUTHENTICATED, *IN_A_TENANT, problem_kinds.BAD_QUERY, problem_kinds.CONFLICT, *BODY),
         need=ANNOTATE_IT,
         parameters=(TARGET_QUERY,),
         request=body(ref(CommentRequest.__name__)),

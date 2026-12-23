@@ -5,7 +5,7 @@ routes' documents and the components all read (split-the-api-kit D-3, D-4).
 """
 
 from rdf_persistence.access.adapters.generated.callers.rp_access_callers import GrantSet
-from rdf_persistence.api.entrypoints import problems
+from rdf_persistence.api.entrypoints import problem_kinds
 from rdf_persistence.api.entrypoints.generated.rp_api_entrypoints import (
     HistoryPage,
     LabelUpdate,
@@ -177,8 +177,13 @@ PATH_FILTER_DESCRIPTION = (
 )
 
 # The problems of each kind of route, in the order of the status codes (the error matrix).
-AUTHENTICATED = (problems.INVALID_TOKEN, problems.UNAVAILABLE)
-IN_A_TENANT = (problems.FORBIDDEN, problems.NOT_FOUND)
-READS = (*AUTHENTICATED, *IN_A_TENANT, problems.NOT_ACCEPTABLE)
-WRITES = (*AUTHENTICATED, *IN_A_TENANT, problems.CONFLICT)
-BODY = (problems.PAYLOAD_TOO_LARGE, problems.UNSUPPORTED_MEDIA_TYPE, problems.INVALID_BODY)
+AUTHENTICATED = (problem_kinds.INVALID_TOKEN, problem_kinds.UNAVAILABLE)
+IN_A_TENANT = (problem_kinds.FORBIDDEN, problem_kinds.NOT_FOUND)
+READS = (*AUTHENTICATED, *IN_A_TENANT, problem_kinds.NOT_ACCEPTABLE)
+WRITES = (*AUTHENTICATED, *IN_A_TENANT, problem_kinds.CONFLICT)
+BODY = (
+    problem_kinds.PAYLOAD_TOO_LARGE,
+    problem_kinds.UNSUPPORTED_MEDIA_TYPE,
+    problem_kinds.INVALID_BODY,
+)
+TAKES_A_KEY = (problem_kinds.KEY_CONFLICT, problem_kinds.NOT_ACCEPTABLE)

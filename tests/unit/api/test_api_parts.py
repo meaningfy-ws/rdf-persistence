@@ -177,6 +177,11 @@ def test_a_contract_the_file_lacks_has_no_edges_and_no_modules():
     assert kit_part_modules("[importlinter]\nroot_package = x\n") == [], "an absent contract: none"
 
 
+@pytest.mark.spec(
+    "rp-package-boundaries",
+    "An oversized service module lives in parts behind its face",
+    "a part imports its face",
+)
 def test_the_kit_parts_never_go_round_the_kit():
     """The modules of the real contract, read from ``.importlinter``."""
     text = (ROOT / ".importlinter").read_text("utf-8")

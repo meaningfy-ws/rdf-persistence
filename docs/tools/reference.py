@@ -28,7 +28,7 @@ from pydantic.fields import FieldInfo
 import rdf_persistence
 import rdf_persistence.api
 import rdf_persistence.testkit
-from rdf_persistence.api.entrypoints import problems
+from rdf_persistence.api.entrypoints import problem_kinds
 from rdf_persistence.api.entrypoints.generated.rp_api_entrypoints import ProblemKind
 from rdf_persistence.api.entrypoints.generated.settings.rp_api_settings import ToolkitSettings
 from rdf_persistence.iris.services.generated.rp_iris_services import IriPolicy
@@ -483,7 +483,7 @@ def problem_table() -> str:
     values = yaml.safe_load(PROBLEM_SCHEMA.read_text())["enums"]["ProblemSlug"][
         "permissible_values"
     ]
-    kinds = [k for k in vars(problems).values() if isinstance(k, ProblemKind)]
+    kinds = [k for k in vars(problem_kinds).values() if isinstance(k, ProblemKind)]
     rows = [
         f"|`{k.slug}` |{k.status} |{k.title} |{values[k.slug.replace('-', '_')]['description']}"
         for k in sorted(kinds, key=lambda k: (k.status, k.slug))

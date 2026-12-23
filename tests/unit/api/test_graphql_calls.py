@@ -19,7 +19,7 @@ from rdf_persistence.api.entrypoints.generated.settings.rp_api_settings import (
 )
 from rdf_persistence.api.entrypoints.graphql_calls import _RequestScope, execute
 from rdf_persistence.api.entrypoints.graphql_schema import build_schema
-from rdf_persistence.api.entrypoints.problems import kind_of
+from rdf_persistence.api.entrypoints.problem_kinds import kind_of
 from rdf_persistence.core.domain.exceptions import BadQuery, Forbidden, NotFound, QueryRefused
 from rdf_persistence.core.domain.sparql import fill, term
 from rdf_persistence.iris.domain.layout import graph_iri

@@ -2606,7 +2606,7 @@ tests/unit/api/test_api_faces.py::test_a_built_kit_has_the_recorded_public_attri
 tests/unit/api/test_api_faces.py::test_a_planted_difference_names_its_member,scenario,rp-package-boundaries,A theme module's concerns live in parts behind its face,a face keeps its members,high,marker
 tests/unit/api/test_api_faces.py::test_the_face_is_the_recorded_literal,scenario,rp-package-boundaries,A theme module's concerns live in parts behind its face,a face keeps its members,high,marker
 tests/unit/api/test_api_parts.py::test_a_contract_the_file_lacks_has_no_edges_and_no_modules,scenario,rp-package-boundaries,The API kit's concerns live in their own modules behind their faces,a kit part reads a private attribute,high,marker
-tests/unit/api/test_api_parts.py::test_the_kit_parts_never_go_round_the_kit,scenario,rp-package-boundaries,The API kit's concerns live in their own modules behind their faces,a kit part reads a private attribute,high,marker
+tests/unit/api/test_api_parts.py::test_the_kit_parts_never_go_round_the_kit,scenario,rp-package-boundaries,An oversized service module lives in parts behind its face,a part imports its face,high,marker
 tests/unit/api/test_api_parts.py::test_the_planted_cases,scenario,rp-package-boundaries,The API kit's concerns live in their own modules behind their faces,a kit part reads a private attribute,high,marker
 tests/unit/api/test_assignable_models.py::test_assignable_principal_needs_no_display_name,scenario,rp-workflow,A tenant lists the principals who may be assigned,the granted people with their names,high,marker
 tests/unit/api/test_assignable_models.py::test_assignable_principal_refuses_an_email,scenario,rp-workflow,A tenant lists the principals who may be assigned,the granted people with their names,high,marker
@@ -3584,6 +3584,9 @@ tests/unit/api/test_openapi_dump.py::test_the_document_goes_to_stdout_without_ou
 tests/unit/api/test_openapi_dump.py::test_the_document_is_written_to_the_out_file,scenario,rp-typescript-client,The served document is written without serving it,a consumer writes its document,high,marker
 tests/unit/api/test_openapi_served.py::test_the_document_equals_the_golden_file,requirement,rp-service-api,The contract is published,,medium,marker
 tests/unit/api/test_openapi_served.py::test_the_document_equals_the_golden_file,scenario,rp-package-boundaries,The API kit's concerns live in their own modules behind their faces,the split leaves the REST contract unchanged,high,marker
+tests/unit/api/test_oversized_faces.py::test_every_problem_kind_answers_as_recorded,scenario,rp-package-boundaries,An oversized service module lives in parts behind its face,a problem answer keeps its bytes,high,marker
+tests/unit/api/test_oversized_faces.py::test_the_face_keeps_its_members,scenario,rp-package-boundaries,An oversized service module lives in parts behind its face,a face keeps its members,high,marker
+tests/unit/api/test_oversized_faces.py::test_the_problems_face_keeps_its_constants,scenario,rp-package-boundaries,An oversized service module lives in parts behind its face,a face keeps its members,high,marker
 tests/unit/api/test_part_types.py::test_a_part_is_refused_by_the_first_check_it_fails,scenario,rp-service-api,A plain JSON part is typed by the class it names,a part without a type over an abstract range,high,marker
 tests/unit/api/test_part_types.py::test_a_part_is_the_most_specific_class_it_names,scenario,rp-service-api,A plain JSON part is typed by the class it names,a typed part,high,marker
 tests/unit/api/test_part_types.py::test_a_part_keys_are_checked_on_the_class_it_names,requirement,rp-service-api,A plain JSON part is typed by the class it names,,high,marker
@@ -8675,7 +8678,7 @@ tests/unit/tooling/test_module_size.py::test_g1_a_module_not_listed_is_flagged_o
 tests/unit/tooling/test_module_size.py::test_g2_a_listed_module_is_flagged_over_its_ceiling_and_not_at_it,scenario,rp-developer-checks,A module holds at most 300 lines,a listed module grows past its ceiling,high,marker
 tests/unit/tooling/test_module_size.py::test_g2_a_listed_module_is_flagged_over_its_ceiling_and_not_at_it,scenario,rp-developer-checks,A module holds at most 300 lines,a listed module that was split,high,marker
 tests/unit/tooling/test_module_size.py::test_g3_a_listed_or_exempt_path_that_is_gone_is_flagged_stale,scenario,rp-developer-checks,A module holds at most 300 lines,a listed module that was split,high,marker
-tests/unit/tooling/test_module_size.py::test_g4_the_real_tree_has_no_size_problem,requirement,rp-developer-checks,A module holds at most 300 lines,,high,marker
+tests/unit/tooling/test_module_size.py::test_g4_the_real_tree_has_no_size_problem,scenario,rp-package-boundaries,An oversized service module lives in parts behind its face,the size guard after the last stage,high,marker
 tests/unit/tooling/test_module_size.py::test_g5_a_generated_module_is_not_counted_and_the_exempt_one_is_not_named,scenario,rp-developer-checks,A module holds at most 300 lines,a generated module,high,marker
 tests/unit/tooling/test_module_size.py::test_g5_a_generated_module_is_not_counted_and_the_exempt_one_is_not_named,scenario,rp-developer-checks,A module holds at most 300 lines,an exempt module,high,marker
 tests/unit/tooling/test_module_size.py::test_g6_no_generator_module_is_listed_in_the_ceilings,scenario,rp-package-boundaries,A split of the generator leaves its generated files unchanged,the size guard after the last stage,high,marker
