@@ -189,8 +189,8 @@ refresh-served-golden: ## Rewrite the served OpenAPI and TypeScript goldens; thi
 refresh-term-models-golden: ## Rewrite the term-models query-text golden (tests/unit/migrations/golden/term_models_sparql.json) after a deliberate change of a listing, guard or migration query (review the diff)
 	@ RP_REFRESH_GOLDEN=1 uv run pytest tests/unit/migrations/test_term_models.py -k test_the_query_text_is_what_it_was_before_the_term_models -q
 
-roadmap: ## Regenerate docs/development/roadmap.md and roadmap.html from openspec/roadmap.yaml and the change folders (skillery-roadmap; needs network the first time)
-	@ uvx --from "git+https://github.com/meaningfy-ws/skillery.git@releases#egg=skillery-roadmap" skillery-roadmap
+roadmap: ## Regenerate docs/development/roadmap.html from openspec/roadmap.yaml and the change folders (skillery-roadmap; needs network the first time)
+	@ uvx --from "git+https://github.com/meaningfy-ws/skillery.git@v5.1.0#egg=skillery-roadmap" skillery-roadmap
 
 build: generate ## Build the package distribution (generates first)
 	@ echo -e "$(BUILD_PRINT)$(ICON_PROGRESS) Building package$(END_BUILD_PRINT)"
