@@ -23,4 +23,4 @@ Until answered, the EPIC and the PLAN assume the recommendation.
 | Q3 | Are roles derived from relationships part of this EPIC? | No: an EPIC of its own, with a story |
 | Q4 | A sync fails after the record is stored: succeed and log, or answer 503? | Succeed and log |
 | Q5 | Are INV-1 to INV-3 (`design.md`) the facts that must stay true, and are the scenarios of `specs/rp-access/spec.md` the proof wanted? | Yes (proposed, not confirmed) |
-| Q6 | Risks to accept: RISK-1 to RISK-5 of `design.md` | Accept |
+| Q6 | Risks to accept: RISK-1 to RISK-7 of `design.md` | Accept |

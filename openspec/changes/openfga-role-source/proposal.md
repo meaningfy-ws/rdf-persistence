@@ -61,7 +61,7 @@ request is refused; stop OpenFGA and the request answers 503.
 
 - Roles derived from relationships: an EPIC of its own when a story needs them (Q3).
 - Decisions, Prohibitions, ceilings or slot rules in OpenFGA; two-way sync; tuples written by a
-  consumer; caching; a policy UI.
+  consumer; caching of the source's answers; a policy UI.
 - A second adapter.
 - Whole-record computations (tenant listing, assignable principals, assignee release) stay on the
   record.
