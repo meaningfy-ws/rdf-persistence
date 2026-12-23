@@ -209,3 +209,76 @@ One refused delete of a shelf of 499 authors, the old loop and the new two reads
 same request, six times (load 27): the old loop 2189 to 3202 ms, the new diagnosis 252 to 287 ms.
 The rest of the request is the cascade's own reads and the refused commit, which this stage does not
 change.
+
+## Stage 3, before
+
+Commit `a423ef88d`, 2026-12-23, the same machine as stage 1, **loaded** (load average about 16 to
+18). Fuseki in a test container. Not an acceptance figure (DEC-6).
+
+`impact` (GitNexus, index 606 commits behind): `SparqlCatalogue._summaries` LOW, one direct caller
+(`page`); `_keyset_query` not in the index, by reading the file two callers (`summary_query`,
+`body_query`).
+
+`uv run pytest tests/perf/store/test_catalogue_budgets.py -m perf -s -p no:randomly -k <test>`, one
+test at a time, three runs. Page: 100 summaries, 20 requests after 3 warm-ups. Stream: all 1,226, 5
+after 1. `uptime` load (1, 5, 15 min) before and after each run.
+
+| Test | Run | Median ms | p95 ms | Load before | Load after |
+|---|---|---|---|---|---|
+| page | 1 | 74.1 | 88.0 | 16.87, 16.07, 16.13 | 17.04, 16.15, 16.16 |
+| stream | 1 | 706.3 | 743.2 | 17.04, 16.15, 16.16 | 18.48, 16.53, 16.28 |
+| page | 2 | 81.0 | 121.2 | 18.48, 16.53, 16.28 | 18.41, 16.58, 16.30 |
+| stream | 2 | 753.8 | 1123.7 | 18.41, 16.58, 16.30 | 18.09, 16.62, 16.32 |
+| page | 3 | 77.9 | 116.9 | 18.09, 16.62, 16.32 | 18.24, 16.70, 16.35 |
+| stream | 3 | 790.5 | 1109.3 | 18.24, 16.70, 16.35 | 17.82, 16.69, 16.35 |
+
+Both are within budget (300 ms and 1,045 ms).
+
+### The parts of one summary request, each sent alone to Fuseki
+
+The fourth of the stream's seven summary requests (page size 200, past a position), 3 runs each after
+1 warm-up, timed at `store.query` (so with the client's result decoding), by a temporary test that
+is not committed. Load average before the parts: 16.72, 16.56, 16.33 (one reading, all four ran
+within a second).
+
+| Part | Median ms | Runs ms | Rows | Of the whole |
+|---|---|---|---|---|
+| count | 11.7 | 11.4, 12.0, 11.7 | 1 | 27 % |
+| `BEFORE` | 12.2 | 12.2, 13.1, 10.7 | 1 | 28 % |
+| page sub-select | 24.4 | 25.7, 24.4, 24.1 | 201 | 56 % |
+| whole request | 43.7 | 45.1, 40.7, 43.7 | 605 | 100 % |
+
+Largest share: the page sub-select (56 %); the summary-join share (whole less the three parts) is
+-4.6 ms, that is none measurable: the parts sent alone add up to more than the whole.
+
+## Demo: before and after per path (task 3.4)
+
+After: commit `87340a973` (stages 1 to 3), 2026-12-23, the same machine. Fuseki in a test container.
+**The machine was loaded, not idle** (1-minute load average 3.6 to 23 on 20 cores), so these are not
+the acceptance figures of DEC-6, and no budget is raised. Before: each stage's own baseline above,
+taken in another session under another load. Three runs of each file, one file at a time:
+`uv run pytest tests/perf/store/<file> -m perf -s -p no:randomly`.
+
+| Path | Size | Before, median ms (commit) | After, median ms, 3 runs | Target | Reads |
+|---|---|---|---|---|---|
+| `held_by` page of 50 | 10,000 held | 1593.3 to 2059.8 (`63cb4b7fb`) | 117.3 to 165.2 | ≤ 300, not superlinear from 1,000 (54.2 to 87.4) | met |
+| `not_held_by` page of 50 | 10,000 held | 4222.4 to 4728.4 (`63cb4b7fb`) | 279.3 to 352.5 | ≤ 300, not superlinear from 1,000 (73.0 to 88.4) | **not met** in 2 of 3 runs (352.5, 279.3, 311.7); exception D-11, OQ-3 |
+| first referrers page | 10,000 books | 1289.7 to 1532.4 (`92a191876`) | 508.8 to 681.3 | ≤ 300 | **not met**; exception D-14, OQ-3 |
+| refused cascade | 499 authors | 8897.0 to 9536.7 (`92a191876`) | 6020.1 to 7396.1 | after wholly below before; budget 10,400 | met |
+| stream of all summaries | 1,226 | 706.3 to 790.5 (`a423ef88d`); EPIC start 1880 | 522.9 to 699.6 | ≤ 1,045, or a recorded re-baseline (DEC-4) | met, no re-baseline |
+
+Load average (1, 5, 15 min) before and after each run:
+
+| File | Run 1 | Run 2 | Run 3 |
+|---|---|---|---|
+| `test_profile_listing.py` | 16.97, 16.80, 16.45 · 18.15, 17.49, 16.92 | 8.78, 15.40, 16.57 · 22.99, 20.67, 18.13 | 21.41, 19.69, 18.54 · 17.22, 19.24, 19.73 |
+| `test_profile_referrers.py` | 18.15, 17.49, 16.92 · 14.61, 17.55, 17.30 | 22.99, 20.67, 18.13 · 17.43, 19.04, 18.26 | 17.22, 19.24, 19.73 · 3.58, 7.31, 13.80 |
+| `test_catalogue_budgets.py` | 14.61, 17.55, 17.30 · 8.78, 15.40, 16.57 | 17.43, 19.04, 18.26 · 21.41, 19.69, 18.54 | 3.58, 7.31, 13.80 · 3.65, 6.77, 13.28 |
+
+* `test_catalogue_budgets.py`: 5 passed in all three runs. Page of 100 summaries: 56.1 to 74.6 ms.
+* Also reported, no budget: `held_by` `deep` 907.4 to 965.3 ms and ruled 4330.6 to 4528.9 ms at
+  10,000 (stage 4, not built); refused cascade at 10, 166.3 to 213.5 ms, at 100, 819.2 to 965.0 ms.
+* 100,000, not a criterion (DEC-5): the listing pages and the delete failed in all three runs with
+  `StoreUnavailable`; the referrers page did too in runs 1 and 2 and read 5649.6 ms in run 3.
+* The other failures of the two profile files are the budget assertions of the two rows that read
+  not met.

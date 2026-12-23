@@ -131,3 +131,4 @@
   - Rejected under the floor: correctness 2, "exactly two reads" omits the `heads` read (#1206).
   - Rejected under the floor: design 1, the `hidden_count` rule written twice (#1206).
   - Rejected under the floor: design suggestions, negative `offset` and query placement (#1206).
+- D-15 · 2026-12-23 · task 3.1 done, the choice of D-7 step 3 or 4 recorded and carried on, as D-11 and D-14 did. Medians on a loaded machine (`figures.md`, "Stage 3, before"): count 11.7 ms, `BEFORE` 12.2, page sub-select 24.4, whole request 43.7; the summary join is not measurable (-4.6 ms), so D-7's condition for task 3.2 (the join the largest share) is not met. Both budgets hold: stream 706 to 791 ms (budget 1,045), page 74 to 81 ms (300). Recommendation: task 3.2 is not taken and task 3.3 is not needed (no median over 1,045 ms); 3.2b and 3.4 follow. Undo: the owner may still choose 3.2 or 3.3 from these figures; nothing here blocks it.
