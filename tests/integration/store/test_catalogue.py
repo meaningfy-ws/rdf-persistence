@@ -6,7 +6,10 @@ from collections.abc import AsyncIterator
 import pytest
 from rdflib import RDF, RDFS, XSD, Literal, URIRef
 
+from rdf_persistence.core.domain.generated.rp_core import RegistryKind
+from rdf_persistence.core.domain.sparql import term
 from rdf_persistence.iris.domain.layout import graph_iri
+from rdf_persistence.iris.services.iris import DEFAULT_IRIS
 from rdf_persistence.persistence.adapters.fuseki import FusekiStore
 from rdf_persistence.persistence.services.catalogue import CataloguePage
 from rdf_persistence.persistence.services.generated.rp_persistence_services import (
@@ -15,7 +18,8 @@ from rdf_persistence.persistence.services.generated.rp_persistence_services impo
     ListProjection,
 )
 from rdf_persistence.persistence.services.session import Session
-from tests.integration.store.sessions import BOOK, book, session_for, title
+from rdf_persistence.schema.services import vocabulary as v
+from tests.integration.store.sessions import BOOK, TENANT, book, session_for, title
 from tests.toy import TITLE, WRITTEN_BY, author_iri
 
 pytestmark = pytest.mark.spec(
@@ -252,6 +256,21 @@ def lettered(n: int) -> list:
     """The triples of the book ``n``, titled by the letter that orders like its IRI."""
     root = URIRef(book(n))
     return [(root, RDF.type, BOOK), (root, TITLE, Literal(chr(ord("a") + n - 1)))]
+
+
+@pytest.mark.spec("rp-catalogue", "A cursor walks a listing without repeating or skipping")
+async def test_a_two_graph_root_is_reached_once(store, session):  # D-7, INV-5
+    root, extra = URIRef(book(1)), URIRef("https://example.org/second-graph")
+    await store.update(
+        session.database,
+        f"INSERT DATA {{ GRAPH {term(extra)} {{ {term(root)} {term(RDF.type)} {term(BOOK)} }} "
+        f"GRAPH {term(DEFAULT_IRIS.registry(TENANT))} {{ {term(extra)} {term(v.REGISTRY_KIND)} "
+        f"{term(v.REGISTRY_KIND_IRIS[RegistryKind.AGGREGATE])} ; "
+        f"{term(v.REGISTRY_OWNED_BY)} {term(root)} }} }}",
+    )
+    pages = await read_pages(session, summary_plan_of(limit=1))  # a page boundary at the root
+    assert numbers(pages) == [1, 2, 3], "every book once, though one has two graphs"
+    assert {page.total for page in pages} == {3}, "the two graphs count as one aggregate"
 
 
 async def test_a_walk_resumes_after_the_position_it_is_given(session):
