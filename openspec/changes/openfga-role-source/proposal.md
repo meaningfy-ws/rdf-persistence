@@ -76,7 +76,7 @@ request is refused; stop OpenFGA and the request answers 503.
 - A role source port; `AccessPolicy.with_role_source`; the request check and collaboration's lookup
   of another principal confirm grants through it.
 - Grant writers copy a tenant's grants to the source; start-up copies every tenant's.
-- A new problem cause: role source unavailable (503).
+- A new error, `RoleSourceUnavailable`, answered as the existing unavailable problem (503).
 - An OpenFGA adapter, its settings group and the optional extra `openfga`.
 - Docs: `howto/access.adoc` (also states that a frozen slot freezes its link, not the content of a
   part whose class has no rule), `architecture/access-control.adoc`, `adr/adr-009-access-engine.adoc`,
