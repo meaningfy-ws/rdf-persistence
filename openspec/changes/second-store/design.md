@@ -39,7 +39,9 @@ directories.
 `client_queries` is the number of client queries that may run at once (D-5); 4 is the planner's
 choice, with no measurement behind it.
 
-A database `name` is the directory `root / name`. A name must match
+A database `name` is the directory `root / name`; its files live in one generation directory
+inside it, a new one for each create, because `pyoxigraph` locks by path string and a dropped
+database may still be held by a running query (delivery decision D-12). A name must match
 `[A-Za-z0-9][A-Za-z0-9._-]*` (a letter or digit first, no separator); any other name raises
 `ValueError` before any file is touched, in every member. Task 1.1 checks that every name the toolkit makes matches; a
 name that does not is back with the lead before 1.3 starts.
@@ -76,7 +78,7 @@ one event loop; tests use several).
 | `put_graph` | `store.update(text)` under the write lock | DEC-18, D-6 |
 | `export_quads` | `store.dump(format=RdfFormat.N_QUADS)` | returns `bytes` |
 | `import_quads` | `store.load(nquads, format=RdfFormat.N_QUADS)` under the write lock | one transaction; adds to the named graphs |
-| `create_dataset` | `mkdir(root / name)`, then open | `FileExistsError` is `Conflict`. A crash between the two leaves an empty directory, which opens as an empty database: nothing broken is listed (INV-3). |
+| `create_dataset` | `mkdir(root / name)`, then open a new generation inside it (D-12) | `FileExistsError` is `Conflict`. A failed open removes the directory. A crash between the two leaves an empty directory, which opens as an empty database: nothing broken is listed (INV-3). |
 | `drop_dataset` | under the database's lock: forget the object, rename the directory to `root / ".dropped-<uuid4>"`, then remove that tree | a missing directory is `NotFound`. The rename is the drop: after it the name is free and not listed, even while a running query still holds the old object. If removing the tree fails, the error is logged and the tree is removed when the adapter is next entered. |
 | `list_datasets` | the names of the directories under `root` that match D-1's pattern, sorted | `.dropped-*` never matches |
 
@@ -113,6 +115,10 @@ The thread call is wrapped in `anyio.fail_after` for the time left, with
 (`the query ran past <n> s`), and the thread is left to finish and give its slot back. More than
 `max_bytes` is `QueryRefused` with the base's wording for size (task 1.1 records both wordings).
 A result whose kind does not fit the format (rows asked as Turtle) is `BadQuery`.
+
+The library's calls of a client query run on their own thread, whose stack grows with the text,
+because `pyoxigraph` overflows a normal stack on deep nesting and kills the process; a text over
+128 KiB is `QueryRefused` (delivery decisions D-14, D-17).
 
 Not: `anyio.CapacityLimiter` for the slots (an abandoned call gives its token back at once, so it
 would cap nothing).

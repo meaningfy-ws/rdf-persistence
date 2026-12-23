@@ -5,7 +5,8 @@
 The Oxigraph store adapter SHALL pass every case of the `Store` conformance suite, and every
 integration test that runs on the shared store fixture, with the outcome the case has on Fuseki;
 the toy library's end-to-end test SHALL pass with that adapter as the default store. The adapter
-SHALL use the embedded `pyoxigraph` library and need no store server.
+SHALL use the embedded `pyoxigraph` library and need no store server. Accepted difference: a client
+query over several graphs answers a triple they share once per graph.
 
 #### Scenario: the conformance suite on Oxigraph
 - **GIVEN** an Oxigraph store on an empty directory, and no container running
