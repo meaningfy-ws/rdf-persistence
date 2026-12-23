@@ -48,6 +48,7 @@ from rdf_persistence.core.domain.generated.rp_core import Principal
 from rdf_persistence.core.domain.sparql import Triple, fill, term
 from rdf_persistence.iris.services.iris import DEFAULT_IRIS
 from rdf_persistence.persistence.services.listing import Listings
+from rdf_persistence.persistence.services.outbox import Outbox
 from rdf_persistence.persistence.services.session import Session
 from rdf_persistence.persistence.services.transaction import Transaction
 from rdf_persistence.schema.services import vocabulary as v
@@ -463,7 +464,16 @@ async def test_a_cascade_then_an_add_starts_in_the_initial_state(rules, session,
     assert await comments_on(session, B1) == [], "no comment of the old book"
 
 
-PUBLIC_OWNERS = [Collaboration, UnitOfWork, Session, Transaction, Transitions, ServiceKit, Tenancy]
+PUBLIC_OWNERS = [
+    Collaboration,
+    UnitOfWork,
+    Session,
+    Outbox,
+    Transaction,
+    Transitions,
+    ServiceKit,
+    Tenancy,
+]
 
 
 def public_calls():

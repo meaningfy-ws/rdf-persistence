@@ -150,7 +150,7 @@ delegates go last. The eight delegates are `activities`, `history`, `pending_act
 `impact` on them and greps their callers at the stage start (design D-4 lists the known ones: 29
 files, 88 hits at planning). Like a move task, 3.6 lists many files whose edit is one call line.
 
-- [ ] 3.5 Add `Session.outbox` and move the library's callers · D-9 · DEC-9 · small 25
+- [x] 3.5 Add `Session.outbox` and move the library's callers · D-9 · DEC-9 · small 25
   - Impact: `Session` CRITICAL (130 direct); the owner approved this `feat!` (DEC-9).
   - Files: `rdf_persistence/persistence/services/session.py`, then the call lines of `relay.py`,
     `kit_events.py`, `collaboration.py` (`Collaboration.history`, the one caller of
@@ -162,21 +162,21 @@ files, 88 hits at planning). Like a move task, 3.6 lists many files whose edit i
     reads `session.outbox.<name>`.
   - Keep: the behaviour of each outbox method, its exception and its logger.
   - Done when: the suite is green with both paths present.
-- [ ] 3.6 Move the tests' and the testkit's calls · D-9 · DEC-9 · small 0
+- [x] 3.6 Move the tests' and the testkit's calls · D-9 · DEC-9 · small 0
   - Files: the tests and testkit that call a delegate (`tests/relay_helpers.py`,
     `tests/feature/test_testkit_faults.py`, `tests/perf/store/test_profile_events.py`,
     `test_pending_mark.py`, `test_session_transaction.py`), call lines only; the lead's grep of the eight
     names over `tests/` and `rdf_persistence/testkit/` at the stage start is the file list, recorded in the PR.
   - Steps: each call reads `session.outbox.<name>`; no expected value changes.
   - Done when: that grep, re-run, finds no line that calls a delegate on a `Session`.
-- [ ] 3.7 Drop the eight delegates · D-9 · DEC-9 · small 0 (removes about 45 lines)
+- [x] 3.7 Drop the eight delegates · D-9 · DEC-9 · small 0 (removes about 45 lines)
   - Files: `rdf_persistence/persistence/services/session.py`,
     `tests/unit/persistence/test_session_face.py`, `tests/unit/tooling/test_module_size.py`.
   - Steps: test first (the face test expects `outbox` and not the eight, red); the delegates go.
   - Done when: `session.py` measures about 325; `CEILINGS` lowers to the measured count with the
     reason beside it (DEC-12); `make typecheck` green (it
     finds a caller a structural fake hides).
-- [ ] 3.8 Close the break PR · D-9 · DEC-9
+- [x] 3.8 Close the break PR · D-9 · DEC-9
   - Files: `CHANGELOG.md`, `docs/modules/ROOT/pages/howto/access.adoc`, the other pages that name a
     delegate (`howto/event-driven.adoc`, `howto/iri-policy.adoc`,
     `howto/serve-collaboration-routes.adoc`, `howto/test.adoc`, `architecture/access-control.adoc`),
