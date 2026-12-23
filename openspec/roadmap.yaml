@@ -110,7 +110,7 @@ initiatives:
         starts_after: []
       - id: openfga-role-source
         group: pool
-        summary: OpenFGA as a second source of a caller's roles behind the one access policy; planned, waits for the owner's answers.
+        summary: OpenFGA as a second source of a caller's roles behind the one access policy; planned; delivery waits for a consumer's request.
         starts_after: []
       - id: second-store
         summary: Oxigraph, embedded through pyoxigraph, as the second store, one directory per database; MEDIUM, planned and gated (9.2).

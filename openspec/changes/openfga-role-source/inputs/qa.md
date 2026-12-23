@@ -12,15 +12,17 @@ Owner's order (2026-12-23): "shape openfga-role-source and themes follow up topi
 Shape and plan. Consider the including the related open issues". This change covers
 `openfga-role-source` only.
 
-## Round 1, sent 2026-12-23, not yet answered
+## Round 1, sent and answered 2026-12-23
 
-Until answered, the EPIC and the PLAN assume the recommendation.
+The owner's answer, on the item: "Accept all six, plan only". Every recommendation below is
+accepted: Q1 no delivery until a consumer asks (DEC-6); Q2 DEC-2; Q3 DEC-7; Q4 DEC-4; Q5 the three
+invariants and the six spec scenarios are confirmed; Q6 RISK-1 to RISK-7 are accepted.
 
-| # | Question | Recommendation (assumed) |
+| # | Question | Recommendation (accepted) |
 |---|---|---|
 | Q1 | The seed's trigger (a consumer needs relation roles or runs OpenFGA) has not fired as far as the repository shows. With roles fed from the records, OpenFGA changes no decision. Deliver now? | Keep the plan, deliver when a consumer asks |
 | Q2 | May a role source only confirm grants of the access record (effective = record ∩ source)? This replaces the seed's "revoke in OpenFGA before the record changes" | Yes: "never more" then holds under races and crashes |
 | Q3 | Are roles derived from relationships part of this EPIC? | No: an EPIC of its own, with a story |
 | Q4 | A sync fails after the record is stored: succeed and log, or answer 503? | Succeed and log |
-| Q5 | Are INV-1 to INV-3 (`design.md`) the facts that must stay true, and are the scenarios of `specs/rp-access/spec.md` the proof wanted? | Yes (proposed, not confirmed) |
+| Q5 | Are INV-1 to INV-3 (`design.md`) the facts that must stay true, and are the scenarios of `specs/rp-access/spec.md` the proof wanted? | Yes |
 | Q6 | Risks to accept: RISK-1 to RISK-7 of `design.md` | Accept |
