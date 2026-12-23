@@ -813,7 +813,7 @@ async def three_commits(session: Session) -> None:
 async def test_history_holds_every_activity_of_the_aggregate_and_counts_them(session, store):
     # TC-2.1-1
     await three_commits(session)
-    graphs, selected = await session.history(B1, limit=10, offset=0)
+    graphs, selected = await session.outbox.history(B1, limit=10, offset=0)
     assert sorted(graphs) == sorted(a.id for a in await activities(store)), "one graph per activity"
     assert selected == 3, "the number the inner query selected"
 
@@ -823,7 +823,7 @@ async def test_history_pages_by_start_time(session, store):
     # TC-2.1-2
     await three_commits(session)
     by_start = [a.id for a in await activities(store)]
-    graphs, selected = await session.history(B1, limit=1, offset=1)
+    graphs, selected = await session.outbox.history(B1, limit=1, offset=1)
     assert list(graphs) == [by_start[1]], "the second activity by start time"
     assert selected == 1, "one activity selected"
 
@@ -835,7 +835,7 @@ async def test_history_of_a_commit_over_two_aggregates_is_one_activity_holding_b
     async with session.transaction() as transaction:
         await transaction.replace_graph(B1, book(B1), v1)
         await transaction.replace_graph(B2, book(B2), v2)
-    graphs, selected = await session.history(B1, limit=10, offset=0)
+    graphs, selected = await session.outbox.history(B1, limit=10, offset=0)
     shared = (await activities(store))[-1].id
     assert selected == 2, "the add of B1 and the shared commit"
     held = {str(o) for o in graphs[shared].objects(None, v.ENTITY)}
@@ -846,7 +846,7 @@ async def test_history_of_a_commit_over_two_aggregates_is_one_activity_holding_b
 async def test_history_leaves_out_the_relay_marks(session):
     # TC-2.1-4 on the in-memory store
     await session.add_graph(B1, book(B1))
-    graphs, _ = await session.history(B1, limit=10, offset=0)
+    graphs, _ = await session.outbox.history(B1, limit=10, offset=0)
     predicates = {p for g in graphs.values() for p in g.predicates()}
     assert not predicates & set(v.RELAY_PLUMBING), "no relay mark"
 
@@ -855,4 +855,4 @@ async def test_history_leaves_out_the_relay_marks(session):
 async def test_history_refuses_an_iri_that_could_change_the_query(session):
     # TC-2.1-6
     with pytest.raises(SparqlError):
-        await session.history("https://example.org/b> } #", limit=10, offset=0)
+        await session.outbox.history("https://example.org/b> } #", limit=10, offset=0)

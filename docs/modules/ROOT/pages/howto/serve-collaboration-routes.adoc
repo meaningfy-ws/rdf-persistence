@@ -191,7 +191,7 @@ tells you to decline the family: `declined_routes={"comments"}` (xref:howto/serv
 
 The route is `Collaboration.history(iri, *, limit=50, offset=0)`, which returns the `History` the
 page is made from; it decides `read` itself, so a library caller gets the same refusals. It reads
-the activities through `Session.history(iri, *, limit, offset)`, which returns the activity graphs
+the activities through `Session.outbox.history(iri, *, limit, offset)`, which returns the activity graphs
 of the page and how many it selected. An activity whose stored triples the schema's class refuses is
 skipped and logged at `WARNING`; the rest of the page is answered.
 

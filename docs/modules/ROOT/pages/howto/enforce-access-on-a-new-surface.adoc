@@ -157,7 +157,7 @@ property, so a surface that queries the store itself must not serve a class that
 
 * *Trusted blocks.* Do not call `.trusted(` on `session.guard`. It is public because the toolkit's
   verbs and the bus use it; inside a block the guard checks nothing.
-* *Toolkit-only calls.* `Session.load_graph`, `Session.mark_relayed` and `Session.mark_failed` take
+* *Toolkit-only calls.* `Session.load_graph`, `Session.outbox.mark_relayed` and `Session.outbox.mark_failed` take
   an IRI you must not read from a caller's data.
 * *An observer's own commands.* An observer runs in a block that checks nothing. Do not await
   `bus.handle(...)` there for something a caller asked: queue it with `Work.send`.

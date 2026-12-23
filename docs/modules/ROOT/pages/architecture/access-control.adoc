@@ -276,7 +276,7 @@ appear outside a short list of named files. The test reads this repository only:
 and the bus need it. The rule for consumer code is that it opens no block.
 
 Three things stay inside the trust of consumer and toolkit code and are not guarded against caller
-data: `Session.load_graph`, `Session.mark_relayed` and `Session.mark_failed` (the first checks one
+data: `Session.load_graph`, `Session.outbox.mark_relayed` and `Session.outbox.mark_failed` (the first checks one
 read; the other two take any activity IRI); an observer runs inside its block, so a command it
 awaits through `bus.handle(...)` directly runs unchecked, whereas one it queues with `Work.send`
 runs after the block closes.

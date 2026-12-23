@@ -63,7 +63,7 @@ async def pending(world: SimpleNamespace, tenant: str, application: bool = False
         else world.tenancy.tenant_session(tenant, world.tenancy.toolkit)
     )
     async with opened as session:
-        return [iri for iri, _ in await session.pending_activities()]
+        return [iri for iri, _ in await session.outbox.pending_activities()]
 
 
 def sent(world: SimpleNamespace, tenant: str | None = None) -> list[tuple[str, str, str]]:

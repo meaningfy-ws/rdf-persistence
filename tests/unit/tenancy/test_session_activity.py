@@ -496,7 +496,7 @@ async def test_a_commit_under_an_activity_template_records_its_activity_under_th
     seen: list[bool] = []
 
     async def on_commit(activity, session) -> None:
-        seen.append(await session.is_recorded(placed))
+        seen.append(await session.outbox.is_recorded(placed))
         await hook(activity, session)
 
     async with (
@@ -561,12 +561,12 @@ async def test_a_second_commit_of_the_same_served_command_is_refused_as_today(st
 @pytest.mark.spec("rp-iri-policy", "Activities follow the activity template")
 async def test_session_activity_iri_is_what_the_commit_records(store):
     async with opened(store, iris=placing()) as session:
-        expected = session.activity_iri(COMMAND_ID)
+        expected = session.outbox.activity_iri(COMMAND_ID)
         async with session.transaction(served=shelving()) as transaction:
             await transaction.add_graph(B1, book(B1))
         assert expected == f"{TENANT}/activity/{UUID_OF_COMMAND}", "the template's IRI"
         assert (await only_activity(store)).id == expected, "what the commit recorded"
-        assert session.activity_iri(expected) == expected, "a placed IRI stays itself"
+        assert session.outbox.activity_iri(expected) == expected, "a placed IRI stays itself"
 
 
 @pytest.mark.spec("rp-iri-policy", "Activities follow the activity template", confidence="medium")
@@ -584,7 +584,7 @@ async def test_session_activity_iri_refuses_a_foreign_activity(store, given):
     assert iris.activity_uuid(FOREIGN) == UUID_OF_COMMAND, "activity_uuid alone accepts it"
     async with opened(store, iris=iris) as session:
         with pytest.raises(ValueError, match="activity"):
-            session.activity_iri(given)
+            session.outbox.activity_iri(given)
 
 
 @pytest.mark.spec(
@@ -592,7 +592,9 @@ async def test_session_activity_iri_refuses_a_foreign_activity(store, given):
 )
 async def test_without_a_template_the_activity_is_the_command_id(store):
     async with opened(store) as session:
-        assert session.activity_iri(COMMAND_ID) == COMMAND_ID, "the default policy changes nothing"
+        assert session.outbox.activity_iri(COMMAND_ID) == COMMAND_ID, (
+            "the default policy changes nothing"
+        )
         async with session.transaction(served=shelving()) as transaction:
             await transaction.add_graph(B1, book(B1))
     assert (await only_activity(store)).id == COMMAND_ID, "recorded as the command's id"

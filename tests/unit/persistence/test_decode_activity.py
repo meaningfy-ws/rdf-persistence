@@ -1,7 +1,7 @@
 """A stored activity decodes into its most specific generated class (aggregate-events 1.4; PD-16; TC-41, TC-42).
 
 The activities are committed through a session over the fake store (served commands for the
-Transition and the consumer's subclass), read back with ``Session.activities``, and decoded.
+Transition and the consumer's subclass), read back with ``Outbox.activities``, and decoded.
 """
 
 import pytest
@@ -40,7 +40,7 @@ async def store() -> FakeStore:
 async def stored(store: FakeStore):
     """Every activity of the toy tenant as (iri, graph)."""
     async with opened(store) as session:
-        return await session.activities(v.ACTIVITY, RDF.type, v.ACTIVITY)
+        return await session.outbox.activities(v.ACTIVITY, RDF.type, v.ACTIVITY)
 
 
 async def test_tc41_each_stored_activity_decodes_into_its_own_class(store):

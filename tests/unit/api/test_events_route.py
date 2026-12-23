@@ -314,7 +314,7 @@ async def test_a_resume_after_the_first_commit_returns_the_later_ones_in_order(
         etag = await replace(settled, settled.book, etag, label)
     a1, *missed = [e.id for e in await heard(listener, "listener", 4, [])]
     async with kit.session(settled.tenant_iri, kit.tenancy.toolkit.id) as session:
-        found = await session.relayed_since(a1, timedelta(days=7), datetime.now(UTC))
+        found = await session.outbox.relayed_since(a1, timedelta(days=7), datetime.now(UTC))
     assert found is not None, "a1 was relayed in the window: it anchors a resume"
     assert [iri for iri, _ in found] == missed, "exactly the missed ones, in the order relayed"
 
@@ -346,7 +346,7 @@ async def test_a_stream_whose_queue_filled_is_ended_and_a_resume_returns_each_mi
             )
             etag = response.headers["etag"]
         async with kit.session(settled.tenant_iri, kit.tenancy.toolkit.id) as session:
-            made = [iri for iri, _ in await session.pending_activities()]
+            made = [iri for iri, _ in await session.outbox.pending_activities()]
     await kit.relay.run_once()
     a1, *missed = made
     listener = opening(streams, settled, events=3)  # more than comes
@@ -447,9 +447,9 @@ async def test_an_activity_relayed_after_the_named_one_is_sent_though_applied_be
             )
             etag = response.headers["etag"]
         async with kit.session(settled.tenant_iri, kit.tenancy.toolkit.id) as session:
-            first, second = [iri for iri, _ in await session.pending_activities()]
-            await session.mark_relayed(second)  # relayed first
-            await session.mark_relayed(first)  # relayed last
+            first, second = [iri for iri, _ in await session.outbox.pending_activities()]
+            await session.outbox.mark_relayed(second)  # relayed first
+            await session.outbox.mark_relayed(first)  # relayed last
         bob = opening(streams, settled, events=1, **{"Last-Event-ID": second})
         [event] = (await bob).events
     assert event.id == first, "the event sent is the one relayed after the named id"
@@ -551,7 +551,7 @@ async def test_an_id_never_relayed_sends_a_reset(
             headers=settled.headers("ada", **{"If-Match": settled.book_etag}),
         )
         async with kit.session(settled.tenant_iri, kit.tenancy.toolkit.id) as session:
-            [(pending, _)] = await session.pending_activities()
+            [(pending, _)] = await session.outbox.pending_activities()
         bob = opening(streams, settled, events=1, **{"Last-Event-ID": pending})
         [reset] = (await bob).events
     assert reset.event == "reset", "an unknown id gets a reset event"

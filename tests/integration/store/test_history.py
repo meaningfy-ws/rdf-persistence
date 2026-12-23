@@ -1,4 +1,4 @@
-"""``Session.history`` against a real Fuseki: the activities that touched one aggregate (model-extension D-6)."""
+"""``Outbox.history`` against a real Fuseki: the activities that touched one aggregate (model-extension D-6)."""
 
 import uuid
 from collections.abc import AsyncIterator
@@ -49,14 +49,14 @@ async def by_start(session, store, database) -> list[str]:
 
 async def test_history_holds_the_three_activities_and_counts_them(session, by_start):
     # TC-2.1-1
-    graphs, selected = await session.history(B1, limit=10, offset=0)
+    graphs, selected = await session.outbox.history(B1, limit=10, offset=0)
     assert sorted(graphs) == sorted(by_start), "one graph per activity of B1"
     assert selected == 3, "the number the inner query selected"
 
 
 async def test_history_pages_in_start_order(session, by_start):
     # TC-2.1-2
-    graphs, selected = await session.history(B1, limit=1, offset=1)
+    graphs, selected = await session.outbox.history(B1, limit=1, offset=1)
     assert list(graphs) == [by_start[1]], "the first replace only"
     assert selected == 1, "one activity selected"
 
@@ -67,6 +67,6 @@ async def test_history_leaves_out_the_relay_marks(session, store, database, by_s
         MARKED, provenance=term(DEFAULT_IRIS.provenance(TENANT)), pending=term(v.PENDING_SINCE)
     )
     assert (await store.query(database, marked)).askAnswer, "the store holds relay marks"
-    graphs, _ = await session.history(B1, limit=10, offset=0)
+    graphs, _ = await session.outbox.history(B1, limit=10, offset=0)
     predicates = {p for g in graphs.values() for p in g.predicates()}
     assert URIRef(v.PENDING_SINCE) not in predicates, "no relay mark in the history"

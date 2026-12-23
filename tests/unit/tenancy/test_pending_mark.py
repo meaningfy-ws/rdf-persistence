@@ -128,7 +128,7 @@ async def test_tc03a_an_overtaken_commit_stores_its_activity_and_its_mark(store)
 async def test_a_read_of_activities_does_not_return_the_plumbing(store):
     async with opened(store) as session:
         await session.add_graph(B1, book(B1))
-        found = await session.activities(v.ADD, RDF.type, v.ADD)
+        found = await session.outbox.activities(v.ADD, RDF.type, v.ADD)
     assert len(found) == 1, "the add is read"
     (graph,) = found.values()
     assert [t for p in PLUMBING for t in graph.triples((None, p, None))] == [], "without its marks"
@@ -211,8 +211,8 @@ async def test_tc43_pending_activities_are_the_unrelayed_ones_in_pending_since_o
     async with opened(store) as session:
         await three_commits(session)
         first, middle, last = (a.id for a in await activities(store))
-        await session.mark_relayed(middle)
-        pending = await session.pending_activities()
+        await session.outbox.mark_relayed(middle)
+        pending = await session.outbox.pending_activities()
     assert [iri for iri, _ in pending] == [first, last], "two, the relayed one gone"
     assert [t for _, g in pending for p in PLUMBING for t in g.triples((None, p, None))] == [], (
         "without the plumbing predicates"
@@ -236,7 +236,9 @@ async def test_pending_activities_are_ordered_by_the_mark_then_by_iri(store):
                 f"DELETE WHERE {{ GRAPH <{PROVENANCE}> {{ <{iri}> <{v.PENDING_SINCE}> ?o }} }};"
                 f'INSERT DATA {{ GRAPH <{PROVENANCE}> {{ <{iri}> <{v.PENDING_SINCE}> "{when}"^^<http://www.w3.org/2001/XMLSchema#dateTime> }} }}',
             )
-        assert [i for i, _ in await session.pending_activities()] == [c, a, b], "mark, then IRI"
+        assert [i for i, _ in await session.outbox.pending_activities()] == [c, a, b], (
+            "mark, then IRI"
+        )
 
 
 async def test_a_mark_that_is_not_a_zoned_time_is_ordered_after_every_valid_one(store):
@@ -254,7 +256,9 @@ async def test_a_mark_that_is_not_a_zoned_time_is_ordered_after_every_valid_one(
                 f"DELETE WHERE {{ GRAPH <{PROVENANCE}> {{ <{iri}> <{v.PENDING_SINCE}> ?o }} }};"
                 f"INSERT DATA {{ GRAPH <{PROVENANCE}> {{ <{iri}> <{v.PENDING_SINCE}> {mark} }} }}",
             )
-        assert [i for i, _ in await session.pending_activities()] == [b, a, c], "valid, then bad"
+        assert [i for i, _ in await session.outbox.pending_activities()] == [b, a, c], (
+            "valid, then bad"
+        )
 
 
 @pytest.mark.spec("rp-events", "Events reach the bus at least once, in order per aggregate")
@@ -262,9 +266,9 @@ async def test_pending_activities_of_a_database_that_is_gone_raise_database_gone
     async with opened(store) as session:
         await store.drop_dataset(FAKE_DATABASE)
         with pytest.raises(DatabaseGone):
-            await session.pending_activities()
+            await session.outbox.pending_activities()
         with pytest.raises(DatabaseGone):
-            await session.mark_relayed(X)
+            await session.outbox.mark_relayed(X)
 
 
 @pytest.mark.spec("rp-events", "Events reach the bus at least once, in order per aggregate")
@@ -272,10 +276,10 @@ async def test_tc44_marking_relayed_twice_relays_once_and_marking_failed_is_the_
     async with opened(store) as session:
         await three_commits(session)
         a, b, _ = (a.id for a in await activities(store))
-        await session.mark_relayed(a)
-        await session.mark_relayed(a)
-        await session.mark_failed(b)
-        left = {i for i, _ in await session.pending_activities()}
+        await session.outbox.mark_relayed(a)
+        await session.outbox.mark_relayed(a)
+        await session.outbox.mark_failed(b)
+        left = {i for i, _ in await session.outbox.pending_activities()}
     stored = await stored_graph(store, PROVENANCE)
     assert len(list(stored.objects(URIRef(a), v.RELAYED_AT))) == 1, "a is relayed once"
     assert (URIRef(a), v.PENDING_SINCE, None) not in stored, "and not pending"
@@ -288,10 +292,10 @@ async def test_tc44_marking_relayed_twice_relays_once_and_marking_failed_is_the_
 async def test_a_mark_of_an_activity_that_is_not_pending_adds_nothing(store):
     async with opened(store) as session:
         await session.add_graph(B1, book(B1))
-        await session.mark_failed(X)  # unknown
+        await session.outbox.mark_failed(X)  # unknown
         (only,) = (a.id for a in await activities(store))
-        await session.mark_failed(only)
-        await session.mark_relayed(only)  # failed already: no longer pending
+        await session.outbox.mark_failed(only)
+        await session.outbox.mark_relayed(only)  # failed already: no longer pending
     stored = await stored_graph(store, PROVENANCE)
     assert (None, v.RELAYED_AT, None) not in stored, "a failed activity is not relayed after"
     assert (None, v.PENDING_SINCE, None) not in stored, "the unmarked activity adds no pending mark"

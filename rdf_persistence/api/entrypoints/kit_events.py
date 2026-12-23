@@ -111,7 +111,7 @@ class KitEvents:
                 try:
                     session = await stack.enter_async_context(opening)
                     # the probe: the database is there, the store answers
-                    await session.is_recorded(activity.id)
+                    await session.outbox.is_recorded(activity.id)
                 except ValueError as error:  # a tenant that is no IRI (D-19); never the observers'
                     self._log.warning(
                         "skipped an event whose tenant is no IRI",

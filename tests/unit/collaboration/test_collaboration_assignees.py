@@ -268,7 +268,7 @@ async def open_session(world):
 
 async def recorded(session) -> list:
     """The ``Assignment`` activities that used B, as the provenance graph holds them."""
-    return sorted(await session.activities(v.ASSIGNMENT, v.USED, URIRef(B)))
+    return sorted(await session.outbox.activities(v.ASSIGNMENT, v.USED, URIRef(B)))
 
 
 # (id, caller, stored, wanted, added, removed): an assignment that is allowed, and what it records (T4, T5)

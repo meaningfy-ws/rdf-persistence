@@ -30,7 +30,7 @@ class GraphDecoder(Protocol):
 
 
 class ActivitySource(Protocol):
-    """What finds the stored activities of a kind that used a thing: ``Session``."""
+    """What finds the stored activities of a kind that used a thing: ``Session.outbox``."""
 
     async def activities(
         self, type_iri: URIRef, predicate: URIRef, obj: URIRef, *, entity: URIRef | None = None
@@ -43,7 +43,7 @@ def moment_of(when: datetime | None) -> float:
 
 
 async def activities_about[A: Activity](
-    session: ActivitySource,
+    outbox: ActivitySource,
     mapper: GraphDecoder,
     activity_class: type[A],
     type_iri: URIRef,
@@ -57,7 +57,7 @@ async def activities_about[A: Activity](
     Raises:
         DatabaseGone: The tenant database does not exist.
     """
-    found = await session.activities(type_iri, v.USED, URIRef(iri), entity=URIRef(iri))
+    found = await outbox.activities(type_iri, v.USED, URIRef(iri), entity=URIRef(iri))
     decoded = [
         _decode(mapper, activity_class, type_iri, root, graph) for root, graph in found.items()
     ]
