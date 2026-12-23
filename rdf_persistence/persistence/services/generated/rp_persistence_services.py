@@ -143,11 +143,15 @@ class MemberSource(ConfiguredBaseModel):
     "One collection a membership filter joins in the listing query: the collection and the named graph that holds it (listing-query-cost D-1)."
     source_collection: str = _Field(default=..., title="Source collection", description="The IRI of the collection a member source names (listing-query-cost D-1).")
     source_graph: str = _Field(default=..., title="Source graph", description="The IRI of the named graph that holds the source\u0027s collection (listing-query-cost D-1).")
+    source_names: _Optional[bool] = _Field(default=None, title="Source names", description="Whether the caller sees the members the source\u0027s collection names (listing-query-cost D-2).")
+    rule_targets: _Optional[list[str]] = _Field(default=None, title="Rule targets", description="The types a member by the collection\u0027s rule may have; absent with no rule (listing-query-cost D-2).")
+    rule_conditions: _Optional[list[Condition]] = _Field(default=None, title="Rule conditions", description="The conditions of the collection\u0027s rule, all of which a member by the rule meets; absent with no rule (listing-query-cost D-2).")
 
 
 class MemberJoin(ConfiguredBaseModel):
     "A membership filter the listing query resolves itself, from the collections it joins (listing-query-cost D-1)."
     join_sources: list[MemberSource] = _Field(default=..., title="Join sources", description="The collections a membership join reads (listing-query-cost D-1).")
+    join_structure: _Optional[list[str]] = _Field(default=None, title="Join structure", description="The IRIs of the sub-collections a deep walk treats as structure, never as members (listing-query-cost D-2).")
 
 
 class ListPlan(ConfiguredBaseModel):

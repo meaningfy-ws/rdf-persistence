@@ -2035,6 +2035,10 @@
     required: true
     multivalued: true
     range: MemberSource
+  - name: join_structure
+    required: false
+    multivalued: true
+    range: uri
 - class_name: MemberList
   slots:
   - name: by_rule_iris
@@ -2073,6 +2077,14 @@
     range: integer
 - class_name: MemberSource
   slots:
+  - name: rule_conditions
+    required: false
+    multivalued: true
+    range: Condition
+  - name: rule_targets
+    required: false
+    multivalued: true
+    range: uri
   - name: source_collection
     required: true
     multivalued: false
@@ -2081,6 +2093,10 @@
     required: true
     multivalued: false
     range: uri
+  - name: source_names
+    required: false
+    multivalued: false
+    range: boolean
 - class_name: MembershipRule
   slots:
   - name: rule_equalities

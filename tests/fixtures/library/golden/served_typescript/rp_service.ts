@@ -277,12 +277,20 @@ export interface MemberSource {
   source_collection: string;
   /** The IRI of the named graph that holds the source's collection (listing-query-cost D-1). */
   source_graph: string;
+  /** Whether the caller sees the members the source's collection names (listing-query-cost D-2). */
+  source_names?: boolean;
+  /** The types a member by the collection's rule may have; absent with no rule (listing-query-cost D-2). */
+  rule_targets?: string[];
+  /** The conditions of the collection's rule, all of which a member by the rule meets; absent with no rule (listing-query-cost D-2). */
+  rule_conditions?: Condition[];
 }
 
 /** A membership filter the listing query resolves itself, from the collections it joins (listing-query-cost D-1). */
 export interface MemberJoin {
   /** The collections a membership join reads (listing-query-cost D-1). */
   join_sources: MemberSource[];
+  /** The IRIs of the sub-collections a deep walk treats as structure, never as members (listing-query-cost D-2). */
+  join_structure?: string[];
 }
 
 /** A listing resolved against the slots of the listed type: the class, the typed conditions, the predicate to order by (none orders by IRI), the page, and the graphs of the aggregates the caller may not read. */

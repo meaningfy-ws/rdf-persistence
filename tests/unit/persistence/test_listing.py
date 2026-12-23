@@ -771,6 +771,23 @@ def test_a_plan_takes_a_member_join_for_each_collection_filter():
     assert join.join_sources == [source], "a join holds its sources"
 
 
+@pytest.mark.spec("rp-service-api", "A collection filter is joined inside the listing query")
+def test_a_member_join_takes_the_rule_and_the_structure():
+    bare = MemberSource(source_collection="urn:x:shelf", source_graph="urn:x:shelf/graph")
+    assert (bare.source_names, bare.rule_targets, bare.rule_conditions) == (None, None, None), (
+        "a source defaults to no names flag and no rule"
+    )
+    assert MemberJoin(join_sources=[bare]).join_structure is None, "no structure by default"
+    condition = Condition(predicate=SCHEMA_ORG + "genre", value="poetry")
+    source = bare.replaced(
+        source_names=True, rule_targets=[SCHEMA_ORG + "Book"], rule_conditions=[condition]
+    )
+    assert (source.source_names, source.rule_conditions) == (True, [condition]), "the rule is held"
+    assert [str(t) for t in source.rule_targets or []] == [SCHEMA_ORG + "Book"], "the targets"
+    join = MemberJoin(join_sources=[source], join_structure=["urn:x:sub"])
+    assert [str(s) for s in join.join_structure or []] == ["urn:x:sub"], "the structure is held"
+
+
 JOINED = "A collection filter is joined inside the listing query"
 
 
