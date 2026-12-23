@@ -8,7 +8,7 @@ from rdf_persistence.access.services.caller_access import load_caller_access
 from rdf_persistence.core.domain.exceptions import NotFound
 from rdf_persistence.iris.domain.layout import graph_iri, system_database_name
 from rdf_persistence.iris.services.iris import DEFAULT_IRIS
-from rdf_persistence.persistence.services.session import open_session
+from rdf_persistence.persistence.services.session_open import open_session
 from rdf_persistence.persistence.services.unit_of_work import UnitOfWork
 from rdf_persistence.schema.services import vocabulary as v
 from rdf_persistence.testkit import FakeStore

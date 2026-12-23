@@ -10,7 +10,7 @@ Waves are derived from the dependencies. Bars show order and relative appetite, 
 
 | Wave | EPIC | Appetite | Starts after | Position | Branch | Summary |
 |---|---|---|---|---|---|---|
-| 2 | [`oversized-modules`](../../openspec/changes/oversized-modules/proposal.md) | MEDIUM | `model-extension` | delivering stage 2 of 5 | — | The six modules still over 300 lines split into faces and parts, in four stages, with the Session outbox break; the layers of |
+| 2 | [`oversized-modules`](../../openspec/changes/oversized-modules/proposal.md) | MEDIUM | `model-extension` | delivering stage 4 of 5 | — | The six modules still over 300 lines split into faces and parts, in four stages, with the Session outbox break; the layers of |
 
 ### Implemented EPICs
 
@@ -99,7 +99,7 @@ flowchart LR
   subgraph g0["Clean, maintainable code"]
     n0["generator-layers<br/>archived 2026-12-20"]
     n1["review-floor-sweep-two<br/>archived 2026-12-21"]
-    n2["oversized-modules<br/>delivering stage 2 of 5"]
+    n2["oversized-modules<br/>delivering stage 4 of 5"]
   end
   subgraph g1["Stages left on started EPICs, each finished head to tail, in parallel (owner, 2026-12-20)"]
     n3["docs-generated-reference<br/>archived 2026-12-20"]
@@ -140,7 +140,7 @@ gantt
   section Clean, maintainable code
   generator-layers · archived 2026-12-20 :done, t0, 0, 3d
   review-floor-sweep-two · archived 2026-12-21 :done, t1, 0, 2d
-  oversized-modules · delivering stage 2 of 5 :active, t2, 259200, 3d
+  oversized-modules · delivering stage 4 of 5 :active, t2, 259200, 3d
   section Stages left on started EPICs, each finished head to tail, in parallel (owner, 2026-12-20)
   docs-generated-reference · archived 2026-12-20 :done, t3, 0, 3d
   file-routes-per-class · archived 2026-12-20 :done, t4, 0, 5d

@@ -24,7 +24,8 @@ from rdf_persistence.core.domain.exceptions import Conflict, Forbidden, InvalidB
 from rdf_persistence.core.domain.generated.rp_core import Principal
 from rdf_persistence.iris.services.iris import DEFAULT_IRIS
 from rdf_persistence.persistence.services.listing import Listings
-from rdf_persistence.persistence.services.session import Session, open_session
+from rdf_persistence.persistence.services.session import Session
+from rdf_persistence.persistence.services.session_open import open_session
 from rdf_persistence.persistence.services.unit_of_work import UnitOfWork
 from rdf_persistence.schema.services import vocabulary as v
 from rdf_persistence.schema.services.schema import load_schema

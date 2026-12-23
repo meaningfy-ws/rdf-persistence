@@ -136,7 +136,7 @@ HAND_WRITTEN = (
     "rdf_persistence/testkit/reaper.py:Stack",
     # holds a ClassDefinition and rdflib triples, one planned write of write_all
     # (generic-api-collection-routes PD-12)
-    "rdf_persistence/api/services/aggregates.py:_Planned",
+    "rdf_persistence/api/services/write_planning.py:Planned",
     # holds a SchemaView, the generated context and shapes and the tables derived from the schema,
     # what every part of Documents reads (split-the-api-kit D-1, D-6)
     "rdf_persistence/api/services/document_scope.py:DocumentScope",

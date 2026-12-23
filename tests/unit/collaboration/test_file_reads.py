@@ -22,7 +22,8 @@ from rdf_persistence.collaboration.services.rule_types import AggregateReader
 from rdf_persistence.collaboration.services.write_transformers import WriteTransformers
 from rdf_persistence.persistence.services.guard_port import GuardContext
 from rdf_persistence.persistence.services.listing import Listings
-from rdf_persistence.persistence.services.session import Session, open_session
+from rdf_persistence.persistence.services.session import Session
+from rdf_persistence.persistence.services.session_open import open_session
 from rdf_persistence.schema.services.schema import load_schema
 from rdf_persistence.testkit import FakeFileStore, FakeStore
 from rdf_persistence.testkit.fakes import FAKE_DATABASE

@@ -28,6 +28,7 @@ HEAVY = (
     "rdf_persistence.migrations.services.grant_operations",
     "rdf_persistence.migrations.services.step_operations",
     "rdf_persistence.persistence.services.session",
+    "rdf_persistence.persistence.services.session_open",
     "rdf_persistence.persistence.services.write_request",
     "rdf_persistence.persistence.services.stored_triples",
     "rdf_persistence.persistence.services.session_scope",

@@ -16,7 +16,8 @@ from rdf_persistence.iris.services.iris import (
     DEFAULT_IRIS,
 )
 from rdf_persistence.persistence.adapters.fuseki import FusekiStore
-from rdf_persistence.persistence.services.session import Session, open_session
+from rdf_persistence.persistence.services.session import Session
+from rdf_persistence.persistence.services.session_open import open_session
 from rdf_persistence.persistence.services.unit_of_work import UnitOfWork
 from tests.fixtures.library.domain.generated.books import Book, Genre
 from tests.fixtures.library.domain.generated.library import Library

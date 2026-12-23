@@ -172,7 +172,7 @@
   "load_schema": "rdf_persistence.services.schema",
   "new_part": "rdf_persistence.services.mapper",
   "open_schema_session": "rdf_persistence.collaboration.services.schema_sessions",
-  "open_session": "rdf_persistence.services.session",
+  "open_session": "rdf_persistence.persistence.services.session_open",
   "schema_invariants": "rdf_persistence.collaboration.services.schema_sessions",
   "service_view": "rdf_persistence.schema.services.service_views",
   "state_iri": "rdf_persistence.collaboration.services.workflow_states",

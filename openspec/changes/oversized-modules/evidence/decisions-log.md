@@ -34,3 +34,14 @@
   - `test_api_parts.py:180` marks "a part imports its face" but checks only imports of `kit`; `make check-architecture` is the proof
   - `file_openapi.py:91`, `:128`, `:148` still spell out the pair `TAKES_A_KEY` names
 - 2026-12-23 · D-7 (stage 1) · checker: pass, 0 findings; `detect_changes` CRITICAL over the 33 planned files, pre-approved for a move PR (DEC-8)
+- 2026-12-23 · D-10 · stage 2: one builder did tasks 2.1 to 2.3, one commit · they edit the same face and pin files; undo: none needed
+- 2026-12-23 · D-11 · stage 2: one reindex, after the build; the full gates run once, after the review and the checker, on the head commit (one run started beside the review was stopped) · any file but the hand-over note changing after a run voids it; undo: none needed
+- 2026-12-23 · D-12 · stage 2: task 2.1 says a stale `replace` raises `Conflict` before any transform; the unmoved code runs the transform and the commit raises `Conflict`. The order test pins the code · DEC-3 holds behaviour in place; undo: change the behaviour in its own change and the test with it
+- 2026-12-23 · D-13 · stage 2: accepted the builder's deviations: `_mark_conflicting` in `write_planning.py` (complexity gate), `ruff.toml` `PLR0913` entries for the new modules; `:page-checked:` not moved on the two pages where only method names changed · undo: move the dates after a whole-page check
+- 2026-12-23 · D-14 · stage 2: review of `187a24ecf`: no Critical; two Warnings rejected under the floor, kept here (no follow-up issue opened) · undo: fix them in a later stage
+  - `test_batch_refactor_attack.py:1` and `:85` docstrings still name `_replacement`, now `StoredClasses.replacement`
+  - `test_oversized_faces.py`: the parts-members test and the call-order test are marked "a face keeps its members", which neither checks
+- 2026-12-23 · D-15 · stage 2: checker: pass, 0 findings; `detect_changes` HIGH, only the split's own symbols and `write_all` flows, pre-approved for a move PR (DEC-8)
+- 2026-12-23 · D-16 · stage 3: task 3.3 is trimmed where the part had room; `session.py` measures 538, not D-4's about 370, and about 490 after the break, not 325. `aggregate_reads.py` (297) and `transaction.py` (296) cannot take the later sentences of 12 delegates (D-1.1) within 300 lines, and splitting a part is outside the PLAN. `session.py` stays listed at its measured count, as DEC-12 has it · undo: a later change splits `aggregate_reads.py` and finishes the trim
+- 2026-12-23 · D-17 · stage 3: one builder did tasks 3.1 to 3.3, one commit; one reindex, at stage start; review and checker before the one full-gates run, as D-11 · undo: none needed
+- 2026-12-23 · D-18 · stage 3 move: review of `edb69ffd3`: no Critical. Fixed by the builder, as slips of its own tasks: a misplaced `readable` sentence in `Transaction.remove` (D-1.1) and two unrelated `.importlinter` rows it had changed. The third Warning (checked methods not listed) is closed in `tasks.md` · undo: none needed

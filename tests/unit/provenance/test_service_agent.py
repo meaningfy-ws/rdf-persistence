@@ -23,7 +23,7 @@ from rdf_persistence.collaboration.services.write_guards import WriteGuards
 from rdf_persistence.core.domain.generated.rp_core import Principal
 from rdf_persistence.iris.services.iris import DEFAULT_IRIS
 from rdf_persistence.persistence.services.listing import Listings
-from rdf_persistence.persistence.services.session import open_session
+from rdf_persistence.persistence.services.session_open import open_session
 from rdf_persistence.provenance.domain.generated.rp_provenance import Replace
 from rdf_persistence.schema.services.schema import load_schema
 from rdf_persistence.testkit import FakeStore

@@ -3623,8 +3623,10 @@ tests/unit/api/test_openapi_dump.py::test_the_document_goes_to_stdout_without_ou
 tests/unit/api/test_openapi_dump.py::test_the_document_is_written_to_the_out_file,scenario,rp-typescript-client,The served document is written without serving it,a consumer writes its document,high,marker
 tests/unit/api/test_openapi_served.py::test_the_document_equals_the_golden_file,requirement,rp-service-api,The contract is published,,medium,marker
 tests/unit/api/test_openapi_served.py::test_the_document_equals_the_golden_file,scenario,rp-package-boundaries,The API kit's concerns live in their own modules behind their faces,the split leaves the REST contract unchanged,high,marker
+tests/unit/api/test_oversized_faces.py::test_a_write_keeps_the_order_of_its_calls,scenario,rp-package-boundaries,An oversized service module lives in parts behind its face,a face keeps its members,high,marker
 tests/unit/api/test_oversized_faces.py::test_every_problem_kind_answers_as_recorded,scenario,rp-package-boundaries,An oversized service module lives in parts behind its face,a problem answer keeps its bytes,high,marker
 tests/unit/api/test_oversized_faces.py::test_the_face_keeps_its_members,scenario,rp-package-boundaries,An oversized service module lives in parts behind its face,a face keeps its members,high,marker
+tests/unit/api/test_oversized_faces.py::test_the_parts_of_aggregates_hold_the_moved_helpers,scenario,rp-package-boundaries,An oversized service module lives in parts behind its face,a face keeps its members,high,marker
 tests/unit/api/test_oversized_faces.py::test_the_problems_face_keeps_its_constants,scenario,rp-package-boundaries,An oversized service module lives in parts behind its face,a face keeps its members,high,marker
 tests/unit/api/test_part_types.py::test_a_part_is_refused_by_the_first_check_it_fails,scenario,rp-service-api,A plain JSON part is typed by the class it names,a part without a type over an abstract range,high,marker
 tests/unit/api/test_part_types.py::test_a_part_is_the_most_specific_class_it_names,scenario,rp-service-api,A plain JSON part is typed by the class it names,a typed part,high,marker
@@ -6829,6 +6831,7 @@ tests/unit/persistence/test_session_dependent_write.py::test_a_whole_replaced_in
 tests/unit/persistence/test_session_dependent_write.py::test_an_aggregate_with_no_link_is_written_without_a_pointer,requirement,rp-aggregate-store,A dependent part is written only while its whole exists,,medium,marker
 tests/unit/persistence/test_session_dependent_write.py::test_writing_a_part_leaves_the_version_of_its_whole_unchanged,scenario,rp-aggregate-store,A dependent part is written only while its whole exists,the whole is there,high,marker
 tests/unit/persistence/test_session_face.py::test_a_planted_difference_names_its_member,scenario,rp-package-boundaries,A session's concerns live in their own modules behind one face,the face keeps its members,high,marker
+tests/unit/persistence/test_session_face.py::test_open_session_is_not_re_exported_by_the_session_module,scenario,rp-package-boundaries,An oversized service module lives in parts behind its face,a moved name is not re-exported,high,marker
 tests/unit/persistence/test_session_face.py::test_session_records_40_public_members,requirement,rp-package-boundaries,A session's concerns live in their own modules behind one face,,high,marker
 tests/unit/persistence/test_session_face.py::test_the_face_is_the_recorded_literal,scenario,rp-package-boundaries,A session's concerns live in their own modules behind one face,the face keeps its members,high,marker
 tests/unit/persistence/test_session_graphs_with.py::test_a_literal_object_narrows_the_aggregates,capability,rp-aggregate-store,,,medium,marker

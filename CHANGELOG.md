@@ -22,6 +22,13 @@ What each version asks of you beyond regenerating is in the upgrade notes,
     `problem_kinds`.
   - `rdf_persistence.api.entrypoints.kit_wiring.KitParts` →
     `rdf_persistence.api.entrypoints.kit_parts.KitParts`.
+- **`Aggregates` is split into parts** (`oversized-modules` stage 2); no behaviour changes, and no
+  public name moves. Its private helpers now live beside it in `rdf_persistence.api.services`, in
+  `stored_classes`, `write_transforms`, `written_triples` and `write_planning`.
+- **A deep module path moved, with no alias at the old path** (`oversized-modules` stage 3):
+  `rdf_persistence.persistence.services.session.open_session` →
+  `rdf_persistence.persistence.services.session_open.open_session`. The root name
+  `rdf_persistence.open_session` is unchanged.
 
 ## [0.42.1] - 2026-12-22
 

@@ -3,7 +3,7 @@
 import pytest
 
 from rdf_persistence.core.domain.generated.rp_core import Principal
-from rdf_persistence.persistence.services.session import open_session
+from rdf_persistence.persistence.services.session_open import open_session
 from rdf_persistence.testkit import FakeStore
 from rdf_persistence.testkit.fakes import FAKE_DATABASE
 from tests.toy import TENANT

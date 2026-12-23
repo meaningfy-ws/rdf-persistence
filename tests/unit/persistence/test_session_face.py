@@ -10,7 +10,10 @@ import inspect
 
 import pytest
 
-from rdf_persistence.persistence.services.session import Session, open_session
+import rdf_persistence
+from rdf_persistence.persistence.services import session as session_module
+from rdf_persistence.persistence.services.session import Session
+from rdf_persistence.persistence.services.session_open import open_session
 from rdf_persistence.persistence.services.transaction import Transaction
 
 pytestmark = pytest.mark.spec(
@@ -271,6 +274,16 @@ OPEN_SESSION_FACE = {
 def test_the_face_is_the_recorded_literal(subject, expected):
     """TC-1.1a: the face on develop equals its literal; a difference names its member."""
     assert differences(face_of(subject), expected) == [], "the public face of the session moved"
+
+
+@pytest.mark.spec(
+    "rp-package-boundaries",
+    "An oversized service module lives in parts behind its face",
+    "a moved name is not re-exported",
+)
+def test_open_session_is_not_re_exported_by_the_session_module():
+    assert not hasattr(session_module, "open_session"), "session.py still holds open_session"
+    assert rdf_persistence.open_session is open_session, "the root name is another object"
 
 
 @pytest.mark.spec(

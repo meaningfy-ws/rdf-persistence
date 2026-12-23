@@ -37,7 +37,8 @@ from rdf_persistence.collaboration.services.workflow_states import state_iri
 from rdf_persistence.collaboration.services.workflows import Workflows, load_workflow
 from rdf_persistence.collaboration.services.write_guards import WriteGuards
 from rdf_persistence.persistence.services.listing import Listings
-from rdf_persistence.persistence.services.session import Session, open_session
+from rdf_persistence.persistence.services.session import Session
+from rdf_persistence.persistence.services.session_open import open_session
 from rdf_persistence.schema.services.schema import load_schema
 from rdf_persistence.schema.services.served_structure import aggregate_keys
 from rdf_persistence.testkit import FakeAggregateReader, FakeStore, fake_session

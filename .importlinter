@@ -364,6 +364,7 @@ layers =
     rdf_persistence.collaboration.services.collection_cascade
     rdf_persistence.collaboration.services.collection_reads
     rdf_persistence.access.services.access
+    rdf_persistence.persistence.services.session_open
     rdf_persistence.persistence.services.session
     rdf_persistence.persistence.services.transaction
     rdf_persistence.persistence.services.session_parts
@@ -390,6 +391,7 @@ ignore_imports =
 name = the session and the activity shape never import the mapper, which imports the session (message-bus PD-6)
 type = forbidden
 source_modules =
+    rdf_persistence.persistence.services.session_open
     rdf_persistence.persistence.services.session
     rdf_persistence.persistence.services.transaction
     rdf_persistence.persistence.services.session_parts
@@ -729,6 +731,18 @@ layers =
     document_classes
     document_scope
 
+; oversized-modules D-3: the parts of Aggregates sit under their face.
+[importlinter:contract:aggregates-parts]
+name = the parts of Aggregates keep their order (oversized-modules D-3)
+type = layers
+containers =
+    rdf_persistence.api.services
+layers =
+    aggregates
+    write_planning
+    write_transforms | written_triples
+    stored_classes
+
 ; oversized-modules D-2: the problem answers sit on the table of kinds.
 [importlinter:contract:problems-parts]
 name = the parts of the problem answers keep their order (oversized-modules D-2)
@@ -833,6 +847,7 @@ forbidden_modules =
     rdf_persistence.*.adapters
     rdf_persistence.tenancy.services.tenancy
     rdf_persistence.persistence.services.session
+    rdf_persistence.persistence.services.session_open
 ignore_imports =
     rdf_persistence.api.entrypoints.mcp_catalogue -> rdf_persistence.access.adapters.generated.**
     rdf_persistence.api.entrypoints.mcp_calls -> rdf_persistence.access.adapters.generated.**
@@ -874,6 +889,7 @@ forbidden_modules =
     rdf_persistence.*.adapters
     rdf_persistence.tenancy.services.tenancy
     rdf_persistence.persistence.services.session
+    rdf_persistence.persistence.services.session_open
 ignore_imports =
     rdf_persistence.api.entrypoints.sparql_routes -> rdf_persistence.access.adapters.generated.**
     rdf_persistence.api.entrypoints.surface_reads -> rdf_persistence.access.adapters.generated.**
