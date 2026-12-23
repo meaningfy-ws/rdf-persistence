@@ -315,7 +315,7 @@ Starts after stage 1 is merged: it builds on `MemberJoin`, `head_graph` and `mem
   - Keep: `members` and `gather`; the judgement of `descend`, `nested` and `sub_collections`.
   - Done when: the file green.
 
-- [ ] 4.6 **`held_plan` sets the join only** (builder; after 4.5). · D-2 · small 10
+- [x] 4.6 **`held_plan` sets the join only** (builder; after 4.5). · D-2 · small 10
   - Test first (unit) `tests/unit/api/test_listing_membership.py`: every existing case stays;
     the member-list form stays only for a plain literal in `has_part` (OQ-5); new: for a ruled
     shelf and for `deep` the store is asked no query that holds a member IRI; outside the OQ-5
@@ -360,7 +360,7 @@ Starts after stage 1 is merged: it builds on `MemberJoin`, `head_graph` and `mem
 - [x] 1.1 · [x] 1.2 · [x] 1.3 and 1.4 · [x] 1.5 · [x] 1.6 · [x] 1.7 and 1.8 · [x] 1.9
 - [x] 2.1 · [x] 2.2 and 2.3 (conditional) · [x] 2.3b (conditional) · [x] 2.4 · [x] 2.5
 - [x] 3.1 · [ ] 3.2 (conditional) · [x] 3.2b · [ ] 3.3 (conditional) · [x] 3.4
-- [x] 4.1 · [x] 4.2 · [x] 4.3 and 4.4 · [x] 4.3b and 4.4b · [x] 4.3c and 4.4c · [x] 4.5 · [ ] 4.6 · [ ] 4.6b, 4.7 and 4.8 · [ ] 4.9
+- [x] 4.1 · [x] 4.2 · [x] 4.3 and 4.4 · [x] 4.3b and 4.4b · [x] 4.3c and 4.4c · [x] 4.5 · [x] 4.6 · [ ] 4.6b, 4.7 and 4.8 · [ ] 4.9
 
 A task's file limit of 3 counts every file it edits, tests included, generated files aside.
 
