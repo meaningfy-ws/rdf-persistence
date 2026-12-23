@@ -326,6 +326,10 @@ LAYOUT: tuple[Move, ...] = (
             "multipart_upload",  # split-the-api-kit D-9 (its fallback: file_upload was over 300)
             "multipart_stream",  # file-routes-per-class D-10
             "gated_sparql",  # gated-sparql-graphql D-4
+            "stored_classes",  # oversized-modules D-3
+            "write_transforms",  # oversized-modules D-3
+            "written_triples",  # oversized-modules D-3
+            "write_planning",  # oversized-modules D-3
         ),
     ),
     *_rows(
