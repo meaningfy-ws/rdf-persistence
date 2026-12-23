@@ -14,7 +14,7 @@ from rdf_persistence.schema.services.vocabulary import VERSION
 from rdf_persistence.testkit.fake_store import FakeStore
 from tests.toy import DATABASE, book_iri, caller, held, role
 from tests.toy import TENANT as TOY_TENANT
-from tests.unit.access.test_guard_visible import BOOK, POLICY, PUBLISHED, TITLE
+from tests.unit.access.slot_fixtures import BOOK, POLICY, PUBLISHED, TITLE
 
 pytestmark = pytest.mark.spec("rp-iri-policy", "Only IRIs the policy would mint are accepted")
 
