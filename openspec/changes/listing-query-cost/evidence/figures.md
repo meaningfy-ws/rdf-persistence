@@ -209,3 +209,44 @@ One refused delete of a shelf of 499 authors, the old loop and the new two reads
 same request, six times (load 27): the old loop 2189 to 3202 ms, the new diagnosis 252 to 287 ms.
 The rest of the request is the cascade's own reads and the refused commit, which this stage does not
 change.
+
+## Stage 3, before
+
+Commit `a423ef88d`, 2026-12-23, the same machine as stage 1, **loaded** (load average about 16 to
+18). Fuseki in a test container. Not an acceptance figure (DEC-6).
+
+`impact` (GitNexus, index 606 commits behind): `SparqlCatalogue._summaries` LOW, one direct caller
+(`page`); `_keyset_query` not in the index, by reading the file two callers (`summary_query`,
+`body_query`).
+
+`uv run pytest tests/perf/store/test_catalogue_budgets.py -m perf -s -p no:randomly -k <test>`, one
+test at a time, three runs. Page: 100 summaries, 20 requests after 3 warm-ups. Stream: all 1,226, 5
+after 1. `uptime` load (1, 5, 15 min) before and after each run.
+
+| Test | Run | Median ms | p95 ms | Load before | Load after |
+|---|---|---|---|---|---|
+| page | 1 | 74.1 | 88.0 | 16.87, 16.07, 16.13 | 17.04, 16.15, 16.16 |
+| stream | 1 | 706.3 | 743.2 | 17.04, 16.15, 16.16 | 18.48, 16.53, 16.28 |
+| page | 2 | 81.0 | 121.2 | 18.48, 16.53, 16.28 | 18.41, 16.58, 16.30 |
+| stream | 2 | 753.8 | 1123.7 | 18.41, 16.58, 16.30 | 18.09, 16.62, 16.32 |
+| page | 3 | 77.9 | 116.9 | 18.09, 16.62, 16.32 | 18.24, 16.70, 16.35 |
+| stream | 3 | 790.5 | 1109.3 | 18.24, 16.70, 16.35 | 17.82, 16.69, 16.35 |
+
+Both are within budget (300 ms and 1,045 ms).
+
+### The parts of one summary request, each sent alone to Fuseki
+
+The fourth of the stream's seven summary requests (page size 200, past a position), 3 runs each after
+1 warm-up, timed at `store.query` (so with the client's result decoding), by a temporary test that
+is not committed. Load average before the parts: 16.72, 16.56, 16.33 (one reading, all four ran
+within a second).
+
+| Part | Median ms | Runs ms | Rows | Of the whole |
+|---|---|---|---|---|
+| count | 11.7 | 11.4, 12.0, 11.7 | 1 | 27 % |
+| `BEFORE` | 12.2 | 12.2, 13.1, 10.7 | 1 | 28 % |
+| page sub-select | 24.4 | 25.7, 24.4, 24.1 | 201 | 56 % |
+| whole request | 43.7 | 45.1, 40.7, 43.7 | 605 | 100 % |
+
+Largest share: the page sub-select (56 %); the summary-join share (whole less the three parts) is
+-4.6 ms, that is none measurable: the parts sent alone add up to more than the whole.

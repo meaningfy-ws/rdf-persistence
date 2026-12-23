@@ -185,7 +185,7 @@ LOW, 2 direct callers; `CommitRefusals._still_referenced` LOW, 1 direct caller; 
 
 ## 3. Stage 3: the stream (#971)
 
-- [ ] 3.1 **Re-ground, baseline and the parts (lead).** `impact` on `_keyset_query` and
+- [x] 3.1 **Re-ground, baseline and the parts (lead).** `impact` on `_keyset_query` and
   `SparqlCatalogue._summaries`. Profile run of the stream test and the page test of
   `test_catalogue_budgets.py`. Then one summary request of the 1,226 fixture sent to Fuseki in
   parts, three times each: the count, the `BEFORE` part, the page sub-select, the whole
@@ -359,7 +359,7 @@ Starts after stage 1 is merged: it builds on `MemberJoin`, `head_graph` and `mem
 
 - [x] 1.1 · [x] 1.2 · [x] 1.3 and 1.4 · [x] 1.5 · [x] 1.6 · [x] 1.7 and 1.8 · [x] 1.9
 - [x] 2.1 · [x] 2.2 and 2.3 (conditional) · [x] 2.3b (conditional) · [x] 2.4 · [x] 2.5
-- [ ] 3.1 · [ ] 3.2 (conditional) · [ ] 3.2b · [ ] 3.3 (conditional) · [ ] 3.4
+- [x] 3.1 · [ ] 3.2 (conditional) · [ ] 3.2b · [ ] 3.3 (conditional) · [ ] 3.4
 - [ ] 4.1 · [ ] 4.2 · [ ] 4.3 and 4.4 · [ ] 4.3b and 4.4b · [ ] 4.3c and 4.4c · [ ] 4.5 · [ ] 4.6 · [ ] 4.6b, 4.7 and 4.8 · [ ] 4.9
 
 A task's file limit of 3 counts every file it edits, tests included, generated files aside.
