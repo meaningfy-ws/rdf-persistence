@@ -11,7 +11,7 @@ D-10, D-11, D-12, D-13, D-14, D-15, D-16, D-17, D-18 and the stage 1 entries (ev
 none
 
 ## Next
-Stage 3, task 3.5 (the break, tasks 3.5 to 3.8, its own `feat!` PR). Read first: tasks.md §3, design.md D-4 and D-9, specs/rp-package-boundaries/spec.md, D-16.
+Stage 3, task 3.5 (the break, tasks 3.5 to 3.8, its own `feat!` PR). Read first: tasks.md §3, design.md and its decisions on stage 3, specs/rp-package-boundaries/spec.md, D-16.
 The full gate takes over 30 minutes on a loaded machine: run it with QUIET_GATE_TIMEOUT=6000, the last change before it being everything but this note.
 
 ## Prompt
