@@ -40,7 +40,7 @@ TYPES = iri_types(load_schema(TOY_SCHEMA))
 
 
 @pytest.fixture
-async def world(store, fuseki_b, toolkit) -> AsyncIterator[SimpleNamespace]:
+async def world(fuseki_store, fuseki_b, toolkit) -> AsyncIterator[SimpleNamespace]:
     """A tenancy with the session's Fuseki as default and the second one as ``client-a``."""
     settings = SETTINGS.model_copy(update={"prefix": unique_prefix()})
     files = FakeFileStore()
@@ -48,7 +48,7 @@ async def world(store, fuseki_b, toolkit) -> AsyncIterator[SimpleNamespace]:
         fuseki_b.url, fuseki_b.user, fuseki_b.password, http=toolkit.http
     ) as other:
         tenancy = Tenancy(
-            store,
+            fuseki_store,
             files,
             settings,
             mapper=toy_mapper(),
@@ -58,8 +58,10 @@ async def world(store, fuseki_b, toolkit) -> AsyncIterator[SimpleNamespace]:
             stores={CLIENT_A: other},
         )
         await tenancy.ensure_system_database()
-        yield SimpleNamespace(tenancy=tenancy, d=store, a=other, files=files, settings=settings)
-        await drop_databases(store, settings.prefix)
+        yield SimpleNamespace(
+            tenancy=tenancy, d=fuseki_store, a=other, files=files, settings=settings
+        )
+        await drop_databases(fuseki_store, settings.prefix)
         await drop_databases(other, settings.prefix)
 
 
