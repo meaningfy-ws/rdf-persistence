@@ -13,10 +13,10 @@ from rdf_persistence.core.domain.sparql import fill, join, term
 from rdf_persistence.persistence.services.aggregate_reads import AggregateReads
 from rdf_persistence.persistence.services.cascade import Cascade
 from rdf_persistence.persistence.services.commit_state import Ledger
-from rdf_persistence.persistence.services.generated.rows.rp_persistence_rows import ReferrerRow
 from rdf_persistence.persistence.services.referrers import (
     Readable,
     dependent_targets,
+    referenced_query,
     row_key,
 )
 from rdf_persistence.persistence.services.session_scope import CommitRules, SessionScope
@@ -97,23 +97,31 @@ class CommitRefusals:
         heads = await self._reads.heads(roots)
         return [h.head_iri for h in heads if refusing & set(h.head_types)]
 
+    async def _referenced_among(self, removed: frozenset[str]) -> tuple[str, ...]:
+        """The ``removed`` roots of a refusing class that a root outside ``removed`` refers to, in
+        IRI order."""
+        candidates = await self._refusing_among(sorted(removed))
+        if not candidates:
+            return ()
+        query = referenced_query(
+            candidates, removed, self._scope.registry, self._rules.dependent_records
+        )
+        return tuple(sorted(str(r.target) for r in await self._scope.rows(query)))
+
     async def _still_referenced(self) -> InUse | None:
         """The refusal for the removed roots of a refusing class that another aggregate refers to now,
         or ``None``: the rows of the first such root go to ``removals``, those of a referrer this
-        transaction removes left out (PD-4)."""
+        transaction removes left out (PD-4). Two reads, whatever the number of roots."""
         removals = self._rules.removals
         if removals is None or not removals.refusing:
             return None
         removed = self._ledger.removed
-        referenced: dict[str, list[ReferrerRow]] = {}
-        for root in await self._refusing_among(sorted(removed)):
-            rows = [r for r in await self._reads.referrer_rows(root) if r.referrer not in removed]
-            if rows:
-                referenced[root] = rows
-        if not referenced:
+        if not (roots := await self._referenced_among(removed)):
             return None
-        roots = tuple(referenced)  # in IRI order
-        refusal = await removals.in_use(roots, roots[0], referenced[roots[0]], self._readable)
+        rows = [r for r in await self._reads.referrer_rows(roots[0]) if r.referrer not in removed]
+        if not rows:  # the referrer went between the two reads: a lost race
+            return None
+        refusal = await removals.in_use(roots, roots[0], rows, self._readable)
         return self._cascade.veil_in_use(refusal)
 
     async def _claims_held(self) -> list[KeyClaim]:

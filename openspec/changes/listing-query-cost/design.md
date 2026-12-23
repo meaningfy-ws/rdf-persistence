@@ -303,8 +303,8 @@ owner as OQ-3.
 ### D-6 The diagnosis reads rows once
 
 `_still_referenced` starts, as today, from the roots `_refusing_among` returns
-(`commit_refusals.py:94`; it reads through `heads`, which drops the roots the caller cannot
-read, `aggregate_reads.py:239`), never from all removed roots. It asks one query
+(`commit_refusals.py:94`; the diagnosis reads in system reach, `session_parts.py:79`, DD-31, so
+a root the caller cannot read counts too: D-13), never from all removed roots. It asks one query
 for those of them that still have a referrer outside the removed set (`VALUES ?target { … }` over
 the pattern of `READ_REFERRERS`, selecting `DISTINCT ?target`), sorts the answer by IRI in
 Python (the query has no order), then runs `READ_REFERRERS` for the first. Two reads, whatever
@@ -411,7 +411,7 @@ tests and on task 3.2b, and its two new unit tests are not written.
 | Failure mode | How it is detected | Expected handling |
 |---|---|---|
 | A root is deleted or hidden between the two reads of a summary page (D-7 step 2) | the second read returns no statement for it | left out of the page, `next_after` kept; no `KeyError` |
-| A removed root the caller cannot read still has a referrer | not in `_refusing_among`'s answer | not asked about, as today (D-6) |
+| A removed root the caller cannot read still has a referrer | the diagnosis reads in system reach | counted, as today (D-6, D-13) |
 | The item building is not the largest share of the referrers page | task 2.1's profile | task 2.3 is not built; OQ-3 |
 | The fake store or Fuseki refuses a `GRAPH` inside `GRAPH ?graph` | task 1.3's unit test, task 1.8's Fuseki test | the pattern moves to a second placeholder beside `$patterns` in `MATCHING`; back to the planner if `COUNT`, `BEFORE` or the summary differ |
 | An equivalence case fails (D-4) | the property of INV-1 and INV-2 | the builder stops; the case goes to the owner as OQ-2. No fallback to a cap |

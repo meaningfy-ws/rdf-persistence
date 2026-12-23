@@ -113,3 +113,7 @@
   - Rejected under the floor: correctness 4, cursor docstring omits the joins (#1206).
   - Rejected under the floor: design 1, access checks copied into `member_source` (#1206).
   - Rejected under the floor: design 2, shape of `head_graph` and `constructed` (#1206).
+- D-13 · 2026-12-23 · task 2.2: D-6 and one error-matrix row said a removed root the caller cannot
+  read is not asked about. The code says otherwise: the diagnosis reads in system reach
+  (`session_parts.py:79`, DD-31). Today's behaviour is kept and tested (DEC-3, INV-4); the two
+  texts in `design.md` are corrected. Undo: revert that text.

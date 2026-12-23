@@ -20,6 +20,7 @@ from rdf_persistence.core.domain.sparql import (
     SparqlTerm,
     Triple,
     count,
+    fill,
     fill_terms,
     fragment,
     fragment_terms,
@@ -108,17 +109,49 @@ def _without_dependent_records(pairs: DependentRecords, n: SparqlTerm) -> Sparql
 
 
 def referrers_pattern(
-    iri: URIRef, registry: URIRef, dependent_records: DependentRecords, n: SparqlTerm
+    iri: URIRef | SparqlTerm,
+    registry: URIRef,
+    dependent_records: DependentRecords,
+    n: SparqlTerm,
 ) -> SparqlTerm:
-    """The pattern of the aggregates that refer to ``iri``, its variables ending in ``n``."""
+    """The pattern of the aggregates that refer to ``iri`` (or to what the variable ``iri`` binds),
+    its variables ending in ``n``."""
     return fragment_terms(
         _REFERRERS,
         template_terms.registry_terms(registry),
-        iri=term(iri),
+        iri=iri if isinstance(iri, SparqlTerm) else term(iri),
         aggregate=term(v.REGISTRY_KIND_IRIS[RegistryKind.AGGREGATE]),
         rdf_type=term(RDF.type),
         dependents=_without_dependent_records(dependent_records, n),
         n=n,
+    )
+
+
+# Which of the $roots some aggregate outside $removed refers to: the pattern of READ_REFERRERS over
+# all of them at once (listing-query-cost D-6).
+_READ_REFERENCED = """
+SELECT DISTINCT ?target WHERE {
+  VALUES ?target { $roots }
+  $pattern
+  FILTER (?referrer NOT IN ($removed))
+}
+"""
+
+
+def referenced_query(
+    roots: Sequence[str],
+    removed: frozenset[str],
+    registry: URIRef,
+    dependent_records: DependentRecords,
+) -> str:
+    """The ``SELECT`` of the ``roots`` (``?target``) referred to from outside ``removed``."""
+    return fill(
+        _READ_REFERENCED,
+        roots=join(term(URIRef(r)) for r in roots),
+        pattern=referrers_pattern(
+            SparqlTerm("?target"), registry, dependent_records, SparqlTerm("")
+        ),
+        removed=term_list(URIRef(r) for r in sorted(removed)),
     )
 
 
