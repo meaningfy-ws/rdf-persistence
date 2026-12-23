@@ -54,7 +54,7 @@ Waves are derived from the dependencies. Bars show order and relative appetite, 
 
 | Wave | EPIC | Appetite | Starts after | Position | Branch | Summary |
 |---|---|---|---|---|---|---|
-| 1 | [`second-store`](../../openspec/changes/second-store/proposal.md) | MEDIUM | none | gated 9.0 | — | Oxigraph, embedded through pyoxigraph, as the second store, one directory per database; MEDIUM, planned and gated (9.2). |
+| 1 | [`second-store`](../../openspec/changes/second-store/proposal.md) | MEDIUM | none | delivering stage 2 of 3 | — | Oxigraph, embedded through pyoxigraph, as the second store, one directory per database; MEDIUM, planned and gated (9.2). |
 
 ### Deferred pool
 
@@ -117,7 +117,7 @@ flowchart LR
   end
   subgraph g4["Further surfaces and stores"]
     n11["ldes-view<br/>shaped"]
-    n12["second-store<br/>gated 9.0"]
+    n12["second-store<br/>delivering stage 2 of 3"]
     n13["streamed-dump-restore<br/>shaped"]
     n14["graphdb-store<br/>shaped"]
   end
@@ -154,7 +154,7 @@ gantt
   listing-query-cost · gated 9.2 :t10, 0, 5d
   section Further surfaces and stores
   ldes-view · shaped :t11, 0, 3d
-  second-store · gated 9.0 :t12, 0, 3d
+  second-store · delivering stage 2 of 3 :active, t12, 0, 3d
   streamed-dump-restore · shaped :t13, 259200, 3d
   graphdb-store · shaped :t14, 518400, 3d
 ```
