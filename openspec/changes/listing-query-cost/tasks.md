@@ -323,13 +323,13 @@ Starts after stage 1 is merged: it builds on `MemberJoin`, `head_graph` and `mem
   - Files: `rdf_persistence/api/entrypoints/listing_membership.py`.
   - Done when: the file green.
 
-- [ ] 4.6b **The `deep` listing at the API** (tester; after 4.6). · D-2 · spec
+- [x] 4.6b **The `deep` listing at the API** (tester; after 4.6). · D-2 · spec
   - `tests/unit/api/test_listing_membership.py`: the spec's scenarios "a deep listing names only
     the collections it enters" and "a deep listing of collections" end to end: the pages, the
     `total` and the cursor of the next page, for `held_by` and `not_held_by`.
   - Done when: the file green.
 
-- [ ] 4.7 **Equivalence for rules and `deep`** (tester; after 4.6). · D-4 · INV-1 · INV-2
+- [x] 4.7 **Equivalence for rules and `deep`** (tester; after 4.6). · D-4 · INV-1 · INV-2
   - `tests/unit/api/test_listing_membership_equivalence.py`: the steps marked (stage 4) in the
     Invariants table, and every case D-4 adds for stage 4, "both filters, a rule on both"
     among them.
@@ -360,7 +360,7 @@ Starts after stage 1 is merged: it builds on `MemberJoin`, `head_graph` and `mem
 - [x] 1.1 · [x] 1.2 · [x] 1.3 and 1.4 · [x] 1.5 · [x] 1.6 · [x] 1.7 and 1.8 · [x] 1.9
 - [x] 2.1 · [x] 2.2 and 2.3 (conditional) · [x] 2.3b (conditional) · [x] 2.4 · [x] 2.5
 - [x] 3.1 · [ ] 3.2 (conditional) · [x] 3.2b · [ ] 3.3 (conditional) · [x] 3.4
-- [x] 4.1 · [x] 4.2 · [x] 4.3 and 4.4 · [x] 4.3b and 4.4b · [x] 4.3c and 4.4c · [x] 4.5 · [x] 4.6 · [ ] 4.6b, 4.7 and 4.8 · [ ] 4.9
+- [x] 4.1 · [x] 4.2 · [x] 4.3 and 4.4 · [x] 4.3b and 4.4b · [x] 4.3c and 4.4c · [x] 4.5 · [x] 4.6 · [x] 4.6b, 4.7 and 4.8 · [ ] 4.9
 
 A task's file limit of 3 counts every file it edits, tests included, generated files aside.
 
