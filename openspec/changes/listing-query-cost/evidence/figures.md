@@ -250,3 +250,35 @@ within a second).
 
 Largest share: the page sub-select (56 %); the summary-join share (whole less the three parts) is
 -4.6 ms, that is none measurable: the parts sent alone add up to more than the whole.
+
+## Demo: before and after per path (task 3.4)
+
+After: commit `87340a973` (stages 1 to 3), 2026-12-23, the same machine. Fuseki in a test container.
+**The machine was loaded, not idle** (1-minute load average 3.6 to 23 on 20 cores), so these are not
+the acceptance figures of DEC-6, and no budget is raised. Before: each stage's own baseline above,
+taken in another session under another load. Three runs of each file, one file at a time:
+`uv run pytest tests/perf/store/<file> -m perf -s -p no:randomly`.
+
+| Path | Size | Before, median ms (commit) | After, median ms, 3 runs | Target | Reads |
+|---|---|---|---|---|---|
+| `held_by` page of 50 | 10,000 held | 1593.3 to 2059.8 (`63cb4b7fb`) | 117.3 to 165.2 | ≤ 300, not superlinear from 1,000 (54.2 to 87.4) | met |
+| `not_held_by` page of 50 | 10,000 held | 4222.4 to 4728.4 (`63cb4b7fb`) | 279.3 to 352.5 | ≤ 300, not superlinear from 1,000 (73.0 to 88.4) | **not met** in 2 of 3 runs (352.5, 279.3, 311.7); exception D-11, OQ-3 |
+| first referrers page | 10,000 books | 1289.7 to 1532.4 (`92a191876`) | 508.8 to 681.3 | ≤ 300 | **not met**; exception D-14, OQ-3 |
+| refused cascade | 499 authors | 8897.0 to 9536.7 (`92a191876`) | 6020.1 to 7396.1 | after wholly below before; budget 10,400 | met |
+| stream of all summaries | 1,226 | 706.3 to 790.5 (`a423ef88d`); EPIC start 1880 | 522.9 to 699.6 | ≤ 1,045, or a recorded re-baseline (DEC-4) | met, no re-baseline |
+
+Load average (1, 5, 15 min) before and after each run:
+
+| File | Run 1 | Run 2 | Run 3 |
+|---|---|---|---|
+| `test_profile_listing.py` | 16.97, 16.80, 16.45 · 18.15, 17.49, 16.92 | 8.78, 15.40, 16.57 · 22.99, 20.67, 18.13 | 21.41, 19.69, 18.54 · 17.22, 19.24, 19.73 |
+| `test_profile_referrers.py` | 18.15, 17.49, 16.92 · 14.61, 17.55, 17.30 | 22.99, 20.67, 18.13 · 17.43, 19.04, 18.26 | 17.22, 19.24, 19.73 · 3.58, 7.31, 13.80 |
+| `test_catalogue_budgets.py` | 14.61, 17.55, 17.30 · 8.78, 15.40, 16.57 | 17.43, 19.04, 18.26 · 21.41, 19.69, 18.54 | 3.58, 7.31, 13.80 · 3.65, 6.77, 13.28 |
+
+* `test_catalogue_budgets.py`: 5 passed in all three runs. Page of 100 summaries: 56.1 to 74.6 ms.
+* Also reported, no budget: `held_by` `deep` 907.4 to 965.3 ms and ruled 4330.6 to 4528.9 ms at
+  10,000 (stage 4, not built); refused cascade at 10, 166.3 to 213.5 ms, at 100, 819.2 to 965.0 ms.
+* 100,000, not a criterion (DEC-5): the listing pages and the delete failed in all three runs with
+  `StoreUnavailable`; the referrers page did too in runs 1 and 2 and read 5649.6 ms in run 3.
+* The other failures of the two profile files are the budget assertions of the two rows that read
+  not met.

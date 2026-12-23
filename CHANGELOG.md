@@ -11,6 +11,9 @@ What each version asks of you beyond regenerating is in the upgrade notes,
 ## [Unreleased]
 
 ### Changed
+- **Listing-query costs, measured** (`listing-query-cost` stage 3, #971). No code change: the stream
+  of all summaries is within its budget. The `not_held_by` page and the first referrers page, at
+  10,000, can still take over 300 ms.
 - **A collection filter is joined inside the listing query** (`listing-query-cost` stage 1, #963).
   `held_by` and `not_held_by` on a collection with no rule, read without `deep`, no longer resolve
   the members first and write their IRIs into the query. The answers are the same, with one
