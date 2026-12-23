@@ -5,7 +5,7 @@ The five stage PRs: #1202, #1204, #1207, #1209, #1212. The close PR #1215 with t
 report, and the accept (#1218). The docs stage (#1219): evidence/docs-owed.md, evidence/cold-read.md.
 
 ## Decided since the PLAN
-D-10 to D-26 and the stage 1 entries (evidence/decisions-log.md, Delivery decisions).
+D-10 to D-27 and the stage 1 entries (evidence/decisions-log.md, Delivery decisions).
 
 ## Open
 none
