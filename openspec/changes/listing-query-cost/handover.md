@@ -8,7 +8,7 @@ Merged PRs of this EPIC: #1178 (plan), #1205.
 D-8, D-9, D-10, D-11, D-12 (evidence/decisions-log.md, Delivery decisions).
 
 ## Open
-None. OQ-2 is answered by the owner (D-9); the excluded-page figure is D-11; follow-ups are #1193 and #1206.
+none
 
 ## Next
 Stage 2, task 2.1, on branch feat/listing-query-cost-2 from origin/develop. Read first: tasks.md §2, design.md D-5 and D-6, specs/rp-service-api/spec.md, specs/rp-reverse-references/spec.md.
