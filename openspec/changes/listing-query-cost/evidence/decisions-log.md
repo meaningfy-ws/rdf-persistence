@@ -140,3 +140,8 @@
   alone in it (no other writer, so the generate guard holds without a child worktree); tasks
   4.3 to 4.3c and 4.4 to 4.4c run in parallel on disjoint files, one builder each (all marked
   small). Recommendation as written. Undo: none needed.
+- D-18 · 2026-12-23 · tasks 4.4 to 4.4c moved `member_join` and the rule checks from
+  `collection_reads.py` to `reference_collections.py` for the 300-line module limit; task 4.5 may
+  add a module for the `deep` walk for the same reason. Task 4.6 also rewrites
+  `test_each_filter_of_a_plan_takes_one_form`, which the "Tests moved or rewritten" paragraph
+  omits: a ruled shelf is now joined (DEC-2). Recommendation as written. Undo: revert the move.
