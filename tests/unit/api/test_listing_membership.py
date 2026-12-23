@@ -285,23 +285,13 @@ async def test_a_shelf_with_a_plain_literal_is_listed_by_its_member_list(
     assert (labels, total) == ([], 0), "held and not held at once: nothing"
 
 
+@pytest.mark.spec("rp-service-api", JOINED, "a ruled shelf is joined")
+@pytest.mark.spec("rp-service-api", JOINED, "a deep listing names only the collections it enters")
 @pytest.mark.parametrize(
     ("deep", "expected"),
     [
-        pytest.param(
-            "false",
-            (["a", "b"], [SCENE_BOOK, "c"]),
-            marks=pytest.mark.spec("rp-service-api", JOINED, "a ruled shelf is joined"),
-            id="ruled",
-        ),
-        pytest.param(
-            "true",
-            (["a", "b", "c"], [SCENE_BOOK]),
-            marks=pytest.mark.spec(
-                "rp-service-api", JOINED, "a deep listing names only the collections it enters"
-            ),
-            id="deep",
-        ),
+        pytest.param("false", (["a", "b"], [SCENE_BOOK, "c"]), id="ruled"),
+        pytest.param("true", (["a", "b", "c"], [SCENE_BOOK]), id="deep"),
     ],
 )
 async def test_a_ruled_or_deep_listing_names_no_member_in_a_query(
