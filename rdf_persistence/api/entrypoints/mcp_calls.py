@@ -37,13 +37,8 @@ from rdf_persistence.api.entrypoints.mcp_catalogue import (
     Call,
     described_classes,
 )
-from rdf_persistence.api.entrypoints.problems import (
-    BAD_QUERY,
-    kind_of,
-    problem_for,
-    problem_of,
-    validation_detail,
-)
+from rdf_persistence.api.entrypoints.problem_kinds import BAD_QUERY, kind_of
+from rdf_persistence.api.entrypoints.problems import problem_for, problem_of, validation_detail
 from rdf_persistence.api.entrypoints.surface_reads import page_in, read_in
 from rdf_persistence.collaboration.services.referrer_naming import located
 from rdf_persistence.core.domain.exceptions import BadQuery, RuleRefusal

@@ -356,6 +356,8 @@ LAYOUT: tuple[Move, ...] = (
             "kit_tenants",  # split-the-api-kit D-2
             "kit_files",  # split-the-api-kit D-2
             "kit_sparql",  # gated-sparql-graphql D-4 (kit_wiring was at its ceiling)
+            "kit_parts",  # oversized-modules D-2
+            "problem_kinds",  # oversized-modules D-2
             "sparql_routes",  # gated-sparql-graphql D-5
             "surface_reads",  # gated-sparql-graphql D-8
             "graphql_bounds",  # gated-sparql-graphql D-24

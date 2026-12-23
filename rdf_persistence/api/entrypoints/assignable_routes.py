@@ -9,7 +9,7 @@ from http import HTTPMethod, HTTPStatus
 from fastapi import APIRouter, Depends, Request, Response
 
 from rdf_persistence.access.adapters.generated.callers.rp_access_callers import CallerAccess
-from rdf_persistence.api.entrypoints import problems
+from rdf_persistence.api.entrypoints import problem_kinds
 from rdf_persistence.api.entrypoints.auth import Gate
 from rdf_persistence.api.entrypoints.generated.rp_api_entrypoints import AssignablePage
 from rdf_persistence.api.entrypoints.kit import ServiceKit
@@ -49,7 +49,7 @@ def _assignable_docs() -> RouteDocs:
         "The principals of a tenant who may be assigned",
         TenantOpenApi.TAG,
         (HTTPStatus.OK, success(media(ref(AssignablePage.__name__), JSON))),
-        (*AUTHENTICATED, *IN_A_TENANT, problems.BAD_QUERY),  # the answer is JSON: no 406
+        (*AUTHENTICATED, *IN_A_TENANT, problem_kinds.BAD_QUERY),  # the answer is JSON: no 406
         need=READ_TENANT,
         parameters=PAGING,
         description=ASSIGNABLE_DECIDES,

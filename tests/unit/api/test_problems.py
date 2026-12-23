@@ -15,11 +15,8 @@ from rdf_persistence.api.entrypoints.generated.rp_api_entrypoints import (
     PrefixProblem,
     ProblemSlug,
 )
-from rdf_persistence.api.entrypoints.problems import (
-    KINDS,
-    install_problem_handlers,
-    kind_of,
-)
+from rdf_persistence.api.entrypoints.problem_kinds import KINDS, kind_of
+from rdf_persistence.api.entrypoints.problems import install_problem_handlers
 from rdf_persistence.core.domain import exceptions
 from rdf_persistence.core.domain.exceptions import PersistenceError
 from rdf_persistence.core.domain.media import PROBLEM_JSON

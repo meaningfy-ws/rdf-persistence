@@ -729,6 +729,16 @@ layers =
     document_classes
     document_scope
 
+; oversized-modules D-2: the problem answers sit on the table of kinds.
+[importlinter:contract:problems-parts]
+name = the parts of the problem answers keep their order (oversized-modules D-2)
+type = layers
+containers =
+    rdf_persistence.api.entrypoints
+layers =
+    problems
+    problem_kinds
+
 ; split-the-api-kit D-4: the parts of the OpenAPI document form a chain, the face on top.
 ; `aggregate_openapi`, `tenant_openapi` and `file_openapi` are independent siblings (one layer line).
 [importlinter:contract:openapi-parts]
@@ -758,6 +768,7 @@ layers =
     kit
     kit_access | kit_events | kit_tenants | kit_files | kit_lookup | kit_collaboration | kit_writes
     kit_wiring
+    kit_parts
     kit_arguments
 ignore_imports =
     rdf_persistence.api.entrypoints.kit_access -> rdf_persistence.api.entrypoints.kit

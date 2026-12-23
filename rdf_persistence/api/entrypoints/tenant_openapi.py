@@ -8,7 +8,7 @@ from linkml_runtime.linkml_model.meta import ClassDefinition
 from linkml_runtime.utils.schemaview import SchemaView
 
 from rdf_persistence.access.adapters.generated.callers.rp_access_callers import GrantSet
-from rdf_persistence.api.entrypoints import problems
+from rdf_persistence.api.entrypoints import problem_kinds
 from rdf_persistence.api.entrypoints import route_doc_constants as notes
 from rdf_persistence.api.entrypoints.catalogue_openapi import (
     lookup_media,
@@ -66,7 +66,7 @@ class TenantOpenApi:
 
     def listing(self, need: Need) -> RouteDocs:
         page = success(media(page_of(ref(TenantSummary.__name__)), JSON))
-        kinds = (*AUTHENTICATED, problems.BAD_QUERY, problems.NOT_ACCEPTABLE)
+        kinds = (*AUTHENTICATED, problem_kinds.BAD_QUERY, problem_kinds.NOT_ACCEPTABLE)
         return route_options(
             "List the tenants the caller may read",
             self.TAG,
@@ -103,7 +103,7 @@ class TenantOpenApi:
 
     def replace_root(self, need: Need) -> RouteDocs:
         replaced = success(document_media(self._root), versioned=True)
-        kinds = (*WRITES, problems.NOT_ACCEPTABLE, *BODY, problems.PRECONDITION_REQUIRED)
+        kinds = (*WRITES, problem_kinds.NOT_ACCEPTABLE, *BODY, problem_kinds.PRECONDITION_REQUIRED)
         return route_options(
             "Replace the root object of a tenant",
             self.TAG,
@@ -117,7 +117,7 @@ class TenantOpenApi:
 
     def delete(self, need: Need) -> RouteDocs:
         deleted = (HTTPStatus.NO_CONTENT, success(description="Deleted"))
-        kinds = (*WRITES, problems.PRECONDITION_REQUIRED)
+        kinds = (*WRITES, problem_kinds.PRECONDITION_REQUIRED)
         return route_options(
             "Delete a tenant and everything in it",
             self.TAG,
@@ -167,7 +167,7 @@ class TenantOpenApi:
             "Look up aggregates across types by text",
             self.TAG,
             (HTTPStatus.OK, found),
-            (*AUTHENTICATED, *IN_A_TENANT, problems.BAD_QUERY, problems.NOT_ACCEPTABLE),
+            (*AUTHENTICATED, *IN_A_TENANT, problem_kinds.BAD_QUERY, problem_kinds.NOT_ACCEPTABLE),
             need=need,
             parameters=lookup_parameters(),
             description=notes.LOOKUP_ANSWER,
@@ -180,7 +180,7 @@ class TenantOpenApi:
             "Search aggregates across types by the words of a text",
             self.TAG,
             (HTTPStatus.OK, found),
-            (*AUTHENTICATED, *IN_A_TENANT, problems.BAD_QUERY, problems.NOT_ACCEPTABLE),
+            (*AUTHENTICATED, *IN_A_TENANT, problem_kinds.BAD_QUERY, problem_kinds.NOT_ACCEPTABLE),
             need=need,
             parameters=search_parameters(),
         )
@@ -193,14 +193,14 @@ class TenantOpenApi:
         kinds = [
             *AUTHENTICATED,
             *IN_A_TENANT,
-            problems.CONFLICT,
-            problems.KEY_CONFLICT,
-            problems.REFUSED,
-            problems.PRECONDITION_REQUIRED,
+            problem_kinds.CONFLICT,
+            problem_kinds.KEY_CONFLICT,
+            problem_kinds.REFUSED,
+            problem_kinds.PRECONDITION_REQUIRED,
             *BODY,
         ]
         if self._view is not None and refusing_classes(self._view):
-            kinds.append(problems.IN_USE)
+            kinds.append(problem_kinds.IN_USE)
         return route_options(
             "Write several aggregates in one transaction",
             self.TAG,
@@ -228,7 +228,7 @@ class TenantOpenApi:
             "Dump a tenant into an archive",
             self.TAG,
             (HTTPStatus.OK, archive),
-            (*AUTHENTICATED, *IN_A_TENANT, problems.CONFLICT),
+            (*AUTHENTICATED, *IN_A_TENANT, problem_kinds.CONFLICT),
             need=need,
             description=f"A tenant being deleted is a conflict and nothing is sent. {notes.DUMP_DECLINE}",
         )
@@ -243,7 +243,12 @@ class TenantOpenApi:
             "Restore a dump as a new tenant",
             self.TAG,
             (HTTPStatus.CREATED, created),
-            (*AUTHENTICATED, problems.FORBIDDEN, problems.PAYLOAD_TOO_LARGE, problems.INVALID_BODY),
+            (
+                *AUTHENTICATED,
+                problem_kinds.FORBIDDEN,
+                problem_kinds.PAYLOAD_TOO_LARGE,
+                problem_kinds.INVALID_BODY,
+            ),
             need=need,
             parameters=[wired],
             request=RequestBody(required=True, content=media(ARCHIVE, GZIP)),
@@ -260,7 +265,7 @@ class TenantOpenApi:
             "Replace the grants and prohibitions of a tenant",
             self.TAG,
             (HTTPStatus.OK, replaced),
-            (*WRITES, *BODY, problems.PRECONDITION_REQUIRED),
+            (*WRITES, *BODY, problem_kinds.PRECONDITION_REQUIRED),
             need=need,
             parameters=[EXPECTED_VERSION],
             request=body(ref(GrantSet.__name__)),
@@ -272,7 +277,7 @@ class TenantOpenApi:
             "Rename a tenant",
             self.TAG,
             (HTTPStatus.OK, renamed),
-            (*WRITES, *BODY, problems.PRECONDITION_REQUIRED),
+            (*WRITES, *BODY, problem_kinds.PRECONDITION_REQUIRED),
             need=need,
             parameters=[EXPECTED_VERSION],
             request=body(ref(LabelUpdate.__name__)),
