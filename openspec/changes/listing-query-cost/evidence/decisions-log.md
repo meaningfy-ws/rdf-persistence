@@ -154,3 +154,9 @@
   form before stage 4 answered 200. Fuseki does not finish `FILTER (?root NOT IN (1,000 IRIs))` on
   joined members, so the held side leaves the structure out with a grouped `MINUS`; this departs
   from D-2. The excluded side is unchanged. Recommendation: keep. Undo: revert that commit.
+- D-21 · 2026-12-23 · two more pages answered 503 on Fuseki: the ruled held page at 10,000 (the
+  rule read the registry before the member graph, against D-10) and the deep excluded page over
+  1,000 sub-shelves (`NOT EXISTS` ran the 1,000-row join per aggregate). The rule now reads the
+  member graph first; a join with a structure is left out with `MINUS`, one without keeps
+  `NOT EXISTS`, which is faster there. This departs from D-2. Recommendation: keep. Undo: revert
+  that commit.

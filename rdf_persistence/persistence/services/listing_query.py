@@ -64,11 +64,11 @@ _NAMED = (
     "VALUES (?%(side)s_source ?%(side)s_source_graph) { $rows } "
     "GRAPH ?%(side)s_source_graph { ?%(side)s_source $p_has_part ?root }"
 )
-# The members by a source's rule (D-2): the registry pattern and hidden filter are MATCHING's own.
+# A source's rule (D-2). Graph before registry: else Fuseki takes over 45 s at 10,000 aggregates.
 _RULE = (
-    "{ GRAPH $registry { ?%(side)s_rule_graph_%(n)d $p_kind $aggregate ; $p_owned_by ?root } "
-    "GRAPH ?%(side)s_rule_graph_%(n)d { ?root a ?%(side)s_rule_type_%(n)d . "
+    "{ GRAPH ?%(side)s_rule_graph_%(n)d { ?root a ?%(side)s_rule_type_%(n)d . "
     "VALUES ?%(side)s_rule_type_%(n)d { $types } $conditions } "
+    "GRAPH $registry { ?%(side)s_rule_graph_%(n)d $p_kind $aggregate ; $p_owned_by ?root } "
     "FILTER (?%(side)s_rule_graph_%(n)d NOT IN ($hidden)) }"
 )
 # A member counts only when its own graph is not hidden, however it is a member.
@@ -145,12 +145,9 @@ def _joined_members(
     )
     if not sources.join_structure:
         return found
-    structure = [URIRef(iri) for iri in sources.join_structure]
-    if side == _HELD:  # Fuseki answers this MINUS at once, a NOT IN of 1,000 IRIs never
-        roots = join(map(term, structure))
-        return fragment("{ $found MINUS { VALUES ?root { $roots } } }", found=found, roots=roots)
-    # excluded stays: under NOT EXISTS a MINUS may not see ?root
-    return join([found, fragment("FILTER (?root NOT IN ($left))", left=term_list(structure))])
+    roots = join(term(URIRef(iri)) for iri in sources.join_structure)
+    # Fuseki answers this MINUS at once, a NOT IN of 1,000 IRIs never
+    return fragment("{ $found MINUS { VALUES ?root { $roots } } }", found=found, roots=roots)
 
 
 def _membership_parts(registry: URIRef, plan: ListPlan) -> list[SparqlTerm]:
@@ -169,7 +166,9 @@ def _membership_parts(registry: URIRef, plan: ListPlan) -> list[SparqlTerm]:
     if plan.excluded_join and (
         left := _joined_members("excluded", registry, plan.excluded_join, hidden)
     ):
-        joined.append(fragment("FILTER NOT EXISTS { $left }", left=left))
+        # Fuseki runs NOT EXISTS per aggregate: 1,000 sub-shelves never end; MINUS is slower when plain
+        negated = "MINUS" if plan.excluded_join.join_structure else "FILTER NOT EXISTS"
+        joined.append(fragment(negated + " { $left }", left=left))
     return [*held, *excluded, *joined]
 
 

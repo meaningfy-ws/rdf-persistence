@@ -1001,14 +1001,19 @@ def _has_part(side: str, *shelves: str) -> str:
 
 
 def _rule(side: str, n: int, conditions=(POETRY,)) -> str:
-    """D-2's rule branch of the source numbered ``n``, its conditions as ``condition_patterns``."""
+    """D-2's rule branch of the source numbered ``n``, its conditions as ``condition_patterns``.
+
+    The member's graph is read before the registry: after it, Fuseki scans every aggregate and a
+    ruled page of 10,000 held is not answered in 45 s.
+    """
     graph, kind = f"?{side}_rule_graph_{n}", f"?{side}_rule_type_{n}"
     where = " ".join(str(condition_patterns("root", conditions)).split())
     body = " ".join(p for p in (f"?root a {kind} . VALUES {kind} {{ <{BOOK_TYPE}> }}", where) if p)
     return (
-        f"{{ GRAPH <{_REGISTRY}> {{ {graph} <{v.REGISTRY_KIND}> "
+        f"{{ GRAPH {graph} {{ {body} }} "
+        f"GRAPH <{_REGISTRY}> {{ {graph} <{v.REGISTRY_KIND}> "
         f"<{v.REGISTRY_KIND_IRIS[RegistryKind.AGGREGATE]}> ; <{v.REGISTRY_OWNED_BY}> ?root }} "
-        f"GRAPH {graph} {{ {body} }} FILTER ({graph} NOT IN (<{HIDDEN}>)) }}"
+        f"FILTER ({graph} NOT IN (<{HIDDEN}>)) }}"
     )
 
 
@@ -1125,22 +1130,15 @@ def test_several_sources_are_one_join(view, membership, present, absent):
 
 @pytest.mark.spec("rp-service-api", JOINED, "a deep listing of collections")
 @pytest.mark.parametrize(
-    ("side", "expected"),
-    [
-        # grouped with MINUS: Fuseki never answers a NOT IN of 1,000 sub-collections in time
-        (
-            "held_join",
-            f"{{ {_held(_has_part('held', SHELF_A))} MINUS {{ VALUES ?root {{ <{SHELF_B}> }} }} }}",
-        ),
-        (
-            "excluded_join",
-            f"FILTER NOT EXISTS {{ {_held(_has_part('excluded', SHELF_A))} "
-            f"FILTER (?root NOT IN (<{SHELF_B}>)) }}",
-        ),
-    ],
+    ("side", "name", "opening"),
+    [("held_join", "held", "{"), ("excluded_join", "excluded", "MINUS { {")],
     ids=["held", "excluded"],
 )
-def test_the_structure_of_a_join_is_left_out_after_its_branches(view, side, expected):
+def test_the_structure_of_a_join_is_left_out_after_its_branches(view, side, name, opening):
+    # grouped with MINUS: Fuseki never answers a NOT IN of 1,000 sub-collections in time
+    expected = (
+        f"{opening} {_held(_has_part(name, SHELF_A))} MINUS {{ VALUES ?root {{ <{SHELF_B}> }} }} }}"
+    )
     join = MemberJoin(join_sources=[_plain(SHELF_A)], join_structure=[SHELF_B])
     text = _patterns(view, hidden_graphs=[HIDDEN], **{side: join})
     assert text.count(expected) == 1, "left out after the branches, inside the join"
