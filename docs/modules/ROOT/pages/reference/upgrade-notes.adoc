@@ -21,6 +21,17 @@ changes. From 0.15.0 on, a version with no note needs nothing beyond regeneratin
 `session.outbox`: `session.pending_activities()` becomes `session.outbox.pending_activities()`.
 Arguments, answers and exceptions are unchanged.
 
+*Some deep import paths moved, with no alias at the old path.* Change these if you import them:
+
+* the problem kinds (`NOT_FOUND`, `CONFLICT` and the other constants), `KINDS`, `ERROR_KINDS`,
+  `kind_of` and `status_kind`: from `rdf_persistence.api.entrypoints.problems` to
+  `rdf_persistence.api.entrypoints.problem_kinds`;
+* `KitParts`: from `rdf_persistence.api.entrypoints.kit_wiring` to
+  `rdf_persistence.api.entrypoints.kit_parts`;
+* `open_session`: from `rdf_persistence.persistence.services.session` to
+  `rdf_persistence.persistence.services.session_open`. `from rdf_persistence import open_session`
+  is unchanged.
+
 [#v0-42-1]
 == 0.42.1
 
