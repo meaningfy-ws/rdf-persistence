@@ -53,6 +53,14 @@ themes.
 Proposed by the planner, not confirmed: `design.md` § Invariants, INV-1 to INV-4.
 **Recommendation: confirm them.**
 
+## Q-6 The order of one TypeScript type
+
+Raised by the plan attack. `rp_service.ts` writes the served types in schema file order, so the
+split of `MemberList` into its own theme moves its block within the file (stage 3 only); the types
+themselves do not change. **Recommendation: accept the one reviewed golden refresh** (design
+DEC-8). The alternative, leaving `MemberList` in collaboration's schema, makes a lower theme import
+a higher one.
+
 # Test scenarios (what the EPIC must prove)
 
 Not interviewed; derived from the seed and from `split-the-themes` DEC-13, and carried as the spec

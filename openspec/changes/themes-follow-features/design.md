@@ -15,8 +15,9 @@ index, 606 commits behind: indicative only.
 
 ## Goals / Non-Goals
 
-**Goals:** the theme map of the proposal (DEC-2), moved in three stages, every stage green.
-**Non-Goals:** the proposal's No-gos (DEC-1, DEC-4).
+**Goals:** the theme map of the proposal ([DEC-2](proposal.md#key-decisions)), moved in three
+stages, every stage green.
+**Non-Goals:** the [proposal's No-gos](proposal.md#no-gos) (DEC-1, DEC-4).
 
 ## Decisions
 
@@ -53,26 +54,72 @@ generation target. Until then the root imports only the domain modules still in 
 
 ### D-4 The recipe for one theme
 
-1. `rdf_persistence/<theme>/{domain,services}/__init__.py`; the theme added to `themes-layered`,
-   `themes-ordered`, `toolkit-route-modules` (its `services`), `changed.py` `THEMES` and the pinned
-   theme lists. A parts contract that lists a moved module is split so both halves keep their order.
+1. Registration, all in one task, or a guard is red:
+   `rdf_persistence/<theme>/{__init__,domain/__init__,services/__init__}.py`; the theme in
+   `themes-layered`, `themes-ordered`, `toolkit-route-modules` (`<theme>.services`),
+   `changed.py` `THEMES`, `layout_table.py` `TURNED_ON` and its `domain` row
+   (`created=("generated",)`), and the theme pins of D-7.
 2. Domain: the model's `python_package` names the theme; a new `[[tool.rp-generate]]` target
-   (schema = the module file, `openapi = false`) before the targets that import it; `make generate`;
-   the stale generated file in `collaboration` is deleted.
+   (`schema` the module file, `package` `rdf_persistence.<theme>.domain.generated`,
+   `regenerate-command = "make generate"`, `openapi = false`) before the targets that import it;
+   the module's `MOVED_MODULES` row, where it has one, changes theme. Order: annotate and add the
+   target, `make generate` while the importers still name the old module (the generator imports
+   some), repoint, delete the stale generated file, `make generate` again.
 3. Services: `git mv`; every importer repointed, the generator's included; its `layout_table` row
-   changes theme (its `old` path stays); `ruff.toml` ignores follow.
+   changes theme (its `old` path stays); `ruff.toml` ignores and the contracts of D-8 follow.
 4. Technical schema, where D-1 names one:
-   `model/technical/<theme>/rp_<theme>_services.yaml`, listed in `SERVED_SCHEMAS` before
-   `COLLABORATION_SCHEMA`.
+   `model/technical/<theme>/rp_<theme>_services.yaml` with a target (`package`
+   `rdf_persistence.<theme>.services.generated`, `openapi` as
+   `rp_collaboration_services` has it, before the target of `rp_collaboration_services` and of
+   `rp_api_entrypoints`), listed in `SERVED_SCHEMAS` as DEC-8 orders. Generate it before
+   repointing the importers of its classes.
 5. Tests whose subject is one moved theme move to `tests/unit/<theme>/`; its `conftest.py` imports
    the fixtures it needs from `tests.unit.collaboration.conftest`. Shared helper modules stay.
 6. CHANGELOG (old → new), the docs pages that name a moved path, the generated reference,
    `make scenario-map`.
 
+### D-7 Pins of paths, names and counts
+
+Tests that spell a path, a theme or a count. A task updates each row that names what it moves; it
+repoints the entry and never drops one. Found by grep on `92a191876`; grep again at stage start for
+both the dotted and the slash form.
+
+| Pin | Tasks |
+|---|---|
+| theme lists: `tests/metamodel.py` `METAMODEL_PACKAGE`, `package/test_faces.py`, `package/test_theme_layout.py` (theme count; the parametrised domain themes), `tooling/test_changed.py`, `package/test_theme_contracts.py` | 1.2, 2.1, 2.4, 3.1 |
+| target counts: `generator/unit/test_hard_check.py`, `generator/unit/test_boundary_check.py` | 1.2, 1.3, 2.1, 2.4, 2.5, 3.1, 3.2 |
+| `tooling/test_trusted_blocks.py`, `collaboration/test_private_transaction_pieces.py` | 1.1, 2.2, 2.5, 3.2 |
+| `provenance/test_activity_mint.py` (`discussion.py`) | 2.2 |
+| `tooling/test_policy_decisions.py` (`assignments.py`) | 2.5 |
+| `testkit/test_model_guard.py` (`collection_check.py`) | 3.2 |
+| `collaboration/test_anchor_model.py` (reads `collaboration/domain/generated/shapes.ttl`; point it at `discussion`) | 2.1 |
+| served schemas: `api/test_served_components.py`, `api/test_components_folder.py`, `generator/unit/test_openapi_components.py`, `testkit/test_shape_snapshot.py` | 1.3, 2.5, 3.2 |
+| `test_library_tests_stay_apart.py` (names a test that moves) | 2.6 |
+| `tests/toy.py` and `api/entrypoints/kit_wiring.py` import the domain package, not a module of it | 2.1, 2.4, 3.1 |
+
+### D-8 Contracts inside a theme
+
+`themes-ordered` holds the order between themes, so a parts contract lists one theme only; the
+moved modules leave `collaboration-layers` and `collaboration-rule-parts`, whose remaining order
+is unchanged. The pinned lists in `test_theme_contracts.py` follow.
+
+| Contract | Layers, top first | Task |
+|---|---|---|
+| `discussion-parts` (new) | `discussion`; `comment_fields`; `comment_visibility \| comment_checks` | 2.2 |
+| `workflow-parts` | `transitions \| assignments`; `assignee_release`; `workflows`; `workflow_guard \| workflow_checks`; `workflow_states` | 2.5 |
+| `reference-collection-parts` (new) | `reference_collections \| collection_guard`; `collection_cascade \| nesting_walk`; `collection_reads`; `collection_shape`; `collection_check \| collection_rules` | 3.2 |
+
 ### D-5 Checks on what must not change
 
 No new mechanism: `test_public_surface.py`, `test_openapi_served.py`, the TypeScript goldens and
 the freshness check already compare. Only two assertions are new (INV-3, INV-4).
+
+**DEC-8** `SERVED_SCHEMAS` lists `rp_reference_collections_services` before
+`COLLABORATION_SCHEMA` (stage 3), and `rp_prefixes_services`, `rp_workflow_services` after it.
+Because: `rp_service.ts` writes the types in that order, so stages 1 and 2 leave it byte-identical;
+`MemberList` sits between collaboration's classes today and no file order keeps it there. So:
+task 3.2 refreshes the TypeScript golden once, and the diff moves the `MemberList` block only.
+Not: keeping `MemberList` in collaboration's schema (a lower theme would import a higher one).
 
 ### D-6 Task size
 
@@ -87,7 +134,7 @@ allows only the gate and attack agents.
 
 ## Algorithm / approach
 
-A sequence of pure renames. Worked example, stage 1:
+A sequence of renames; the one visible change beside paths is DEC-8. Worked example, stage 1:
 `rdf_persistence.collaboration.services.prefixes.PrefixRegistry` →
 `rdf_persistence.prefixes.services.prefixes.PrefixRegistry`; `from rdf_persistence import
 PrefixEntry` keeps working and returns the class now defined in
@@ -99,7 +146,7 @@ idempotent; a half-done move is discarded with the branch, no data is written.
 | Don't | Do instead | Why |
 |---|---|---|
 | Leave a re-export at the old path | repoint the importer | DEC-3 |
-| Edit a golden or the public-surface key set | fix the schema or the export | the guard is the proof |
+| Edit a golden (but DEC-8's one move) or the public-surface key set | fix the schema or the export | the guard is the proof |
 | Tidy a moved body | note it under the task | DEC-4 |
 | Edit a generated file | edit the model, `make generate` | AGENTS principle 2 |
 | Drop a module from a contract that no longer matches | list it under its new theme | INV-3 |
@@ -113,7 +160,7 @@ them, so those are "none" in every row; "internal" is what the tooling does by i
 | Id | Invariant | Example | Write paths that can break it | Test |
 |---|---|---|---|---|
 | INV-1 | Every root name of `rdf_persistence` stays, and is the object its module defines | holds: `PrefixEntry` from the root is the moved class; breaks: a lazy entry still names the old module | create: none; update: none; replace: none; delete: none; bulk or import: none; internal: the lazy map, `make refresh-surface` | internal: `tests/unit/package/test_public_surface.py`; the key set of `public-surface.json` unchanged |
-| INV-2 | The served OpenAPI document, the TypeScript and the combined core shapes, context and frames are unchanged | holds: the golden matches after the schema split; breaks: the component of `MemberList` loses `hidden_count` | create: none; update: none; replace: none; delete: none; bulk or import: none; internal: `make generate` | internal: `tests/unit/api/test_openapi_served.py`, the TypeScript golden test; `git diff` of `core/domain/generated/` shows manifests only |
+| INV-2 | The served OpenAPI document and the combined core shapes, context and frames are unchanged; the TypeScript declares the same types, byte-identical but for the place of `MemberList` (DEC-8) | holds: the golden matches after the schema split; breaks: the component of `MemberList` loses `hidden_count` | create: none; update: none; replace: none; delete: none; bulk or import: none; internal: `make generate` | internal: `tests/unit/api/test_openapi_served.py`, the TypeScript golden test; `git diff` of `core/domain/generated/` shows manifests only |
 | INV-3 | Every moved module stays under the import contracts and lint rules that covered it | holds: a route module importing `rdf_persistence.prefixes.services` breaks `toolkit-route-modules`; breaks: the contract still names only `collaboration.services` | create: a new theme folder; update: a contract edit; replace: none; delete: a removed contract line; bulk or import: none; internal: none | create, update, delete: one planted-import test per new theme in `tests/unit/package/test_theme_contracts.py` |
 | INV-4 | A moved module or generated class has one home; the old path does not import | holds: `import rdf_persistence.collaboration.services.prefixes` raises; breaks: a stale generated `rp_prefixes.py` stays in `collaboration` | create: a copy instead of a move; update: none; replace: none; delete: none; bulk or import: none; internal: a stale generated file | create, internal: one parametrised test in `tests/unit/package/test_theme_layout.py` over the moved module names |
 
@@ -150,4 +197,5 @@ Retries: every step is a file edit or a regeneration; safe to repeat.
 
 ## Open Questions
 
-Q-1 to Q-5 of [inputs/qa.md](inputs/qa.md): the plan assumes each recommendation.
+Q-1 to Q-5 of [inputs/qa.md](inputs/qa.md), and DEC-8 (Q-6 there): the plan assumes each
+recommendation.
