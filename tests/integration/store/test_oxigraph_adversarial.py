@@ -273,6 +273,9 @@ def triple_terms(depth: int) -> str:
         pytest.param(f"<urn:s> <urn:p> {triple_terms(9)} <urn:g> .\n", True, id="depth-9"),
         pytest.param(f'<urn:s#a> <urn:p> "\\"{"<<(" * 20}" <urn:g> .\n', False, id="in-a-literal"),
         pytest.param(f'<urn:s#a> <urn:p> "x" <urn:g> . # {"<<(" * 20}\n', False, id="in-a-comment"),
+        pytest.param(
+            f"# c\r<urn:s> <urn:p> {triple_terms(9)} <urn:g> .\n", True, id="after-a-cr-comment"
+        ),
     ],
 )
 async def test_an_import_nests_triple_terms_a_few_deep_at_most(oxigraph_store, line, refused):

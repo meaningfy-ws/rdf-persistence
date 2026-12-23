@@ -186,3 +186,6 @@
   claim the public name (stage 3, task 3.1) only once the difference is stated in the docs. The
   upstream issue is drafted in `upstream-pyoxigraph-issue.md`, not filed: that needs the owner's
   yes. Undo: hold the EPIC until upstream deduplicates.
+- 2026-12-23 · D-20 · accepted Critical (checker U1): the triple-term bound of `import_quads` is
+  bypassed by a comment ended with a bare carriage return, and the process still dies · one fix now,
+  no second pass.

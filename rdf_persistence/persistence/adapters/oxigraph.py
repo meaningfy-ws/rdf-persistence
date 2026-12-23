@@ -39,7 +39,7 @@ FIRST_GENERATION = "0"
 # The library's parser recurses on nested triple terms and overflows the stack (D-14).
 MAX_TRIPLE_TERM_DEPTH = 8
 # The opening and closing of a triple term, and what may hold the same characters as data.
-TRIPLE_TERM_TOKENS = re.compile(rb'"(?:[^"\\\n]++|\\.)*+"|<[^<>"\s]*+>|#[^\n]*+|<<\(|\)>>')
+TRIPLE_TERM_TOKENS = re.compile(rb'"(?:[^"\\\n]++|\\.)*+"|<[^<>"\s]*+>|#[^\r\n]*+|<<\(|\)>>')
 
 log = logging.getLogger(__name__)
 
