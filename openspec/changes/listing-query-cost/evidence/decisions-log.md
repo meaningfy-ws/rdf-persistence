@@ -165,3 +165,8 @@
   the joined query (figures.md). The error-matrix row applies: the shares go to the owner as OQ-3,
   no budget is raised, and the two perf cases stay red. Recommendation: merge, since both are far
   better than before; the owner chooses a budget or a deeper change. Undo: none needed.
+- D-23 · 2026-12-23 · `collaboration/services/member_sources.py` is added to the files that may
+  open a trusted block (`tests/unit/tooling/test_trusted_blocks.py`): D-2 has the level walk run
+  trusted, and the walk sits in its own module for the 300-line limit (D-18). It carries the
+  guard's hidden graphs (D-19). The hiding property's test timeout goes from 600 to 1200 s (468 s
+  alone at load 20). Recommendation: keep. Undo: move the walk into `collection_reads.py`.

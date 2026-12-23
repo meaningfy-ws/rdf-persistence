@@ -666,7 +666,7 @@ HIDING_STEPS = (
 
 
 @pytest.mark.slow
-@pytest.mark.timeout(600)  # the explicit examples run past 120 s on a loaded machine
+@pytest.mark.timeout(1200)  # alone it takes 470 s at load 20, more under xdist
 @settings(PROPERTY, max_examples=1)
 @example(steps=list(HIDING_STEPS))
 @example(steps=[import_prohibited_member, replace_member, prohibit_member, hide_has_part])
