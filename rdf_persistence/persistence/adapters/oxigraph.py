@@ -3,8 +3,8 @@
 import logging
 import re
 import shutil
+import tempfile
 import threading
-import uuid
 from collections.abc import Iterable, Sequence
 from functools import partial
 from io import BytesIO
@@ -25,9 +25,11 @@ from rdf_persistence.core.domain.exceptions import (
     NotFound,
     StoreUnavailable,
 )
+from rdf_persistence.core.domain.media import N_TRIPLES
 from rdf_persistence.core.domain.sparql import Triple, fill, term, triples_block
 from rdf_persistence.persistence.adapters.oxigraph_query import answer_within, toolkit_errors
 
+RESULTS_JSON = "application/sparql-results+json"
 DROP_GRAPH = "DROP SILENT GRAPH $graph"
 INSERT_GRAPH = "INSERT DATA { GRAPH $graph { $triples } }"
 # A letter or digit first and no separator, so a name is one plain directory under the root.
@@ -141,14 +143,14 @@ class OxigraphStore:
                 if isinstance(answer, pyoxigraph.QueryTriples):
                     triples = answer.serialize(format=pyoxigraph.RdfFormat.N_TRIPLES)
                     result = Result("CONSTRUCT")
-                    result.graph = Graph().parse(data=triples, format="nt")
+                    result.graph = Graph().parse(data=triples, format=N_TRIPLES)
                     return result
                 rows = BytesIO()
                 answer.serialize(rows, format=pyoxigraph.QueryResultsFormat.JSON)
             finally:
                 del answer  # as in _query_within
         rows.seek(0)
-        return Result.parse(rows, format="json")
+        return Result.parse(rows, format=RESULTS_JSON)
 
     async def query_within(  # noqa: PLR0913 - the port of D-3: the text, its dataset and the three limits
         self,
@@ -234,7 +236,7 @@ class OxigraphStore:
             try:
                 # A new path each time: the library locks a path while any object of it is held,
                 # so a dropped database still being read would block its name.
-                self._stores[name] = pyoxigraph.Store(path / uuid.uuid4().hex)
+                self._stores[name] = pyoxigraph.Store(tempfile.mkdtemp(dir=path))
             except (OSError, RuntimeError):
                 shutil.rmtree(path, ignore_errors=True)  # no half-made database stays listed
                 raise
@@ -243,7 +245,6 @@ class OxigraphStore:
         await anyio.to_thread.run_sync(self._drop, name, self._path(name))
 
     def _drop(self, name: str, path: Path) -> None:
-        dropped = self._root / f"{DROPPED_PREFIX}{uuid.uuid4()}"
         with self._write_lock(name), self._guard, toolkit_errors():
             if not path.is_dir():
                 raise NotFound(f"no database {name}")
@@ -258,7 +259,8 @@ class OxigraphStore:
                     raise StoreUnavailable(f"Oxigraph cannot open {path}") from error
                 except RuntimeError:
                     pass  # damaged
-            path.rename(dropped)  # this is the drop: the name is free and no longer listed
+            dropped = Path(tempfile.mkdtemp(prefix=DROPPED_PREFIX, dir=self._root))
+            path.rename(dropped / name)  # the drop: the name is free and no longer listed
             del held
         _remove_dropped(dropped)
 

@@ -11,7 +11,7 @@ from rdflib import Literal
 from rdf_persistence.core.domain.exceptions import DatabaseGone
 from rdf_persistence.core.domain.sparql import fill, term
 from rdf_persistence.testkit.store_conformance import GUARDED_BUMP, INSERT, A, G, P, triple_text
-from tests.integration.store.test_oxigraph_query_within import SLOW, slow_database
+from tests.integration.store.slow_oxigraph import SLOW, slow_database
 
 DIRECTORY = ("rp-aggregate-store", "An Oxigraph database is a directory")
 pytestmark = pytest.mark.spec(*DIRECTORY, confidence="high")
