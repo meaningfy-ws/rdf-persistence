@@ -46,7 +46,7 @@ Waves are derived from the dependencies. Bars show order and relative appetite, 
 
 | Wave | EPIC | Appetite | Starts after | Position | Branch | Summary |
 |---|---|---|---|---|---|---|
-| 1 | [`listing-query-cost`](../../openspec/changes/listing-query-cost/proposal.md) | LARGE | none | gated 9.2 | — | Held listings, the referrers page, the refused cascade and the stream inside their budgets (#963, |
+| 1 | [`listing-query-cost`](../../openspec/changes/listing-query-cost/proposal.md) | LARGE | none | delivering stage 2 of 4 | — | Held listings, the referrers page, the refused cascade and the stream inside their budgets (#963, |
 
 ## Further surfaces and stores
 
@@ -113,7 +113,7 @@ flowchart LR
     n9["client-for-servers<br/>archived 2026-12-21"]
   end
   subgraph g3["Clean code from the open issues, then performance"]
-    n10["listing-query-cost<br/>gated 9.2"]
+    n10["listing-query-cost<br/>delivering stage 2 of 4"]
   end
   subgraph g4["Further surfaces and stores"]
     n11["ldes-view<br/>shaped"]
@@ -151,7 +151,7 @@ gantt
   delete-with-referenced · archived 2026-12-21 :done, t8, 0, 2d
   client-for-servers · archived 2026-12-21 :done, t9, 0, 3d
   section Clean code from the open issues, then performance
-  listing-query-cost · gated 9.2 :t10, 0, 5d
+  listing-query-cost · delivering stage 2 of 4 :active, t10, 0, 5d
   section Further surfaces and stores
   ldes-view · shaped :t11, 0, 3d
   second-store · gated 9.0 :t12, 0, 3d
