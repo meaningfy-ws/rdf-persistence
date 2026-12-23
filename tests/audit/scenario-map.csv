@@ -2203,6 +2203,8 @@ tests/integration/store/test_referenced_removal.py::test_e9_a_comment_on_the_aut
 tests/integration/store/test_referenced_removal.py::test_it1_a_referrer_removed_at_the_same_time_never_leaves_a_dangling_reference,requirement,rp-reverse-references,A class may refuse deletion while referenced,,medium,marker
 tests/integration/store/test_referenced_removal.py::test_it1b_concurrent_removals_of_a_referenced_author_are_all_refused,requirement,rp-reverse-references,A class may refuse deletion while referenced,,medium,marker
 tests/integration/store/test_referenced_removal.py::test_matrix_14_a_part_referring_to_its_own_root_is_no_referrer,requirement,rp-reverse-references,A class may refuse deletion while referenced,,high,marker
+tests/integration/store/test_referenced_removal.py::test_the_referenced_read_agrees_with_the_per_root_read,requirement,rp-reverse-references,A class may refuse deletion while referenced,,high,marker
+tests/integration/store/test_referenced_removal.py::test_three_referenced_authors_are_refused_together_with_the_first_ones_referrer,requirement,rp-reverse-references,A class may refuse deletion while referenced,,high,marker
 tests/integration/store/test_session.py::test_a_commit_records_who_and_when_about_the_graph_iri_and_not_the_root,scenario,rp-metamodel,Write tracking is stated about the graph,a commit records who and when,high,marker
 tests/integration/store/test_session.py::test_a_dropped_database_is_database_gone,capability,rp-aggregate-store,,,high,marker
 tests/integration/store/test_session.py::test_a_graph_read_can_be_written_back_as_it_is,capability,rp-aggregate-store,,,high,marker
@@ -3757,6 +3759,7 @@ tests/unit/api/test_referrers_route.py::test_a_readable_referrer_says_where_to_r
 tests/unit/api/test_referrers_route.py::test_a_referrer_dumps_its_label_only_when_it_has_one,requirement,rp-service-api,The router serves an aggregate's referrers,,high,marker
 tests/unit/api/test_referrers_route.py::test_a_referrer_of_an_unserved_class_has_no_address,scenario,rp-service-api,A referrer says where to read it,a referrer that cannot be located,high,marker
 tests/unit/api/test_referrers_route.py::test_a_service_written_class_has_the_route_and_no_writes,requirement,rp-service-api,The router serves an aggregate's referrers,,high,marker
+tests/unit/api/test_referrers_route.py::test_every_page_is_a_slice_of_the_full_answer,scenario,rp-service-api,The router serves an aggregate's referrers,pages keep their counts,high,marker; part
 tests/unit/api/test_referrers_route.py::test_no_aggregate_of_the_route_s_class_is_not_found,scenario,rp-service-api,The router serves an aggregate's referrers,no aggregate of the route's class,high,marker
 tests/unit/api/test_referrers_route.py::test_pages_and_hidden_referrers_keep_their_counts,scenario,rp-service-api,The router serves an aggregate's referrers,pages keep their counts,high,marker; part
 tests/unit/api/test_referrers_route.py::test_refused_queries,scenario,rp-service-api,The router serves an aggregate's referrers,a filter is refused,medium,marker; part
