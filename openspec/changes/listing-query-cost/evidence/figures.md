@@ -266,6 +266,8 @@ taken in another session under another load. Three runs of each file, one file a
 | first referrers page | 10,000 books | 1289.7 to 1532.4 (`92a191876`) | 508.8 to 681.3 | ≤ 300 | **not met**; exception D-14, OQ-3 |
 | refused cascade | 499 authors | 8897.0 to 9536.7 (`92a191876`) | 6020.1 to 7396.1 | after wholly below before; budget 10,400 | met |
 | stream of all summaries | 1,226 | 706.3 to 790.5 (`a423ef88d`); EPIC start 1880 | 522.9 to 699.6 | ≤ 1,045, or a recorded re-baseline (DEC-4) | met, no re-baseline |
+| `held_by`, `deep` page of 50 (task 4.9, `16e751e2d`) | 10,000 held | 722.7 to 730.6 (`f6a84eba3`) | 368.6 to 395.4 | ≤ 300, not superlinear from 1,000 (118.5 to 129.4) | **not met**; exception D-22, OQ-3 |
+| `held_by`, ruled page of 50 (task 4.9, `16e751e2d`) | 10,000 held | 3346.6 to 3419.9 (`f6a84eba3`) | 279.4 to 351.2 | ≤ 300, not superlinear from 1,000 (60.3 to 65.7) | **not met** in 1 of 3 runs; exception D-22, OQ-3 |
 
 Load average (1, 5, 15 min) before and after each run:
 
@@ -333,3 +335,42 @@ request took about 5 s. So the time is that of the refusal, not of a page.
 The same run on `f6a84eba3` (before stage 4, the member-list form) answers 200: 16.792 s, 1,004
 requests, longest query 2,401,491 bytes, all queries 2,703,912 bytes; load average before 3.64,
 3.40, 3.80. Stage 4 as built at `e8cdcc1db` makes an answered request fail.
+
+Fixed by D-20 and D-21: at `16e751e2d` the run answers 200 in 5.050, 5.551 and 6.702 s (1,008
+requests, longest query 750,385 bytes; the three runs below).
+
+## Stage 4, after (task 4.9)
+
+Commit `16e751e2d`, 2026-12-23, the same machine, no other work of this stage running, three runs one
+after another: `uv run pytest tests/perf/store/test_profile_listing.py -m perf -s -p no:randomly -k
+'not n100000'`. **Not an idle machine**: other work raised the load during run 3, so these are not the
+acceptance figures of DEC-6, and no budget is raised.
+
+Load average (1, 5, 15 min) before each run: 2.44, 2.45, 2.54 · 3.22, 2.74, 2.63 · 4.11, 3.41, 2.92;
+after the third: 12.84, 6.34, 4.04.
+
+| Filter | Held | Run 1 median / p95 ms | Run 2 | Run 3 |
+|---|---|---|---|---|
+| `held_by`, `deep` | 1,000 | 118.5 / 131.5 | 129.4 / 140.8 | 125.1 / 135.1 |
+| `held_by`, `deep` | 10,000 | 368.6 / 381.8 | 395.4 / 435.7 | 386.3 / 404.6 |
+| `held_by`, ruled | 1,000 | 60.3 / 65.1 | 63.9 / 69.5 | 65.7 / 69.0 |
+| `held_by`, ruled | 10,000 | 279.4 / 293.7 | 291.1 / 302.9 | 351.2 / 375.5 |
+| `held_by` | 10,000 | 120.2 / 124.6 | 124.0 / 133.7 | 110.3 / 116.1 |
+| `not_held_by` | 10,000 | 250.9 / 259.3 | 254.4 / 265.9 | 258.9 / 270.3 |
+
+* The `deep` page is over 300 ms in all three runs, the ruled page in run 3. Neither is superlinear
+  from 1,000 (about 3 and 5 times for 10 times the size).
+* 100,000 was not run here (not a criterion, DEC-5).
+
+The error-matrix row "A ruled or `deep` page is over 300 ms" applies. Shares of one page at 10,000,
+store requests timed by a temporary test, load average 15.3 to 17.6:
+
+| | `deep` | ruled |
+|---|---|---|
+| Wall | 459.4 ms | 402.6 ms |
+| Requests | 14 | 3 |
+| Store, all requests | 426.1 ms (93 %) | 371.9 ms (92 %) |
+| Listing query | 342.7 ms (9,865 bytes) | 348.1 ms (2,559 bytes) |
+| Python, by subtraction | 33.3 ms | 30.7 ms |
+
+The time left is Fuseki answering the joined listing query.

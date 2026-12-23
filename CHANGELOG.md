@@ -11,6 +11,11 @@ What each version asks of you beyond regenerating is in the upgrade notes,
 ## [Unreleased]
 
 ### Changed
+- **Ruled and `deep` collection filters are joined too** (`listing-query-cost` stage 4, #963).
+  `held_by` and `not_held_by` on a collection with a rule, or read with `deep`, no longer resolve the
+  members first and write their IRIs into the query; only a `has_part` holding a plain literal still
+  does. The answers are the same, with the exception stage 1 names. `MemberJoin` and `MemberSource`
+  carry the rules and the structure.
 - **Listing-query costs, measured** (`listing-query-cost` stage 3, #971). No code change: the stream
   of all summaries is within its budget. The `not_held_by` page and the first referrers page, at
   10,000, can still take over 300 ms.

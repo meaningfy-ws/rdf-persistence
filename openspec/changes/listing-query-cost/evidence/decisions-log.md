@@ -160,3 +160,8 @@
   member graph first; a join with a structure is left out with `MINUS`, one without keeps
   `NOT EXISTS`, which is faster there. This departs from D-2. Recommendation: keep. Undo: revert
   that commit.
+- D-22 · 2026-12-23 · task 4.9: the `deep` page at 10,000 held takes 369 to 395 ms and the ruled one
+  279 to 351 ms, against 300 (before stage 4: about 725 and 3,400 ms). The time is Fuseki answering
+  the joined query (figures.md). The error-matrix row applies: the shares go to the owner as OQ-3,
+  no budget is raised, and the two perf cases stay red. Recommendation: merge, since both are far
+  better than before; the owner chooses a budget or a deeper change. Undo: none needed.

@@ -347,7 +347,7 @@ Starts after stage 1 is merged: it builds on `MemberJoin`, `head_graph` and `mem
     request count and query length to `evidence/figures.md` (RISK-7); it asserts nothing.
   - Done when: the Fuseki test green; the perf file collects.
 
-- [ ] 4.9 **Figures and close (lead).** Profile run of `test_profile_listing.py`; before and
+- [x] 4.9 **Figures and close (lead).** Profile run of `test_profile_listing.py`; before and
   after in `evidence/figures.md`; `CHANGELOG.md`; `howto/reference-collections.adoc` and
   `reference/http-api.adoc` re-read, changed only where they say how members are resolved;
   `make check-all`, `make test-containers`. · DEC-5 · DEC-6
@@ -360,7 +360,7 @@ Starts after stage 1 is merged: it builds on `MemberJoin`, `head_graph` and `mem
 - [x] 1.1 · [x] 1.2 · [x] 1.3 and 1.4 · [x] 1.5 · [x] 1.6 · [x] 1.7 and 1.8 · [x] 1.9
 - [x] 2.1 · [x] 2.2 and 2.3 (conditional) · [x] 2.3b (conditional) · [x] 2.4 · [x] 2.5
 - [x] 3.1 · [ ] 3.2 (conditional) · [x] 3.2b · [ ] 3.3 (conditional) · [x] 3.4
-- [x] 4.1 · [x] 4.2 · [x] 4.3 and 4.4 · [x] 4.3b and 4.4b · [x] 4.3c and 4.4c · [x] 4.5 · [x] 4.6 · [x] 4.6b, 4.7 and 4.8 · [ ] 4.9
+- [x] 4.1 · [x] 4.2 · [x] 4.3 and 4.4 · [x] 4.3b and 4.4b · [x] 4.3c and 4.4c · [x] 4.5 · [x] 4.6 · [x] 4.6b, 4.7 and 4.8 · [x] 4.9
 
 A task's file limit of 3 counts every file it edits, tests included, generated files aside.
 
