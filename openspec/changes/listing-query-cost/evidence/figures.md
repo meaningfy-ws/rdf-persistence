@@ -311,3 +311,25 @@ test that is not committed.
 | ruled shelf | 1 | 2 for the graph read, 51 for `find` | the pages of `find` match; the graph read takes one request more than D-2 says |
 
 A collection of collections was not counted: from the code, one graph read and no `heads`.
+
+## Stage 4, one collection of 1,000 sub-shelves (task 4.8, RISK-7)
+
+Commit `e8cdcc1db` plus the tests of task 4.8, 2026-12-23, the same machine; another tester worked in
+the worktree. Reported only, no budget (DEC-5).
+
+`uv run pytest tests/perf/store/test_profile_listing.py -m perf -s -p no:randomly -k
+thousand_sub_shelves`: one `held_by=…&deep=true` page of 50 at 10,000 held, 10 books in each
+sub-shelf.
+
+| Run | Answer | Time s | Requests | Longest query bytes | All query bytes | Load average before (1, 5, 15 min) |
+|---|---|---|---|---|---|---|
+| 1 | 503 | 35.115 | 1008 | 752,369 | 1,138,817 | 4.15, 3.02, 3.80 |
+| 2 | 503 | 35.124 | 1008 | 752,369 | 1,138,817 | 4.06, 3.22, 3.81 |
+
+**The page is not answered at this size.** In run 2 the 752,369 byte request gave no answer within
+the store client's 30 s read timeout (`ReadTimeout`, then `StoreUnavailable`); the rest of the
+request took about 5 s. So the time is that of the refusal, not of a page.
+
+The same run on `f6a84eba3` (before stage 4, the member-list form) answers 200: 16.792 s, 1,004
+requests, longest query 2,401,491 bytes, all queries 2,703,912 bytes; load average before 3.64,
+3.40, 3.80. Stage 4 as built at `e8cdcc1db` makes an answered request fail.

@@ -336,7 +336,7 @@ Starts after stage 1 is merged: it builds on `MemberJoin`, `head_graph` and `mem
   - Done when: the properties green; a failing case is reported as OQ-2, not changed, and stage 4
     waits for the owner.
 
-- [ ] 4.8 **The ruled and `deep` pages on the real store** (tester; after 4.6, parallel with 4.7;
+- [x] 4.8 **The ruled and `deep` pages on the real store** (tester; after 4.6, parallel with 4.7;
   one behaviour, checked for its answer and for its time). · D-2 · INV-2 · DEC-5
   - `tests/integration/store/test_listing_queries_fuseki.py`: a ruled held and excluded page, and
     a `deep` page with a cycle, a sub-shelf the caller may not read and a member of two typed
