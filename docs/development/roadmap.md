@@ -10,7 +10,7 @@ Waves are derived from the dependencies. Bars show order and relative appetite, 
 
 | Wave | EPIC | Appetite | Starts after | Position | Branch | Summary |
 |---|---|---|---|---|---|---|
-| 2 | [`oversized-modules`](../../openspec/changes/oversized-modules/proposal.md) | MEDIUM | `model-extension` | delivering stage 2 of 5 | — | The six modules still over 300 lines split into faces and parts, in four stages, with the Session outbox break; the layers of |
+| 2 | [`oversized-modules`](../../openspec/changes/oversized-modules/proposal.md) | MEDIUM | `model-extension` | delivering stage 4 of 5 | — | The six modules still over 300 lines split into faces and parts, in four stages, with the Session outbox break; the layers of |
 
 ### Implemented EPICs
 
@@ -54,7 +54,7 @@ Waves are derived from the dependencies. Bars show order and relative appetite, 
 
 | Wave | EPIC | Appetite | Starts after | Position | Branch | Summary |
 |---|---|---|---|---|---|---|
-| 1 | [`second-store`](../../openspec/changes/second-store/proposal.md) | MEDIUM | none | gated 9.0 | — | Oxigraph, embedded through pyoxigraph, as the second store, one directory per database; MEDIUM, planned and gated (9.2). |
+| 1 | [`second-store`](../../openspec/changes/second-store/proposal.md) | MEDIUM | none | delivering stage 2 of 3 | — | Oxigraph, embedded through pyoxigraph, as the second store, one directory per database; MEDIUM, planned and gated (9.2). |
 
 ### Deferred pool
 
@@ -99,7 +99,7 @@ flowchart LR
   subgraph g0["Clean, maintainable code"]
     n0["generator-layers<br/>archived 2026-12-20"]
     n1["review-floor-sweep-two<br/>archived 2026-12-21"]
-    n2["oversized-modules<br/>delivering stage 2 of 5"]
+    n2["oversized-modules<br/>delivering stage 4 of 5"]
   end
   subgraph g1["Stages left on started EPICs, each finished head to tail, in parallel (owner, 2026-12-20)"]
     n3["docs-generated-reference<br/>archived 2026-12-20"]
@@ -117,7 +117,7 @@ flowchart LR
   end
   subgraph g4["Further surfaces and stores"]
     n11["ldes-view<br/>shaped"]
-    n12["second-store<br/>gated 9.0"]
+    n12["second-store<br/>delivering stage 2 of 3"]
     n13["streamed-dump-restore<br/>shaped"]
     n14["graphdb-store<br/>shaped"]
   end
@@ -140,7 +140,7 @@ gantt
   section Clean, maintainable code
   generator-layers · archived 2026-12-20 :done, t0, 0, 3d
   review-floor-sweep-two · archived 2026-12-21 :done, t1, 0, 2d
-  oversized-modules · delivering stage 2 of 5 :active, t2, 259200, 3d
+  oversized-modules · delivering stage 4 of 5 :active, t2, 259200, 3d
   section Stages left on started EPICs, each finished head to tail, in parallel (owner, 2026-12-20)
   docs-generated-reference · archived 2026-12-20 :done, t3, 0, 3d
   file-routes-per-class · archived 2026-12-20 :done, t4, 0, 5d
@@ -154,7 +154,7 @@ gantt
   listing-query-cost · delivering stage 2 of 4 :active, t10, 0, 5d
   section Further surfaces and stores
   ldes-view · shaped :t11, 0, 3d
-  second-store · gated 9.0 :t12, 0, 3d
+  second-store · delivering stage 2 of 3 :active, t12, 0, 3d
   streamed-dump-restore · shaped :t13, 259200, 3d
   graphdb-store · shaped :t14, 518400, 3d
 ```

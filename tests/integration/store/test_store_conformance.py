@@ -42,6 +42,16 @@ async def test_fuseki_conforms(case, store):
     await run_case(case, store)
 
 
+@pytest.mark.spec(
+    "rp-aggregate-store",
+    "The Oxigraph store passes the same contract",
+    "the conformance suite on Oxigraph",
+)
+@pytest.mark.parametrize("case", CASES, ids=lambda case: case.__name__)
+async def test_oxigraph_conforms(case, oxigraph_store):
+    await run_case(case, oxigraph_store)
+
+
 def guarded(template: str, obj: Literal) -> str:
     """A write of ``obj`` into ``G``, guarded by what ``OTHER`` holds."""
     return fill(template, graph=term(G), other=term(OTHER), s=term(A), p=term(P), o=term(obj))

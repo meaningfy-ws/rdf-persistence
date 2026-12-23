@@ -58,8 +58,6 @@ from rdf_persistence.persistence.services.session_scope import (
     CommitRules,
     OnCommit,
     SessionScope,
-    session_span,
-    utc_now,
 )
 from rdf_persistence.persistence.services.store import Store
 from rdf_persistence.persistence.services.transaction import Transaction
@@ -331,14 +329,7 @@ class Session:
     ) -> dict[str, Graph]:
         """The activities of the provenance graph typed ``type_iri`` that have the statement
         ``(activity, predicate, obj)``, each with all its own statements and those of its
-        generations and invalidations, one ``Graph`` per activity, keyed by its IRI. With
-        ``entity``, only those with a generation of that entity.
-
-        No access is checked and no schema name is known: the caller decodes each graph.
-
-        Raises:
-            DatabaseGone: The tenant database does not exist.
-        """
+        generations and invalidations, one ``Graph`` per activity, keyed by its IRI."""
         return await self._outbox.activities(type_iri, predicate, obj, entity=entity)
 
     async def history(self, iri: str, *, limit: int, offset: int) -> tuple[dict[str, Graph], int]:
@@ -346,22 +337,13 @@ class Session:
         version of the aggregate ``iri``, oldest first by start time and then IRI as the page is
         selected: the graphs by activity IRI, unordered (the caller orders them), each with its own
         statements and those of its generations and invalidations (the relay plumbing left out), and
-        the number of activities the page selected. No access is checked.
-
-        Raises:
-            SparqlError: ``iri`` could change the meaning of the query.
-            DatabaseGone: The tenant database does not exist.
-        """
+        the number of activities the page selected."""
         return await self._outbox.history(iri, limit=limit, offset=offset)
 
     async def pending_activities(self) -> list[tuple[str, Graph]]:
         """The activities of the provenance graph that wait to be relayed, each with its own
         statements and those of its parts (the relay plumbing left out), by ``pendingSince`` and
-        then by IRI. No access is checked.
-
-        Raises:
-            DatabaseGone: The tenant database does not exist.
-        """
+        then by IRI."""
         return await self._outbox.pending_activities()
 
     async def relayed_since(
@@ -370,20 +352,12 @@ class Session:
         """The activities relayed no earlier than the activity ``iri`` and no earlier than ``now - window``,
         ``iri`` itself left out, each with its own statements and those of its parts (the relay plumbing
         left out), by ``relayedAt`` and then by IRI; ``None`` when ``iri`` is unknown, was never relayed
-        (or its mark is no timestamp), or was relayed before the window. No access is checked.
-
-        Raises:
-            DatabaseGone: The tenant database does not exist.
-        """
+        (or its mark is no timestamp), or was relayed before the window."""
         return await self._outbox.relayed_since(iri, window, now)
 
     async def mark_relayed(self, iri: str) -> None:
         """Replace the pending mark of the activity ``iri`` by ``rp:relayedAt`` at the store's
-        clock; nothing happens if it is not pending, so a second call changes nothing.
-
-        Raises:
-            DatabaseGone: The tenant database does not exist.
-        """
+        clock; nothing happens if it is not pending, so a second call changes nothing."""
         await self._outbox.mark_relayed(iri)
 
     async def mark_failed(self, iri: str) -> None:
@@ -392,25 +366,12 @@ class Session:
 
     def activity_iri(self, command_id: str) -> str:
         """The IRI the commit serving the command ``command_id`` records as its activity under the
-        IRI policy (activity-iri-policy PD-6): the activity template filled with the command's UUID.
-
-        Args:
-            command_id: A command's ``urn:uuid:`` id, or an activity IRI this tenant's policy minted.
-
-        Raises:
-            ValueError: ``command_id`` is neither, for example a foreign activity IRI or another
-                tenant's.
-        """
+        IRI policy (activity-iri-policy PD-6): the activity template filled with the command's UUID."""
         return self._outbox.activity_iri(command_id)
 
     async def is_recorded(self, activity_iri: str) -> bool:
         """Whether the provenance graph holds a statement about ``activity_iri``: one cheap ``ASK``
-        that also shows the tenant database is there and the store answers. No access is checked.
-
-        Raises:
-            DatabaseGone: The tenant database does not exist.
-            StoreUnavailable: The store does not answer.
-        """
+        that also shows the tenant database is there and the store answers."""
         return await self._outbox.is_recorded(activity_iri)
 
     async def matches(self, iri: str, class_iri: str, conditions: Sequence[Condition]) -> bool:
@@ -523,46 +484,15 @@ class Session:
             return await transaction.replace_graph(iri, triples, if_version, loaded_graphs)
 
     async def load_graph(self, iri: str, data: bytes, *, rdf_format: RdfFormat) -> URIRef:
-        """Parse ``data`` into a new named graph of the aggregate ``iri``; returns its IRI.
-
-        The graph belongs to the aggregate once a commit passes the IRI as ``loaded_graphs``. A marker
-        with the load time goes to the registry first, for the live-tenant sweep.
-
-        Raises:
-            InvalidIri: ``iri`` is not an aggregate IRI the policy mints for the tenant.
-            InvalidGraph: The data does not parse as ``rdf_format``, or a JSON-LD file declares a
-                graph of its own, holds a relative or invalid IRI, gives a ``@context`` that is not
-                in the document, or is not an object or array (the message is the reason; the adopt
-                how-to lists each); nothing is written.
-            DatabaseGone: The tenant database does not exist.
-        """
+        """Parse ``data`` into a new named graph of the aggregate ``iri``; returns its IRI."""
         return await self._parts.loaded.load_graph(iri, data, rdf_format=rdf_format)
 
     async def loaded_graph(self, iri: str, graph_iri: str) -> Graph:
-        """The triples of ``graph_iri``, a graph loaded for the aggregate ``iri``.
-
-        The session checks no access; the caller gates the read like ``get_graph`` (PD-7). The triples
-        are as stored, not filtered by slot rules: a consumer route must not take a key (a file key, a
-        name) from a slot the caller may not read.
-
-        Raises:
-            InvalidIri: ``iri`` is not an aggregate IRI the policy mints for the tenant.
-            NotFound: ``graph_iri`` is not a graph loaded for the aggregate.
-            DatabaseGone: The tenant database does not exist.
-        """
+        """The triples of ``graph_iri``, a graph loaded for the aggregate ``iri``."""
         return await self._parts.loaded.loaded_graph(iri, graph_iri)
 
     async def loaded_graphs(self, iri: str) -> list[URIRef]:
-        """The IRIs of the graphs loaded for the aggregate ``iri``, sorted by IRI (not load order).
-
-        The session checks no access; the caller gates the read like ``get_graph`` (PD-7). The IRIs
-        are as stored: a consumer route must not take a key from a slot the caller may not read.
-
-        Raises:
-            InvalidIri: ``iri`` is not an aggregate IRI the policy mints for the tenant.
-            NotFound: The aggregate has no graph.
-            DatabaseGone: The tenant database does not exist.
-        """
+        """The IRIs of the graphs loaded for the aggregate ``iri``, sorted by IRI (not load order)."""
         return await self._parts.loaded.loaded_graphs(iri)
 
     async def named_file_keys(self, keys: Iterable[str]) -> set[str]:
@@ -570,17 +500,7 @@ class Session:
         return await self._keys.named_file_keys(keys)
 
     async def key_duplicates(self) -> list[KeyDuplicate]:
-        """The key values two aggregates of the tenant or more hold now, for the keys of the session.
-
-        Read-only (PD-11): an operator runs it after declaring a key and before deploying it. Ordered
-        by key name, then values, then roots; a session without keys reports nothing and asks nothing.
-
-        The session checks no access: every aggregate counts, whatever the principal may see; it is
-        an operator's tool.
-
-        Raises:
-            DatabaseGone: The tenant database does not exist.
-        """
+        """The key values two aggregates of the tenant or more hold now, for the keys of the session."""
         return await self._keys.key_duplicates()
 
     async def remove(
@@ -591,16 +511,7 @@ class Session:
         *,
         readable: Readable | None = None,
     ) -> None:
-        """Delete the aggregate's graph, loaded graphs and registry entries if it still has ``if_version``.
-
-        ``readable`` is what ``transaction`` takes.
-
-        Raises:
-            NotFound: The aggregate has no graph.
-            Conflict: Its version is not ``if_version``; nothing changed.
-            InUse: (a ``Conflict``) The session has ``removals``, the aggregate is of a refusing class
-                and another aggregate refers to it when the request is applied; nothing changed.
-        """
+        """Delete the aggregate's graph, loaded graphs and registry entries if it still has ``if_version``."""
         async with self.transaction(served, readable=readable) as transaction:
             await transaction.remove(iri, if_version)
 
@@ -640,74 +551,3 @@ class Session:
             await transaction.commit()
         finally:
             transaction._end()
-
-
-@asynccontextmanager
-async def open_session(
-    store: Store,
-    *,
-    database: str,
-    tenant_iri: str,
-    principal: Principal,
-    clock: Clock = utc_now,
-    iris: Iris = DEFAULT_IRIS,
-    listings: Listings | None = None,
-    keys: Sequence[AggregateKey] = (),
-    guards: WriteGuard | None = None,
-    dependent_records: DependentRecords = (),
-    refused_types: frozenset[URIRef] = frozenset(),
-    allowed_types: frozenset[URIRef] | None = None,
-    record_activities: bool = True,
-    on_commit: OnCommit | None = None,
-    removals: RemovalRefusal | None = None,
-    may_read: Callable[[str], bool] | None = None,
-    dependence: Sequence[DependenceLink] = (),
-    limits: LimitSettings | None = None,
-    guard: ScopeGuard | None = None,
-    catalogue: Catalogue | None = None,
-) -> AsyncIterator[Session]:
-    """Open a session on the tenant database ``database`` for ``principal``; ``iris`` is the IRI policy
-    (default: the default policy); ``listings`` lets the session ``find`` aggregates.
-
-    ``keys`` are the keys across aggregates the commits enforce (``schema_structure.aggregate_keys``
-    of the schema). With none, no key is enforced: a consumer opening sessions itself passes them.
-    ``guards`` vet each add and replace (none: nothing is checked). ``dependent_records`` are the
-    ``(class IRI, predicate)`` pairs whose records a remove drops with the aggregate they point at
-    (none: a remove drops only the aggregate). A root typed with one of ``refused_types``, or with
-    none of ``allowed_types`` when that is set, is refused (app-level-data PD-6).
-    ``record_activities`` stores one activity per commit in the provenance graph; ``on_commit`` is
-    awaited with the completed activity and the session after each commit, and its failure is logged
-    (message-bus PD-9, PD-10). A hook that commits on the session it was given is called again for
-    that commit. ``removals`` names the classes whose roots a removal refuses while another aggregate
-    refers to them and builds the ``InUse`` (none: no removal is refused for it, as for ``keys``).
-    ``may_read`` tells whether the principal may read an aggregate IRI; the session keeps it, exposes
-    it as ``Session.may_read`` and, without a ``guard``, checks nothing with it (aggregate-validators
-    PD-4); with a ``guard`` the guard's is the predicate, and ``may_read`` given too is refused.
-    ``dependence`` are the links of dependence (``schema_structure.dependence_links``) and ``limits`` the central
-    limits, whose ``max_roots`` bounds the roots of one commit (default: a fresh ``LimitSettings``). ``guard`` is
-    the caller's check; none: system reach, every read and write allowed. ``catalogue`` is the reads of many
-    aggregates; none: a ``SparqlCatalogue`` over the store.
-    """
-    with session_span(database, guard):
-        yield Session(
-            store,
-            database=database,
-            tenant_iri=tenant_iri,
-            principal=principal,
-            clock=clock,
-            iris=iris,
-            listings=listings,
-            keys=keys,
-            guards=guards,
-            dependent_records=dependent_records,
-            refused_types=refused_types,
-            allowed_types=allowed_types,
-            record_activities=record_activities,
-            on_commit=on_commit,
-            removals=removals,
-            may_read=may_read,
-            dependence=dependence,
-            limits=limits,
-            guard=guard,
-            catalogue=catalogue,
-        )

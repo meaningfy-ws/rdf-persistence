@@ -12,7 +12,7 @@ from fastapi.openapi.models import Encoding, Header, MediaType, RequestBody, Sch
 from linkml_runtime.linkml_model.meta import ClassDefinition
 from linkml_runtime.utils.schemaview import SchemaView
 
-from rdf_persistence.api.entrypoints import problems
+from rdf_persistence.api.entrypoints import problem_kinds
 from rdf_persistence.api.entrypoints import route_doc_constants as notes
 from rdf_persistence.api.entrypoints.create_body import create_body
 from rdf_persistence.api.entrypoints.need import Need
@@ -85,7 +85,13 @@ class FileOpenApi:
             f"Upload a {self._cls.name}",
             self._tag,
             (HTTPStatus.CREATED, created),
-            (*AUTHENTICATED, *IN_A_TENANT, problems.KEY_CONFLICT, problems.NOT_ACCEPTABLE, *BODY),
+            (
+                *AUTHENTICATED,
+                *IN_A_TENANT,
+                problem_kinds.KEY_CONFLICT,
+                problem_kinds.NOT_ACCEPTABLE,
+                *BODY,
+            ),
             need=need,
             request=self._body,
             description=notes.UPLOAD_DESCRIPTION,
@@ -119,10 +125,10 @@ class FileOpenApi:
         """``PUT …/{aggregate_id}/content``: replace the file and the document."""
         kinds = (
             *WRITES,
-            problems.KEY_CONFLICT,
-            problems.NOT_ACCEPTABLE,
+            problem_kinds.KEY_CONFLICT,
+            problem_kinds.NOT_ACCEPTABLE,
             *BODY,
-            problems.PRECONDITION_REQUIRED,
+            problem_kinds.PRECONDITION_REQUIRED,
         )
         return route_options(
             f"Replace the content of a {self._cls.name}",
@@ -139,10 +145,10 @@ class FileOpenApi:
         """``PUT …/{aggregate_id}``: change the document, keeping the file's bytes."""
         kinds = (
             *WRITES,
-            problems.KEY_CONFLICT,
-            problems.NOT_ACCEPTABLE,
+            problem_kinds.KEY_CONFLICT,
+            problem_kinds.NOT_ACCEPTABLE,
             *BODY,
-            problems.PRECONDITION_REQUIRED,
+            problem_kinds.PRECONDITION_REQUIRED,
         )
         return route_options(
             f"Change the document of a {self._cls.name}",
@@ -157,9 +163,9 @@ class FileOpenApi:
 
     def remove(self, need: Need) -> RouteDocs:
         """``DELETE …/{aggregate_id}``: remove the aggregate and the blobs only it names."""
-        kinds = [*WRITES, problems.PRECONDITION_REQUIRED]
+        kinds = [*WRITES, problem_kinds.PRECONDITION_REQUIRED]
         if refuses_deletion(self._view, self._cls.name):
-            kinds.append(problems.IN_USE)
+            kinds.append(problem_kinds.IN_USE)
         return route_options(
             f"Delete a {self._cls.name}",
             self._tag,

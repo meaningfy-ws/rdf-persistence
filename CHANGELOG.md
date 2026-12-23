@@ -16,6 +16,24 @@ What each version asks of you beyond regenerating is in the upgrade notes,
   the members first and write their IRIs into the query. The answers are the same, with one
   exception: an imported member whose IRI the IRI policy does not mint is now held by the listing,
   though `members` does not list it. `ListPlan` gains `held_join` and `excluded_join`.
+- **Deep module paths moved, with no alias at the old path** (`oversized-modules` stage 1); no
+  behaviour changes.
+  - `rdf_persistence.api.entrypoints.problems` → `rdf_persistence.api.entrypoints.problem_kinds`:
+    `INVALID_TOKEN`, `FORBIDDEN`, `NOT_FOUND`, `CONFLICT`, `KEY_CONFLICT`, `REFUSED`, `IN_USE`,
+    `PRECONDITION_REQUIRED`, `INVALID_BODY`, `NOT_ACCEPTABLE`, `UNSUPPORTED_MEDIA_TYPE`, `BAD_QUERY`,
+    `UNAVAILABLE`, `TENANT_BEHIND`, `PAYLOAD_TOO_LARGE`, `METHOD_NOT_ALLOWED`, `INTERNAL_ERROR`,
+    `INVALID_PREFIX_DECLARATION`, `PREFIX_TAKEN`, `KINDS`, `ERROR_KINDS`, `kind_of`, `status_kind`.
+    Some of these names are still bound in `problems` because it uses them: import them from
+    `problem_kinds`.
+  - `rdf_persistence.api.entrypoints.kit_wiring.KitParts` →
+    `rdf_persistence.api.entrypoints.kit_parts.KitParts`.
+- **`Aggregates` is split into parts** (`oversized-modules` stage 2); no behaviour changes, and no
+  public name moves. Its private helpers now live beside it in `rdf_persistence.api.services`, in
+  `stored_classes`, `write_transforms`, `written_triples` and `write_planning`.
+- **A deep module path moved, with no alias at the old path** (`oversized-modules` stage 3):
+  `rdf_persistence.persistence.services.session.open_session` →
+  `rdf_persistence.persistence.services.session_open.open_session`. The root name
+  `rdf_persistence.open_session` is unchanged.
 
 ## [0.42.1] - 2026-12-22
 

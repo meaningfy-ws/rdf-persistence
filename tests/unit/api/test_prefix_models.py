@@ -3,7 +3,7 @@
 import pytest
 from pydantic import ValidationError
 
-from rdf_persistence.api.entrypoints import problems
+from rdf_persistence.api.entrypoints import problem_kinds
 from rdf_persistence.api.entrypoints.generated.rp_api_entrypoints import (
     PrefixDeclarationBody,
     PrefixProblem,
@@ -42,11 +42,11 @@ def test_a_prefix_problem_without_its_field_is_refused() -> None:
 @pytest.mark.parametrize(
     ("kind", "slug", "status"),
     [
-        (problems.INVALID_PREFIX_DECLARATION, "invalid-prefix-declaration", 422),
-        (problems.PREFIX_TAKEN, "prefix-taken", 409),
+        (problem_kinds.INVALID_PREFIX_DECLARATION, "invalid-prefix-declaration", 422),
+        (problem_kinds.PREFIX_TAKEN, "prefix-taken", 409),
     ],
 )
 def test_the_two_kinds_have_their_slug_and_status(
-    kind: problems.ProblemKind, slug: str, status: int
+    kind: problem_kinds.ProblemKind, slug: str, status: int
 ) -> None:
     assert (kind.slug, kind.status) == (slug, status), f"{slug} answers {status}"

@@ -49,6 +49,9 @@ class Store(Protocol):
         """Run a client's read with the dataset ``graphs`` names (its default graph their merge, its
         named graphs those), answering the store's bytes and media type.
 
+        ``OxigraphStore`` does not merge as a set: a triple that more than one of ``graphs`` holds
+        is answered once per graph, so a count over it is larger than on Fuseki.
+
         Raises:
             ValueError: ``graphs`` is empty (an empty protocol dataset would mean the whole database).
             DatabaseGone, StoreUnavailable: As ``query``.

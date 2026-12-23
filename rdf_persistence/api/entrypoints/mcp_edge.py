@@ -18,13 +18,8 @@ from rdf_persistence.access.services.tokens import TokenVerifier
 from rdf_persistence.api.entrypoints.auth import BEARER_SCHEME
 from rdf_persistence.api.entrypoints.generated.rp_api_entrypoints import ProtectedResourceMetadata
 from rdf_persistence.api.entrypoints.generated.settings.rp_api_settings import McpSettings
-from rdf_persistence.api.entrypoints.problems import (
-    BEARER,
-    INVALID_TOKEN,
-    WWW_AUTHENTICATE,
-    kind_of,
-    problem_for,
-)
+from rdf_persistence.api.entrypoints.problem_kinds import INVALID_TOKEN, kind_of
+from rdf_persistence.api.entrypoints.problems import BEARER, WWW_AUTHENTICATE, problem_for
 from rdf_persistence.core.domain.exceptions import IdentityUnavailable, InvalidToken
 from rdf_persistence.core.domain.media import PROBLEM_JSON
 

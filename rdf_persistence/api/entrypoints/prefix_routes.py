@@ -16,7 +16,7 @@ from rdf_persistence.access.adapters.generated.callers.rp_access_callers import 
     CallerAccess,
     VerifiedCaller,
 )
-from rdf_persistence.api.entrypoints import problems
+from rdf_persistence.api.entrypoints import problem_kinds
 from rdf_persistence.api.entrypoints.auth import Gate
 from rdf_persistence.api.entrypoints.generated.rp_api_entrypoints import (
     PrefixDeclarationBody,
@@ -62,7 +62,7 @@ class PrefixOpenApi:
     """What the document says about each prefix route (D-5), over the tenant routes' pieces."""
 
     TAG = TenantOpenApi.TAG
-    _PREFIX_KINDS = (problems.INVALID_PREFIX_DECLARATION, problems.PREFIX_TAKEN)
+    _PREFIX_KINDS = (problem_kinds.INVALID_PREFIX_DECLARATION, problem_kinds.PREFIX_TAKEN)
 
     def _operation(
         self,
@@ -113,7 +113,7 @@ class PrefixOpenApi:
         return self._operation(
             "Replace a prefix declaration of a tenant",
             (HTTPStatus.OK, replaced),
-            (*WRITES, *BODY, problems.PRECONDITION_REQUIRED, *self._PREFIX_KINDS),
+            (*WRITES, *BODY, problem_kinds.PRECONDITION_REQUIRED, *self._PREFIX_KINDS),
             need,
             parameters=[EXPECTED_VERSION],
             request=body(ref(PrefixDeclarationBody.__name__)),
@@ -124,7 +124,7 @@ class PrefixOpenApi:
         return self._operation(
             "Remove a prefix declaration of a tenant",
             (HTTPStatus.NO_CONTENT, removed),
-            (*WRITES, problems.PRECONDITION_REQUIRED),
+            (*WRITES, problem_kinds.PRECONDITION_REQUIRED),
             need,
             parameters=[EXPECTED_VERSION],
         )

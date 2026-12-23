@@ -136,13 +136,13 @@ HAND_WRITTEN = (
     "rdf_persistence/testkit/reaper.py:Stack",
     # holds a ClassDefinition and rdflib triples, one planned write of write_all
     # (generic-api-collection-routes PD-12)
-    "rdf_persistence/api/services/aggregates.py:_Planned",
+    "rdf_persistence/api/services/write_planning.py:Planned",
     # holds a SchemaView, the generated context and shapes and the tables derived from the schema,
     # what every part of Documents reads (split-the-api-kit D-1, D-6)
     "rdf_persistence/api/services/document_scope.py:DocumentScope",
     # holds the objects the kit's constructor wires, which ServiceKit assigns to its attributes
     # (split-the-api-kit D-2, D-6)
-    "rdf_persistence/api/entrypoints/kit_wiring.py:KitParts",
+    "rdf_persistence/api/entrypoints/kit_parts.py:KitParts",
     # holds a SchemaDefinition per member, the schema its generator imports from (class-hierarchy-parts D-2)
     "rdf_persistence_generation/pydantic_members.py:Members",
     # holds the Members above and the render's folder, what every module's generator shares

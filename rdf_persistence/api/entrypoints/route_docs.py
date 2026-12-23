@@ -30,7 +30,7 @@ from fastapi.openapi.models import (
 from pydantic import BaseModel, Field
 
 from rdf_persistence.access.services.access import ACTIONS
-from rdf_persistence.api.entrypoints import problems
+from rdf_persistence.api.entrypoints import problem_kinds
 from rdf_persistence.api.entrypoints.generated.rp_api_entrypoints import (
     InUseProblem,
     MemberPage,
@@ -135,7 +135,7 @@ def problem(
     refusal belongs to one.
     """
     headers: dict[str, Header | Reference] = {}
-    if kind == problems.INVALID_TOKEN:
+    if kind == problem_kinds.INVALID_TOKEN:
         headers[WWW_AUTHENTICATE] = Header(schema=Schema(type="string"))
     if indexed:
         headers[OPERATION_INDEX] = Header(
@@ -249,7 +249,7 @@ def route_options(
     for kind in sorted(kinds, key=lambda k: k.status):
         sharing = [k for k in kinds if k.status == kind.status]
         # a status shared with the in-use kind is answered by its problem: the extras are optional
-        schema = InUseProblem if problems.IN_USE in sharing else Problem
+        schema = InUseProblem if problem_kinds.IN_USE in sharing else Problem
         title = " or ".join(k.title for k in sharing)
         responses[str(kind.status)] = problem(kind, title, schema, indexed=indexed)
     # Any other failure is a problem as well; declaring it keeps FastAPI from adding its own 422.

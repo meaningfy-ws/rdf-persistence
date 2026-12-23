@@ -9,7 +9,7 @@ from rdf_persistence.access.services.caller_access import load_caller_access
 from rdf_persistence.core.domain.exceptions import NotFound
 from rdf_persistence.iris.domain.layout import system_database_name
 from rdf_persistence.iris.services.iris import DEFAULT_IRIS
-from rdf_persistence.persistence.services.session import open_session
+from rdf_persistence.persistence.services.session_open import open_session
 from rdf_persistence.persistence.services.unit_of_work import UnitOfWork
 from tests.fixtures.library.domain.generated.library_access import LibraryAccess
 from tests.integration.tenancy.file_stores import FAKE_FILES_ONLY

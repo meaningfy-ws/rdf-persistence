@@ -364,6 +364,7 @@ layers =
     rdf_persistence.collaboration.services.collection_cascade
     rdf_persistence.collaboration.services.collection_reads
     rdf_persistence.access.services.access
+    rdf_persistence.persistence.services.session_open
     rdf_persistence.persistence.services.session
     rdf_persistence.persistence.services.transaction
     rdf_persistence.persistence.services.session_parts
@@ -390,6 +391,7 @@ ignore_imports =
 name = the session and the activity shape never import the mapper, which imports the session (message-bus PD-6)
 type = forbidden
 source_modules =
+    rdf_persistence.persistence.services.session_open
     rdf_persistence.persistence.services.session
     rdf_persistence.persistence.services.transaction
     rdf_persistence.persistence.services.session_parts
@@ -729,6 +731,28 @@ layers =
     document_classes
     document_scope
 
+; oversized-modules D-3: the parts of Aggregates sit under their face.
+[importlinter:contract:aggregates-parts]
+name = the parts of Aggregates keep their order (oversized-modules D-3)
+type = layers
+containers =
+    rdf_persistence.api.services
+layers =
+    aggregates
+    write_planning
+    write_transforms | written_triples
+    stored_classes
+
+; oversized-modules D-2: the problem answers sit on the table of kinds.
+[importlinter:contract:problems-parts]
+name = the parts of the problem answers keep their order (oversized-modules D-2)
+type = layers
+containers =
+    rdf_persistence.api.entrypoints
+layers =
+    problems
+    problem_kinds
+
 ; split-the-api-kit D-4: the parts of the OpenAPI document form a chain, the face on top.
 ; `aggregate_openapi`, `tenant_openapi` and `file_openapi` are independent siblings (one layer line).
 [importlinter:contract:openapi-parts]
@@ -758,6 +782,7 @@ layers =
     kit
     kit_access | kit_events | kit_tenants | kit_files | kit_lookup | kit_collaboration | kit_writes
     kit_wiring
+    kit_parts
     kit_arguments
 ignore_imports =
     rdf_persistence.api.entrypoints.kit_access -> rdf_persistence.api.entrypoints.kit
@@ -822,6 +847,7 @@ forbidden_modules =
     rdf_persistence.*.adapters
     rdf_persistence.tenancy.services.tenancy
     rdf_persistence.persistence.services.session
+    rdf_persistence.persistence.services.session_open
 ignore_imports =
     rdf_persistence.api.entrypoints.mcp_catalogue -> rdf_persistence.access.adapters.generated.**
     rdf_persistence.api.entrypoints.mcp_calls -> rdf_persistence.access.adapters.generated.**
@@ -863,6 +889,7 @@ forbidden_modules =
     rdf_persistence.*.adapters
     rdf_persistence.tenancy.services.tenancy
     rdf_persistence.persistence.services.session
+    rdf_persistence.persistence.services.session_open
 ignore_imports =
     rdf_persistence.api.entrypoints.sparql_routes -> rdf_persistence.access.adapters.generated.**
     rdf_persistence.api.entrypoints.surface_reads -> rdf_persistence.access.adapters.generated.**

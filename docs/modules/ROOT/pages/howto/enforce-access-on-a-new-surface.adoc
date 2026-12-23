@@ -99,7 +99,7 @@ async with kit.caller_session(caller, tenant_id, Action.MODIFY) as session:
 
 `completed` hands back the very graph it was given when it kept nothing, so `body is not parsed`
 tells whether it added statements. This is the rule of the kit's own replace
-(`Aggregates._validated`): a failure on a completed body is never passed on with its detail.
+(`WrittenTriples._validated`): a failure on a completed body is never passed on with its detail.
 
 `completed` decides access to the aggregate first, so a caller who may not see it gets `NotFound`,
 never a `Forbidden` from a slot. It then refuses (`Forbidden`) a body that names a slot the caller

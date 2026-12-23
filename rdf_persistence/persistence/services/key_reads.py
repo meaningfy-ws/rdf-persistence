@@ -35,7 +35,17 @@ class KeyReads:
         return {str(r.key) for r in rows}
 
     async def key_duplicates(self) -> list[KeyDuplicate]:
-        """The key values two aggregates of the tenant or more hold now, for the keys of the session."""
+        """The key values two aggregates of the tenant or more hold now, for the keys of the session.
+
+        Read-only (PD-11): an operator runs it after declaring a key and before deploying it. Ordered
+        by key name, then values, then roots; a session without keys reports nothing and asks nothing.
+
+        The session checks no access: every aggregate counts, whatever the principal may see; it is
+        an operator's tool.
+
+        Raises:
+            DatabaseGone: The tenant database does not exist.
+        """
         found: list[KeyDuplicate] = []
         for key in self._rules.keys:
             result = await self._scope.query(duplicates_query(key, self._scope.registry))

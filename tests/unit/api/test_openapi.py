@@ -14,8 +14,8 @@ from pydantic import create_model
 from rdf_persistence.api import Problem
 from rdf_persistence.api.entrypoints.aggregate_openapi import AggregateOpenApi
 from rdf_persistence.api.entrypoints.need import MODIFY_IT, MODIFY_TENANT
-from rdf_persistence.api.entrypoints.problems import CONFLICT as VERSION_CONFLICT
-from rdf_persistence.api.entrypoints.problems import IN_USE, KEY_CONFLICT, KINDS
+from rdf_persistence.api.entrypoints.problem_kinds import CONFLICT as VERSION_CONFLICT
+from rdf_persistence.api.entrypoints.problem_kinds import IN_USE, KEY_CONFLICT, KINDS
 from rdf_persistence.api.entrypoints.route_doc_constants import PATH_FILTER_DESCRIPTION
 from rdf_persistence.core.domain.media import (
     JSON,

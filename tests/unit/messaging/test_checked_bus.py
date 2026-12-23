@@ -19,7 +19,8 @@ from rdf_persistence.core.domain.exceptions import Forbidden
 from rdf_persistence.core.domain.generated.rp_core import Principal
 from rdf_persistence.messaging.services.bus_work import Work
 from rdf_persistence.messaging.services.messagebus import bootstrap, command
-from rdf_persistence.persistence.services.session import Session, open_session
+from rdf_persistence.persistence.services.session import Session
+from rdf_persistence.persistence.services.session_open import open_session
 from rdf_persistence.persistence.services.unit_of_work import UnitOfWork
 from rdf_persistence.provenance.domain.generated.rp_provenance import Activity, Replace
 from rdf_persistence.schema.services import vocabulary as v

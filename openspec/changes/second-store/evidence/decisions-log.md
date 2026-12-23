@@ -139,3 +139,53 @@
 - gate 1 · gap 6 · 6.1's done-when states plainly that other files on `store` may be red under `graphdb` until 6.2 and 6.3, and that `make test-containers` runs at 6.8 only (fewer edits than an opt-in parameter).
 - gate 1 · gap 8 · D-5 gives the ADR's full path; `python-api.adoc:3410` replaced by the symbol `Tenancy.restore` (design Context, OQ-5, task 7.6).
 - 2026-12-22 · closing round, third part · answered · OQ-5 (a): `Tenancy.restore` breaks and takes only a source of batches; BREAKING in the changelog task.
+
+## Delivery decisions
+
+- 2026-12-23 · D-9 · `test_the_union_graph_names_read_no_more_than_the_dataset` goes on `fuseki_store`
+  in task 2.3, added to D-7 item 3 · it records Jena's own `urn:x-arq:` graph names, which answer
+  nothing on Oxigraph (probe, `inventory.md` finding 1), so no graph beyond the dataset is read on
+  either store; task 1.6 adds that case for Oxigraph. Undo: leave it on `store` with a per-store
+  expectation.
+- 2026-12-23 · D-10 · the default graph not being the union on the Fuseki test container is taken from
+  the container files (`inventory.md`), not from a running container; `make test-containers` at the
+  stage close runs both. Undo: query the running container.
+- 2026-12-23 · D-11 · `pyoxigraph` 0.5.13 sends outbound requests for `SERVICE` (query and update)
+  and `LOAD` (update), with no option to switch it off (builder's loopback probe) · accepted as a
+  documented risk, no code: the gated surface refuses `SERVICE` before `query_within`
+  (`core/domain/client_query.py`), update texts are the toolkit's, Fuseki attempts `SERVICE` too,
+  and an adapter builds and filters no SPARQL. Stage 3's `howto/serve.adoc` (task 3.6) says to
+  restrict the process's outbound network. Undo: a task that refuses such texts in the adapter.
+- 2026-12-23 · D-12 · a database's files live in `root/<name>/<generation>/`, not in `root/<name>`
+  itself (narrows D-1 and D-4) · `pyoxigraph` keys its directory lock by the path string, so after
+  a drop under a running query the name could not be created again and a half-made directory was
+  left listed (builder's probe, INV-3). Undo: flat layout, with a drop that waits for reads.
+- 2026-12-23 · D-13 · stage 1 runs its review and adversarial tester before the full gates, and the
+  gates once, on the fixed head · the machine is heavily loaded and the owner's order is one gate run
+  per stage. Undo: the stage loop's order.
+- 2026-12-23 · D-14 · accepted Critical: a client query the gate admits, under 16 KB, segfaults the
+  process inside `pyoxigraph` (review C1, tester 1) · the adapter gives the library a stack sized to
+  the longest text it can be handed, and refuses nested triple terms in `import_quads` past a small
+  depth; no public behaviour changes. External library, no fork. Undo: drop the thread and the bound.
+- 2026-12-23 · D-15 · accepted Critical: a second process can drop and recreate a held database and
+  the holder then loses acknowledged writes (review C2) · `drop_dataset` of a database this adapter
+  has not opened takes its lock first, so a held one is `StoreUnavailable`. Undo: the unlocked drop.
+- 2026-12-23 · D-16 · rejected under the floor, one line each in the follow-up issue: raw errors for
+  a 256-character name and a damaged database (W1, tester 2 and 3), a symlink under the root
+  (tester 4), a kept `BadQuery` holding the lock (tester 5), review W2 to W6; their failing tests
+  are deleted. The follow-up issue: meaningfy-ws/rdf-persistence#1203.
+- 2026-12-23 · D-17 · under D-14 a client query text over 128 KiB is `QueryRefused` on Oxigraph,
+  whatever `max_query_bytes` says (default 16 KiB), and `import_quads` refuses triple terms nested
+  past 8 · 1 MiB would reserve 4 GiB of stack a query; factor measured on x86-64, `pyoxigraph`
+  0.5.13. Documented with task 3.6. Undo: a higher limit, or process isolation.
+- 2026-12-23 · D-18 · open, with the owner (RISK-3): a triple held in two of `graphs` is answered
+  once by Fuseki (`COUNT(*)` 1) and twice by Oxigraph (`COUNT(*)` 2) in `query_within`; no
+  adapter-only way in `pyoxigraph` 0.5.13.
+- 2026-12-23 · D-19 · closes D-18: the owner accepted the recommendation · merge stage 1 as it is,
+  state the `COUNT(*)` difference in the port docstring and the spec delta, let stage 2 go on, and
+  claim the public name (stage 3, task 3.1) only once the difference is stated in the docs. The
+  upstream issue is drafted in `upstream-pyoxigraph-issue.md`, not filed: that needs the owner's
+  yes. Undo: hold the EPIC until upstream deduplicates.
+- 2026-12-23 · D-20 · accepted Critical (checker U1): the triple-term bound of `import_quads` is
+  bypassed by a comment ended with a bare carriage return, and the process still dies · one fix now,
+  no second pass.

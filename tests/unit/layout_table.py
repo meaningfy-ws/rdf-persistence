@@ -167,6 +167,7 @@ LAYOUT: tuple[Move, ...] = (
             "commit_state",
             "ledger_guards",
             "session_parts",
+            "session_open",  # oversized-modules D-4
             "commit_types",
             "commit_refusals",
             "commit_request",
@@ -188,7 +189,12 @@ LAYOUT: tuple[Move, ...] = (
             "graph_reader",
         ),
     ),
-    *_rows("persistence", "adapters", "fuseki", created=("sparql_protocol",)),
+    *_rows(
+        "persistence",
+        "adapters",
+        "fuseki",
+        created=("sparql_protocol", "oxigraph", "oxigraph_query"),
+    ),
     *_rows(
         "migrations",
         "services",
@@ -327,6 +333,10 @@ LAYOUT: tuple[Move, ...] = (
             "multipart_upload",  # split-the-api-kit D-9 (its fallback: file_upload was over 300)
             "multipart_stream",  # file-routes-per-class D-10
             "gated_sparql",  # gated-sparql-graphql D-4
+            "stored_classes",  # oversized-modules D-3
+            "write_transforms",  # oversized-modules D-3
+            "written_triples",  # oversized-modules D-3
+            "write_planning",  # oversized-modules D-3
         ),
     ),
     *_rows(
@@ -357,6 +367,8 @@ LAYOUT: tuple[Move, ...] = (
             "kit_tenants",  # split-the-api-kit D-2
             "kit_files",  # split-the-api-kit D-2
             "kit_sparql",  # gated-sparql-graphql D-4 (kit_wiring was at its ceiling)
+            "kit_parts",  # oversized-modules D-2
+            "problem_kinds",  # oversized-modules D-2
             "sparql_routes",  # gated-sparql-graphql D-5
             "surface_reads",  # gated-sparql-graphql D-8
             "graphql_bounds",  # gated-sparql-graphql D-24

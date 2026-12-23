@@ -16,12 +16,8 @@ from fastapi.responses import JSONResponse
 from rdf_persistence.access.adapters.generated.callers.rp_access_callers import VerifiedCaller
 from rdf_persistence.api.entrypoints.generated.rp_api_entrypoints import GraphqlRequest
 from rdf_persistence.api.entrypoints.kit import ServiceKit
-from rdf_persistence.api.entrypoints.problems import (
-    INTERNAL_ERROR,
-    kind_of,
-    problem_for,
-    problem_of,
-)
+from rdf_persistence.api.entrypoints.problem_kinds import INTERNAL_ERROR, kind_of
+from rdf_persistence.api.entrypoints.problems import problem_for, problem_of
 from rdf_persistence.api.entrypoints.router import read_model
 from rdf_persistence.collaboration.services.referrer_naming import located
 from rdf_persistence.core.adapters.generated.rp_core_adapters import LogContext

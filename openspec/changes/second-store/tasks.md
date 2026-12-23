@@ -45,7 +45,7 @@ GitNexus `impact`: the one existing symbol of the package that is edited is the 
 
 ## 1. Stage 1: the adapter (`feat/second-store-1`)
 
-- [ ] 1.1 **Inventory (lead).** · D-1 · D-4 · D-5 · D-7
+- [x] 1.1 **Inventory (lead).** · D-1 · D-4 · D-5 · D-7
   - Write `evidence/inventory.md`: every database name the toolkit makes
     (`iris/domain/layout.py`, `tenancy/services/tenancy.py`), checked against D-1's pattern;
     whether the Fuseki test container's default graph is the union; the base's two `QueryRefused`
@@ -56,11 +56,11 @@ GitNexus `impact`: the one existing symbol of the package that is edited is the 
   - Done when: the file exists; a name outside the pattern or a SPARQL form no test runs is with
     the owner.
 
-- [ ] 1.2 **The dependency (lead).** · D-8 · DEC-19 · small 1
+- [x] 1.2 **The dependency (lead).** · D-8 · DEC-19 · small 1
   - Files: `pyproject.toml` (`"pyoxigraph>=0.5.13,<0.6"` in `dependencies`), `uv.lock` (`uv lock`).
   - Done when: `uv lock --check` passes and the lock still names `pyoxigraph` 0.5.13.
 
-- [ ] 1.3 **Databases are directories** (builder; after 1.2). · D-1 · D-2 · D-4 · INV-3 · small 80
+- [x] 1.3 **Databases are directories** (builder; after 1.2). · D-1 · D-2 · D-4 · INV-3 · small 80
   - Test first (integration) `tests/integration/store/test_oxigraph_store.py` (new), on an
     `oxigraph_store` fixture added to `tests/integration/conftest.py` (where today's `store` body
     becomes `fuseki_store` and `store` answers it): create, list and drop; an existing name is
@@ -74,7 +74,7 @@ GitNexus `impact`: the one existing symbol of the package that is edited is the 
   - Keep: `FusekiStore` untouched; every test on `store` still runs on Fuseki only.
   - Done when: the test green; `make check-architecture` green.
 
-- [ ] 1.4 **Query and update** (builder; after 1.3). · D-3 · D-4 · INV-2 · small 60
+- [x] 1.4 **Query and update** (builder; after 1.3). · D-3 · D-4 · INV-2 · small 60
   - Test first (integration) `tests/integration/store/test_store_conformance.py`:
     `test_oxigraph_conforms`, the cases of `CASES` on `oxigraph_store`, beside
     `test_fuseki_conforms`.
@@ -84,7 +84,7 @@ GitNexus `impact`: the one existing symbol of the package that is edited is the 
     `export_quads` or `import_quads` are red for the missing member only. A case red for how a
     query is evaluated is back with the lead (error matrix, RISK-3).
 
-- [ ] 1.5 **Replace a graph; export and import a database** (builder; after 1.4). · D-4 · D-6 ·
+- [x] 1.5 **Replace a graph; export and import a database** (builder; after 1.4). · D-4 · D-6 ·
   DEC-18 · INV-2 · small 40
   - Test first (integration) `tests/integration/store/test_oxigraph_store.py`: a graph with a
     blank node and a language-tagged literal is replaced and reads back the same; an empty graph
@@ -94,7 +94,7 @@ GitNexus `impact`: the one existing symbol of the package that is edited is the 
   - Done when: the test green and `test_oxigraph_conforms` green on all of `CASES` (spec scenario
     "the conformance suite on Oxigraph").
 
-- [ ] 1.6 **A client's read within its dataset, size and time** (builder; after 1.4). · D-5 ·
+- [x] 1.6 **A client's read within its dataset, size and time** (builder; after 1.4). · D-5 ·
   DEC-17 · small 60
   - Test first (integration) `tests/integration/store/test_oxigraph_query_within.py` (new): the
     answer holds only the named graphs' values, whatever `FROM` or `GRAPH` the text names; rows
@@ -111,7 +111,7 @@ GitNexus `impact`: the one existing symbol of the package that is edited is the 
     or too slow fails with that message, and no thread outlives the test run.
   - Done when: the test green.
 
-- [ ] 1.7 **Writers, a second process, a drop under a read** (builder; after 1.5). · D-2 · D-3 ·
+- [x] 1.7 **Writers, a second process, a drop under a read** (builder; after 1.5). · D-2 · D-3 ·
   D-4 · INV-2 · INV-3 · small 15
   - Test first (integration) `tests/integration/store/test_oxigraph_concurrency.py` (new): twenty
     guarded updates sent at once on one version, exactly one applies, repeated ten times in the
@@ -124,7 +124,7 @@ GitNexus `impact`: the one existing symbol of the package that is edited is the 
   - Files: the test; `oxigraph.py` only if a case is red.
   - Done when: the test green.
 
-- [ ] 1.8 **Close (lead).** · DEC-2 · `make reindex-graph` when the slot is granted; `make check-all`;
+- [x] 1.8 **Close (lead).** · DEC-2 · `make reindex-graph` when the slot is granted; `make check-all`;
   `make test-containers`; review set.
   - Done when: the gates green; review findings fixed or logged.
 
@@ -155,7 +155,7 @@ GitNexus `impact`: the one existing symbol of the package that is edited is the 
     `test_migration_requests.py`, `test_referenced_removal.py`, `test_client_query_attacks.py`,
     `test_client_query_differential.py`, `test_query_within_fuseki.py`.
   - Files: `test_query_within_fuseki.py` (its Fuseki-record cases take `fuseki_store`, named in
-    1.1); `tests/integration/store/sessions.py` (the annotation `FusekiStore` becomes `Store`).
+    1.1, with `test_the_union_graph_names_read_no_more_than_the_dataset`, D-9); `tests/integration/store/sessions.py` (the annotation `FusekiStore` becomes `Store`).
     An adapter matter is not fixed here: the builder stops and the lead adds a task (design.md,
     error matrix, first row).
   - Keep: every case and its expectation.
@@ -244,7 +244,7 @@ GitNexus `impact`: the one existing symbol of the package that is edited is the 
   RISK-2 · RISK-4 · RISK-6 · RISK-10 · small 0
   - Files: `docs/modules/ROOT/pages/howto/serve.adoc` (wiring `OxigraphStore(root)`; one process
     per root; a client query past its time and `client_queries`; open stores are kept; backup is
-    a tenant dump; the `<0.6` pin; Linux and macOS), `docs/modules/ROOT/pages/howto/tenant-stores.adoc`
+    a tenant dump; the `<0.6` pin; Linux and macOS; outbound `SERVICE` and `LOAD`, D-11; the 128 KiB client text limit, D-17; a triple shared by several graphs counted once per graph, D-19, which the public name of task 3.1 waits for), `docs/modules/ROOT/pages/howto/tenant-stores.adoc`
     (Oxigraph as a named store beside Fuseki), `docs/modules/ROOT/pages/reference/telemetry.adoc`
     (`:52`, `oxigraph`). Each `:page-checked:` moves.
   - Done when: `make check-docs` green.
@@ -260,7 +260,7 @@ GitNexus `impact`: the one existing symbol of the package that is edited is the 
 
 ## Roadmap
 
-- [ ] 1.1 · [ ] 1.2 · [ ] 1.3 · [ ] 1.4 · [ ] 1.5 · [ ] 1.6 · [ ] 1.7 · [ ] 1.8
+- [x] 1.1 · [x] 1.2 · [x] 1.3 · [x] 1.4 · [x] 1.5 · [x] 1.6 · [x] 1.7 · [x] 1.8
 - [ ] 2.1 · [ ] 2.2 · [ ] 2.3 · [ ] 2.4 · [ ] 2.5 · [ ] 2.6 · [ ] 2.7 · [ ] 2.8 · [ ] 2.9
 - [ ] 3.1 · [ ] 3.2 · [ ] 3.3 · [ ] 3.4 · [ ] 3.5 · [ ] 3.6 · [ ] 3.7 · [ ] 3.8
 

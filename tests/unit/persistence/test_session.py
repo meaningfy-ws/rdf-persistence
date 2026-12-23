@@ -9,7 +9,7 @@ from rdf_persistence.core.domain.exceptions import NotFound
 from rdf_persistence.core.domain.generated.rp_core import Principal
 from rdf_persistence.iris.domain.layout import graph_iri
 from rdf_persistence.persistence.adapters.fuseki import FusekiStore
-from rdf_persistence.persistence.services.session import open_session
+from rdf_persistence.persistence.services.session_open import open_session
 from rdf_persistence.schema.services.vocabulary import VERSION
 from rdf_persistence.testkit.fake_store import FakeStore
 from tests.toy import DATABASE, book_iri, caller, held, role

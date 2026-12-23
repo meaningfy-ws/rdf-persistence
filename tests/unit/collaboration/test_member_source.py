@@ -18,7 +18,7 @@ from rdf_persistence.persistence.services.generated.rp_persistence_services impo
     MemberSource,
 )
 from rdf_persistence.persistence.services.listing import Listings
-from rdf_persistence.persistence.services.session import open_session
+from rdf_persistence.persistence.services.session_open import open_session
 from rdf_persistence.schema.services import vocabulary as v
 from rdf_persistence.schema.services.schema import load_schema
 from rdf_persistence.testkit import FakeStore, fake_session

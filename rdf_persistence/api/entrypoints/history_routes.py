@@ -12,7 +12,7 @@ from typing import TYPE_CHECKING
 
 from fastapi import APIRouter, Depends, Request, Response
 
-from rdf_persistence.api.entrypoints import problems
+from rdf_persistence.api.entrypoints import problem_kinds
 from rdf_persistence.api.entrypoints.auth import Gate
 from rdf_persistence.api.entrypoints.generated.rp_api_entrypoints import Authorised, HistoryPage
 from rdf_persistence.api.entrypoints.need import READ_IT
@@ -48,7 +48,7 @@ def history_docs(tag: str) -> RouteDocs:
         "The history of an aggregate",
         tag,
         (HTTPStatus.OK, page),
-        (*AUTHENTICATED, *IN_A_TENANT, problems.BAD_QUERY),
+        (*AUTHENTICATED, *IN_A_TENANT, problem_kinds.BAD_QUERY),
         need=READ_IT,
         parameters=PAGING,
         description=HISTORY_DESCRIPTION,

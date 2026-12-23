@@ -70,7 +70,19 @@ class LoadedGraphs:
         return sorted(URIRef(r.lg) for r in rows)
 
     async def load_graph(self, iri: str, data: bytes, *, rdf_format: RdfFormat) -> URIRef:
-        """See ``Session.load_graph``."""
+        """Parse ``data`` into a new named graph of the aggregate ``iri``; returns its IRI.
+
+        The graph belongs to the aggregate once a commit passes the IRI as ``loaded_graphs``. A marker
+        with the load time goes to the registry first, for the live-tenant sweep.
+
+        Raises:
+            InvalidIri: ``iri`` is not an aggregate IRI the policy mints for the tenant.
+            InvalidGraph: The data does not parse as ``rdf_format``, or a JSON-LD file declares a
+                graph of its own, holds a relative or invalid IRI, gives a ``@context`` that is not
+                in the document, or is not an object or array (the message is the reason; the adopt
+                how-to lists each); nothing is written.
+            DatabaseGone: The tenant database does not exist.
+        """
         self._scope.graph(iri)
         parsed = await parse_graph(data, rdf_format)
         loaded = self._scope.iris.mint_loaded_graph(self._scope.tenant, iri)
@@ -87,7 +99,17 @@ class LoadedGraphs:
         return loaded
 
     async def loaded_graph(self, iri: str, graph_iri: str) -> Graph:
-        """See ``Session.loaded_graph``."""
+        """The triples of ``graph_iri``, a graph loaded for the aggregate ``iri``.
+
+        The session checks no access; the caller gates the read like ``get_graph`` (PD-7). The triples
+        are as stored, not filtered by slot rules: a consumer route must not take a key (a file key, a
+        name) from a slot the caller may not read.
+
+        Raises:
+            InvalidIri: ``iri`` is not an aggregate IRI the policy mints for the tenant.
+            NotFound: ``graph_iri`` is not a graph loaded for the aggregate.
+            DatabaseGone: The tenant database does not exist.
+        """
         self._scope.graph(iri)
         loaded = URIRef(graph_iri)
         if loaded not in await self.registered(iri):
@@ -96,6 +118,15 @@ class LoadedGraphs:
         return result.graph or Graph()
 
     async def loaded_graphs(self, iri: str) -> list[URIRef]:
-        """See ``Session.loaded_graphs``."""
+        """The IRIs of the graphs loaded for the aggregate ``iri``, sorted by IRI (not load order).
+
+        The session checks no access; the caller gates the read like ``get_graph`` (PD-7). The IRIs
+        are as stored: a consumer route must not take a key from a slot the caller may not read.
+
+        Raises:
+            InvalidIri: ``iri`` is not an aggregate IRI the policy mints for the tenant.
+            NotFound: The aggregate has no graph.
+            DatabaseGone: The tenant database does not exist.
+        """
         await self._reads.stored(self._scope.graph(iri), iri)
         return await self.registered(iri)

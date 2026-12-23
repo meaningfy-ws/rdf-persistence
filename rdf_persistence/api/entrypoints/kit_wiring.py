@@ -6,7 +6,6 @@ the face builds them. This module never imports the kit.
 """
 
 from collections.abc import Iterable, Mapping, Sequence
-from dataclasses import dataclass
 from pathlib import Path
 from types import ModuleType
 from typing import cast
@@ -29,10 +28,15 @@ from rdf_persistence.api.entrypoints.kit_arguments import (
     workflows_of,
 )
 from rdf_persistence.api.entrypoints.kit_arguments import write_transformers as transformers_of
+from rdf_persistence.api.entrypoints.kit_parts import (
+    KitParts,
+    body_limits,
+    context_url,
+    wrapped_stores,
+)
 from rdf_persistence.api.entrypoints.kit_sparql import gated_sparql
 from rdf_persistence.api.services.aggregates import Aggregates
 from rdf_persistence.api.services.documents import Documents
-from rdf_persistence.api.services.gated_sparql import GatedSparql
 from rdf_persistence.collaboration.domain.generated import (
     rp_collections,
     rp_discussion,
@@ -51,7 +55,6 @@ from rdf_persistence.collaboration.services.schema_sessions import schema_invari
 from rdf_persistence.collaboration.services.workflows import Workflows
 from rdf_persistence.collaboration.services.write_guards import WriteGuards
 from rdf_persistence.core.domain.generated import rp_core
-from rdf_persistence.core.services.artifacts import CONTEXT_FILE
 from rdf_persistence.events.services.event_hub import EventHub
 from rdf_persistence.events.services.events import EventBus, context_link
 from rdf_persistence.events.services.relay import Relay
@@ -65,12 +68,11 @@ from rdf_persistence.iris.services.iris import Iris
 from rdf_persistence.migrations.services.migrations import chain_of, current_version
 from rdf_persistence.persistence.services.listing import Listings
 from rdf_persistence.persistence.services.mapper import (
-    GeneratedModels,
     Mapper,
     generated_models_of,
 )
 from rdf_persistence.persistence.services.session_scope import OnCommit
-from rdf_persistence.persistence.services.store import Store, ToolkitStore
+from rdf_persistence.persistence.services.store import Store
 from rdf_persistence.provenance.domain.generated import rp_provenance
 from rdf_persistence.schema.services.schema_families import write_set
 from rdf_persistence.schema.services.served_structure import (
@@ -89,65 +91,10 @@ from rdf_persistence.tenancy.services.tenancy import (
 from rdf_persistence.tenancy.services.tenant_sessions import TenantSessionOptions
 
 
-@dataclass(frozen=True)
-class KitParts:
-    """The objects ``wire`` builds; the face of the kit keeps each as the attribute of the same name."""
-
-    refusal_problems: tuple[type[BaseModel], ...]
-    view: SchemaView
-    toolkit: ToolkitSettings
-    chains: tuple
-    listings: Listings
-    store: ToolkitStore
-    files: FileStore
-    file_classes: FileClasses
-    identity: Identity
-    verifier: TokenVerifier
-    iris: Iris
-    policy: AccessPolicy
-    settings: ServiceSettings
-    context_url: str
-    max_body_bytes: int
-    max_restore_bytes: int
-    system_database: str
-    generated_folder: Path
-    documents: Documents
-    mapper: Mapper
-    models: GeneratedModels
-    workflows: Workflows
-    dependence: tuple
-    wholes: frozenset
-    schema_folder: Path
-    write_set: list
-    tenancy: Tenancy
-    aggregates: Aggregates
-    event_bus: EventBus | None
-    hub: EventHub
-    relay: Relay
-    sparql: GatedSparql
-
-
-def _wrapped_stores(
-    store: Store, default_store: ToolkitStore, stores: Mapping[str, Store]
-) -> dict[int, ToolkitStore]:
-    """One wrapper per raw store, so Tenancy's identity check sees a store wired twice (PD-16)."""
-    wrapped = {id(store): default_store}
-    for other in stores.values():
-        wrapped.setdefault(id(other), toolkit_store(other))
-    return wrapped
-
-
-def _body_limits(settings: ServiceSettings) -> tuple[int, int]:
-    """The settings' body and restore limits, which ``ServiceSettings`` defaults."""
-    assert settings.max_body_bytes is not None, "ServiceSettings defaults it"
-    assert settings.max_restore_bytes is not None, "ServiceSettings defaults it"
-    return settings.max_body_bytes, settings.max_restore_bytes
-
-
-def _context_url(settings: ServiceSettings, prefix: str) -> str:
-    """The URL of the JSON-LD context, from the service's own base, never from a request: a Host header is the caller's to forge."""
-    mounted = prefix.strip("/")
-    return f"{settings.base}{mounted + '/' if mounted else ''}{CONTEXT_FILE}"
+def _policy_of(rules: AccessRules | AccessPolicy, iris: Iris, view: SchemaView) -> AccessPolicy:
+    """``rules`` as a policy that knows the IRIs and the schema's slot rules."""
+    policy = rules if isinstance(rules, AccessPolicy) else AccessPolicy.from_rules(rules)
+    return policy.with_iris(iris).with_slot_rules(view)
 
 
 def wire(
@@ -189,15 +136,11 @@ def wire(
     )
     listings = Listings(view)
     default_store = toolkit_store(store)
-    wrapped = _wrapped_stores(store, default_store, stores)
+    wrapped = wrapped_stores(store, default_store, stores)
     iris = Iris(settings, *iri_types(view), id_source=id_source)
     iris.require_roots_apart(root_paths(view))
-    policy = (
-        (rules if isinstance(rules, AccessPolicy) else AccessPolicy.from_rules(rules))
-        .with_iris(iris)
-        .with_slot_rules(view)
-    )
-    max_body_bytes, max_restore_bytes = _body_limits(settings)
+    policy = _policy_of(rules, iris, view)
+    max_body_bytes, max_restore_bytes = body_limits(settings)
     reads = file_reads(files, view, settings)
     generated_folder = Path(next(iter(generated.__path__)))
     documents = Documents(view, generated_folder, iris, limits=toolkit_settings.limits)
@@ -281,7 +224,7 @@ def wire(
         iris=iris,
         policy=policy,
         settings=settings,
-        context_url=_context_url(settings, prefix),
+        context_url=context_url(settings, prefix),
         max_body_bytes=max_body_bytes,
         max_restore_bytes=max_restore_bytes,
         system_database=system_database_name(settings.prefix),
