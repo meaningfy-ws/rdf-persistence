@@ -42,3 +42,5 @@
   - `test_batch_refactor_attack.py:1` and `:85` docstrings still name `_replacement`, now `StoredClasses.replacement`
   - `test_oversized_faces.py`: the parts-members test and the call-order test are marked "a face keeps its members", which neither checks
 - 2026-12-23 · D-15 · stage 2: checker: pass, 0 findings; `detect_changes` HIGH, only the split's own symbols and `write_all` flows, pre-approved for a move PR (DEC-8)
+- 2026-12-23 · D-16 · stage 3: task 3.3 is trimmed where the part had room; `session.py` measures 538, not D-4's about 370, and about 490 after the break, not 325. `aggregate_reads.py` (297) and `transaction.py` (296) cannot take the later sentences of 12 delegates (D-1.1) within 300 lines, and splitting a part is outside the PLAN. `session.py` stays listed at its measured count, as DEC-12 has it · undo: a later change splits `aggregate_reads.py` and finishes the trim
+- 2026-12-23 · D-17 · stage 3: one builder did tasks 3.1 to 3.3, one commit; one reindex, at stage start; review and checker before the one full-gates run, as D-11 · undo: none needed
