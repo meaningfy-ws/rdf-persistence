@@ -130,13 +130,13 @@ GitNexus `impact`: the one existing symbol of the package that is edited is the 
 
 ## 2. Stage 2: the services' SPARQL on Oxigraph (`feat/second-store-2`; after stage 1; DEC-15)
 
-- [ ] 2.1 **The Fuseki-only files name their store** (builder). · D-7 · small 6
+- [x] 2.1 **The Fuseki-only files name their store** (builder). · D-7 · small 6
   - Files: `tests/integration/store/test_fuseki_store.py`, `test_fuseki_smoke.py`,
     `tests/integration/tenancy/test_tenant_stores.py`: each use of `store` becomes `fuseki_store`.
   - Keep: every case and its expectation.
   - Done when: the three files green with the containers up, the same number of tests as before.
 
-- [ ] 2.2 **The shared `store` runs on both stores** (builder; after 2.1). · D-7 · small 20
+- [x] 2.2 **The shared `store` runs on both stores** (builder; after 2.1). · D-7 · small 20
   - Test first (integration): `tests/integration/conftest.py`'s `store` is parametrised over
     `fuseki_store` and `oxigraph_store` (ids `fuseki`, `oxigraph`), resolved with
     `request.getfixturevalue`; `test_fuseki_conforms` and `test_oxigraph_conforms` become one
@@ -261,7 +261,7 @@ GitNexus `impact`: the one existing symbol of the package that is edited is the 
 ## Roadmap
 
 - [x] 1.1 · [x] 1.2 · [x] 1.3 · [x] 1.4 · [x] 1.5 · [x] 1.6 · [x] 1.7 · [x] 1.8
-- [ ] 2.1 · [ ] 2.2 · [ ] 2.3 · [ ] 2.4 · [ ] 2.5 · [ ] 2.6 · [ ] 2.7 · [ ] 2.8 · [ ] 2.9
+- [x] 2.1 · [x] 2.2 · [ ] 2.3 · [ ] 2.4 · [ ] 2.5 · [ ] 2.6 · [ ] 2.7 · [ ] 2.8 · [ ] 2.9
 - [ ] 3.1 · [ ] 3.2 · [ ] 3.3 · [ ] 3.4 · [ ] 3.5 · [ ] 3.6 · [ ] 3.7 · [ ] 3.8
 
 ## Verification

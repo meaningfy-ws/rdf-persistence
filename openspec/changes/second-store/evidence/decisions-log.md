@@ -189,3 +189,11 @@
 - 2026-12-23 · D-20 · accepted Critical (checker U1): the triple-term bound of `import_quads` is
   bypassed by a comment ended with a bare carriage return, and the process still dies · one fix now,
   no second pass.
+- 2026-12-23 · D-21 · the difference of D-19 and the crash of D-14 are filed upstream, with the
+  owner's yes, as oxigraph/oxigraph#2145 and #2146 · the port docstring is still to cite #2145.
+- 2026-12-23 · D-22 · second-store held: the owner chose B (item 179) · stage 2 found queries
+  evaluated differently (RISK-3): `pyoxigraph` 0.5.13 removes every solution under `NOT IN ()`
+  (104 cases) and refuses a space before `(` after `CONCAT` or `COALESCE` (1 case); `ADD GRAPH` of
+  a missing graph succeeds where Fuseki fails (1 case). No service SPARQL and no adapter text is
+  changed; the drafts for the first two are in `upstream-pyoxigraph-issue.md`, not filed. Resume
+  when `pyoxigraph` fixes them.
