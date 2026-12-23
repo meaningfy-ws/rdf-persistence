@@ -851,6 +851,8 @@ referrers(iri: str, *, class_name: str | None = None, slot: str | None = None) -
 readable_referrers(iri: str, rows: Sequence[ReferrerRow]) -> set[str]
 # The members of the collection that the caller may read, sorted; ``hidden_count`` is the number of other members, each counted once and never named.
 members(collection: str, *, deep: bool = False) -> MemberList
+# What a listing filters by the collection reads its members from: the join that reads them in the query, or else what ``members`` answers.
+member_source(collection: str, *, deep: bool = False) -> MemberJoin | MemberList
 # The collections that hold ``iri``, by name or by rule, that the caller may read, sorted in ``member_iris``; ``hidden_count`` is the number of other collections that hold it.
 collections_of(iri: str) -> MemberList
 # Post a comment on the aggregate ``iri`` and return its IRI.
@@ -2946,6 +2948,8 @@ now() -> datetime
 assignees(root: str) -> frozenset[str]
 # ``(graph, graph_iri, version)`` of the aggregate: its stored triples with the bookkeeping, the IRI of the named graph that holds them, and its version token.
 get_graph(iri: str) -> tuple[Graph, URIRef, str]
+# As ``get_graph``, where the graph holds at most one statement of the predicate ``sample``: a literal one if the store holds any.
+head_graph(iri: str, *, sample: URIRef) -> tuple[Graph, URIRef, str]
 # As ``get_graph``, whatever the caller may not read left in.
 stored_graph(iri: str) -> tuple[Graph, URIRef, str]
 # ``body``, a replace of the aggregate ``iri``, with the stored statements the caller may not read kept (D-5).

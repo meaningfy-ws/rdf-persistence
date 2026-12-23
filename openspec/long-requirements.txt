@@ -25,6 +25,8 @@ spec:rp-service-api:A file's document is changed without its bytes
 change:gated-sparql-graphql:rp-graphql-surface/spec.md:A read-only GraphQL endpoint serves the schema's aggregates
 change:gated-sparql-graphql:rp-sparql-surface/spec.md:A gated SPARQL endpoint answers from the graphs the caller may read
 change:ldes-view:rp-events/spec.md:A tenant's history can be harvested as a Linked Data Event Stream
+change:listing-query-cost:rp-service-api/spec.md:A collection filter is joined inside the listing query
+change:listing-query-cost:rp-service-api/spec.md:A listing filters by the collections that hold its aggregates
 change:mcp-surface:rp-mcp-surface/spec.md:Every MCP call is checked as REST checks it
 change:mcp-surface:rp-mcp-surface/spec.md:The MCP surface is a protected resource that acts through an agent
 spec:rp-aggregate-store:A compact IRI in an IRI slot is expanded on write

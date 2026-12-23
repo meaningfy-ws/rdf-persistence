@@ -37,7 +37,11 @@ from rdf_persistence.core.domain.exceptions import (
     StoredDataInvalid,
 )
 from rdf_persistence.iris.services.iris import Iris
-from rdf_persistence.persistence.services.generated.rp_persistence_services import ListPlan
+from rdf_persistence.persistence.services.generated.rp_persistence_services import (
+    ListPlan,
+    MemberJoin,
+    MemberSource,
+)
 from rdf_persistence.persistence.services.listing import Listings
 from rdf_persistence.persistence.services.mapper import GeneratedModels, Mapper
 from rdf_persistence.persistence.services.session import Session
@@ -207,6 +211,17 @@ class CollectionReads:
         """The collection as the caller sees it: a ``members`` read, so a slot it may not read is empty."""
         graph, _, _ = await self._session.get_graph(iri)
         return self.decoded(iri, graph)
+
+    async def member_join(self, iri: str) -> MemberJoin | None:
+        """The join that reads the members of ``iri`` in a query, or none where they must be resolved:
+        a rule, or no ``has_part`` IRI the caller sees (listing-query-cost D-2, D-3)."""
+        graph, graph_iri, _ = await self._session.head_graph(iri, sample=v.HAS_PART)
+        collection = self.decoded(iri, graph)  # refuses the sample as ``members`` refuses the slot
+        sampled = graph.value(URIRef(iri), v.HAS_PART)  # a literal if the store holds any
+        if collection.membership_rule is not None or not isinstance(sampled, URIRef):
+            return None
+        source = MemberSource(source_collection=iri, source_graph=str(graph_iri))
+        return MemberJoin(join_sources=[source])
 
     async def stored_collection(self, iri: str) -> ReferenceCollection:
         """The collection as stored: the cascade must reach every member, whatever the caller may read."""

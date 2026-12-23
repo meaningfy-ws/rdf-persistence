@@ -47,7 +47,8 @@ _COUNTED_ROOTS = "SELECT ?total ?root ?key WHERE { { %s } UNION { %s } } ORDER B
 _SUMMARY = (
     "SELECT DISTINCT ?total ?before ?root ?key ?root_key ?type ?p ?o WHERE { { %(count)s } %(before)s "
     "UNION { { %(page)s } "
-    "GRAPH $registry { ?graph $p_kind $aggregate ; $p_owned_by ?root } "
+    # The owner first: ?root is bound, and Fuseki reads the patterns as written (D-10).
+    "GRAPH $registry { ?graph $p_owned_by ?root ; $p_kind $aggregate } "
     "FILTER (?graph NOT IN ($hidden)) "
     "GRAPH ?graph { { ?root a ?type } UNION { ?root ?p ?o VALUES ?p { $summary } }$stamps } } } ORDER BY $order"
 )

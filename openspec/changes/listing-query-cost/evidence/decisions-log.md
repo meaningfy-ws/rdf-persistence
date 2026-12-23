@@ -77,3 +77,39 @@
   only and the query joins their members; task 4.8 measures 1,000 sub-shelves. OQ-4 (a): the
   added optional types in the served TypeScript file are accepted. OQ-5 (a): a collection with a
   plain literal in `has_part` keeps the member list.
+
+## Delivery decisions
+
+- D-8 · 2026-12-22 · impact HIGH on `_membership_parts`, accepted: the HIGH comes from the process
+  and modules axes, the shared-axes risk is LOW, and the symbol is internal (8 upstream symbols,
+  one direct caller); no public interface changes. Task 1.3 keeps the existing member-list
+  rendering and stage 1 proceeds; the equivalence tests of task 1.7 and the Fuseki test of task 1.8
+  are the guard.
+- D-9 · 2026-12-23 · OQ-2 answered by the owner 2026-12-23: accept the join answer for an imported
+  member whose IRI the policy does not mint; INV-1 worded for IRIs the policy mints; the
+  banned-root-with-two-graphs gap is pre-existing and goes to the EPIC's follow-up issue, #1193.
+- D-10 · 2026-12-22 · owner's item 176, optimise the listing query before stage 1 merges. Finding:
+  the membership join was not the main cost. Fuseki joins patterns as written, so a registry
+  pattern read with nothing bound scans every aggregate: the summary's join of the 51 page roots to
+  the registry took about 800 ms, and a plain page with no filter paid it too. Rewrite (`1657494f8`):
+  `MATCHING` matches `GRAPH ?graph` before the registry, and the summary join names `ownedBy ?root`
+  before `kind`. Join order does not change an answer; `_BEFORE_MATCHING` is the one pinned text
+  that moved. Result at 10,000: held is under 300 ms; excluded is not (321 to 438 ms), its cost
+  being `FILTER NOT EXISTS`, run once in the count and once in the page. `MINUS` and moving the
+  join out of the graph group gave no gain on the whole query, so neither was taken. An excluded
+  page over 300 ms goes to the owner (OQ-3).
+- D-11 · 2026-12-23 · recorded and carried on, under the owner's standing order as the coordinator
+  relays it. Final figures at `66146a6d2` (`figures.md`, "Stage 1, final"): the held page meets
+  300 ms at 10,000 in all three runs; the excluded page misses it in one of three (325.9 ms; 262.2
+  and 272.8 in the others). Recommendation: stage 1 merges; the 300 ms assertion in `tests/perf`
+  stays unchanged (it is in the perf lane, not in `check-all`); the remaining `FILTER NOT EXISTS`
+  cost goes to stage 4's profile (task 4.9), and OQ-3 is opened there if it persists on a quiet
+  machine. No budget is raised.
+- D-12 · 2026-12-23 · stage 1 review of PR #1205 (correctness and design lenses); only the Critical
+  is fixed. Rejected findings are in the follow-up issue #1206.
+  - Accepted: correctness 1 (Critical), the delta spec states D-9 and the #1193 gap.
+  - Rejected under the floor: correctness 2, the sampled `has_part` against class constraints (#1206).
+  - Rejected under the floor: correctness 3, how-to and changelog omit cases resolved first (#1206).
+  - Rejected under the floor: correctness 4, cursor docstring omits the joins (#1206).
+  - Rejected under the floor: design 1, access checks copied into `member_source` (#1206).
+  - Rejected under the floor: design 2, shape of `head_graph` and `constructed` (#1206).

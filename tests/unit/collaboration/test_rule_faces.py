@@ -91,6 +91,7 @@ COLLECTIONS_FACE = {
         ),
     ),
     "members": _async(SELF, *_req("collection"), ("deep", K, "False")),
+    "member_source": _async(SELF, *_req("collection"), ("deep", K, "False")),
     "collections_of": _async(SELF, *_req("iri")),
     "delete_cascade": _async(SELF, *_req("collection", "if_version"), ("readable", K, "None")),
 }

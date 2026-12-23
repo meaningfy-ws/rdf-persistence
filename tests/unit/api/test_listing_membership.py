@@ -13,6 +13,7 @@ import httpx
 import pytest
 
 from rdf_persistence import Page
+from rdf_persistence.api.entrypoints import document_api
 from rdf_persistence.core.domain.generated.rp_core import Principal
 from rdf_persistence.core.domain.media import NDJSON
 from rdf_persistence.testkit import fake_session
@@ -27,6 +28,7 @@ from tests.unit.collaboration.collaboration_data import cascade_put
 REQUIREMENT = "A listing filters by the collections that hold its aggregates"
 SCENE_BOOK = "Dune"
 BAD_QUERY = "bad-query"
+JOINED = "A collection filter is joined inside the listing query"
 
 
 def spec(scenario: str | None = None):
@@ -204,3 +206,44 @@ async def test_a_schema_without_collections_refuses_held_by(tmp_path: Path) -> N
             headers=scene.headers("ada"),
         )
     assert_problem(answer, 400, BAD_QUERY)
+
+
+@pytest.mark.spec("rp-service-api", JOINED, "a plain shelf is joined")
+async def test_a_plain_shelf_is_listed_with_no_member_named_in_a_query(held: Held) -> None:
+    await held.add_shelf("P", "a", "b")
+    store = held.scene.service.store
+    before = len(store.sent("query"))
+    held_labels = await held.labels(("fields", ""), ("held_by", "P"), ("sort", "label"))
+    rest = await held.labels(("fields", ""), ("not_held_by", "P"), ("sort", "label"))
+    queries = store.sent("query")[before:]
+    assert held_labels == (["a", "b"], 2), "the books P names"
+    assert rest == ([SCENE_BOOK, "c"], 2), "the others"
+    assert queries, "the store was asked"
+    members = [held.iris[n] for n in ("a", "b", "c")]
+    assert not [m for m in members if any(m in q for q in queries)], "no query names a book"
+
+
+@pytest.mark.spec("rp-service-api", JOINED, "the join answers as the member list")
+@pytest.mark.parametrize(("held_by", "not_held_by"), [("Y", "X"), ("X", "Y")])
+async def test_each_filter_of_a_plan_takes_one_form(
+    held: Held, monkeypatch: pytest.MonkeyPatch, held_by: str, not_held_by: str
+) -> None:
+    plans, resolve = [], document_api.held_plan
+
+    async def recorded(*args):
+        plans.append(await resolve(*args))
+        return plans[-1]
+
+    monkeypatch.setattr(document_api, "held_plan", recorded)  # X2
+    await held.labels(("held_by", held_by), ("not_held_by", not_held_by))
+    (plan,) = plans
+    joined_and_listed = {
+        held.iris["Y"]: (True, False),  # plain: the join
+        held.iris["X"]: (False, True),  # ruled: the member list
+    }
+    assert (plan.held_join is not None, plan.held_iris is not None) == joined_and_listed[
+        plan.held_by
+    ]
+    assert (plan.excluded_join is not None, plan.excluded_iris is not None) == joined_and_listed[
+        plan.not_held_by
+    ]
