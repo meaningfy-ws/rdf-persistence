@@ -1,7 +1,7 @@
 """Only the toolkit's verbs and the bus open a ``trusted`` block (enforcement-in-the-core D-6).
 
 A ``.trusted(`` call anywhere else would let code skip the caller's guard, and so would an import of
-``trusted`` or ``trusted_transaction`` from ``collaboration/services/toolkit_writes.py``, which wraps
+``trusted`` or ``trusted_transaction`` from ``persistence/services/toolkit_writes.py``, which wraps
 the call. The definition in ``access/services/guard.py`` is a ``def``, not a call, so it is not counted.
 """
 
@@ -17,7 +17,7 @@ REPO = Path(__file__).resolve().parents[3]
 PACKAGE = REPO / "rdf_persistence"
 ALLOWED = (
     "access/services/guard.py",
-    "collaboration/services/toolkit_writes.py",
+    "persistence/services/toolkit_writes.py",
     "collaboration/services/assignments.py",
     "collaboration/services/discussion.py",
     "collaboration/services/collection_reads.py",
@@ -108,42 +108,42 @@ def test_the_package_opens_a_trusted_block_only_in_the_verbs_and_the_bus() -> No
         ("messaging/services/messagebus.py", "guard.trusted('observe')\n", []),
         (
             "api/entrypoints/y.py",
-            "from rdf_persistence.collaboration.services.toolkit_writes import (\n    mint_iri,\n    trusted,\n)\n",
+            "from rdf_persistence.persistence.services.toolkit_writes import (\n    mint_iri,\n    trusted,\n)\n",
             ["pkg/api/entrypoints/y.py:1"],
         ),
         (
             "api/entrypoints/y.py",
-            "import rdf_persistence.collaboration.services.toolkit_writes as writes\n",
+            "import rdf_persistence.persistence.services.toolkit_writes as writes\n",
             ["pkg/api/entrypoints/y.py:1"],
         ),
         (
             "api/entrypoints/y.py",
-            "from rdf_persistence.collaboration.services import toolkit_writes\n",
+            "from rdf_persistence.persistence.services import toolkit_writes\n",
             ["pkg/api/entrypoints/y.py:1"],
         ),
         (
             "api/entrypoints/y.py",
-            "from rdf_persistence.collaboration.services.toolkit_writes import mint_iri\n",
+            "from rdf_persistence.persistence.services.toolkit_writes import mint_iri\n",
             [],
         ),
         (
             "collaboration/services/discussion.py",
-            "from rdf_persistence.collaboration.services.toolkit_writes import trusted_transaction\n",
+            "from rdf_persistence.persistence.services.toolkit_writes import trusted_transaction\n",
             [],
         ),
         (
             "messaging/services/messagebus.py",
-            "from rdf_persistence.collaboration.services.toolkit_writes import trusted\n",
+            "from rdf_persistence.persistence.services.toolkit_writes import trusted\n",
             [],
         ),
         (
             "api/entrypoints/y.py",
-            "from rdf_persistence.collaboration.services.toolkit_writes import in_system_reach\n",
+            "from rdf_persistence.persistence.services.toolkit_writes import in_system_reach\n",
             ["pkg/api/entrypoints/y.py:1"],
         ),
         (
             "collaboration/services/write_guards.py",
-            "from rdf_persistence.collaboration.services.toolkit_writes import in_system_reach\n",
+            "from rdf_persistence.persistence.services.toolkit_writes import in_system_reach\n",
             [],
         ),
         (

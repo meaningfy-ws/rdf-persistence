@@ -15,9 +15,9 @@ from rdf_persistence.collaboration.domain.generated.rp_discussion import (
     TextQuoteSelector,
 )
 from rdf_persistence.collaboration.services.collaboration import Collaboration
-from rdf_persistence.collaboration.services.toolkit_writes import mint_iri
 from rdf_persistence.core.domain.exceptions import Forbidden, InvalidBody, NotFound
 from rdf_persistence.core.domain.media import JSON
+from rdf_persistence.persistence.services.toolkit_writes import mint_iri
 from rdf_persistence.persistence.services.transaction import Transaction
 from rdf_persistence.persistence.services.unit_of_work import UnitOfWork
 from tests.fixtures.library.domain.generated.books import Book

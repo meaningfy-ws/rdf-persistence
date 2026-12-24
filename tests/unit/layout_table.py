@@ -187,6 +187,8 @@ LAYOUT: tuple[Move, ...] = (
             "schema_lookup",
             "graph_writer",
             "graph_reader",
+            "toolkit_writes",  # enforcement-in-the-core 2.4; themes-follow-features D-1
+            "typed_decoding",  # themes-follow-features D-1
         ),
     ),
     *_rows(
@@ -292,7 +294,6 @@ LAYOUT: tuple[Move, ...] = (
         "hidden_referrers",
         "collaboration",
         created=(
-            "toolkit_writes",  # enforcement-in-the-core 2.4
             "collection_check",  # enforcement-in-the-core 2.4, DD-31
             "collection_rules",  # enforcement-in-the-core 2.4, DD-31
             "file_reads",  # file-routes-per-class D-9

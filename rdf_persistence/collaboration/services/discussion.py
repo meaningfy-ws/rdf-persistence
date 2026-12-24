@@ -10,8 +10,7 @@ from collections import defaultdict
 from collections.abc import Mapping, Sequence
 
 from linkml_runtime.utils.schemaview import SchemaView
-from pydantic import BaseModel
-from rdflib import RDF, Graph, URIRef
+from rdflib import Graph, URIRef
 
 from rdf_persistence.access.adapters.generated.callers.rp_access_callers import (
     CallerAccess,
@@ -30,25 +29,24 @@ from rdf_persistence.collaboration.domain.generated.rp_discussion import (
 from rdf_persistence.collaboration.services.comment_checks import CommentChecks, collected_in
 from rdf_persistence.collaboration.services.comment_fields import comment_class, with_fields
 from rdf_persistence.collaboration.services.comment_visibility import visible
-from rdf_persistence.collaboration.services.toolkit_writes import (
-    mint_iri,
-    trusted,
-    trusted_transaction,
-)
 from rdf_persistence.core.domain.exceptions import (
     InvalidBody,
     InvalidIri,
     NotFound,
-    StoredDataInvalid,
 )
-from rdf_persistence.iris.domain.layout import graph_iri
 from rdf_persistence.iris.services.iris import Iris
 from rdf_persistence.persistence.services.generated.rows.rp_persistence_rows import ReferrerRow
 from rdf_persistence.persistence.services.generated_models import GeneratedModels
 from rdf_persistence.persistence.services.mapper import Mapper
 from rdf_persistence.persistence.services.referrers import DependentRecords
 from rdf_persistence.persistence.services.session import Session
+from rdf_persistence.persistence.services.toolkit_writes import (
+    mint_iri,
+    trusted,
+    trusted_transaction,
+)
 from rdf_persistence.persistence.services.transaction import Transaction
+from rdf_persistence.persistence.services.typed_decoding import decode_typed
 from rdf_persistence.provenance.services.activity_ids import new_activity
 from rdf_persistence.schema.services import vocabulary as v
 
@@ -61,19 +59,6 @@ def dependent_records(view: SchemaView) -> DependentRecords:
     None for a schema that does not import the discussion module.
     """
     return ((v.ANNOTATION, v.HAS_TARGET),) if view.get_class(COMMENT) else ()
-
-
-def decode_typed[M: BaseModel](
-    mapper: Mapper, model: type[M], type_iri: URIRef, iri: str, graph: Graph
-) -> M | None:
-    """The ``model`` at the root ``iri`` of ``graph``, or None when the root is not typed ``type_iri``
-    or the class refuses the triples (a foreign aggregate that borrows the type)."""
-    if (URIRef(iri), RDF.type, type_iri) not in graph:
-        return None
-    try:
-        return mapper.from_graph(model, iri, graph, graph_iri(iri))
-    except (ValueError, StoredDataInvalid):  # pydantic's refusal of the triples, or the mapper's
-        return None
 
 
 class Discussion:
