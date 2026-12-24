@@ -135,7 +135,7 @@ files; a task that adds a `spec` marker runs `make scenario-map`. No task edits 
 - [ ] 5.5 Kill or list every survivor of the persistence services · DEC-5 · small 0
   Files: `tests/unit/persistence/test_persistence_mutants.py`, `tests/audit/equivalent-mutants.md`
   Done when: the same for `rdf_persistence.persistence.*`.
-- [ ] 5.6 Kill or list every survivor of the tenancy services · DEC-5 · small 0
+- [x] 5.6 Kill or list every survivor of the tenancy services · DEC-5 · small 0
   Files: `tests/unit/tenancy/test_tenancy_mutants.py`, `tests/audit/equivalent-mutants.md`
   Done when: the same for `rdf_persistence.tenancy.*`.
 - [ ] 5.7 Remove the `contracts` override and run the demo · DEC-1 · small 0
