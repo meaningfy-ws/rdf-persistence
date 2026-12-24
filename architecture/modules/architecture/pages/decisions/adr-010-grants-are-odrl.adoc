@@ -2,9 +2,10 @@
 :description: Why grants and the ODRL policy are one model, not two kept side by side.
 :page-quadrant: explanation
 :page-checked: 2026-12-05
+:page-aliases: ROOT:adr/adr-010-grants-are-odrl.adoc
 
 Status: *Accepted* (developer, 2026-11-05). Recorded from the
-xref:architecture/open-decisions.adoc[decision log of 2026-11-05], row D-5. The change
+xref:ROOT:architecture/open-decisions.adoc[decision log of 2026-11-05], row D-5. The change
 `fine-grained-access` extends the model and keeps this decision.
 
 == Context
@@ -20,8 +21,8 @@ access record is an ODRL `Policy`.
 == Consequences
 
 * The grant is stored once, in RDF, in the standard vocabulary, and evaluated by the check of
-  xref:adr/adr-009-access-engine.adoc[ADR-009].
-* The metamodel's access module carries the ODRL classes (xref:adr/adr-018-metamodel-revision.adoc[ADR-018]).
+  xref:decisions/adr-009-access-engine.adoc[ADR-009].
+* The metamodel's access module carries the ODRL classes (xref:decisions/adr-018-metamodel-revision.adoc[ADR-018]).
 
 == Alternatives weighed
 
@@ -30,4 +31,4 @@ Not taken.
 
 == Sources
 
-xref:architecture/access-control.adoc#why[Access control: why it is built this way].
+xref:ROOT:architecture/access-control.adoc#why[Access control: why it is built this way].

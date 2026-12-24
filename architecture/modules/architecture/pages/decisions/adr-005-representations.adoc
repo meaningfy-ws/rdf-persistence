@@ -2,10 +2,11 @@
 :description: Which media types a route that answers one aggregate serves, which routes they are, and why a listing stays JSON.
 :page-quadrant: explanation
 :page-checked: 2026-12-05
+:page-aliases: ROOT:adr/adr-005-representations.adoc
 
 Status: *Accepted* (developer, 2026-11-17: serve more serialisations, N-Quads in
 particular). Which routes serve them is the leader's choice. It narrows research decision DEC-27
-and widens D-1 of xref:architecture/open-decisions.adoc[the decision log of 2026-11-05].
+and widens D-1 of xref:ROOT:architecture/open-decisions.adoc[the decision log of 2026-11-05].
 
 == Context
 

@@ -2,9 +2,10 @@
 :description: Why the toolkit has no login endpoint and accepts any valid token.
 :page-quadrant: explanation
 :page-checked: 2026-12-05
+:page-aliases: ROOT:adr/adr-015-sign-in.adoc
 
 Status: *Accepted* (developer, 2026-11-05). Recorded from the
-xref:architecture/open-decisions.adoc[decision log of 2026-11-05], row D-10.
+xref:ROOT:architecture/open-decisions.adoc[decision log of 2026-11-05], row D-10.
 
 == Context
 
@@ -18,7 +19,7 @@ offers no login endpoint of its own.
 == Consequences
 
 * The token verifier checks the signature and claims only
-  (xref:adr/adr-002-jwks-cache.adoc[ADR-002], xref:adr/adr-004-signing-algorithms.adoc[ADR-004]).
+  (xref:decisions/adr-002-jwks-cache.adoc[ADR-002], xref:decisions/adr-004-signing-algorithms.adoc[ADR-004]).
 * The `rp-identity` spec says so: the toolkit offers no login endpoint.
 
 == Alternatives weighed
@@ -28,4 +29,4 @@ Not taken.
 
 == Sources
 
-xref:architecture/access-control.adoc#why[Access control: why it is built this way].
+xref:ROOT:architecture/access-control.adoc#why[Access control: why it is built this way].

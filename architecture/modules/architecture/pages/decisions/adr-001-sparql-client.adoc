@@ -2,6 +2,7 @@
 :description: Why the Fuseki adapter is a small client of our own over httpx, and not rdflib's SPARQLStore or SPARQLWrapper.
 :page-quadrant: explanation
 :page-checked: 2026-12-05
+:page-aliases: ROOT:adr/adr-001-sparql-client.adoc
 
 Status: *Accepted* (developer, 2026-11-17). It supersedes the client clause of research decision
 DEC-4.

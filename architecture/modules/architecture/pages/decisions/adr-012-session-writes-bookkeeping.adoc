@@ -2,9 +2,10 @@
 :description: Who writes the bookkeeping statements of an aggregate, and about which IRI.
 :page-quadrant: explanation
 :page-checked: 2026-12-05
+:page-aliases: ROOT:adr/adr-012-session-writes-bookkeeping.adoc
 
 Status: *Accepted* (developer, 2026-11-05). Recorded from the
-xref:architecture/open-decisions.adoc[decision log of 2026-11-05], row D-7.
+xref:ROOT:architecture/open-decisions.adoc[decision log of 2026-11-05], row D-7.
 
 == Context
 
@@ -28,4 +29,4 @@ Not taken.
 
 == Sources
 
-xref:architecture/generation.adoc#annotations[Model to code: annotations].
+xref:ROOT:architecture/generation.adoc#annotations[Model to code: annotations].

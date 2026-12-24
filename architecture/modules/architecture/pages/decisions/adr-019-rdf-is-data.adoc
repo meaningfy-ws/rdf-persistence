@@ -2,6 +2,7 @@
 :description: Why an application keeps its RDF content in the triple store and only non-RDF content as files.
 :page-quadrant: explanation
 :page-checked: 2026-12-14
+:page-aliases: ROOT:adr/adr-019-rdf-is-data.adoc
 
 Status: *Accepted* (developer, 2026-11-28). Adopted from the first consumer's rule P-0009 (#437,
 `aggregate-composition` DEC-12) and kept here as repository rule P-0027 until this record replaced it.

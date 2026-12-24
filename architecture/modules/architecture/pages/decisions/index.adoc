@@ -2,6 +2,7 @@
 :description: The settled architecture decisions of rdf-persistence that outlive the change that took them, one record each.
 :page-quadrant: explanation
 :page-checked: 2026-12-05
+:page-aliases: ROOT:adr/index.adoc
 
 A record here is a decision that outlives its change. Each says the context, the decision, its
 status, its consequences and the alternatives weighed. Decisions are kept in three places:
@@ -10,7 +11,7 @@ status, its consequences and the alternatives weighed. Decisions are kept in thr
 |===
 |Where |What it holds |Ids
 |This page |Settled decisions that outlive the change that took them, one record each |`ADR-001` and on
-|xref:architecture/open-decisions.adoc[Decision log of 2026-11-05] |The developer's decisions taken before the records began, with the options weighed, and where each stands now; the xref:architecture/index.adoc#decisions-taken[architecture overview] adds O-1 and O-2 |`D-1` to `D-13`
+|xref:ROOT:architecture/open-decisions.adoc[Decision log of 2026-11-05] |The developer's decisions taken before the records began, with the options weighed, and where each stands now; the xref:ROOT:architecture/index.adoc#decisions-taken[architecture overview] adds O-1 and O-2 |`D-1` to `D-13`
 |Each change's `design.md` in `openspec/changes/<id>/`, moved to `openspec/changes/archive/` when the change is done |The decisions of one change, cited by its commits (`Refs: <change-id> <task> PD-3`) |`PD-1` and on, per change
 |===
 
@@ -20,79 +21,79 @@ A record names the earlier decision it supersedes, narrows or widens.
 |===
 |Record |Decision |Status
 
-|xref:adr/adr-001-sparql-client.adoc[ADR-001]
+|xref:decisions/adr-001-sparql-client.adoc[ADR-001]
 |The Fuseki adapter is our own async httpx client, not rdflib's `SPARQLStore` or SPARQLWrapper. Supersedes the client clause of research DEC-4.
 |Accepted (developer, 2026-11-17)
 
-|xref:adr/adr-002-jwks-cache.adoc[ADR-002]
+|xref:decisions/adr-002-jwks-cache.adoc[ADR-002]
 |The token verifier keeps its own JWKS cache over PyJWT, not `PyJWKClient`.
 |Accepted (developer, 2026-11-17)
 
-|xref:adr/adr-003-fastapi-not-connexion.adoc[ADR-003]
+|xref:decisions/adr-003-fastapi-not-connexion.adoc[ADR-003]
 |FastAPI with an OpenAPI document generated from LinkML, not connexion.
 |Accepted (developer, 2026-11-17)
 
-|xref:adr/adr-004-signing-algorithms.adoc[ADR-004]
+|xref:decisions/adr-004-signing-algorithms.adoc[ADR-004]
 |The verifier's algorithms and clock leeway are parameters; classical algorithms by default; post-quantum follows the identity provider.
 |Accepted (developer, 2026-11-17)
 
-|xref:adr/adr-005-representations.adoc[ADR-005]
+|xref:decisions/adr-005-representations.adoc[ADR-005]
 |One aggregate is served in seven representations; a listing stays JSON. Narrows research DEC-27, widens D-1.
 |Accepted (developer, 2026-11-17); the routes are the leader's choice
 
-|xref:adr/adr-006-api-contract.adoc[ADR-006]
+|xref:decisions/adr-006-api-contract.adoc[ADR-006]
 |One generic router, plain JSON by default, JSON-LD and Turtle by negotiation; GraphQL is the backup. Log row D-1, narrowed and widened by ADR-005.
 |Accepted (developer, 2026-11-05)
 
-|xref:adr/adr-007-mapper-domain-services.adoc[ADR-007]
+|xref:decisions/adr-007-mapper-domain-services.adoc[ADR-007]
 |The generated classes and the mapper serve domain services only; the API path uses the context and the shapes. D-2.
 |Accepted (developer, 2026-11-05)
 
-|xref:adr/adr-008-openapi-hook.adoc[ADR-008]
+|xref:decisions/adr-008-openapi-hook.adoc[ADR-008]
 |The OpenAPI document is completed by a small hook of our own; linkml-openapi is not used. D-3.
 |Accepted (developer, 2026-11-05)
 
-|xref:adr/adr-009-access-engine.adoc[ADR-009]
+|xref:decisions/adr-009-access-engine.adoc[ADR-009]
 |Our own evaluation of ODRL specifications in RDF; OpenFGA deferred, to be superseded by the change `fine-grained-access` if it is taken up. D-4.
 |Accepted (developer, 2026-11-05)
 
-|xref:adr/adr-010-grants-are-odrl.adoc[ADR-010]
+|xref:decisions/adr-010-grants-are-odrl.adoc[ADR-010]
 |A grant is an ODRL Permission: one model. D-5.
 |Accepted (developer, 2026-11-05)
 
-|xref:adr/adr-011-instance-annotations.adoc[ADR-011]
+|xref:decisions/adr-011-instance-annotations.adoc[ADR-011]
 |Aggregate roots and owned classes carry an IRI and a label, with the opt-out `rp_unlabelled`. D-6.
 |Accepted (developer, 2026-11-05)
 
-|xref:adr/adr-012-session-writes-bookkeeping.adoc[ADR-012]
+|xref:decisions/adr-012-session-writes-bookkeeping.adoc[ADR-012]
 |The session writes created, modified and creator about the graph IRI. D-7.
 |Accepted (developer, 2026-11-05)
 
-|xref:adr/adr-013-mermaid-diagrams.adoc[ADR-013]
+|xref:decisions/adr-013-mermaid-diagrams.adoc[ADR-013]
 |Diagrams are Mermaid, one per module. D-8.
 |Accepted (developer, 2026-11-05)
 
-|xref:adr/adr-014-output-placement.adoc[ADR-014]
+|xref:decisions/adr-014-output-placement.adoc[ADR-014]
 |Output placement is a `[tool.rp-generate]` table in `pyproject.toml`, with flags as overrides. D-9.
 |Accepted (developer, 2026-11-05)
 
-|xref:adr/adr-015-sign-in.adoc[ADR-015]
+|xref:decisions/adr-015-sign-in.adoc[ADR-015]
 |Sign-in is the identity provider's; the API accepts any valid token and has no login endpoint. D-10.
 |Accepted (developer, 2026-11-05)
 
-|xref:adr/adr-016-epics-planned-here.adoc[ADR-016]
+|xref:decisions/adr-016-epics-planned-here.adoc[ADR-016]
 |The toolkit's work is planned in this repository. D-12.
 |Accepted (developer, 2026-11-05)
 
-|xref:adr/adr-017-linkml-single-source.adoc[ADR-017]
+|xref:decisions/adr-017-linkml-single-source.adoc[ADR-017]
 |LinkML is the single source of specification; nothing that restates the model is written by hand. D-13, narrowed by "generate contracts, configure behaviour" (2026-12-03).
 |Accepted (developer, 2026-11-05)
 
-|xref:adr/adr-018-metamodel-revision.adoc[ADR-018]
+|xref:decisions/adr-018-metamodel-revision.adoc[ADR-018]
 |The metamodel revision of 2026-11-05: default vocabularies, mandatory labels, an access module of its own, artefacts in the package that uses them. Moved from the model-to-code page.
 |Accepted (developer, 2026-11-05)
 
-|xref:adr/adr-019-rdf-is-data.adoc[ADR-019]
+|xref:decisions/adr-019-rdf-is-data.adoc[ADR-019]
 |What is, or can be, RDF is stored in the triple store as data; only non-RDF content is kept as files.
 |Accepted (developer, 2026-11-28)
 |===

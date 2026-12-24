@@ -2,9 +2,10 @@
 :description: Why every artefact that restates the model is generated, and nothing is written or edited by hand.
 :page-quadrant: explanation
 :page-checked: 2026-12-05
+:page-aliases: ROOT:adr/adr-017-linkml-single-source.adoc
 
 Status: *Accepted* (developer, 2026-11-05). Recorded from the
-xref:architecture/open-decisions.adoc[decision log of 2026-11-05], row D-13. Narrowed on 2026-12-03
+xref:ROOT:architecture/open-decisions.adoc[decision log of 2026-11-05], row D-13. Narrowed on 2026-12-03
 by the decision "generate contracts, configure behaviour" (change `toolkit-critical-review`, P6;
 `record-rules-and-decisions` DEC-1): what the server or the UI does with a model is model-derived
 data read at start-up, and only what a compiler or type checker reads is generated code. Principle 2
@@ -37,5 +38,5 @@ the toolkit's own data types and the API bodies.
 
 == Sources
 
-xref:architecture/generation.adoc#guarding[Model to code: guarding the generated code];
+xref:ROOT:architecture/generation.adoc#guarding[Model to code: guarding the generated code];
 `AGENTS.md`, principle 2.

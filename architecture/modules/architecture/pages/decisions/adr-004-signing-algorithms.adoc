@@ -2,6 +2,7 @@
 :description: Which signature algorithms the token verifier accepts by default, how a deployment changes them, how post-quantum signatures join, and the clock leeway.
 :page-quadrant: explanation
 :page-checked: 2026-12-05
+:page-aliases: ROOT:adr/adr-004-signing-algorithms.adoc
 
 Status: *Accepted* (developer, 2026-11-17: keep the classical algorithms, and stay open to
 post-quantum ones).

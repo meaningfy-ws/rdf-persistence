@@ -2,6 +2,7 @@
 :description: Why the service API stays FastAPI with an OpenAPI document completed from the schema, and is not run by a spec-first library such as connexion.
 :page-quadrant: explanation
 :page-checked: 2026-12-05
+:page-aliases: ROOT:adr/adr-003-fastapi-not-connexion.adoc
 
 Status: *Accepted* (developer, 2026-11-17).
 
@@ -57,4 +58,4 @@ Rejected. It adds nothing to FastAPI's builder.
 == Sources
 
 The change `manual-revision-notes`, `inputs/analysis.md` §3.2. The decision to write the OpenAPI
-hook ourselves is D-3 of xref:architecture/open-decisions.adoc[the decision log of 2026-11-05].
+hook ourselves is D-3 of xref:ROOT:architecture/open-decisions.adoc[the decision log of 2026-11-05].

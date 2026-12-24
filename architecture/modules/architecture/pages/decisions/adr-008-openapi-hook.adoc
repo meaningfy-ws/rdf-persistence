@@ -2,10 +2,11 @@
 :description: Why a small hook of the toolkit completes the OpenAPI document from the schema, and linkml-openapi is not used.
 :page-quadrant: explanation
 :page-checked: 2026-12-05
+:page-aliases: ROOT:adr/adr-008-openapi-hook.adoc
 
 Status: *Accepted* (developer, 2026-11-05). Recorded from the
-xref:architecture/open-decisions.adoc[decision log of 2026-11-05], row D-3. It is the first half of
-what xref:adr/adr-003-fastapi-not-connexion.adoc[ADR-003] states for FastAPI.
+xref:ROOT:architecture/open-decisions.adoc[decision log of 2026-11-05], row D-3. It is the first half of
+what xref:decisions/adr-003-fastapi-not-connexion.adoc[ADR-003] states for FastAPI.
 
 == Context
 
@@ -32,4 +33,4 @@ aggregate classes it emits a document the toolkit would not serve.
 
 == Sources
 
-xref:architecture/api.adoc#linkml-openapi[API: linkml-openapi, not used].
+xref:ROOT:architecture/api.adoc#linkml-openapi[API: linkml-openapi, not used].

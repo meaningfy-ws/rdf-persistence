@@ -29,7 +29,7 @@ tests.audit.refresh_map`, generated).
   Keep: the order and sections of `llms.txt`.
   Impact: `description`, `_line` are used by this script and its test only.
   Done when: the test and `make check-docs` pass.
-- [ ] 1.3 Add the module to the site · D-1 · *sweep* · small 25
+- [x] 1.3 Add the module to the site · D-1 · *sweep* · small 25
   Files: `architecture/antora.yml`, `architecture/modules/architecture/pages/index.adoc` (stub),
   `docs/modules/ROOT/nav.adoc`, `docs/antora-playbook.yml`, `docs/antora-playbook.local.yml`,
   `.github/workflows/docs.yaml`, `llms.txt`
@@ -38,7 +38,7 @@ tests.audit.refresh_map`, generated).
   paths; the stub carries `:description:`, `:page-quadrant:` and `:page-checked:`; add it to the nav
   and run `make docs-reference`. No scaffold run, no page moves here.
   Done when: `make build-docs check-docs` pass.
-- [ ] 1.4 Move the overview and the ADRs, with aliases · D-1 · DEC-2 · *sweep* · small 30
+- [x] 1.4 Move the overview and the ADRs, with aliases · D-1 · DEC-2 · *sweep* · small 30
   Files: `docs/modules/ROOT/pages/architecture/index.adoc` to
   `architecture/modules/architecture/pages/index.adoc`, `pages/adr/*.adoc` to
   `architecture/modules/architecture/pages/decisions/`, `docs/modules/ROOT/nav.adoc`, `llms.txt`,
