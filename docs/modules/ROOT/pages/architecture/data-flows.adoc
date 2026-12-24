@@ -1,7 +1,7 @@
 = Where data lives and what each operation does
 :description: The databases, graphs and buckets the toolkit writes, shown on the toy library, and what each operation does from the HTTP call or Python call down to the triple store.
 :page-quadrant: explanation
-:page-checked: 2026-12-24
+:page-checked: 2026-12-23
 
 _Where does the toolkit keep tenants, their data and its own bookkeeping? What happens, step by
 step, when an aggregate is created, read, listed, replaced or deleted, and when a tenant is?_
