@@ -9,6 +9,7 @@ from rdflib import Graph, Literal, URIRef
 from rdflib.query import Result, ResultRow
 
 from rdf_persistence.core.domain.exceptions import QueryRefused
+from rdf_persistence.persistence.adapters.sparql_protocol import RESULTS_JSON
 from rdf_persistence.persistence.services.store import Store
 
 EX = "http://example.org/"
@@ -28,7 +29,7 @@ async def _read_within(
         dataset,
         "SELECT ?o WHERE { { ?s ?p ?o } UNION { GRAPH ?g { ?s ?p ?o } } }",
         graphs=graphs,
-        accept="application/sparql-results+json",
+        accept=RESULTS_JSON,
         timeout_seconds=30,
         max_bytes=max_bytes,
     )
@@ -44,7 +45,7 @@ async def a_scoped_read_sees_only_the_named_graphs(store: Store, dataset: str) -
     await _write(store, dataset, NAMED, "named")
     await _write(store, dataset, UNNAMED, "unnamed")
     body = await _read_within(store, dataset, graphs=[str(NAMED)])
-    rows = cast(Iterable[ResultRow], Result.parse(io.BytesIO(body), format="json"))
+    rows = cast(Iterable[ResultRow], Result.parse(io.BytesIO(body), format=RESULTS_JSON))
     assert {str(row.o) for row in rows} == {"named"}, "nothing of the graph that was not named"
 
 
