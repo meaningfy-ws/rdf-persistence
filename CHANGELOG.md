@@ -24,6 +24,23 @@ What each version asks of you beyond regenerating is in the upgrade notes,
   - `PrefixEntry` and `PrefixList`:
     `rdf_persistence.collaboration.services.generated.rp_collaboration_services` →
     `rdf_persistence.prefixes.services.generated.rp_prefixes_services`.
+- **BREAKING: discussion and workflow have themes of their own** (`themes-follow-features` stage 2),
+  with no alias at the old path; no behaviour changes. Regenerate once.
+  - `rdf_persistence.collaboration.services.{discussion,comment_checks,comment_fields,comment_visibility}`
+    → `rdf_persistence.discussion.services.{…}`, the same module names.
+  - `rdf_persistence.collaboration.services.{workflows,workflow_checks,workflow_guard,workflow_states,transitions,assignments,assignee_release}`
+    → `rdf_persistence.workflow.services.{…}`, the same module names. `assignments` logs under its
+    new name, `rdf_persistence.workflow.services.assignments`: move a log filter that names the old
+    one.
+  - The `rp_discussion` domain classes (`Comment`, `PostComment`, `Anchor` and the others):
+    `rdf_persistence.collaboration.domain.generated.rp_discussion` →
+    `rdf_persistence.discussion.domain.generated.rp_discussion`.
+  - The `rp_workflow` domain classes (`Workflow`, `Transition`, `Assignment` and the others):
+    `rdf_persistence.collaboration.domain.generated.rp_workflow` →
+    `rdf_persistence.workflow.domain.generated.rp_workflow`.
+  - `Assignable`:
+    `rdf_persistence.collaboration.services.generated.rp_collaboration_services` →
+    `rdf_persistence.workflow.services.generated.rp_workflow_services`.
 - **Public types now name their arguments, so your type check may report new errors**
   (`architecture-records-adoption`); no behaviour changes.
   - `dict[str, Any]`: `Documents.context`, `.body_class`, `.expand`, `.plain_body`, `.frame`,

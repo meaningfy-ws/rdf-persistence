@@ -32,7 +32,7 @@ TOOL_USERS = frozenset(
         "tests/unit/api/test_service_written.py",
         "tests/unit/api/test_replace_internal_values.py",
         "tests/integration/api/test_router.py",
-        "tests/unit/collaboration/test_collaboration_workflow_adversarial.py",
+        "tests/unit/workflow/test_collaboration_workflow_adversarial.py",
         "tests/unit/discussion/test_collaboration_discussion_adversarial.py",
         "tests/unit/activity_helpers.py",
         "tests/unit/persistence/test_mapper.py",

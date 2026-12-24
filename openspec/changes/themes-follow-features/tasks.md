@@ -104,7 +104,7 @@ test for the theme in `test_theme_contracts.py` (INV-3).
   Keep: bodies; the goldens. `assignments` logs under its new name (CHANGELOG).
   Done when: scenario "a feature module's old path" passes for `workflow`.
   impact: `Workflows` CRITICAL (fan-in, DEC-6), 33 direct.
-- [ ] 2.6 Move the workflow tests and close the stage's docs · D-4 · small 0
+- [x] 2.6 Move the workflow tests and close the stage's docs · D-4 · small 0
   Files: `tests/unit/collaboration/test_{workflows,workflows_consistent,collaboration_workflow,
   collaboration_workflow_adversarial,collaboration_assignees,
   collaboration_assignees_adversarial,assignable_principals,assignee_release_service,
@@ -161,7 +161,7 @@ test for the theme in `test_theme_contracts.py` (INV-3).
 
 ## Roadmap
 
-- [x] 1.1 · [x] 1.2 · [x] 1.3 · [x] 1.4 · [x] 2.1 · [x] 2.2 · [x] 2.3 · [x] 2.4 · [x] 2.5 · [ ] 2.6 · [ ] 3.1 · [ ] 3.2 · [ ] 3.3
+- [x] 1.1 · [x] 1.2 · [x] 1.3 · [x] 1.4 · [x] 2.1 · [x] 2.2 · [x] 2.3 · [x] 2.4 · [x] 2.5 · [x] 2.6 · [ ] 3.1 · [ ] 3.2 · [ ] 3.3
 
 ## Verification
 

@@ -1,7 +1,7 @@
 = Where data lives and what each operation does
 :description: The databases, graphs and buckets the toolkit writes, shown on the toy library, and what each operation does from the HTTP call or Python call down to the triple store.
 :page-quadrant: explanation
-:page-checked: 2026-12-23
+:page-checked: 2026-12-24
 
 _Where does the toolkit keep tenants, their data and its own bookkeeping? What happens, step by
 step, when an aggregate is created, read, listed, replaced or deleted, and when a tenant is?_
@@ -713,7 +713,7 @@ collection has the right member class relies on the version of the graph it read
 member-class change committed after that read is a `Conflict` naming the nested collection too. A refused
 change is not collected, so nothing of the transaction is sent. A member must therefore be stored
 before the commit that names it. The second keeps the state of an aggregate under a workflow
-(`Workflows.keep_state`, `collaboration/services/workflows.py`), through the class in both directions. With S the
+(`Workflows.keep_state`, `workflow/services/workflows.py`), through the class in both directions. With S the
 workflow of the classes of the stored root and N that of the classes written (a set of classes under
 two workflows is refused, `Forbidden`): an add of a root with no N is written as it is, because an
 `adms:status` there is the application's own, and one with an N gets the initial state or may name
@@ -788,11 +788,12 @@ adds one guard on its target: the target must still have a version when the requ
 refused with a `Conflict` whose `iris` names the target, and nothing is stored.
 
 [#private-pieces]
-*The six private pieces, side by side.* A transaction has no public method that takes SPARQL or
-lifts a rule. What the collaboration code needs beyond add, replace and remove is six private
-methods of `Transaction`. Each collects no change and has a fixed, short list of callers; a test
-(`tests/unit/collaboration/test_private_transaction_pieces.py`) fails when another module uses one
-(all but `_rely_on_absent`), so a new way past a rule has to be argued for.
+*The six pieces, side by side.* A transaction has no public method that takes SPARQL or
+lifts a rule. What the collaboration, discussion and workflow code needs beyond add, replace and
+remove is six pieces: five private methods of `Transaction`, and `rely_on_absent` of the
+`GuardContext` a write guard is handed. Each collects no change and has a fixed, short list of
+callers; a test (`tests/unit/collaboration/test_private_transaction_pieces.py`) fails when another
+module uses one of the five methods, so a new way past a rule has to be argued for.
 
 [cols="2,3,2,3",options="header"]
 |===
@@ -808,22 +809,23 @@ request is applied.
 |Adds a guard to the request: the graph of `iri` still has a version when the request is applied.
 Not for a graph the same transaction removes: guards are checked before any operation, so it
 would hold and tell nothing.
-|`Discussion.comment` (`collaboration/services/discussion.py`), on the comment's target
+|`Discussion.comment` (`discussion/services/discussion.py`), on the comment's target
 |`Conflict` whose `iris` names `iri`.
 
 |`_rely_on(iri, version)` (reliance)
 |Adds a guard to the request: the graph of `iri` is at `version` when the request is applied. A
-second call for the same graph and version changes nothing. Reached through the `GuardContext`
-that `Transaction._context` builds for each write guard, and directly by the cascade (DEC-2 of
+second call for the same graph and version changes nothing. A write guard reaches the same
+through the `GuardContext` the transaction hands it (`guard_context()` in `commit_state.py`);
+`_rely_on` itself is called by the cascade (DEC-2 of
 `guard-hardening`).
 |`NestingWalk` (`collaboration/services/nesting_walk.py`) and `CollectionGuard` (`collaboration/services/collection_guard.py`), for each collection the cycle walk reached; and `CollectionCascade.delete_cascade` (`collaboration/services/collection_cascade.py`), for each nested collection whose member class it read
 |`Conflict` whose `iris` names `iri`, when the graph changed or was removed. At once, a `Conflict`
 too, when the same graph is relied on at another version in one transaction.
 
-|`_rely_on_absent(class, statements)` (absence guard)
+|`GuardContext.rely_on_absent(class, statements)` (absence guard)
 |Adds a guard to the request: no graph outside those the transaction writes holds a root of
 `class` stating every `(predicate, object)` of `statements` when the request is applied. Each call
-is its own guard. Reached only through the `GuardContext` that `Transaction._context` builds: a
+is its own guard. Reached only through the `GuardContext` the transaction hands a write guard: a
 context built by hand raises `RuntimeError` ("built outside a transaction and checks no absence
 guard") instead.
 |`CollectionGuard` (`collaboration/services/collection_guard.py`), when a collection's member class changes
@@ -832,15 +834,15 @@ guard") instead.
 |`_allow_state(iri, state_iri)` (state allowance)
 |Adds nothing to the request. It lets this transaction's write of `iri` set that one state: the
 transaction hands it to the write guards, which otherwise refuse a state other than the stored one.
-|`Transitions.transition` (`collaboration/services/transitions.py`)
+|`Transitions.transition` (`workflow/services/transitions.py`)
 |It refuses nothing (only a call after the block ends, `RuntimeError`, like every change); a write
 that names any other state is still refused (`Forbidden`).
 
 |`_allow_assignees(iri, principals)` (assignee allowance)
 |Adds nothing to the request. It lets this transaction leave exactly that set (the empty set
 included) as the assignees of `iri`: the write guards otherwise keep the stored ones.
-|`Assignments` and `Transitions.transition` (`collaboration/services/assignments.py`,
-`collaboration/services/transitions.py`)
+|`Assignments` and `Transitions.transition` (`workflow/services/assignments.py`,
+`workflow/services/transitions.py`)
 |It refuses nothing; a write that names any other set is still refused (`Forbidden`).
 |===
 
@@ -858,7 +860,7 @@ update as one transaction (Fuseki does); the store conformance suite checks it.
 == Moving an aggregate through its workflow
 
 _What is written when a book changes state?_ A transition (`Collaboration.transition`, handed to
-`Transitions.transition` in `collaboration/services/transitions.py`) is the one write that changes the state of
+`Transitions.transition` in `workflow/services/transitions.py`) is the one write that changes the state of
 an aggregate under a workflow. Over HTTP it is `POST …/{id}/transitions` (a class named in
 `declined_moves` has none; the consumer then calls `Collaboration.transition` from its own route). It is one transaction of up to three changes, so
 the state, the record of the move and the comment are stored together or not at all. The caller's
@@ -911,7 +913,7 @@ its class named a workflow).
 . *Replace `B`* at `v7`: its stored triples with `adms:status` set to the IRI of the new state
   (`<workflow id>/accepted`). `Transaction._allow_state` was called first, so the write guards
   accept this one state (<<commit>>, _Write guards_ and
-  <<private-pieces,the six private pieces>>).
+  <<private-pieces,the six pieces>>).
 . *Record the activity `R`*, a `Transition` with a provisional id of the form `urn:uuid:…` (the recorded activity's IRI
   follows the policy's activity template, see xref:howto/iri-policy.adoc#activity-iris[IRI policy]), as the served
   activity of the same transaction: the aggregate (`used_resource`), the state left and the state

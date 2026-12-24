@@ -25,7 +25,7 @@ an ISO string, a part the class owns is nested, and any other class is an IRI st
 == rp_service.ts
 
 The types of the served API, written by the entry that sets `toolkit-typescript = true` (or by the
-only TypeScript entry): the classes of the toolkit's nine served schemas, among them the wire
+only TypeScript entry): the classes of the toolkit's ten served schemas, among them the wire
 types `TenantCreate`, `TenantSummary`, `LabelUpdate`, `GrantSet`, `Page` and `Problem`. A schema
 may not reuse these module and type names.
 
