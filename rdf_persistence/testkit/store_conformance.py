@@ -25,6 +25,7 @@ from rdf_persistence.core.domain.exceptions import (
 from rdf_persistence.core.domain.media import N_QUADS
 from rdf_persistence.core.domain.sparql import fill, term
 from rdf_persistence.persistence.services.store import Store
+from rdf_persistence.testkit import store_scoped_reads
 
 EX = "http://example.org/"
 A, B, P, G, OTHER = (URIRef(f"{EX}{n}") for n in ("a", "b", "p", "g", "other"))
@@ -256,6 +257,7 @@ async def import_into_a_dropped_dataset_is_gone(store: Store, dataset: str) -> N
 
 
 CASES: tuple[Case, ...] = (
+    *store_scoped_reads.CASES,
     create_list_and_drop,
     create_existing_is_conflict,
     drop_missing_is_not_found,

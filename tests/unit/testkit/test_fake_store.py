@@ -15,6 +15,11 @@ pytestmark = pytest.mark.spec("rp-testkit", "Consumers test without servers", co
 
 
 @pytest.mark.spec("rp-testkit", "Consumers test without servers")
+@pytest.mark.spec(
+    "rp-testkit", "The store suite holds the scoped read", "a graph that is not named"
+)
+@pytest.mark.spec("rp-testkit", "The store suite holds the scoped read", "no graph named")
+@pytest.mark.spec("rp-testkit", "The store suite holds the scoped read", "an answer past the limit")
 @pytest.mark.parametrize("case", CASES, ids=lambda case: case.__name__)
 async def test_the_fake_store_conforms(case, no_network):  # noqa: F811
     await run_case(case, FakeStore())

@@ -80,27 +80,27 @@ files; a task that adds a `spec` marker runs `make scenario-map`. No task edits 
 
 ## 4. Ports and the test profile
 
-- [ ] 4.1 Add the scoped-read cases to the store suite · DEC-4 · small 40
+- [x] 4.1 Add the scoped-read cases to the store suite · DEC-4 · small 40
   Files: `rdf_persistence/testkit/store_conformance.py`, `rdf_persistence/testkit/fake_store.py`
   Steps: cases for empty `graphs`, only the named graphs read, and `QueryRefused` past
   `max_bytes`; change the fake only where a case fails on it.
   Impact: additive entries of `CASES`; run by the fake (unit), Fuseki and Oxigraph (integration).
   Done when: `uv run pytest tests/unit/testkit/test_fake_store.py` and `make test-containers` pass.
-- [ ] 4.2 Test that every implementation of a port runs its suite · DEC-10 · small 0
+- [x] 4.2 Test that every implementation of a port runs its suite · DEC-10 · small 0
   Files: `tests/unit/testkit/test_suite_coverage.py`
   Steps: the table and the exclusions of the design; discovery by public method names; for each
   row, the named module's AST names the class, imports the suite and either calls its runner or
   parametrizes over its cases.
   Done when: the test fails with any one row removed, and with a row pointing at a module that
   does not run the suite.
-- [ ] 4.3 Register the `tester` Hypothesis profile · DEC-4 · small 0
+- [x] 4.3 Register the `tester` Hypothesis profile · DEC-4 · small 0
   Files: `tests/conftest.py`
   Steps: `tester`: `max_examples=1000`, no deadline, the same suppressed health checks.
   Done when: `HYPOTHESIS_PROFILE=tester uv run pytest tests/unit/persistence/test_inv_1_commit.py
   tests/unit/access/test_inv_2_denial.py tests/unit/access/test_inv_3_agent.py
   tests/unit/tenancy/test_inv_4_restore.py` passes.
 
-- [ ] 4.4 Add the streamed blob cases to the file-store suite · DEC-4 · small 25
+- [x] 4.4 Add the streamed blob cases to the file-store suite · DEC-4 · small 25
   Files: `rdf_persistence/testkit/file_store_conformance.py`
   Steps: `write_from` then `read_into` gives the same bytes; `read_into` of a missing blob is
   `NotFound`.
