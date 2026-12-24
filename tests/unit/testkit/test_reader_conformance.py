@@ -9,6 +9,7 @@ from uuid import UUID
 import pytest
 
 from rdf_persistence import Principal, generated_models
+from rdf_persistence.collaboration.services.aggregate_reader import Reader
 from rdf_persistence.collaboration.services.aggregate_validators import AggregateValidators
 from rdf_persistence.collaboration.services.file_reads import FileReads
 from rdf_persistence.collaboration.services.rule_types import AggregateReader
@@ -117,7 +118,7 @@ async def real_reader(root: str) -> AsyncIterator[AggregateReader]:
             await session.add_graph(model.id, toy_mapper().to_triples(model))
         loaded = generated_models(*MODULES)
         files = FileReads(FakeFileStore(), lambda name: 1)
-        yield AggregateValidators(view, {}, Path(TOY_SCHEMA).parent, files=files).reader(
+        reader = AggregateValidators(view, {}, Path(TOY_SCHEMA).parent, files=files).reader(
             session,
             GuardContext(collected={}, rely_on=lambda *_: None, removed=frozenset()),
             lambda name, iri, graph, tracked: toy_mapper().from_graph(
@@ -125,6 +126,8 @@ async def real_reader(root: str) -> AsyncIterator[AggregateReader]:
             ),
             root=root,
         )
+        assert isinstance(reader, Reader), "the suite runs on the real reader, not a stand-in"
+        yield reader
 
 
 READERS: dict[str, Bind] = {

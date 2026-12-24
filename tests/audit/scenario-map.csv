@@ -8152,6 +8152,7 @@ tests/unit/testkit/test_fake_file_store.py::test_deleting_a_bucket_removes_its_b
 tests/unit/testkit/test_fake_file_store.py::test_deleting_a_missing_bucket_is_not_found,requirement,rp-testkit,Consumers test without servers,,medium,marker
 tests/unit/testkit/test_fake_file_store.py::test_reading_a_missing_blob_into_a_sink_is_not_found_and_writes_nothing,requirement,rp-file-store,The file store streams a blob,,high,marker
 tests/unit/testkit/test_fake_file_store.py::test_the_fake_file_store_conforms,requirement,rp-testkit,Consumers test without servers,,high,marker
+tests/unit/testkit/test_fake_file_store.py::test_the_fake_file_store_conforms,scenario,rp-testkit,The file-store suite holds the streamed forms,a streamed blob,high,marker
 tests/unit/testkit/test_fake_file_store.py::test_the_known_operations_are_exactly_the_async_methods_of_the_fake,requirement,rp-testkit,Consumers test without servers,,medium,marker
 tests/unit/testkit/test_fake_identity.py::test_a_disabled_account_is_inactive_until_it_is_enabled,requirement,rp-testkit,Consumers test without servers,,medium,marker
 tests/unit/testkit/test_fake_identity.py::test_a_global_role_is_granted_once_and_removed,requirement,rp-testkit,Consumers test without servers,,medium,marker
@@ -8198,6 +8199,9 @@ tests/unit/testkit/test_fake_store.py::test_e7_calls_after_the_until_th_do_not_w
 tests/unit/testkit/test_fake_store.py::test_e8_an_armed_fault_goes_to_the_first_call_released,requirement,rp-testkit,A test can hold concurrent writes,,high,marker
 tests/unit/testkit/test_fake_store.py::test_sent_records_each_call_payload_including_failed_ones,requirement,rp-testkit,Consumers test without servers,,medium,marker
 tests/unit/testkit/test_fake_store.py::test_the_fake_store_conforms,requirement,rp-testkit,Consumers test without servers,,high,marker
+tests/unit/testkit/test_fake_store.py::test_the_fake_store_conforms,scenario,rp-testkit,The store suite holds the scoped read,a graph that is not named,high,marker
+tests/unit/testkit/test_fake_store.py::test_the_fake_store_conforms,scenario,rp-testkit,The store suite holds the scoped read,an answer past the limit,high,marker
+tests/unit/testkit/test_fake_store.py::test_the_fake_store_conforms,scenario,rp-testkit,The store suite holds the scoped read,no graph named,high,marker
 tests/unit/testkit/test_fake_store.py::test_the_known_operations_are_exactly_the_async_methods_of_the_fake,requirement,rp-testkit,Consumers test without servers,,medium,marker
 tests/unit/testkit/test_fakes.py::test_a_callback_does_not_trigger_itself_and_its_calls_are_recorded,scenario,rp-testkit,A test can plant a change between a read and a write,a callback does not trigger itself,high,marker
 tests/unit/testkit/test_fakes.py::test_a_callback_exception_leaves_the_read_and_stops_the_later_hooks,requirement,rp-testkit,A test can plant a change between a read and a write,,medium,marker
@@ -8432,6 +8436,10 @@ tests/unit/testkit/test_streams.py::test_the_lifespan_is_not_entered_when_the_fl
 tests/unit/testkit/test_streams.py::test_the_result_records_are_public_and_generated,requirement,rp-testkit,The testkit opens a tenant's event stream in-process,,high,marker
 tests/unit/testkit/test_streams.py::test_the_scope_is_a_get_without_spec_version_and_carries_the_url_and_headers,requirement,rp-testkit,The testkit opens a tenant's event stream in-process,,high,marker
 tests/unit/testkit/test_streams.py::test_the_state_the_lifespan_yields_reaches_the_request,requirement,rp-testkit,The testkit opens a tenant's event stream in-process,,high,marker
+tests/unit/testkit/test_suite_coverage.py::test_a_later_class_of_the_same_name_does_not_hide_an_implementation,scenario,rp-developer-checks,Every implementation of a port runs its conformance suite,a new adapter without a suite run,high,marker
+tests/unit/testkit/test_suite_coverage.py::test_a_module_runs_a_suite_only_when_it_does_all_three,scenario,rp-developer-checks,Every implementation of a port runs its conformance suite,a new adapter without a suite run,high,marker
+tests/unit/testkit/test_suite_coverage.py::test_the_module_of_a_row_runs_the_suite_on_its_class,scenario,rp-developer-checks,Every implementation of a port runs its conformance suite,a new adapter without a suite run,high,marker
+tests/unit/testkit/test_suite_coverage.py::test_the_table_holds_every_implementation_of_a_port,scenario,rp-developer-checks,Every implementation of a port runs its conformance suite,a new adapter without a suite run,high,marker
 tests/unit/testkit/test_test_control_imports.py::test_a_planted_import_fails_and_names_the_line,requirement,rp-testkit,A project queues and selects its tests with the testkit,,high,marker
 tests/unit/testkit/test_test_control_imports.py::test_the_module_imports_only_stdlib_and_the_allowed,requirement,rp-testkit,A project queues and selects its tests with the testkit,,high,marker
 tests/unit/testkit/test_test_control_installed.py::test_changed_tests_run_as_main_without_a_classifier_prints_a_usage_line,requirement,rp-testkit,A project queues and selects its tests with the testkit,,medium,marker
@@ -8717,6 +8725,7 @@ tests/unit/tooling/test_docs_routes.py::test_the_golden_renders_with_the_tenant_
 tests/unit/tooling/test_docs_routes.py::test_the_listing_filter_sentence_is_not_in_the_does_column,requirement,rp-developer-checks,The generated reference is fresh,,medium,marker
 tests/unit/tooling/test_docs_routes.py::test_two_roots_with_one_route_and_different_needs_raise_naming_both,requirement,rp-developer-checks,The generated reference is fresh,,medium,marker
 tests/unit/tooling/test_docs_routes.py::test_two_roots_with_the_same_op_give_one_row_with_the_placeholders,requirement,rp-developer-checks,The generated reference is fresh,,medium,marker
+tests/unit/tooling/test_hypothesis_profiles.py::test_the_tester_profile_draws_a_thousand_examples,scenario,rp-developer-checks,A tester profile explores the properties widely,a wide run by hand,high,marker
 tests/unit/tooling/test_import_contracts.py::test_a_broken_contract_is_found_by_its_key,capability,rp-package-boundaries,,,medium,marker
 tests/unit/tooling/test_import_contracts.py::test_a_contract_gone_from_the_source_is_named,capability,rp-package-boundaries,,,medium,marker
 tests/unit/tooling/test_import_contracts.py::test_a_contract_that_is_kept_or_not_asked_for_is_not_reported,capability,rp-package-boundaries,,,medium,marker
