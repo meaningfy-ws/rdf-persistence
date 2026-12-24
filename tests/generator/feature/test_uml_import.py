@@ -17,7 +17,7 @@ import yaml
 from pytest_bdd import given, parsers, scenarios, then, when
 
 from rdf_persistence.access.domain.generated.rp_access import PolicyDocument
-from rdf_persistence.collaboration.domain.generated.rp_workflow import Workflow
+from rdf_persistence.workflow.domain.generated.rp_workflow import Workflow
 from rdf_persistence_generation.config import read_targets
 from rdf_persistence_generation.pipeline import generate
 from rdf_persistence_generation.steps.order import BOUNDARY_STEP, LINT_STEP

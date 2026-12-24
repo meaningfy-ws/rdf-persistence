@@ -18,13 +18,6 @@
          "@type": "@id",
          "@id": "prov:activity"
       },
-      "assignable_principal": {
-         "@id": "assignablePrincipal"
-      },
-      "assignable_roles": {
-         "@container": "@set",
-         "@id": "assignableRole"
-      },
       "at_time": {
          "@type": "xsd:dateTime",
          "@id": "prov:atTime"
@@ -242,9 +235,6 @@
       },
       "AggregateRoot": {
          "@id": "AggregateRoot"
-      },
-      "Assignable": {
-         "@id": "Assignable"
       },
       "CommitMarker": {
          "@id": "CommitMarker"

@@ -31,6 +31,8 @@ THEMES = frozenset(
         "access",
         "tenancy",
         "events",
+        "discussion",
+        "workflow",
         "prefixes",
         "collaboration",
         "messaging",

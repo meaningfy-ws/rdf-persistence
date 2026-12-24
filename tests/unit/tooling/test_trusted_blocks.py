@@ -18,11 +18,11 @@ PACKAGE = REPO / "rdf_persistence"
 ALLOWED = (
     "access/services/guard.py",
     "persistence/services/toolkit_writes.py",
-    "collaboration/services/assignments.py",
-    "collaboration/services/discussion.py",
+    "workflow/services/assignments.py",
+    "discussion/services/discussion.py",
     "collaboration/services/collection_reads.py",
     "collaboration/services/member_sources.py",  # the deep walk of the collections (D-2)
-    "collaboration/services/transitions.py",
+    "workflow/services/transitions.py",
     "collaboration/services/write_guards.py",
     "messaging/services/messagebus.py",
     "persistence/services/commit_request.py",
@@ -104,7 +104,7 @@ def test_the_package_opens_a_trusted_block_only_in_the_verbs_and_the_bus() -> No
             "getattr(guard, 'trusted')('x')\n",
             ["pkg/api/entrypoints/x.py:1"],
         ),
-        ("collaboration/services/discussion.py", "t = guard.trusted\n", []),
+        ("discussion/services/discussion.py", "t = guard.trusted\n", []),
         ("messaging/services/messagebus.py", "guard.trusted('observe')\n", []),
         (
             "api/entrypoints/y.py",
@@ -127,7 +127,7 @@ def test_the_package_opens_a_trusted_block_only_in_the_verbs_and_the_bus() -> No
             [],
         ),
         (
-            "collaboration/services/discussion.py",
+            "discussion/services/discussion.py",
             "from rdf_persistence.persistence.services.toolkit_writes import trusted_transaction\n",
             [],
         ),

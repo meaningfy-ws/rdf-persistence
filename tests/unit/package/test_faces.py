@@ -96,7 +96,17 @@ def test_root_block_equals_table():
 
 
 @pytest.mark.parametrize(
-    "name", ["access", "collaboration", "core", "files", "prefixes", "provenance"]
+    "name",
+    [
+        "access",
+        "collaboration",
+        "core",
+        "discussion",
+        "files",
+        "prefixes",
+        "provenance",
+        "workflow",
+    ],
 )
 def test_root_all_has_no_subpackage(name):
     assert name not in root_face.__all__

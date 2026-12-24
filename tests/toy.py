@@ -24,12 +24,9 @@ from rdf_persistence import (
     new_part,
 )
 from rdf_persistence.access.domain.generated import rp_access
-from rdf_persistence.collaboration.domain.generated import (
-    rp_collections,
-    rp_discussion,
-    rp_workflow,
-)
+from rdf_persistence.collaboration.domain.generated import rp_collections
 from rdf_persistence.core.domain.generated import rp_core
+from rdf_persistence.discussion.domain.generated import rp_discussion
 from rdf_persistence.files.domain.generated import rp_files
 from rdf_persistence.iris.domain.layout import graph_iri
 from rdf_persistence.persistence.services.generated.settings.rp_persistence_settings import (
@@ -38,6 +35,7 @@ from rdf_persistence.persistence.services.generated.settings.rp_persistence_sett
 from rdf_persistence.prefixes.domain.generated import rp_prefixes
 from rdf_persistence.provenance.domain.generated import rp_provenance
 from rdf_persistence.schema.services.schema import load_schema
+from rdf_persistence.workflow.domain.generated import rp_workflow
 from tests.fixtures.library.domain.generated import (
     books,
     books_activities,

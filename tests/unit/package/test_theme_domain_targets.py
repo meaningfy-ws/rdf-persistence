@@ -1,6 +1,6 @@
 """Each theme that owns domain concepts is a generation target of its own (domain-model-per-theme PD-6).
 
-The root ``rp.yaml`` stays the combined target in ``core``; the five theme targets follow it in
+The root ``rp.yaml`` stays the combined target in ``core``; the seven theme targets follow it in
 ``pyproject.toml`` with the keys they need and no more; every module of ``rdf_persistence/model/`` names
 the package of its theme in its ``python_package`` annotation, and no YAML file moves.
 """
@@ -34,8 +34,8 @@ ANNOTATIONS = {
     "rp_provenance": _package("provenance"),
     "rp_files": _package("files"),
     "rp_collections": _package("collaboration"),
-    "rp_discussion": _package("collaboration"),
-    "rp_workflow": _package("collaboration"),
+    "rp_discussion": _package("discussion"),  # themes-follow-features D-1
+    "rp_workflow": _package("workflow"),  # themes-follow-features D-1
     "rp_prefixes": _package("prefixes"),  # themes-follow-features D-1
     "rp_collaboration": _package("collaboration"),
 }
@@ -43,6 +43,8 @@ THEME_TARGETS = [
     ("rdf_persistence/model/rp_tenancy.yaml", _package("access")),
     ("rdf_persistence/model/rp_provenance.yaml", _package("provenance")),
     ("rdf_persistence/model/rp_files.yaml", _package("files")),
+    ("rdf_persistence/model/rp_discussion.yaml", _package("discussion")),
+    ("rdf_persistence/model/rp_workflow.yaml", _package("workflow")),
     ("rdf_persistence/model/rp_prefixes.yaml", _package("prefixes")),
     ("rdf_persistence/model/rp_collaboration.yaml", _package("collaboration")),
 ]
@@ -66,8 +68,8 @@ def test_a_module_names_the_package_of_its_theme(name, package):
 
 
 @pytest.mark.spec("rp-generation", "Each domain module is generated in its theme")
-def test_the_collaboration_root_imports_its_three_modules_and_nothing_else_of_the_model():
-    """PD-6 (DEC-5): a root of its own, so that one target generates the three modules."""
+def test_the_collaboration_root_imports_its_one_module_and_nothing_else_of_the_model():
+    """PD-6 (DEC-5): a root of its own, so that one target generates the one module."""
     schema = _schema("rp_collaboration")
 
     assert schema["id"] == "https://meaningfy.ws/ns/rdf-persistence/collaboration", "the root's id"
@@ -77,9 +79,7 @@ def test_the_collaboration_root_imports_its_three_modules_and_nothing_else_of_th
     assert schema["imports"] == [
         "linkml:types",
         "rp_collections",
-        "rp_discussion",
-        "rp_workflow",
-    ], "its three modules and nothing else of the model"
+    ], "its one module and nothing else of the model"
     assert schema["prefixes"] == _schema("rp")["prefixes"], "the prefixes of rp.yaml"
     assert "classes" not in schema, "a root with no classes of its own"
     assert "module_kind" not in schema["annotations"], "the root carries no module kind"
@@ -89,7 +89,7 @@ def test_the_combined_root_does_not_import_the_collaboration_root():
     assert "rp_collaboration" not in _schema("rp")["imports"], "rp.yaml keeps its own closure"
 
 
-def test_the_five_theme_targets_follow_the_combined_one_with_only_the_keys_they_need():
+def test_the_seven_theme_targets_follow_the_combined_one_with_only_the_keys_they_need():
     targets = _targets()
     combined = [i for i, t in enumerate(targets) if t["schema"] == "rdf_persistence/model/rp.yaml"]
 

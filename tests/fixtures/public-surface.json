@@ -175,8 +175,8 @@
   "open_session": "rdf_persistence.persistence.services.session_open",
   "schema_invariants": "rdf_persistence.services.schema_sessions",
   "service_view": "rdf_persistence.services.service_views",
-  "state_iri": "rdf_persistence.collaboration.services.workflow_states",
-  "state_name": "rdf_persistence.collaboration.services.workflow_states",
+  "state_iri": "rdf_persistence.workflow.services.workflow_states",
+  "state_name": "rdf_persistence.workflow.services.workflow_states",
   "sweep": "rdf_persistence.services.sweep",
   "sweep_tenant": "rdf_persistence.services.tenant_sweep",
   "zitadel_roles_claim": "rdf_persistence.adapters.zitadel"

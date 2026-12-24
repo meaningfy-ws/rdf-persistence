@@ -82,7 +82,7 @@ SCRATCH_PACKAGES = (
 # (the contract's ``ignore_imports`` names it), and the bus, workflow and relay modules the plants aim at.
 SCRATCH_MODULES = {
     "messaging/services/messagebus.py": "",
-    "collaboration/services/workflows.py": "",
+    "workflow/services/workflows.py": "",
     "events/services/relay.py": "",
     "events/adapters/redis_events.py": f"import {FASTSTREAM}\n",
 }
@@ -267,6 +267,38 @@ def test_a_route_module_importing_the_prefixes_services_breaks_its_contract(tmp_
     assert _breaks(tmp_path, ROUTE_MODULES, {**routes, **planted})
 
 
+@pytest.mark.spec(
+    "rp-package-boundaries",
+    "Each collaboration feature has a theme of its own",
+    "a route module reaches a feature's services",
+)
+def test_a_route_module_importing_the_discussion_services_breaks_its_contract(tmp_path):
+    """themes-follow-features INV-3: the route modules stay off the services of the new theme."""
+    routes = {
+        f"{module.removeprefix(f'{LIBRARY}.').replace('.', '/')}.py": ""
+        for module in _contracts()[ROUTE_MODULES]["source_modules"]
+    }
+    planted = {"api/entrypoints/thread_routes.py": _importing("discussion.services")}
+
+    assert _breaks(tmp_path, ROUTE_MODULES, {**routes, **planted})
+
+
+@pytest.mark.spec(
+    "rp-package-boundaries",
+    "Each collaboration feature has a theme of its own",
+    "a route module reaches a feature's services",
+)
+def test_a_route_module_importing_the_workflow_services_breaks_its_contract(tmp_path):
+    """themes-follow-features INV-3: the route modules stay off the services of the new theme."""
+    routes = {
+        f"{module.removeprefix(f'{LIBRARY}.').replace('.', '/')}.py": ""
+        for module in _contracts()[ROUTE_MODULES]["source_modules"]
+    }
+    planted = {"api/entrypoints/thread_routes.py": _importing("workflow.services")}
+
+    assert _breaks(tmp_path, ROUTE_MODULES, {**routes, **planted})
+
+
 SERVICES_NO_ENTRYPOINTS = "services-of-themes-import-no-entrypoints"
 
 
@@ -410,9 +442,9 @@ def test_the_scratch_layout_itself_keeps_both_contracts(tmp_path):
 @pytest.mark.spec(
     "rp-package-boundaries", "Themes import in one order", "a theme imports one above it"
 )
-def test_collaboration_importing_the_message_bus_breaks_the_theme_order(tmp_path):
-    """TC-60: the bus is in ``messaging``, above ``collaboration``, which it runs."""
-    planted = {"collaboration/services/workflows.py": _importing("messaging.services.messagebus")}
+def test_workflow_importing_the_message_bus_breaks_the_theme_order(tmp_path):
+    """TC-60: the bus is in ``messaging``, above ``workflow``, which it runs."""
+    planted = {"workflow/services/workflows.py": _importing("messaging.services.messagebus")}
 
     assert _breaks(tmp_path, ORDERED, planted)
 
@@ -420,7 +452,7 @@ def test_collaboration_importing_the_message_bus_breaks_the_theme_order(tmp_path
 @pytest.mark.spec("rp-package-boundaries", "Themes import in one order", "two themes of one rank")
 def test_events_importing_collaboration_breaks_the_theme_order(tmp_path):
     """Same rank: ``events`` and ``collaboration`` are beside each other, so neither imports the other."""
-    planted = {"events/services/relay.py": _importing("collaboration.services.workflows")}
+    planted = {"events/services/relay.py": _importing("collaboration.services.write_guards")}
 
     assert _breaks(tmp_path, ORDERED, planted)
 
@@ -718,7 +750,21 @@ MIGRATIONS_SERVICES = "rdf_persistence.migrations.services"
 IRIS_SERVICES = "rdf_persistence.iris.services"
 SCHEMA_SERVICES = "rdf_persistence.schema.services"
 COLLABORATION_SERVICES = "rdf_persistence.collaboration.services"
+DISCUSSION_SERVICES = "rdf_persistence.discussion.services"
+WORKFLOW_SERVICES = "rdf_persistence.workflow.services"
 TENANCY_PARTS_ORDERS = {
+    "workflow-parts": [
+        f"{WORKFLOW_SERVICES}.transitions | {WORKFLOW_SERVICES}.assignments",
+        f"{WORKFLOW_SERVICES}.assignee_release",
+        f"{WORKFLOW_SERVICES}.workflows",
+        f"{WORKFLOW_SERVICES}.workflow_guard | {WORKFLOW_SERVICES}.workflow_checks",
+        f"{WORKFLOW_SERVICES}.workflow_states",
+    ],
+    "discussion-parts": [
+        f"{DISCUSSION_SERVICES}.discussion",
+        f"{DISCUSSION_SERVICES}.comment_fields",
+        f"{DISCUSSION_SERVICES}.comment_visibility | {DISCUSSION_SERVICES}.comment_checks",
+    ],
     "tenant-dump-parts": [
         f"{TENANCY_SERVICES}.tenant_dump",
         f"{TENANCY_SERVICES}.tenant_archive | {TENANCY_SERVICES}.dump_checks",

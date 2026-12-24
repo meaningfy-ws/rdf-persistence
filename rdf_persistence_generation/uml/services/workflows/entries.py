@@ -4,8 +4,8 @@ from collections.abc import Collection
 
 from linkml_runtime.linkml_model.meta import Annotation
 
-from rdf_persistence.collaboration.domain.generated.rp_workflow import Workflow
 from rdf_persistence.core.domain.generated.rp_core import RpAnnotation
+from rdf_persistence.workflow.domain.generated.rp_workflow import Workflow
 from rdf_persistence_generation.generated.rp_generation import (
     GenerationAnnotation,
     ReportKind,

@@ -15,7 +15,6 @@ from rdf_persistence.api.entrypoints.kit_arguments import toolkit_store
 from rdf_persistence.api.services.aggregates import Aggregates
 from rdf_persistence.api.services.documents import Documents
 from rdf_persistence.api.services.gated_sparql import GatedSparql
-from rdf_persistence.collaboration.services.workflows import Workflows
 from rdf_persistence.core.domain.generated.rp_core import DependenceLink
 from rdf_persistence.core.services.artifacts import CONTEXT_FILE
 from rdf_persistence.events.services.event_hub import EventHub
@@ -30,6 +29,7 @@ from rdf_persistence.persistence.services.listing import Listings
 from rdf_persistence.persistence.services.mapper import GeneratedModels, Mapper
 from rdf_persistence.persistence.services.store import Store, ToolkitStore
 from rdf_persistence.tenancy.services.tenancy import Tenancy
+from rdf_persistence.workflow.services.workflows import Workflows
 
 
 @dataclass(frozen=True)

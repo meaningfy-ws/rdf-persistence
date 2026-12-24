@@ -4,7 +4,7 @@ import pytest
 import yaml
 
 from rdf_persistence.access.domain.generated.rp_access import RoleDefinition
-from rdf_persistence.collaboration.domain.generated.rp_workflow import (
+from rdf_persistence.workflow.domain.generated.rp_workflow import (
     Workflow,
     WorkflowTransition,
 )

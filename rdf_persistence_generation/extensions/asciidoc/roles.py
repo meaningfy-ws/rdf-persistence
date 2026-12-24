@@ -2,10 +2,10 @@ from linkml_runtime.linkml_model.meta import ClassDefinition, SchemaDefinition
 from linkml_runtime.utils.schemaview import SchemaView
 
 from rdf_persistence.access.domain.generated.rp_access import RoleDefinition
-from rdf_persistence.collaboration.domain.generated.rp_workflow import Workflow
 from rdf_persistence.core.domain.generated.rp_core import ModuleKind, RpAnnotation
 from rdf_persistence.schema.services.schema_annotations import annotation, workflow_name_of
 from rdf_persistence.schema.services.schema_roots import owned_slots
+from rdf_persistence.workflow.domain.generated.rp_workflow import Workflow
 from rdf_persistence_generation.extensions.asciidoc.text import text_of
 from rdf_persistence_generation.generated.rp_generation import DocRole, DocTransition, DocWorkflow
 

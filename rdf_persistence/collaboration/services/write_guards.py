@@ -29,7 +29,6 @@ from rdf_persistence.collaboration.services.rule_runs import (
     run_aggregate_validators,
     run_delete_validators,
 )
-from rdf_persistence.collaboration.services.workflows import Workflows
 from rdf_persistence.core.domain.exceptions import Conflict, InvalidBody, StoredDataInvalid
 from rdf_persistence.core.domain.generated.rp_annotations import Tracked
 from rdf_persistence.core.domain.sparql import Triple
@@ -39,6 +38,7 @@ from rdf_persistence.persistence.services.mapper import GeneratedModels, Mapper
 from rdf_persistence.persistence.services.session import Session
 from rdf_persistence.persistence.services.toolkit_writes import in_system_reach
 from rdf_persistence.persistence.services.write_request import changed_text
+from rdf_persistence.workflow.services.workflows import Workflows
 
 
 class WriteGuards:

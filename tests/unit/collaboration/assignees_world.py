@@ -12,13 +12,13 @@ import yaml
 
 from rdf_persistence import AccessRules, generated_models, load_role_definitions
 from rdf_persistence.access.services.policy import AccessPolicy
-from rdf_persistence.collaboration.domain.generated.rp_workflow import Workflow
 from rdf_persistence.collaboration.services.collaboration import Collaboration
-from rdf_persistence.collaboration.services.workflows import Workflows, load_workflow
 from rdf_persistence.iris.services.iris import DEFAULT_IRIS
 from rdf_persistence.persistence.services.listing import Listings
 from rdf_persistence.persistence.services.unit_of_work import UnitOfWork
 from rdf_persistence.schema.services import vocabulary as v
+from rdf_persistence.workflow.domain.generated.rp_workflow import Workflow
+from rdf_persistence.workflow.services.workflows import Workflows, load_workflow
 from tests.toy import (
     ADA,
     BOB,

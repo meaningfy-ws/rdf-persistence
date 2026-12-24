@@ -16,18 +16,10 @@ from rdf_persistence.access.adapters.generated.callers.rp_access_callers import 
 )
 from rdf_persistence.access.domain.generated.rp_access import Action
 from rdf_persistence.access.services.policy import AccessPolicy
-from rdf_persistence.collaboration.domain.generated.rp_discussion import (
-    Anchor,
-    Comment,
-    PostComment,
-)
-from rdf_persistence.collaboration.domain.generated.rp_workflow import Assignment, Transition
 from rdf_persistence.collaboration.services.aggregate_activities import (
     activity_decoder,
     aggregate_history,
 )
-from rdf_persistence.collaboration.services.assignments import AccessOf, Assignments
-from rdf_persistence.collaboration.services.discussion import Discussion
 from rdf_persistence.collaboration.services.generated.rp_collaboration_services import (
     History,
     MemberList,
@@ -35,9 +27,13 @@ from rdf_persistence.collaboration.services.generated.rp_collaboration_services 
 )
 from rdf_persistence.collaboration.services.reference_collections import ReferenceCollections
 from rdf_persistence.collaboration.services.referrer_reads import ReferrerReads
-from rdf_persistence.collaboration.services.transitions import Transitions
-from rdf_persistence.collaboration.services.workflows import Workflows
 from rdf_persistence.core.domain.exceptions import InvalidBody, NotFound
+from rdf_persistence.discussion.domain.generated.rp_discussion import (
+    Anchor,
+    Comment,
+    PostComment,
+)
+from rdf_persistence.discussion.services.discussion import Discussion
 from rdf_persistence.iris.services.iris import Iris
 from rdf_persistence.persistence.services.generated.rows.rp_persistence_rows import ReferrerRow
 from rdf_persistence.persistence.services.generated.rp_persistence_services import MemberJoin
@@ -47,6 +43,10 @@ from rdf_persistence.persistence.services.mapper import GeneratedModels, Mapper
 from rdf_persistence.persistence.services.session import Session
 from rdf_persistence.persistence.services.transaction import Transaction
 from rdf_persistence.prefixes.services.prefixes import PrefixDeclarations, PrefixRegistry
+from rdf_persistence.workflow.domain.generated.rp_workflow import Assignment, Transition
+from rdf_persistence.workflow.services.assignments import AccessOf, Assignments
+from rdf_persistence.workflow.services.transitions import Transitions
+from rdf_persistence.workflow.services.workflows import Workflows
 
 
 class Collaboration:

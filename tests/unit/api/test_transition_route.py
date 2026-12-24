@@ -11,8 +11,8 @@ from rdf_persistence.api.entrypoints.generated.rp_api_entrypoints import (
     TransitionPage,
     TransitionRequest,
 )
-from rdf_persistence.collaboration.domain.generated.rp_workflow import Transition
 from rdf_persistence.testkit import assert_isomorphic
+from rdf_persistence.workflow.domain.generated.rp_workflow import Transition
 from tests.scene import Scene
 from tests.toy import REVIEW_WORKFLOW, graph_of
 from tests.toy_service import (

@@ -10,8 +10,8 @@ from collections.abc import Collection
 
 from pydantic import ValidationError
 
-from rdf_persistence.collaboration.domain.generated.rp_workflow import Workflow, WorkflowTransition
-from rdf_persistence.collaboration.services.workflows import workflow_file_problem
+from rdf_persistence.workflow.domain.generated.rp_workflow import Workflow, WorkflowTransition
+from rdf_persistence.workflow.services.workflows import workflow_file_problem
 from rdf_persistence_generation.generated.rp_generation import (
     UmlRule,
     UmlStateFlow,

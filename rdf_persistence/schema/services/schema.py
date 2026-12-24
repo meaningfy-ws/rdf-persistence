@@ -32,6 +32,9 @@ COLLABORATION_SCHEMA = (
     PACKAGE_DIR / "model" / "technical" / "collaboration" / "rp_collaboration_services.yaml"
 )
 PREFIXES_SCHEMA = PACKAGE_DIR / "model" / "technical" / "prefixes" / "rp_prefixes_services.yaml"
+WORKFLOW_SERVICES_SCHEMA = (
+    PACKAGE_DIR / "model" / "technical" / "workflow" / "rp_workflow_services.yaml"
+)
 SERVED_SCHEMAS = (
     IRIS_SCHEMA,
     PERSISTENCE_SCHEMA,
@@ -41,6 +44,7 @@ SERVED_SCHEMAS = (
     EVENTS_SCHEMA,
     COLLABORATION_SCHEMA,
     PREFIXES_SCHEMA,
+    WORKFLOW_SERVICES_SCHEMA,
     API_ENTRYPOINTS_SCHEMA,
 )
 PYTHON_PACKAGE = "python_package"  # the annotation of a toolkit schema: where its code is generated

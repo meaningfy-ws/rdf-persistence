@@ -13,9 +13,11 @@ import typing
 
 import pytest
 
-from rdf_persistence.collaboration.services import assignments, collaboration, discussion, workflows
+from rdf_persistence.collaboration.services import collaboration
+from rdf_persistence.discussion.services import discussion
 from rdf_persistence.messaging.services import bus_work, messagebus
 from rdf_persistence.persistence.services import typed_decoding
+from rdf_persistence.workflow.services import assignments, workflows
 from tests.face_helpers import REQ, SELF, VK, K, P, differences, face_of
 
 _FACE_MEMBERS = (
@@ -189,7 +191,7 @@ WORKFLOWS_MODULE_FACE = {
     "Workflows": ("class", ()),
 }
 ASSIGNMENTS_MODULE_FACE = {
-    "log": ("logger", "rdf_persistence.collaboration.services.assignments"),
+    "log": ("logger", "rdf_persistence.workflow.services.assignments"),
     "ASSIGNMENT_CLASS": ("constant", "Assignment"),
     "AccessOf": ("type alias", "Callable"),
     "assignable_principals": ("method", _req("access", "policy", "tenant")),

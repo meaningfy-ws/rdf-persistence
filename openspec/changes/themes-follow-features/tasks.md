@@ -58,7 +58,7 @@ test for the theme in `test_theme_contracts.py` (INV-3).
 
 ## 2. Stage 2: `discussion`, then `workflow`
 
-- [ ] 2.1 Register `discussion` and generate `rp_discussion` in it · D-4 · DEC-2
+- [x] 2.1 Register `discussion` and generate `rp_discussion` in it · D-4 · DEC-2
   Files: `rp/discussion/` (new); registration; `rp_discussion.yaml`, `rp_collaboration.yaml`,
   `pyproject.toml`; importers of `c.domain.generated`: `rp/__init__.py`,
   `api/entrypoints/{thread_routes,kit_wiring}.py`, `c/services/{collaboration,comment_checks,
@@ -66,20 +66,20 @@ test for the theme in `test_theme_contracts.py` (INV-3).
   `messaging/services/messagebus.py`, `tests/toy.py`; `test_theme_domain_targets.py`,
   `test_theme_map.py`.
   Done when: `rp_discussion`'s classes import from `rp/discussion/domain/generated/`.
-- [ ] 2.2 Move the discussion modules · D-1 · D-8 · DEC-6 · after 2.1
+- [x] 2.2 Move the discussion modules · D-1 · D-8 · DEC-6 · after 2.1
   Files: `c/services/{discussion,comment_checks,comment_fields,comment_visibility}.py` →
   `rp/discussion/services/`; importers `c/services/{referrer_reads,collaboration,
   schema_sessions}.py`, `api/entrypoints/{route_assembly,openapi_components}.py`;
   `.importlinter`, `ruff.toml`, `layout_table.py`, `test_theme_layout.py`.
   Keep: bodies. Done when: scenario "a feature module's old path" passes for `discussion`.
   impact: `Discussion` CRITICAL (fan-in, DEC-6), 15 direct.
-- [ ] 2.3 Move the discussion tests · D-4 · small 0
+- [x] 2.3 Move the discussion tests · D-4 · small 0
   Files: `tests/unit/collaboration/test_{collaboration_discussion,
   collaboration_discussion_adversarial,comment_extension,comment_fields,
   comment_fields_adversarial,comment_in_transaction,discussion_visible}.py` →
   `tests/unit/discussion/`; `scenario-map.csv`.
   Done when: `make check-map` passes and the moved tests pass.
-- [ ] 2.4 Register `workflow` and generate `rp_workflow` in it · D-4 · DEC-2 · after 2.1
+- [x] 2.4 Register `workflow` and generate `rp_workflow` in it · D-4 · DEC-2 · after 2.1
   Files: `rp/workflow/` (new); registration; `rp_workflow.yaml`, `rp_collaboration.yaml`,
   `pyproject.toml`; importers of `c.domain.generated`: `rp/__init__.py`,
   `api/entrypoints/kit_wiring.py`, `c/services/{assignee_release,assignments,collaboration,
@@ -90,7 +90,7 @@ test for the theme in `test_theme_contracts.py` (INV-3).
   Steps: D-4 step 2, its order matters here: the generator imports `rp_workflow`.
   Done when: `rp_workflow`'s classes import from `rp/workflow/domain/generated/` (scenario "a
   feature's domain module").
-- [ ] 2.5 Move the workflow modules and `Assignable` · D-1 · D-8 · DEC-6 · after 2.2, 2.4
+- [x] 2.5 Move the workflow modules and `Assignable` · D-1 · D-8 · DEC-6 · after 2.2, 2.4
   Files: the seven `workflow` modules of D-1 → `rp/workflow/services/`;
   `technical/workflow/rp_workflow_services.yaml` (new), `rp_collaboration_services.yaml`,
   `pyproject.toml`, `schema.py`; importers `rp/__init__.py`,
@@ -104,7 +104,7 @@ test for the theme in `test_theme_contracts.py` (INV-3).
   Keep: bodies; the goldens. `assignments` logs under its new name (CHANGELOG).
   Done when: scenario "a feature module's old path" passes for `workflow`.
   impact: `Workflows` CRITICAL (fan-in, DEC-6), 33 direct.
-- [ ] 2.6 Move the workflow tests and close the stage's docs · D-4 · small 0
+- [x] 2.6 Move the workflow tests and close the stage's docs · D-4 · small 0
   Files: `tests/unit/collaboration/test_{workflows,workflows_consistent,collaboration_workflow,
   collaboration_workflow_adversarial,collaboration_assignees,
   collaboration_assignees_adversarial,assignable_principals,assignee_release_service,
@@ -161,7 +161,7 @@ test for the theme in `test_theme_contracts.py` (INV-3).
 
 ## Roadmap
 
-- [x] 1.1 · [x] 1.2 · [x] 1.3 · [x] 1.4 · [ ] 2.1 · [ ] 2.2 · [ ] 2.3 · [ ] 2.4 · [ ] 2.5 · [ ] 2.6 · [ ] 3.1 · [ ] 3.2 · [ ] 3.3
+- [x] 1.1 · [x] 1.2 · [x] 1.3 · [x] 1.4 · [x] 2.1 · [x] 2.2 · [x] 2.3 · [x] 2.4 · [x] 2.5 · [x] 2.6 · [ ] 3.1 · [ ] 3.2 · [ ] 3.3
 
 ## Verification
 

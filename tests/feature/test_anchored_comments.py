@@ -8,15 +8,15 @@ from pytest_bdd import given, parsers, scenarios, then, when
 from rdf_persistence import GrantSet
 from rdf_persistence.access.adapters.generated.callers.rp_access_callers import VerifiedCaller
 from rdf_persistence.access.domain.generated.rp_access import Action, Grant
-from rdf_persistence.collaboration.domain.generated.rp_discussion import (
+from rdf_persistence.collaboration.services.collaboration import Collaboration
+from rdf_persistence.core.domain.exceptions import Forbidden, InvalidBody, NotFound
+from rdf_persistence.core.domain.media import JSON
+from rdf_persistence.discussion.domain.generated.rp_discussion import (
     Anchor,
     Comment,
     TextPositionSelector,
     TextQuoteSelector,
 )
-from rdf_persistence.collaboration.services.collaboration import Collaboration
-from rdf_persistence.core.domain.exceptions import Forbidden, InvalidBody, NotFound
-from rdf_persistence.core.domain.media import JSON
 from rdf_persistence.persistence.services.toolkit_writes import mint_iri
 from rdf_persistence.persistence.services.transaction import Transaction
 from rdf_persistence.persistence.services.unit_of_work import UnitOfWork

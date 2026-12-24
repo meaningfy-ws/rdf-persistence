@@ -1711,12 +1711,14 @@ def test_the_toolkits_seven_targets_pass_the_hard_check_with_their_own_settings(
     (`rp_tenancy`, `rp_provenance`, `rp_files`, `rp_collaboration`; domain-model-per-theme 2.1) make
     twenty-four. The `persistence` theme's `rp_persistence_rows` (#227) makes twenty-five, and the
     `prefixes` theme's `rp_prefixes` (themes-follow-features 1.2) twenty-six, its
-    `rp_prefixes_services` (1.3) twenty-seven.
+    `rp_prefixes_services` (1.3) twenty-seven, the `discussion` theme's `rp_discussion` (2.1)
+    twenty-eight, the `workflow` theme's `rp_workflow` (2.4) twenty-nine, its `rp_workflow_services`
+    (2.5) thirty.
     """
     targets = read_targets(REPO / "pyproject.toml")
-    assert len(targets) == 27, [t.schema_file for t in targets]
+    assert len(targets) == 30, [t.schema_file for t in targets]
     found = generate(targets, REPO, (order.HARD_STEP,), check=True)
-    assert [format_problem(p) for p in found] == [], "the toolkit's 27 targets raise no problem"
+    assert [format_problem(p) for p in found] == [], "the toolkit's 30 targets raise no problem"
 
 
 def _flag_problems(tmp_path: Path, written: str) -> list[str]:
@@ -1850,8 +1852,8 @@ TOOLKIT_PACKAGES = [
     ("rdf_persistence/model/rp_files.yaml", _package_of_root("rp_files")),
     ("rdf_persistence/model/rp_prefixes.yaml", _package_of_root("rp_prefixes")),
     ("rdf_persistence/model/rp_collections.yaml", _package_of_root("rp_collaboration")),
-    ("rdf_persistence/model/rp_discussion.yaml", _package_of_root("rp_collaboration")),
-    ("rdf_persistence/model/rp_workflow.yaml", _package_of_root("rp_collaboration")),
+    ("rdf_persistence/model/rp_discussion.yaml", _package_of_root("rp_discussion")),
+    ("rdf_persistence/model/rp_workflow.yaml", _package_of_root("rp_workflow")),
     ("rdf_persistence/model/rp_collaboration.yaml", _package_of_root("rp_collaboration")),
     (
         "rdf_persistence/model/technical/access/rp_access_adapters.yaml",
@@ -1884,6 +1886,10 @@ TOOLKIT_PACKAGES = [
     (
         "rdf_persistence/model/technical/prefixes/rp_prefixes_services.yaml",
         "rdf_persistence.prefixes.services.generated",
+    ),
+    (
+        "rdf_persistence/model/technical/workflow/rp_workflow_services.yaml",
+        "rdf_persistence.workflow.services.generated",
     ),
     (
         "rdf_persistence/model/technical/api/rp_api_entrypoints.yaml",

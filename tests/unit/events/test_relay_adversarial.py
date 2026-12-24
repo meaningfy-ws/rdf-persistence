@@ -14,12 +14,12 @@ from types import SimpleNamespace
 
 import pytest
 
-from rdf_persistence.collaboration.domain.generated.rp_workflow import Transition
 from rdf_persistence.events.adapters.generated.settings.rp_events_settings import EventSettings
 from rdf_persistence.events.services.relay import chain_order
 from rdf_persistence.persistence.services.session_open import open_session
 from rdf_persistence.schema.services import vocabulary as v
 from rdf_persistence.testkit import InMemoryBroker, InMemoryEventBus, wait_until_async
+from rdf_persistence.workflow.domain.generated.rp_workflow import Transition
 from tests.logs import attributes
 from tests.relay_helpers import (
     CREATOR,

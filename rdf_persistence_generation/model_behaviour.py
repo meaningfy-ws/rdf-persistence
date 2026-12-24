@@ -21,8 +21,8 @@ from linkml_runtime.utils.schemaview import SchemaView
 from pydantic import BaseModel, ValidationError
 
 from rdf_persistence.access.domain.generated.rp_access import PolicyDocument
-from rdf_persistence.collaboration.domain.generated.rp_workflow import Workflow
 from rdf_persistence.schema.services.schema_slots import own_schemas
+from rdf_persistence.workflow.domain.generated.rp_workflow import Workflow
 from rdf_persistence_generation.config import roles_files, workflow_files
 from rdf_persistence_generation.generated.rp_generation import (
     CheckProblem,

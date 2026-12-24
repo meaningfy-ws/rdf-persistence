@@ -1,0 +1,29 @@
+{
+  "@context": "context.jsonld",
+  "@omitGraph": true,
+  "@embed": "@always",
+  "@omitDefault": true,
+  "@type": "Comment",
+  "creator": {
+    "@embed": "@never",
+    "@omitDefault": true
+  },
+  "contributor": {
+    "@embed": "@never",
+    "@omitDefault": true
+  },
+  "anchor": {
+    "@embed": "@always",
+    "@omitDefault": true,
+    "@type": "Anchor",
+    "has_selector": {
+      "@embed": "@always",
+      "@omitDefault": true,
+      "@type": [
+        "Selector",
+        "TextQuoteSelector",
+        "TextPositionSelector"
+      ]
+    }
+  }
+}

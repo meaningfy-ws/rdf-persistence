@@ -161,6 +161,18 @@ regenerate-command = "make generate"
 openapi = false
 
 [[tool.rp-generate]]
+schema = "rdf_persistence/model/rp_discussion.yaml"
+package = "rdf_persistence.discussion.domain.generated"
+regenerate-command = "make generate"
+openapi = false
+
+[[tool.rp-generate]]
+schema = "rdf_persistence/model/rp_workflow.yaml"
+package = "rdf_persistence.workflow.domain.generated"
+regenerate-command = "make generate"
+openapi = false
+
+[[tool.rp-generate]]
 schema = "rdf_persistence/model/rp_prefixes.yaml"
 package = "rdf_persistence.prefixes.domain.generated"
 regenerate-command = "make generate"
@@ -255,6 +267,11 @@ openapi = false
 [[tool.rp-generate]]
 schema = "rdf_persistence/model/technical/prefixes/rp_prefixes_services.yaml"
 package = "rdf_persistence.prefixes.services.generated"
+regenerate-command = "make generate"
+
+[[tool.rp-generate]]
+schema = "rdf_persistence/model/technical/workflow/rp_workflow_services.yaml"
+package = "rdf_persistence.workflow.services.generated"
 regenerate-command = "make generate"
 
 [[tool.rp-generate]]
