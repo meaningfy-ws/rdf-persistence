@@ -3,7 +3,7 @@
 OpenSpec 2.4.1 strict refuses requirement text over 500 characters. The requirements written
 before it are listed in openspec/long-requirements.txt and pass; a new one must be short.
 
-    npx -y @fission-ai/openspec@2.4.1 validate --all --strict --json | python3 -I docs/tools/check_spec.py
+    npx -y @fission-ai/openspec@2.4.2 validate --all --strict --json | python3 -I docs/tools/check_spec.py
 """
 
 import json
