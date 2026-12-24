@@ -11,6 +11,19 @@ What each version asks of you beyond regenerating is in the upgrade notes,
 ## [Unreleased]
 
 ### Changed
+- **BREAKING: the prefix registry has a theme of its own** (`themes-follow-features` stage 1), with
+  no alias at the old path; no behaviour changes. Regenerate once.
+  - `rdf_persistence.collaboration.services.toolkit_writes` →
+    `rdf_persistence.persistence.services.toolkit_writes`.
+  - `rdf_persistence.collaboration.services.discussion.decode_typed` →
+    `rdf_persistence.persistence.services.typed_decoding.decode_typed`.
+  - `rdf_persistence.collaboration.services.prefixes` → `rdf_persistence.prefixes.services.prefixes`.
+  - The `rp_prefixes` domain classes (`PrefixDeclaration`):
+    `rdf_persistence.collaboration.domain.generated.rp_prefixes` →
+    `rdf_persistence.prefixes.domain.generated.rp_prefixes`.
+  - `PrefixEntry` and `PrefixList`:
+    `rdf_persistence.collaboration.services.generated.rp_collaboration_services` →
+    `rdf_persistence.prefixes.services.generated.rp_prefixes_services`.
 - **Ruled and `deep` collection filters are joined too** (`listing-query-cost` stage 4, #963).
   `held_by` and `not_held_by` on a collection with a rule, or read with `deep`, no longer resolve the
   members first and write their IRIs into the query; only a `has_part` holding a plain literal still

@@ -5153,20 +5153,6 @@ tests/unit/collaboration/test_move_ceiling.py::test_a_reviewer_who_is_not_the_as
 tests/unit/collaboration/test_move_ceiling.py::test_an_agent_that_may_only_read_cannot_move,scenario,rp-mcp-surface,Every MCP call is checked as REST checks it,a move under a read-only ceiling,high,marker
 tests/unit/collaboration/test_move_ceiling.py::test_an_assignee_moves_a_book_as_rest_moves_it,requirement,rp-mcp-surface,Every MCP call is checked as REST checks it,,medium,marker
 tests/unit/collaboration/test_move_ceiling.py::test_rest_refuses_the_move_the_same_way,requirement,rp-mcp-surface,Every MCP call is checked as REST checks it,,medium,marker
-tests/unit/collaboration/test_prefix_registry_access.py::test_a_reader_lists_the_declarations,requirement,rp-prefix-registry,Readers read the declarations and modifiers write them,,high,marker
-tests/unit/collaboration/test_prefix_registry_access.py::test_a_schema_without_the_module_has_no_prefixes,scenario,rp-prefix-registry,A collaboration reads the tenant's prefix mapping,the module is not imported,high,marker
-tests/unit/collaboration/test_prefix_registry_access.py::test_a_write_needs_modify,scenario,rp-prefix-registry,Readers read the declarations and modifiers write them,a reader without modify,high,marker
-tests/unit/collaboration/test_prefix_rules.py::test_namespace_is_absolute_and_ends_in_hash_or_slash,scenario,rp-prefix-registry,A declaration is checked on write,a namespace without its separator,high,marker
-tests/unit/collaboration/test_prefix_rules.py::test_prefix_name_follows_pn_prefix,scenario,rp-prefix-registry,A declaration is checked on write,a prefix of the wrong form,high,marker
-tests/unit/collaboration/test_prefixes.py::test_a_declaration_that_breaks_its_form_is_refused,scenario,rp-prefix-registry,A declaration is checked on write,a prefix of the wrong form,high,marker
-tests/unit/collaboration/test_prefixes.py::test_a_prefix_held_is_taken_on_create,scenario,rp-prefix-registry,A declaration is checked on write,a prefix the tenant already holds,high,marker
-tests/unit/collaboration/test_prefixes.py::test_a_stored_declaration_that_does_not_decode_fails_loud,requirement,rp-prefix-registry,A tenant holds prefix declarations,,medium,marker
-tests/unit/collaboration/test_prefixes.py::test_a_write_between_the_reads_keeps_the_older_version_and_drops_the_removed,requirement,rp-prefix-registry,A tenant holds prefix declarations,,medium,marker
-tests/unit/collaboration/test_prefixes.py::test_aliases_of_one_namespace_and_a_tenant_apart,scenario,rp-prefix-registry,A tenant holds prefix declarations,aliases are both kept,high,marker
-tests/unit/collaboration/test_prefixes.py::test_an_id_that_is_no_declaration_is_not_found,requirement,rp-prefix-registry,A tenant holds prefix declarations,,medium,marker
-tests/unit/collaboration/test_prefixes.py::test_one_prefix_stored_twice_fails_loud_naming_both,requirement,rp-prefix-registry,A tenant holds prefix declarations,,medium,marker
-tests/unit/collaboration/test_prefixes.py::test_prefixes_are_compared_as_sent_case_included,requirement,rp-prefix-registry,A declaration is checked on write,,high,marker
-tests/unit/collaboration/test_prefixes.py::test_rename_and_remove_follow_the_versions,requirement,rp-prefix-registry,A tenant holds prefix declarations,,high,marker
 tests/unit/collaboration/test_private_transaction_pieces.py::test_a_private_piece_of_the_transaction_has_one_caller_and_one_definition,capability,rp-aggregate-store,,,medium,marker
 tests/unit/collaboration/test_private_transaction_pieces.py::test_the_release_of_assignees_is_called_only_by_the_kit,requirement,rp-workflow,Losing read access releases an assignment,,high,marker
 tests/unit/collaboration/test_referenced_removals.py::test_a_cap_of_zero_names_none_and_counts_all_as_more,requirement,rp-reverse-references,A class may refuse deletion while referenced,,medium,marker
@@ -7223,6 +7209,20 @@ tests/unit/persistence/test_text_match.py::test_the_match_is_one_filter_exists_o
 tests/unit/persistence/test_unit_of_work_slots.py::test_the_version_decision_compares_the_stored_graph_whatever_the_caller_reads,requirement,rp-access,Protected slots are hidden from callers without access,,high,marker
 tests/unit/persistence/test_utc_now.py::test_the_default_clock_is_timezone_aware_utc,capability,rp-aggregate-store,,,low,marker
 tests/unit/persistence/test_utc_now.py::test_the_default_clock_reads_the_current_time,capability,rp-aggregate-store,,,low,marker
+tests/unit/prefixes/test_prefix_registry_access.py::test_a_reader_lists_the_declarations,requirement,rp-prefix-registry,Readers read the declarations and modifiers write them,,high,marker
+tests/unit/prefixes/test_prefix_registry_access.py::test_a_schema_without_the_module_has_no_prefixes,scenario,rp-prefix-registry,A collaboration reads the tenant's prefix mapping,the module is not imported,high,marker
+tests/unit/prefixes/test_prefix_registry_access.py::test_a_write_needs_modify,scenario,rp-prefix-registry,Readers read the declarations and modifiers write them,a reader without modify,high,marker
+tests/unit/prefixes/test_prefix_rules.py::test_namespace_is_absolute_and_ends_in_hash_or_slash,scenario,rp-prefix-registry,A declaration is checked on write,a namespace without its separator,high,marker
+tests/unit/prefixes/test_prefix_rules.py::test_prefix_name_follows_pn_prefix,scenario,rp-prefix-registry,A declaration is checked on write,a prefix of the wrong form,high,marker
+tests/unit/prefixes/test_prefixes.py::test_a_declaration_that_breaks_its_form_is_refused,scenario,rp-prefix-registry,A declaration is checked on write,a prefix of the wrong form,high,marker
+tests/unit/prefixes/test_prefixes.py::test_a_prefix_held_is_taken_on_create,scenario,rp-prefix-registry,A declaration is checked on write,a prefix the tenant already holds,high,marker
+tests/unit/prefixes/test_prefixes.py::test_a_stored_declaration_that_does_not_decode_fails_loud,requirement,rp-prefix-registry,A tenant holds prefix declarations,,medium,marker
+tests/unit/prefixes/test_prefixes.py::test_a_write_between_the_reads_keeps_the_older_version_and_drops_the_removed,requirement,rp-prefix-registry,A tenant holds prefix declarations,,medium,marker
+tests/unit/prefixes/test_prefixes.py::test_aliases_of_one_namespace_and_a_tenant_apart,scenario,rp-prefix-registry,A tenant holds prefix declarations,aliases are both kept,high,marker
+tests/unit/prefixes/test_prefixes.py::test_an_id_that_is_no_declaration_is_not_found,requirement,rp-prefix-registry,A tenant holds prefix declarations,,medium,marker
+tests/unit/prefixes/test_prefixes.py::test_one_prefix_stored_twice_fails_loud_naming_both,requirement,rp-prefix-registry,A tenant holds prefix declarations,,medium,marker
+tests/unit/prefixes/test_prefixes.py::test_prefixes_are_compared_as_sent_case_included,requirement,rp-prefix-registry,A declaration is checked on write,,high,marker
+tests/unit/prefixes/test_prefixes.py::test_rename_and_remove_follow_the_versions,requirement,rp-prefix-registry,A tenant holds prefix declarations,,high,marker
 tests/unit/provenance/test_activity_mint.py::test_every_table_row_names_a_module_that_draws,requirement,rp-messages,An activity id is minted in one place,,high,marker
 tests/unit/provenance/test_activity_mint.py::test_the_check_names_module_and_line_of_a_fault_and_only_of_a_fault,requirement,rp-messages,An activity id is minted in one place,,high,marker
 tests/unit/provenance/test_activity_mint.py::test_the_tree_draws_a_uuid_and_writes_the_prefix_only_where_it_may,requirement,rp-messages,An activity id is minted in one place,,high,marker

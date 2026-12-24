@@ -385,6 +385,7 @@ have OpenAPI components; the others say `openapi = false`.
 |`events/adapters/generated/` |`events/rp_events_adapters.yaml` |`EventEnvelope` |yes
 |`events/adapters/generated/settings/` |`events/rp_events_settings.yaml` |`EventSettings` |no
 |`collaboration/services/generated/` |`collaboration/rp_collaboration_services.yaml` |`Referrer`, `ReferrerList`, `MemberList` |yes
+|`prefixes/services/generated/` |`prefixes/rp_prefixes_services.yaml` |`PrefixEntry`, `PrefixList` |yes
 |`api/entrypoints/generated/` |`api/rp_api_entrypoints.yaml` |the bodies no lower theme owns: `TenantCreate`, `LabelUpdate`, `Authorised`, `Problem`, `ProblemKind`, `ProblemSlug` |yes
 |`api/entrypoints/generated/settings/` |`api/rp_api_settings.yaml` |`SseSettings`, and `ToolkitSettings`, whose group slots (`http`, `jwks`, `directory`, `events`, `limits`, `sse`) carry the `default_instance` annotation, so `ToolkitSettings()` holds a default instance of each group. How to use them: xref:howto/settings.adoc[Configure the toolkit's deployment values] |no
 |`testkit/generated/` |`testkit/rp_testkit.yaml` |the records the library's testkit uses: `ClassShape`, `SlotShape` and `FieldFlags` (the model-shape snapshot), `ContainerMarker`, `Violation` (the guards), `MachineUser`, `ZitadelProject`, `ZitadelServer`, `ExecResult`, `FusekiServer` and `GarageServer` (the container fixtures and Zitadel provisioning). The testkit sits outside the themes |no
@@ -393,9 +394,9 @@ have OpenAPI components; the others say `openapi = false`.
 A model an adapter uses (`HttpSettings`, `LogContext`, `VerifiedCaller`, `JwksSettings`,
 `DirectorySettings`, `EventEnvelope`, `EventSettings`) sits in its theme's `adapters` layer, which the
 services and the service kit may import too (module-size-and-layers DEC-8, DEC-12); the allowed JWS algorithms of `JwksSettings` are a list that refuses `none` and every `HS*` name.
-The served schemas are eight, in the order of `SERVED_SCHEMAS` (`schema/services/schema.py`):
+The served schemas are nine, in the order of `SERVED_SCHEMAS` (`schema/services/schema.py`):
 `rp_iris_services`, `rp_persistence_services`, `rp_migrations_services`, `rp_access_callers`,
-`rp_tenancy_services`, `rp_events_adapters`, `rp_collaboration_services`, `rp_api_entrypoints`. A
+`rp_tenancy_services`, `rp_events_adapters`, `rp_collaboration_services`, `rp_prefixes_services`, `rp_api_entrypoints`. A
 schema is listed before the ones that import it, and listing one before a schema it imports is an
 error naming both; a class declared by two served schemas is an error too. `api/services/components.py` merges
 their OpenAPI components into one document, and the TypeScript step copies their classes, all into
