@@ -81,7 +81,7 @@ async def _recorded(
     if len(rows) > 1:
         raise _unreadable(f"it holds {len(rows)} records")
     try:
-        policy = IriPolicy.model_validate_json(str(rows[0].policy))  # type: ignore[union-attr]
+        policy = IriPolicy.model_validate_json(str(rows[0].policy))  # type: ignore[union-attr]  # -- a SELECT answers rows, not bool or tuple
     except ValidationError as error:
         raise _unreadable("it cannot be parsed") from error
     return effective_policy(policy, settings)

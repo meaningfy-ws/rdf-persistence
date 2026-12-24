@@ -38,6 +38,7 @@ _SUPPORTED_CONDITION_FIELDS = {"name", "required", "value_presence"}
 Alternative = list[tuple[str, PresenceEnum]]
 
 
+# nosemgrep: mfy-exception-outside-exceptions-module -- public import path; it stays with the checks that raise it (D-4)
 class UnsupportedRuleError(ValueError):
     """A rule the schema declares in a form that the generated classes and shapes cannot enforce."""
 

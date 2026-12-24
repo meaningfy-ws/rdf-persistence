@@ -11,6 +11,59 @@ What each version asks of you beyond regenerating is in the upgrade notes,
 ## [Unreleased]
 
 ### Changed
+- **BREAKING: the prefix registry has a theme of its own** (`themes-follow-features` stage 1), with
+  no alias at the old path; no behaviour changes. Regenerate once.
+  - `rdf_persistence.collaboration.services.toolkit_writes` →
+    `rdf_persistence.persistence.services.toolkit_writes`.
+  - `rdf_persistence.collaboration.services.discussion.decode_typed` →
+    `rdf_persistence.persistence.services.typed_decoding.decode_typed`.
+  - `rdf_persistence.collaboration.services.prefixes` → `rdf_persistence.prefixes.services.prefixes`.
+  - The `rp_prefixes` domain classes (`PrefixDeclaration`):
+    `rdf_persistence.collaboration.domain.generated.rp_prefixes` →
+    `rdf_persistence.prefixes.domain.generated.rp_prefixes`.
+  - `PrefixEntry` and `PrefixList`:
+    `rdf_persistence.collaboration.services.generated.rp_collaboration_services` →
+    `rdf_persistence.prefixes.services.generated.rp_prefixes_services`.
+- **BREAKING: discussion and workflow have themes of their own** (`themes-follow-features` stage 2),
+  with no alias at the old path; no behaviour changes. Regenerate once.
+  - `rdf_persistence.collaboration.services.{discussion,comment_checks,comment_fields,comment_visibility}`
+    → `rdf_persistence.discussion.services.{…}`, the same module names.
+  - `rdf_persistence.collaboration.services.{workflows,workflow_checks,workflow_guard,workflow_states,transitions,assignments,assignee_release}`
+    → `rdf_persistence.workflow.services.{…}`, the same module names. `assignments` logs under its
+    new name, `rdf_persistence.workflow.services.assignments`: move a log filter that names the old
+    one.
+  - The `rp_discussion` domain classes (`Comment`, `PostComment`, `Anchor` and the others):
+    `rdf_persistence.collaboration.domain.generated.rp_discussion` →
+    `rdf_persistence.discussion.domain.generated.rp_discussion`.
+  - The `rp_workflow` domain classes (`Workflow`, `Transition`, `Assignment` and the others):
+    `rdf_persistence.collaboration.domain.generated.rp_workflow` →
+    `rdf_persistence.workflow.domain.generated.rp_workflow`.
+  - `Assignable`:
+    `rdf_persistence.collaboration.services.generated.rp_collaboration_services` →
+    `rdf_persistence.workflow.services.generated.rp_workflow_services`.
+- **Public types now name their arguments, so your type check may report new errors**
+  (`architecture-records-adoption`); no behaviour changes.
+  - `dict[str, Any]`: `Documents.context`, `.body_class`, `.expand`, `.plain_body`, `.frame`,
+    `.framed_body`; `summaries.summary_frame` (in and out); the `options` of `jsonld.expand`,
+    `.to_rdf`, `.from_rdf`, `.frame`; the return of `jsonld.dataset_of`.
+  - The same, on the collaborators behind `Documents`: `DocumentScope.context`, `.frames`,
+    `.summary_frames` (`dict[str, dict[str, Any]]` for the last two), `BodyParser.framed_body`,
+    `Renderer.frame`, `PlainBodies.body_class`, `.expand`, `.plain_body`.
+  - `tenancy_wiring.wire_parts` takes `grant_validators` and `root_validators` as
+    `Sequence[Callable[..., None]]`.
+  - `KitParts.chains`, `.dependence`, `.wholes`, `.write_set`.
+  - Generator, `dict[str, Any]`: testkit `Conformance.class_accepts`, `.shapes_accept`, `.public`,
+    `roundtrip.public_projection`, `.internal_values`; `jsonld_context.frame_json` (return);
+    `SplitPydanticGenerator.generate_module_import` (`context`). In `asciidoc.roles`, `part_map`,
+    `role_transitions`, `roles` and `workflow` name their `dict` and `list` arguments'
+    types; `ToolkitContextGenerator.end_schema` takes `*args: Any, **kwargs: Any`.
+  - `jsonld.triples_of` takes `dict[str, Any] | list[Any]`; `yaml_files.read_mapping` returns
+    `dict[Any, Any]`; `EventHub.subscribe` gives an `asyncio.Queue[Any]`;
+    `testkit.model_shape.model_schema_diff` takes `components: Mapping[str, Mapping[str, Any]]`.
+  - `ServiceKit.chains`, `.dependence`, `.wholes`, `.write_set`.
+  - Newly annotated: `sweep_tenant(clock: Clock)`, `SessionScope.ask(**terms: SparqlTerm)`, the
+    `Gate` methods `.token`, `.tenant_creation`, `.tenant_restore`, `.tenant`, `.aggregate`
+    (`Callable[..., Awaitable[...]]`) and `.target` (`Any`).
 - **Ruled and `deep` collection filters are joined too** (`listing-query-cost` stage 4, #963).
   `held_by` and `not_held_by` on a collection with a rule, or read with `deep`, no longer resolve the
   members first and write their IRIs into the query; only a `has_part` holding a plain literal still

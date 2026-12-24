@@ -13,7 +13,6 @@ import pytest
 from opentelemetry.trace import StatusCode
 from pydantic import BaseModel, ValidationError
 
-from rdf_persistence.collaboration.domain.generated.rp_workflow import Transition
 from rdf_persistence.core.domain.exceptions import Conflict, InvalidBody, MessageLimitExceeded
 from rdf_persistence.messaging.services.bus_work import Work
 from rdf_persistence.messaging.services.messagebus import MessageBus, command
@@ -29,6 +28,7 @@ from rdf_persistence.provenance.domain.generated.rp_provenance import (
     Remove,
     Replace,
 )
+from rdf_persistence.workflow.domain.generated.rp_workflow import Transition
 from tests.logs import attributes
 from tests.spans import assert_no_text_in_spans
 from tests.toy import toy_mapper

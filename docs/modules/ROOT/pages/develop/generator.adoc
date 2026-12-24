@@ -1,7 +1,7 @@
 = Working on the generator
 :description: How to change rdf-persistence's generator and models: change a toolkit schema, add or change a generator extension, add a check rule.
 :page-quadrant: how-to
-:page-checked: 2026-12-21
+:page-checked: 2026-12-24
 
 This page is for developers changing the generator, `rdf_persistence_generation/`, or the
 toolkit's own schemas. Using the generator in an application is in
@@ -30,7 +30,7 @@ import of a module outside a kind below fails a unit test. The kinds:
 |Kind |What it holds
 |`READING`, the reading interface |The library modules whose content shapes what the generator writes: `schema.py`, `schema_structure.py`, `schema_annotations.py`, `schema_families.py`, `schema_roots.py`, `schema_slots.py` and `vocabulary.py` of `schema/services/`, `core/services/artifacts.py`, `core/domain/sparql.py`, `iris/domain/layout.py` and `persistence/services/list_parameters.py`. They are exactly the library files in every `rp-manifest.json` `inputs`: an edit to one makes every target stale.
 |`CONTRACTS` and the generated models |`core/domain/base.py`, `core/domain/exceptions.py` and every module in a `generated` package.
-|`LOADERS` |The modules that load the files the generator writes or reads beside a schema (`access.services.access`, `access.services.policy_file`, `collaboration.services.workflows`, `migrations.services.migrations`). They refuse what start-up would refuse and shape no output, so they are no inputs.
+|`LOADERS` |The modules that load the files the generator writes or reads beside a schema (`access.services.access`, `access.services.policy_file`, `workflow.services.workflows`, `migrations.services.migrations`). They refuse what start-up would refuse and shape no output, so they are no inputs.
 |`TESTKIT_ONLY` |Modules allowed only under `rdf_persistence_generation/testkit/`, where the conformance kit must read a body exactly as the server does.
 |`FACADE_READERS` |The importers that may import the two faces themselves (`rdf_persistence` and `rdf_persistence.api`): `technical_checks.py`, which reads their `__all__`. A test fails when a facade reader uses a name that `__all__` does not list.
 |===

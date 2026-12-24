@@ -1,7 +1,7 @@
 = Give a resource a workflow
 :description: How to define a workflow in the schema's rp_workflows annotation, put an aggregate class under it, start the service with it, move an aggregate from state to state over HTTP or with Collaboration.transition, read its history, the errors, and the limits.
 :page-quadrant: how-to
-:page-checked: 2026-12-21
+:page-checked: 2026-12-24
 
 _How do I give a resource a workflow? Who may move it to the next state? Why is my write of the
 state refused? Where is the history? What happens when I change the workflow file?_
@@ -79,7 +79,7 @@ The IRI of a state is the workflow's `id`, a slash and the state's name:
 `https://example.org/ns/library/workflows/review/draft`. This IRI is what an aggregate stores as
 its state, in `adms:status`; a transition's `to` and the arguments of the calls below are the
 *name*, so go from one to the other by cutting `id/` off the IRI, or with `state_iri(workflow,
-name)` from `rdf_persistence.collaboration.services.workflow_states`. The toolkit stores the IRI only and no triples
+name)` from `rdf_persistence.workflow.services.workflow_states`. The toolkit stores the IRI only and no triples
 that describe the state; read it as a `skos:Concept` of the scheme the `id` names.
 
 === Change a file on a system that holds data
@@ -564,7 +564,7 @@ so the next grant change finishes one that was interrupted.
 
 Two limits follow.
 
-* A direct call to `Tenancy.set_grants`, a change of the roles file and a restore release nothing.
+* A direct call to `AccessRecords.set_grants` (`tenancy.records`), a change of the roles file and a restore release nothing.
   A consumer that changes grants this way calls `await kit.release_assignees(tenant, caller)`,
   which is public, once after the change. It checks no right: authorise the caller first.
 * The release is not atomic with the grants, and a call to `assign` that races a grant change can

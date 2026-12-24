@@ -139,7 +139,7 @@ def _end_bounds(
     return pointer_bounds(ctx, element, bounds, text) if pointer else bounds
 
 
-def _end_usage(  # noqa: PLR0913 - PD-7's explicit data flow: the pairs read and the pointers written
+def _end_usage(  # noqa: PLR0913 -- PD-7's explicit data flow: the pairs read and the pointers written
     ctx: Context,
     link: UmlLink,
     end: UmlLinkEnd,

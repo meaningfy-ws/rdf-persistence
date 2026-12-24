@@ -8,9 +8,9 @@ import pytest
 from rdflib import RDF, Graph, Literal, URIRef
 
 from rdf_persistence import InUse
-from rdf_persistence.collaboration.domain.generated.rp_discussion import PostComment
 from rdf_persistence.core.domain.exceptions import Conflict, InvalidBody, NotFound
 from rdf_persistence.core.domain.generated.rp_core import AggregateKey, DependenceLink
+from rdf_persistence.discussion.domain.generated.rp_discussion import PostComment
 from rdf_persistence.persistence.services.cascade import Cascade
 from rdf_persistence.persistence.services.catalogue import CataloguePage
 from rdf_persistence.persistence.services.generated.rows.rp_persistence_rows import ReferrerRow

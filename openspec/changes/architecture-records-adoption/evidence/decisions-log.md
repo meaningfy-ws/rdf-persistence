@@ -11,3 +11,32 @@
 2026-12-24 · DEC-4 · changed by the owner: stages 1 and 2 start before `assurance-retrofit` is archived, 3 and 4 wait; `starts_after` emptied in `roadmap.yaml` · owner: "Then implement ASAP"
 2026-12-24 · DEC-6 · lead decision by recommendation, the owner may overturn it: Semgrep gates the packages, reports on the tests · the 1,519 test findings are outside the shaped triage
 2026-12-24 · DEC-7 · owner: need owners and reader name marked assumed until stage 4; the gate passes at 8.7/10 or more · "Yes: mark as assumed, merge at 8.7 or more"
+
+## Delivery decisions
+
+- D-15 · stage 1 · the adversarial tester runs on task 1.1: the docs checks are a gate, and a silent no-op in them is the risk D-2 names; the coordinator's task asks for a tester. Undo: drop its tests.
+- D-16 · stage 1 · builders use no Serena: the session's Serena project is another worktree. Undo: activate the stage worktree.
+- D-17 · stage 1 · no reindex or impact at stage start: `tasks.md` carries each task's impact lines; `detect_changes` runs once before `make check-all`. Undo: run `make reindex-graph` and `impact`.
+- D-18 · stage 1 · tasks 1.5 to 1.9 are one commit: they share the nav, `llms.txt` and the overview. Undo: none needed.
+- D-19 · stage 1 · the `specs` row of `artefacts.csv` stays as the template has it, though its `derived_from` names `use-case-files`, which has no row here; stage 3 settles it when it wires `check-artefacts`. Undo: drop the row.
+- Under the floor · stage 1 · `check_docs.py` does not follow a module-prefixed `include::` (`ROOT:partial$…`), before or after this stage; no page uses the form. Tester, task 1.1.
+- D-21 · stage 1 · checker: the stage does touch a security surface, the copied `scripts/quality/` run subprocesses and `external_sources.py` downloads from a URL. No attack tests are written for them: they are byte copies of skillery 5.1.0 and no target runs them until stage 3. Undo: brief a tester on them.
+- Follow-up issue for every finding under the floor, all stages: #1235.
+- D-20 · stage 1 · accepted Critical from the review: the needs, decision and risk rows moved from pages into `architecture/modules/architecture/examples/*.csv`, which the consumer-term check does not read; the check reads them too. Undo: revert the fix commit.
+- Under the floor · stage 1 · `test_no_old_module_paths.py` scans only `docs/`, not `architecture/`, for named test paths. Review.
+- Under the floor · stage 1 · the overview's `:page-checked:` did not move though sections were added. Review.
+- Under the floor · stage 1 · `decisions/index.adoc` links the overview through its own old address (`xref:ROOT:architecture/index.adoc#decisions-taken`). Review.
+- Under the floor · stage 1 · module `architecture` and `ROOT`'s `architecture/` folder publish into one URL folder; a page of the same name would collide and no check sees it. Review.
+- Under the floor · stage 1 · `tests/changed.py` maps no test to a change under `architecture/` (it falls back to the fast lane). Review.
+- Under the floor · stage 1 · `check_docs.py` skips an `xref:` that names its own component (`xref:rdf-persistence:…`), before or after this stage; no page uses the form. Tester, task 1.1.
+- D-22 · stage 2 · `_DROP_DEPENDENT_RECORDS` is now a plain template formatted with `MARKED`, not an f-string with `nosemgrep`: Semgrep ignores a comment placed before a multi-line f-string and one inside it would be query text; the query text is byte-identical. Undo: restore the f-string.
+- D-23 · stage 2 · the stage branch is `feat/architecture-records-adoption-2`: the dispatch named it, beside stage 1's; `meaningfy-git-workflow` says `feature/`. Undo: none after the merge.
+- D-24 · stage 2 · deep review (correctness, design, security) since RISK-4 names this stage; the design lens ran on the session's model, the navigator hook refused Opus. Undo: rerun the design lens.
+- D-25 · stage 2 · the tester ran once, after all tasks, not right after task 2.4: comment and type sweeps, no task depends on its findings. Undo: none needed.
+- D-26 · stage 2 · task 2.5 also silenced two lines in `test-control/`: its done-when counts that folder. Undo: drop the two comments.
+- D-27 · stage 2 · `make check-all` runs on the final head after the reviews, so the reviewers read the builders' task gates only: the dispatch asks for one run on a loaded machine. Undo: none needed.
+- D-28 · stage 2 · under the floor, not fixed (no Critical): (1) `access/adapters/jwks.py` `_refresh` does not catch `KeyError`, so a key set without `"keys"` escapes instead of `IdentityUnavailable`; present before this stage, needs its own test-first fix; (2) the CHANGELOG entry omitted the `dict[str, Any]` arguments task 2.3 gave some generator `testkit` methods (closed by D-30); (3) the reason in `templates/pydantic/attribute.py.jinja` is a Jinja comment, so generated `# type: ignore[assignment]` lines carry none. In #1235.
+- D-29 · stage 2 · GitNexus `detect_changes` rates the stage CRITICAL (315 symbols, 164 files); taken as the breadth of a sweep, not a behaviour risk: the tester's syntax-tree comparison found only annotations, comments, typing imports and D-22. Undo: none needed.
+- D-30 · stage 2 · the verifier failed task 2.8: public names typed in this stage were missing from the CHANGELOG; fixed in one pass from an inventory of changed annotations. Undo: none needed.
+- D-31 · stage 2 · a full gate takes over two hours on this loaded machine, past the lead's command limit, so it runs in parts. Undo: run `make check-all` in one piece.
+- D-32 · stage 2 · stage 1 merged while the gate ran. On the merged head only what its changes can break runs again (`check-quality`, `check-map`, `test-unit`), with `test-containers`; `check-example`, the client, UI, generator and feature lanes stand from `ffb0c7c41`: stage 1 changed docs, the docs tools, their two unit tests and `scripts/quality/`, which no target runs yet. Undo: run `make check-all`.

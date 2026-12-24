@@ -38,7 +38,7 @@ def plain(validators: Sequence[Callable[..., None]]) -> tuple[Callable[..., None
     kept = tuple(validators)
     for validator in kept:
         if inspect.iscoroutinefunction(validator) or inspect.iscoroutinefunction(
-            getattr(validator, "__call__", None)  # noqa: B004 - a callable object's own method
+            getattr(validator, "__call__", None)  # noqa: B004 -- a callable object's own method
         ):
             raise TypeError(f"a validator is a plain function, not async: {validator!r}")
     return kept

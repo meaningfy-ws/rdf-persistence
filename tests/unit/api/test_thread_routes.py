@@ -9,8 +9,8 @@ import pytest
 from rdflib import RDF, URIRef
 
 from rdf_persistence.api.entrypoints.generated.rp_api_entrypoints import ThreadPage
-from rdf_persistence.collaboration.domain.generated.rp_discussion import Comment
 from rdf_persistence.core.domain.media import JSON
+from rdf_persistence.discussion.domain.generated.rp_discussion import Comment
 from rdf_persistence.iris.services.generated.rp_iris_services import IriPolicy
 from tests.scene import Scene, commenting_rules, grant_role
 from tests.toy import TOY_SCHEMA

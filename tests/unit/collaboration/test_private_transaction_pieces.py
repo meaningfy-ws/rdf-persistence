@@ -16,13 +16,13 @@ pytestmark = pytest.mark.spec("rp-aggregate-store", confidence="medium")
 PACKAGE = Path(__file__).parents[3] / "rdf_persistence"
 DEFINED_IN = "persistence/services/transaction.py"
 CALLERS = {
-    "_allow_state": {"collaboration/services/transitions.py"},
+    "_allow_state": {"workflow/services/transitions.py"},
     "_allow_assignees": {
-        "collaboration/services/assignments.py",
-        "collaboration/services/transitions.py",
+        "workflow/services/assignments.py",
+        "workflow/services/transitions.py",
     },
     "_require_match": {"collaboration/services/collection_cascade.py"},
-    "_require_present": {"collaboration/services/discussion.py"},
+    "_require_present": {"discussion/services/discussion.py"},
     # ``GuardContext.rely_on`` is the ledger's own (``Ledger.guard_context``), so the transaction no
     # longer calls ``_rely_on``; ``ReferenceCollections.delete_cascade`` relies on the nested
     # collections it read (DEC-2)
@@ -58,7 +58,7 @@ def test_a_private_piece_of_the_transaction_has_one_caller_and_one_definition(na
 def test_the_release_of_assignees_is_called_only_by_the_kit():  # T7
     """``release_unreadable`` takes no access record: it tests against the one the kit built (D-2)."""
     used, defined = uses_and_definitions("release_unreadable")
-    assert defined == {"collaboration/services/assignments.py"}, (
+    assert defined == {"workflow/services/assignments.py"}, (
         f"release_unreadable is defined in {sorted(defined)}; Collaboration has none"
     )
     assert used == {"api/entrypoints/kit_collaboration.py"}, (

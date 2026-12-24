@@ -1,7 +1,7 @@
 = The generated TypeScript
 :description: What rp-generate writes as TypeScript: the model's types, rp_service.ts, the typed client rp_client.ts export by export, the typescript-client key, and the React layer's rp_react/ folder with its react-layer key.
 :page-quadrant: reference
-:page-checked: 2026-12-21
+:page-checked: 2026-12-24
 
 _What does the generated TypeScript hold?_
 
@@ -15,7 +15,8 @@ how the generator builds the files is in xref:architecture/generation.adoc[Model
 == The types of the model
 
 One file per schema module the entry owns, and an `index.ts` that re-exports them. A class becomes
-an `interface`, an inlined class is its interface, an enum is a union of string literals, a date is
+an `interface` (with `exactly_one_of` or `any_of` rules, a type that adds them to a
+`<Class>Base` interface), an inlined class is its interface, an enum is a union of string literals, a date is
 an ISO string, a part the class owns is nested, and any other class is an IRI string. A slot marked
 `internal` is left out. A slot fixed to one string is typed as that literal, such as
 `member_class: "Book"`. `linkml:Any` is `unknown`.
@@ -24,14 +25,15 @@ an ISO string, a part the class owns is nested, and any other class is an IRI st
 == rp_service.ts
 
 The types of the served API, written by the entry that sets `toolkit-typescript = true` (or by the
-only TypeScript entry): the classes of the toolkit's eight served schemas, among them the wire
+only TypeScript entry): the classes of the toolkit's ten served schemas, among them the wire
 types `TenantCreate`, `TenantSummary`, `LabelUpdate`, `GrantSet`, `Page` and `Problem`. A schema
 may not reuse these module and type names.
 
 The OpenAPI document describes the same classes as components, and the toolkit tests that each
-component of a shared name is the same type as its interface here (`Grant` and `GrantSet` are
-checked one way: the component is assignable to the interface, since `exactly_one_of` narrows only
-the component). Use either, never a hand-written copy.
+component of a shared name is the same type as its type here (the field `fields` of `CommentRequest`
+is left out of the comparison; `Grant` and `GrantSet` are checked one way: the type here is
+assignable to the component, since `exactly_one_of` narrows only the type here). Use either, never a
+hand-written copy.
 
 [#client]
 == rp_client.ts
@@ -40,6 +42,9 @@ Written only for the entry that sets `typescript-client = true` (<<key>>). Its h
 openapi-fetch version it was tested with; it carries no toolkit version, so two runs write the same
 bytes. It imports `createClient` from `openapi-fetch` and `Problem` from `rp_service.ts`. `index.ts`
 does not export it: import it by path. The module name `rp_client` is reserved, as `rp_service` is.
+Beside it, `rp-generate` writes `rp_client_fake.ts`
+(xref:howto/typescript-client.adoc#test[Test against the API's own types]); `index.ts` does not
+export it either, and the module name `rp_client_fake` is reserved too.
 `rp-generate --check` reports an edited or missing copy as it does any output; do not edit it.
 
 [cols="1,3,3",options="header"]
@@ -99,9 +104,9 @@ does not export it: import it by path. The module name `rp_client` is reserved, 
 == The `typescript-client` key
 
 A boolean or a folder path on a `\[[tool.rp-generate]]` entry; absent is false. It has no
-command-line flag. When true, the TypeScript step writes `rp_client.ts` into the entry's
-`typescript` folder. A string is the folder, relative to the project and written as `typescript`
-is, where `rp_client.ts` is written instead; `rp_react/` follows it, and the import of `rp_service`
+command-line flag. When true, the TypeScript step writes `rp_client.ts` and `rp_client_fake.ts` into
+the entry's `typescript` folder. A string is the folder, relative to the project and written as
+`typescript` is, where they are written instead; `rp_react/` follows them, and the import of `rp_service`
 in both is rewritten to the path from there to the `typescript` folder
 (xref:howto/typescript-client.adoc#own-folder[Put the client in its own folder]). The
 configuration reader refuses, before any step runs:

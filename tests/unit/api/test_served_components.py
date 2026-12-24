@@ -21,8 +21,10 @@ from rdf_persistence.schema.services.schema import (
     MIGRATIONS_SCHEMA,
     PACKAGE_DIR,
     PERSISTENCE_SCHEMA,
+    PREFIXES_SCHEMA,
     SERVED_SCHEMAS,
     TENANCY_SCHEMA,
+    WORKFLOW_SERVICES_SCHEMA,
 )
 
 pytestmark = pytest.mark.spec("rp-service-api", "The contract is published", confidence="medium")
@@ -75,6 +77,8 @@ def test_the_served_folders_follow_the_served_schemas() -> None:
         TENANCY_SCHEMA,
         EVENTS_SCHEMA,
         COLLABORATION_SCHEMA,
+        PREFIXES_SCHEMA,
+        WORKFLOW_SERVICES_SCHEMA,
         API_ENTRYPOINTS_SCHEMA,
     ), "each theme's schema comes before the ones that import it"
     assert served_folders() == (
@@ -85,6 +89,8 @@ def test_the_served_folders_follow_the_served_schemas() -> None:
         PACKAGE_DIR / "tenancy" / "services" / "generated",
         PACKAGE_DIR / "events" / "adapters" / "generated",
         PACKAGE_DIR / "collaboration" / "services" / "generated",
+        PACKAGE_DIR / "prefixes" / "services" / "generated",
+        PACKAGE_DIR / "workflow" / "services" / "generated",
         PACKAGE_DIR / "api" / "entrypoints" / "generated",
     ), "each folder is the package its schema declares"
     assert all((folder / COMPONENTS_FILE).is_file() for folder in served_folders())

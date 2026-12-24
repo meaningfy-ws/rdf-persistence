@@ -5,7 +5,7 @@ they refuse the same things: a context that is not inline (PyLD fetches nothing)
 relative IRI with no base, an IRI that is not valid, a document that is no object or array. Each caller maps the private errors below to its own refusal.
 """
 
-# ruff: noqa: N818  (the refusals are named for what they refuse, as in domain/exceptions.py: PD-6)
+# ruff: noqa: N818 -- the refusals are named for what they refuse, as in domain/exceptions.py: PD-6
 
 import re
 import threading
@@ -34,22 +34,27 @@ _SCHEME = re.compile(r"[A-Za-z][A-Za-z0-9+.-]*:")
 _CONTEXT, _VALUE, _JSON, _COLON = "@context", "@value", "@json", ":"
 
 
+# nosemgrep: mfy-exception-outside-exceptions-module -- imported from here; part of this parser's contract (D-4)
 class NamedGraphRefused(ValueError):
     """The document puts a statement in a graph of its own; one graph is all a caller takes."""
 
 
+# nosemgrep: mfy-exception-outside-exceptions-module -- imported from here; part of this parser's contract (D-4)
 class RemoteContextRefused(ValueError):
     """The document needs a context, remote or relative, that is not in it."""
 
 
+# nosemgrep: mfy-exception-outside-exceptions-module -- imported from here; part of this parser's contract (D-4)
 class RelativeIriRefused(ValueError):
     """The document has an IRI that is relative and no ``@base`` to resolve it."""
 
 
+# nosemgrep: mfy-exception-outside-exceptions-module -- imported from here; part of this parser's contract (D-4)
 class InvalidIriRefused(ValueError):
     """The document has an IRI with a character no IRI may hold (a space, a control character)."""
 
 
+# nosemgrep: mfy-exception-outside-exceptions-module -- imported from here; part of this parser's contract (D-4)
 class NotADocumentRefused(ValueError):
     """The document is not a JSON object or array: a number, a boolean, a string or null."""
 
@@ -73,25 +78,25 @@ _BLANK = "_"
 _AUTHORITY = "//"
 
 
-def expand(document: Any, options: dict) -> Any:
+def expand(document: Any, options: dict[str, Any]) -> Any:
     """``jsonld.expand`` under the lock."""
     with _PYLD:
         return jsonld.expand(document, options)
 
 
-def to_rdf(document: Any, options: dict) -> Any:
+def to_rdf(document: Any, options: dict[str, Any]) -> Any:
     """``jsonld.to_rdf`` under the lock."""
     with _PYLD:
         return jsonld.to_rdf(document, options)
 
 
-def from_rdf(dataset: Any, options: dict) -> Any:
+def from_rdf(dataset: Any, options: dict[str, Any]) -> Any:
     """``jsonld.from_rdf`` under the lock."""
     with _PYLD:
         return jsonld.from_rdf(dataset, options)
 
 
-def frame(document: Any, frame: Any, options: dict) -> Any:
+def frame(document: Any, frame: Any, options: dict[str, Any]) -> Any:
     """``jsonld.frame`` under the lock."""
     with _PYLD:
         return jsonld.frame(document, frame, options)
@@ -156,7 +161,7 @@ def term_map(context: Any) -> TermMap:
     )
 
 
-def triples_of(document: dict | list) -> Graph:
+def triples_of(document: dict[str, Any] | list[Any]) -> Graph:
     """The triples of the JSON-LD ``document``, which must describe the default graph alone.
 
     Raises:
@@ -202,7 +207,7 @@ def _refusal_in(error: BaseException) -> RemoteContextRefused | None:
     return None
 
 
-def _refuse_unreadable_iris(expanded: list) -> None:
+def _refuse_unreadable_iris(expanded: list[Any]) -> None:
     """Raise for the first IRI of the ``expanded`` document that PyLD would drop from the triples.
 
     PyLD's ``to_rdf`` leaves out a statement whose IRI is relative or not valid, without a word, so
@@ -254,7 +259,7 @@ def _check_iri(iri: Any) -> None:
         raise InvalidIriRefused(iri[:100])
 
 
-def dataset_of(graph: Graph) -> dict:
+def dataset_of(graph: Graph) -> dict[str, Any]:
     """The triples of ``graph`` as the dataset ``jsonld.from_rdf`` takes.
 
     pyld 3.3.0 reads backslash sequences in N-Quads text wrongly (a literal of a backslash and `r`
@@ -262,7 +267,7 @@ def dataset_of(graph: Graph) -> dict:
     language-tagged literal carries its ``language`` and the datatype ``rdf:langString``.
     """
 
-    def term(node: Node) -> dict:
+    def term(node: Node) -> dict[str, str]:
         if isinstance(node, URIRef):
             return {"type": "IRI", "value": str(node)}
         if isinstance(node, BNode):

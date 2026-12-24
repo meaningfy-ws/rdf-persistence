@@ -1,7 +1,7 @@
 """The write group of the MCP tools: create, replace and move (mcp-surface D-5, D-6; TC-3.2-1 to TC-3.2-11).
 
 Each test enters the service's lifespan itself and calls through the endpoint, as an assistant does.
-The moves under an agent's ceiling are ``tests/unit/collaboration/test_move_ceiling.py``'s.
+The moves under an agent's ceiling are ``tests/unit/workflow/test_move_ceiling.py``'s.
 """
 
 from typing import Any

@@ -62,9 +62,9 @@ _BODY_PAGE = (
 )
 # The next roots after one, by IRI, with no count: one more than a page, to know whether more follow.
 _WALK = (
-    "SELECT DISTINCT ?root ?graph ?root_key WHERE { "
+    "SELECT DISTINCT ?root ?graph ?root_key WHERE { "  # nosemgrep: mfy-sparql-built-from-strings -- literal text joined with the constant MATCHING
     + MATCHING
-    + " BIND (STR(?root) AS ?root_key) $after } ORDER BY $order LIMIT $limit"
+    + " BIND (STR(?root) AS ?root_key) $after } ORDER BY $order LIMIT $limit"  # nosemgrep: mfy-sparql-built-from-strings -- a literal; $after quotes the cursor's root with term(), $order is order_by(), $limit is count()
 )
 # Every triple of the graphs of the given roots, as the session reads a graph.
 _GRAPHS_OF = """

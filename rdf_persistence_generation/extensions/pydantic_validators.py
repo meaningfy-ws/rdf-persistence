@@ -58,7 +58,7 @@ RULES = (
 )
 
 
-class PresenceValidator(PydanticTemplateModel):
+class PresenceValidator(PydanticTemplateModel):  # type: ignore[misc, unused-ignore]  # -- LinkML is untyped
     """The validator of an ``exactly_one_of`` or ``any_of`` rule."""
 
     template: ClassVar[str] = "presence_validator.py.jinja"
@@ -72,7 +72,7 @@ class PresenceValidator(PydanticTemplateModel):
     labels: str
 
 
-class UniqueKeysValidator(PydanticTemplateModel):
+class UniqueKeysValidator(PydanticTemplateModel):  # type: ignore[misc, unused-ignore]  # -- LinkML is untyped
     """The validator of a unique key over the items of a multivalued slot."""
 
     template: ClassVar[str] = "unique_keys_validator.py.jinja"
@@ -87,7 +87,7 @@ class UniqueKeysValidator(PydanticTemplateModel):
     )
 
 
-class ValidatedClass(PydanticClass):
+class ValidatedClass(PydanticClass):  # type: ignore[misc, unused-ignore]  # -- LinkML is untyped
     """A pydantic class that also renders the model validators of its rules, and accepts extra fields if its class allows them."""
 
     rule_validators: dict[str, PresenceValidator | UniqueKeysValidator] = {}

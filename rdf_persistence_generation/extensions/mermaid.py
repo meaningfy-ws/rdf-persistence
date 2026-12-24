@@ -35,7 +35,7 @@ ROOT = "root"
 OWNED = "owned"
 
 
-class ToolkitMermaidGenerator(MermaidClassDiagramGenerator):
+class ToolkitMermaidGenerator(MermaidClassDiagramGenerator):  # type: ignore[misc, unused-ignore]  # -- LinkML is untyped
     """``gen-mermaid-class-diagram`` with the toolkit's template, one diagram per module."""
 
     def __post_init__(self) -> None:

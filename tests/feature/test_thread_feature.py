@@ -11,9 +11,9 @@ from rdf_persistence.access.adapters.generated.callers.rp_access_callers import 
 from rdf_persistence.access.domain.generated.rp_access import Action, Grant
 from rdf_persistence.access.services.identity import NoIdentity
 from rdf_persistence.api.entrypoints.generated.rp_api_entrypoints import ThreadPage
-from rdf_persistence.collaboration.domain.generated.rp_discussion import Comment
 from rdf_persistence.core.domain.exceptions import IdentityUnavailable
 from rdf_persistence.core.domain.media import JSON
+from rdf_persistence.discussion.domain.generated.rp_discussion import Comment
 from rdf_persistence.testkit import FakeIdentity
 from tests.scene import commenting_rules
 from tests.toy_service import DUNE_BODY, TENANT_BODY, ToyService, principal_of

@@ -11,7 +11,7 @@ tests.audit.refresh_map`, generated).
 
 ## 1. One checked home for architecture facts
 
-- [ ] 1.1 Make the docs checks read the `architecture` module · D-2 · small 40
+- [x] 1.1 Make the docs checks read the `architecture` module · D-2 · small 40
   Files: `docs/tools/check_docs.py`, `tests/unit/tooling/test_check_docs.py`
   Steps: test first, on a temporary tree: a broken `architecture:` anchor, a consumer term, a page
   without a quadrant and a page missing from the nav, each in the new module, are reported; a
@@ -22,14 +22,14 @@ tests.audit.refresh_map`, generated).
   Keep: every existing case of the file.
   Impact: `pages`, `rel`, `check_links` are used by this script and its test only.
   Done when: `uv run pytest tests/unit/tooling/test_check_docs.py` and `make check-docs` pass.
-- [ ] 1.2 Make `llms.txt` list the pages of both modules · D-2 · small 25
+- [x] 1.2 Make `llms.txt` list the pages of both modules · D-2 · small 25
   Files: `docs/tools/llms_index.py`, `tests/unit/tooling/test_docs_llms.py`, `llms.txt`
   Steps: test first: a nav line `xref:architecture:index.adoc[...]` gives the path under
   `architecture/modules/architecture/pages/` and that page's description.
   Keep: the order and sections of `llms.txt`.
   Impact: `description`, `_line` are used by this script and its test only.
   Done when: the test and `make check-docs` pass.
-- [ ] 1.3 Add the module to the site · D-1 · *sweep* · small 25
+- [x] 1.3 Add the module to the site · D-1 · *sweep* · small 25
   Files: `architecture/antora.yml`, `architecture/modules/architecture/pages/index.adoc` (stub),
   `docs/modules/ROOT/nav.adoc`, `docs/antora-playbook.yml`, `docs/antora-playbook.local.yml`,
   `.github/workflows/docs.yaml`, `llms.txt`
@@ -38,7 +38,7 @@ tests.audit.refresh_map`, generated).
   paths; the stub carries `:description:`, `:page-quadrant:` and `:page-checked:`; add it to the nav
   and run `make docs-reference`. No scaffold run, no page moves here.
   Done when: `make build-docs check-docs` pass.
-- [ ] 1.4 Move the overview and the ADRs, with aliases · D-1 · DEC-2 · *sweep* · small 30
+- [x] 1.4 Move the overview and the ADRs, with aliases · D-1 · DEC-2 · *sweep* · small 30
   Files: `docs/modules/ROOT/pages/architecture/index.adoc` to
   `architecture/modules/architecture/pages/index.adoc`, `pages/adr/*.adoc` to
   `architecture/modules/architecture/pages/decisions/`, `docs/modules/ROOT/nav.adoc`, `llms.txt`,
@@ -51,7 +51,7 @@ tests.audit.refresh_map`, generated).
   Done when: `make build-docs check-docs` pass with no edit to `develop/index.adoc`, and `git grep
   -nE 'pages/adr/|pages/architecture/index\.adoc|of architecture/index\.adoc' -- '*.md' '*.yaml'
   llms.txt ':!openspec/changes' ':!CHANGELOG.md'` prints nothing.
-- [ ] 1.5 Add the record scripts and the reader · DEC-3 · D-5 · *sweep* · small 0
+- [x] 1.5 Add the record scripts and the reader · DEC-3 · D-5 · *sweep* · small 0
   Files: `scripts/quality/`, `architecture/readers.txt`,
   `architecture/modules/architecture/examples/{artefacts,components,contracts,decisions,drivers,nodes,risks,rules,stakeholders}.csv`
   (the template's header line only, its draft rows dropped), `architecture/use-cases/.gitkeep`,
@@ -63,7 +63,7 @@ tests.audit.refresh_map`, generated).
   asks for (D-10), its title without a number and with the three page headers of 1.3; add that page
   to the nav and run `make docs-reference`. `architecture/readers.txt` holds the assumed name of D-14.
   Done when: records check and `make check-docs` pass.
-- [ ] 1.6 Record the needs and who holds them · DEC-2 · DEC-3 · D-3 · small 25
+- [x] 1.6 Record the needs and who holds them · DEC-2 · DEC-3 · D-3 · small 25
   Files: `examples/drivers.csv`, `examples/stakeholders.csv`,
   `architecture/modules/architecture/pages/index.adoc`
   Steps: one driver per need N-1 to N-11 (`DR-1` to `DR-11`), the need's id kept in its title;
@@ -72,7 +72,7 @@ tests.audit.refresh_map`, generated).
   sentence of `requirements/use-cases.adoc`. Every row: values of `design.md` D-12. Replace the needs table by
   the guide's include of the drivers rows, and include the stakeholders table.
   Done when: records check and `make build-docs check-docs` pass, 11 driver rows.
-- [ ] 1.7 Record the decisions that outlive a change · DEC-2 · D-3 · D-10 · small 30
+- [x] 1.7 Record the decisions that outlive a change · DEC-2 · D-3 · D-10 · small 30
   Files: `examples/decisions.csv`, `architecture/modules/architecture/pages/index.adoc`
   Steps: one `draft` row per ADR page, `ADR-0001` to `ADR-0019` for `adr-001` to `adr-019`, `title`
   the page's title, `level` and confirmation from D-12, `supersedes` empty; include
@@ -83,7 +83,7 @@ tests.audit.refresh_map`, generated).
   (the records check skips the file of a draft row):
   `grep -o 'decisions/[^,]*\.adoc' architecture/modules/architecture/examples/decisions.csv | while
   read -r f; do test -f "architecture/modules/architecture/pages/$f" || echo "$f"; done`
-- [ ] 1.8 Record the components and the risks · DEC-3 · D-3 · D-5 · small 30
+- [x] 1.8 Record the components and the risks · DEC-3 · D-3 · D-5 · small 30
   Files: `examples/components.csv`, `examples/risks.csv`,
   `architecture/modules/architecture/pages/index.adoc`
   Steps: one component (`title` the folder name) per folder of `rdf_persistence/` and one for the
@@ -91,7 +91,7 @@ tests.audit.refresh_map`, generated).
   of D-12; include both tables.
   Done when: records check and `make check-docs` pass and `git status` shows `.importlinter`
   unchanged.
-- [ ] 1.9 Register the architecture artefacts · DEC-3 · D-3 · small 30
+- [x] 1.9 Register the architecture artefacts · DEC-3 · D-3 · small 30
   Files: `examples/artefacts.csv`, `architecture/modules/architecture/pages/artefacts.adoc`,
   `docs/modules/ROOT/nav.adoc`, `llms.txt`
   Steps: give the page the three headers of 1.3 and run `make docs-reference`; the template's rows for the artefacts that exist here; its `checks` column holds ids of
@@ -103,37 +103,37 @@ tests.audit.refresh_map`, generated).
 Every task leaves the four library files of `assurance-retrofit` alone. A task that edits a
 generator input runs `make generate` in its own worktree.
 
-- [ ] 2.1 Type the generics of the `api` theme under strict mypy · D-6 · *sweep* · small 60
+- [x] 2.1 Type the generics of the `api` theme under strict mypy · D-6 · *sweep* · small 60
   Files: `rdf_persistence/api/`
   Done when: `uv run mypy --strict rdf_persistence rdf_persistence_generation
   test-control/rdf_persistence_test_control` names no file of `api/`, and `make typecheck` passes.
-- [ ] 2.2 Type the other themes and the testkit under strict mypy · D-6 · *sweep* · small 60
+- [x] 2.2 Type the other themes and the testkit under strict mypy · D-6 · *sweep* · small 60
   Files: `rdf_persistence/{access,core,events,migrations,persistence,schema,tenancy,testkit}/`
   Done when: the same command names no file of those folders except `testkit/fake_store.py`;
   `make typecheck` passes. The other themes and test control have no finding today.
-- [ ] 2.3 Type the generator under strict mypy · D-6 · *sweep* · small 50
+- [x] 2.3 Type the generator under strict mypy · D-6 · *sweep* · small 50
   Files: `rdf_persistence_generation/`
   Done when: the same command names no file of the generator; `make typecheck check-freshness` pass.
-- [ ] 2.4 Give a reason to every SPARQL line of the persistence services · D-4 · *sweep* · small 40
+- [x] 2.4 Give a reason to every SPARQL line of the persistence services · D-4 · *sweep* · small 40
   Files: `persistence/services/{write_request,listing_query,keyset_query,catalogue_queries,unique_keys}.py`
   Steps: read each line first; an interpolation that is neither a constant nor an escaped term stops
   the sweep (D-4).
   Done when: semgrep count on the five files is 0 and `uv run ruff check` on them passes.
-- [ ] 2.5 Give a reason to the other rule findings of the packages · D-4 · *sweep* · small 10
+- [x] 2.5 Give a reason to the other rule findings of the packages · D-4 · *sweep* · small 10
   Files: `api/services/components.py`, `core/domain/base.py`, `persistence/services/jsonld.py`,
   `rdf_persistence_generation/{behaviour_documents,schema_reading}.py`
   Steps: the reason says why the class stays where it is.
   Done when: semgrep count on `rdf_persistence_generation test-control` and on `rdf_persistence`
   names only `testkit/store_conformance.py`.
-- [ ] 2.6 Give each silenced warning its reason, in the library · DEC-6 · D-4 · *sweep* · small 0
+- [x] 2.6 Give each silenced warning its reason, in the library · DEC-6 · D-4 · *sweep* · small 0
   Files: `rdf_persistence/` (about 80 lines)
   Steps: the form is `# noqa: <code> -- <reason>` or `# type: ignore[<code>]  # -- <reason>`.
   Done when: reason count on `rdf_persistence` names at most the four assurance files; `make lint
   typecheck` pass.
-- [ ] 2.7 Give each silenced warning its reason, in the generator and test control · DEC-6 · D-4 · *sweep* · small 0
+- [x] 2.7 Give each silenced warning its reason, in the generator and test control · DEC-6 · D-4 · *sweep* · small 0
   Files: `rdf_persistence_generation/`, `test-control/`
   Done when: reason count on both is 0; `make lint typecheck check-freshness` pass.
-- [ ] 2.8 Tell consumers which public types changed · D-6 · RISK-4 · small 0
+- [x] 2.8 Tell consumers which public types changed · D-6 · RISK-4 · small 0
   Files: `CHANGELOG.md`
   Steps: under the unreleased version, name the public generics that 2.1 and 2.2 gave arguments.
   Done when: the entry names them and `make check-docs check-version` pass.

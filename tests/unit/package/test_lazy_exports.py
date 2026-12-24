@@ -22,6 +22,9 @@ HEAVY = (
     "rdf_persistence.tenancy",
     "rdf_persistence.events",
     "rdf_persistence.collaboration.services",
+    "rdf_persistence.prefixes.services",
+    "rdf_persistence.discussion.services",
+    "rdf_persistence.workflow.services",
     "rdf_persistence.messaging",
     "rdf_persistence.migrations.services.migrations",
     "rdf_persistence.migrations.services.migration_stamps",
@@ -103,10 +106,28 @@ def test_a_lazy_name_is_loaded_on_first_use_and_then_kept() -> None:
 def test_state_iri_is_exported_from_the_top_level() -> None:
     import rdf_persistence
     from rdf_persistence import state_iri
-    from rdf_persistence.collaboration.services import workflow_states
+    from rdf_persistence.workflow.services import workflow_states
 
     assert "state_iri" in rdf_persistence.__all__, "state_iri is listed in __all__"
     assert state_iri is workflow_states.state_iri, "the top-level name is the states function"
+
+
+@pytest.mark.parametrize(
+    ("module", "heavy"),
+    [
+        ("rdf_persistence.workflow.services.workflows", True),
+        ("rdf_persistence.discussion.services.discussion", True),
+        ("rdf_persistence.prefixes.services.prefixes", True),
+        ("rdf_persistence.workflow.domain.generated", False),  # control: loaded eagerly
+    ],
+)
+def test_the_heavy_list_covers_the_services_moved_out_of_collaboration(
+    module: str, heavy: bool
+) -> None:
+    """themes-follow-features INV-3: a moved module stays under the guard that covered it."""
+    covered = any(module == name or module.startswith(f"{name}.") for name in HEAVY)
+
+    assert covered is heavy, f"{module}: covered by HEAVY is {covered}"
 
 
 def test_an_unknown_top_level_name_is_an_attribute_error() -> None:

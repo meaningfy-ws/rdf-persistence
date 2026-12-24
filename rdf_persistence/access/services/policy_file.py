@@ -6,6 +6,7 @@ Every entry is validated against ``rp_access``; the first fault refuses the whol
 """
 
 from pathlib import Path
+from typing import Any
 
 from pydantic import ValidationError
 
@@ -71,14 +72,14 @@ def load_role_definitions(path: Path) -> list[RoleDefinition]:
     return load_policy(path).roles or []
 
 
-def _entries(path: Path, data: dict, key: str) -> list:
+def _entries(path: Path, data: dict[Any, Any], key: str) -> list[Any]:
     entries = data.get(key) or []
     if not isinstance(entries, list):
         raise InvalidRoleDefinition(f"{path}: {key!r} must be a list")
     return entries
 
 
-def _roles(path: Path, entries: list) -> list[RoleDefinition]:
+def _roles(path: Path, entries: list[Any]) -> list[RoleDefinition]:
     definitions: dict[tuple[RoleLevel, str], RoleDefinition] = {}
     for number, entry in enumerate(entries, start=1):
         definition = _definition(path, number, entry)
@@ -92,7 +93,7 @@ def _roles(path: Path, entries: list) -> list[RoleDefinition]:
     return list(definitions.values())
 
 
-def _agents(path: Path, entries: list) -> list[AgentCeiling]:
+def _agents(path: Path, entries: list[Any]) -> list[AgentCeiling]:
     ceilings: dict[str, AgentCeiling] = {}
     for number, entry in enumerate(entries, start=1):
         if not isinstance(entry, dict):
@@ -107,7 +108,7 @@ def _agents(path: Path, entries: list) -> list[AgentCeiling]:
     return list(ceilings.values())
 
 
-def _slots(path: Path, entries: list, defined: set[str]) -> list[SlotRule]:
+def _slots(path: Path, entries: list[Any], defined: set[str]) -> list[SlotRule]:
     rules: dict[tuple[str, str], SlotRule] = {}
     for number, entry in enumerate(entries, start=1):
         rule = _slot_rule(path, number, entry, defined)
@@ -151,7 +152,7 @@ def _definition(path: Path, number: int, entry: object) -> RoleDefinition:
 
 
 def _validated[M: (RoleDefinition, AgentCeiling, SlotRule)](
-    path: Path, where: str, model: type[M], entry: dict
+    path: Path, where: str, model: type[M], entry: dict[Any, Any]
 ) -> M:
     try:
         return model.model_validate(entry)

@@ -12,9 +12,9 @@ from dataclasses import replace
 from linkml_runtime.utils.schemaview import SchemaView
 from rdflib import URIRef
 
-from rdf_persistence.collaboration.services.discussion import dependent_records
 from rdf_persistence.collaboration.services.referenced_removals import ReferencedRemovals
 from rdf_persistence.core.domain.generated.rp_core import Principal
+from rdf_persistence.discussion.services.discussion import dependent_records
 from rdf_persistence.iris.services.iris import DEFAULT_IRIS, Iris
 from rdf_persistence.persistence.services.generated.settings.rp_persistence_settings import (
     LimitSettings,
@@ -63,7 +63,7 @@ def schema_invariants(
     return replace(derived, **{name: getattr(SessionInvariants(), name) for name in without})
 
 
-def open_schema_session(  # noqa: PLR0913 - open_session's own arguments, passed by name (D-2)
+def open_schema_session(  # noqa: PLR0913 -- open_session's own arguments, passed by name (D-2)
     store: Store,
     view: SchemaView,
     *,
@@ -113,7 +113,7 @@ def open_schema_session(  # noqa: PLR0913 - open_session's own arguments, passed
 
 
 @asynccontextmanager
-async def _opened(  # noqa: PLR0913 - open_session's own arguments, passed by name (D-2)
+async def _opened(  # noqa: PLR0913 -- open_session's own arguments, passed by name (D-2)
     store: Store,
     invariants: SessionInvariants,
     *,

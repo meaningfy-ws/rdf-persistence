@@ -22,7 +22,7 @@ from rdf_persistence.core.domain.exceptions import Conflict
 from rdf_persistence.core.domain.sparql import fill, term
 from rdf_persistence.files.services.files import FileStore
 from rdf_persistence.iris.services.iris import Iris
-from rdf_persistence.persistence.services.session_scope import utc_now
+from rdf_persistence.persistence.services.session_scope import Clock, utc_now
 from rdf_persistence.persistence.services.store import Store, result_rows
 from rdf_persistence.schema.services import vocabulary as v
 from rdf_persistence.tenancy.services.tenancy import Tenancy
@@ -70,7 +70,7 @@ async def sweep_tenant(
     remove: bool = False,
     remove_blobs: bool = False,
     older_than: timedelta = timedelta(hours=1),
-    clock=utc_now,
+    clock: Clock = utc_now,
 ) -> TenantSweepReport:
     """Find the orphans of the active tenant ``tenant`` older than ``older_than``; delete the loaded
     graphs if ``remove`` and the blobs if ``remove_blobs``. Neither: a dry run.
@@ -98,7 +98,7 @@ async def _sweep_tenant(
     remove: bool,
     remove_blobs: bool,
     older_than: timedelta,
-    clock,
+    clock: Clock,
 ) -> TenantSweepReport:
     access, _ = await tenancy.records.get(tenant)
     if access.state != TenantState.ACTIVE:

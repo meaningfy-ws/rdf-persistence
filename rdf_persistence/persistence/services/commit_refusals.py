@@ -41,7 +41,7 @@ class CommitRefusals:
     ``referrer_rows``) and ``readable`` the caller's reader of the removed roots, if any.
     """
 
-    def __init__(  # noqa: PLR0913 - the transaction's six collaborators (D-1)
+    def __init__(  # noqa: PLR0913 -- the transaction's six collaborators (D-1)
         self,
         scope: SessionScope,
         rules: CommitRules,

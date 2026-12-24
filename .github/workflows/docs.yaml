@@ -11,12 +11,14 @@ on:
   push:
     branches: [develop]
     paths:
+      - "architecture/**"
       - "docs/**"
       - "examples/**"
       - "openspec/**"
   pull_request:
     branches: [develop]
     paths:
+      - "architecture/**"
       - "docs/**"
       - "examples/**"
       - "openspec/**"

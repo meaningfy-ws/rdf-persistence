@@ -28,6 +28,7 @@ def _keeps_type(cls: type[BaseModel]) -> bool:
     return cls.model_config.get("extra") == _ALLOW or _TYPE in _field_keys(cls)
 
 
+# nosemgrep: mfy-model-not-on-strict-base -- this class is the shared strict base itself
 class RpModel(BaseModel):
     """A pydantic model that refuses unknown fields, except a read body's own ``type``, and validates every assignment.
 
@@ -51,7 +52,7 @@ class RpModel(BaseModel):
     )
 
     @model_serializer(mode="wrap")
-    def _dump_member_type(self, handler: SerializerFunctionWrapHandler):
+    def _dump_member_type(self, handler: SerializerFunctionWrapHandler):  # type: ignore[no-untyped-def, unused-ignore]  # -- an annotated Any return empties the JSON schema (DD-7)
         """Name the class under ``type`` in the dump of a union member, so the dump validates back as it.
 
         Only a marked class gets the key, and never one that holds ``type`` itself; every other model

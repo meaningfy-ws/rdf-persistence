@@ -13,6 +13,7 @@ import asyncio
 import codecs
 from collections.abc import Mapping
 from contextlib import AsyncExitStack
+from typing import Any
 from urllib.parse import unquote, urlsplit
 
 from starlette.types import ASGIApp, Message, Scope
@@ -72,7 +73,9 @@ def _event(block: str) -> StreamEvent | None:
 class _Exchange:
     """One request to an app and the response as it comes: the ASGI ``receive`` and ``send``."""
 
-    def __init__(self, url: str, headers: Mapping[str, str] | None, state: Mapping | None) -> None:
+    def __init__(
+        self, url: str, headers: Mapping[str, str] | None, state: Mapping[str, Any] | None
+    ) -> None:
         parts = urlsplit(url)
         given = {name.lower(): value for name, value in (headers or {}).items()}
         merged = {"host": DEFAULT_HOST, **given}
@@ -124,7 +127,7 @@ class _Exchange:
         return self.headers.get("content-type", "").startswith(SSE_MEDIA_TYPE)
 
 
-async def _enter_lifespan(stack: AsyncExitStack, app: ASGIApp) -> Mapping | None:
+async def _enter_lifespan(stack: AsyncExitStack, app: ASGIApp) -> Mapping[str, Any] | None:
     """Run the app's lifespan for the call, unless it has none or the caller already runs it (PD-3)."""
     lifespan = getattr(getattr(app, "router", None), "lifespan_context", None)
     if lifespan is None or getattr(getattr(app, "state", None), LIFESPAN_STARTED, False):
@@ -132,7 +135,7 @@ async def _enter_lifespan(stack: AsyncExitStack, app: ASGIApp) -> Mapping | None
     return await stack.enter_async_context(lifespan(app))
 
 
-async def _head_or_end(exchange: _Exchange, task: asyncio.Future, url: str) -> None:
+async def _head_or_end(exchange: _Exchange, task: asyncio.Future[Any], url: str) -> None:
     """Wait for the response head; if the app ended without one, say why."""
     head = asyncio.ensure_future(exchange.started.wait())
     try:
@@ -156,7 +159,7 @@ async def _read(exchange: _Exchange, events: int, found: list[StreamEvent]) -> N
             found.extend(parser.feed(chunk))
 
 
-async def _leave(exchange: _Exchange, task: asyncio.Future) -> None:
+async def _leave(exchange: _Exchange, task: asyncio.Future[Any]) -> None:
     """Tell the app the client is gone; give it a moment, then cancel it and wait for it."""
     exchange.leave.set()
     await asyncio.wait({task}, timeout=LEAVE_WAIT_SECONDS)

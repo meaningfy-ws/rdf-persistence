@@ -77,7 +77,7 @@ def _reach_rows(reached: Mapping[int, set[int]]) -> list[UmlReach]:
     ]
 
 
-def derive_aggregates(  # noqa: PLR0913 - PD-19's six inputs and the two a message needs, no Context
+def derive_aggregates(  # noqa: PLR0913 -- PD-19's six inputs and the two a message needs, no Context
     elements: list[UmlElement],
     compositions: list[UmlComposition],
     links: list[UmlLink],

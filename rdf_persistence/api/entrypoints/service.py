@@ -27,7 +27,6 @@ from rdf_persistence.collaboration.services.rule_types import (
     DeleteValidator,
     WriteTransformer,
 )
-from rdf_persistence.collaboration.services.workflows import Workflows
 from rdf_persistence.core.domain.exceptions import InvalidIri
 from rdf_persistence.core.domain.lifespan import LIFESPAN_STARTED
 from rdf_persistence.events.services.events import EventBus
@@ -37,6 +36,7 @@ from rdf_persistence.iris.services.iri_policy import IdSource, draw_id
 from rdf_persistence.messaging.services.messagebus import MessageBus
 from rdf_persistence.persistence.services.store import Store
 from rdf_persistence.tenancy.services.tenancy import GrantValidator, RootValidator
+from rdf_persistence.workflow.services.workflows import Workflows
 
 __all__ = ["LIFESPAN_STARTED", "install_service", "require_same_principals"]
 

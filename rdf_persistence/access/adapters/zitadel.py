@@ -117,7 +117,7 @@ class ZitadelIdentity(HttpAdapter):
     service = "Zitadel"
     unavailable = IdentityUnavailable
 
-    def __init__(  # noqa: PLR0913 - the instance, its organisation and project, and the settings groups
+    def __init__(  # noqa: PLR0913 -- the instance, its organisation and project, and the settings groups
         self,
         issuer: str,
         service_token: str,

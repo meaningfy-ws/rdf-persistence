@@ -64,7 +64,7 @@ class CommitRequest:
     ``remove_read`` collects the removal of a part the cascade found.
     """
 
-    def __init__(  # noqa: PLR0913 - the transaction's seven collaborators (D-1)
+    def __init__(  # noqa: PLR0913 -- the transaction's seven collaborators (D-1)
         self,
         scope: SessionScope,
         rules: CommitRules,
@@ -270,7 +270,7 @@ class CommitRequest:
             return
         try:
             await hook(activity, self._session)
-        except Exception:  # noqa: BLE001 - logged below; ruff cannot see ``self._log`` is a logger
+        except Exception:  # noqa: BLE001 -- logged below; ruff cannot see ``self._log`` is a logger
             self._log.exception(
                 "on_commit failed",
                 extra=log_extra(LogContext(step="commit-hook-failed", activity_id=activity.id)),

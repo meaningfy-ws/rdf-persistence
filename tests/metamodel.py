@@ -8,7 +8,16 @@ from pydantic import BaseModel
 # The metamodel's classes generate into one package per theme (domain-model-per-theme DEC-1).
 METAMODEL_PACKAGE = tuple(
     f"rdf_persistence.{theme}.domain.generated"
-    for theme in ("core", "access", "provenance", "files", "collaboration")
+    for theme in (
+        "core",
+        "access",
+        "provenance",
+        "files",
+        "discussion",
+        "workflow",
+        "prefixes",
+        "collaboration",
+    )
 )
 
 

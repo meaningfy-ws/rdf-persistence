@@ -13,8 +13,11 @@ import typing
 
 import pytest
 
-from rdf_persistence.collaboration.services import assignments, collaboration, discussion, workflows
+from rdf_persistence.collaboration.services import collaboration
+from rdf_persistence.discussion.services import discussion
 from rdf_persistence.messaging.services import bus_work, messagebus
+from rdf_persistence.persistence.services import typed_decoding
+from rdf_persistence.workflow.services import assignments, workflows
 from tests.face_helpers import REQ, SELF, VK, K, P, differences, face_of
 
 _FACE_MEMBERS = (
@@ -188,7 +191,7 @@ WORKFLOWS_MODULE_FACE = {
     "Workflows": ("class", ()),
 }
 ASSIGNMENTS_MODULE_FACE = {
-    "log": ("logger", "rdf_persistence.collaboration.services.assignments"),
+    "log": ("logger", "rdf_persistence.workflow.services.assignments"),
     "ASSIGNMENT_CLASS": ("constant", "Assignment"),
     "AccessOf": ("type alias", "Callable"),
     "assignable_principals": ("method", _req("access", "policy", "tenant")),
@@ -197,8 +200,10 @@ ASSIGNMENTS_MODULE_FACE = {
 DISCUSSION_MODULE_FACE = {
     "COMMENT": ("constant", "Comment"),
     "dependent_records": ("method", _req("view")),
-    "decode_typed": ("method", _req("mapper", "model", "type_iri", "iri", "graph")),
     "Discussion": ("class", ()),
+}
+TYPED_DECODING_MODULE_FACE = {
+    "decode_typed": ("method", _req("mapper", "model", "type_iri", "iri", "graph")),
 }
 COLLABORATION_MODULE_FACE = {"Collaboration": ("class", ())}
 MESSAGEBUS_MODULE_FACE = {
@@ -248,14 +253,14 @@ FACES = {
     ),
     "discussion module": (
         {
-            **_module_face(
-                discussion,
-                ("dependent_records", "decode_typed"),
-                ("COMMENT",),
-            ),
+            **_module_face(discussion, ("dependent_records",), ("COMMENT",)),
             **_classes(discussion, "Discussion"),
         },
         DISCUSSION_MODULE_FACE,
+    ),
+    "typed decoding module": (
+        _module_face(typed_decoding, ("decode_typed",), ()),
+        TYPED_DECODING_MODULE_FACE,
     ),
     "collaboration module": (_classes(collaboration, "Collaboration"), COLLABORATION_MODULE_FACE),
     "messagebus module": (

@@ -92,13 +92,6 @@
       "assignable": {
          "@id": "rp:assignable"
       },
-      "assignable_principal": {
-         "@id": "rp:assignablePrincipal"
-      },
-      "assignable_roles": {
-         "@container": "@set",
-         "@id": "rp:assignableRole"
-      },
       "assigned_principals": {
          "@type": "@id",
          "@container": "@set",
@@ -343,11 +336,6 @@
       },
       "entity_version": {
          "@id": "rp:entityVersion"
-      },
-      "entries": {
-         "@type": "@id",
-         "@container": "@set",
-         "@id": "rp:prefixEntry"
       },
       "exact_text": {
          "@id": "oa:exact"
@@ -809,9 +797,6 @@
       "pointer_optional": {
          "@id": "rp:pointerOptional"
       },
-      "prefix_id": {
-         "@id": "rp:prefixId"
-      },
       "prefix_name": {
          "@id": "rp:prefixName"
       },
@@ -1152,9 +1137,6 @@
       "Any": {
          "@id": "linkml:Any"
       },
-      "Assignable": {
-         "@id": "rp:Assignable"
-      },
       "AssignablePage": {
          "@id": "rp:AssignablePage"
       },
@@ -1366,12 +1348,6 @@
       },
       "PrefixDeclarationBody": {
          "@id": "rp:PrefixDeclarationBody"
-      },
-      "PrefixEntry": {
-         "@id": "rp:PrefixEntry"
-      },
-      "PrefixList": {
-         "@id": "rp:PrefixList"
       },
       "PrefixProblem": {
          "@id": "rp:PrefixProblem"

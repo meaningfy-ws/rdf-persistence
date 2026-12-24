@@ -27,7 +27,6 @@ from pydantic import (
     field_validator,
     model_serializer
 )
-from rdf_persistence.collaboration.domain.generated.rp_prefixes import PrefixDeclaration
 from rdf_persistence.core.domain.generated.rp_core import (
     AggregateKey,
     AggregateRoot,
@@ -95,32 +94,9 @@ class History(ConfiguredBaseModel):
     history_next_offset: _Optional[int] = _Field(default=None, title="History next offset", description="The offset of the next page of the history; absent when the page was not filled.", ge=1)
 
 
-class PrefixEntry(ConfiguredBaseModel):
-    "One prefix declaration of the tenant as the service answers it: its IRI, its id in its path (where a client replaces or deletes it), the prefix, the namespace and the version to send back in If-Match (tenant-prefix-registry D-2)."
-    id: str = _Field(default=..., title="Identifier", description="The IRI that identifies the object.")
-    prefix_id: str = _Field(default=..., title="Prefix id", description="The id of the declaration in its path.")
-    prefix_name: str = _Field(default=..., title="Prefix name", description="The prefix a tenant declares, as written before the colon of a compact IRI.")
-    namespace_iri: str = _Field(default=..., title="Namespace IRI", description="The namespace IRI a prefix stands for.")
-    version: str = _Field(default=..., title="Version", description="The version token of an aggregate, stated about its graph IRI. The session writes it. A class that requires it (such as the prefix entry) shows it in the served API.")
-
-
-class PrefixList(ConfiguredBaseModel):
-    "The prefix declarations of the tenant, ordered by prefix."
-    entries: list[PrefixEntry] = _Field(default=..., title="Entries", description="The prefix entries of a tenant.")
-
-
-class Assignable(ConfiguredBaseModel):
-    "A principal who may be assigned in a tenant, with the sorted names of its roles on the tenant; empty for a principal that holds none by role."
-    assignable_principal: str = _Field(default=..., title="Assignable principal", description="The IRI of the principal who may be assigned.")
-    assignable_roles: _Optional[list[str]] = _Field(default=None, title="Assignable roles", description="The sorted names of the roles the principal holds on the tenant.")
-
-
 # Model rebuild
 # see https://pydantic-docs.helpmanual.io/usage/models/#rebuilding-a-model
 Referrer.model_rebuild()
 ReferrerList.model_rebuild()
 MemberList.model_rebuild()
 History.model_rebuild()
-PrefixEntry.model_rebuild()
-PrefixList.model_rebuild()
-Assignable.model_rebuild()

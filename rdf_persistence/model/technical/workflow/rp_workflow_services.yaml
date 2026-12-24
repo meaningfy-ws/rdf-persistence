@@ -1,0 +1,45 @@
+id: https://meaningfy.ws/ns/rdf-persistence/workflow-services
+name: rp_workflow_services
+title: RDF persistence workflow services module
+description: >-
+  The served technical models of the `workflow` theme: what the service answers about who may be
+  assigned in a tenant. The HTTP service serves them, so the toolkit's OpenAPI document and
+  TypeScript types describe them; they are generated into their own package, so an application's
+  models do not carry them (technical-models DEC-3, DEC-7; thematic-structure PD-2).
+prefixes:
+  rp: https://meaningfy.ws/ns/rdf-persistence#
+  linkml: https://w3id.org/linkml/
+default_prefix: rp
+default_range: string
+imports:
+  - linkml:types
+annotations:
+  module_kind: technical
+  python_package: rdf_persistence.workflow.services.generated
+
+classes:
+  Assignable:
+    title: Assignable
+    description: >-
+      A principal who may be assigned in a tenant, with the sorted names of its roles on the tenant;
+      empty for a principal that holds none by role.
+    class_uri: rp:Assignable
+    slots:
+      - assignable_principal
+      - assignable_roles
+    slot_usage:
+      assignable_principal:
+        required: true
+
+slots:
+  assignable_principal:
+    title: Assignable principal
+    description: The IRI of the principal who may be assigned.
+    slot_uri: rp:assignablePrincipal
+    range: string
+  assignable_roles:
+    title: Assignable roles
+    description: The sorted names of the roles the principal holds on the tenant.
+    slot_uri: rp:assignableRole
+    range: string
+    multivalued: true
