@@ -29,7 +29,7 @@ _LIST_DEFAULT = re.compile(
 )  # the ifabsent of a multivalued slot: its names, comma-separated
 
 
-class InternalAttribute(PydanticAttribute):
+class InternalAttribute(PydanticAttribute):  # type: ignore[misc, unused-ignore]  # -- LinkML is untyped
     """A pydantic attribute that also knows whether its slot is ``internal`` and whether it is ``incompatible`` (see the template)."""
 
     internal: bool = False

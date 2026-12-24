@@ -27,7 +27,7 @@ def model_shape_diff(shapes: list[ClassShape], models: Iterable[type[BaseModel]]
 
 
 def model_schema_diff(
-    components: Mapping[str, Mapping], models: Iterable[type[BaseModel]]
+    components: Mapping[str, Mapping[str, typing.Any]], models: Iterable[type[BaseModel]]
 ) -> list[str]:
     """Where a generated model requires a property the JSON Schema leaves optional, or the reverse.
 
@@ -42,7 +42,7 @@ def model_schema_diff(
     return lines
 
 
-def _required_lines(model: type[BaseModel], component: Mapping) -> list[str]:
+def _required_lines(model: type[BaseModel], component: Mapping[str, typing.Any]) -> list[str]:
     properties, required = component.get("properties", {}), set(component.get("required", []))
     in_code = {(f.alias or n): _is_required(f) for n, f in model.model_fields.items()}
     return [
@@ -92,7 +92,7 @@ def _is_required(field: FieldInfo) -> bool:
     return field.is_required() or type(None) not in _members(field)
 
 
-def _members(field: FieldInfo) -> tuple:
+def _members(field: FieldInfo) -> tuple[typing.Any, ...]:
     annotation = field.annotation
     origin = typing.get_origin(annotation)
     if origin is typing.Union or origin is types.UnionType:

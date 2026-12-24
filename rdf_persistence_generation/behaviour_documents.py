@@ -8,6 +8,7 @@ the same way; this module imports neither the pipeline nor an adapter.
 
 from collections.abc import Callable
 from pathlib import Path
+from typing import Any
 
 import yaml
 from linkml_runtime.utils.schemaview import SchemaView
@@ -23,7 +24,8 @@ from rdf_persistence_generation.generated.rp_generation import GeneratedFile
 from rdf_persistence_generation.model_behaviour import POLICY, WORKFLOWS
 
 
-class BehaviourRefused(Exception):  # noqa: N818 - a refusal, named for what it says
+# nosemgrep: mfy-exception-outside-exceptions-module -- its callers import it with load_documents, which raises it (D-4)
+class BehaviourRefused(Exception):  # noqa: N818 -- a refusal, named for what it says
     """The library refuses a staged document.
 
     Attributes:
@@ -39,7 +41,7 @@ class BehaviourRefused(Exception):  # noqa: N818 - a refusal, named for what it 
         self.at_start_up = at_start_up
 
 
-def _dump(data: dict) -> str:
+def _dump(data: dict[str, Any]) -> str:
     text: str = yaml.safe_dump(data, sort_keys=False, allow_unicode=True)
     return text
 

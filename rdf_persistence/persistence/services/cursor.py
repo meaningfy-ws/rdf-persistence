@@ -98,7 +98,7 @@ def literal_text(key: Literal) -> str:
     return line.removeprefix(f"<{_SUBJECT}> <{_PREDICATE}> ").removesuffix(" .")
 
 
-def _condition_order(condition: Condition) -> tuple:
+def _condition_order(condition: Condition) -> tuple[Any, ...]:
     flags = (condition.reference, condition.contains, condition.absent)
     return (
         condition.predicate,
@@ -110,7 +110,7 @@ def _condition_order(condition: Condition) -> tuple:
     )
 
 
-def _dumped(condition: Condition) -> dict:
+def _dumped(condition: Condition) -> dict[str, Any]:
     """The condition as the fingerprint holds it: its any-of values, a set, in sorted order."""
     dump = condition.model_dump(mode="json", exclude_none=True)
     if condition.any_of:

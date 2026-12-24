@@ -151,7 +151,7 @@ def _move(staging: Path, out: Path, report_name: str, move: Callable[[Path, Path
             raise OSError(error.errno, error.strerror, str(target)) from error
 
 
-def write(  # noqa: PLR0913 - the injected move (PD-3) and schema loader (PD-4) are the last inputs; the others are the run's
+def write(  # noqa: PLR0913 -- the injected move (PD-3) and schema loader (PD-4) are the last inputs; the others are the run's
     schemas: Sequence[SchemaDefinition],
     report: Sequence[ReportLine],
     out: Path,

@@ -77,4 +77,4 @@ def install_openapi(app: FastAPI, kit: ServiceKit, publish_behaviour: bool = Tru
                 accepting_refusals(app.openapi_schema, set(kit.documents.aggregates), refs)
         return app.openapi_schema
 
-    app.openapi = openapi  # type: ignore[method-assign]
+    app.openapi = openapi  # type: ignore[method-assign]  # -- FastAPI's schema hook is replacing app.openapi

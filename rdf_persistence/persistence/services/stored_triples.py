@@ -49,7 +49,7 @@ def skolemised(graph: URIRef, triples: Iterable[Triple]) -> list[Triple]:
     """The triples with each blank node replaced by a fresh skolem IRI under ``graph`` (PD-8a)."""
     minted: dict[BNode, URIRef] = {}
 
-    def named(node):
+    def named[T: URIRef | Literal](node: T | BNode) -> T | URIRef:
         if isinstance(node, BNode):
             minted.setdefault(node, skolem_iri(graph))
             return minted[node]

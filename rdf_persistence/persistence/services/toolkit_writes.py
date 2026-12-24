@@ -46,7 +46,7 @@ def in_system_reach[**P, R](
 
     @wraps(method)
     async def run(*args: P.args, **kwargs: P.kwargs) -> R:
-        with trusted(args[1], "write-rule"):  # type: ignore[arg-type]  # args[1] is the session
+        with trusted(args[1], "write-rule"):  # type: ignore[arg-type]  # -- args[1] is the session; P.args cannot say so
             return await method(*args, **kwargs)
 
     return run

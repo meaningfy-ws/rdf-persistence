@@ -69,7 +69,7 @@ def _translate(error: ClientError, *, bucket_missing: type[PersistenceError]) ->
 class S3FileStore:
     """A ``FileStore`` over an S3-compatible endpoint."""
 
-    def __init__(  # noqa: PLR0913 - the endpoint, the credentials and the settings group
+    def __init__(  # noqa: PLR0913 -- the endpoint, the credentials and the settings group
         self,
         endpoint: str,
         access_key_id: str,

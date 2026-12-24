@@ -1,6 +1,6 @@
 """The errors the toolkit raises; entrypoints map them to problems."""
 
-# ruff: noqa: N818  (the names are the public vocabulary of the spec: DatabaseGone, Conflict, ...)
+# ruff: noqa: N818 -- the names are the public vocabulary of the spec: DatabaseGone, Conflict, ...
 
 
 class PersistenceError(Exception):

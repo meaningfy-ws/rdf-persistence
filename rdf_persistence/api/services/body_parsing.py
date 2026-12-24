@@ -128,7 +128,7 @@ class BodyParser:
         *,
         creating: bool,
         tenant: str,
-    ) -> dict:
+    ) -> dict[str, Any]:
         """The plain JSON body that the JSON-LD body ``data`` stands for (DEC-7).
 
         The body is parsed as JSON-LD first, so it is refused as ``parse`` refuses it; the settled
@@ -149,7 +149,7 @@ class BodyParser:
         framed = await anyio.to_thread.run_sync(self._renderer.frame, graph, kind)
         framed.pop(CONTEXT_KEY, None)
         plain = self._renderer._without_languages(framed, kind.name)
-        return cast(dict, self._without_ids(plain, {str(m) for m in minted}))
+        return cast(dict[str, Any], self._without_ids(plain, {str(m) for m in minted}))
 
     def _without_ids(self, value: Any, minted: set[str]) -> Any:
         """``value`` without the ``id`` of each node whose IRI is in ``minted``, at any depth."""

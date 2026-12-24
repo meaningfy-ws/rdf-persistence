@@ -69,7 +69,7 @@ def _require_none_stated(body: Graph, hidden: Hidden) -> None:
         raise Forbidden("modify is not permitted")
 
 
-def _with(body: Graph, kept: list) -> Graph:
+def _with(body: Graph, kept: list[tuple[Node, Node, Node]]) -> Graph:
     """``body`` and ``kept`` as a new graph; ``body`` itself when ``kept`` is empty."""
     if not kept:
         return body

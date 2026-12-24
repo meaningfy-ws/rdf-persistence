@@ -10,6 +10,7 @@ frame builder; the stock output is not edited.
 import json
 from functools import cached_property
 from pathlib import Path
+from typing import Any
 
 from linkml.generators.jsonldcontextgen import ContextGenerator
 from linkml_runtime.linkml_model.meta import ClassDefinition, EnumDefinition, SlotDefinition
@@ -61,7 +62,7 @@ def _term_of(aliased_slot_name: str, slot: SlotDefinition) -> str:
     return str(slot.name) if opted_in else aliased_slot_name
 
 
-class ToolkitContextGenerator(ContextGenerator):
+class ToolkitContextGenerator(ContextGenerator):  # type: ignore[misc, unused-ignore]  # -- LinkML is untyped
     """``gen-jsonld-context`` with ``id``/``type`` aliases, no ``internal`` slots, native JSON scalars,
     ``uri`` values as IRIs and enum values as their meaning IRIs (PD-10)."""
 
@@ -80,7 +81,7 @@ class ToolkitContextGenerator(ContextGenerator):
         if slot.range in self.schema.enums:
             self._map_enum_to_meanings(definition, self.schema.enums[slot.range])
 
-    def _map_enum_to_meanings(self, definition: dict, enum: EnumDefinition) -> None:
+    def _map_enum_to_meanings(self, definition: dict[str, Any], enum: EnumDefinition) -> None:
         """Replace the stock SKOS terms by one term per value, its meaning IRI; the shapes list those IRIs."""
         definition.pop(CONTEXT_KEY, None)
         definition.pop(TYPE_KEY, None)
@@ -95,7 +96,7 @@ class ToolkitContextGenerator(ContextGenerator):
             for text, meaning in meanings.items()
         }
 
-    def end_schema(self, *args, **kwargs) -> str:
+    def end_schema(self, *args: Any, **kwargs: Any) -> str:
         self.context_body["@version"] = JSON_LD_VERSION
         self.context_body["type"] = TYPE_KEY
         self._scope_multivalued_usages()
@@ -145,7 +146,7 @@ class ToolkitContextGenerator(ContextGenerator):
         """The key the stock ``visit_class`` files the class term under."""
         return str(self._curie(cls)) if self.use_curies else str(camelcase(cls.name))
 
-    def _scoped_entry(self, existing: object, term: str, multivalued: bool) -> dict:
+    def _scoped_entry(self, existing: object, term: str, multivalued: bool) -> dict[str, Any]:
         """The scoped term: the stock's scoped one, else a copy of the global; a set only if multivalued."""
         base = existing if existing is not None else self.context_body[term]
         entry = dict(base) if isinstance(base, dict) else {"@id": base}
@@ -202,9 +203,9 @@ def render_context(schema_path: Path) -> str:
     return str(generator.serialize())
 
 
-def frame_json(frame: Frame) -> dict:
+def frame_json(frame: Frame) -> dict[str, Any]:
     """The JSON-LD of a frame: its types and references, and its parts nested."""
-    body: dict = {"@embed": ALWAYS, "@omitDefault": True}
+    body: dict[str, Any] = {"@embed": ALWAYS, "@omitDefault": True}
     if frame.type_terms:
         body[TYPE_KEY] = frame.type_terms[0] if len(frame.type_terms) == 1 else frame.type_terms
     body.update({slot: {"@embed": NEVER, "@omitDefault": True} for slot in frame.references})

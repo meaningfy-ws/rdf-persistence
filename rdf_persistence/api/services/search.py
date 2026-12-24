@@ -63,7 +63,7 @@ class Searches:
         self._lookups = lookups
         self._policy = policy
 
-    async def find(  # noqa: PLR0913 - the Catalogue, the caller and its access, the text, the types, the language and the page
+    async def find(  # noqa: PLR0913 -- the Catalogue, the caller and its access, the text, the types, the language and the page
         self,
         catalogue: Catalogue,
         caller: VerifiedCaller,

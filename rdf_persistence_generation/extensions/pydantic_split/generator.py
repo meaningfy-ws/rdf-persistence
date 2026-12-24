@@ -5,6 +5,7 @@ from collections.abc import Iterable
 from dataclasses import dataclass, field
 from functools import cached_property
 from pathlib import Path
+from typing import Any
 
 from linkml.generators.common.build import ClassResult
 from linkml.generators.pydanticgen import PydanticGenerator
@@ -59,7 +60,7 @@ from rdf_persistence_generation.technical_checks import (
 
 
 @dataclass
-class SplitPydanticGenerator(PydanticGenerator):
+class SplitPydanticGenerator(PydanticGenerator):  # type: ignore[misc, unused-ignore]  # -- LinkML is untyped
     """gen-pydantic that imports as the rule above says, names enum members by key, marks internals."""
 
     toolkit: bool = False
@@ -78,7 +79,9 @@ class SplitPydanticGenerator(PydanticGenerator):
         found = self.members.by_range.get(str(slot.range), [])
         return found if found and is_held(self.schemaview, slot) else []
 
-    def generate_module_import(self, schema: SchemaDefinition, context: dict | None = None) -> str:
+    def generate_module_import(
+        self, schema: SchemaDefinition, context: dict[str, Any] | None = None
+    ) -> str:
         module: str = super().generate_module_import(schema, context)
         source = Path(str(schema.source_file)).resolve()
         if source.parent == self.folder:

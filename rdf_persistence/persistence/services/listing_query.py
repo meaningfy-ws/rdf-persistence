@@ -1,6 +1,7 @@
 """The query of a listing (PD-15): one ``CONSTRUCT`` of the page's triples and the total, and its answer."""
 
 from collections import defaultdict
+from typing import Any
 
 from rdflib import Graph, Literal, URIRef
 
@@ -31,26 +32,26 @@ from rdf_persistence.schema.services.generated.templates.rp_schema_templates imp
 
 # The aggregates of the class whose graphs are registered, that hold every filter's statement and are
 # not hidden from the caller. Used by the count and by the page, which differ in what they select.
-# The graph pattern comes before the registry: Fuseki joins as written, and the registry read first
-# scans every aggregate (D-10).
+# Graph pattern before registry: Fuseki joins as written; registry first scans all aggregates (D-10).
 MATCHING = """
   GRAPH ?graph { ?root a ?type . VALUES ?type { $targets } $patterns }
   GRAPH $registry { ?graph $p_kind $aggregate ; $p_owned_by ?root }
   FILTER (?graph NOT IN ($hidden))
 """
+# nosemgrep: mfy-sparql-built-from-strings -- joins literals with the constant MATCHING; no value enters here
 COUNT = "SELECT (COUNT(DISTINCT ?root) AS ?total) WHERE { " + MATCHING + " }"
 PAGE_BY_IRI = (
-    "SELECT DISTINCT ?root ?graph WHERE { "
+    "SELECT DISTINCT ?root ?graph WHERE { "  # nosemgrep: mfy-sparql-built-from-strings -- literal text joined with the constant MATCHING
     + MATCHING
-    + " } ORDER BY $order LIMIT $limit OFFSET $offset"
+    + " } ORDER BY $order LIMIT $limit OFFSET $offset"  # nosemgrep: mfy-sparql-built-from-strings -- a literal; fill() takes $order from order_by() and $limit, $offset from count()
 )
 # A slot may hold several values: an aggregate sorts by the smallest of them.
 PAGE_BY_SLOT = (
-    "SELECT ?root ?graph (MIN(?value) AS ?key) WHERE { "
+    "SELECT ?root ?graph (MIN(?value) AS ?key) WHERE { "  # nosemgrep: mfy-sparql-built-from-strings -- literal text joined with the constant MATCHING
     + MATCHING
-    + " $sort_value }"
+    + " $sort_value }"  # nosemgrep: mfy-sparql-built-from-strings -- a literal; $sort_value is a fragment() whose predicate goes through term()
     # With no match the engine still answers one group with no root, which would join every graph.
-    + " GROUP BY ?root ?graph HAVING (BOUND(?root)) ORDER BY $order LIMIT $limit OFFSET $offset"
+    + " GROUP BY ?root ?graph HAVING (BOUND(?root)) ORDER BY $order LIMIT $limit OFFSET $offset"  # nosemgrep: mfy-sparql-built-from-strings -- a literal; fill() takes $order from order_by() and $limit, $offset from count()
 )
 _LISTING = """
 CONSTRUCT { ?s ?p ?o . ?s $p_listed_in ?graph . $target $p_total ?total } WHERE {
@@ -253,13 +254,13 @@ def total_of(answer: Graph, plan: ListPlan) -> int:
     return int(total.toPython())
 
 
-def _order_key(graph: Graph, root: URIRef, sort: URIRef) -> tuple:
+def _order_key(graph: Graph, root: URIRef, sort: URIRef) -> tuple[Any, ...]:
     """The key an aggregate sorts by: its smallest value of the sort slot; none sorts first."""
     values = [o.toPython() if isinstance(o, Literal) else str(o) for o in graph.objects(root, sort)]
     return (1, min(values)) if values else (0,)
 
 
-def _stamp_order_key(graph: Graph, root: URIRef, sort: URIRef) -> tuple:
+def _stamp_order_key(graph: Graph, root: URIRef, sort: URIRef) -> tuple[Any, ...]:
     """The key a stamp sort uses: the stamp ``sort`` of the aggregate's graph, else its ``created``; none sorts first."""
     for stamp in dict.fromkeys([sort, v.CREATED]):
         key = _order_key(graph, graph_iri(root), stamp)

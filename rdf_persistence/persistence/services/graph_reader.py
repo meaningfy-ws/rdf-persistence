@@ -28,7 +28,7 @@ class _Walk:
     whether it is the value path (DEC-6)."""
 
     graph: Graph
-    path: frozenset
+    path: frozenset[Node]
     values: bool
 
     def into(self, node: Node) -> "_Walk":

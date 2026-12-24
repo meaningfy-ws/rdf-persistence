@@ -152,7 +152,7 @@ class OxigraphStore:
         rows.seek(0)
         return Result.parse(rows, format=RESULTS_JSON)
 
-    async def query_within(  # noqa: PLR0913 - the port of D-3: the text, its dataset and the three limits
+    async def query_within(  # noqa: PLR0913 -- the port of D-3: the text, its dataset and the three limits
         self,
         dataset: str,
         sparql: str,

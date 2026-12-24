@@ -114,7 +114,7 @@ class DoubleValues:
         typed = {k: (camelcase(part) if k == key else v) for k, v in value.items()}
         return self._double_values(typed, part)
 
-    def _part_class(self, node: dict, range_name: str, linked: bool = False) -> str:
+    def _part_class(self, node: dict[str, Any], range_name: str, linked: bool = False) -> str:
         """The class the part ``node`` of a slot ranging over ``range_name`` is (D-5); ``linked``: a JSON-LD body, whose names may be compact IRIs."""
         named = next((node[key] for key in TYPE_KEYS if key in node), None)
 

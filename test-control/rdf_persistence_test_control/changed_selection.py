@@ -129,7 +129,7 @@ def _reverted_reasons(
     return [r for p in sorted(reverted) for r in classifier.classify(p).fallback_reasons]
 
 
-def plan(  # noqa: PLR0913 - the signature PD-3 fixes: today's three arguments, the classifier and the layout
+def plan(  # noqa: PLR0913 -- the signature PD-3 fixes: today's three arguments, the classifier and the layout
     changed: Sequence[str],
     has_data: bool,
     existing: Callable[[str], bool],

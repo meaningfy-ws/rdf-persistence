@@ -44,7 +44,7 @@ from rdf_persistence.persistence.services.write_request import changed_text
 class WriteGuards:
     """The checks of the writes of one schema, built once and shared by every session."""
 
-    def __init__(  # noqa: PLR0913 - the schema's parts and the two registries of rules
+    def __init__(  # noqa: PLR0913 -- the schema's parts and the two registries of rules
         self,
         mapper: Mapper,
         models: GeneratedModels,
@@ -65,7 +65,7 @@ class WriteGuards:
         self._guard = CollectionGuard(mapper, listings, self._walk)
 
     @in_system_reach
-    async def prepare(  # noqa: PLR0913 - the WriteGuard port's signature (nested-collections PD-5)
+    async def prepare(  # noqa: PLR0913 -- the WriteGuard port's signature (nested-collections PD-5)
         self,
         session: Session,
         iri: str,

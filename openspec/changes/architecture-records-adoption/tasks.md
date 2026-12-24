@@ -103,37 +103,37 @@ tests.audit.refresh_map`, generated).
 Every task leaves the four library files of `assurance-retrofit` alone. A task that edits a
 generator input runs `make generate` in its own worktree.
 
-- [ ] 2.1 Type the generics of the `api` theme under strict mypy · D-6 · *sweep* · small 60
+- [x] 2.1 Type the generics of the `api` theme under strict mypy · D-6 · *sweep* · small 60
   Files: `rdf_persistence/api/`
   Done when: `uv run mypy --strict rdf_persistence rdf_persistence_generation
   test-control/rdf_persistence_test_control` names no file of `api/`, and `make typecheck` passes.
-- [ ] 2.2 Type the other themes and the testkit under strict mypy · D-6 · *sweep* · small 60
+- [x] 2.2 Type the other themes and the testkit under strict mypy · D-6 · *sweep* · small 60
   Files: `rdf_persistence/{access,core,events,migrations,persistence,schema,tenancy,testkit}/`
   Done when: the same command names no file of those folders except `testkit/fake_store.py`;
   `make typecheck` passes. The other themes and test control have no finding today.
-- [ ] 2.3 Type the generator under strict mypy · D-6 · *sweep* · small 50
+- [x] 2.3 Type the generator under strict mypy · D-6 · *sweep* · small 50
   Files: `rdf_persistence_generation/`
   Done when: the same command names no file of the generator; `make typecheck check-freshness` pass.
-- [ ] 2.4 Give a reason to every SPARQL line of the persistence services · D-4 · *sweep* · small 40
+- [x] 2.4 Give a reason to every SPARQL line of the persistence services · D-4 · *sweep* · small 40
   Files: `persistence/services/{write_request,listing_query,keyset_query,catalogue_queries,unique_keys}.py`
   Steps: read each line first; an interpolation that is neither a constant nor an escaped term stops
   the sweep (D-4).
   Done when: semgrep count on the five files is 0 and `uv run ruff check` on them passes.
-- [ ] 2.5 Give a reason to the other rule findings of the packages · D-4 · *sweep* · small 10
+- [x] 2.5 Give a reason to the other rule findings of the packages · D-4 · *sweep* · small 10
   Files: `api/services/components.py`, `core/domain/base.py`, `persistence/services/jsonld.py`,
   `rdf_persistence_generation/{behaviour_documents,schema_reading}.py`
   Steps: the reason says why the class stays where it is.
   Done when: semgrep count on `rdf_persistence_generation test-control` and on `rdf_persistence`
   names only `testkit/store_conformance.py`.
-- [ ] 2.6 Give each silenced warning its reason, in the library · DEC-6 · D-4 · *sweep* · small 0
+- [x] 2.6 Give each silenced warning its reason, in the library · DEC-6 · D-4 · *sweep* · small 0
   Files: `rdf_persistence/` (about 80 lines)
   Steps: the form is `# noqa: <code> -- <reason>` or `# type: ignore[<code>]  # -- <reason>`.
   Done when: reason count on `rdf_persistence` names at most the four assurance files; `make lint
   typecheck` pass.
-- [ ] 2.7 Give each silenced warning its reason, in the generator and test control · DEC-6 · D-4 · *sweep* · small 0
+- [x] 2.7 Give each silenced warning its reason, in the generator and test control · DEC-6 · D-4 · *sweep* · small 0
   Files: `rdf_persistence_generation/`, `test-control/`
   Done when: reason count on both is 0; `make lint typecheck check-freshness` pass.
-- [ ] 2.8 Tell consumers which public types changed · D-6 · RISK-4 · small 0
+- [x] 2.8 Tell consumers which public types changed · D-6 · RISK-4 · small 0
   Files: `CHANGELOG.md`
   Steps: under the unreleased version, name the public generics that 2.1 and 2.2 gave arguments.
   Done when: the entry names them and `make check-docs check-version` pass.

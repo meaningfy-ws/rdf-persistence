@@ -126,7 +126,7 @@ class Lookups:
             limit=limit,
         )
 
-    async def find(  # noqa: PLR0913 - the Catalogue, the caller and its access, the text, the types and the limit
+    async def find(  # noqa: PLR0913 -- the Catalogue, the caller and its access, the text, the types and the limit
         self,
         catalogue: Catalogue,
         caller: VerifiedCaller,
@@ -157,7 +157,7 @@ class Lookups:
             catalogue, caller, access, plan.types, plan.hidden_graphs, scope, roots
         )
 
-    async def labelled(  # noqa: PLR0913 - the Catalogue, the caller and its access, the types, the hidden graphs, the scope and the hits
+    async def labelled(  # noqa: PLR0913 -- the Catalogue, the caller and its access, the types, the hidden graphs, the scope and the hits
         self,
         catalogue: Catalogue,
         caller: VerifiedCaller,

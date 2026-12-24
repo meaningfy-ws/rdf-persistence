@@ -10,7 +10,7 @@ import asyncio
 from collections.abc import AsyncIterator, Awaitable, Callable
 from contextlib import AbstractAsyncContextManager
 from datetime import datetime, timedelta
-from typing import Final, Literal, Protocol
+from typing import Any, Final, Literal, Protocol
 
 from rdflib import Graph
 
@@ -117,7 +117,7 @@ async def _resumed(
 
 
 async def _live(
-    queue: asyncio.Queue,
+    queue: asyncio.Queue[Any],
     access: "_Access",
     sent: set[str],
     keep_alive: float,

@@ -6715,6 +6715,8 @@ tests/unit/persistence/test_mapper_values.py::test_two_values_in_one_graph_are_r
 tests/unit/persistence/test_outbox_unit.py::test_an_empty_tenant_has_no_pending_activity,requirement,rp-package-boundaries,A session's concerns live in their own modules behind one face,,high,marker
 tests/unit/persistence/test_page_request.py::test_anything_but_paging_is_refused,requirement,rp-service-api,Listings are filtered and paged,,medium,marker
 tests/unit/persistence/test_page_request.py::test_paging_is_taken,requirement,rp-service-api,Listings are filtered and paged,,medium,marker
+tests/unit/persistence/test_query_builders_hostile_iri.py::test_a_hostile_cursor_root_stays_one_literal,requirement,rp-aggregate-store,SPARQL is never built by concatenating input,,high,marker
+tests/unit/persistence/test_query_builders_hostile_iri.py::test_a_hostile_iri_is_refused_in_every_slot_of_a_builder,requirement,rp-aggregate-store,SPARQL is never built by concatenating input,,high,marker
 tests/unit/persistence/test_query_within.py::test_a_construct_answers_turtle_that_parses_to_the_graph,capability,rp-sparql-surface,,,medium,marker
 tests/unit/persistence/test_query_within.py::test_an_answer_past_max_bytes_is_refused,capability,rp-sparql-surface,,,medium,marker
 tests/unit/persistence/test_query_within.py::test_an_empty_graph_list_is_refused_before_any_work,capability,rp-sparql-surface,,,medium,marker

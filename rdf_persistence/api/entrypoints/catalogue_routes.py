@@ -75,7 +75,7 @@ def accepted_aggregate_listing_type(accept: str | None, *, summary: bool) -> str
 class _SummaryRead:
     """What a summary read of a listing needs, checked once for the request (D-18, RISK-9)."""
 
-    def __init__(  # noqa: PLR0913 - the kit, the class, the caller and its access, what was asked, the plan
+    def __init__(  # noqa: PLR0913 -- the kit, the class, the caller and its access, what was asked, the plan
         self,
         kit: ServiceKit,
         cls: ClassDefinition,
@@ -112,7 +112,7 @@ class _SummaryRead:
         )
 
 
-async def summary_listing(  # noqa: PLR0913 - the kit, the class, the caller and its access, what was asked, the plan
+async def summary_listing(  # noqa: PLR0913 -- the kit, the class, the caller and its access, what was asked, the plan
     kit: ServiceKit,
     cls: ClassDefinition,
     caller: VerifiedCaller,
@@ -181,7 +181,7 @@ async def ndjson_lines(
         raise
 
 
-async def stream_listing(  # noqa: PLR0913 - the request, the kit, the class, the caller and its access, what was asked, the plan
+async def stream_listing(  # noqa: PLR0913 -- the request, the kit, the class, the caller and its access, what was asked, the plan
     request: Request,
     kit: ServiceKit,
     cls: ClassDefinition,

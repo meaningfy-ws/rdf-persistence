@@ -60,7 +60,7 @@ class FileWrite:
             raise InvalidBody(f"a new {cls.name} cannot name its parts, found {min(named)}")
         return graph, references
 
-    async def add(  # noqa: PLR0913 - the aggregate's place, what to write and the caller's guard
+    async def add(  # noqa: PLR0913 -- the aggregate's place, what to write and the caller's guard
         self,
         tenant: str,
         principal: Principal,
@@ -86,7 +86,7 @@ class FileWrite:
                 await require_references(tx, tenant, references)
             return await session.get_graph(iri), set()
 
-    async def replace(  # noqa: PLR0913 - the aggregate's place, what to write and the caller's guard
+    async def replace(  # noqa: PLR0913 -- the aggregate's place, what to write and the caller's guard
         self,
         tenant: str,
         principal: Principal,
@@ -134,7 +134,7 @@ class FileWrite:
                     await require_references(tx, tenant, references)
             return await session.get_graph(iri), old - await session.named_file_keys(old)
 
-    async def change_document(  # noqa: PLR0913 - the aggregate's place, the document and the caller's guard
+    async def change_document(  # noqa: PLR0913 -- the aggregate's place, the document and the caller's guard
         self,
         tenant: str,
         principal: Principal,
@@ -166,7 +166,7 @@ class FileWrite:
         )
         return stored
 
-    async def _parsed(  # noqa: PLR0913 - the aggregate's place, the document and the service's values
+    async def _parsed(  # noqa: PLR0913 -- the aggregate's place, the document and the service's values
         self,
         tenant: str,
         kind: ClassDefinition,
@@ -212,7 +212,7 @@ class FileWrite:
         kept = [*(v.predicate(slot) for slot in SERVICE_SLOTS), v.FILE_KEY]
         return cast(list[Triple], [(root, p, o) for p in kept for o in stored.objects(root, p)])
 
-    def service_values(  # noqa: PLR0913 - the six values the service sets
+    def service_values(  # noqa: PLR0913 -- the six values the service sets
         self,
         iri: str,
         principal: Principal,

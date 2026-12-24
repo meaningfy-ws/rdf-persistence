@@ -73,13 +73,13 @@ def base_model_module(*, toolkit: bool) -> str:
     return toolkit_base_module() if toolkit else public_package()
 
 
-class RpBaseModel(PydanticBaseModel):
+class RpBaseModel(PydanticBaseModel):  # type: ignore[misc, unused-ignore]  # -- LinkML is untyped
     """The base-model template's data, plus the module ``RpModel`` is imported from."""
 
     module: str = ""
 
 
-class RpModule(PydanticModule):
+class RpModule(PydanticModule):  # type: ignore[misc, unused-ignore]  # -- LinkML is untyped
     """The module template's data, plus the imports a module of a cycle makes for the type checker only (PD-5)."""
 
     deferred: Imports | None = None

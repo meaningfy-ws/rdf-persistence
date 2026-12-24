@@ -65,7 +65,7 @@ def settings_from_env[M: BaseModel](
 def _lower_cased(environ: Mapping[str, str] | None) -> dict[str, str]:
     """The variables, named in lower case as the settings source looks them up."""
     # The one place the toolkit reads the process environment, and only when the consumer asks.
-    given = os.environ if environ is None else environ  # noqa: TID251
+    given = os.environ if environ is None else environ  # noqa: TID251 -- opt-in read of the process environment (above)
     return {name.lower(): value for name, value in given.items()}
 
 

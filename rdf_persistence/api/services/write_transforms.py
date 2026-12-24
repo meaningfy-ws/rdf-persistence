@@ -2,6 +2,7 @@
 
 import json
 from collections.abc import Callable
+from typing import Any
 
 from linkml_runtime.linkml_model.meta import ClassDefinition
 from pydantic import BaseModel
@@ -86,7 +87,7 @@ class WriteTransforms:
         media_type: str,
         *,
         creating: bool,
-    ) -> dict:
+    ) -> dict[str, Any]:
         """The plain JSON body of a write: JSON as sent, JSON-LD framed as a read gives it (DEC-7)."""
         if media_type == JSON_LD:
             return await self._documents.framed_body(

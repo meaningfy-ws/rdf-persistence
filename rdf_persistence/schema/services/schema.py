@@ -4,6 +4,7 @@ from collections.abc import Iterator
 from copy import deepcopy
 from importlib import resources
 from pathlib import Path
+from typing import Any
 
 import yaml
 from linkml_runtime.linkml_model.meta import ClassDefinition, SchemaDefinition, SlotDefinition
@@ -210,7 +211,7 @@ def merge_slot_usage_annotations(view: SchemaView) -> None:
     nearest last, then its own: a usage overrides a key and never drops one. A module is copied
     before it changes; the loaded module may be shared.
     """
-    merged: dict[str, dict[tuple[str, str], dict]] = {}
+    merged: dict[str, dict[tuple[str, str], dict[str, Any]]] = {}
     for key, module in view.schema_map.items():
         for cls in module.classes.values():
             for name, usage in cls.slot_usage.items():
@@ -230,7 +231,7 @@ def merge_slot_usage_annotations(view: SchemaView) -> None:
         view.set_modified()
 
 
-def _annotations(slot: SlotDefinition | None) -> dict:
+def _annotations(slot: SlotDefinition | None) -> dict[str, Any]:
     """The annotations of ``slot`` by tag; a slot read from a file holds a dict, a changed one a ``JsonObj``."""
     annotations = getattr(slot, "annotations", None) or {}
     return dict(annotations if isinstance(annotations, dict) else items(annotations))
