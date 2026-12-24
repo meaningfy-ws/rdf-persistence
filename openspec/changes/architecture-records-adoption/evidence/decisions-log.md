@@ -11,3 +11,21 @@
 2026-12-24 · DEC-4 · changed by the owner: stages 1 and 2 start before `assurance-retrofit` is archived, 3 and 4 wait; `starts_after` emptied in `roadmap.yaml` · owner: "Then implement ASAP"
 2026-12-24 · DEC-6 · lead decision by recommendation, the owner may overturn it: Semgrep gates the packages, reports on the tests · the 1,519 test findings are outside the shaped triage
 2026-12-24 · DEC-7 · owner: need owners and reader name marked assumed until stage 4; the gate passes at 8.7/10 or more · "Yes: mark as assumed, merge at 8.7 or more"
+
+## Delivery decisions
+
+- D-15 · stage 1 · the adversarial tester runs on task 1.1: the docs checks are a gate, and a silent no-op in them is the risk D-2 names; the coordinator's task asks for a tester. Undo: drop its tests.
+- D-16 · stage 1 · builders use no Serena: the session's Serena project is another worktree. Undo: activate the stage worktree.
+- D-17 · stage 1 · no reindex or impact at stage start: `tasks.md` carries each task's impact lines; `detect_changes` runs once before `make check-all`. Undo: run `make reindex-graph` and `impact`.
+- D-18 · stage 1 · tasks 1.5 to 1.9 are one commit: they share the nav, `llms.txt` and the overview. Undo: none needed.
+- D-19 · stage 1 · the `specs` row of `artefacts.csv` stays as the template has it, though its `derived_from` names `use-case-files`, which has no row here; stage 3 settles it when it wires `check-artefacts`. Undo: drop the row.
+- Under the floor · stage 1 · `check_docs.py` does not follow a module-prefixed `include::` (`ROOT:partial$…`), before or after this stage; no page uses the form. Tester, task 1.1.
+- D-21 · stage 1 · checker: the stage does touch a security surface, the copied `scripts/quality/` run subprocesses and `external_sources.py` downloads from a URL. No attack tests are written for them: they are byte copies of skillery 5.1.0 and no target runs them until stage 3. Undo: brief a tester on them.
+- Follow-up issue for every finding under the floor, all stages: #1235.
+- D-20 · stage 1 · accepted Critical from the review: the needs, decision and risk rows moved from pages into `architecture/modules/architecture/examples/*.csv`, which the consumer-term check does not read; the check reads them too. Undo: revert the fix commit.
+- Under the floor · stage 1 · `test_no_old_module_paths.py` scans only `docs/`, not `architecture/`, for named test paths. Review.
+- Under the floor · stage 1 · the overview's `:page-checked:` did not move though sections were added. Review.
+- Under the floor · stage 1 · `decisions/index.adoc` links the overview through its own old address (`xref:ROOT:architecture/index.adoc#decisions-taken`). Review.
+- Under the floor · stage 1 · module `architecture` and `ROOT`'s `architecture/` folder publish into one URL folder; a page of the same name would collide and no check sees it. Review.
+- Under the floor · stage 1 · `tests/changed.py` maps no test to a change under `architecture/` (it falls back to the fast lane). Review.
+- Under the floor · stage 1 · `check_docs.py` skips an `xref:` that names its own component (`xref:rdf-persistence:…`), before or after this stage; no page uses the form. Tester, task 1.1.
