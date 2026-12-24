@@ -88,9 +88,6 @@ from rdf_persistence.collaboration.domain.generated.rp_discussion import (
 from rdf_persistence.collaboration.domain.generated.rp_discussion import (
     TextQuoteSelector as TextQuoteSelector,
 )
-from rdf_persistence.collaboration.domain.generated.rp_prefixes import (
-    PrefixDeclaration as PrefixDeclaration,
-)
 from rdf_persistence.collaboration.domain.generated.rp_workflow import (
     Assignment as Assignment,
 )
@@ -278,6 +275,9 @@ from rdf_persistence.files.domain.generated.rp_files import (
 )
 from rdf_persistence.files.domain.generated.rp_files import (
     StoredFile as StoredFile,
+)
+from rdf_persistence.prefixes.domain.generated.rp_prefixes import (
+    PrefixDeclaration as PrefixDeclaration,
 )
 from rdf_persistence.provenance.domain.generated.rp_provenance import (
     Activity as Activity,

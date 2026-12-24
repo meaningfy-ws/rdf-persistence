@@ -27,6 +27,7 @@ TURNED_ON: frozenset[str] = frozenset(
         "access",
         "tenancy",
         "events",
+        "prefixes",
         "collaboration",
         "messaging",
         "api",
@@ -264,6 +265,7 @@ LAYOUT: tuple[Move, ...] = (
     ),
     *_rows("events", "services", "events", "event_hub", "event_stream", "relay"),
     *_rows("events", "adapters", "redis_events", created=("ports",)),
+    *_rows("prefixes", "domain", created=("generated",)),
     *_rows("collaboration", "domain", created=("generated",)),
     *_rows(
         "collaboration",

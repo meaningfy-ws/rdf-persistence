@@ -1028,18 +1028,6 @@ The metamodel class: xref:reference/models.adoc#rp_PostReply[]
 The activity of posting a reply to a comment: a post of a comment that also names the comment it answers.
 ....
 
-[#api-PrefixDeclaration]
-==== PrefixDeclaration
-
-class
-
-The metamodel class: xref:reference/models.adoc#rp_PrefixDeclaration[]
-
-
-....
-One prefix of the tenant and the namespace it stands for. A prefix is declared at most once per tenant; several prefixes may share a namespace. The rules of form hold here, not on the slots, so a served request body that reuses the slots refuses nothing by pattern.
-....
-
 [#api-PrefixEntry]
 ==== PrefixEntry
 
@@ -3094,6 +3082,20 @@ removes every root passed to ``remove``, in one session transaction: all or noth
 The held objects keep the tracking they were read with. A commit of more than ``max_roots``
 roots is refused (``CommitTooLarge``); ``commit(batches=True)`` takes it in several transactions.
 ``max_roots`` is the mapper's.
+....
+
+=== prefixes
+
+[#api-PrefixDeclaration]
+==== PrefixDeclaration
+
+class
+
+The metamodel class: xref:reference/models.adoc#rp_PrefixDeclaration[]
+
+
+....
+One prefix of the tenant and the namespace it stands for. A prefix is declared at most once per tenant; several prefixes may share a namespace. The rules of form hold here, not on the slots, so a served request body that reuses the slots refuses nothing by pattern.
 ....
 
 === provenance

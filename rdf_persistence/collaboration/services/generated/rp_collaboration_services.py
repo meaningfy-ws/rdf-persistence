@@ -27,7 +27,6 @@ from pydantic import (
     field_validator,
     model_serializer
 )
-from rdf_persistence.collaboration.domain.generated.rp_prefixes import PrefixDeclaration
 from rdf_persistence.core.domain.generated.rp_core import (
     AggregateKey,
     AggregateRoot,
@@ -46,6 +45,7 @@ from rdf_persistence.core.domain.generated.rp_core import (
     UniqueScope,
     WritesKind
 )
+from rdf_persistence.prefixes.domain.generated.rp_prefixes import PrefixDeclaration
 from rdf_persistence.provenance.domain.generated.rp_provenance import (
     Activity,
     Add,
