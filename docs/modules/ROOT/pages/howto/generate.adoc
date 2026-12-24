@@ -1,7 +1,7 @@
 = Generate the code
 :description: The rp-generate manual: the [tool.rp-generate] entries, what it writes where, --check, exit codes, several targets and the command-line options.
 :page-quadrant: how-to
-:page-checked: 2026-12-21
+:page-checked: 2026-12-24
 :page-aliases: user-manual/generate.adoc
 
 _How do I turn the model into code?_
@@ -118,8 +118,8 @@ xref:architecture/generation.adoc#hard-check[The hard check].
 |one file per module the target owns, `index.ts`; a family type for each served class with subclasses (below); a module another target writes as TypeScript is imported from that target's folder; in a project with several TypeScript entries, the metamodel modules that have classes or enums and `rp_service.ts` only in the entry with `toolkit-typescript`
 |the TypeScript types
 |`typescript`, when the entry sets `typescript-client = true`; the folder `typescript-client` names, when it is a path
-|`rp_client.ts`
-|the typed client's runtime over openapi-fetch (xref:reference/typescript.adoc[The generated TypeScript]); the key needs `typescript` on the entry and, with several TypeScript entries, goes on the one with `toolkit-typescript`; how to use it is in xref:howto/typescript-client.adoc[Call the service from TypeScript]
+|`rp_client.ts`, `rp_client_fake.ts`
+|the typed client's runtime over openapi-fetch and its fake for tests (xref:reference/typescript.adoc[The generated TypeScript]); the key needs `typescript` on the entry and, with several TypeScript entries, goes on the one with `toolkit-typescript`; how to use it is in xref:howto/typescript-client.adoc[Call the service from TypeScript]
 |beside `rp_client.ts`, when the entry sets `react-layer = true`
 |the folder `rp_react/`
 |the React layer, the same files for every model (xref:reference/typescript.adoc#react[rp_react/ and the `react-layer` key]); the key needs `typescript-client` on the same entry; how to build an app on it is in xref:howto/react-layer.adoc[Build a React application on the layer]
@@ -130,7 +130,7 @@ xref:architecture/generation.adoc#hard-check[The hard check].
 |one `.mmd` file per module, and one `workflows/<workflow_name>.mmd` state diagram per workflow
 |the Mermaid class and state diagrams
 |`docs`
-|one `<module>.adoc` per module that defines a class or an enum
+|one `<module>.adoc` per module that defines a class or an enum, or carries the roles table
 |the model reference fragments (<<reference>>)
 |===
 
@@ -141,7 +141,7 @@ xref:architecture/generation.adoc#hard-check[The hard check].
 `rp_collaboration_services.yaml` of `collaboration`, `rp_prefixes_services.yaml` of `prefixes` and
 `rp_api_entrypoints.yaml` of `api`), among them the API's wire types (`TenantCreate`, `TenantSummary`, `LabelUpdate`, `GrantSet`, `Page`,
 `Migration`, `MigrationStep`, `EventEnvelope`, `Referrer` and `Problem`). The module names
-`rp_service`, `rp_client` and `rp_react` and the names of the classes and enums of the served schemas are reserved
+`rp_service`, `rp_client`, `rp_client_fake` and `rp_react`, the names of the served schemas and the names of their classes and enums are reserved
 when a target renders TypeScript: a schema that uses one is refused, naming the clash. What each
 file holds, and the extension that renders it, is in
 xref:architecture/generation.adoc#extensions[Generated artefacts, extensions and where they go].
@@ -253,7 +253,7 @@ file of the same kind, the run fails and names both, as before.
 == Include the reference
 
 Set `docs` to a folder and `rp-generate` writes the model as reference text: one `<module>.adoc`
-for each module of the target that defines a class or an enum. A page of yours includes the
+for each module of the target that defines a class or an enum, or carries the roles table. A page of yours includes the
 fragments, so the reference is never typed by hand and the next generation updates it.
 
 [source,toml]
@@ -373,7 +373,7 @@ modules; split them into targets as above:
 models/library.yaml: boundary check: [target_kind] generates technical modules export beside domain ones: a target generates one kind
 ----
 
-Two limits:
+Three limits:
 
 * A technical model cannot use a class of your domain target, so one that holds a domain value
   stays in the domain target's folder.
@@ -393,7 +393,7 @@ of them, before it writes anything, and under `--check` too: an expanded IRI nam
 the project (rule `project_iri`). It refuses two classes or enums on one IRI, a class or enum and a
 slot or enum value (`meaning`) on one IRI, a slot and an enum value on one IRI, and slots of two
 ranges on one IRI. It holds inside one target as well, so two classes on one `class_uri` are
-refused. Two slots of different names on one IRI with one range pass, as a property named twice;
+refused (a toolkit class and the class that extends it with `rp_extends` count as one). Two slots of different names on one IRI with one range pass, as a property named twice;
 inside one target the hard check's `slot_iri` rule still refuses them. A slot without a `range`
 takes its own module's `default_range`, so give a slot that several roots import a range of its
 own. A schema that several targets import counts once, `technical` schemas are not compared, and
