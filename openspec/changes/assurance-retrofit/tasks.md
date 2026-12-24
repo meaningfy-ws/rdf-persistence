@@ -6,24 +6,24 @@ files; a task that adds a `spec` marker runs `make scenario-map`. No task edits 
 
 ## 1. Tier and the commit invariant
 
-- [ ] 1.1 Declare the tier with its two overrides · DEC-1 · DEC-10 · small 0
+- [x] 1.1 Declare the tier with its two overrides · DEC-1 · DEC-10 · small 0
   Files: `quality-profile.toml`
   Steps: `archetype = "library"`, `tier = "critical"`; override `contracts` to `advisory` (reason:
   until this change's contracts land) and `port-contract-tests` to `off` (reason: the check reads
   `abc.ABC` ports only, ours are Protocols; a local test replaces it), each with its `decision`.
   Done when: `python3 -I -c "import tomllib; tomllib.load(open('quality-profile.toml','rb'))"` passes.
-- [ ] 1.2 Add `icontract` as a runtime dependency · DEC-3 · small 1
+- [x] 1.2 Add `icontract` as a runtime dependency · DEC-3 · small 1
   Files: `pyproject.toml`
   Steps: add `icontract==2.7.3` to `dependencies`; the lead runs `uv sync`.
   Done when: `make check-architecture check-quality` pass.
-- [ ] 1.3 Require of each collected change the guard of the version read · INV-1 · DEC-11 · small 20
+- [x] 1.3 Require of each collected change the guard of the version read · INV-1 · DEC-11 · small 20
   Files: `rdf_persistence/persistence/services/commit_state.py`, `tests/unit/persistence/test_inv_1_commit.py`
   Steps: test first: `Ledger.collect` with a guard of another version raises `ViolationError`
   naming INV-1; then move the body to `_keep` and add the precondition on `collect` (DEC-15).
   Keep: every existing commit test.
   Impact: `Ledger.collect` LOW, 2 direct (`collect_write`, `Transaction._collect_removal`).
   Done when: the test passes and `uv run pytest tests/unit/persistence` is green.
-- [ ] 1.4 Prove that a batch with a stale or taken root changes nothing · INV-1 · DEC-4 · small 0
+- [x] 1.4 Prove that a batch with a stale or taken root changes nothing · INV-1 · DEC-4 · small 0
   Files: `tests/unit/persistence/test_inv_1_commit.py`
   Steps: a property over batches of add, replace and remove on `FakeStore` with at most one stale
   or taken root (`Conflict`, store unchanged; with none, all applied); a test that changes a
