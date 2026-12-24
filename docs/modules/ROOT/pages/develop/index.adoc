@@ -1,7 +1,7 @@
 = Working on the library
 :description: How to change rdf-persistence itself: the package layout, the Make targets, hand-written types, container tests, how long the checks take, releases and what to run before a PR.
 :page-quadrant: reference
-:page-checked: 2026-12-21
+:page-checked: 2026-12-24
 
 This page is for developers changing rdf-persistence itself. To set up a machine (uv, pre-commit,
 Docker), follow `INSTALL.md` at the repository root. Changing the generator or the toolkit's own
@@ -26,7 +26,7 @@ types are allowed only where a field holds a run-time object LinkML cannot expre
 [cols="2,4",options="header"]
 |===
 |Path |What it holds
-|`rdf_persistence/model/` |The metamodel schemas (`rp_core.yaml`, `rp_annotations.yaml`, `rp_provenance.yaml`, `rp_access.yaml`, `rp_tenancy.yaml`, `rp_files.yaml`, `rp_collections.yaml`, `rp_discussion.yaml`, `rp_workflow.yaml`, imported together by `rp.yaml`, and `rp_collaboration.yaml`, the root of the collaboration target, which `rp.yaml` does not import; xref:reference/models.adoc[Models]), flat, and `technical/<theme>/rp_<theme>_<layer>.yaml` (or `rp_<theme>_settings.yaml` / `rp_<theme>_templates.yaml` for a non-served group), the schemas of the technical models (`core`, `iris`, `schema`, `persistence`, `migrations`, `access`, `tenancy`, `events`, `prefixes`, `collaboration`, `api`), with `technical/testkit/rp_testkit.yaml`
+|`rdf_persistence/model/` |The metamodel schemas (`rp_core.yaml`, `rp_annotations.yaml`, `rp_provenance.yaml`, `rp_access.yaml`, `rp_tenancy.yaml`, `rp_files.yaml`, `rp_collections.yaml`, `rp_discussion.yaml`, `rp_prefixes.yaml`, `rp_workflow.yaml`, imported together by `rp.yaml`, and `rp_collaboration.yaml`, the root of the collaboration target, which `rp.yaml` does not import; xref:reference/models.adoc[Models]), flat, and `technical/<theme>/rp_<theme>_<layer>.yaml` (or `rp_<theme>_settings.yaml` / `rp_<theme>_templates.yaml` for a non-served group), the schemas of the technical models (`core`, `iris`, `schema`, `persistence`, `migrations`, `access`, `tenancy`, `events`, `prefixes`, `collaboration`, `api`), with `technical/testkit/rp_testkit.yaml`
 |`rdf_persistence/<theme>/<layer>/` |The hand-written modules: fourteen themes, each with the layers it needs (`domain`, `services`, `adapters`, `entrypoints`); which module sits where is in xref:architecture/index.adoc#themes[Where a module lives].
 |`rdf_persistence/core/domain/generated/` |`rp_core` and `rp_annotations`, and the combined shapes, context and frames of every domain module; the other domain classes are in their theme's `domain/generated/`
 |`rdf_persistence/<theme>/<layer>/generated/`, `testkit/generated/` |The generated technical models, each in the highest layer every user may import, in the lowest theme that uses it: for example `HttpSettings` and `LogContext` in `core/adapters/generated/`, the IRI settings and policy in `iris/services/generated/`, the wire shapes in `access/adapters/generated/` and `persistence/adapters/generated/`, the API's bodies and `ToolkitSettings` in `api/entrypoints/generated/`, the testkit's records in `testkit/generated/`. The full list: xref:architecture/generation.adoc#kinds[Two kinds of model]
@@ -83,7 +83,7 @@ xref:develop/testing.adoc#slow[the testing checklist].
 |`make test-generator` |Run the generator's unit, feature and integration tests of `tests/generator/` in parallel, without containers; fails under 80 % coverage of `rdf_persistence_generation`; needs Node 22 for the `tsc` test, which the nightly job `test-generator` sets up
 |`make test-perf` |Run the wall-clock budget tests alone (needs Docker); not part of `check-all` or CI
 |`make scenario-map` |Generate `tests/audit/scenario-map.csv` from the `spec` markers of the collected tests (see xref:develop/testing.adoc#mapping[Mapping a test]) and write it; never edit the file by hand. A test with no marker of its own takes its module's default; a test with neither has no row. It lists the tests that have no row (exit 1 while some are unmapped), writes nothing and exits 5 when a marker is malformed, and keeps the map when the collection fails (2) or too many ids would lose every row (3)
-|`make mutation` |Mutate the domain layer of every theme (`rdf_persistence/*/domain/*`, without `generated`), `iris/services/iris.py` and `tenancy/services/tenant_move.py` (`mutmut`, selection in `setup.cfg`: `tests/unit/core`, `tests/unit/files`, `tests/unit/iris` and `tests/unit/tenancy/test_tenant_move.py`) and print the killed, survived and untested counts; slow, not part of `check-all` or CI
+|`make mutation` |Mutate the domain layer of every theme (`rdf_persistence/*/domain/*`, without `generated`), the `iris` services (`iris`, `iri_policy`, `iri_templates`, `iri_minter`, `iri_reader`, `iri_checks`) and `tenancy/services/tenant_move.py` (`mutmut`, selection in `setup.cfg`: `tests/unit/core`, `tests/unit/files`, `tests/unit/iris` and `tests/unit/tenancy/test_tenant_move.py`) and print the killed, survived and untested counts; slow, not part of `check-all` or CI
 |`make test-containers` |Run the integration and e2e tests against Fuseki, Garage, Zitadel and Redis (needs Docker); local only, not in CI
 |`make fuseki-image` |Load the Fuseki test image from `temp/fuseki-image.tar`; build it and save the tar first when the tar is missing or older than `fuseki/` or `compose.yaml`
 |`make format`, `make format-check` |Format the code with Ruff, or only check it (`check-quality` runs the check)
@@ -159,7 +159,7 @@ comes later.
 |`selection_data restore` copies the green seed of the same commit and packages from `~/.cache/meaningfy/seeds/`. Without a cached copy the seed runs as before: the seed of 2026-11-28 ran 11,918 tests in 13 min 27 s.
 
 |Freshness check of the pytest session |– |About 0.8 to 2.3 s per project under load when it runs (a session checks two projects, so about twice that); nothing when its snapshot is unchanged |2026-11-28, test-time-cuts stage 1
-|The plugin skips the check when no file it reads changed (`.pytest_cache/rp-freshness.json`); `make check-freshness` always runs it in full. Measurements: `openspec/changes/test-time-cuts/evidence/freshness.md`.
+|The plugin skips the check when no file it reads changed (`.pytest_cache/rp-freshness.json`); `make check-freshness` always runs it in full. Measurements: `openspec/changes/archive/2026-11-29-test-time-cuts/evidence/freshness.md`.
 
 |`make check-all` |10,294 (5 xfailed) |17 min 0 s, of which ≈ 10 min queued; the three lanes ran 3 min 48 s, 45 s and 1 min 46 s on 17 workers |2026-11-25, agent-test-control stage 1
 |Unit 8415 (96.50 %), feature 99 (69.73 %), generator 1780 (96.95 %), with the memory release on; each lane waited in the queue behind the lead's seed and measurements, the machine at load ≈ 20.

@@ -10,3 +10,10 @@
 - 2026-12-23 · closing round · answered
 - 2026-12-23 · merge · the plan PR merges once the gate passes · the owner: "I'm fine to merge is they are shaped or planned"
 - 2026-12-23 · merge threshold · a logged gate of 8.7/10 or more · the owner: "I'm okay with 8.7"; run 4 scored 9.1
+
+## Delivery decisions
+
+- 2026-12-24 · D-1 · stage 1 moves `Assignable`'s block in the TypeScript golden `rp_service.ts` (after `History`), against DEC-8 and INV-2's "byte-identical": the file follows `SERVED_SCHEMAS`, and `Assignable` stays in collaboration's schema until 2.5. No type text changes; 2.5 refreshes it back; the three stages ship in one release. Undo: `make refresh-served-golden` after 2.5
+- 2026-12-24 · D-2 · task 1.1 also repoints `member_sources.py` and `tests/feature/test_anchored_comments.py`, which its file list missed; stage 3 must place `member_sources.py`, which D-1 of the design does not list
+- 2026-12-24 · D-3 · tasks 1.2 to 1.4 were built in one child worktree and fast-forwarded into the stage branch, with no task PR; the stage PR shows every commit. Undo: none needed
+- 2026-12-24 · D-4 · findings below Critical are listed in [#1232](https://github.com/meaningfy-ws/rdf-persistence/issues/1232); the tester's three failing guard cases were deleted
