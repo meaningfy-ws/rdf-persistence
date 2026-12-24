@@ -1,0 +1,3 @@
+# The architecture module of the docs component: title, attributes and nav are in docs/antora.yml.
+name: rdf-persistence
+version: '~'

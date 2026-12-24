@@ -40,7 +40,7 @@ list are in `AGENTS.md`, principle 1). The generator, `rdf_persistence_generatio
 library never imports. Consumers import only from
 `rdf_persistence` (and `rdf_persistence.testkit` in tests). `make check-architecture` enforces this
 with import-linter; the full layer map, with what each layer holds and exports, is in the
-[architecture overview](docs/modules/ROOT/pages/architecture/index.adoc#public-api).
+[architecture overview](architecture/modules/architecture/pages/index.adoc#public-api).
 
 ## Testing expectations
 

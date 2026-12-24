@@ -8,6 +8,8 @@ import re
 from pathlib import Path
 
 ROOT_PAGES = "docs/modules/ROOT/pages"
+ARCHITECTURE = "architecture"
+ARCHITECTURE_PAGES = "architecture/modules/architecture/pages"
 NAV = "docs/modules/ROOT/nav.adoc"
 READ_FIRST = (
     "for-agents.adoc",
@@ -23,16 +25,23 @@ DESCRIPTION = re.compile(r"^:description:\s*(?P<text>.+?)\s*$", re.MULTILINE)
 INTRO = (
     "Links are relative to the repository root at the release you read.",
     "`include::partial$X[]` is `docs/modules/ROOT/partials/X`; `example$X` is "
-    "`docs/modules/ROOT/examples/X`.",
+    "`docs/modules/ROOT/examples/X`. On a page under `architecture/`, `example$X` is "
+    "`architecture/modules/architecture/examples/X`.",
 )
 
 
-def description(root: Path, path: str) -> str:
-    """The `:description:` of the page at `path` (relative to the pages folder)."""
-    page = root / ROOT_PAGES / path
-    found = DESCRIPTION.search(page.read_text())
+def _page(target: str) -> str:
+    """The repository path of the page a nav xref names, `ROOT` when it names no module."""
+    module, _, path = target.rpartition(":")
+    pages = ARCHITECTURE_PAGES if module == ARCHITECTURE else ROOT_PAGES
+    return f"{pages}/{path}"
+
+
+def description(root: Path, target: str) -> str:
+    """The `:description:` of the page the xref `target` names."""
+    found = DESCRIPTION.search((root / _page(target)).read_text())
     if not found:
-        raise ValueError(f"the page {path} has no :description: line, which llms.txt needs")
+        raise ValueError(f"the page {target} has no :description: line, which llms.txt needs")
     return found["text"]
 
 
@@ -52,7 +61,7 @@ def nav_sections(root: Path) -> list[tuple[str, list[tuple[str, str]]]]:
 
 def _line(root: Path, label: str, target: str) -> str:
     path = target.split("#")[0]
-    return f"- [{label}]({ROOT_PAGES}/{target}): {description(root, path)}"
+    return f"- [{label}]({_page(target)}): {description(root, path)}"
 
 
 def llms_index(root: Path, read_first: tuple[str, ...] = READ_FIRST) -> str:
