@@ -112,9 +112,8 @@ RISK-6 end with this change and get no row.
 
 ### D-13 Stages 3 and 4 are held by the hand-over
 `roadmap.yaml` lists no `starts_after`, or stages 1 and 2 could not start (DEC-4). The queue offers a
-started EPIC's next task whatever `starts_after` says, so restoring it later would hold nothing. The
-lead precheck skips an EPIC whose `handover.md` `## Open` is not `none`: the close of stages 1 and 2
-writes the wait there, and stage 3 checks the archive itself (`tasks.md`, stage 3).
+started EPIC's next task whatever `starts_after` says, so restoring it later would hold nothing.
+`tasks.md`, stage 3, states the two steps that hold it instead.
 
 ## With `assurance-retrofit`
 

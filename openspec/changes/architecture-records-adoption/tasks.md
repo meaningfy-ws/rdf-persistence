@@ -16,7 +16,9 @@ tests.audit.refresh_map`, generated).
   Steps: test first, on a temporary tree: a broken `architecture:` anchor, a consumer term, a page
   without a quadrant and a page missing from the nav, each in the new module, are reported; a
   `:page-aliases: ROOT:x.adoc` resolves a link to `x.adoc`; mark the anchor and term tests with the
-  two scenarios of "The docs checks cover the architecture module"; then read both modules.
+  two scenarios of "The docs checks cover the architecture module"; an `include::` in the new module
+  naming a missing file is reported too (`check_includes` resolves against the page's own module);
+  then read both modules.
   Keep: every existing case of the file.
   Impact: `pages`, `rel`, `check_links` are used by this script and its test only.
   Done when: `uv run pytest tests/unit/tooling/test_check_docs.py` and `make check-docs` pass.
@@ -30,10 +32,11 @@ tests.audit.refresh_map`, generated).
 - [ ] 1.3 Add the module to the site · D-1 · *sweep* · small 25
   Files: `architecture/antora.yml`, `architecture/modules/architecture/pages/index.adoc` (stub),
   `docs/modules/ROOT/nav.adoc`, `docs/antora-playbook.yml`, `docs/antora-playbook.local.yml`,
-  `.github/workflows/docs.yaml`
-  Steps: [Move an existing project](https://github.com/meaningfy-ws/skillery/blob/v5.1.0/docs/bundles/meaningfy-building/architecture-records.md#move-an-existing-project);
-  `start_paths: [docs, architecture]`; add
-  `architecture/**` to the docs workflow's paths.
+  `.github/workflows/docs.yaml`, `llms.txt`
+  Steps: these only: `architecture/antora.yml` names the same component as `docs/antora.yml`;
+  `start_paths: [docs, architecture]` in both playbooks; `architecture/**` in the docs workflow's
+  paths; the stub carries `:description:`, `:page-quadrant:` and `:page-checked:`; add it to the nav
+  and run `make docs-reference`. No scaffold run, no page moves here.
   Done when: `make build-docs check-docs` pass.
 - [ ] 1.4 Move the overview and the ADRs, with aliases · D-1 · DEC-2 · *sweep* · small 30
   Files: `docs/modules/ROOT/pages/architecture/index.adoc` to
@@ -53,11 +56,12 @@ tests.audit.refresh_map`, generated).
   `architecture/modules/architecture/examples/{artefacts,components,contracts,decisions,drivers,nodes,risks,rules,stakeholders}.csv`
   (the template's header line only, its draft rows dropped), `architecture/use-cases/.gitkeep`,
   `architecture/modules/architecture/pages/decisions/adr-0001-record-architecture-decisions.adoc`,
-  `docs/modules/ROOT/nav.adoc`
+  `docs/modules/ROOT/nav.adoc`, `llms.txt`
   Steps: run the scaffold with `--dry-run` once and copy from its templates only: the files of
   `quality/`, `assurance-tiers.tsv` and `assurance-limits.tsv` (`tiers.tsv` and `limits.tsv` of
   `skills/assurance-profile/assets/`, renamed), `setup-rubric.tsv`, and the ADR page `check-setup`
-  asks for (D-10); add that page to the nav.
+  asks for (D-10), its title without a number and with the three page headers of 1.3; add that page
+  to the nav and run `make docs-reference`.
   Done when: records check and `make check-docs` pass.
 - [ ] 1.6 Record the needs and who holds them · DEC-2 · DEC-3 · D-3 · small 25
   Files: `examples/drivers.csv`, `examples/stakeholders.csv`,
@@ -67,26 +71,30 @@ tests.audit.refresh_map`, generated).
   its stakeholder. One stakeholder (`SH-<n>`, `expectation` one sentence) per actor of
   `requirements/use-cases.adoc`. Every row: values of `design.md` D-12. Replace the needs table by
   the guide's include of the drivers rows, and include the stakeholders table.
-  Done when: records check and `make build-docs` pass, 11 driver rows.
+  Done when: records check and `make build-docs check-docs` pass, 11 driver rows.
 - [ ] 1.7 Record the decisions that outlive a change · DEC-2 · D-3 · D-10 · small 30
-  Files: `examples/decisions.csv`, `architecture/modules/architecture/pages/index.adoc`,
-  `architecture/modules/architecture/pages/decisions/index.adoc`
+  Files: `examples/decisions.csv`, `architecture/modules/architecture/pages/index.adoc`
   Steps: one `draft` row per ADR page, `ADR-0001` to `ADR-0019` for `adr-001` to `adr-019`, `title`
   the page's title, `level` and confirmation from D-12, `supersedes` empty; include
   the decisions table in the overview; keep the "Superseded decisions" and "Decisions
   taken" (O-1 to O-3) tables as prose.
-  Done when: records check and `make build-docs` pass, 19 rows, each `file` existing.
+  `file` is relative to the module's `pages/` (`decisions/adr-001-sparql-client.adoc`).
+  Done when: records check and `make build-docs check-docs` pass, 19 rows, and this prints nothing
+  (the records check skips the file of a draft row):
+  `grep -o 'decisions/[^,]*\.adoc' architecture/modules/architecture/examples/decisions.csv | while
+  read -r f; do test -f "architecture/modules/architecture/pages/$f" || echo "$f"; done`
 - [ ] 1.8 Record the components and the risks · DEC-3 · D-3 · D-5 · small 30
   Files: `examples/components.csv`, `examples/risks.csv`,
   `architecture/modules/architecture/pages/index.adoc`
   Steps: one component (`title` the folder name) per folder of `rdf_persistence/` and one for the
   generator, without a `package` (so `.importlinter` stays hand-written); the risks `RK-1` to `RK-4`
   of D-12; include both tables.
-  Done when: records check passes and `git status` shows `.importlinter` unchanged.
+  Done when: records check and `make check-docs` pass and `git status` shows `.importlinter`
+  unchanged.
 - [ ] 1.9 Register the architecture artefacts · DEC-3 · D-3 · small 30
   Files: `examples/artefacts.csv`, `architecture/modules/architecture/pages/artefacts.adoc`,
-  `docs/modules/ROOT/nav.adoc`
-  Steps: the template's rows for the artefacts that exist here; its `checks` column holds ids of
+  `docs/modules/ROOT/nav.adoc`, `llms.txt`
+  Steps: give the page the three headers of 1.3 and run `make docs-reference`; the template's rows for the artefacts that exist here; its `checks` column holds ids of
   `assurance-tiers.tsv` (`records`, `specs`, `layers`, `integrity-guard`, `fit`), not target names.
   Done when: records check and `make build-docs check-docs` pass.
 
