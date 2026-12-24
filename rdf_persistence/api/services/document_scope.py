@@ -8,6 +8,7 @@ import json
 import re
 from dataclasses import dataclass
 from pathlib import Path
+from typing import Any
 
 from linkml_runtime.linkml_model.meta import ClassDefinition, SlotDefinition
 from linkml_runtime.utils.schemaview import SchemaView
@@ -149,9 +150,9 @@ class DocumentScope:
     iris: Iris
     max_nodes: int
     folder: Path
-    frames: dict[str, dict]
-    summary_frames: dict[str, dict]
-    context: dict
+    frames: dict[str, dict[str, Any]]
+    summary_frames: dict[str, dict[str, Any]]
+    context: dict[str, Any]
     shapes: Graph
     class_of: dict[URIRef, ClassDefinition]
     slots: dict[str, dict[str, SlotDefinition]]
@@ -178,7 +179,9 @@ class DocumentScope:
         their IRIs from ``iris`` (default: the default policy). A body holds at most
         ``limits.max_document_nodes`` objects and list values (a fresh ``LimitSettings`` unless
         given); with the byte bound, that keeps one request from costing a minute."""
-        context: dict = json.loads((folder / CONTEXT_FILE).read_text(encoding="utf-8"))[CONTEXT_KEY]
+        context: dict[str, Any] = json.loads((folder / CONTEXT_FILE).read_text(encoding="utf-8"))[
+            CONTEXT_KEY
+        ]
         # warmed, so that validation in worker threads needs no parser lock
         shapes = load_warm_shapes(folder / SHAPES_FILE)
         class_of = {class_iri(view, c): c for c in view.all_classes().values()}

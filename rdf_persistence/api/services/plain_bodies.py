@@ -56,7 +56,7 @@ class PlainBodies:
         self._classes = classes
         self._doubles = DoubleValues(scope, classes)
 
-    def body_class(self, body: dict, cls: ClassDefinition) -> ClassDefinition:
+    def body_class(self, body: dict[str, Any], cls: ClassDefinition) -> ClassDefinition:
         """The class ``body`` says it is, ``cls`` or a subclass of it; ``cls`` when it names none.
 
         Raises:
@@ -73,7 +73,7 @@ class PlainBodies:
             name for name, slot in self._scope.slots[cls.name].items() if is_client_written(slot)
         )
 
-    def plain_body(self, data: bytes) -> dict:
+    def plain_body(self, data: bytes) -> dict[str, Any]:
         """The JSON object ``data`` holds, within the bound on objects and values.
 
         Raises:
@@ -89,13 +89,13 @@ class PlainBodies:
         _bound(body, self._scope.max_nodes)
         return body
 
-    def _document(self, data: bytes, media_type: str, cls: ClassDefinition) -> dict:
+    def _document(self, data: bytes, media_type: str, cls: ClassDefinition) -> dict[str, Any]:
         body = self.plain_body(data)
         if media_type == JSON_LD:
             return dict(self._doubles._double_values(body, cls.name))
         return self._plain_document(body, cls)
 
-    def _plain_document(self, body: dict, cls: ClassDefinition) -> dict:
+    def _plain_document(self, body: dict[str, Any], cls: ClassDefinition) -> dict[str, Any]:
         """A plain JSON ``body`` as a JSON-LD document: typed by the schema, read with the generated context."""
         body = {
             key: value for key, value in body.items() if key != CONTEXT_KEY
@@ -107,7 +107,7 @@ class PlainBodies:
         except RecursionError as error:
             raise InvalidBody("the body is nested too deeply") from error
 
-    def expand(self, body: dict, cls: ClassDefinition) -> Graph:
+    def expand(self, body: dict[str, Any], cls: ClassDefinition) -> Graph:
         """The triples of a plain JSON ``body`` of class ``cls``, as the router reads a JSON request.
 
         The keys are the JSON names of the class's slots; the types of the body and its owned parts
@@ -119,14 +119,16 @@ class PlainBodies:
         """
         return self._triples(self._plain_document(body, cls))
 
-    def _typed(self, node: dict, class_name: str) -> dict:
+    def _typed(self, node: dict[str, Any], class_name: str) -> dict[str, Any]:
         """``node`` with an ``@type`` on it and on every owned part below, as the schema says.
 
         A key is a slot of the class (by its JSON name), ``@id`` or the type; anything else, a compact
         or full IRI included, is refused.
         """
         slots = self._scope.slots[class_name]
-        typed: dict = {TYPE_KEY: str(self._classes._iri_of(self._scope.view.get_class(class_name)))}
+        typed: dict[str, Any] = {
+            TYPE_KEY: str(self._classes._iri_of(self._scope.view.get_class(class_name)))
+        }
         for key, value in node.items():
             if key in TYPE_KEYS:
                 typed[TYPE_KEY] = self._doubles._type_of(value, class_name)
@@ -190,7 +192,7 @@ class PlainBodies:
         return InvalidBody(f"a {class_name} has no field {key!r}")
 
     @staticmethod
-    def _triples(document: dict) -> Graph:
+    def _triples(document: dict[str, Any]) -> Graph:
         try:
             return triples_of(document)
         except RemoteContextRefused as error:
