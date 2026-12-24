@@ -102,6 +102,9 @@ The owner answered the shaping round of 2026-12-23 with "Accept all seven".
   overturn it: the Semgrep rules gate the two packages; on the tests they report only. Because: the shaped triage counted the packages, and the test findings are
   twelve times that and mostly the rules meeting test fixtures. So: fixing the test findings is not
   part of this change.
+- **DEC-7** Owner, 2026-12-24: "Yes: mark as assumed, merge at 8.7 or more". The stakeholder that
+  owns each need N-1 to N-11 and the reader's name are assumed in the PLAN (`design.md` D-14) until
+  the owner confirms them in stage 4. This PLAN passes the clarity gate at 8.7/10 or more.
 
 ## Rabbit-holes
 

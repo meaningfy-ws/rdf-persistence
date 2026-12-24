@@ -2,6 +2,7 @@ run 1, 2026-12-24, 7/10, fail
 run 2, 2026-12-24, 9/10, pass
 run 3, 2026-12-24, 8/10, fail
 run 4, 2026-12-24, 8.5/10, fail
+run 5, 2026-12-24, 8.8/10, pass
 
 Run 1: independent reader (`gate-runner`), 14 gaps; the plan attack (`plan-attacker`) ran beside it,
 12 findings, fixed in the same revision. Run 2: inline by the planner, reading only the 14 gaps. It
@@ -29,3 +30,18 @@ Run 4: a fresh independent reader, full gate. Open gaps (B: blocks a builder of 
 6. Task 1.7: a draft row's `file` is not checked, so its done-when proves nothing about it.
 7. The stage 3 hold is written both in D-13 and in `tasks.md`.
 Stage 2 has no gap.
+
+Run 5: a fresh independent reader, full gate. It passes against the owner's line for this PLAN, 8.7
+(DEC-7, "Yes: mark as assumed, merge at 8.7 or more"), and is below the skill's usual 9. Open gaps,
+none blocking; the builder of the named task settles each:
+1. Task 2.7: one silenced warning sits in `templates/pydantic/attribute.py.jinja`, so its reason
+   changes generated code; the task names no `make generate` or fixture step.
+2. Task 1.8: whether `model/` is a component, and how `depends_on` is filled.
+3. Task 1.4: links between two moved pages (`adr-002`, `adr-007`).
+4. The move takes the moved pages out of `test_no_old_module_paths.py` and `test_old_paths_gone.py`,
+   which scan `docs/` only.
+5. The ADR pages keep "Status: Accepted" while their rows are `draft`.
+6. Task 1.6: driver `title` form and `priority`; task 1.7: whether `title` keeps `ADR-nnn:`.
+7. Headers cite DEC-1 to DEC-6 although DEC-7 exists; "sweep" is used on file moves too; which
+   `artefacts.csv` rows to copy.
+8. Three internal references lack an anchor.

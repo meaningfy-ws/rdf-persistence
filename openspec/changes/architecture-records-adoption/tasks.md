@@ -61,15 +61,15 @@ tests.audit.refresh_map`, generated).
   `quality/`, `assurance-tiers.tsv` and `assurance-limits.tsv` (`tiers.tsv` and `limits.tsv` of
   `skills/assurance-profile/assets/`, renamed), `setup-rubric.tsv`, and the ADR page `check-setup`
   asks for (D-10), its title without a number and with the three page headers of 1.3; add that page
-  to the nav and run `make docs-reference`.
+  to the nav and run `make docs-reference`. `architecture/readers.txt` holds the assumed name of D-14.
   Done when: records check and `make check-docs` pass.
 - [ ] 1.6 Record the needs and who holds them · DEC-2 · DEC-3 · D-3 · small 25
   Files: `examples/drivers.csv`, `examples/stakeholders.csv`,
   `architecture/modules/architecture/pages/index.adoc`
   Steps: one driver per need N-1 to N-11 (`DR-1` to `DR-11`), the need's id kept in its title;
-  `source` is `consumer need N-<n>`, `shapes` the ADRs the need's row cites (else empty), `owned_by`
-  its stakeholder. One stakeholder (`SH-<n>`, `expectation` one sentence) per actor of
-  `requirements/use-cases.adoc`. Every row: values of `design.md` D-12. Replace the needs table by
+  `source` is `consumer need N-<n>`, `shapes` empty (no need's row cites an ADR), `owned_by` as
+  D-14 assumes. The stakeholders are `SH-1` to `SH-4` of D-14, `expectation` the actor's "Who"
+  sentence of `requirements/use-cases.adoc`. Every row: values of `design.md` D-12. Replace the needs table by
   the guide's include of the drivers rows, and include the stakeholders table.
   Done when: records check and `make build-docs check-docs` pass, 11 driver rows.
 - [ ] 1.7 Record the decisions that outlive a change · DEC-2 · D-3 · D-10 · small 30
@@ -223,7 +223,8 @@ The new tooling tests are in `tests/unit/tooling/test_shared_checks.py`.
 
 - [ ] 4.1 Have the owner read the page, then mark the rows present · DEC-3 · D-3 · D-8 · small 0
   Files: the record tables, `openspec/architecture-read-back.txt` (written by `make page-read`)
-  Steps: the lead asks the owner; only the owner's reading is recorded (`make page-read
+  Steps: the lead asks the owner to confirm or correct what D-14 assumes (each need's owner, the
+  reader's name) and applies the answer before the reading; only the owner's reading is recorded (`make page-read
   READER="<name>"`); flip what exists to `present`; commit with the D-8 line.
   Done when: `make check-records check-integrity` pass, and both `@manual` scenarios of
   `features/records.feature` hold (their edits are not committed); the pull request says so.

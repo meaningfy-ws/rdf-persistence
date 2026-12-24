@@ -115,6 +115,29 @@ RISK-6 end with this change and get no row.
 started EPIC's next task whatever `starts_after` says, so restoring it later would hold nothing.
 `tasks.md`, stage 3, states the two steps that hold it instead.
 
+### D-14 Assumed: who owns each need, and who reads (DEC-7)
+Assumed by the planner; no file of the repository says it. The owner confirms or corrects both in
+stage 4 (task 4.1).
+
+The stakeholders are the actors of `requirements/use-cases.adoc`: `SH-1` Application developer,
+`SH-2` API client, `SH-3` System architect, `SH-4` Toolkit developer.
+
+| Need | `owned_by` |
+|---|---|
+| N-1 store aggregates as RDF | `SH-1` |
+| N-2 refuse a change on stale data | `SH-2` |
+| N-3 one database per tenant | `SH-3` |
+| N-4 metadata and registry graphs | `SH-1` |
+| N-5 load, replace and drop an RDF file | `SH-1` |
+| N-6 keep uploaded files | `SH-2` |
+| N-7 authenticate and administer accounts | `SH-3` |
+| N-8 allow or refuse by role, rules as data | `SH-3` |
+| N-9 HTTP API with a published contract | `SH-2` |
+| N-10 test without servers and against the real store | `SH-1` |
+| N-11 catalogue of tenants and grants | `SH-3` |
+
+`architecture/readers.txt` holds one line: `Eugeniu Costetchi`, the git user name of the owner.
+
 ## With `assurance-retrofit`
 
 **Needed from it:** `quality-profile.toml` with tier `critical` (on `develop`), its `contracts`

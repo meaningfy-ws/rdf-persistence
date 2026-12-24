@@ -10,3 +10,4 @@
 2026-12-24 · gate · passed at run 2 (9/10, inline); pull request held as a draft · DEC-6 and the start of stages 1 and 2 await the owner
 2026-12-24 · DEC-4 · changed by the owner: stages 1 and 2 start before `assurance-retrofit` is archived, 3 and 4 wait; `starts_after` emptied in `roadmap.yaml` · owner: "Then implement ASAP"
 2026-12-24 · DEC-6 · lead decision by recommendation, the owner may overturn it: Semgrep gates the packages, reports on the tests · the 1,519 test findings are outside the shaped triage
+2026-12-24 · DEC-7 · owner: need owners and reader name marked assumed until stage 4; the gate passes at 8.7/10 or more · "Yes: mark as assumed, merge at 8.7 or more"
