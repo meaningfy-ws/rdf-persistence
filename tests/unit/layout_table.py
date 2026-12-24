@@ -27,6 +27,7 @@ TURNED_ON: frozenset[str] = frozenset(
         "access",
         "tenancy",
         "events",
+        "prefixes",
         "collaboration",
         "messaging",
         "api",
@@ -187,6 +188,8 @@ LAYOUT: tuple[Move, ...] = (
             "schema_lookup",
             "graph_writer",
             "graph_reader",
+            "toolkit_writes",  # enforcement-in-the-core 2.4; themes-follow-features D-1
+            "typed_decoding",  # themes-follow-features D-1
         ),
     ),
     *_rows(
@@ -262,6 +265,8 @@ LAYOUT: tuple[Move, ...] = (
     ),
     *_rows("events", "services", "events", "event_hub", "event_stream", "relay"),
     *_rows("events", "adapters", "redis_events", created=("ports",)),
+    *_rows("prefixes", "domain", created=("generated",)),
+    *_rows("prefixes", "services", "prefixes"),
     *_rows("collaboration", "domain", created=("generated",)),
     *_rows(
         "collaboration",
@@ -287,12 +292,10 @@ LAYOUT: tuple[Move, ...] = (
         "collection_reads",  # split-the-themes D-5
         "member_sources",  # listing-query-cost D-2
         "collection_cascade",  # split-the-themes D-5
-        "prefixes",
         "find_checks",
         "hidden_referrers",
         "collaboration",
         created=(
-            "toolkit_writes",  # enforcement-in-the-core 2.4
             "collection_check",  # enforcement-in-the-core 2.4, DD-31
             "collection_rules",  # enforcement-in-the-core 2.4, DD-31
             "file_reads",  # file-routes-per-class D-9
@@ -625,6 +628,7 @@ PLACED: tuple[Placed, ...] = (
         tail="settings.rp_events_settings",
     ),
     Placed("collaboration", "services", "service", ("Referrer", "ReferrerList", "MemberList")),
+    Placed("prefixes", "services", "service", ("PrefixEntry", "PrefixList")),
     Placed(
         "api",
         "entrypoints",

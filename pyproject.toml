@@ -161,6 +161,12 @@ regenerate-command = "make generate"
 openapi = false
 
 [[tool.rp-generate]]
+schema = "rdf_persistence/model/rp_prefixes.yaml"
+package = "rdf_persistence.prefixes.domain.generated"
+regenerate-command = "make generate"
+openapi = false
+
+[[tool.rp-generate]]
 schema = "rdf_persistence/model/rp_collaboration.yaml"
 package = "rdf_persistence.collaboration.domain.generated"
 regenerate-command = "make generate"
@@ -245,6 +251,11 @@ schema = "rdf_persistence/model/technical/events/rp_events_settings.yaml"
 package = "rdf_persistence.events.adapters.generated.settings"
 regenerate-command = "make generate"
 openapi = false
+
+[[tool.rp-generate]]
+schema = "rdf_persistence/model/technical/prefixes/rp_prefixes_services.yaml"
+package = "rdf_persistence.prefixes.services.generated"
+regenerate-command = "make generate"
 
 [[tool.rp-generate]]
 schema = "rdf_persistence/model/technical/collaboration/rp_collaboration_services.yaml"

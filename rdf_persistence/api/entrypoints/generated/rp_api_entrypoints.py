@@ -63,7 +63,6 @@ from rdf_persistence.collaboration.domain.generated.rp_discussion import (
     TextPositionSelector,
     TextQuoteSelector
 )
-from rdf_persistence.collaboration.domain.generated.rp_prefixes import PrefixDeclaration
 from rdf_persistence.collaboration.domain.generated.rp_workflow import (
     Assignment,
     Transition,
@@ -75,8 +74,6 @@ from rdf_persistence.collaboration.services.generated.rp_collaboration_services 
     Assignable,
     History,
     MemberList,
-    PrefixEntry,
-    PrefixList,
     Referrer,
     ReferrerList
 )
@@ -126,6 +123,7 @@ from rdf_persistence.persistence.services.generated.rp_persistence_services impo
     SearchPlan,
     WriteMethod
 )
+from rdf_persistence.prefixes.domain.generated.rp_prefixes import PrefixDeclaration
 from rdf_persistence.provenance.domain.generated.rp_provenance import (
     Activity,
     Add,

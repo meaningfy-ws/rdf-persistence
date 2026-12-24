@@ -1449,7 +1449,7 @@ tests/generator/unit/test_testkit_moved.py::test_the_plugin_path_stops_a_stale_s
 tests/generator/unit/test_theme_folders.py::test_each_theme_domain_generated_folder_holds_exactly_its_modules,requirement,rp-generation,Technical models are generated apart from domain models,,medium,marker
 tests/generator/unit/test_theme_map.py::test_the_metamodel_root_is_the_core_theme,capability,rp-developer-checks,,,low,marker
 tests/generator/unit/test_theme_map.py::test_the_tenancy_root_is_the_access_theme,capability,rp-developer-checks,,,low,marker
-tests/generator/unit/test_theme_map.py::test_the_theme_map_names_the_five_domain_roots_of_the_targets,capability,rp-developer-checks,,,low,marker
+tests/generator/unit/test_theme_map.py::test_the_theme_map_names_the_six_domain_roots_of_the_targets,capability,rp-developer-checks,,,low,marker
 tests/generator/unit/test_toolkit_roots_readers.py::test_a_module_attribute_and_a_plain_name_are_readers,capability,rp-developer-checks,,,low,marker
 tests/generator/unit/test_toolkit_roots_readers.py::test_an_import_with_an_alias_is_a_reader,capability,rp-developer-checks,,,low,marker
 tests/generator/unit/test_toolkit_roots_readers.py::test_only_the_accessor_reads_toolkit_roots,capability,rp-developer-checks,,,low,marker
@@ -5153,20 +5153,6 @@ tests/unit/collaboration/test_move_ceiling.py::test_a_reviewer_who_is_not_the_as
 tests/unit/collaboration/test_move_ceiling.py::test_an_agent_that_may_only_read_cannot_move,scenario,rp-mcp-surface,Every MCP call is checked as REST checks it,a move under a read-only ceiling,high,marker
 tests/unit/collaboration/test_move_ceiling.py::test_an_assignee_moves_a_book_as_rest_moves_it,requirement,rp-mcp-surface,Every MCP call is checked as REST checks it,,medium,marker
 tests/unit/collaboration/test_move_ceiling.py::test_rest_refuses_the_move_the_same_way,requirement,rp-mcp-surface,Every MCP call is checked as REST checks it,,medium,marker
-tests/unit/collaboration/test_prefix_registry_access.py::test_a_reader_lists_the_declarations,requirement,rp-prefix-registry,Readers read the declarations and modifiers write them,,high,marker
-tests/unit/collaboration/test_prefix_registry_access.py::test_a_schema_without_the_module_has_no_prefixes,scenario,rp-prefix-registry,A collaboration reads the tenant's prefix mapping,the module is not imported,high,marker
-tests/unit/collaboration/test_prefix_registry_access.py::test_a_write_needs_modify,scenario,rp-prefix-registry,Readers read the declarations and modifiers write them,a reader without modify,high,marker
-tests/unit/collaboration/test_prefix_rules.py::test_namespace_is_absolute_and_ends_in_hash_or_slash,scenario,rp-prefix-registry,A declaration is checked on write,a namespace without its separator,high,marker
-tests/unit/collaboration/test_prefix_rules.py::test_prefix_name_follows_pn_prefix,scenario,rp-prefix-registry,A declaration is checked on write,a prefix of the wrong form,high,marker
-tests/unit/collaboration/test_prefixes.py::test_a_declaration_that_breaks_its_form_is_refused,scenario,rp-prefix-registry,A declaration is checked on write,a prefix of the wrong form,high,marker
-tests/unit/collaboration/test_prefixes.py::test_a_prefix_held_is_taken_on_create,scenario,rp-prefix-registry,A declaration is checked on write,a prefix the tenant already holds,high,marker
-tests/unit/collaboration/test_prefixes.py::test_a_stored_declaration_that_does_not_decode_fails_loud,requirement,rp-prefix-registry,A tenant holds prefix declarations,,medium,marker
-tests/unit/collaboration/test_prefixes.py::test_a_write_between_the_reads_keeps_the_older_version_and_drops_the_removed,requirement,rp-prefix-registry,A tenant holds prefix declarations,,medium,marker
-tests/unit/collaboration/test_prefixes.py::test_aliases_of_one_namespace_and_a_tenant_apart,scenario,rp-prefix-registry,A tenant holds prefix declarations,aliases are both kept,high,marker
-tests/unit/collaboration/test_prefixes.py::test_an_id_that_is_no_declaration_is_not_found,requirement,rp-prefix-registry,A tenant holds prefix declarations,,medium,marker
-tests/unit/collaboration/test_prefixes.py::test_one_prefix_stored_twice_fails_loud_naming_both,requirement,rp-prefix-registry,A tenant holds prefix declarations,,medium,marker
-tests/unit/collaboration/test_prefixes.py::test_prefixes_are_compared_as_sent_case_included,requirement,rp-prefix-registry,A declaration is checked on write,,high,marker
-tests/unit/collaboration/test_prefixes.py::test_rename_and_remove_follow_the_versions,requirement,rp-prefix-registry,A tenant holds prefix declarations,,high,marker
 tests/unit/collaboration/test_private_transaction_pieces.py::test_a_private_piece_of_the_transaction_has_one_caller_and_one_definition,capability,rp-aggregate-store,,,medium,marker
 tests/unit/collaboration/test_private_transaction_pieces.py::test_the_release_of_assignees_is_called_only_by_the_kit,requirement,rp-workflow,Losing read access releases an assignment,,high,marker
 tests/unit/collaboration/test_referenced_removals.py::test_a_cap_of_zero_names_none_and_counts_all_as_more,requirement,rp-reverse-references,A class may refuse deletion while referenced,,medium,marker
@@ -6233,6 +6219,8 @@ tests/unit/package/test_theme_contracts.py::test_a_planted_import_against_the_la
 tests/unit/package/test_theme_contracts.py::test_a_planted_import_against_the_layer_direction_breaks_exactly_its_contract,scenario,rp-package-boundaries,Layers import downward only,an adapter imports a service,high,marker
 tests/unit/package/test_theme_contracts.py::test_a_planted_import_against_the_layer_direction_breaks_exactly_its_contract,scenario,rp-package-boundaries,Layers import downward only,an adapter imports an entrypoint,high,marker
 tests/unit/package/test_theme_contracts.py::test_a_planted_import_between_the_new_themes_breaks_its_contract,requirement,rp-package-boundaries,Themes import in one order,,high,marker
+tests/unit/package/test_theme_contracts.py::test_a_route_module_importing_the_prefixes_services_breaks_its_contract,scenario,rp-package-boundaries,Each collaboration feature has a theme of its own,a route module reaches a feature's services,high,marker
+tests/unit/package/test_theme_contracts.py::test_a_route_module_stays_off_the_moved_write_helpers,requirement,rp-package-boundaries,Layers import downward only,,high,marker
 tests/unit/package/test_theme_contracts.py::test_a_services_module_of_events_importing_faststream_breaks_the_one_module_rule,capability,rp-package-boundaries,,,medium,marker
 tests/unit/package/test_theme_contracts.py::test_a_turned_on_theme_missing_from_the_containers_is_found,requirement,rp-package-boundaries,Layers import downward only,,medium,marker
 tests/unit/package/test_theme_contracts.py::test_a_turned_on_theme_missing_from_the_ordered_layers_is_found,requirement,rp-package-boundaries,Themes import in one order,,medium,marker
@@ -6257,9 +6245,9 @@ tests/unit/package/test_theme_contracts.py::test_the_theme_contracts_name_every_
 tests/unit/package/test_theme_contracts.py::test_the_themes_layered_list_is_pinned,requirement,rp-package-boundaries,Layers import downward only,,high,marker
 tests/unit/package/test_theme_domain_targets.py::test_a_module_names_the_package_of_its_theme,requirement,rp-generation,Each domain module is generated in its theme,,high,marker
 tests/unit/package/test_theme_domain_targets.py::test_no_model_file_moved,requirement,rp-generation,Each domain module is generated in its theme,,medium,marker
-tests/unit/package/test_theme_domain_targets.py::test_the_collaboration_root_imports_its_four_modules_and_nothing_else_of_the_model,requirement,rp-generation,Each domain module is generated in its theme,,high,marker
+tests/unit/package/test_theme_domain_targets.py::test_the_collaboration_root_imports_its_three_modules_and_nothing_else_of_the_model,requirement,rp-generation,Each domain module is generated in its theme,,high,marker
 tests/unit/package/test_theme_domain_targets.py::test_the_combined_root_does_not_import_the_collaboration_root,requirement,rp-generation,Each domain module is generated in its theme,,medium,marker
-tests/unit/package/test_theme_domain_targets.py::test_the_four_theme_targets_follow_the_combined_one_with_only_the_keys_they_need,requirement,rp-generation,Each domain module is generated in its theme,,medium,marker
+tests/unit/package/test_theme_domain_targets.py::test_the_five_theme_targets_follow_the_combined_one_with_only_the_keys_they_need,requirement,rp-generation,Each domain module is generated in its theme,,medium,marker
 tests/unit/package/test_theme_layout.py::test_a_class_is_placed_once_and_in_a_known_theme_and_layer,requirement,rp-generation,Technical models are generated apart from domain models,,medium,marker
 tests/unit/package/test_theme_layout.py::test_a_class_row_off_holds_while_the_class_is_in_its_group_module,requirement,rp-generation,Technical models are generated apart from domain models,,medium,marker
 tests/unit/package/test_theme_layout.py::test_a_class_row_turned_on_holds_when_the_class_stands_in_the_new_module,requirement,rp-generation,Technical models are generated apart from domain models,,medium,marker
@@ -6282,6 +6270,7 @@ tests/unit/package/test_theme_layout.py::test_the_generated_classes_are_all_plac
 tests/unit/package/test_theme_layout.py::test_the_generated_classes_are_all_placed_and_the_tree_agrees,scenario,rp-generation,Technical models are generated apart from domain models,a setting used by an adapter and by the service kit,medium,marker
 tests/unit/package/test_theme_layout.py::test_the_layout_names_the_themes_the_changed_mapper_knows,capability,rp-package-boundaries,,,medium,marker
 tests/unit/package/test_theme_layout.py::test_the_old_deep_path_of_a_moved_module_cannot_be_imported,requirement,rp-package-boundaries,"The public names survive the move, the old deep paths do not",,high,marker
+tests/unit/package/test_theme_layout.py::test_the_old_path_of_a_module_moved_out_of_collaboration_cannot_be_imported,requirement,rp-package-boundaries,"The public names survive the move, the old deep paths do not",,high,marker
 tests/unit/package/test_theme_layout.py::test_the_top_level_of_the_package_holds_the_themes_and_nothing_else,requirement,rp-package-boundaries,Layers import downward only,,high,marker
 tests/unit/package/test_theme_layout.py::test_the_tree_matches_the_layout_rows,scenario,rp-package-boundaries,Layers import downward only,a module outside the layers,medium,marker
 tests/unit/package/test_theme_packages.py::test_an_init_that_re_exports_is_named,capability,rp-package-boundaries,,,medium,marker
@@ -7222,6 +7211,20 @@ tests/unit/persistence/test_text_match.py::test_the_match_is_one_filter_exists_o
 tests/unit/persistence/test_unit_of_work_slots.py::test_the_version_decision_compares_the_stored_graph_whatever_the_caller_reads,requirement,rp-access,Protected slots are hidden from callers without access,,high,marker
 tests/unit/persistence/test_utc_now.py::test_the_default_clock_is_timezone_aware_utc,capability,rp-aggregate-store,,,low,marker
 tests/unit/persistence/test_utc_now.py::test_the_default_clock_reads_the_current_time,capability,rp-aggregate-store,,,low,marker
+tests/unit/prefixes/test_prefix_registry_access.py::test_a_reader_lists_the_declarations,requirement,rp-prefix-registry,Readers read the declarations and modifiers write them,,high,marker
+tests/unit/prefixes/test_prefix_registry_access.py::test_a_schema_without_the_module_has_no_prefixes,scenario,rp-prefix-registry,A collaboration reads the tenant's prefix mapping,the module is not imported,high,marker
+tests/unit/prefixes/test_prefix_registry_access.py::test_a_write_needs_modify,scenario,rp-prefix-registry,Readers read the declarations and modifiers write them,a reader without modify,high,marker
+tests/unit/prefixes/test_prefix_rules.py::test_namespace_is_absolute_and_ends_in_hash_or_slash,scenario,rp-prefix-registry,A declaration is checked on write,a namespace without its separator,high,marker
+tests/unit/prefixes/test_prefix_rules.py::test_prefix_name_follows_pn_prefix,scenario,rp-prefix-registry,A declaration is checked on write,a prefix of the wrong form,high,marker
+tests/unit/prefixes/test_prefixes.py::test_a_declaration_that_breaks_its_form_is_refused,scenario,rp-prefix-registry,A declaration is checked on write,a prefix of the wrong form,high,marker
+tests/unit/prefixes/test_prefixes.py::test_a_prefix_held_is_taken_on_create,scenario,rp-prefix-registry,A declaration is checked on write,a prefix the tenant already holds,high,marker
+tests/unit/prefixes/test_prefixes.py::test_a_stored_declaration_that_does_not_decode_fails_loud,requirement,rp-prefix-registry,A tenant holds prefix declarations,,medium,marker
+tests/unit/prefixes/test_prefixes.py::test_a_write_between_the_reads_keeps_the_older_version_and_drops_the_removed,requirement,rp-prefix-registry,A tenant holds prefix declarations,,medium,marker
+tests/unit/prefixes/test_prefixes.py::test_aliases_of_one_namespace_and_a_tenant_apart,scenario,rp-prefix-registry,A tenant holds prefix declarations,aliases are both kept,high,marker
+tests/unit/prefixes/test_prefixes.py::test_an_id_that_is_no_declaration_is_not_found,requirement,rp-prefix-registry,A tenant holds prefix declarations,,medium,marker
+tests/unit/prefixes/test_prefixes.py::test_one_prefix_stored_twice_fails_loud_naming_both,requirement,rp-prefix-registry,A tenant holds prefix declarations,,medium,marker
+tests/unit/prefixes/test_prefixes.py::test_prefixes_are_compared_as_sent_case_included,requirement,rp-prefix-registry,A declaration is checked on write,,high,marker
+tests/unit/prefixes/test_prefixes.py::test_rename_and_remove_follow_the_versions,requirement,rp-prefix-registry,A tenant holds prefix declarations,,high,marker
 tests/unit/provenance/test_activity_mint.py::test_every_table_row_names_a_module_that_draws,requirement,rp-messages,An activity id is minted in one place,,high,marker
 tests/unit/provenance/test_activity_mint.py::test_the_check_names_module_and_line_of_a_fault_and_only_of_a_fault,requirement,rp-messages,An activity id is minted in one place,,high,marker
 tests/unit/provenance/test_activity_mint.py::test_the_tree_draws_a_uuid_and_writes_the_prefix_only_where_it_may,requirement,rp-messages,An activity id is minted in one place,,high,marker
@@ -8582,7 +8585,7 @@ tests/unit/tooling/test_changed.py::test_the_folders_of_the_package_are_the_them
 tests/unit/tooling/test_changed.py::test_the_plan_of_a_worked_example,requirement,rp-developer-checks,The tests of the changed files run on their own,,high,marker
 tests/unit/tooling/test_changed.py::test_the_rows_cover_the_twelve_mapping_rules,requirement,rp-developer-checks,The tests of the changed files run on their own,,high,marker
 tests/unit/tooling/test_changed.py::test_the_theme_rule_and_the_generator_rule_are_kept,requirement,rp-developer-checks,The tests of the changed files run on their own,,high,marker
-tests/unit/tooling/test_changed.py::test_the_themes_are_the_thirteen_of_the_design,requirement,rp-developer-checks,The tests of the changed files run on their own,,medium,marker
+tests/unit/tooling/test_changed.py::test_the_themes_are_the_fourteen_of_the_design,requirement,rp-developer-checks,The tests of the changed files run on their own,,medium,marker
 tests/unit/tooling/test_changed.py::test_the_worked_example_selects_one_folder_and_hints_at_the_container_test,requirement,rp-developer-checks,The tests of the changed files run on their own,,high,marker
 tests/unit/tooling/test_changed.py::test_the_workers_of_the_plan_are_a_parameter,requirement,rp-developer-checks,The tests of the changed files run on their own,,high,marker
 tests/unit/tooling/test_changed.py::test_two_changed_themes_select_both_folders,requirement,rp-developer-checks,The tests of the changed files run on their own,,high,marker
@@ -8909,5 +8912,6 @@ tests/unit/tooling/test_timeouts.py::test_the_repository_tests_pass_the_timeout_
 tests/unit/tooling/test_timeouts.py::test_the_timeout_walk_skips_node_modules,requirement,rp-developer-checks,A test cannot hang the checks,,medium,marker
 tests/unit/tooling/test_toy_copy.py::test_a_copy_of_the_toy_drops_node_modules_and_keeps_the_rest_of_web,capability,rp-developer-checks,,,medium,marker
 tests/unit/tooling/test_toy_vocabulary.py::test_book_json_is_new_on_each_call,capability,rp-developer-checks,,,low,marker
+tests/unit/tooling/test_trusted_blocks.py::test_a_relative_import_of_the_moved_helpers_is_named,requirement,rp-access,Access is checked below every surface,,high,marker
 tests/unit/tooling/test_trusted_blocks.py::test_the_check_names_a_planted_call_and_spares_the_rest,requirement,rp-access,Access is checked below every surface,,high,marker
 tests/unit/tooling/test_trusted_blocks.py::test_the_package_opens_a_trusted_block_only_in_the_verbs_and_the_bus,requirement,rp-access,Access is checked below every surface,,high,marker

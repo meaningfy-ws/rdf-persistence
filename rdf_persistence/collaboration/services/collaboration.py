@@ -33,7 +33,6 @@ from rdf_persistence.collaboration.services.generated.rp_collaboration_services 
     MemberList,
     ReferrerList,
 )
-from rdf_persistence.collaboration.services.prefixes import PrefixDeclarations, PrefixRegistry
 from rdf_persistence.collaboration.services.reference_collections import ReferenceCollections
 from rdf_persistence.collaboration.services.referrer_reads import ReferrerReads
 from rdf_persistence.collaboration.services.transitions import Transitions
@@ -47,6 +46,7 @@ from rdf_persistence.persistence.services.listing import Listings
 from rdf_persistence.persistence.services.mapper import GeneratedModels, Mapper
 from rdf_persistence.persistence.services.session import Session
 from rdf_persistence.persistence.services.transaction import Transaction
+from rdf_persistence.prefixes.services.prefixes import PrefixDeclarations, PrefixRegistry
 
 
 class Collaboration:

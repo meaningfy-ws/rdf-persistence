@@ -11,6 +11,19 @@ What each version asks of you beyond regenerating is in the upgrade notes,
 ## [Unreleased]
 
 ### Changed
+- **BREAKING: the prefix registry has a theme of its own** (`themes-follow-features` stage 1), with
+  no alias at the old path; no behaviour changes. Regenerate once.
+  - `rdf_persistence.collaboration.services.toolkit_writes` →
+    `rdf_persistence.persistence.services.toolkit_writes`.
+  - `rdf_persistence.collaboration.services.discussion.decode_typed` →
+    `rdf_persistence.persistence.services.typed_decoding.decode_typed`.
+  - `rdf_persistence.collaboration.services.prefixes` → `rdf_persistence.prefixes.services.prefixes`.
+  - The `rp_prefixes` domain classes (`PrefixDeclaration`):
+    `rdf_persistence.collaboration.domain.generated.rp_prefixes` →
+    `rdf_persistence.prefixes.domain.generated.rp_prefixes`.
+  - `PrefixEntry` and `PrefixList`:
+    `rdf_persistence.collaboration.services.generated.rp_collaboration_services` →
+    `rdf_persistence.prefixes.services.generated.rp_prefixes_services`.
 - **Public types now name their arguments, so your type check may report new errors**
   (`architecture-records-adoption`); no behaviour changes.
   - `dict[str, Any]`: `Documents.context`, `.body_class`, `.expand`, `.plain_body`, `.frame`,

@@ -25,7 +25,6 @@ from rdf_persistence.collaboration.services.assignee_release import (
     assignment_record,
 )
 from rdf_persistence.collaboration.services.generated.rp_collaboration_services import Assignable
-from rdf_persistence.collaboration.services.toolkit_writes import trusted_transaction
 from rdf_persistence.collaboration.services.workflow_states import (
     assignees_of,
     current_state,
@@ -38,6 +37,7 @@ from rdf_persistence.core.domain.sparql import Triple, is_absolute_iri
 from rdf_persistence.core.services.yaml_files import SHOWN
 from rdf_persistence.persistence.services.mapper import Mapper
 from rdf_persistence.persistence.services.session import Session
+from rdf_persistence.persistence.services.toolkit_writes import trusted_transaction
 from rdf_persistence.persistence.services.write_request import changed_text
 from rdf_persistence.provenance.services.activity_reads import activities_about
 from rdf_persistence.schema.services import vocabulary as v

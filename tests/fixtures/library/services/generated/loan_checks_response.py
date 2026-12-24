@@ -63,8 +63,6 @@ from rdf_persistence import (
     PostComment,
     PostReply,
     PrefixDeclaration,
-    PrefixEntry,
-    PrefixList,
     Principal,
     Prohibition,
     Provenanced,

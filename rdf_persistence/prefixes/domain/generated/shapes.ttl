@@ -1,0 +1,336 @@
+@prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rp: <https://meaningfy.ws/ns/rdf-persistence#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+@prefix sh: <http://www.w3.org/ns/shacl#> .
+@prefix prov: <http://www.w3.org/ns/prov#> .
+@prefix dcterms: <http://purl.org/dc/terms/> .
+rp:AggregateKey a sh:NodeShape ;
+	rdfs:comment "A key across aggregates, as the runtime reads it from the schema: no two aggregate roots of one class in a tenant's database hold the same values for its predicates." ;
+	rdfs:label "Aggregate key" ;
+	sh:closed true ;
+	sh:ignoredProperties _:c14n2 ;
+	sh:property _:c14n12 , _:c14n16 , _:c14n28 , _:c14n30 ;
+	sh:targetClass rp:AggregateKey .
+rp:AggregateRoot a sh:NodeShape ;
+	rdfs:comment "A mixin for classes whose instances are aggregate roots. Each instance is one named graph, whose IRI is derived from the root's IRI; it is versioned, loaded and saved as a whole." ;
+	rdfs:label "Aggregate root" ;
+	sh:closed false ;
+	sh:ignoredProperties _:c14n26 ;
+	sh:targetClass rp:AggregateRoot .
+rp:CommitMarker a sh:NodeShape ;
+	rdfs:comment "The registry marker of one transaction's commit: a fresh IRI per transaction, written first in the single request, so the writes that follow apply only if it was written." ;
+	rdfs:label "Commit marker" ;
+	sh:closed true ;
+	sh:ignoredProperties _:c14n20 ;
+	sh:nodeKind sh:IRI ;
+	sh:property _:c14n13 ;
+	sh:targetClass rp:CommitMarker .
+rp:DependenceLink a sh:NodeShape ;
+	rdfs:comment "One link of dependence read from the schema: the class of a dependent aggregate (its part) and the classes of the aggregate it points to (its whole), with the predicate of the pointer. Each side lists the class and its concrete subclasses." ;
+	rdfs:label "Dependence link" ;
+	sh:closed true ;
+	sh:ignoredProperties _:c14n21 ;
+	sh:property _:c14n11 , _:c14n19 , _:c14n24 , _:c14n25 , _:c14n27 , _:c14n5 ;
+	sh:targetClass rp:DependenceLink .
+rp:KeyDuplicate a sh:NodeShape ;
+	rdfs:comment "A set of aggregate roots of one class that hold the same values for a key across aggregates, found in a tenant's database by the duplicates report." ;
+	rdfs:label "Key duplicate" ;
+	sh:closed true ;
+	sh:ignoredProperties _:c14n8 ;
+	sh:property _:c14n15 , _:c14n23 , _:c14n6 , _:c14n9 ;
+	sh:targetClass rp:KeyDuplicate .
+rp:PendingLoad a sh:NodeShape ;
+	rdfs:comment "The registry marker of a load not yet committed: one triple saying when the graph was put. It names no registry entry, so deleting it never deletes an entry." ;
+	rdfs:label "Pending load" ;
+	sh:closed true ;
+	sh:ignoredProperties _:c14n17 ;
+	sh:nodeKind sh:IRI ;
+	sh:property _:c14n22 ;
+	sh:targetClass rp:PendingLoad .
+rp:PrefixDeclaration a sh:NodeShape ;
+	rdfs:comment "One prefix of the tenant and the namespace it stands for. A prefix is declared at most once per tenant; several prefixes may share a namespace. The rules of form hold here, not on the slots, so a served request body that reuses the slots refuses nothing by pattern." ;
+	rdfs:label "Prefix declaration" ;
+	sh:closed true ;
+	sh:ignoredProperties _:c14n7 ;
+	sh:nodeKind sh:IRI ;
+	sh:property _:c14n0 , _:c14n4 ;
+	sh:targetClass rp:PrefixDeclaration .
+rp:Principal a sh:NodeShape ;
+	rdfs:comment "A reference to a user account in the identity provider, by IRI only." ;
+	rdfs:label "Principal" ;
+	sh:closed true ;
+	sh:ignoredProperties _:c14n31 ;
+	sh:nodeKind sh:IRI ;
+	sh:targetClass prov:Agent .
+rp:RegistryEntry a sh:NodeShape ;
+	rdfs:comment "An entry of a tenant's registry graph, naming a graph that belongs to an aggregate. It is written by the session, never by the application." ;
+	rdfs:label "Registry entry" ;
+	sh:closed true ;
+	sh:ignoredProperties _:c14n10 ;
+	sh:property _:c14n14 , _:c14n29 , _:c14n3 ;
+	sh:targetClass rp:RegistryEntry .
+_:c14n0 sh:datatype xsd:string ;
+	sh:description "A Turtle 1.1 PN_PREFIX, within the Basic Multilingual Plane: a letter first, then letters, digits, '_', '-', U+00B7 or '.', not ending in '.'." ;
+	sh:maxCount 1 ;
+	sh:minCount 1 ;
+	sh:name "Prefix name" ;
+	sh:nodeKind sh:Literal ;
+	sh:order 1 ;
+	sh:path rp:prefixName ;
+	sh:pattern "^(?:^[A-Za-zÀ-ÖØ-öø-˿Ͱ-ͽͿ-῿‌-‍⁰-↏Ⰰ-⿯、-퟿豈-﷏ﷰ-�](?:[A-Za-zÀ-ÖØ-öø-˿Ͱ-ͽͿ-῿‌-‍⁰-↏Ⰰ-⿯、-퟿豈-﷏ﷰ-�_\\-0-9·̀-ͯ‿-⁀.]*[A-Za-zÀ-ÖØ-öø-˿Ͱ-ͽͿ-῿‌-‍⁰-↏Ⰰ-⿯、-퟿豈-﷏ﷰ-�_\\-0-9·̀-ͯ‿-⁀])?$)(?![\\s\\S])" .
+_:c14n1 rdf:first rp:Aggregate ;
+	rdf:rest _:c14n18 .
+_:c14n10 rdf:first dcterms:contributor ;
+	rdf:rest _:c14n37 .
+_:c14n11 sh:datatype xsd:boolean ;
+	sh:description "Whether the pointer slot is optional: a part stored with no pointer value stands alone, with no whole and out of every cascade." ;
+	sh:maxCount 1 ;
+	sh:name "Pointer optional" ;
+	sh:nodeKind sh:Literal ;
+	sh:order 2 ;
+	sh:path rp:pointerOptional .
+_:c14n12 sh:datatype xsd:boolean ;
+	sh:description "Whether an absent value of a slot of the key counts as a value: two roots that both lack a value then hold the same values, and the key refuses them. False when the key declares nulls as unequal or does not say." ;
+	sh:maxCount 1 ;
+	sh:name "Key counts absent" ;
+	sh:nodeKind sh:Literal ;
+	sh:order 3 ;
+	sh:path rp:keyCountsAbsent .
+_:c14n13 sh:datatype xsd:dateTime ;
+	sh:description "The time a transaction started." ;
+	sh:maxCount 1 ;
+	sh:minCount 1 ;
+	sh:name "Started at" ;
+	sh:nodeKind sh:Literal ;
+	sh:order 1 ;
+	sh:path rp:startedAt .
+_:c14n14 sh:description "The IRI of the aggregate root that owns the graph." ;
+	sh:maxCount 1 ;
+	sh:minCount 1 ;
+	sh:name "Owned by" ;
+	sh:nodeKind sh:IRI ;
+	sh:order 2 ;
+	sh:path rp:ownedBy .
+_:c14n15 sh:description "The IRIs of the roots that hold the values, sorted." ;
+	sh:minCount 1 ;
+	sh:name "Key roots" ;
+	sh:nodeKind sh:IRI ;
+	sh:order 3 ;
+	sh:path rp:keyRoots .
+_:c14n16 sh:description "The predicates of the key's slots, in the order of the key." ;
+	sh:minCount 1 ;
+	sh:name "Key predicates" ;
+	sh:nodeKind sh:IRI ;
+	sh:order 2 ;
+	sh:path rp:keyPredicates .
+_:c14n17 rdf:first dcterms:contributor ;
+	rdf:rest _:c14n73 .
+_:c14n18 rdf:first rp:LoadedGraph ;
+	rdf:rest rdf:nil .
+_:c14n19 sh:description "The IRIs of the classes the marked slots range over and of their concrete subclasses: the roots whose delete removes marked parts. Empty when no slot is marked." ;
+	sh:name "Swept classes" ;
+	sh:nodeKind sh:IRI ;
+	sh:order 5 ;
+	sh:path rp:sweptClass .
+_:c14n2 rdf:first dcterms:contributor ;
+	rdf:rest _:c14n43 .
+_:c14n20 rdf:first dcterms:contributor ;
+	rdf:rest _:c14n61 .
+_:c14n21 rdf:first dcterms:contributor ;
+	rdf:rest _:c14n67 .
+_:c14n22 sh:datatype xsd:dateTime ;
+	sh:description "The time a graph was put to the store by a load." ;
+	sh:maxCount 1 ;
+	sh:minCount 1 ;
+	sh:name "Loaded at" ;
+	sh:nodeKind sh:Literal ;
+	sh:order 1 ;
+	sh:path rp:loadedAt .
+_:c14n23 sh:datatype xsd:string ;
+	sh:description "The name of a key across aggregates, as declared in `unique_keys`." ;
+	sh:maxCount 1 ;
+	sh:minCount 1 ;
+	sh:name "Key name" ;
+	sh:nodeKind sh:Literal ;
+	sh:order 0 ;
+	sh:path rp:keyName .
+_:c14n24 sh:description "The IRIs of the class the pointer ranges over and of its concrete subclasses." ;
+	sh:minCount 1 ;
+	sh:name "Whole classes" ;
+	sh:nodeKind sh:IRI ;
+	sh:order 3 ;
+	sh:path rp:wholeClass .
+_:c14n25 sh:description "The IRIs of the predicates of the part's slots marked `rp_delete_with_referenced`: a delete of the root such a slot points at removes the part. Empty when no slot is marked." ;
+	sh:name "Swept pointers" ;
+	sh:nodeKind sh:IRI ;
+	sh:order 4 ;
+	sh:path rp:sweptPointer .
+_:c14n26 rdf:first rdf:type ;
+	rdf:rest rdf:nil .
+_:c14n27 sh:description "The IRIs of the dependent class and of its concrete subclasses." ;
+	sh:minCount 1 ;
+	sh:name "Part classes" ;
+	sh:nodeKind sh:IRI ;
+	sh:order 0 ;
+	sh:path rp:partClass .
+_:c14n28 sh:description "The IRI of the class of the aggregate roots the key governs; a root of a subclass is its own scope." ;
+	sh:maxCount 1 ;
+	sh:minCount 1 ;
+	sh:name "Root class" ;
+	sh:nodeKind sh:IRI ;
+	sh:order 1 ;
+	sh:path rp:rootClass .
+_:c14n29 sh:description "The kind of graph a registry entry names." ;
+	sh:in _:c14n1 ;
+	sh:maxCount 1 ;
+	sh:minCount 1 ;
+	sh:name "Kind" ;
+	sh:order 1 ;
+	sh:path rp:kind .
+_:c14n3 sh:description "The IRI of a named graph." ;
+	sh:maxCount 1 ;
+	sh:minCount 1 ;
+	sh:name "Graph" ;
+	sh:nodeKind sh:IRI ;
+	sh:order 0 ;
+	sh:path rp:graph .
+_:c14n30 sh:datatype xsd:string ;
+	sh:description "The name of a key across aggregates, as declared in `unique_keys`." ;
+	sh:maxCount 1 ;
+	sh:minCount 1 ;
+	sh:name "Key name" ;
+	sh:nodeKind sh:Literal ;
+	sh:order 0 ;
+	sh:path rp:keyName .
+_:c14n31 rdf:first dcterms:contributor ;
+	rdf:rest _:c14n79 .
+_:c14n32 rdf:first dcterms:creator ;
+	rdf:rest _:c14n33 .
+_:c14n33 rdf:first dcterms:modified ;
+	rdf:rest _:c14n34 .
+_:c14n34 rdf:first rdf:type ;
+	rdf:rest _:c14n35 .
+_:c14n35 rdf:first rp:dataSchemaVersion ;
+	rdf:rest _:c14n36 .
+_:c14n36 rdf:first rp:version ;
+	rdf:rest rdf:nil .
+_:c14n37 rdf:first dcterms:created ;
+	rdf:rest _:c14n32 .
+_:c14n38 rdf:first dcterms:creator ;
+	rdf:rest _:c14n39 .
+_:c14n39 rdf:first dcterms:modified ;
+	rdf:rest _:c14n40 .
+_:c14n4 sh:description "An absolute IRI ending in '#' or '/'." ;
+	sh:maxCount 1 ;
+	sh:minCount 1 ;
+	sh:name "Namespace IRI" ;
+	sh:nodeKind sh:IRI ;
+	sh:order 2 ;
+	sh:path rp:namespaceIri ;
+	sh:pattern "^(?:^[A-Za-z][A-Za-z0-9+.\\-]*:[^\\x00-\\x20<>\"{}|\\\\^`]*[#/]$)(?![\\s\\S])" .
+_:c14n40 rdf:first rdf:type ;
+	rdf:rest _:c14n41 .
+_:c14n41 rdf:first rp:dataSchemaVersion ;
+	rdf:rest _:c14n42 .
+_:c14n42 rdf:first rp:version ;
+	rdf:rest rdf:nil .
+_:c14n43 rdf:first dcterms:created ;
+	rdf:rest _:c14n38 .
+_:c14n44 rdf:first dcterms:creator ;
+	rdf:rest _:c14n45 .
+_:c14n45 rdf:first dcterms:modified ;
+	rdf:rest _:c14n46 .
+_:c14n46 rdf:first rdf:type ;
+	rdf:rest _:c14n47 .
+_:c14n47 rdf:first rp:dataSchemaVersion ;
+	rdf:rest _:c14n48 .
+_:c14n48 rdf:first rp:version ;
+	rdf:rest rdf:nil .
+_:c14n49 rdf:first dcterms:created ;
+	rdf:rest _:c14n44 .
+_:c14n5 sh:description "The IRI of the predicate of the pointer slot, from the part to its whole." ;
+	sh:maxCount 1 ;
+	sh:minCount 1 ;
+	sh:name "Pointer" ;
+	sh:nodeKind sh:IRI ;
+	sh:order 1 ;
+	sh:path rp:pointer .
+_:c14n50 rdf:first dcterms:creator ;
+	rdf:rest _:c14n51 .
+_:c14n51 rdf:first dcterms:modified ;
+	rdf:rest _:c14n52 .
+_:c14n52 rdf:first rdf:type ;
+	rdf:rest _:c14n53 .
+_:c14n53 rdf:first rp:dataSchemaVersion ;
+	rdf:rest _:c14n54 .
+_:c14n54 rdf:first rp:version ;
+	rdf:rest rdf:nil .
+_:c14n55 rdf:first dcterms:created ;
+	rdf:rest _:c14n50 .
+_:c14n56 rdf:first dcterms:creator ;
+	rdf:rest _:c14n57 .
+_:c14n57 rdf:first dcterms:modified ;
+	rdf:rest _:c14n58 .
+_:c14n58 rdf:first rdf:type ;
+	rdf:rest _:c14n59 .
+_:c14n59 rdf:first rp:dataSchemaVersion ;
+	rdf:rest _:c14n60 .
+_:c14n6 sh:datatype xsd:string ;
+	sh:description "The lexical forms of the shared values, in the order of the key." ;
+	sh:minCount 1 ;
+	sh:name "Key values" ;
+	sh:nodeKind sh:Literal ;
+	sh:order 2 ;
+	sh:path rp:keyValues .
+_:c14n60 rdf:first rp:version ;
+	rdf:rest rdf:nil .
+_:c14n61 rdf:first dcterms:created ;
+	rdf:rest _:c14n56 .
+_:c14n62 rdf:first dcterms:creator ;
+	rdf:rest _:c14n63 .
+_:c14n63 rdf:first dcterms:modified ;
+	rdf:rest _:c14n64 .
+_:c14n64 rdf:first rdf:type ;
+	rdf:rest _:c14n65 .
+_:c14n65 rdf:first rp:dataSchemaVersion ;
+	rdf:rest _:c14n66 .
+_:c14n66 rdf:first rp:version ;
+	rdf:rest rdf:nil .
+_:c14n67 rdf:first dcterms:created ;
+	rdf:rest _:c14n62 .
+_:c14n68 rdf:first dcterms:creator ;
+	rdf:rest _:c14n69 .
+_:c14n69 rdf:first dcterms:modified ;
+	rdf:rest _:c14n70 .
+_:c14n7 rdf:first dcterms:contributor ;
+	rdf:rest _:c14n49 .
+_:c14n70 rdf:first rdf:type ;
+	rdf:rest _:c14n71 .
+_:c14n71 rdf:first rp:dataSchemaVersion ;
+	rdf:rest _:c14n72 .
+_:c14n72 rdf:first rp:version ;
+	rdf:rest rdf:nil .
+_:c14n73 rdf:first dcterms:created ;
+	rdf:rest _:c14n68 .
+_:c14n74 rdf:first dcterms:creator ;
+	rdf:rest _:c14n75 .
+_:c14n75 rdf:first dcterms:modified ;
+	rdf:rest _:c14n76 .
+_:c14n76 rdf:first rdf:type ;
+	rdf:rest _:c14n77 .
+_:c14n77 rdf:first rp:dataSchemaVersion ;
+	rdf:rest _:c14n78 .
+_:c14n78 rdf:first rp:version ;
+	rdf:rest rdf:nil .
+_:c14n79 rdf:first dcterms:created ;
+	rdf:rest _:c14n74 .
+_:c14n8 rdf:first dcterms:contributor ;
+	rdf:rest _:c14n55 .
+_:c14n9 sh:description "The IRI of the class of the roots." ;
+	sh:maxCount 1 ;
+	sh:minCount 1 ;
+	sh:name "Root class" ;
+	sh:nodeKind sh:IRI ;
+	sh:order 1 ;
+	sh:path rp:rootClass .

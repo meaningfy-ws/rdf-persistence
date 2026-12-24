@@ -3,7 +3,7 @@
 import pytest
 from pydantic import ValidationError
 
-from rdf_persistence.collaboration.domain.generated.rp_prefixes import PrefixDeclaration
+from rdf_persistence.prefixes.domain.generated.rp_prefixes import PrefixDeclaration
 
 pytestmark = pytest.mark.spec(
     "rp-prefix-registry", "A declaration is checked on write", "a namespace without its separator"

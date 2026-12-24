@@ -1,0 +1,69 @@
+id: https://meaningfy.ws/ns/rdf-persistence/prefixes-services
+name: rp_prefixes_services
+title: RDF persistence prefixes services module
+description: >-
+  The served technical models of the `prefixes` theme: what the service answers about a tenant's
+  prefix declarations. The HTTP service serves them, so the toolkit's OpenAPI document and TypeScript
+  types describe them; they are generated into their own package, so an application's models do not
+  carry them (technical-models DEC-3, DEC-7; thematic-structure PD-2).
+prefixes:
+  rp: https://meaningfy.ws/ns/rdf-persistence#
+  linkml: https://w3id.org/linkml/
+default_prefix: rp
+default_range: string
+imports:
+  - linkml:types
+  - rdf_persistence/model/rp_core
+  - rdf_persistence/model/rp_prefixes
+annotations:
+  module_kind: technical
+  python_package: rdf_persistence.prefixes.services.generated
+
+classes:
+  PrefixEntry:
+    title: Prefix entry
+    description: >-
+      One prefix declaration of the tenant as the service answers it: its IRI, its id in its path
+      (where a client replaces or deletes it), the prefix, the namespace and the version to send back
+      in If-Match (tenant-prefix-registry D-2).
+    class_uri: rp:PrefixEntry
+    slots:
+      - id
+      - prefix_id
+      - prefix_name
+      - namespace_iri
+      - version
+    slot_usage:
+      id:
+        required: true
+      prefix_id:
+        required: true
+      prefix_name:
+        required: true
+      namespace_iri:
+        required: true
+      version:
+        required: true
+  PrefixList:
+    title: Prefix list
+    description: The prefix declarations of the tenant, ordered by prefix.
+    class_uri: rp:PrefixList
+    slots:
+      - entries
+    slot_usage:
+      entries:
+        required: true
+
+slots:
+  prefix_id:
+    title: Prefix id
+    description: The id of the declaration in its path.
+    slot_uri: rp:prefixId
+    range: string
+  entries:
+    title: Entries
+    description: The prefix entries of a tenant.
+    slot_uri: rp:prefixEntry
+    range: PrefixEntry
+    multivalued: true
+    inlined_as_list: true

@@ -18,16 +18,12 @@
       "sha256": "7cd6b503e35ecca616bb116f06ffd1bb110325c7c59c2ff85f342534c9ff5677"
     },
     {
-      "path": "rdf_persistence/model/rp_prefixes.yaml",
-      "sha256": "5fa48a397f7a2b137844b50cd08f553d44a15ca47fcebf9d9055635e7436d4e6"
-    },
-    {
       "path": "rdf_persistence/model/rp_provenance.yaml",
       "sha256": "d07c5d4c38d6a293ce31a18396820a9fb4e8860454b747d5a8dc52b9217106e2"
     },
     {
       "path": "rdf_persistence/model/technical/collaboration/rp_collaboration_services.yaml",
-      "sha256": "5b1f45217cc28179efc3f124d2816afa74196c26bfc12f4881c0e8013b641341"
+      "sha256": "3751be9da5f44c7a95a0e97d91013f02f75d5065f78c0385df7b608a7867c3e3"
     },
     {
       "path": "rdf_persistence/persistence/services/list_parameters.py",
@@ -35,7 +31,7 @@
     },
     {
       "path": "rdf_persistence/schema/services/schema.py",
-      "sha256": "a68ffd8c19e1d46fd9c26231cd951e5652988ce5a8e9aaa2dc4cb96e9e6891cf"
+      "sha256": "253d25b84dd71d9443a53682a2e1b98d851a947a362383e9e04d936d8ca2e8ef"
     },
     {
       "path": "rdf_persistence/schema/services/schema_annotations.py",
@@ -817,19 +813,19 @@
     },
     {
       "path": "rdf_persistence/collaboration/services/generated/context.jsonld",
-      "sha256": "717d0315578b11a923ad881cb04320a59ab4ea69cfce114fa04f29b33bfe7e95"
+      "sha256": "67b276c710534b0614d3b693c5f04d565447ed613fc1201108dff365d4dd08c0"
     },
     {
       "path": "rdf_persistence/collaboration/services/generated/openapi-components.json",
-      "sha256": "c1647e21e0ab2d59dcc8683ff68a4e4810aac7748e22ac1fb09439e1860d25a4"
+      "sha256": "19704641921375858b2a0bd9d1b84b894aeb7643da4be4d98fd55f06ed603822"
     },
     {
       "path": "rdf_persistence/collaboration/services/generated/rp_collaboration_services.py",
-      "sha256": "2dabf5748e9f11f89a7b9e2883c19fa7cda11f531a0d24af13f22126c635f1fa"
+      "sha256": "7509ea59b727aeb257f72f2e44eab8de6c3e97047fe7216c371d245c679f6077"
     },
     {
       "path": "rdf_persistence/collaboration/services/generated/shapes.ttl",
-      "sha256": "b1c98449206955fc148fbd9ca51e8942436bbf4235d62bda6e5dd412ac01040f"
+      "sha256": "8d60eea3abe85f76039fc736ad8b2220349e26536b5d7a61b62816bceebce792"
     }
   ]
 }

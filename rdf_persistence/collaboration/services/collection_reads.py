@@ -29,7 +29,6 @@ from rdf_persistence.collaboration.services.collection_shape import (
     decode_collection,
 )
 from rdf_persistence.collaboration.services.generated.rp_collaboration_services import MemberList
-from rdf_persistence.collaboration.services.toolkit_writes import trusted
 from rdf_persistence.core.domain.exceptions import (
     BadQuery,
     InvalidIri,
@@ -41,6 +40,7 @@ from rdf_persistence.persistence.services.generated.rp_persistence_services impo
 from rdf_persistence.persistence.services.listing import Listings
 from rdf_persistence.persistence.services.mapper import GeneratedModels, Mapper
 from rdf_persistence.persistence.services.session import Session
+from rdf_persistence.persistence.services.toolkit_writes import trusted
 from rdf_persistence.schema.services import vocabulary as v
 
 Read = Callable[[str], Coroutine[None, None, ReferenceCollection]]  # reads a collection by IRI
