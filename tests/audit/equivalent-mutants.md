@@ -162,3 +162,59 @@ source graph's prefix instead of rdflib's: no statement changes.
 - `policy_file.x_load_policy__mutmut_25`, `__mutmut_26`,
   `policy_file.x__definition__mutmut_27`, `__mutmut_28`,
   `policy_file.x__validated__mutmut_4`, `__mutmut_6`: separators and sentence text
+
+## Persistence, read side (assurance-retrofit 5.5)
+
+Names are under `rdf_persistence.persistence.services.`.
+
+### Only an error message's wording changes (DEC-3)
+
+- `sparql_catalogue.xǁSparqlCatalogueǁwalk__mutmut_6`, `_7`, `_11`
+- `typed_values.x_refuse_lang_string__mutmut_7`, `_8`
+- `list_parameters.x__refuse__mutmut_7`, `_8`
+- `list_request.x_list_request__mutmut_5`, `_6`, `_7`
+- `keyset_query.x_keyset_split__mutmut_9`, `_10`, `_11`
+- `schema_lookup.xǁSchemaLookupǁcheck_value__mutmut_10`
+- `listing_query.x_total_of__mutmut_8`, `_9`, `_10`, `_11`: assertions on the store's own answer
+- `aggregate_reads.xǁAggregateReadsǁ_walk_plan__mutmut_3`
+- `loading.x__parse_jsonld__mutmut_11`, `loading.x__parse__mutmut_13`: the type name that stands in
+  for an error with no text
+- `jsonld.x_triples_of__mutmut_32`, `_33`, `_34`
+- `listing.xǁListingsǁ_hop__mutmut_13`, `_14`, `_22`, `_23`
+- `cursor.x__key_term__mutmut_7`, `_19`, `_20`, `_21`, `_24`, `_25`, `_26`
+- `cursor.x_decode__mutmut_12`, `_13`, `_14`, `_16`, `_17`, `_18`, `_22`, `_23`, `_24`
+- `cursor.x_cursor_page__mutmut_14`
+
+### No legal input tells them apart
+
+- `sparql_catalogue.xǁSparqlCatalogueǁpage__mutmut_12`, `_13`: `roots_query` given no limit or
+  offset reads the plan's own, which are the values passed
+- `search_query.x_search_query__mutmut_12`: SPARQL keywords have no case
+- `keyset_query.x_keys_of__mutmut_2`: `cast` ignores its type at run time
+- `aggregate_reads.xǁAggregateReadsǁ_root_values__mutmut_18`, `_22`: as above
+- `aggregate_reads.xǁAggregateReadsǁgraphs_with__mutmut_19`: `?ANY` is as free a variable as `?any`
+- `schema_lookup.xǁSchemaLookupǁidentifier__mutmut_3`, `_5`: `use_key` of `None`, or left to its
+  default, is `False`
+- `typed_values.x_typed_value__mutmut_7`: every slot the callers pass is induced, so it has a range
+- `listing_query.x__membership_parts__mutmut_36`: `_asked_roots` treats `None` as the empty list
+- `listing_query.x__order_key__mutmut_3`: an IRI or blank node sorts as its text either way
+- `listing_query.x__order_key__mutmut_11`, `_13`, `listing_query.x__stamp_order_key__mutmut_12`:
+  the keys keep their order, a root with no value still first
+- `list_request.x__paging__mutmut_7`, `_9`: `_number` treats `None` like the empty list
+- `decoding.x_error_text__mutmut_5`, `_6`, `_7`, `_8`, `_9`, `_10`: they change which other fields
+  a fault carries, and only `loc` and `msg` are read
+- `jsonld.x_expand_id__mutmut_2`, `_3`: they differ only for an empty prefix, which no context can
+  define
+- `jsonld.x_term_map__mutmut_20`: PyLD maps a term set to null to an `@id` of null, never to `None`
+- `cursor.x_encode__mutmut_6`, `_8`, `_10`, `_11`, `cursor.x__dumped__mutmut_2`, `_4`, `_6`, `_7`:
+  every field is a text, number, boolean or list of them, dumped the same in any mode
+- `cursor.x_encode__mutmut_18`: the base64 of a JSON object never ends in `X`
+- `cursor.x__key_term__mutmut_11`, `_12`, `_14`: the one triple parsed always has that subject and
+  predicate
+- `cursor.x_decode__mutmut_7`: the padding differs only by what the decoder ignores or refuses
+  either way
+
+### Only a timeout detects them
+
+- `jsonld.x__refuse_unreadable_iris__mutmut_2`, `jsonld.x__refuse_dropped_properties__mutmut_2`:
+  the walk never ends, which mutmut's own timeout reports
