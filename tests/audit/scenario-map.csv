@@ -6668,6 +6668,10 @@ tests/unit/persistence/test_persistence_mutants_write_session.py::test_only_the_
 tests/unit/persistence/test_persistence_mutants_write_session.py::test_only_the_referenced_roots_are_named_when_a_removal_is_refused,requirement,rp-aggregate-store,Several aggregates of one tenant commit atomically,,high,marker
 tests/unit/persistence/test_persistence_mutants_write_session.py::test_the_guard_hears_of_each_dependent_record_a_removal_drops,requirement,rp-aggregate-store,Several aggregates of one tenant commit atomically,,high,marker
 tests/unit/persistence/test_persistence_mutants_write_session.py::test_the_session_says_which_iris_it_does_not_mint,requirement,rp-aggregate-store,Several aggregates of one tenant commit atomically,,high,marker
+tests/unit/persistence/test_persistence_mutants_write_toolkit.py::test_a_class_with_no_path_gets_no_iri,requirement,rp-aggregate-store,Several aggregates of one tenant commit atomically,,high,marker
+tests/unit/persistence/test_persistence_mutants_write_toolkit.py::test_a_minted_iri_is_asked_for_the_tenant_type_and_path_of_the_class,requirement,rp-aggregate-store,Several aggregates of one tenant commit atomically,,high,marker
+tests/unit/persistence/test_persistence_mutants_write_toolkit.py::test_a_session_with_no_guard_has_no_trusted_block,requirement,rp-aggregate-store,Several aggregates of one tenant commit atomically,,high,marker
+tests/unit/persistence/test_persistence_mutants_write_toolkit.py::test_the_trusted_block_is_the_guards_own_for_the_verb,requirement,rp-aggregate-store,Several aggregates of one tenant commit atomically,,high,marker
 tests/unit/persistence/test_query_builders_hostile_iri.py::test_a_hostile_cursor_root_stays_one_literal,requirement,rp-aggregate-store,SPARQL is never built by concatenating input,,high,marker
 tests/unit/persistence/test_query_builders_hostile_iri.py::test_a_hostile_iri_is_refused_in_every_slot_of_a_builder,requirement,rp-aggregate-store,SPARQL is never built by concatenating input,,high,marker
 tests/unit/persistence/test_query_within.py::test_a_construct_answers_turtle_that_parses_to_the_graph,capability,rp-sparql-surface,,,medium,marker
