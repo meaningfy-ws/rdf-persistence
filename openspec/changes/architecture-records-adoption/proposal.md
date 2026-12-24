@@ -1,7 +1,7 @@
 # EPIC: One home for every architecture fact, and the rest of the 5.x setup
 
 Parents: none; the owner's ask of 2026-12-23 (`inputs/seeds/owner-seeds.md`, item 3).
-Starts after: `assurance-retrofit` archived.
+Starts after: none for stages 1 and 2; stages 3 and 4 wait for `assurance-retrofit` archived (DEC-4).
 
 ## Appetite
 
@@ -57,18 +57,21 @@ page only), with no branch on the remote and no pull request.
 | Other optional elements | Out |
 
 Strict mypy and the shared Semgrep rules are here because `strict = True` is a floor of every tier
-and Semgrep is enforced at Critical. Run 2026-12-23: strict mypy reports 142 errors in 52 of 530
-files; Semgrep reports 125 findings under gating rules in the two packages and test control (114
-SPARQL built from strings, 10 exceptions outside their module, 1 model off the strict base), to be
-triaged before the check is switched on.
+and Semgrep is enforced at Critical. Run 2026-12-24: strict mypy reports 142 errors in 52 files.
+Semgrep's gating rules report 123 findings on 38 lines of the two packages (114 SPARQL built from
+strings, 8 exceptions outside their module, 1 model off the strict base) and 1,519 in 230 test
+files (1,004 SPARQL, 277 `model_copy` updates, 141 tests without an assert, 97 others).
 
 ### Success measure
 
+The acceptance source is the upgrade guide's "Am I done?" table at skillery `v5.1.0`.
+
 | Inputs | Baseline | Not to be reached by |
 |---|---|---|
-| `make check-all` with the Critical lists; a deliberately wrong record row | No records; no shared checks | More than three overrides, or a check that passes by seeing nothing |
+| `make check-all` with the Critical lists; `make check-setup`; the CI job `artefacts`; `make build-docs`; a deliberately wrong record row | No records; no shared checks | More than three overrides, or a check that passes by seeing nothing |
 
-Met when the gate is green and the wrong row fails it.
+Met when `check-all`, `build-docs` and `artefacts` are green, `check-setup` prints nothing and the
+wrong row fails.
 
 ### Demo
 
@@ -78,7 +81,8 @@ Edit a present decision row: `make check-records` asks for a new reading of the 
 
 The owner answered the shaping round of 2026-12-23 with "Accept all seven".
 
-- **DEC-1** This work is a change of its own, delivered after `assurance-retrofit`.
+- **DEC-1** This work is a change of its own, delivered after `assurance-retrofit`; DEC-4 as changed
+  on 2026-12-24 lets stages 1 and 2 go first.
 - **DEC-2** Records sit beside the Antora site: the overview, the ADRs and the record tables move to
   the `architecture/` module; explanation pages and `rp-*` specs stay; no use case files are written
   for behaviour the specs hold. Not: a full move to use cases, which rewrites 494 requirements for
@@ -89,18 +93,28 @@ The owner answered the shaping round of 2026-12-23 with "Accept all seven".
 - **DEC-4** Owner, 2026-12-23: "after assurance-retrofit, plan and deliver the second epic too".
   This change is planned and delivered once `assurance-retrofit` is finished, led by the rp-lead
   bot; no further word is needed to start it.
+  Changed by the owner, 2026-12-24: "Then implement ASAP". Stages 1 and 2 start before
+  `assurance-retrofit` is archived; stages 3 and 4 still wait for that archive.
 - **DEC-5** Owner, 2026-12-23: "prioritise this upgrade (along with the followup epic also for the
   upgrade) over other epics and the delivery and implementation". It comes directly after
   `assurance-retrofit` in the roadmap.
+- **DEC-6** Lead decision by recommendation, 2026-12-24, not an owner answer; the owner may
+  overturn it: the Semgrep rules gate the two packages; on the tests they report only. Because: the shaped triage counted the packages, and the test findings are
+  twelve times that and mostly the rules meeting test fixtures. So: fixing the test findings is not
+  part of this change.
+- **DEC-7** Owner, 2026-12-24: "Yes: mark as assumed, merge at 8.7 or more". The stakeholder that
+  owns each need N-1 to N-11 and the reader's name are assumed in the PLAN (`design.md` D-14) until
+  the owner confirms them in stage 4. This PLAN passes the clarity gate at 8.7/10 or more.
 
 ## Rabbit-holes
 
 - Turning every architecture paragraph into a record; only tables a check reads become records.
 - Rewriting the 33 use cases or the specs into the use case form.
-- `check-features`, `check-integrity`, ls-lint and checkmake have never run here: their findings are
-  unmeasured. The PLAN measures them first.
-- Assumed, to be proven first by the PLAN: `check-specs` passes with no use case table, and the
-  record scripts work with the layout above.
+- Measured 2026-12-24 on a scratch copy, so no rabbit-hole: ls-lint and `check-features` find
+  nothing; checkmake finds 7 target-specific variable lines; `check-specs` passes with no use case
+  table; the record scripts pass on the scaffold's draft rows.
+- `docs/tools/check_docs.py` reads the `ROOT` module only: pages moved without teaching it the new
+  module would go unchecked.
 - A change to a planned or present record needs `make page-read` by the owner: an unattended lead
   stops before that merge.
 
