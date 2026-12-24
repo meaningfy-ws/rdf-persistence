@@ -69,6 +69,7 @@ USAGE_EXIT = 2
 PYTEST_STATUS = {0: 0, 1: 1, 2: 2, 3: 2, 4: 4, NO_TESTS_EXIT: 0}
 
 
+# nosemgrep: mfy-exception-outside-exceptions-module -- exported by this command module, the one that raises it (D-4)
 class UsageError(Exception):
     """An input of the run is wrong (PYTEST_CHANGED_N); the exit status is 2."""
 

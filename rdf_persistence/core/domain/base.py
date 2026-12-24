@@ -28,6 +28,7 @@ def _keeps_type(cls: type[BaseModel]) -> bool:
     return cls.model_config.get("extra") == _ALLOW or _TYPE in _field_keys(cls)
 
 
+# nosemgrep: mfy-model-not-on-strict-base -- this class is the shared strict base itself
 class RpModel(BaseModel):
     """A pydantic model that refuses unknown fields, except a read body's own ``type``, and validates every assignment.
 

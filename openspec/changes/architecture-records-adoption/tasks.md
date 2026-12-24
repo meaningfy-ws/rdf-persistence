@@ -111,15 +111,15 @@ generator input runs `make generate` in its own worktree.
   Files: `rdf_persistence/{access,core,events,migrations,persistence,schema,tenancy,testkit}/`
   Done when: the same command names no file of those folders except `testkit/fake_store.py`;
   `make typecheck` passes. The other themes and test control have no finding today.
-- [ ] 2.3 Type the generator under strict mypy · D-6 · *sweep* · small 50
+- [x] 2.3 Type the generator under strict mypy · D-6 · *sweep* · small 50
   Files: `rdf_persistence_generation/`
   Done when: the same command names no file of the generator; `make typecheck check-freshness` pass.
-- [ ] 2.4 Give a reason to every SPARQL line of the persistence services · D-4 · *sweep* · small 40
+- [x] 2.4 Give a reason to every SPARQL line of the persistence services · D-4 · *sweep* · small 40
   Files: `persistence/services/{write_request,listing_query,keyset_query,catalogue_queries,unique_keys}.py`
   Steps: read each line first; an interpolation that is neither a constant nor an escaped term stops
   the sweep (D-4).
   Done when: semgrep count on the five files is 0 and `uv run ruff check` on them passes.
-- [ ] 2.5 Give a reason to the other rule findings of the packages · D-4 · *sweep* · small 10
+- [x] 2.5 Give a reason to the other rule findings of the packages · D-4 · *sweep* · small 10
   Files: `api/services/components.py`, `core/domain/base.py`, `persistence/services/jsonld.py`,
   `rdf_persistence_generation/{behaviour_documents,schema_reading}.py`
   Steps: the reason says why the class stays where it is.

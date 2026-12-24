@@ -9,6 +9,7 @@ from rdf_persistence_test_control.selection_files import SEED_COMMIT
 SHA_FORM = re.compile(r"(?:[0-9a-f]{40}|[0-9a-f]{64})")
 
 
+# nosemgrep: mfy-exception-outside-exceptions-module -- the failure of this module's git calls, imported with them (D-4)
 class GitError(Exception):
     """Git is missing, this is not a checkout, or the base does not exist."""
 

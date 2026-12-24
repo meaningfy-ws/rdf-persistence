@@ -34,22 +34,27 @@ _SCHEME = re.compile(r"[A-Za-z][A-Za-z0-9+.-]*:")
 _CONTEXT, _VALUE, _JSON, _COLON = "@context", "@value", "@json", ":"
 
 
+# nosemgrep: mfy-exception-outside-exceptions-module -- imported from here; part of this parser's contract (D-4)
 class NamedGraphRefused(ValueError):
     """The document puts a statement in a graph of its own; one graph is all a caller takes."""
 
 
+# nosemgrep: mfy-exception-outside-exceptions-module -- imported from here; part of this parser's contract (D-4)
 class RemoteContextRefused(ValueError):
     """The document needs a context, remote or relative, that is not in it."""
 
 
+# nosemgrep: mfy-exception-outside-exceptions-module -- imported from here; part of this parser's contract (D-4)
 class RelativeIriRefused(ValueError):
     """The document has an IRI that is relative and no ``@base`` to resolve it."""
 
 
+# nosemgrep: mfy-exception-outside-exceptions-module -- imported from here; part of this parser's contract (D-4)
 class InvalidIriRefused(ValueError):
     """The document has an IRI with a character no IRI may hold (a space, a control character)."""
 
 
+# nosemgrep: mfy-exception-outside-exceptions-module -- imported from here; part of this parser's contract (D-4)
 class NotADocumentRefused(ValueError):
     """The document is not a JSON object or array: a number, a boolean, a string or null."""
 
