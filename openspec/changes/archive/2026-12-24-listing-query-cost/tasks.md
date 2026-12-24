@@ -194,7 +194,8 @@ LOW, 2 direct callers; `CommitRefusals._still_referenced` LOW, 1 direct caller; 
     line naming the largest share. The lead then stops and brings the medians to the owner,
     who chooses 3.2 or 3.3 (D-7).
 
-- [ ] 3.2 **Two reads per page** (builder; only if the owner chooses it from 3.1's
+- [x] ~~3.2~~ **Struck** (D-15, `evidence/decisions-log.md`: the summary join is not the largest
+  share, so D-7's condition is not met). **Two reads per page** (builder; only if the owner chooses it from 3.1's
   timing). · D-7 · INV-5 · small 40
   - Test first (unit) `tests/unit/persistence/test_catalogue.py`: a summary page asks the store
     exactly two queries; `test_a_walk_skips_a_root_deleted_between_its_reads` (the root is left
@@ -208,7 +209,8 @@ LOW, 2 direct callers; `CommitRefusals._still_referenced` LOW, 1 direct caller; 
     summary walk on Fuseki over a root with two typed aggregate graphs.
   - Done when: the test green.
 
-- [ ] 3.3 **Re-baseline** (lead; only if the owner chooses it, or the median of three runs after it
+- [x] ~~3.3~~ **Struck** (D-15, `evidence/decisions-log.md`: no stream median is over 1,045 ms, so
+  no re-baseline). **Re-baseline** (lead; only if the owner chooses it, or the median of three runs after it
   is over 1,045 ms). `STREAM_MEDIAN_MS` becomes the median of three idle runs times 1.2; one
   line in `evidence/decisions-log.md` with the figures and the reason; a comment on #971, shown
   to the owner before it is posted. · DEC-4
@@ -359,7 +361,7 @@ Starts after stage 1 is merged: it builds on `MemberJoin`, `head_graph` and `mem
 
 - [x] 1.1 · [x] 1.2 · [x] 1.3 and 1.4 · [x] 1.5 · [x] 1.6 · [x] 1.7 and 1.8 · [x] 1.9
 - [x] 2.1 · [x] 2.2 and 2.3 (conditional) · [x] 2.3b (conditional) · [x] 2.4 · [x] 2.5
-- [x] 3.1 · [ ] 3.2 (conditional) · [x] 3.2b · [ ] 3.3 (conditional) · [x] 3.4
+- [x] 3.1 · [x] ~~3.2~~ (struck) · [x] 3.2b · [x] ~~3.3~~ (struck) · [x] 3.4
 - [x] 4.1 · [x] 4.2 · [x] 4.3 and 4.4 · [x] 4.3b and 4.4b · [x] 4.3c and 4.4c · [x] 4.5 · [x] 4.6 · [x] 4.6b, 4.7 and 4.8 · [x] 4.9
 
 A task's file limit of 3 counts every file it edits, tests included, generated files aside.

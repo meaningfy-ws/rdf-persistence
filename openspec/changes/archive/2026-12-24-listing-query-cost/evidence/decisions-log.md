@@ -180,3 +180,9 @@
   (D-23). The verdict of `make check-all` on the head commit is in the pull
   request body and `handover.md`, since a commit after that run would void it. Production code is
   the same at 89492809e and the head. Recommendation: keep. Undo: none needed.
+- D-26 · 2026-12-24 · lead, at the archive: the archive pull request closes issue #971 (the stream of
+  1,226 summaries measures 523 to 700 ms against 1,045, a pass in `acceptance.md`) and leaves #963
+  open, because the nested and rule-based pages are still over 300 ms (accepted exceptions), with
+  #252, #1206, #1193, #125 and #1052. The departures from `design.md` D-2 (D-19 to D-21) stay in
+  this log and in the proposal's As delivered section; no `deviations.md` is written. No docs owed
+  (`docs-owed.md`). Recommendation: keep. Undo: reopen #971; close #963 by hand.

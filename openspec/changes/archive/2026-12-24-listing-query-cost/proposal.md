@@ -145,7 +145,8 @@ ranges, taken on a quiet machine (DEC-6), and can run any row with
   and those a rule holds, at every depth of a `deep` request.
 - The referrers route builds only the items of the page it answers.
 - The diagnosis of a refused cascade reads rows for the first referenced root only.
-- The keyset page query of the summaries stream is made cheaper.
+- The summaries stream was measured inside its budget: stage 3 changed no code and added tests
+  (D-15).
 - New budget tests in the perf lane for the held listing, the referrers page and the cascade.
 
 ## Capabilities
@@ -162,10 +163,33 @@ None.
 ## Impact
 
 - `rdf_persistence/api/entrypoints/listing_membership.py`, `rdf_persistence/persistence/services/`
-  (`listing_query.py`, `sparql_catalogue.py`, `referrers.py`, `commit_refusals.py`),
-  `rdf_persistence/collaboration/services/` (`collaboration.py`, `collection_reads.py`).
+  (`listing_query.py`, `catalogue_queries.py`, `aggregate_reads.py`, `head_reads.py`,
+  `session.py`, `referrers.py`, `commit_refusals.py`),
+  `rdf_persistence/api/entrypoints/reach_api.py`, `rdf_persistence/collaboration/services/`
+  (`collaboration.py`, `collection_reads.py`, `reference_collections.py`, `member_sources.py`,
+  `referrer_reads.py`).
 - `tests/perf/store/`: the profile runs gain budgets.
 - Generated: `ListPlan` gains optional fields, which also appear in the served TypeScript types
   (accepted by the owner, `design.md` OQ-4). No dependency, route, payload or OpenAPI change.
 - A collection with a plain literal in `has_part`, a data fault, keeps the member list
   (`design.md` OQ-5).
+
+## As delivered
+
+| Stage | PR | Delivered | Differs from the shape |
+|---|---|---|---|
+| 1 the filter in the query | #1205 | plain collections joined; the matching query rewritten (D-10) | an imported member with an unminted IRI is counted as held (D-9) |
+| 2 referrers and refused cascade | #1216 | only the page's items built; the cascade diagnosed in two reads | none |
+| 3 the stream | #1221 | measured inside its budget; tests | keyset page query not changed, no re-baseline (D-15) |
+| 4 rules and `deep` | #1225 | ruled and `deep` collections joined | departs from `design.md` D-2 (D-19 to D-21) |
+
+Promised and not got, accepted by the owner as recorded exceptions (`evidence/acceptance.md`,
+2026-12-24):
+
+| Exception | State | Record |
+|---|---|---|
+| Referring-items page over 300 ms | accepted as it is | D-14, OQ-3 |
+| Nested ("deep") page over 300 ms; its speed test stays failing | accepted as it is | D-22, OQ-3 |
+| Rule-based page over 300 ms in 1 of 3 runs; its speed test stays failing | accepted as it is | D-22, OQ-3 |
+| "Does not hold" page: under 300 ms on the latest runs, over in 2 of 3 earlier ones | left open | D-11, OQ-3 |
+| No figure from an idle machine | DEC-6 not met, accepted without it | DEC-6 |
