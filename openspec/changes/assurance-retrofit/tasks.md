@@ -66,13 +66,13 @@ files; a task that adds a `spec` marker runs `make scenario-map`. No task edits 
 
 ## 3. The restore invariant
 
-- [ ] 3.1 Ensure a moved dump holds only the new tenant's graphs · INV-4 · DEC-11 · small 20
+- [x] 3.1 Ensure a moved dump holds only the new tenant's graphs · INV-4 · DEC-11 · small 20
   Files: `rdf_persistence/tenancy/services/tenant_restore.py`, `tests/unit/tenancy/test_inv_4_restore.py`
   Steps: test first: a property over dumps with drawn graphs (default graph included): refused
   with `InvalidBody`, or every graph minted; then the postcondition on `_moved`.
   Impact: `_moved` UNKNOWN (one caller by text search: `restore`, through a worker thread).
   Done when: with the `check_graphs` call removed the test fails naming INV-4.
-- [ ] 3.2 Prove that a failed restore leaves no tenant · INV-4 · DEC-9 · small 0
+- [x] 3.2 Prove that a failed restore leaves no tenant · INV-4 · DEC-9 · small 0
   Files: `tests/unit/tenancy/test_inv_4_restore.py`
   Steps: fail `create_dataset`, `create_bucket`, `import_quads`, `put`, both list calls and the
   record write in turn on the fakes; no access record, and before the record write no database.
