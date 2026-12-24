@@ -1,19 +1,17 @@
-# Hand-over: listing-query-cost, acceptance report written
+# Hand-over: listing-query-cost, accepted with exceptions
 
 ## Done
-Stages 1 to 4, PRs #1205, #1216, #1221, #1225 (plan: #1178). The acceptance report,
-evidence/acceptance-report.md, covers all four.
+Stages 1 to 4, PRs #1205, #1216, #1221, #1225 (plan: #1178). Acceptance recorded:
+evidence/acceptance.md, accepted with exceptions on 2026-12-24.
 
 ## Decided since the PLAN
 The entries under Delivery decisions in evidence/decisions-log.md.
 
 ## Open
-OQ-3 (deep and ruled pages, referrers page, excluded page); no figure from an idle machine (DEC-6).
-evidence/acceptance.md is the owner's and is not written. Issue #1206 holds the findings under the floor.
+The recorded exceptions in evidence/acceptance.md. Issue #1206 holds the findings under the floor.
 
 ## Next
-Accept: owner reads the acceptance report; criteria with OQ-3 still red need the owner's decision
+Archive the change.
 
 ## Prompt
-On develop: act as the roadmap lead. Record the owner's answer to
-openspec/changes/listing-query-cost/evidence/acceptance-report.md.
+On develop: act as the roadmap lead. Archive openspec/changes/listing-query-cost.
