@@ -3,12 +3,6 @@ archetype = "library"
 tier = "critical"
 
 [[override]]
-check = "contracts"
-level = "advisory"
-reason = "advisory until this change's contracts land"
-decision = "DEC-1"
-
-[[override]]
 check = "port-contract-tests"
 level = "off"
 reason = "the check reads abc.ABC ports only, ours are Protocols; a local test replaces it"

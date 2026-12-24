@@ -110,18 +110,18 @@ files; a task that adds a `spec` marker runs `make scenario-map`. No task edits 
 
 ## 5. Mutation
 
-- [ ] 5.1 Widen the mutation selection to the three service layers · DEC-5 · small 10
+- [x] 5.1 Widen the mutation selection to the three service layers · DEC-5 · small 10
   Files: `setup.cfg`, `Makefile`, `docs/modules/ROOT/pages/develop/index.adoc`
   Steps: add the three folders and their unit tests; correct the target's help and the docs row
   and move the page's `:page-checked:`.
   Done when: `uv run mutmut run` finishes and reports counts; `make check-docs` passes.
-- [ ] 5.2 Try `fermut` on the changed lines and choose · DEC-8 · small 0
+- [x] 5.2 Try `fermut` on the changed lines and choose · DEC-8 · small 0
   Files: `openspec/changes/assurance-retrofit/evidence/fermut-trial.md`
   Steps: `uv run --with fermut==0.10.0 fermut run --no-cache --no-history --no-coverage --no-fail
   rdf_persistence/access --tests tests/unit/access --diff-only <merge base>`; `mutmut` on the same
   functions; record counts, both survivor lists and the verdict by the design's rule.
   Done when: the file names the tool chosen, both mutant counts and both survivor lists.
-- [ ] 5.3 Only if 5.2 chooses `fermut`: add the changed-lines run · DEC-8 · small 0
+- [x] 5.3 Only if 5.2 chooses `fermut`: add the changed-lines run · DEC-8 · small 0 · not chosen
   Files: `tests/mutate_changed.py`, `Makefile`
   Steps: copy `assets/templates/tests/mutate_changed.py` of the `project-setup` skill
   (`meaningfy-building` 5.1.0 plugin), set `<<PACKAGE>>` to `rdf_persistence`, run it against `tests/changed.py`'s helpers, with
@@ -138,7 +138,7 @@ files; a task that adds a `spec` marker runs `make scenario-map`. No task edits 
 - [x] 5.6 Kill or list every survivor of the tenancy services · DEC-5 · small 0
   Files: `tests/unit/tenancy/test_tenancy_mutants.py`, `tests/audit/equivalent-mutants.md`
   Done when: the same for `rdf_persistence.tenancy.*`.
-- [ ] 5.7 Remove the `contracts` override and run the demo · DEC-1 · small 0
+- [x] 5.7 Remove the `contracts` override and run the demo · DEC-1 · small 0
   Files: `quality-profile.toml`, `openspec/changes/assurance-retrofit/evidence/demo.md`
   Steps: delete the override; on a scratch branch remove the denial-wins raise, run the INV-2
   test, record the failure; delete the branch.
