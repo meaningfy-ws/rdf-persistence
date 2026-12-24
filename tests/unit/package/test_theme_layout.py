@@ -359,3 +359,13 @@ def test_the_old_path_of_a_module_moved_out_of_collaboration_cannot_be_imported(
     """themes-follow-features INV-4: a move, not a copy or a shim."""
     with pytest.raises(ModuleNotFoundError, match=module):
         importlib.import_module(f"rdf_persistence.collaboration.services.{module}")
+
+
+@pytest.mark.parametrize(("theme", "held"), [("workflow", True), ("collaboration", False)])
+def test_the_assignable_class_has_one_home(theme, held):
+    """themes-follow-features INV-4: the generated class moved, it was not copied."""
+    module = importlib.import_module(
+        f"rdf_persistence.{theme}.services.generated.rp_{theme}_services"
+    )
+
+    assert hasattr(module, "Assignable") is held
