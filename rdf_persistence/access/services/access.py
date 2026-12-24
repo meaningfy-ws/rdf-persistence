@@ -12,6 +12,8 @@ of any other action forbids that action only.
 import copy
 from collections.abc import Iterable, Sequence
 
+from icontract import ensure
+
 from rdf_persistence.access.adapters.generated.callers.rp_access_callers import (
     CallerAccess,
     GrantSet,
@@ -26,12 +28,12 @@ from rdf_persistence.access.domain.generated.rp_access import (
     RoleLevel,
 )
 from rdf_persistence.access.domain.generated.rp_tenancy import TenantState
+from rdf_persistence.access.services import access_contracts as checks
 from rdf_persistence.access.services.role_permissions import RolePermissions
 from rdf_persistence.core.domain.exceptions import Forbidden, NotFound, UnknownRole
 from rdf_persistence.iris.services.iris import DEFAULT_IRIS, Iris
 
-# In ``tenant_creator_roles``, the entry that lets any verified caller create a tenant.
-CREATOR_ANY = "*"
+CREATOR_ANY = checks.CREATOR_ANY
 ACTIONS = tuple(Action)  # the schema's order, which is the order a read lists them in
 
 
@@ -97,6 +99,8 @@ class AccessRules:
             for grant in grants
         )
 
+    @ensure(checks.no_prohibition_applies, "INV-2: denial wins", enabled=True)
+    @ensure(checks.a_grant_or_role_permits, "INV-2: what is not permitted is denied", enabled=True)
     def require(
         self,
         caller: VerifiedCaller,
@@ -119,6 +123,16 @@ class AccessRules:
                 active, or the caller can see nothing of the tenant or of the aggregate.
             Forbidden: A Prohibition forbids the action, or the caller may see but not take it.
         """
+        self._require(caller, access, target_iri, action, relations)
+
+    def _require(  # ``require``'s body, undecorated so mutmut mutates it (DEC-15)
+        self,
+        caller: VerifiedCaller,
+        access: CallerAccess,
+        target_iri: str,
+        action: Action,
+        relations: frozenset[RelationCondition],
+    ) -> None:
         permissions = self._permissions
         scope = permissions.scope(access.tenant, target_iri)
         if access.state != TenantState.ACTIVE:
@@ -138,6 +152,11 @@ class AccessRules:
             return
         raise Forbidden(f"{action.value} is not permitted")
 
+    @ensure(
+        checks.a_global_role_permits_on_application_data,
+        "INV-2: what is not permitted is denied",
+        enabled=True,
+    )
     def require_application(self, caller: VerifiedCaller, action: Action) -> None:
         """Raise unless the caller's global roles permit ``action`` on the application's data (PD-9).
 
@@ -149,9 +168,13 @@ class AccessRules:
             Forbidden: The global roles permit no ``action`` here. Never ``NotFound``: that the
                 application exists is no secret.
         """
+        self._require_application(caller, action)
+
+    def _require_application(self, caller: VerifiedCaller, action: Action) -> None:
         if not RolePermissions.allows(self._permissions.system_actions(caller), action):
             raise Forbidden(f"{action.value} is not permitted on application data")
 
+    @ensure(checks.a_creator_role_is_held, "INV-2: what is not permitted is denied", enabled=True)
     def require_tenant_creation(self, caller: VerifiedCaller, creator_roles: Sequence[str]) -> None:
         """Raise unless the caller may create a tenant, by its global roles and ``creator_roles`` alone.
 
@@ -162,6 +185,11 @@ class AccessRules:
         Raises:
             Forbidden: ``creator_roles`` is empty, or names none of the caller's global roles.
         """
+        self._require_tenant_creation(caller, creator_roles)
+
+    def _require_tenant_creation(
+        self, caller: VerifiedCaller, creator_roles: Sequence[str]
+    ) -> None:
         if CREATOR_ANY in creator_roles or set(caller.global_roles or []) & set(creator_roles):
             return
         raise Forbidden("creating a tenant is not permitted")
