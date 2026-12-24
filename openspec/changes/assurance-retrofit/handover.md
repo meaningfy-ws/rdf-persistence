@@ -5,7 +5,7 @@ Stage 1, PR #1224 (merged by the merge command after this note).
 Merged PRs of this EPIC: #1224.
 
 ## Decided since the PLAN
-D-1, D-2 (evidence/decisions-log.md, Delivery decisions).
+Two stage 1 entries (evidence/decisions-log.md, Delivery decisions); stage 2 first rewrites them in the log's `date · D-n · text` form.
 
 ## Open
 none
