@@ -13,6 +13,7 @@ are in ``rdf_persistence_generation.testkit.strategies``.
 """
 
 import json
+from typing import Any
 
 from pydantic import BaseModel
 
@@ -58,12 +59,14 @@ def _sorted(value: object) -> object:
     return value
 
 
-def public_projection(conformance: Conformance, class_name: str, data: dict) -> object:
+def public_projection(conformance: Conformance, class_name: str, data: dict[str, Any]) -> object:
     """``data``, the JSON of an object of ``class_name``, without its internal slots and with every list sorted."""
     return _sorted(conformance.public(class_name, data))
 
 
-def internal_values(conformance: Conformance, class_name: str, data: dict) -> dict:
+def internal_values(
+    conformance: Conformance, class_name: str, data: dict[str, Any]
+) -> dict[str, Any]:
     """The top-level internal slots of ``data``, which an object needs to be built again."""
     slots = conformance.slots_of(class_name)
     return {k: v for k, v in data.items() if k in slots and is_internal(slots[k])}
