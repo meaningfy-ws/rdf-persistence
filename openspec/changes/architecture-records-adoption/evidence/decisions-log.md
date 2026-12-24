@@ -20,6 +20,7 @@
 - D-18 · stage 1 · tasks 1.5 to 1.9 are one commit: they share the nav, `llms.txt` and the overview. Undo: none needed.
 - D-19 · stage 1 · the `specs` row of `artefacts.csv` stays as the template has it, though its `derived_from` names `use-case-files`, which has no row here; stage 3 settles it when it wires `check-artefacts`. Undo: drop the row.
 - Under the floor · stage 1 · `check_docs.py` does not follow a module-prefixed `include::` (`ROOT:partial$…`), before or after this stage; no page uses the form. Tester, task 1.1.
+- D-21 · stage 1 · checker: the stage does touch a security surface, the copied `scripts/quality/` run subprocesses and `external_sources.py` downloads from a URL. No attack tests are written for them: they are byte copies of skillery 5.1.0 and no target runs them until stage 3. Undo: brief a tester on them.
 - Follow-up issue for every finding under the floor, all stages: #1235.
 - D-20 · stage 1 · accepted Critical from the review: the needs, decision and risk rows moved from pages into `architecture/modules/architecture/examples/*.csv`, which the consumer-term check does not read; the check reads them too. Undo: revert the fix commit.
 - Under the floor · stage 1 · `test_no_old_module_paths.py` scans only `docs/`, not `architecture/`, for named test paths. Review.
