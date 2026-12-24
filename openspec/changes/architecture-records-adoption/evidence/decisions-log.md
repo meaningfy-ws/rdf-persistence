@@ -20,4 +20,10 @@
 - D-18 · stage 1 · tasks 1.5 to 1.9 are one commit: they share the nav, `llms.txt` and the overview. Undo: none needed.
 - D-19 · stage 1 · the `specs` row of `artefacts.csv` stays as the template has it, though its `derived_from` names `use-case-files`, which has no row here; stage 3 settles it when it wires `check-artefacts`. Undo: drop the row.
 - Under the floor · stage 1 · `check_docs.py` does not follow a module-prefixed `include::` (`ROOT:partial$…`), before or after this stage; no page uses the form. Tester, task 1.1.
+- D-20 · stage 1 · accepted Critical from the review: the needs, decision and risk rows moved from pages into `architecture/modules/architecture/examples/*.csv`, which the consumer-term check does not read; the check reads them too. Undo: revert the fix commit.
+- Under the floor · stage 1 · `test_no_old_module_paths.py` scans only `docs/`, not `architecture/`, for named test paths. Review.
+- Under the floor · stage 1 · the overview's `:page-checked:` did not move though sections were added. Review.
+- Under the floor · stage 1 · `decisions/index.adoc` links the overview through its own old address (`xref:ROOT:architecture/index.adoc#decisions-taken`). Review.
+- Under the floor · stage 1 · module `architecture` and `ROOT`'s `architecture/` folder publish into one URL folder; a page of the same name would collide and no check sees it. Review.
+- Under the floor · stage 1 · `tests/changed.py` maps no test to a change under `architecture/` (it falls back to the fast lane). Review.
 - Under the floor · stage 1 · `check_docs.py` skips an `xref:` that names its own component (`xref:rdf-persistence:…`), before or after this stage; no page uses the form. Tester, task 1.1.

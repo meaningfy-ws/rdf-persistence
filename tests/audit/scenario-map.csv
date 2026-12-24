@@ -8637,6 +8637,7 @@ tests/unit/tooling/test_check_docs.py::test_the_default_today_is_the_day_of_the_
 tests/unit/tooling/test_check_docs.py::test_the_first_api_pin_follows_the_release,scenario,rp-developer-checks,The first tutorial names the current release,a pin in step,high,marker
 tests/unit/tooling/test_check_docs.py::test_the_first_api_pin_follows_the_release,scenario,rp-developer-checks,The first tutorial names the current release,a pin left behind,high,marker
 tests/unit/tooling/test_check_docs.py::test_the_real_tree_has_no_unused_partial,requirement,rp-developer-checks,Every docs partial is included,,high,marker
+tests/unit/tooling/test_check_docs.py::test_the_record_tables_name_no_consumer,scenario,rp-developer-checks,The docs checks cover the architecture module,a consumer term in the architecture module,high,marker
 tests/unit/tooling/test_check_docs.py::test_the_register_of_pages_owed_is_checked_by_rule,requirement,rp-developer-checks,A change cannot be archived without the pages it owes,,high,marker
 tests/unit/tooling/test_check_docs.py::test_the_register_of_pages_owed_is_checked_by_rule,scenario,rp-developer-checks,A change cannot be archived without the pages it owes,a change archived without its page,high,marker
 tests/unit/tooling/test_check_docs.py::test_the_register_of_pages_owed_is_checked_by_rule,scenario,rp-developer-checks,A change cannot be archived without the pages it owes,a change still in delivery,high,marker

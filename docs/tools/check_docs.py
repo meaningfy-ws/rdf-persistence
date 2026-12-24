@@ -101,18 +101,21 @@ def code_files() -> list[Path]:
 def forbidden_in(files: list[Path]) -> list[str]:
     errors = []
     for f in files:
-        text = f.read_text(errors="replace")
+        lines = f.read_text(errors="replace").splitlines()
         errors += [
-            f"{f.relative_to(ROOT)}: uses '{t}'"
+            f"{f.relative_to(ROOT)}:{number}: uses '{t}'"
+            for number, line in enumerate(lines, 1)
             for t in FORBIDDEN
-            if re.search(rf"\b{re.escape(t)}\b", text)
+            if re.search(rf"\b{re.escape(t)}\b", line)
         ]
     return errors
 
 
 def check_forbidden_terms() -> list[str]:
     read = [p for p in pages() if not rel(p).startswith("background/")]
-    return forbidden_in(read) + forbidden_in(code_files())
+    # The record tables are rendered into the pages by `include::example$` (D-20).
+    tables = sorted((modules()[ARCHITECTURE_PREFIX] / "examples").glob("*.csv"))
+    return forbidden_in(read + tables) + forbidden_in(code_files())
 
 
 def check_nav() -> list[str]:

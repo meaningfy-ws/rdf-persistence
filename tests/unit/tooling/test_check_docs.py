@@ -477,6 +477,18 @@ def test_the_architecture_module_names_no_consumer(tmp_path, monkeypatch, text, 
     _judge_two_modules(tmp_path, monkeypatch, "check_forbidden_terms", files, expected)
 
 
+@pytest.mark.spec("rp-developer-checks", _COVERS, "a consumer term in the architecture module")
+@pytest.mark.parametrize(
+    ("row", "expected"),
+    [(f"D-1,{_TERM}", [_A + "examples/risks.csv:2", _TERM]), ("D-1,a toy library", [])],
+    ids=["consumer term", "no consumer term"],
+)
+def test_the_record_tables_name_no_consumer(tmp_path, monkeypatch, row, expected):
+    files = {_A + "examples/risks.csv": f"id,text\n{row}\n"}
+
+    _judge_two_modules(tmp_path, monkeypatch, "check_forbidden_terms", files, expected)
+
+
 @pytest.mark.spec("rp-developer-checks", _COVERS)
 @pytest.mark.parametrize(
     ("check", "files", "expected"),
