@@ -790,18 +790,6 @@ type alias
 AggregateValidator = Callable[[BaseModel | None, BaseModel, Principal, AggregateReader], Awaitable[None] | None]
 ----
 
-[#api-Assignment]
-==== Assignment
-
-class
-
-The metamodel class: xref:reference/models.adoc#rp_Assignment[]
-
-
-....
-One change of the assignees of an aggregate, as an activity: which aggregate it used, which principals it added and which it removed, when and by whom. The toolkit stores it as the activity of the commit that changes the assignees, in the provenance graph, and keeps it when the aggregate is deleted. The payload slots belong to the command only: the stored record has none of them.
-....
-
 [#api-Collaboration]
 ==== Collaboration
 
@@ -1079,42 +1067,6 @@ Raises:
     ValueError: ``iri`` is not the IRI of a state of ``workflow``; the message names both.
 ....
 
-[#api-Transition]
-==== Transition
-
-class
-
-The metamodel class: xref:reference/models.adoc#rp_Transition[]
-
-
-....
-One transition of an aggregate, as an activity: which aggregate it used, from which state to which, when, by whom and with which comment. The toolkit stores it as the activity of the commit that moves the aggregate, in the provenance graph, and keeps it when the aggregate is deleted. The payload slots belong to the command only: the stored record has none of them.
-....
-
-[#api-UnderWorkflow]
-==== UnderWorkflow
-
-class
-
-The metamodel class: xref:reference/models.adoc#rp_UnderWorkflow[]
-
-
-....
-A mixin for an aggregate root that follows a workflow, which its class names with the workflow annotation. It gives the root its current state, which only a transition changes, and, under an assignable workflow, its assignees, which only an assignment or a clearing transition changes.
-....
-
-[#api-Workflow]
-==== Workflow
-
-class
-
-The metamodel class: xref:reference/models.adoc#rp_Workflow[]
-
-
-....
-The definition of a workflow, read from a file when the service starts and never stored: its name, its states, the state an aggregate starts in and the transitions between states. Its identifier is the IRI of the scheme whose concepts are the states, and it must stay stable once aggregates have states.
-....
-
 [#api-Workflows]
 ==== Workflows
 
@@ -1153,18 +1105,6 @@ of_types(types: Iterable[Node]) -> list[Workflow]
 
 ....
 The workflows of a service, checked, and the class each one governs.
-....
-
-[#api-WorkflowTransition]
-==== WorkflowTransition
-
-class
-
-The metamodel class: xref:reference/models.adoc#rp_WorkflowTransition[]
-
-
-....
-One transition of a workflow, from one state to another, with the roles that may make it. The states are named, not given as IRIs.
 ....
 
 [#api-WriteTransformer]
@@ -3490,6 +3430,68 @@ class
 
 ....
 What the service answers about one tenant, in a listing or after creating it.
+....
+
+=== workflow
+
+[#api-Assignment]
+==== Assignment
+
+class
+
+The metamodel class: xref:reference/models.adoc#rp_Assignment[]
+
+
+....
+One change of the assignees of an aggregate, as an activity: which aggregate it used, which principals it added and which it removed, when and by whom. The toolkit stores it as the activity of the commit that changes the assignees, in the provenance graph, and keeps it when the aggregate is deleted. The payload slots belong to the command only: the stored record has none of them.
+....
+
+[#api-Transition]
+==== Transition
+
+class
+
+The metamodel class: xref:reference/models.adoc#rp_Transition[]
+
+
+....
+One transition of an aggregate, as an activity: which aggregate it used, from which state to which, when, by whom and with which comment. The toolkit stores it as the activity of the commit that moves the aggregate, in the provenance graph, and keeps it when the aggregate is deleted. The payload slots belong to the command only: the stored record has none of them.
+....
+
+[#api-UnderWorkflow]
+==== UnderWorkflow
+
+class
+
+The metamodel class: xref:reference/models.adoc#rp_UnderWorkflow[]
+
+
+....
+A mixin for an aggregate root that follows a workflow, which its class names with the workflow annotation. It gives the root its current state, which only a transition changes, and, under an assignable workflow, its assignees, which only an assignment or a clearing transition changes.
+....
+
+[#api-Workflow]
+==== Workflow
+
+class
+
+The metamodel class: xref:reference/models.adoc#rp_Workflow[]
+
+
+....
+The definition of a workflow, read from a file when the service starts and never stored: its name, its states, the state an aggregate starts in and the transitions between states. Its identifier is the IRI of the scheme whose concepts are the states, and it must stay stable once aggregates have states.
+....
+
+[#api-WorkflowTransition]
+==== WorkflowTransition
+
+class
+
+The metamodel class: xref:reference/models.adoc#rp_WorkflowTransition[]
+
+
+....
+One transition of a workflow, from one state to another, with the roles that may make it. The states are named, not given as IRIs.
 ....
 
 === testkit

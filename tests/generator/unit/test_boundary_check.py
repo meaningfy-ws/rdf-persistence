@@ -889,20 +889,20 @@ def toolkit_target(package: str) -> GenerationTarget:
 
 
 def test_the_toolkit_targets_derive_domain_for_the_metamodel_and_technical_for_the_rest() -> None:
-    """TC-02, permanent form: every target of the toolkit's own ``pyproject.toml`` (28 of them).
+    """TC-02, permanent form: every target of the toolkit's own ``pyproject.toml`` (29 of them).
 
-    The metamodel's seven domain targets (``rp.yaml`` and the six theme targets of
+    The metamodel's eight domain targets (``rp.yaml`` and the seven theme targets of
     domain-model-per-theme and themes-follow-features) derive domain; the other 21 derive technical.
     """
     targets = read_targets(PYPROJECT)
-    assert len(targets) == 28, f"the toolkit's targets:{[t.schema_file for t in targets]}"
+    assert len(targets) == 29, f"the toolkit's targets:{[t.schema_file for t in targets]}"
     derived = {}
     for target in targets:
         root = REPO / target.schema_file
         derived[target.schema_file] = derived_kind(load_schema(root), root.parent)
     assert [f for f, k in derived.items() if k == TargetKind.DOMAIN] == [
         f"rdf_persistence/model/{root}.yaml" for root in THEME_OF_ROOT
-    ], f"only the metamodel's seven targets derive domain: {derived}"
+    ], f"only the metamodel's eight targets derive domain: {derived}"
     assert sum(k == TargetKind.TECHNICAL for k in derived.values()) == 21, f"{derived}"
 
 

@@ -5,10 +5,10 @@ from typing import cast
 
 from rdflib import Graph, URIRef
 
-from rdf_persistence.collaboration.domain.generated.rp_workflow import Workflow
 from rdf_persistence.core.domain.exceptions import StoredDataInvalid
 from rdf_persistence.core.domain.sparql import Triple
 from rdf_persistence.schema.services import vocabulary as v
+from rdf_persistence.workflow.domain.generated.rp_workflow import Workflow
 
 
 def state_iri(workflow: Workflow, state: str) -> str:

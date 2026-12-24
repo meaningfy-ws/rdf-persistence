@@ -6,10 +6,10 @@ from linkml_runtime.utils.schemaview import SchemaView
 from rdflib import URIRef
 
 from rdf_persistence.access.services.access import AccessRules
-from rdf_persistence.collaboration.domain.generated.rp_workflow import Workflow
 from rdf_persistence.core.domain.exceptions import InvalidWorkflow
 from rdf_persistence.core.services.yaml_files import SHOWN, shown
 from rdf_persistence.schema.services.schema_annotations import workflow_name_of
+from rdf_persistence.workflow.domain.generated.rp_workflow import Workflow
 
 
 def name_or_none(workflow: Workflow | None) -> str:

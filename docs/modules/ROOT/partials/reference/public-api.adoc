@@ -21,7 +21,7 @@
 |<<api-AggregateRoot,`AggregateRoot`>> |core |class |A mixin for classes whose instances are aggregate roots.
 |<<api-AggregateValidator,`AggregateValidator`>> |collaboration |type alias |
 |<<api-Anchor,`Anchor`>> |discussion |class |The part of the target a comment is about, and the text it selects there.
-|<<api-Assignment,`Assignment`>> |collaboration |class |One change of the assignees of an aggregate, as an activity: which aggregate it used, which principals it added and which it removed, when and by whom.
+|<<api-Assignment,`Assignment`>> |workflow |class |One change of the assignees of an aggregate, as an activity: which aggregate it used, which principals it added and which it removed, when and by whom.
 |<<api-BadQuery,`BadQuery`>> |core |class |The store refused the SPARQL text as malformed.
 |<<api-BlobEntry,`BlobEntry`>> |files |class |One object in a tenant's bucket, as a listing of the bucket reports it.
 |<<api-bootstrap,`bootstrap`>> |messaging |function |A bus with the toolkit's ``Transition``, ``PostComment`` and ``PostReply`` handlers (each unless ``commands`` names its class; there is none for ``DeleteFile``) and the handlers and observers given, each with the ``dependencies`` its parameters name bound (PD-14).
@@ -171,8 +171,8 @@
 |<<api-TextQuoteSelector,`TextQuoteSelector`>> |discussion |class |Selects text by quoting it, with the text just before and just after it to tell repeats apart.
 |<<api-TokenVerifier,`TokenVerifier`>> |access |class |Turns an access token into the caller it identifies.
 |<<api-Tracked,`Tracked`>> |core |class |A mixin for the tracking statements of a commit.
-|<<api-Transition,`Transition`>> |collaboration |class |One transition of an aggregate, as an activity: which aggregate it used, from which state to which, when, by whom and with which comment.
-|<<api-UnderWorkflow,`UnderWorkflow`>> |collaboration |class |A mixin for an aggregate root that follows a workflow, which its class names with the workflow annotation.
+|<<api-Transition,`Transition`>> |workflow |class |One transition of an aggregate, as an activity: which aggregate it used, from which state to which, when, by whom and with which comment.
+|<<api-UnderWorkflow,`UnderWorkflow`>> |workflow |class |A mixin for an aggregate root that follows a workflow, which its class names with the workflow annotation.
 |<<api-UniqueScope,`UniqueScope`>> |core |class |The scopes of a key across aggregates, the values of the rp_unique_scope annotation.
 |<<api-UnitOfWork,`UnitOfWork`>> |persistence |class |Object-level access to one session: ``get`` roots, ``add`` new or changed ones, ``commit``.
 |<<api-UnknownRole,`UnknownRole`>> |core |class |A grant names a role that no tenant-level or aggregate-level role definition defines.
@@ -180,9 +180,9 @@
 |<<api-VerifiedCaller,`VerifiedCaller`>> |access |class |What a token verifier returns for a valid token, the principal and its global roles.
 |<<api-Visibility,`Visibility`>> |access |class |What a listing may show one caller in one tenant, decided before it pages: whether the caller may read the tenant, and the graphs of the aggregates a Prohibition of read hides.
 |<<api-Work,`Work`>> |messaging |class |What a handler or an observer works with: ``session`` and ``unit_of_work()`` are the caller's checked session when the kit opened it with a guard.
-|<<api-Workflow,`Workflow`>> |collaboration |class |The definition of a workflow, read from a file when the service starts and never stored: its name, its states, the state an aggregate starts in and the transitions between states.
+|<<api-Workflow,`Workflow`>> |workflow |class |The definition of a workflow, read from a file when the service starts and never stored: its name, its states, the state an aggregate starts in and the transitions between states.
 |<<api-Workflows,`Workflows`>> |collaboration |class |The workflows of a service, checked, and the class each one governs.
-|<<api-WorkflowTransition,`WorkflowTransition`>> |collaboration |class |One transition of a workflow, from one state to another, with the roles that may make it.
+|<<api-WorkflowTransition,`WorkflowTransition`>> |workflow |class |One transition of a workflow, from one state to another, with the roles that may make it.
 |<<api-WritesKind,`WritesKind`>> |core |class |How an aggregate root is written, the values of the rp_writes annotation.
 |<<api-WriteTransformer,`WriteTransformer`>> |collaboration |type alias |
 |<<api-zitadel_roles_claim,`zitadel_roles_claim`>> |access |function |The claim that holds a project's roles in a token: Zitadel names it after the project.

@@ -64,21 +64,6 @@ from rdf_persistence.collaboration.domain.generated.rp_collections import (
 from rdf_persistence.collaboration.domain.generated.rp_collections import (
     SlotEquality as SlotEquality,
 )
-from rdf_persistence.collaboration.domain.generated.rp_workflow import (
-    Assignment as Assignment,
-)
-from rdf_persistence.collaboration.domain.generated.rp_workflow import (
-    Transition as Transition,
-)
-from rdf_persistence.collaboration.domain.generated.rp_workflow import (
-    UnderWorkflow as UnderWorkflow,
-)
-from rdf_persistence.collaboration.domain.generated.rp_workflow import (
-    Workflow as Workflow,
-)
-from rdf_persistence.collaboration.domain.generated.rp_workflow import (
-    WorkflowTransition as WorkflowTransition,
-)
 from rdf_persistence.core.domain.base import RpModel as RpModel
 from rdf_persistence.core.domain.exceptions import (
     BadQuery as BadQuery,
@@ -299,6 +284,21 @@ from rdf_persistence.provenance.domain.generated.rp_provenance import (
 )
 from rdf_persistence.provenance.domain.generated.rp_provenance import (
     Replace as Replace,
+)
+from rdf_persistence.workflow.domain.generated.rp_workflow import (
+    Assignment as Assignment,
+)
+from rdf_persistence.workflow.domain.generated.rp_workflow import (
+    Transition as Transition,
+)
+from rdf_persistence.workflow.domain.generated.rp_workflow import (
+    UnderWorkflow as UnderWorkflow,
+)
+from rdf_persistence.workflow.domain.generated.rp_workflow import (
+    Workflow as Workflow,
+)
+from rdf_persistence.workflow.domain.generated.rp_workflow import (
+    WorkflowTransition as WorkflowTransition,
 )
 
 if TYPE_CHECKING:  # what the lazy names are, for type checkers and editors

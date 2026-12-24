@@ -19,11 +19,6 @@ from rdf_persistence.access.domain.generated.rp_access import Action
 from rdf_persistence.access.domain.relations import relations_for
 from rdf_persistence.access.services.policy import AccessPolicy
 from rdf_persistence.access.services.relations import relations_to
-from rdf_persistence.collaboration.domain.generated.rp_workflow import (
-    Transition,
-    Workflow,
-    WorkflowTransition,
-)
 from rdf_persistence.collaboration.services.workflow_states import (
     assignees_of,
     current_state,
@@ -42,6 +37,11 @@ from rdf_persistence.persistence.services.toolkit_writes import mint_iri, truste
 from rdf_persistence.persistence.services.write_request import changed_text
 from rdf_persistence.provenance.services.activity_reads import activities_about, activity_record
 from rdf_persistence.schema.services import vocabulary as v
+from rdf_persistence.workflow.domain.generated.rp_workflow import (
+    Transition,
+    Workflow,
+    WorkflowTransition,
+)
 
 TRANSITION_CLASS = "Transition"
 COMMENT = "Comment"

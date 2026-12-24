@@ -16,7 +16,6 @@ from rdf_persistence.access.adapters.generated.callers.rp_access_callers import 
 )
 from rdf_persistence.access.domain.generated.rp_access import Action
 from rdf_persistence.access.services.policy import AccessPolicy
-from rdf_persistence.collaboration.domain.generated.rp_workflow import Assignment, Transition
 from rdf_persistence.collaboration.services.aggregate_activities import (
     activity_decoder,
     aggregate_history,
@@ -47,6 +46,7 @@ from rdf_persistence.persistence.services.mapper import GeneratedModels, Mapper
 from rdf_persistence.persistence.services.session import Session
 from rdf_persistence.persistence.services.transaction import Transaction
 from rdf_persistence.prefixes.services.prefixes import PrefixDeclarations, PrefixRegistry
+from rdf_persistence.workflow.domain.generated.rp_workflow import Assignment, Transition
 
 
 class Collaboration:

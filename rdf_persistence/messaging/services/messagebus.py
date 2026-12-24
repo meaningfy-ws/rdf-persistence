@@ -10,7 +10,6 @@ import logging
 from collections.abc import Awaitable, Callable, Mapping, Sequence
 from typing import Any
 
-from rdf_persistence.collaboration.domain.generated.rp_workflow import Transition
 from rdf_persistence.collaboration.services.collaboration import Collaboration
 from rdf_persistence.core.adapters.generated.rp_core_adapters import LogContext
 from rdf_persistence.core.adapters.telemetry import log_extra, traced
@@ -28,6 +27,7 @@ from rdf_persistence.persistence.services.toolkit_writes import trusted
 from rdf_persistence.provenance.domain.generated.rp_provenance import Activity
 from rdf_persistence.provenance.services.activity_ids import new_activity
 from rdf_persistence.schema.services import vocabulary as v
+from rdf_persistence.workflow.domain.generated.rp_workflow import Transition
 
 log = logging.getLogger(__name__)
 

@@ -14,7 +14,6 @@ from rdflib import RDF, Graph, URIRef
 from rdflib.term import Node
 
 from rdf_persistence.access.services.access import AccessRules
-from rdf_persistence.collaboration.domain.generated.rp_workflow import Workflow
 from rdf_persistence.collaboration.services.workflow_checks import (
     by_class,
     by_iri,
@@ -40,6 +39,7 @@ from rdf_persistence.core.domain.sparql import Triple, is_absolute_iri
 from rdf_persistence.core.services.yaml_files import problems_of, read_mapping, shown
 from rdf_persistence.persistence.services.session import Session
 from rdf_persistence.schema.services import vocabulary as v
+from rdf_persistence.workflow.domain.generated.rp_workflow import Workflow
 
 
 def load_workflow(path: Path) -> Workflow:

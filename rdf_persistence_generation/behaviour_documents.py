@@ -16,9 +16,9 @@ from linkml_runtime.utils.schemaview import SchemaView
 from rdf_persistence.access.domain.generated.rp_access import PolicyDocument
 from rdf_persistence.access.services.access import AccessRules
 from rdf_persistence.access.services.policy_file import load_policy
-from rdf_persistence.collaboration.domain.generated.rp_workflow import Workflow
 from rdf_persistence.collaboration.services.workflows import Workflows, load_workflow
 from rdf_persistence.core.domain.exceptions import InvalidRoleDefinition, InvalidWorkflow
+from rdf_persistence.workflow.domain.generated.rp_workflow import Workflow
 from rdf_persistence_generation.config import ROLES_SUFFIX, WORKFLOWS_SUFFIX
 from rdf_persistence_generation.generated.rp_generation import GeneratedFile
 from rdf_persistence_generation.model_behaviour import POLICY, WORKFLOWS

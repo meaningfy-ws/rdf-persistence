@@ -283,6 +283,22 @@ def test_a_route_module_importing_the_discussion_services_breaks_its_contract(tm
     assert _breaks(tmp_path, ROUTE_MODULES, {**routes, **planted})
 
 
+@pytest.mark.spec(
+    "rp-package-boundaries",
+    "Each collaboration feature has a theme of its own",
+    "a route module reaches a feature's services",
+)
+def test_a_route_module_importing_the_workflow_services_breaks_its_contract(tmp_path):
+    """themes-follow-features INV-3: the route modules stay off the services of the new theme."""
+    routes = {
+        f"{module.removeprefix(f'{LIBRARY}.').replace('.', '/')}.py": ""
+        for module in _contracts()[ROUTE_MODULES]["source_modules"]
+    }
+    planted = {"api/entrypoints/thread_routes.py": _importing("workflow.services")}
+
+    assert _breaks(tmp_path, ROUTE_MODULES, {**routes, **planted})
+
+
 SERVICES_NO_ENTRYPOINTS = "services-of-themes-import-no-entrypoints"
 
 

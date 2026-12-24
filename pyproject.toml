@@ -167,6 +167,12 @@ regenerate-command = "make generate"
 openapi = false
 
 [[tool.rp-generate]]
+schema = "rdf_persistence/model/rp_workflow.yaml"
+package = "rdf_persistence.workflow.domain.generated"
+regenerate-command = "make generate"
+openapi = false
+
+[[tool.rp-generate]]
 schema = "rdf_persistence/model/rp_prefixes.yaml"
 package = "rdf_persistence.prefixes.domain.generated"
 regenerate-command = "make generate"

@@ -37,10 +37,7 @@ from rdf_persistence.api.entrypoints.kit_parts import (
 from rdf_persistence.api.entrypoints.kit_sparql import gated_sparql
 from rdf_persistence.api.services.aggregates import Aggregates
 from rdf_persistence.api.services.documents import Documents
-from rdf_persistence.collaboration.domain.generated import (
-    rp_collections,
-    rp_workflow,
-)
+from rdf_persistence.collaboration.domain.generated import rp_collections
 from rdf_persistence.collaboration.services.aggregate_validators import (
     AggregateValidators,
     DeleteValidators,
@@ -89,6 +86,7 @@ from rdf_persistence.tenancy.services.tenancy import (
     Tenancy,
 )
 from rdf_persistence.tenancy.services.tenant_sessions import TenantSessionOptions
+from rdf_persistence.workflow.domain.generated import rp_workflow
 
 
 def _policy_of(rules: AccessRules | AccessPolicy, iris: Iris, view: SchemaView) -> AccessPolicy:

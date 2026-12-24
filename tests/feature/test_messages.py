@@ -24,7 +24,6 @@ from rdf_persistence.access.domain.generated.rp_access import Action, RoleDefini
 from rdf_persistence.access.services.access import AccessRules
 from rdf_persistence.access.services.policy import AccessPolicy
 from rdf_persistence.access.services.policy_file import load_role_definitions
-from rdf_persistence.collaboration.domain.generated.rp_workflow import Transition
 from rdf_persistence.collaboration.services.collaboration import Collaboration
 from rdf_persistence.collaboration.services.workflow_states import state_iri
 from rdf_persistence.collaboration.services.workflows import Workflows, load_workflow
@@ -46,6 +45,7 @@ from rdf_persistence.schema.services import vocabulary as v
 from rdf_persistence.schema.services.schema import load_schema
 from rdf_persistence.testkit import FakeStore, RecordingObserver, fake_session
 from rdf_persistence.testkit.fakes import FAKE_DATABASE
+from rdf_persistence.workflow.domain.generated.rp_workflow import Transition
 from tests.fixtures.library.domain.generated.books import Book
 from tests.logs import attributes, records_of
 from tests.toy import (

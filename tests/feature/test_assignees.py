@@ -10,10 +10,10 @@ from pytest_bdd import given, parsers, scenarios, then, when
 
 from rdf_persistence import GrantSet
 from rdf_persistence.access.domain.generated.rp_access import Action, Grant, Prohibition
-from rdf_persistence.collaboration.domain.generated.rp_workflow import Assignment
 from rdf_persistence.collaboration.services.workflows import load_workflow
 from rdf_persistence.core.domain.generated.rp_core import Principal
 from rdf_persistence.core.domain.media import JSON
+from rdf_persistence.workflow.domain.generated.rp_workflow import Assignment
 from tests.toy import REVIEW_WORKFLOW, graph_of
 from tests.toy_service import DUNE_BODY, TENANT_BODY, ToyService, principal_of
 

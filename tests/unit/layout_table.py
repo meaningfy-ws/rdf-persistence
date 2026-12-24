@@ -28,6 +28,7 @@ TURNED_ON: frozenset[str] = frozenset(
         "tenancy",
         "events",
         "discussion",
+        "workflow",
         "prefixes",
         "collaboration",
         "messaging",
@@ -277,6 +278,7 @@ LAYOUT: tuple[Move, ...] = (
             "comment_fields",  # model-extension D-9
         ),
     ),
+    *_rows("workflow", "domain", created=("generated",)),
     *_rows("prefixes", "domain", created=("generated",)),
     *_rows("prefixes", "services", "prefixes"),
     *_rows("collaboration", "domain", created=("generated",)),
@@ -461,7 +463,7 @@ MOVED_MODULES: tuple[MovedModule, ...] = (
     MovedModule("files", "rp_files"),
     MovedModule("collaboration", "rp_collections"),
     MovedModule("discussion", "rp_discussion"),
-    MovedModule("collaboration", "rp_workflow"),
+    MovedModule("workflow", "rp_workflow"),
 )
 # What stays generated in `core`: the two shared modules; the combined RDF artefacts are not Python.
 CORE_GENERATED_MODULES = frozenset({"rp_core", "rp_annotations"})

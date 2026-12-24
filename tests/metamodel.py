@@ -14,6 +14,7 @@ METAMODEL_PACKAGE = tuple(
         "provenance",
         "files",
         "discussion",
+        "workflow",
         "prefixes",
         "collaboration",
     )

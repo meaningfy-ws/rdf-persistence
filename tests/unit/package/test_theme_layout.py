@@ -62,8 +62,8 @@ def test_every_row_of_the_layout_is_on():
     off = sorted({row.theme for row in LAYOUT if not row.on})
 
     assert off == [], f"themes still off: {off}"
-    assert len({row.theme for row in LAYOUT}) == 15, (
-        "PD-1's thirteen themes, prefixes and discussion"
+    assert len({row.theme for row in LAYOUT}) == 16, (
+        "PD-1's thirteen themes, prefixes, discussion and workflow"
     )
 
 
@@ -99,7 +99,7 @@ def test_core_generated_holds_only_the_shared_modules_and_the_combined_artefacts
     "rp-generation", "Each domain module is generated in its theme", confidence="medium"
 )
 @pytest.mark.parametrize(
-    "theme", ["access", "provenance", "discussion", "prefixes", "collaboration"]
+    "theme", ["access", "provenance", "discussion", "workflow", "prefixes", "collaboration"]
 )
 def test_a_theme_that_gains_a_domain_has_its_generated_package_as_a_created_row(theme):
     rows = [r for r in LAYOUT if (r.theme, r.layer, r.module) == (theme, "domain", "generated")]
@@ -152,7 +152,7 @@ TOP_LEVEL_FILES = frozenset({"__init__.py", "py.typed"})
 
 @pytest.mark.spec("rp-package-boundaries", "Layers import downward only")
 def test_the_top_level_of_the_package_holds_the_themes_and_nothing_else():
-    """TC-70: exactly the 15 themes, `model`, `testkit`, two files; no `domain` and no `adapters`."""
+    """TC-70: exactly the 16 themes, `model`, `testkit`, two files; no `domain` and no `adapters`."""
     entries = {p.name for p in (ROOT / PACKAGE).iterdir() if p.name != "__pycache__"}
     themes = {row.theme for row in LAYOUT}
 

@@ -1449,7 +1449,7 @@ tests/generator/unit/test_testkit_moved.py::test_the_plugin_path_stops_a_stale_s
 tests/generator/unit/test_theme_folders.py::test_each_theme_domain_generated_folder_holds_exactly_its_modules,requirement,rp-generation,Technical models are generated apart from domain models,,medium,marker
 tests/generator/unit/test_theme_map.py::test_the_metamodel_root_is_the_core_theme,capability,rp-developer-checks,,,low,marker
 tests/generator/unit/test_theme_map.py::test_the_tenancy_root_is_the_access_theme,capability,rp-developer-checks,,,low,marker
-tests/generator/unit/test_theme_map.py::test_the_theme_map_names_the_seven_domain_roots_of_the_targets,capability,rp-developer-checks,,,low,marker
+tests/generator/unit/test_theme_map.py::test_the_theme_map_names_the_eight_domain_roots_of_the_targets,capability,rp-developer-checks,,,low,marker
 tests/generator/unit/test_toolkit_roots_readers.py::test_a_module_attribute_and_a_plain_name_are_readers,capability,rp-developer-checks,,,low,marker
 tests/generator/unit/test_toolkit_roots_readers.py::test_an_import_with_an_alias_is_a_reader,capability,rp-developer-checks,,,low,marker
 tests/generator/unit/test_toolkit_roots_readers.py::test_only_the_accessor_reads_toolkit_roots,capability,rp-developer-checks,,,low,marker
@@ -6221,6 +6221,7 @@ tests/unit/package/test_theme_contracts.py::test_a_planted_import_against_the_la
 tests/unit/package/test_theme_contracts.py::test_a_planted_import_between_the_new_themes_breaks_its_contract,requirement,rp-package-boundaries,Themes import in one order,,high,marker
 tests/unit/package/test_theme_contracts.py::test_a_route_module_importing_the_discussion_services_breaks_its_contract,scenario,rp-package-boundaries,Each collaboration feature has a theme of its own,a route module reaches a feature's services,high,marker
 tests/unit/package/test_theme_contracts.py::test_a_route_module_importing_the_prefixes_services_breaks_its_contract,scenario,rp-package-boundaries,Each collaboration feature has a theme of its own,a route module reaches a feature's services,high,marker
+tests/unit/package/test_theme_contracts.py::test_a_route_module_importing_the_workflow_services_breaks_its_contract,scenario,rp-package-boundaries,Each collaboration feature has a theme of its own,a route module reaches a feature's services,high,marker
 tests/unit/package/test_theme_contracts.py::test_a_route_module_stays_off_the_moved_write_helpers,requirement,rp-package-boundaries,Layers import downward only,,high,marker
 tests/unit/package/test_theme_contracts.py::test_a_services_module_of_events_importing_faststream_breaks_the_one_module_rule,capability,rp-package-boundaries,,,medium,marker
 tests/unit/package/test_theme_contracts.py::test_a_turned_on_theme_missing_from_the_containers_is_found,requirement,rp-package-boundaries,Layers import downward only,,medium,marker
@@ -6246,9 +6247,9 @@ tests/unit/package/test_theme_contracts.py::test_the_theme_contracts_name_every_
 tests/unit/package/test_theme_contracts.py::test_the_themes_layered_list_is_pinned,requirement,rp-package-boundaries,Layers import downward only,,high,marker
 tests/unit/package/test_theme_domain_targets.py::test_a_module_names_the_package_of_its_theme,requirement,rp-generation,Each domain module is generated in its theme,,high,marker
 tests/unit/package/test_theme_domain_targets.py::test_no_model_file_moved,requirement,rp-generation,Each domain module is generated in its theme,,medium,marker
-tests/unit/package/test_theme_domain_targets.py::test_the_collaboration_root_imports_its_two_modules_and_nothing_else_of_the_model,requirement,rp-generation,Each domain module is generated in its theme,,high,marker
+tests/unit/package/test_theme_domain_targets.py::test_the_collaboration_root_imports_its_one_module_and_nothing_else_of_the_model,requirement,rp-generation,Each domain module is generated in its theme,,high,marker
 tests/unit/package/test_theme_domain_targets.py::test_the_combined_root_does_not_import_the_collaboration_root,requirement,rp-generation,Each domain module is generated in its theme,,medium,marker
-tests/unit/package/test_theme_domain_targets.py::test_the_six_theme_targets_follow_the_combined_one_with_only_the_keys_they_need,requirement,rp-generation,Each domain module is generated in its theme,,medium,marker
+tests/unit/package/test_theme_domain_targets.py::test_the_seven_theme_targets_follow_the_combined_one_with_only_the_keys_they_need,requirement,rp-generation,Each domain module is generated in its theme,,medium,marker
 tests/unit/package/test_theme_layout.py::test_a_class_is_placed_once_and_in_a_known_theme_and_layer,requirement,rp-generation,Technical models are generated apart from domain models,,medium,marker
 tests/unit/package/test_theme_layout.py::test_a_class_row_off_holds_while_the_class_is_in_its_group_module,requirement,rp-generation,Technical models are generated apart from domain models,,medium,marker
 tests/unit/package/test_theme_layout.py::test_a_class_row_turned_on_holds_when_the_class_stands_in_the_new_module,requirement,rp-generation,Technical models are generated apart from domain models,,medium,marker
@@ -8586,7 +8587,7 @@ tests/unit/tooling/test_changed.py::test_the_folders_of_the_package_are_the_them
 tests/unit/tooling/test_changed.py::test_the_plan_of_a_worked_example,requirement,rp-developer-checks,The tests of the changed files run on their own,,high,marker
 tests/unit/tooling/test_changed.py::test_the_rows_cover_the_twelve_mapping_rules,requirement,rp-developer-checks,The tests of the changed files run on their own,,high,marker
 tests/unit/tooling/test_changed.py::test_the_theme_rule_and_the_generator_rule_are_kept,requirement,rp-developer-checks,The tests of the changed files run on their own,,high,marker
-tests/unit/tooling/test_changed.py::test_the_themes_are_the_fifteen_of_the_design,requirement,rp-developer-checks,The tests of the changed files run on their own,,medium,marker
+tests/unit/tooling/test_changed.py::test_the_themes_are_the_sixteen_of_the_design,requirement,rp-developer-checks,The tests of the changed files run on their own,,medium,marker
 tests/unit/tooling/test_changed.py::test_the_worked_example_selects_one_folder_and_hints_at_the_container_test,requirement,rp-developer-checks,The tests of the changed files run on their own,,high,marker
 tests/unit/tooling/test_changed.py::test_the_workers_of_the_plan_are_a_parameter,requirement,rp-developer-checks,The tests of the changed files run on their own,,high,marker
 tests/unit/tooling/test_changed.py::test_two_changed_themes_select_both_folders,requirement,rp-developer-checks,The tests of the changed files run on their own,,high,marker

@@ -2,11 +2,11 @@
 
 from rdflib import BNode, Literal, URIRef
 
-from rdf_persistence.collaboration.domain.generated.rp_workflow import Workflow
 from rdf_persistence.collaboration.services.workflow_states import state_iri
 from rdf_persistence.core.domain.exceptions import Forbidden
 from rdf_persistence.core.domain.sparql import Triple
 from rdf_persistence.schema.services import vocabulary as v
+from rdf_persistence.workflow.domain.generated.rp_workflow import Workflow
 
 Object = URIRef | Literal | BNode  # what a triple's object can be
 CHANGED_BY_TRANSITION = "the state is changed only by a transition"

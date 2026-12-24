@@ -13,12 +13,13 @@ DOMAIN_ROOTS = {
     "rp_provenance",
     "rp_files",
     "rp_discussion",
+    "rp_workflow",
     "rp_prefixes",
     "rp_collaboration",
 }
 
 
-def test_the_theme_map_names_the_seven_domain_roots_of_the_targets() -> None:
+def test_the_theme_map_names_the_eight_domain_roots_of_the_targets() -> None:
     """Only the targets whose package ends in ``.domain.generated`` are themes."""
     assert set(THEME_OF_ROOT) == DOMAIN_ROOTS, "one theme per domain target, no other target"
 

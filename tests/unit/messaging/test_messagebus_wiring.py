@@ -12,7 +12,6 @@ from rdflib import RDF, URIRef
 from rdflib.namespace import PROV
 
 from rdf_persistence import bootstrap
-from rdf_persistence.collaboration.domain.generated.rp_workflow import Transition
 from rdf_persistence.core.domain.exceptions import NotFound
 from rdf_persistence.discussion.domain.generated.rp_discussion import (
     Comment,
@@ -26,6 +25,7 @@ from rdf_persistence.persistence.services.unit_of_work import UnitOfWork
 from rdf_persistence.provenance.domain.generated.rp_provenance import Activity, Add
 from rdf_persistence.schema.services import vocabulary as v
 from rdf_persistence.testkit import RecordingObserver
+from rdf_persistence.workflow.domain.generated.rp_workflow import Transition
 from tests.fixtures.library.domain.generated.books import Book
 from tests.toy import ADA, ApproveBook, ShelveBooks, dune, toy_mapper
 from tests.unit.activity_helpers import (

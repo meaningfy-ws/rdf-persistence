@@ -19,7 +19,6 @@ from rdf_persistence.access.adapters.generated.callers.rp_access_callers import 
 )
 from rdf_persistence.access.domain.generated.rp_access import Action
 from rdf_persistence.access.services.policy import AccessPolicy
-from rdf_persistence.collaboration.domain.generated.rp_workflow import Assignment, Workflow
 from rdf_persistence.collaboration.services.assignee_release import (
     AssigneeRelease,
     assignment_record,
@@ -41,6 +40,7 @@ from rdf_persistence.persistence.services.toolkit_writes import trusted_transact
 from rdf_persistence.persistence.services.write_request import changed_text
 from rdf_persistence.provenance.services.activity_reads import activities_about
 from rdf_persistence.schema.services import vocabulary as v
+from rdf_persistence.workflow.domain.generated.rp_workflow import Assignment, Workflow
 
 log = logging.getLogger(__name__)
 
