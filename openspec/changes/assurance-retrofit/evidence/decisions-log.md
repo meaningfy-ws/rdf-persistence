@@ -13,3 +13,8 @@
 2026-12-23 · assurance-retrofit · Q5 RISK-5 · accepted as a known limit; changing the commit protocol is out of scope and would need the owner
 2026-12-23 · assurance-retrofit · Q6 merge policy · yes: the lead merges each stage PR into develop after review and green CI
 2026-12-23 · assurance-retrofit · Q7 libraries · yes: icontract==2.7.3 at runtime, fermut==0.10.0 for the trial only
+
+## Delivery decisions
+
+- D-1 · stage 1 · review skipped as a small stage (44 added lines outside tests, docs and locks, no security surface, no recorded risk); no tester (no INV row of the PLAN asks for one); the verifier runs.
+- D-2 · stage 1 · task 1.2 also refreshes `examples/toy-library/uv.lock` (`make lock`), which `check-example` requires once `icontract` is a dependency.
