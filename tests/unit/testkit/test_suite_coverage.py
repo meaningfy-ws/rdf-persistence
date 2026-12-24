@@ -55,36 +55,38 @@ TABLE = (
 EXCLUDED = {"NoIdentity", "GuardedCatalogue", "ToolkitStore", "TracedStore"}
 
 
-def _classes() -> dict[str, ast.ClassDef]:
-    return {
-        node.name: node
+def _classes() -> list[ast.ClassDef]:
+    return [
+        node
         for path in PACKAGE.rglob("*.py")
         for node in ast.walk(ast.parse(path.read_text()))
         if isinstance(node, ast.ClassDef)
-    }
+    ]
 
 
 def _bases(node: ast.ClassDef) -> set[str]:
     return {base.id for base in node.bases if isinstance(base, ast.Name)}
 
 
-def _methods(name: str, classes: dict[str, ast.ClassDef]) -> set[str]:
-    if name not in classes:
-        return set()
-    node = classes[name]
+def _methods(node: ast.ClassDef, named: dict[str, list[ast.ClassDef]]) -> set[str]:
+    """Own and inherited methods; a base name shared by several classes counts all of them."""
     own = {f.name for f in node.body if isinstance(f, ast.FunctionDef | ast.AsyncFunctionDef)}
-    return own.union(*(_methods(base, classes) for base in _bases(node)))
+    parents = (parent for base in _bases(node) for parent in named.get(base, []))
+    return own.union(*(_methods(parent, named) for parent in parents))
 
 
 def _implementations() -> set[tuple[str, str]]:
     """Each concrete class of the package that has every public method of a port, with its suite."""
     classes = _classes()
+    named: dict[str, list[ast.ClassDef]] = {}
+    for node in classes:
+        named.setdefault(node.name, []).append(node)
     return {
-        (name, suite)
+        (node.name, suite)
         for suite, port in PORTS.items()
-        for name, node in classes.items()
+        for node in classes
         if not _bases(node) & {"Protocol", "ABC"}
-        and {m for m in vars(port) if not m.startswith("_")} <= _methods(name, classes)
+        and {m for m in vars(port) if not m.startswith("_")} <= _methods(node, named)
     }
 
 
@@ -123,6 +125,13 @@ def test_the_table_holds_every_implementation_of_a_port():
     listed = {(name, suite) for name, suite, _ in TABLE}
     assert found - listed == set(), "an implementation with no row: run its port's suite on it"
     assert listed - found == set(), "a row for a class that is no implementation of its port"
+
+
+def test_a_later_class_of_the_same_name_does_not_hide_an_implementation(tmp_path, monkeypatch):
+    methods = "".join(f"    def {name}(self): ...\n" for name in vars(FileStore) if name[0] != "_")
+    (tmp_path / "a.py").write_text(f"class Twin:\n{methods}\nclass Twin(Protocol): ...\n")
+    monkeypatch.setitem(globals(), "PACKAGE", tmp_path)
+    assert ("Twin", "file_store") in _implementations(), "the later class hides the implementation"
 
 
 @pytest.mark.parametrize(

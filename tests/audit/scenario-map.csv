@@ -8434,6 +8434,7 @@ tests/unit/testkit/test_streams.py::test_the_lifespan_is_not_entered_when_the_fl
 tests/unit/testkit/test_streams.py::test_the_result_records_are_public_and_generated,requirement,rp-testkit,The testkit opens a tenant's event stream in-process,,high,marker
 tests/unit/testkit/test_streams.py::test_the_scope_is_a_get_without_spec_version_and_carries_the_url_and_headers,requirement,rp-testkit,The testkit opens a tenant's event stream in-process,,high,marker
 tests/unit/testkit/test_streams.py::test_the_state_the_lifespan_yields_reaches_the_request,requirement,rp-testkit,The testkit opens a tenant's event stream in-process,,high,marker
+tests/unit/testkit/test_suite_coverage.py::test_a_later_class_of_the_same_name_does_not_hide_an_implementation,scenario,rp-developer-checks,Every implementation of a port runs its conformance suite,a new adapter without a suite run,high,marker
 tests/unit/testkit/test_suite_coverage.py::test_a_module_runs_a_suite_only_when_it_does_all_three,scenario,rp-developer-checks,Every implementation of a port runs its conformance suite,a new adapter without a suite run,high,marker
 tests/unit/testkit/test_suite_coverage.py::test_the_module_of_a_row_runs_the_suite_on_its_class,scenario,rp-developer-checks,Every implementation of a port runs its conformance suite,a new adapter without a suite run,high,marker
 tests/unit/testkit/test_suite_coverage.py::test_the_table_holds_every_implementation_of_a_port,scenario,rp-developer-checks,Every implementation of a port runs its conformance suite,a new adapter without a suite run,high,marker
