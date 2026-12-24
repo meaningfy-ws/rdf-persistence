@@ -22,7 +22,7 @@ tests.audit.refresh_map`, generated).
   Keep: every existing case of the file.
   Impact: `pages`, `rel`, `check_links` are used by this script and its test only.
   Done when: `uv run pytest tests/unit/tooling/test_check_docs.py` and `make check-docs` pass.
-- [ ] 1.2 Make `llms.txt` list the pages of both modules · D-2 · small 25
+- [x] 1.2 Make `llms.txt` list the pages of both modules · D-2 · small 25
   Files: `docs/tools/llms_index.py`, `tests/unit/tooling/test_docs_llms.py`, `llms.txt`
   Steps: test first: a nav line `xref:architecture:index.adoc[...]` gives the path under
   `architecture/modules/architecture/pages/` and that page's description.

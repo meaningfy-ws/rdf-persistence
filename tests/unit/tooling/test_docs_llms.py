@@ -114,6 +114,20 @@ def test_a_page_in_read_first_and_a_section_is_listed_once(tmp_path):
     assert link not in sections, "its section does not list it again"
 
 
+@pytest.mark.spec("rp-developer-checks", "The docs carry an index for agents")
+def test_a_page_of_the_architecture_module_is_listed_from_its_own_folder(tmp_path):
+    _write(tmp_path, nav="* xref:index.adoc[Introduction]\n* xref:architecture:index.adoc[A]\n")
+    pages = "architecture/modules/architecture/pages"
+    (tmp_path / pages).mkdir(parents=True)
+    (tmp_path / pages / "index.adoc").write_text("= T\n:description: The module.\n")
+
+    text = _render(tmp_path)
+
+    assert f"- [A]({pages}/index.adoc): The module." in text, (
+        "the link and the description come from the module's page"
+    )
+
+
 @pytest.mark.spec(
     "rp-developer-checks",
     "The generated reference is fresh",
