@@ -52,14 +52,10 @@ decide_tenant_creation(caller: VerifiedCaller, creator_roles: Sequence[str]) -> 
 may(caller: VerifiedCaller, access: CallerAccess, target_iri: str, action: Action, *, relations: frozenset[RelationCondition] = frozenset()) -> bool
 # ``AccessRules.allowed_actions`` less the actions the agent's ceiling forbids.
 allowed_actions(caller: VerifiedCaller, access: CallerAccess, target_iri: str, *, relations: frozenset[RelationCondition] = frozenset()) -> list[Action]
-# The roles ``caller`` holds on ``target_iri`` (``AccessRules.roles``); an agent's ceiling removes none.
-roles(caller: VerifiedCaller, access: CallerAccess, target_iri: str, *, relations: frozenset[RelationCondition] = frozenset()) -> set[str]
 # ``AccessRules.prohibits``: a Prohibition is the user's, so an agent's ceiling changes nothing.
 prohibits(caller: VerifiedCaller, access: CallerAccess, target_iri: str, action: Action) -> bool
 # Whether the tenant is readable by ``caller`` and which aggregate graphs a Prohibition hides.
 visible_graphs(caller: VerifiedCaller, access: CallerAccess) -> Visibility
-# True when a grant of ``caller`` in scope of ``target_iri`` names a role that requires a relation.
-holds_relation_role(caller: VerifiedCaller, access: CallerAccess, target_iri: str) -> bool
 # Raise unless the agent acting for ``caller``, if any, may take ``action`` (DD-18).
 within_ceiling(caller: VerifiedCaller, action: Action) -> None
 # False when no slot is protected, so a read can return at once; declared and unresolved raises ``InvalidRoleDefinition``.
@@ -78,6 +74,10 @@ hidden_predicates(caller: VerifiedCaller, access: CallerAccess, class_iri: str, 
 frozen_predicates(caller: VerifiedCaller, access: CallerAccess, class_iri: str, *, target_iri: str | None = None, relations: frozenset[RelationCondition] = frozenset()) -> frozenset[str]
 # The slots of ``cls`` the caller may read, or ``None`` when no slot is hidden (``SlotPolicy``, D-18).
 readable_slots(caller: VerifiedCaller, access: CallerAccess, cls: ClassDefinition, *, target_iri: str | None = None) -> frozenset[str] | None
+# The roles ``caller`` holds on ``target_iri`` (``AccessRules.roles``); an agent's ceiling removes none.
+roles(caller: VerifiedCaller, access: CallerAccess, target_iri: str, *, relations: frozenset[RelationCondition] = frozenset()) -> set[str]
+# True when a grant of ``caller`` in scope of ``target_iri`` names a role that requires a relation.
+holds_relation_role(caller: VerifiedCaller, access: CallerAccess, target_iri: str) -> bool
 ----
 
 ....
