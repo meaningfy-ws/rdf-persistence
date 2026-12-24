@@ -519,6 +519,11 @@
          "@container": "@set",
          "@id": "joinSource"
       },
+      "join_structure": {
+         "@type": "@id",
+         "@container": "@set",
+         "@id": "joinStructure"
+      },
       "key_counts_absent": {
          "@id": "keyCountsAbsent"
       },
@@ -901,6 +906,16 @@
          "@type": "@id",
          "@id": "rowPredicate"
       },
+      "rule_conditions": {
+         "@type": "@id",
+         "@container": "@set",
+         "@id": "ruleCondition"
+      },
+      "rule_targets": {
+         "@type": "@id",
+         "@container": "@set",
+         "@id": "ruleTarget"
+      },
       "search_language": {
          "@id": "searchLanguage"
       },
@@ -934,6 +949,9 @@
       "source_graph": {
          "@type": "@id",
          "@id": "sourceGraph"
+      },
+      "source_names": {
+         "@id": "sourceNames"
       },
       "start_position": {
          "@id": "oa:start"

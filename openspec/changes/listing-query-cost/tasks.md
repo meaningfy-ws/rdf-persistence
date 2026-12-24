@@ -225,7 +225,7 @@ LOW, 2 direct callers; `CommitRefusals._still_referenced` LOW, 1 direct caller; 
 
 Starts after stage 1 is merged: it builds on `MemberJoin`, `head_graph` and `member_source`.
 
-- [ ] 4.1 **Re-ground and baseline (lead).** `make reindex-graph` once the slot is granted, then
+- [x] 4.1 **Re-ground and baseline (lead).** `make reindex-graph` once the slot is granted, then
   `impact` on `CollectionReads.gather`, `descend`, `direct`, `ReferenceCollections.member_source`,
   `_membership_parts`; HIGH or CRITICAL goes to the owner. Re-read design.md's Context row and
   facts on rules and the walk on the branch, and count the requests of one `deep` read per
@@ -234,7 +234,7 @@ Starts after stage 1 is merged: it builds on `MemberJoin`, `head_graph` and `mem
   - Done when: each anchor holds or its drift is back with the planner; the request counts and the
     before figures are in `evidence/figures.md`.
 
-- [ ] 4.2 **The rule and the structure on the plan** (builder, own worktree, the generate guard). · D-2 · small 15
+- [x] 4.2 **The rule and the structure on the plan** (builder, own worktree, the generate guard). · D-2 · small 15
   - Test first (unit) `tests/unit/persistence/test_listing.py`: a `MemberSource` takes
     `source_names`, `rule_targets` and `rule_conditions` (of `Condition`), and a `MemberJoin`
     takes `join_structure`; all default to none.
@@ -244,7 +244,7 @@ Starts after stage 1 is merged: it builds on `MemberJoin`, `head_graph` and `mem
     `make refresh-served-golden` run in the worktree, and their diff holds only the new slots; the
     OpenAPI golden has no diff.
 
-- [ ] 4.3 **The rule branch in the query** (builder; after 4.2). · D-2 · INV-1 · small 30
+- [x] 4.3 **The rule branch in the query** (builder; after 4.2). · D-2 · INV-1 · small 30
   - Test first (unit) `tests/unit/persistence/test_listing_query.py`: a source with a rule
     renders D-2's rule branch, its conditions as `condition_patterns` renders them; a held and an
     excluded join that both carry a rule share no variable with each other or with `MATCHING`
@@ -256,7 +256,7 @@ Starts after stage 1 is merged: it builds on `MemberJoin`, `head_graph` and `mem
   - Keep: D-1's rendering; the rendering of `held_iris` and `excluded_iris`.
   - Done when: the tests green; `make check-architecture`.
 
-- [ ] 4.3b **Several sources in one join** (builder; after 4.3). · D-2 · INV-1 · small 25
+- [x] 4.3b **Several sources in one join** (builder; after 4.3). · D-2 · INV-1 · small 25
   - Test first (unit) `tests/unit/persistence/test_listing_query.py`: two sources render one
     `VALUES (?held_source ?held_source_graph)` table, joined by `UNION` with the rule branches;
     `source_names` false leaves the source out of the table; a held join with no branch keeps
@@ -265,7 +265,7 @@ Starts after stage 1 is merged: it builds on `MemberJoin`, `head_graph` and `mem
   - Files: `rdf_persistence/persistence/services/listing_query.py`.
   - Done when: the tests green.
 
-- [ ] 4.3c **The structure is never held** (builder; after 4.3b). · D-2 · INV-1 · small 15
+- [x] 4.3c **The structure is never held** (builder; after 4.3b). · D-2 · INV-1 · small 15
   - Test first (unit) `tests/unit/persistence/test_listing_query.py`: `join_structure` renders
     one `NOT IN` after the held join's branches, and in an excluded join inside its
     `FILTER NOT EXISTS`. `tests/unit/persistence/test_listing.py`: on the fake store, a listing
@@ -274,7 +274,7 @@ Starts after stage 1 is merged: it builds on `MemberJoin`, `head_graph` and `mem
   - Files: `rdf_persistence/persistence/services/listing_query.py`.
   - Done when: the tests green.
 
-- [ ] 4.4 **The rule into the source** (builder; after 4.2, parallel with 4.3). · D-2 · INV-2 · small 25
+- [x] 4.4 **The rule into the source** (builder; after 4.2, parallel with 4.3). · D-2 · INV-2 · small 25
   - Test first (unit) `tests/unit/collaboration/test_member_source.py`: a shelf with a rule gives
     one source with the `targets` and `conditions` of `rule_plan`; with `has_part` too, both; a
     hidden rule gives no rule.
@@ -283,7 +283,7 @@ Starts after stage 1 is merged: it builds on `MemberJoin`, `head_graph` and `mem
   - Keep: `members`, `gather`, `direct`.
   - Done when: the file green.
 
-- [ ] 4.4b **The rule's checks, in `find`'s order** (builder; after 4.4). · D-2 · INV-2 · small 20
+- [x] 4.4b **The rule's checks, in `find`'s order** (builder; after 4.4). · D-2 · INV-2 · small 20
   - Test first (unit) `tests/unit/collaboration/test_member_source.py`: a rule on a protected
     slot, a rule with a path and a member class that is not served each raise the
     `StoredDataInvalid` `members` raises; a caller who may read the shelf but not list the
@@ -293,14 +293,14 @@ Starts after stage 1 is merged: it builds on `MemberJoin`, `head_graph` and `mem
     `reference_collections.py`.
   - Done when: the file green.
 
-- [ ] 4.4c **The `has_part` source** (builder; after 4.4). · D-2 · INV-2 · small 10
+- [x] 4.4c **The `has_part` source** (builder; after 4.4). · D-2 · INV-2 · small 10
   - Test first (unit) `tests/unit/collaboration/test_member_source.py`: a hidden `has_part`
     gives `source_names` false; an empty shelf gives a source.
   - Files: `rdf_persistence/collaboration/services/collection_reads.py`,
     `reference_collections.py`.
   - Done when: the file green.
 
-- [ ] 4.5 **The `deep` walk of the collections** (builder; after 4.3c, 4.4b and 4.4c). · D-2 · INV-1 · INV-2 · small 60
+- [x] 4.5 **The `deep` walk of the collections** (builder; after 4.3c, 4.4b and 4.4c). · D-2 · INV-1 · INV-2 · small 60
   - Test first (unit) `tests/unit/collaboration/test_member_source.py`: `deep` on a nesting
     shelf gives one source per collection entered and the structure `gather` subtracts; a
     sub-shelf the caller may not read is not entered; a sub-shelf with its own rule gives its
@@ -315,7 +315,7 @@ Starts after stage 1 is merged: it builds on `MemberJoin`, `head_graph` and `mem
   - Keep: `members` and `gather`; the judgement of `descend`, `nested` and `sub_collections`.
   - Done when: the file green.
 
-- [ ] 4.6 **`held_plan` sets the join only** (builder; after 4.5). · D-2 · small 10
+- [x] 4.6 **`held_plan` sets the join only** (builder; after 4.5). · D-2 · small 10
   - Test first (unit) `tests/unit/api/test_listing_membership.py`: every existing case stays;
     the member-list form stays only for a plain literal in `has_part` (OQ-5); new: for a ruled
     shelf and for `deep` the store is asked no query that holds a member IRI; outside the OQ-5
@@ -323,20 +323,20 @@ Starts after stage 1 is merged: it builds on `MemberJoin`, `head_graph` and `mem
   - Files: `rdf_persistence/api/entrypoints/listing_membership.py`.
   - Done when: the file green.
 
-- [ ] 4.6b **The `deep` listing at the API** (tester; after 4.6). · D-2 · spec
+- [x] 4.6b **The `deep` listing at the API** (tester; after 4.6). · D-2 · spec
   - `tests/unit/api/test_listing_membership.py`: the spec's scenarios "a deep listing names only
     the collections it enters" and "a deep listing of collections" end to end: the pages, the
     `total` and the cursor of the next page, for `held_by` and `not_held_by`.
   - Done when: the file green.
 
-- [ ] 4.7 **Equivalence for rules and `deep`** (tester; after 4.6). · D-4 · INV-1 · INV-2
+- [x] 4.7 **Equivalence for rules and `deep`** (tester; after 4.6). · D-4 · INV-1 · INV-2
   - `tests/unit/api/test_listing_membership_equivalence.py`: the steps marked (stage 4) in the
     Invariants table, and every case D-4 adds for stage 4, "both filters, a rule on both"
     among them.
   - Done when: the properties green; a failing case is reported as OQ-2, not changed, and stage 4
     waits for the owner.
 
-- [ ] 4.8 **The ruled and `deep` pages on the real store** (tester; after 4.6, parallel with 4.7;
+- [x] 4.8 **The ruled and `deep` pages on the real store** (tester; after 4.6, parallel with 4.7;
   one behaviour, checked for its answer and for its time). · D-2 · INV-2 · DEC-5
   - `tests/integration/store/test_listing_queries_fuseki.py`: a ruled held and excluded page, and
     a `deep` page with a cycle, a sub-shelf the caller may not read and a member of two typed
@@ -347,7 +347,7 @@ Starts after stage 1 is merged: it builds on `MemberJoin`, `head_graph` and `mem
     request count and query length to `evidence/figures.md` (RISK-7); it asserts nothing.
   - Done when: the Fuseki test green; the perf file collects.
 
-- [ ] 4.9 **Figures and close (lead).** Profile run of `test_profile_listing.py`; before and
+- [x] 4.9 **Figures and close (lead).** Profile run of `test_profile_listing.py`; before and
   after in `evidence/figures.md`; `CHANGELOG.md`; `howto/reference-collections.adoc` and
   `reference/http-api.adoc` re-read, changed only where they say how members are resolved;
   `make check-all`, `make test-containers`. · DEC-5 · DEC-6
@@ -360,7 +360,7 @@ Starts after stage 1 is merged: it builds on `MemberJoin`, `head_graph` and `mem
 - [x] 1.1 · [x] 1.2 · [x] 1.3 and 1.4 · [x] 1.5 · [x] 1.6 · [x] 1.7 and 1.8 · [x] 1.9
 - [x] 2.1 · [x] 2.2 and 2.3 (conditional) · [x] 2.3b (conditional) · [x] 2.4 · [x] 2.5
 - [x] 3.1 · [ ] 3.2 (conditional) · [x] 3.2b · [ ] 3.3 (conditional) · [x] 3.4
-- [ ] 4.1 · [ ] 4.2 · [ ] 4.3 and 4.4 · [ ] 4.3b and 4.4b · [ ] 4.3c and 4.4c · [ ] 4.5 · [ ] 4.6 · [ ] 4.6b, 4.7 and 4.8 · [ ] 4.9
+- [x] 4.1 · [x] 4.2 · [x] 4.3 and 4.4 · [x] 4.3b and 4.4b · [x] 4.3c and 4.4c · [x] 4.5 · [x] 4.6 · [x] 4.6b, 4.7 and 4.8 · [x] 4.9
 
 A task's file limit of 3 counts every file it edits, tests included, generated files aside.
 

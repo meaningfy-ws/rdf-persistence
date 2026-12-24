@@ -1,5 +1,6 @@
 """The listing query over an in-memory store: the page, the total, the order, the filters, what is hidden (PD-15)."""
 
+import re
 from collections.abc import Callable, Iterable
 from dataclasses import dataclass
 from datetime import UTC, date, datetime, timedelta
@@ -11,6 +12,7 @@ from rdflib import RDF, RDFS, BNode, Graph, Literal, URIRef
 from rdflib.plugins.sparql import prepareQuery
 
 from rdf_persistence import new_part
+from rdf_persistence.core.domain.generated.rp_core import RegistryKind
 from rdf_persistence.core.domain.sparql import Triple
 from rdf_persistence.iris.domain.layout import graph_iri
 from rdf_persistence.iris.services.generated.rp_iris_services import (
@@ -973,6 +975,174 @@ def test_a_member_join_is_read_from_its_collection_by_the_query(view, membership
     )
     plan = Listings(view).plan(view.get_class("Book"), list_request([]), [HIDDEN])
     prepareQuery(listing_query(_REGISTRY, plan.model_copy(update=membership)))
+
+
+GENRE = "http://schema.org/genre"
+BOOK_TYPE = "http://schema.org/Book"
+POETRY = Condition(predicate=GENRE, value="poetry")
+
+
+def _ruled(shelf: str, conditions=(POETRY,), **source) -> MemberSource:
+    return MemberSource(
+        source_collection=shelf,
+        source_graph=f"{shelf}/graph",
+        rule_targets=[BOOK_TYPE],
+        rule_conditions=list(conditions),
+        **source,
+    )
+
+
+def _has_part(side: str, *shelves: str) -> str:
+    rows = " ".join(f"(<{shelf}> <{shelf}/graph>)" for shelf in shelves)
+    return (
+        f"VALUES (?{side}_source ?{side}_source_graph) {{ {rows} }} "
+        f"GRAPH ?{side}_source_graph {{ ?{side}_source <{HAS_PART}> ?root }}"
+    )
+
+
+def _rule(side: str, n: int, conditions=(POETRY,)) -> str:
+    """D-2's rule branch of the source numbered ``n``, its conditions as ``condition_patterns``.
+
+    The member's graph is read before the registry: after it, Fuseki scans every aggregate and a
+    ruled page of 10,000 held is not answered in 45 s.
+    """
+    graph, kind = f"?{side}_rule_graph_{n}", f"?{side}_rule_type_{n}"
+    where = " ".join(str(condition_patterns("root", conditions)).split())
+    body = " ".join(p for p in (f"?root a {kind} . VALUES {kind} {{ <{BOOK_TYPE}> }}", where) if p)
+    return (
+        f"{{ GRAPH {graph} {{ {body} }} "
+        f"GRAPH <{_REGISTRY}> {{ {graph} <{v.REGISTRY_KIND}> "
+        f"<{v.REGISTRY_KIND_IRIS[RegistryKind.AGGREGATE]}> ; <{v.REGISTRY_OWNED_BY}> ?root }} "
+        f"FILTER ({graph} NOT IN (<{HIDDEN}>)) }}"
+    )
+
+
+OWN_GRAPH = f'FILTER (IRI(CONCAT(STR(?root), "/graph")) NOT IN (<{HIDDEN}>))'
+
+
+def _held(*branches: str) -> str:
+    return f"{' UNION '.join(branches)} {OWN_GRAPH}"
+
+
+def _not_held(*branches: str) -> str:
+    return f"FILTER NOT EXISTS {{ {_held(*branches)} }}"
+
+
+@pytest.mark.spec("rp-service-api", JOINED, "a ruled shelf is joined")
+@pytest.mark.parametrize(
+    ("membership", "expected"),
+    [
+        (
+            {"held_join": MemberJoin(join_sources=[_ruled(SHELF_A)])},
+            [_held("{ " + _has_part("held", SHELF_A) + " }", _rule("held", 0))],
+        ),
+        (
+            {"held_join": MemberJoin(join_sources=[_ruled(SHELF_A, conditions=())])},
+            [_held("{ " + _has_part("held", SHELF_A) + " }", _rule("held", 0, conditions=()))],
+        ),
+        (
+            {
+                "held_join": MemberJoin(join_sources=[_ruled(SHELF_A)]),
+                "excluded_join": MemberJoin(join_sources=[_ruled(SHELF_B)]),
+            },
+            [
+                _held("{ " + _has_part("held", SHELF_A) + " }", _rule("held", 0)),
+                _not_held("{ " + _has_part("excluded", SHELF_B) + " }", _rule("excluded", 0)),
+            ],
+        ),
+    ],
+    ids=["held", "no-equality", "both"],
+)
+def test_a_rule_is_a_branch_of_the_join(view, membership, expected):
+    text = _patterns(view, hidden_graphs=[HIDDEN], **membership)
+    for part in expected:
+        assert text.count(part) == 1, f"{part} is in the patterns once"
+    variables = set(re.findall(r"\?(\w+)", text)) - {"root"}
+    assert all(name.startswith(("held_", "excluded_")) for name in variables), (
+        "every variable a join adds is named by its join, so none is MATCHING's or the other's"
+    )
+    assert "VALUES ?root" not in text, "no member IRI is listed"
+    plan = Listings(view).plan(view.get_class("Book"), list_request([]), [HIDDEN])
+    prepareQuery(listing_query(_REGISTRY, plan.model_copy(update=membership)))
+
+
+def _plain(shelf: str, **source) -> MemberSource:
+    return MemberSource(source_collection=shelf, source_graph=f"{shelf}/graph", **source)
+
+
+@pytest.mark.spec("rp-service-api", JOINED, "a ruled shelf is joined")
+@pytest.mark.parametrize(
+    ("membership", "present", "absent"),
+    [
+        (
+            {"held_join": MemberJoin(join_sources=[_ruled(SHELF_A), _ruled(SHELF_B)])},
+            [
+                _held(
+                    "{ " + _has_part("held", SHELF_A, SHELF_B) + " }",
+                    _rule("held", 0),
+                    _rule("held", 1),
+                )
+            ],
+            [],
+        ),
+        (
+            {
+                "held_join": MemberJoin(
+                    join_sources=[_ruled(SHELF_A, source_names=False), _ruled(SHELF_B)]
+                )
+            },
+            [
+                _held(
+                    "{ " + _has_part("held", SHELF_B) + " }",
+                    _rule("held", 0),
+                    _rule("held", 1),
+                )
+            ],
+            [f"(<{SHELF_A}>"],
+        ),
+        (
+            {"held_join": MemberJoin(join_sources=[_ruled(SHELF_A, source_names=False)])},
+            [_held(_rule("held", 0))],
+            ["VALUES (?held_source"],
+        ),
+        (
+            {"held_join": MemberJoin(join_sources=[_plain(SHELF_A, source_names=False)])},
+            [NO_ROOT],
+            ["GRAPH", "NOT IN"],
+        ),
+        (
+            {"excluded_join": MemberJoin(join_sources=[_plain(SHELF_A, source_names=False)])},
+            [],
+            ["GRAPH", "NOT IN", "FILTER"],
+        ),
+    ],
+    ids=["two", "one-unnamed", "rule-only", "held-none", "excluded-none"],
+)
+def test_several_sources_are_one_join(view, membership, present, absent):
+    text = _patterns(view, hidden_graphs=[HIDDEN], **membership)
+    for part in present:
+        assert text.count(part) == 1, f"{part} is in the patterns once"
+    for part in absent:
+        assert part not in text, f"{part} is not in the patterns"
+    plan = Listings(view).plan(view.get_class("Book"), list_request([]), [HIDDEN])
+    prepareQuery(listing_query(_REGISTRY, plan.model_copy(update=membership)))
+
+
+@pytest.mark.spec("rp-service-api", JOINED, "a deep listing of collections")
+@pytest.mark.parametrize(
+    ("side", "name", "opening"),
+    [("held_join", "held", "{"), ("excluded_join", "excluded", "MINUS { {")],
+    ids=["held", "excluded"],
+)
+def test_the_structure_of_a_join_is_left_out_after_its_branches(view, side, name, opening):
+    # grouped with MINUS: Fuseki never answers a NOT IN of 1,000 sub-collections in time
+    expected = (
+        f"{opening} {_held(_has_part(name, SHELF_A))} MINUS {{ VALUES ?root {{ <{SHELF_B}> }} }} }}"
+    )
+    join = MemberJoin(join_sources=[_plain(SHELF_A)], join_structure=[SHELF_B])
+    text = _patterns(view, hidden_graphs=[HIDDEN], **{side: join})
+    assert text.count(expected) == 1, "left out after the branches, inside the join"
+    assert text.count(SHELF_B) == 1, "the structure is named once"
 
 
 def _answer(stamps: dict[int, tuple[datetime, datetime | None]]) -> Graph:

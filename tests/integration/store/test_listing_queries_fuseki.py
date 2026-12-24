@@ -5,9 +5,12 @@ import time
 import uuid
 from collections.abc import AsyncIterator
 
+import httpx
 import pytest
 from rdflib import RDF, SKOS, XSD, Literal, URIRef
 
+from rdf_persistence import GrantSet
+from rdf_persistence.access.domain.generated.rp_access import Action, Prohibition
 from rdf_persistence.core.domain.generated.rp_core import RegistryKind
 from rdf_persistence.core.domain.sparql import term
 from rdf_persistence.iris.domain.layout import graph_iri
@@ -28,8 +31,21 @@ from rdf_persistence.persistence.services.session import Session
 from rdf_persistence.schema.services import vocabulary as v
 from rdf_persistence.schema.services.schema import load_schema
 from rdf_persistence.schema.services.vocabulary import CREATED, MODIFIED
+from tests.fixtures.library.domain.generated.books import Genre
 from tests.integration.store.sessions import BOOK, TENANT, book, session_for, title
-from tests.toy import AUTHOR, TITLE, TOY_SCHEMA, WRITTEN_BY, author_iri, shelf_iri
+from tests.scene import Scene
+from tests.toy import AUTHOR, TITLE, TOY_SCHEMA, WRITTEN_BY, author_iri, graph_of, poetry, shelf_iri
+from tests.toy_service import (
+    ADA,
+    RITA,
+    ToyService,
+    body_of,
+    drop_databases,
+    dune_book,
+    nesting_shelf,
+    principal_of,
+    unique_prefix,
+)
 
 ANY_OF = ("rp-service-api", "A listing filter takes any of several values of one slot")
 HELD_BY = ("rp-service-api", "A listing filters by the collections that hold its aggregates")
@@ -348,3 +364,90 @@ async def test_head_graph_samples_the_literal_of_a_shelf_that_holds_one_among_ir
     graph, _, _ = await empty.head_graph(iri, sample=v.HAS_PART)
     assert list(graph.objects(URIRef(iri), v.HAS_PART)) == [loose], "one sample, the literal"
     assert (URIRef(iri), RDF.type, SHELF) in graph, "the other statements are read"
+
+
+@pytest.fixture
+async def scene(store: FusekiStore) -> AsyncIterator[Scene]:
+    """The toy app over the real store: a tenant of ada's with one book, Dune, and the reader rita."""
+    prefix = unique_prefix()
+    service = ToyService(store, prefix=prefix)
+    async with service.app.router.lifespan_context(service.app), service.client() as http:
+        yield await Scene.set_up(service, http)
+    await drop_databases(store, prefix)
+
+
+async def created(scene: Scene, path: str, body) -> str:
+    answer = await scene.http.post(
+        f"{scene.tenant}/{path}", json=body_of(body), headers=scene.headers(ADA)
+    )
+    assert answer.status_code == 201, answer.text
+    return str(answer.json()["id"])
+
+
+async def made_book(scene: Scene, label: str, genre: Genre = Genre.FICTION) -> str:
+    return await created(scene, "books", dune_book(label).model_copy(update={"genre": genre}))
+
+
+async def hide_from_rita(scene: Scene, *iris: str) -> None:
+    """Prohibit rita from reading the own graph of each of ``iris``."""
+    held = await scene.http.get(f"{scene.tenant}/grants", headers=scene.headers(ADA))
+    bans = [
+        Prohibition(assignee=principal_of(RITA), target=graph_of(iri), action=Action.READ)
+        for iri in iris
+    ]
+    grants = GrantSet.model_validate(held.json()).grants
+    scene.access_etag = await scene.set_grants(GrantSet(grants=grants, prohibitions=bans))
+
+
+async def listed(scene: Scene, who: str, **query: str) -> list[str]:
+    """The IRIs of the books ``who`` is listed for ``query``, on one page that the total counts."""
+    answer: httpx.Response = await scene.http.get(
+        f"{scene.tenant}/books", params=query, headers=scene.headers(who)
+    )
+    assert answer.status_code == 200, answer.text
+    body = answer.json()
+    iris = [str(item["id"]) for item in body["items"]]
+    assert body["total"] == len(iris), "the total counts the books listed"
+    return sorted(iris)
+
+
+@pytest.mark.spec(*HELD_BY)
+async def test_a_ruled_shelf_holds_and_leaves_out_by_its_rule_as_each_caller_may_read(scene):
+    dune = scene.book_iri
+    first, second, banned = [await made_book(scene, n, Genre.POETRY) for n in ("p1", "p2", "p3")]
+    prose = await made_book(scene, "f")
+    rule = nesting_shelf(nests=False).model_copy(update={"membership_rule": poetry()})
+    ruled = await created(scene, "shelves", rule)
+    await hide_from_rita(scene, banned)
+
+    assert await listed(scene, ADA, held_by=ruled) == sorted([first, second, banned])
+    assert await listed(scene, ADA, not_held_by=ruled) == sorted([dune, prose])
+    assert await listed(scene, RITA, held_by=ruled) == sorted([first, second])
+    assert await listed(scene, RITA, not_held_by=ruled) == sorted([dune, prose])
+
+
+@pytest.mark.spec(*HELD_BY)
+async def test_a_deep_held_page_ends_a_cycle_and_hides_what_the_caller_may_not_read(scene, store):
+    """A names a, two, B and C; B names b and A; C, which rita may not read, names c. ``two`` is
+    also typed in a second graph and its own graph is hidden from rita (INV-2)."""
+    a, b, c, two = [await made_book(scene, n) for n in ("a", "b", "c", "two")]
+    sub_c = await created(scene, "shelves", nesting_shelf("C", [c]))
+    sub_b = await created(scene, "shelves", nesting_shelf("B", [b]))
+    top = await created(scene, "shelves", nesting_shelf("A", [a, two, sub_b, sub_c]))
+    kit = scene.service.kit
+    root, extra = URIRef(two), URIRef("https://example.org/second-graph")
+    # a write refuses a cycle, so B is made to name A in the store itself
+    await store.update(
+        await kit.bucket_of(scene.tenant_iri),
+        f"INSERT DATA {{ GRAPH {term(URIRef(graph_of(sub_b)))} {{ "
+        f"{term(URIRef(sub_b))} {term(v.HAS_PART)} {term(URIRef(top))} }} "
+        f"GRAPH {term(extra)} {{ {term(root)} {term(RDF.type)} {term(BOOK)} }} "
+        f"GRAPH {term(URIRef(str(kit.iris.registry(scene.tenant_iri))))} {{ "
+        f"{term(extra)} {term(v.REGISTRY_KIND)} "
+        f"{term(v.REGISTRY_KIND_IRIS[RegistryKind.AGGREGATE])} ; "
+        f"{term(v.REGISTRY_OWNED_BY)} {term(root)} }} }}",
+    )
+    await hide_from_rita(scene, sub_c, two)
+
+    assert await listed(scene, ADA, held_by=top, deep="true") == sorted([a, b, c, two])
+    assert await listed(scene, RITA, held_by=top, deep="true") == sorted([a, b])

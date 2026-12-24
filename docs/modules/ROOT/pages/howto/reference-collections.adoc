@@ -1,7 +1,7 @@
 = Group resources you do not own
 :description: How to make an aggregate a reference collection, save it with named members and a membership rule, read its members and the collections of a resource, delete it with or without its members, the errors, and the limits.
 :page-quadrant: how-to
-:page-checked: 2026-12-07
+:page-checked: 2026-12-23
 
 _How do I group resources I do not own? Can a shelf list its books without holding them? Can
 membership follow a rule? Which collections is this book in? How do I delete a shelf together with
@@ -371,12 +371,13 @@ reference collection. A `next_cursor` is bound to the collection as sent, not to
 moment, so a member added between two pages does not void it. The parameters are in
 xref:reference/http-api.adoc#listings[Listings and paging].
 
-*The cost of a page.* For a collection with no rule, read without `deep`, the listing query joins the
-collection's `has_part` itself: no member IRI is resolved first or written into the query. One
-difference from `members` follows: an imported member whose IRI the IRI policy does not mint is held
-by the listing. In every other case (a rule, `deep=true`, or no `has_part` IRI the caller may read)
-every page resolves the membership again (the walk above) and hands the member IRIs to the listing
-query, with no cap on their number.
+*The cost of a page.* The listing query joins the members itself, by `has_part` and by the rule: no
+member IRI is resolved first or written into the query. With `deep=true` every page walks the
+sub-collections again, but not their members, and names each one it enters in the query, with no cap
+on their number. One difference from `members` follows: an imported member whose IRI the IRI policy
+does not mint is held by the listing. Only where a `has_part` the caller may read holds a plain
+literal does a page resolve the membership first (the walk above) and hand the member IRIs to the
+query.
 
 == Find the collections of a resource
 

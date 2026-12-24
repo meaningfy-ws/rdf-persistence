@@ -266,6 +266,8 @@ taken in another session under another load. Three runs of each file, one file a
 | first referrers page | 10,000 books | 1289.7 to 1532.4 (`92a191876`) | 508.8 to 681.3 | ≤ 300 | **not met**; exception D-14, OQ-3 |
 | refused cascade | 499 authors | 8897.0 to 9536.7 (`92a191876`) | 6020.1 to 7396.1 | after wholly below before; budget 10,400 | met |
 | stream of all summaries | 1,226 | 706.3 to 790.5 (`a423ef88d`); EPIC start 1880 | 522.9 to 699.6 | ≤ 1,045, or a recorded re-baseline (DEC-4) | met, no re-baseline |
+| `held_by`, `deep` page of 50 (task 4.9, `16e751e2d`) | 10,000 held | 722.7 to 730.6 (`f6a84eba3`) | 368.6 to 395.4 | ≤ 300, not superlinear from 1,000 (118.5 to 129.4) | **not met**; exception D-22, OQ-3 |
+| `held_by`, ruled page of 50 (task 4.9, `16e751e2d`) | 10,000 held | 3346.6 to 3419.9 (`f6a84eba3`) | 279.4 to 351.2 | ≤ 300, not superlinear from 1,000 (60.3 to 65.7) | **not met** in 1 of 3 runs; exception D-22, OQ-3 |
 
 Load average (1, 5, 15 min) before and after each run:
 
@@ -282,3 +284,93 @@ Load average (1, 5, 15 min) before and after each run:
   `StoreUnavailable`; the referrers page did too in runs 1 and 2 and read 5649.6 ms in run 3.
 * The other failures of the two profile files are the budget assertions of the two rows that read
   not met.
+
+## Stage 4, before (task 4.1)
+
+Commit `f6a84eba3`, 2026-12-23, the same machine as stage 1 (20 cores), no other work of this stage
+running. Fuseki in a test container. Not an acceptance figure (DEC-6).
+
+`uv run pytest tests/perf/store/test_profile_listing.py -m perf -s -p no:randomly -k
+deep_or_ruled`, three runs, one after another: a `held_by` page of 50 at 10,000 held, 20 requests
+after 3 warm-ups.
+
+| Shape | Run 1 median / p95 ms | Run 2 | Run 3 |
+|---|---|---|---|
+| `deep` | 722.7 / 757.5 | 724.7 / 755.3 | 730.6 / 763.4 |
+| ruled | 3346.6 / 3625.1 | 3419.9 / 3720.7 | 3347.7 / 3489.1 |
+
+Load average (1, 5, 15 min) before each run: 2.86, 5.93, 10.18 · 2.26, 4.53, 9.06 · 2.69, 3.87,
+8.18; after the third: 1.99, 3.26, 7.35.
+
+### Store requests of one `deep` read, per collection entered
+
+One `held_by=…&deep=true` request at 10,000, HTTP requests counted inside `gather` by a temporary
+test that is not committed.
+
+| Shape | Collections entered | Requests | Against D-2's count of today |
+|---|---|---|---|
+| nesting shelf with 10 plain sub-shelves | 11 | 11 graph reads, 1 `heads`: 2 for the nesting shelf, 1 for each sub-shelf | matches |
+| ruled shelf | 1 | 2 for the graph read, 51 for `find` | the pages of `find` match; the graph read takes one request more than D-2 says |
+
+A collection of collections was not counted: from the code, one graph read and no `heads`.
+
+## Stage 4, one collection of 1,000 sub-shelves (task 4.8, RISK-7)
+
+Commit `e8cdcc1db` plus the tests of task 4.8, 2026-12-23, the same machine; another tester worked in
+the worktree. Reported only, no budget (DEC-5).
+
+`uv run pytest tests/perf/store/test_profile_listing.py -m perf -s -p no:randomly -k
+thousand_sub_shelves`: one `held_by=…&deep=true` page of 50 at 10,000 held, 10 books in each
+sub-shelf.
+
+| Run | Answer | Time s | Requests | Longest query bytes | All query bytes | Load average before (1, 5, 15 min) |
+|---|---|---|---|---|---|---|
+| 1 | 503 | 35.115 | 1008 | 752,369 | 1,138,817 | 4.15, 3.02, 3.80 |
+| 2 | 503 | 35.124 | 1008 | 752,369 | 1,138,817 | 4.06, 3.22, 3.81 |
+
+**The page is not answered at this size.** In run 2 the 752,369 byte request gave no answer within
+the store client's 30 s read timeout (`ReadTimeout`, then `StoreUnavailable`); the rest of the
+request took about 5 s. So the time is that of the refusal, not of a page.
+
+The same run on `f6a84eba3` (before stage 4, the member-list form) answers 200: 16.792 s, 1,004
+requests, longest query 2,401,491 bytes, all queries 2,703,912 bytes; load average before 3.64,
+3.40, 3.80. Stage 4 as built at `e8cdcc1db` makes an answered request fail.
+
+Fixed by D-20 and D-21: at `16e751e2d` the run answers 200 in 5.050, 5.551 and 6.702 s (1,008
+requests, longest query 750,385 bytes; the three runs below).
+
+## Stage 4, after (task 4.9)
+
+Commit `16e751e2d`, 2026-12-23, the same machine, no other work of this stage running, three runs one
+after another: `uv run pytest tests/perf/store/test_profile_listing.py -m perf -s -p no:randomly -k
+'not n100000'`. **Not an idle machine**: other work raised the load during run 3, so these are not the
+acceptance figures of DEC-6, and no budget is raised.
+
+Load average (1, 5, 15 min) before each run: 2.44, 2.45, 2.54 · 3.22, 2.74, 2.63 · 4.11, 3.41, 2.92;
+after the third: 12.84, 6.34, 4.04.
+
+| Filter | Held | Run 1 median / p95 ms | Run 2 | Run 3 |
+|---|---|---|---|---|
+| `held_by`, `deep` | 1,000 | 118.5 / 131.5 | 129.4 / 140.8 | 125.1 / 135.1 |
+| `held_by`, `deep` | 10,000 | 368.6 / 381.8 | 395.4 / 435.7 | 386.3 / 404.6 |
+| `held_by`, ruled | 1,000 | 60.3 / 65.1 | 63.9 / 69.5 | 65.7 / 69.0 |
+| `held_by`, ruled | 10,000 | 279.4 / 293.7 | 291.1 / 302.9 | 351.2 / 375.5 |
+| `held_by` | 10,000 | 120.2 / 124.6 | 124.0 / 133.7 | 110.3 / 116.1 |
+| `not_held_by` | 10,000 | 250.9 / 259.3 | 254.4 / 265.9 | 258.9 / 270.3 |
+
+* The `deep` page is over 300 ms in all three runs, the ruled page in run 3. Neither is superlinear
+  from 1,000 (about 3 and 5 times for 10 times the size).
+* 100,000 was not run here (not a criterion, DEC-5).
+
+The error-matrix row "A ruled or `deep` page is over 300 ms" applies. Shares of one page at 10,000,
+store requests timed by a temporary test, load average 15.3 to 17.6:
+
+| | `deep` | ruled |
+|---|---|---|
+| Wall | 459.4 ms | 402.6 ms |
+| Requests | 14 | 3 |
+| Store, all requests | 426.1 ms (93 %) | 371.9 ms (92 %) |
+| Listing query | 342.7 ms (9,865 bytes) | 348.1 ms (2,559 bytes) |
+| Python, by subtraction | 33.3 ms | 30.7 ms |
+
+The time left is Fuseki answering the joined listing query.
