@@ -9,7 +9,7 @@ import asyncio
 from collections import defaultdict
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
-from typing import Protocol
+from typing import Any, Protocol
 
 from rdf_persistence.events.adapters.generated.settings.rp_events_settings import EventSettings
 from rdf_persistence.provenance.domain.generated.rp_provenance import Activity
@@ -31,11 +31,11 @@ class EventHub:
 
     def __init__(self, events: EventSettings | None = None) -> None:
         self._max_queue = (events or EventSettings()).hub_queue_size
-        self._queues: dict[str, set[asyncio.Queue]] = defaultdict(set)
+        self._queues: dict[str, set[asyncio.Queue[Any]]] = defaultdict(set)
 
     @asynccontextmanager
-    async def subscribe(self, tenant: str) -> AsyncIterator[asyncio.Queue]:
-        queue: asyncio.Queue = asyncio.Queue(self._max_queue)
+    async def subscribe(self, tenant: str) -> AsyncIterator[asyncio.Queue[Any]]:
+        queue: asyncio.Queue[Any] = asyncio.Queue(self._max_queue)
         self._queues[tenant].add(queue)
         try:
             yield queue
@@ -57,14 +57,14 @@ class EventHub:
         """The activities offered to ``tenant``'s streams that they have not taken yet, summed."""
         return sum(queue.qsize() for queue in self._queues.get(tenant, ()))
 
-    def _close(self, tenant: str, queue: asyncio.Queue) -> None:
+    def _close(self, tenant: str, queue: asyncio.Queue[Any]) -> None:
         self._discard(tenant, queue)
         # drop all: a reader's last id then precedes everything it missed (D-14)
         while not queue.empty():
             queue.get_nowait()
         queue.put_nowait(CLOSED)
 
-    def _discard(self, tenant: str, queue: asyncio.Queue) -> None:
+    def _discard(self, tenant: str, queue: asyncio.Queue[Any]) -> None:
         queues = self._queues.get(tenant)
         if queues is not None:
             queues.discard(queue)

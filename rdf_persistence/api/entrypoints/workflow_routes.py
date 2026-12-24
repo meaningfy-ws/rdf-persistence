@@ -100,7 +100,7 @@ class WorkflowApi:
         return await documents._response(read, iri, media_type)
 
 
-def add_workflow_routes(  # noqa: PLR0913 - the router, the kit, the gate, the class's api and documents, its member path and rp_path
+def add_workflow_routes(  # noqa: PLR0913 -- the router, the kit, the gate, the class's api and documents, its member path and rp_path
     router: APIRouter,
     kit: ServiceKit,
     gate: Gate,

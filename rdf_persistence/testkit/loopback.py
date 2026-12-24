@@ -82,7 +82,7 @@ def serve_on_loopback(build: Callable[[], Any], ceiling: float = 10.0) -> Iterat
     def run() -> None:
         try:
             asyncio.run(serve())
-        except Exception as error:  # noqa: BLE001 - carried to the caller, who raises naming it
+        except Exception as error:  # noqa: BLE001 -- carried to the caller, who raises naming it
             errors.append(error)
             started.set()  # wake the caller at once
 

@@ -58,7 +58,7 @@ def whole_value(pattern: str) -> str:
 
 
 @dataclass
-class RpShaclGenerator(ShaclGenerator):
+class RpShaclGenerator(ShaclGenerator):  # type: ignore[misc, unused-ignore]  # -- LinkML is untyped
     """gen-shacl as the module docstring describes."""
 
     use_class_uri_names: bool = False
@@ -81,7 +81,7 @@ class RpShaclGenerator(ShaclGenerator):
             return node
         items = Collection(g, node)
         merged = sorted({*items, *self._bookkeeping()}, key=str)
-        items.clear()
+        items.clear()  # type: ignore[no-untyped-call, unused-ignore]  # -- rdflib leaves it untyped
         Collection(g, node, merged)
         return node
 

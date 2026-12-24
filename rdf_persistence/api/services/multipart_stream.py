@@ -108,7 +108,7 @@ class _Reader:
         self._limits = {FILE: max_file_bytes, DOCUMENT: max_document_bytes}
         self._document = bytearray()
         # kept open past the parse: the caller closes it (``parse_stream`` on a refusal)
-        self.file = cast(BinaryIO, SpooledTemporaryFile(max_size=SPOOL_BYTES))  # noqa: SIM115
+        self.file = cast(BinaryIO, SpooledTemporaryFile(max_size=SPOOL_BYTES))  # noqa: SIM115 -- outlives this block, the caller closes it
         self._digest = hashlib.sha256()
         self._size = 0
         self._seen: list[str] = []
@@ -229,7 +229,7 @@ async def parse_stream(
         raise InvalidBody("the body is not valid multipart/form-data")
     reader = _Reader(max_file_bytes, max_document_bytes)
     try:
-        parser = MultipartParser(boundary.encode("latin-1", "replace"), reader.callbacks())  # type: ignore[arg-type]
+        parser = MultipartParser(boundary.encode("latin-1", "replace"), reader.callbacks())  # type: ignore[arg-type]  # -- a plain dict where the parser declares a TypedDict
         async for chunk in chunks:
             parser.write(chunk)
         parser.finalize()

@@ -18,6 +18,7 @@ import importlib
 from collections.abc import Mapping
 from dataclasses import dataclass
 from pathlib import Path
+from typing import Any
 
 import yaml
 from linkml_runtime.linkml_model.meta import SlotDefinition
@@ -118,7 +119,7 @@ class Conformance:
         """The schema classes this entry generates."""
         return {name for name in self.view.all_classes() if camelcase(name) in self.models}
 
-    def class_accepts(self, class_name: str, data: dict) -> bool:
+    def class_accepts(self, class_name: str, data: dict[str, Any]) -> bool:
         """Whether the generated class builds an object from ``data``."""
         try:
             self.models[camelcase(class_name)].model_validate(data)
@@ -126,7 +127,7 @@ class Conformance:
             return False
         return True
 
-    def shapes_accept(self, class_name: str, data: dict) -> bool:
+    def shapes_accept(self, class_name: str, data: dict[str, Any]) -> bool:
         """Whether the generated shapes accept the RDF of ``data``, an instance of ``class_name``.
 
         An object the class builds is read back through its JSON (what the API would send); one it
@@ -157,7 +158,7 @@ class Conformance:
         slots = self.view.class_induced_slots(class_name)
         return {**{underscore(s.name): s for s in slots}, **{json_name(s): s for s in slots}}
 
-    def public(self, class_name: str, data: dict) -> dict:
+    def public(self, class_name: str, data: dict[str, Any]) -> dict[str, Any]:
         """``data``, an object of ``class_name`` as JSON, without its internal slots, owned parts too.
 
         No API body carries them, as the public context leaves them out.
@@ -232,8 +233,8 @@ def _word(accepted: bool) -> str:
     return "accept" if accepted else "refuse"
 
 
-def _instance(path: str) -> dict:
-    instance: dict = yaml.safe_load(Path(path).read_text(encoding="utf-8"))
+def _instance(path: str) -> dict[str, Any]:
+    instance: dict[str, Any] = yaml.safe_load(Path(path).read_text(encoding="utf-8"))
     return instance
 
 

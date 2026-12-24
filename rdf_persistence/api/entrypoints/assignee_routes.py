@@ -203,7 +203,7 @@ def _assignments_docs(cls: ClassDefinition, rp_path: str, need: Need) -> RouteDo
     )
 
 
-def add_assignee_routes(  # noqa: PLR0913 - the router, the kit, the gate, the class's api, its member path and rp_path
+def add_assignee_routes(  # noqa: PLR0913 -- the router, the kit, the gate, the class's api, its member path and rp_path
     router: APIRouter,
     kit: ServiceKit,
     gate: Gate,

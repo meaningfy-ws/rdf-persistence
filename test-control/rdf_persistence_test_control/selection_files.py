@@ -144,7 +144,7 @@ def check_file(data: Path, packages: str) -> SelectionDataOutcome:
 
 def current_packages() -> str:
     """The package string testmon records, by testmon's own functions (it drops patch versions)."""
-    from testmon.common import (  # type: ignore[import-untyped]  # testmon ships no types
+    from testmon.common import (  # type: ignore[import-untyped]  # -- testmon ships no types
         drop_patch_version,
         get_system_packages,
     )

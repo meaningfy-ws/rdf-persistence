@@ -28,7 +28,7 @@ _FRAME_KEYS = {"@embed": "@never", "@omitDefault": True}
 FRAME_OPTIONS = {"omitGraph": False}
 
 
-def summary_frame(frame: dict) -> dict:
+def summary_frame(frame: dict[str, Any]) -> dict[str, Any]:
     """The frame of a summary page, from the generated ``frame`` of the listed class: its types, no node embedded."""
     return {_FRAME_TYPE: frame[_FRAME_TYPE], **_FRAME_KEYS}
 

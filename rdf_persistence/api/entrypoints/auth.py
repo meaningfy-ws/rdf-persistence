@@ -4,6 +4,7 @@ The token is verified first, then the caller's grants in the tenant are loaded i
 route's action is checked on its target. A refusal is raised before the route's own code runs.
 """
 
+from collections.abc import Awaitable, Callable
 from typing import TYPE_CHECKING, Annotated, Any, Final
 
 from fastapi import Depends, Header, Request
@@ -112,7 +113,7 @@ class Gate:
         dependency.need = need
         return dependency
 
-    def token(self):
+    def token(self) -> Callable[..., Awaitable[VerifiedCaller]]:
         """A dependency: the verified caller, and nothing more."""
 
         as_caller = Depends(self.caller)
@@ -122,7 +123,7 @@ class Gate:
 
         return permitted
 
-    def tenant_creation(self):
+    def tenant_creation(self) -> Callable[..., Awaitable[VerifiedCaller]]:
         """A dependency: the verified caller, once the tenant-creation rule allows it (no tenant is read)."""
 
         as_caller = Depends(self.caller)
@@ -133,7 +134,7 @@ class Gate:
 
         return permitted
 
-    def tenant_restore(self):
+    def tenant_restore(self) -> Callable[..., Awaitable[VerifiedCaller]]:
         """A dependency: the verified caller, once the tenant-restore rule allows it (no tenant is read)."""
 
         as_caller = Depends(self.caller)
@@ -144,7 +145,7 @@ class Gate:
 
         return permitted
 
-    def tenant(self, action: Action):
+    def tenant(self, action: Action) -> Callable[..., Awaitable[CallerAccess]]:
         """A dependency: ``action`` on the tenant of the path."""
 
         as_caller = Depends(self.caller)
@@ -154,7 +155,7 @@ class Gate:
 
         return permitted
 
-    def target(self, need: Need):
+    def target(self, need: Need) -> Any:
         """A dependency: ``need`` on the aggregate the query's one ``target`` names, in the tenant of the path.
 
         ``need`` is a need on the aggregate. A ``target`` that is missing or repeated is a
@@ -184,7 +185,7 @@ class Gate:
         marked.need = need
         return marked
 
-    def aggregate(self, rp_path: str, action: Action):
+    def aggregate(self, rp_path: str, action: Action) -> Callable[..., Awaitable[Authorised]]:
         """A dependency: ``action`` on the aggregate of the path, below ``rp_path``."""
 
         as_caller = Depends(self.caller)

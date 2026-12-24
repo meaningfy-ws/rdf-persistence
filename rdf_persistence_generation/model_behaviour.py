@@ -12,7 +12,10 @@ from collections.abc import Collection, Iterator
 from pathlib import Path
 from typing import Any
 
-from jsonasobj2 import JsonObj, as_dict  # type: ignore[import-untyped]
+from jsonasobj2 import (  # type: ignore[import-untyped]  # -- LinkML's dependency, untyped
+    JsonObj,
+    as_dict,
+)
 from linkml_runtime.linkml_model.meta import SchemaDefinition
 from linkml_runtime.utils.schemaview import SchemaView
 from pydantic import BaseModel, ValidationError

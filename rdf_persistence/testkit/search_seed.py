@@ -74,7 +74,7 @@ async def seed(
     await store.update(dataset, text)
 
 
-def plan(  # noqa: PLR0913 - a plan's own options, all keyword-only
+def plan(  # noqa: PLR0913 -- a plan's own options, all keyword-only
     *words: str,
     types: Sequence[URIRef] = (BOOK,),
     rows: Sequence[LookupRow] | None = None,

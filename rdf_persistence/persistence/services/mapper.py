@@ -184,7 +184,7 @@ class Mapper:
     def to_graph(self, obj: BaseModel) -> Graph:
         """The triples of ``obj`` and its owned parts, without the tracking statements."""
         graph = Graph()
-        self._writer.write(obj, URIRef(getattr(obj, "id")), graph)  # noqa: B009 - a root has an id
+        self._writer.write(obj, URIRef(getattr(obj, "id")), graph)  # noqa: B009 -- a root has an id
         return graph
 
     def served(self, command: Activity) -> Served:

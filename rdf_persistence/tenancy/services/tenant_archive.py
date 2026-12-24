@@ -50,7 +50,7 @@ class Writer:
 
 def open_writer(holder: Writer, out: BinaryIO) -> None:
     """Open the gzipped tar stream on ``out`` (writes the gzip header) into ``holder``; runs in a worker thread."""
-    holder.tar = tarfile.open(fileobj=out, mode="w|gz")  # noqa: SIM115  # closed by ``close_writer``
+    holder.tar = tarfile.open(fileobj=out, mode="w|gz")  # noqa: SIM115 -- closed by ``close_writer``
 
 
 async def close_writer(
@@ -155,7 +155,7 @@ async def blobs_async(head: Head, budget: Budget) -> AsyncGenerator[tuple[str, b
     sync_blobs = _blobs(tar, members, stream, budget)
     try:
         while (item := await anyio.to_thread.run_sync(next, sync_blobs, _DONE)) is not _DONE:
-            yield item  # type: ignore[misc]  # not ``_DONE``: a blob
+            yield item  # type: ignore[misc]  # -- not ``_DONE``: a blob
     finally:
         sync_blobs.close()
 

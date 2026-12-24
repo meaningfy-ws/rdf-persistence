@@ -27,7 +27,7 @@ def _wide_max(slots: int) -> int:
     return max(1, slots - RESERVED_SLOTS)
 
 
-def admit(  # noqa: PLR0913 - the pure rule's inputs, named by design.md PD-4
+def admit(  # noqa: PLR0913 -- the pure rule's inputs, named by design.md PD-4
     free: int,
     others: bool,
     budget: int | None,

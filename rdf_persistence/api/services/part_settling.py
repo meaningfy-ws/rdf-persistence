@@ -33,7 +33,7 @@ class PartSettler:
     def _part_iri(self, graph: Graph, node: Node, root: URIRef, tenant: str) -> URIRef:
         """A fresh IRI for the part ``node`` of ``root``, by the class its ``rdf:type`` names (PD-7a)."""
         types = list(graph.objects(node, RDF.type))
-        owned = self._scope.class_of.get(types[0]) if len(types) == 1 else None  # type: ignore[call-overload]
+        owned = self._scope.class_of.get(types[0]) if len(types) == 1 else None  # type: ignore[call-overload]  # -- class_of is keyed by URIRef; another node finds nothing
         cls_type = iri_type_of(owned) if owned is not None else ""
         if self._scope.iris.part_needs_type() and cls_type not in self._scope.iris.owned_types:
             raise InvalidBody(
@@ -148,7 +148,7 @@ class PartSettler:
 
     def _own_class(self, types: frozenset[Node]) -> str:
         """The name of the class a node of ``types`` is read as: the most specific of them."""
-        names = [self._scope.class_of[t].name for t in types]  # type: ignore[index]
+        names = [self._scope.class_of[t].name for t in types]  # type: ignore[index]  # -- _reached refused any type that is no schema class IRI
         if len(names) == 1:
             return str(names[0])
         return str(

@@ -6,6 +6,7 @@ from collections.abc import Iterator
 from contextlib import contextmanager
 from functools import partial
 from pathlib import Path
+from typing import Any
 from unittest import mock
 
 import yaml
@@ -27,9 +28,9 @@ LINTER_SCHEMA_VIEW = "linkml.linter.linter.SchemaView"
 
 
 @functools.cache
-def _lint_config() -> dict:
+def _lint_config() -> dict[str, Any]:
     """The raw ``lint.yaml``, which is the shape ``Linter`` takes."""
-    config: dict = yaml.safe_load(LINT_CONFIG.read_text(encoding="utf-8"))
+    config: dict[str, Any] = yaml.safe_load(LINT_CONFIG.read_text(encoding="utf-8"))
     return config
 
 

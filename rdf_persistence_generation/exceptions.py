@@ -53,7 +53,7 @@ class QeaUsageError(Exception):
         self.message = message
 
 
-class StagedFileRefused(RuntimeError):  # noqa: N818 (the name PD-4 decides)
+class StagedFileRefused(RuntimeError):  # noqa: N818 -- the name PD-4 decides
     """The library's loader refuses a staged file (PD-4): a rule of the conversion missed it."""
 
 

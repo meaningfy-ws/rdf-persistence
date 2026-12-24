@@ -94,7 +94,7 @@ async def a_failed_publish_raises_and_the_next_succeeds(pair: BusPair) -> None:
     inbox = Inbox()
     await pair.b.start(inbox)
     async with pair.failing(pair.a):
-        with pytest.raises(Exception):  # noqa: B017 (the error type is the broker's own)
+        with pytest.raises(Exception):  # noqa: B017 -- the error type is the broker's own
             await pair.a.publish(ENVELOPE, BODY)
     await pair.a.publish(ENVELOPE, OTHER_BODY)
     await inbox.has(1)

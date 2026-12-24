@@ -80,7 +80,7 @@ class JsonLdResponse(Response):
     media_type = JSON_LD
 
 
-def add_public_route(  # noqa: PLR0913 - the router, the file, its endpoint and name, its response class, its media and their schema
+def add_public_route(  # noqa: PLR0913 -- the router, the file, its endpoint and name, its response class, its media and their schema
     router: APIRouter,
     file: str,
     endpoint: Callable[[], Awaitable[Response]],

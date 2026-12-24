@@ -40,7 +40,7 @@ from rdf_persistence.collaboration.services.collection_shape import collection_c
 from rdf_persistence.schema.services.schema_roots import is_service_written
 
 
-def add_collections_route(  # noqa: PLR0913 - the router, the gate, the class's api and documents, its member path and rp_path
+def add_collections_route(  # noqa: PLR0913 -- the router, the gate, the class's api and documents, its member path and rp_path
     router: APIRouter,
     gate: Gate,
     api: DocumentApi,
@@ -69,7 +69,7 @@ def add_collections_route(  # noqa: PLR0913 - the router, the gate, the class's 
     docs.collections(READ_IT).add_to(router, f"{member}/collections", HTTPMethod.GET, collections)
 
 
-def add_aggregate_routes(  # noqa: PLR0913 - the router, the kit, the gate, the aggregate's path and class, and its stored-file class
+def add_aggregate_routes(  # noqa: PLR0913 -- the router, the kit, the gate, the aggregate's path and class, and its stored-file class
     router: APIRouter,
     kit: ServiceKit,
     gate: Gate,

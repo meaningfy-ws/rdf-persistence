@@ -28,7 +28,7 @@ MIXIN_ROW = "the database annotation is not inherited through a mixin"
 ROWS = (TENANT_ROOT_ROW, OWNED_ROW, NOT_ROOT_ROW, STORED_FILE_ROW, SHARED_IRI_ROW, MIXIN_ROW)
 
 
-def _application_row(  # noqa: PLR0913 - the class, what the rows compare it with, and the stored-file class
+def _application_row(  # noqa: PLR0913 -- the class, what the rows compare it with, and the stored-file class
     view: SchemaView,
     cls: ClassDefinition,
     roots: list[ClassDefinition],
@@ -54,7 +54,7 @@ def _is_application(view: SchemaView, cls: ClassDefinition) -> bool:
     return not cls.abstract and database_of(view, cls) == DatabaseKind.APPLICATION
 
 
-def _row_of(  # noqa: PLR0913 - the class, what the rows compare it with, and the stored-file class
+def _row_of(  # noqa: PLR0913 -- the class, what the rows compare it with, and the stored-file class
     view: SchemaView,
     cls: ClassDefinition,
     roots: list[ClassDefinition],

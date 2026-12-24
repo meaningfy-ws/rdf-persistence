@@ -63,7 +63,7 @@ def schema_invariants(
     return replace(derived, **{name: getattr(SessionInvariants(), name) for name in without})
 
 
-def open_schema_session(  # noqa: PLR0913 - open_session's own arguments, passed by name (D-2)
+def open_schema_session(  # noqa: PLR0913 -- open_session's own arguments, passed by name (D-2)
     store: Store,
     view: SchemaView,
     *,
@@ -113,7 +113,7 @@ def open_schema_session(  # noqa: PLR0913 - open_session's own arguments, passed
 
 
 @asynccontextmanager
-async def _opened(  # noqa: PLR0913 - open_session's own arguments, passed by name (D-2)
+async def _opened(  # noqa: PLR0913 -- open_session's own arguments, passed by name (D-2)
     store: Store,
     invariants: SessionInvariants,
     *,
