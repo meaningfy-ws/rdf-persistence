@@ -64,22 +64,20 @@ WHERE {{ {marked} {entry} {unless} GRAPH ?lg {{ ?ls ?lp ?lo }} }}
 """
 _DROP_ENTRIES = (
     f"DELETE {{ GRAPH $registry {{ ?e ?ep ?eo }} }} "
-    f"WHERE {{ {MARKED} GRAPH $registry {{ ?e $p_owned_by $root ; ?ep ?eo }} }}"
+    f"WHERE {{ {MARKED} GRAPH $registry {{ ?e $p_owned_by $root ; ?ep ?eo }} }}"  # nosemgrep: mfy-sparql-built-from-strings -- interpolates only the constant MARKED; $names are filled by fill() from term()
 )
-_DROP_GRAPH = (
-    f"DELETE {{ GRAPH $graph {{ ?s ?p ?o }} }} WHERE {{ {MARKED} GRAPH $graph {{ ?s ?p ?o }} }}"
-)
+_DROP_GRAPH = f"DELETE {{ GRAPH $graph {{ ?s ?p ?o }} }} WHERE {{ {MARKED} GRAPH $graph {{ ?s ?p ?o }} }}"  # nosemgrep: mfy-sparql-built-from-strings -- interpolates only the constant MARKED; $names are filled by fill() from term()
 # The old version triple stays until the last operation, as it did when each operation was guarded.
 _DROP_GRAPH_BUT_VERSION = (
     "DELETE { GRAPH $graph { ?s ?p ?o } } "
-    f"WHERE {{ {MARKED} GRAPH $graph {{ ?s ?p ?o }} FILTER (!(?s = $graph && ?p = $p_version)) }}"
+    f"WHERE {{ {MARKED} GRAPH $graph {{ ?s ?p ?o }} FILTER (!(?s = $graph && ?p = $p_version)) }}"  # nosemgrep: mfy-sparql-built-from-strings -- interpolates only the constant MARKED; $names are filled by fill() from term()
 )
-_WRITE_NEW = (
-    f"INSERT {{ GRAPH $graph {{ $triples }} GRAPH $registry {{ $entries }} }} WHERE {{ {MARKED} }}"
-)
-_DROP_OLD_VERSION = f"DELETE {{ GRAPH $graph {{ $graph $p_version $old }} }} WHERE {{ {MARKED} }}"
+_WRITE_NEW = f"INSERT {{ GRAPH $graph {{ $triples }} GRAPH $registry {{ $entries }} }} WHERE {{ {MARKED} }}"  # nosemgrep: mfy-sparql-built-from-strings -- interpolates only the constant MARKED; $triples and $entries come from triples_block(), which escapes each term
+_DROP_OLD_VERSION = f"DELETE {{ GRAPH $graph {{ $graph $p_version $old }} }} WHERE {{ {MARKED} }}"  # nosemgrep: mfy-sparql-built-from-strings -- interpolates only the constant MARKED; $names are filled by fill() from term()
 _DROP_UNLISTED = _DROP_LOADED.format(
-    marked=MARKED, entry=_LOADED_ENTRY, unless="FILTER (?lg NOT IN ($kept))"
+    marked=MARKED,
+    entry=_LOADED_ENTRY,
+    unless="FILTER (?lg NOT IN ($kept))",  # nosemgrep: mfy-sparql-built-from-strings -- constants MARKED, _LOADED_ENTRY and a literal filter; $kept is filled from term_list()
 )
 _DROP_ALL_LOADED = _DROP_LOADED.format(marked=MARKED, entry=_LOADED_ENTRY, unless="")
 REPLACE = ";\n".join(
@@ -91,14 +89,17 @@ REMOVE = ";\n".join((_DROP_ALL_LOADED, _DROP_ENTRIES, _DROP_GRAPH))
 # entry of each registered aggregate whose root has one of the types $pairs with that link to $root.
 # One operation whatever their number, and no version guard of theirs: they are never edited. It
 # starts from the link to $root, so a tenant with no comment costs next to nothing (PD-30 item 6).
-_DROP_DEPENDENT_RECORDS = f"""
+# Formatted below, as _DROP_LOADED is: a comment inside an f-string's lines would be query text. The
+# one Python interpolation is the constant MARKED; each $name is filled by fill_terms() from term().
+_DEPENDENT_RECORDS = """
 DELETE {{ GRAPH ?d {{ ?s ?p ?o }} GRAPH $registry {{ ?d ?ep ?eo }} }}
-WHERE {{ {MARKED}
+WHERE {{ {marked}
   VALUES (?type ?link) {{ $pairs }}
   GRAPH ?d {{ ?c ?link $root ; a ?type }}
   GRAPH $registry {{ ?d $p_kind $aggregate ; $p_owned_by ?c }}
   {{ GRAPH ?d {{ ?s ?p ?o }} }} UNION {{ GRAPH $registry {{ ?d ?ep ?eo }} }} }}
 """
+_DROP_DEPENDENT_RECORDS = _DEPENDENT_RECORDS.format(marked=MARKED)
 # What the transaction wrote, in one ASK (PD-3), and which graph holds what, for the diagnosis (PD-4).
 CONFIRM = "ASK { $patterns }"
 # The same as a guard of a transaction: its variables carry $n, the guard's index in the transaction,
