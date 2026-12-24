@@ -54,6 +54,10 @@ settings.register_profile(
 settings.register_profile(
     "default", max_examples=40, deadline=None, suppress_health_check=list(HealthCheck)
 )
+# A wide run by hand (HYPOTHESIS_PROFILE=tester); no gate selects it.
+settings.register_profile(
+    "tester", max_examples=1000, deadline=None, suppress_health_check=list(HealthCheck)
+)
 settings.load_profile(
     os.environ.get("HYPOTHESIS_PROFILE", "ci" if os.environ.get("CI") else "default")
 )
