@@ -17,3 +17,7 @@
 - D-15 · stage 1 · the adversarial tester runs on task 1.1: the docs checks are a gate, and a silent no-op in them is the risk D-2 names; the coordinator's task asks for a tester. Undo: drop its tests.
 - D-16 · stage 1 · builders use no Serena: the session's Serena project is another worktree. Undo: activate the stage worktree.
 - D-17 · stage 1 · no reindex or impact at stage start: `tasks.md` carries each task's impact lines; `detect_changes` runs once before `make check-all`. Undo: run `make reindex-graph` and `impact`.
+- D-18 · stage 1 · tasks 1.5 to 1.9 are one commit: they share the nav, `llms.txt` and the overview. Undo: none needed.
+- D-19 · stage 1 · the `specs` row of `artefacts.csv` stays as the template has it, though its `derived_from` names `use-case-files`, which has no row here; stage 3 settles it when it wires `check-artefacts`. Undo: drop the row.
+- Under the floor · stage 1 · `check_docs.py` does not follow a module-prefixed `include::` (`ROOT:partial$…`), before or after this stage; no page uses the form. Tester, task 1.1.
+- Under the floor · stage 1 · `check_docs.py` skips an `xref:` that names its own component (`xref:rdf-persistence:…`), before or after this stage; no page uses the form. Tester, task 1.1.

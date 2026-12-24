@@ -542,6 +542,39 @@ def test_the_checks_cover_the_architecture_module(tmp_path, monkeypatch, check, 
     _judge_two_modules(tmp_path, monkeypatch, check, files, expected)
 
 
+@pytest.mark.spec("rp-developer-checks", _COVERS)
+@pytest.mark.parametrize(
+    ("link", "expected"),
+    [
+        ("xref:ROOT:a.adoc#here[x]", []),
+        ("xref:ROOT:a.adoc#gone[x]", ["architecture:index.adoc", "a.adoc#gone"]),
+        # a moved page that kept its old unprefixed link must not be satisfied by ROOT's page
+        ("xref:a.adoc[x]", ["architecture:index.adoc", "architecture:a.adoc"]),
+    ],
+    ids=["prefixed", "broken anchor", "unprefixed stays in its module"],
+)
+def test_a_link_out_of_the_architecture_module_is_resolved(tmp_path, monkeypatch, link, expected):
+    files = {_R + "pages/a.adoc": "[#here]\n== H\n", _A + "pages/index.adoc": f"{link}\n"}
+
+    _judge_two_modules(tmp_path, monkeypatch, "check_links", files, expected)
+
+
+@pytest.mark.spec("rp-developer-checks", _COVERS)
+def test_mermaid_markdown_holds_the_architecture_modules_diagrams(tmp_path, monkeypatch):
+    monkeypatch.setattr(check_docs, "MODULE", tmp_path / _R)
+    files = {
+        _A + "pages/index.adoc": "[mermaid]\n....\ninclude::partial$m.mmd[]\n....\n",
+        _A + "partials/m.mmd": "classDiagram\n",
+    }
+    for path, text in files.items():
+        (tmp_path / path).parent.mkdir(parents=True)
+        (tmp_path / path).write_text(text)
+
+    markdown = check_docs.mermaid_markdown()
+
+    assert "```mermaid\nclassDiagram\n```" in markdown, "the diagram, from the module's own partial"
+
+
 def _specs(tmp_path, monkeypatch, files: dict[str, str]) -> Path:
     """A tmp repo: `files` (path from the root -> text); the specs root is openspec/specs."""
     monkeypatch.setattr(check_docs, "ROOT", tmp_path)
