@@ -128,7 +128,7 @@ files; a task that adds a `spec` marker runs `make scenario-map`. No task edits 
   the `ci` Hypothesis profile; `make mutate-changed BASE= HEAD=`, in no gate. Otherwise tick with
   "not chosen".
   Done when: the target prints survivors and counts, or the task records "not chosen".
-- [ ] 5.4 Kill or list every survivor of the access services · DEC-5 · small 0
+- [x] 5.4 Kill or list every survivor of the access services · DEC-5 · small 0
   Files: `tests/unit/access/test_access_mutants.py`, `tests/audit/equivalent-mutants.md`
   Done when: each survivor of `uv run mutmut run "rdf_persistence.access.services.*"` has a test
   that kills it or a line there saying why none should.

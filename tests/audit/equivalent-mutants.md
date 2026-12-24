@@ -2,7 +2,7 @@
 
 The mutants `make mutation` leaves alive, each with why no test should kill it (test-debt-paydown
 PD-12). The selection is `setup.cfg [mutmut]` (mutmut 3.8.1); after stage 3 it leaves exactly the 33
-below. A survivor that is not in this file is a gap to close or to add here with its reason.
+of the first two sections; later themes have their own. A survivor that is not in this file is a gap to close or to add here with its reason.
 
 ## No legal input tells them apart
 
@@ -103,3 +103,62 @@ the sentence.
 - `tenant_archive.x__finish__mutmut_20`, `_21`: another bounded chunk size
 - `tenant_lifecycle.xǁTenantLifecycleǁfinish_deletion__mutmut_3`: the session only removes the
   access record, which names no principal
+
+## Access services (assurance-retrofit 5.4)
+
+Names below are under `rdf_persistence.access.services.`.
+
+### No legal input tells them apart
+
+- `body_completion.x_completed_body__mutmut_11`, `__mutmut_30`: `seen` is none exactly when
+  `stored` is, so `and` and `or` between the two tests agree.
+- `body_completion.x__with__mutmut_6`, `hidden_statements.x_without_hidden__mutmut_5`:
+  `override=None` is as false as `override=False`.
+- `role_permissions.xǁRolePermissionsǁhidden__mutmut_5`, `__mutmut_10`: `implied` only adds the ban of
+  `read` to the actions that imply it, and `read` is asked here.
+- `guard.xǁCallerGuardǁ_require_not_prohibited__mutmut_9`: `implied=None` is as false as `False`.
+- `guard.xǁCallerGuardǁ_decide__mutmut_7`: `{None}` and the empty set both lack the assignee.
+- `caller_access.x__caller_access__mutmut_8`, `__mutmut_14`, `__mutmut_15`: the graph IRI only says
+  where the tracking slots are read; the query selects no statement about it, and `CallerAccess`
+  keeps none of those slots.
+- `policy_contracts.x_no_prohibition_applies_to_the_verb__mutmut_1`: the condition it delegates to
+  never reads its `self`.
+- `role_permissions.xǁRolePermissionsǁrelation_actions__mutmut_10`,
+  `role_permissions.xǁRolePermissionsǁgranted__mutmut_11`: a direct grant has no role; `""` and
+  `"XXXX"` differ only for a policy that defines a role of mutmut's own marker as its name.
+
+### Never ends, so no assertion can reach it
+
+- `hidden_statements.x__reachable__mutmut_6`: the walk stops popping its queue, so any graph with a
+  subject to walk from loops; mutmut reports the timeout.
+
+Not equivalent, but reported as a timeout in some runs:
+
+- `hidden_statements.x__reachable__mutmut_10`: following only links to subjects already seen loops
+  on a graph that links back, and otherwise walks too little. It is killed when a test of the latter
+  runs first, and times out when the former does.
+
+### Only the prefix a namespace is written with changes
+
+Prefixes are no part of a graph. With `override`, a namespace that rdflib binds by default takes the
+source graph's prefix instead of rdflib's: no statement changes.
+
+- `body_completion.x__with__mutmut_9`, `__mutmut_10`
+- `hidden_statements.x_without_hidden__mutmut_8`, `__mutmut_9`
+
+### Only a message's wording changes (DEC-3)
+
+- `body_completion.x__require_whole__mutmut_23`, `body_completion.x__require_none_stated__mutmut_4`
+- `agent_ceilings.xǁAgentCeilingsǁrequire__mutmut_4`
+- `role_permissions.xǁRolePermissionsǁvalidate_ends__mutmut_12`, `__mutmut_15`
+- `role_permissions.xǁRolePermissionsǁscope__mutmut_7`
+- `access.xǁAccessRulesǁ_require__mutmut_8`, `__mutmut_17`, `__mutmut_26`, `__mutmut_42`
+- `access.xǁAccessRulesǁ_require_tenant_creation__mutmut_7`, `__mutmut_8`, `__mutmut_9`
+- `slot_rules.xǁSlotRulesǁ_resolved__mutmut_2`, `__mutmut_3`, `__mutmut_4`
+- `identity.x__warn_without_names__mutmut_1`, `__mutmut_5`, `__mutmut_6`: the log message; its step
+  and error type are asserted
+- `policy_file.x_load_policy__mutmut_3`, `__mutmut_8`, `__mutmut_9`: what an unreadable file is
+  called; the file's path is still named
+- `policy_file.x_load_policy__mutmut_25`, `__mutmut_26`,
+  `policy_file.x__definition__mutmut_27`, `__mutmut_28`,
+  `policy_file.x__validated__mutmut_4`, `__mutmut_6`: separators and sentence text

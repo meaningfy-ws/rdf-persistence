@@ -2354,6 +2354,45 @@ tests/unit/access/test_access_loading.py::test_the_callers_grants_and_prohibitio
 tests/unit/access/test_access_loading.py::test_the_load_is_one_query_against_the_access_graph_of_the_tenant,capability,rp-access,,,medium,marker
 tests/unit/access/test_access_matrix.py::test_each_cell_of_the_matrix,requirement,rp-access,Access is decided per tenant and per aggregate,,high,marker
 tests/unit/access/test_access_matrix.py::test_the_table_has_a_row_for_every_caller_and_a_cell_for_every_column,capability,rp-access,,,medium,marker
+tests/unit/access/test_access_mutants.py::test_a_change_after_a_cascaded_part_is_still_checked,requirement,rp-access,Access is decided per tenant and per aggregate,,high,marker
+tests/unit/access/test_access_mutants.py::test_a_create_is_decided_on_the_tenant_not_on_the_new_root,requirement,rp-access,Access is decided per tenant and per aggregate,,high,marker
+tests/unit/access/test_access_mutants.py::test_a_policy_decides_under_the_iri_policy_of_its_document,requirement,rp-access,Access is decided per tenant and per aggregate,,high,marker
+tests/unit/access/test_access_mutants.py::test_a_relation_role_without_an_assignees_reader_counts_for_nobody,requirement,rp-access,Access is decided per tenant and per aggregate,,high,marker
+tests/unit/access/test_access_mutants.py::test_a_tenant_grants_only_roles_of_tenant_or_aggregate_level,requirement,rp-access,Access is decided per tenant and per aggregate,,high,marker
+tests/unit/access/test_access_mutants.py::test_an_application_guard_decides_an_action_by_global_roles,requirement,rp-access,Access is decided per tenant and per aggregate,,high,marker
+tests/unit/access/test_access_mutants.py::test_another_principals_relation_grant_permits_nothing,requirement,rp-access,Access is decided per tenant and per aggregate,,high,marker
+tests/unit/access/test_access_mutants.py::test_may_read_answers_for_the_aggregate_asked,requirement,rp-access,Access is decided per tenant and per aggregate,,high,marker
+tests/unit/access/test_access_mutants.py::test_the_ceiling_of_an_unnamed_agent_is_empty,requirement,rp-access,Access is decided per tenant and per aggregate,,high,marker
+tests/unit/access/test_access_mutants.py::test_the_guard_hides_the_graphs_banned_from_reading,requirement,rp-access,Access is decided per tenant and per aggregate,,high,marker
+tests/unit/access/test_access_mutants.py::test_the_listed_condition_refuses_an_action_outside_the_ceiling,requirement,rp-access,Access is decided per tenant and per aggregate,,high,marker
+tests/unit/access/test_access_mutants.py::test_the_permit_condition_counts_no_relation_role_without_the_relation,requirement,rp-access,Access is decided per tenant and per aggregate,,high,marker
+tests/unit/access/test_access_mutants.py::test_the_policy_may_counts_the_relations_it_is_given,requirement,rp-access,Access is decided per tenant and per aggregate,,high,marker
+tests/unit/access/test_access_mutants.py::test_the_policy_names_the_agents_it_lists,requirement,rp-access,Access is decided per tenant and per aggregate,,high,marker
+tests/unit/access/test_access_mutants.py::test_the_verb_condition_refuses_a_prohibition_on_the_aggregate,requirement,rp-access,Access is decided per tenant and per aggregate,,high,marker
+tests/unit/access/test_access_mutants.py::test_what_the_assignee_holds_counts_the_relation_role,requirement,rp-access,Access is decided per tenant and per aggregate,,high,marker
+tests/unit/access/test_access_mutants_graphs.py::test_a_part_with_nothing_hidden_may_be_dropped,requirement,rp-access,Protected slots are hidden from callers without access,,high,marker
+tests/unit/access/test_access_mutants_graphs.py::test_only_what_a_hidden_pair_leads_to_is_left_out,requirement,rp-access,Protected slots are hidden from callers without access,,high,marker
+tests/unit/access/test_access_mutants_graphs.py::test_the_completed_body_keeps_its_name_and_prefixes,requirement,rp-access,Protected slots are hidden from callers without access,,high,marker
+tests/unit/access/test_access_mutants_graphs.py::test_the_warning_without_names_says_the_step_and_why,scenario,rp-identity,Accounts are administered through the identity port,display names in one call,high,marker
+tests/unit/access/test_access_mutants_policy_file.py::test_a_refusal_names_the_file_and_what_is_at_fault,requirement,rp-access,One policy file holds the roles and the agents,,high,marker
+tests/unit/access/test_access_mutants_slots.py::test_a_change_without_a_protected_class_breaks_nothing,requirement,rp-access,Protected slots are hidden from callers without access,,high,marker
+tests/unit/access/test_access_mutants_slots.py::test_a_class_named_as_a_value_hides_nothing_of_the_subject,requirement,rp-access,Protected slots are hidden from callers without access,,high,marker
+tests/unit/access/test_access_mutants_slots.py::test_a_class_named_as_a_value_is_not_a_typed_subject,requirement,rp-access,Protected slots are hidden from callers without access,,high,marker
+tests/unit/access/test_access_mutants_slots.py::test_a_default_given_by_a_subclass_refuses_the_rule,requirement,rp-access,Protected slots are hidden from callers without access,,high,marker
+tests/unit/access/test_access_mutants_slots.py::test_a_policy_under_another_iri_policy_keeps_its_slot_rules,requirement,rp-access,Protected slots are hidden from callers without access,,high,marker
+tests/unit/access/test_access_mutants_slots.py::test_a_refused_slot_rule_is_named_by_file_and_number,requirement,rp-access,Protected slots are declared in the policy file,,high,marker
+tests/unit/access/test_access_mutants_slots.py::test_a_relation_role_opens_a_slot_to_the_assignee,requirement,rp-access,Protected slots are hidden from callers without access,,high,marker
+tests/unit/access/test_access_mutants_slots.py::test_a_replace_passes_when_the_roles_on_the_root_allow_it,requirement,rp-access,Protected slots are hidden from callers without access,,high,marker
+tests/unit/access/test_access_mutants_slots.py::test_a_role_on_the_aggregate_leaves_the_replace_body_as_sent,requirement,rp-access,Protected slots are hidden from callers without access,,high,marker
+tests/unit/access/test_access_mutants_slots.py::test_a_subject_on_one_side_only_changes_its_frozen_slots,requirement,rp-access,Protected slots are hidden from callers without access,,high,marker
+tests/unit/access/test_access_mutants_slots.py::test_a_trusted_replace_is_not_completed,requirement,rp-access,Protected slots are hidden from callers without access,,high,marker
+tests/unit/access/test_access_mutants_slots.py::test_an_aggregate_role_reads_every_slot_on_its_aggregate,requirement,rp-access,Protected slots are hidden from callers without access,,high,marker
+tests/unit/access/test_access_mutants_slots.py::test_an_application_guard_checks_no_slot,requirement,rp-access,Protected slots are hidden from callers without access,,high,marker
+tests/unit/access/test_access_mutants_slots.py::test_an_unprotected_slot_has_no_rule_name,requirement,rp-access,Protected slots are hidden from callers without access,,high,marker
+tests/unit/access/test_access_mutants_slots.py::test_only_the_frozen_slots_of_a_subjects_own_class_count_as_written,requirement,rp-access,Protected slots are hidden from callers without access,,high,marker
+tests/unit/access/test_access_mutants_slots.py::test_resolved_rules_know_the_class_iris_of_their_schema,requirement,rp-access,Protected slots are hidden from callers without access,,high,marker
+tests/unit/access/test_access_mutants_slots.py::test_rules_that_differ_only_in_readers_are_refused,requirement,rp-access,Protected slots are hidden from callers without access,,high,marker
+tests/unit/access/test_access_mutants_slots.py::test_the_guard_says_which_predicates_are_protected,requirement,rp-access,Protected slots are hidden from callers without access,,high,marker
 tests/unit/access/test_access_roles.py::test_a_grant_set_with_no_grants_is_valid,capability,rp-access,,,medium,marker
 tests/unit/access/test_access_roles.py::test_a_grant_that_the_check_could_never_honour_is_refused,capability,rp-access,,,medium,marker
 tests/unit/access/test_access_roles.py::test_a_key_given_twice_is_an_invalid_role_definition,scenario,rp-access,The role definitions file is read as UTF-8 and refused whole when it cannot be,a key given twice,high,marker
