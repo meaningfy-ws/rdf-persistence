@@ -3,9 +3,9 @@
 ``held_by`` and ``not_held_by`` name collections; the listing's query needs the aggregates they hold.
 This is where the two meet, in the API entrypoint: ``persistence/services`` never imports
 ``collaboration``. Each filter takes one form, from ``Collaboration.member_source`` for the caller and
-the same ``deep`` (DEC-5, DEC-6): the join the query reads the members through, or else the IRIs of
-``Collaboration.members`` (listing-query-cost D-1, D-2); no rule is evaluated here and no
-``Authorised`` is built by hand.
+the same ``deep`` (DEC-5, DEC-6): the join the query reads the members through, or, only where a
+collection's ``has_part`` holds a plain literal, the IRIs of ``Collaboration.members``
+(listing-query-cost D-1, D-2, OQ-5); no rule is evaluated here and no ``Authorised`` is built by hand.
 """
 
 from rdf_persistence.access.adapters.generated.callers.rp_access_callers import (
@@ -55,8 +55,8 @@ async def held_plan(
 async def _source(
     kit: ServiceKit, tenant: Authorised, iri: str | None, deep: bool
 ) -> tuple[MemberJoin | None, list[str] | None]:
-    """The join, or else the members the caller may read, of the collection ``iri``, once the caller
-    may read it; neither for no collection."""
+    """The join of the collection ``iri``, or the members the caller may read where no join reads it,
+    once the caller may read it; neither for no collection."""
     if iri is None:
         return None, None
     checked = await kit.authorise_related(tenant, iri, Action.READ)

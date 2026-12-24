@@ -132,3 +132,51 @@
   - Rejected under the floor: design 1, the `hidden_count` rule written twice (#1206).
   - Rejected under the floor: design suggestions, negative `offset` and query placement (#1206).
 - D-15 · 2026-12-23 · task 3.1 done, the choice of D-7 step 3 or 4 recorded and carried on, as D-11 and D-14 did. Medians on a loaded machine (`figures.md`, "Stage 3, before"): count 11.7 ms, `BEFORE` 12.2, page sub-select 24.4, whole request 43.7; the summary join is not measurable (-4.6 ms), so D-7's condition for task 3.2 (the join the largest share) is not met. Both budgets hold: stream 706 to 791 ms (budget 1,045), page 74 to 81 ms (300). Recommendation: task 3.2 is not taken and task 3.3 is not needed (no median over 1,045 ms); 3.2b and 3.4 follow. Undo: the owner may still choose 3.2 or 3.3 from these figures; nothing here blocks it.
+- D-16 · 2026-12-23 · task 4.1: impact HIGH on `_membership_parts` again (fresh index; shared axes
+  LOW, one direct caller), accepted by the coordinator. Recommendation: the same HIGH as D-8, a
+  private function with no interface change; tasks 4.3 to 4.3c only add branches. Undo: revert
+  stage 4's edits of `listing_query.py`.
+- D-17 · 2026-12-23 · stage 4 builders are Orca workers in the stage's own worktree. Task 4.2 runs
+  alone in it (no other writer, so the generate guard holds without a child worktree); tasks
+  4.3 to 4.3c and 4.4 to 4.4c run in parallel on disjoint files, one builder each (all marked
+  small). Recommendation as written. Undo: none needed.
+- D-18 · 2026-12-23 · tasks 4.4 to 4.4c moved `member_join` and the rule checks from
+  `collection_reads.py` to `reference_collections.py` for the 300-line module limit; task 4.5 may
+  add a module for the `deep` walk for the same reason. Task 4.6 also rewrites
+  `test_each_filter_of_a_plan_takes_one_form`, which the "Tests moved or rewritten" paragraph
+  omits: a ruled shelf is now joined (DEC-2). Recommendation as written. Undo: revert the move.
+- D-19 · 2026-12-23 · the tester of task 4.5 showed a leak (INV-2): a collection of collections
+  entered a sub-collection by a rule met only in a graph hidden from the caller, and the join
+  listed its members, which `members(deep=True)` does not. The level walk now carries the guard's
+  hidden graphs, as `find` does. This departs from D-2 ("it adds no hidden graph"); DEC-3 wins.
+  Recommendation: keep. Undo: none that keeps INV-2.
+- D-20 · 2026-12-23 · a deep held page over 1,000 sub-shelves answered 503, where the member-list
+  form before stage 4 answered 200. Fuseki does not finish `FILTER (?root NOT IN (1,000 IRIs))` on
+  joined members, so the held side leaves the structure out with a grouped `MINUS`; this departs
+  from D-2. The excluded side is unchanged. Recommendation: keep. Undo: revert that commit.
+- D-21 · 2026-12-23 · two more pages answered 503 on Fuseki: the ruled held page at 10,000 (the
+  rule read the registry before the member graph, against D-10) and the deep excluded page over
+  1,000 sub-shelves (`NOT EXISTS` ran the 1,000-row join per aggregate). The rule now reads the
+  member graph first; a join with a structure is left out with `MINUS`, one without keeps
+  `NOT EXISTS`, which is faster there. This departs from D-2. Recommendation: keep. Undo: revert
+  that commit.
+- D-22 · 2026-12-23 · task 4.9: the `deep` page at 10,000 held takes 369 to 395 ms and the ruled one
+  279 to 351 ms, against 300 (before stage 4: about 725 and 3,400 ms). The time is Fuseki answering
+  the joined query (figures.md). The error-matrix row applies: the shares go to the owner as OQ-3,
+  no budget is raised, and the two perf cases stay red. Recommendation: merge, since both are far
+  better than before; the owner chooses a budget or a deeper change. Undo: none needed.
+- D-23 · 2026-12-23 · `collaboration/services/member_sources.py` is added to the files that may
+  open a trusted block (`tests/unit/tooling/test_trusted_blocks.py`): D-2 has the level walk run
+  trusted, and the walk sits in its own module for the 300-line limit (D-18). It carries the
+  guard's hidden graphs (D-19). The two equivalence properties ran past 600 s under load, the limit
+  of a timeout mark, so each given step sequence is now its own test and the generated sequences
+  another. Recommendation: keep. Undo: move the walk into `collection_reads.py`.
+- D-24 · 2026-12-23 · checker: the D-4 case "may read the collection but not list the tenant" is not
+  in the equivalence property, because no route reaches it. It is covered at the service tier in
+  `tests/unit/api/test_member_source.py`. Recommendation: keep. Undo: none needed.
+- D-25 · 2026-12-23 · checker, the task 4.9 gates. `make test-containers`: 686 passed at 89492809e.
+  `make check-all` at 89492809e: failed on the trusted-block allowlist and on the hiding property's
+  timeout; at 19d37bdd0 on the timeout rules and the equivalence property's timeout; all fixed
+  (D-23). The verdict of `make check-all` on the head commit is in the pull
+  request body and `handover.md`, since a commit after that run would void it. Production code is
+  the same at 89492809e and the head. Recommendation: keep. Undo: none needed.

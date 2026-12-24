@@ -21,6 +21,7 @@ ALLOWED = (
     "collaboration/services/assignments.py",
     "collaboration/services/discussion.py",
     "collaboration/services/collection_reads.py",
+    "collaboration/services/member_sources.py",  # the deep walk of the collections (D-2)
     "collaboration/services/transitions.py",
     "collaboration/services/write_guards.py",
     "messaging/services/messagebus.py",

@@ -18,6 +18,7 @@ from rdf_persistence.access.services.policy import AccessPolicy
 from rdf_persistence.collaboration.services.collection_cascade import CollectionCascade
 from rdf_persistence.collaboration.services.collection_reads import CollectionReads
 from rdf_persistence.collaboration.services.generated.rp_collaboration_services import MemberList
+from rdf_persistence.collaboration.services.member_sources import MemberSources
 from rdf_persistence.iris.services.iris import Iris
 from rdf_persistence.persistence.services.generated.rp_persistence_services import MemberJoin
 from rdf_persistence.persistence.services.listing import Listings
@@ -58,6 +59,13 @@ class ReferenceCollections:
             caller=caller,
             access=access,
         )
+        self._sources = MemberSources(
+            self._reads,
+            session=session,
+            view=view,
+            models=models,
+            listings=listings,
+        )
         self._cascade = CollectionCascade(
             self._reads,
             session=session,
@@ -96,20 +104,19 @@ class ReferenceCollections:
     async def member_source(
         self, collection: str, *, deep: bool = False
     ) -> MemberJoin | MemberList:
-        """What a listing filters by ``collection`` reads its members from: for a shallow read of a
-        collection with no rule whose ``has_part`` the caller sees, holding IRIs, the join of that one
-        source, the members unread; in every other case what ``members`` answers.
+        """What a listing filters by ``collection`` reads its members from: the join of the
+        collection, and with ``deep`` of the collections it enters, the members unread; where a
+        ``has_part`` the caller sees holds a plain literal, what ``members`` answers.
 
         Raises:
             As ``members``.
         """
-        if not deep:  # a deep read is known to need ``members``: no read of its own
-            reads = self._reads
-            reads.require_collections()
-            reads.require_aggregate(collection)
-            self._policy.decide(self._caller, self._access, collection, Action.READ)
-            if (join := await reads.member_join(collection)) is not None:
-                return join
+        reads = self._reads
+        reads.require_collections()
+        reads.require_aggregate(collection)
+        self._policy.decide(self._caller, self._access, collection, Action.READ)
+        if (join := await self._sources.join(collection, deep)) is not None:
+            return join
         return await self.members(collection, deep=deep)
 
     async def collections_of(self, iri: str) -> MemberList:

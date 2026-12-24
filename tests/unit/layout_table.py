@@ -282,6 +282,7 @@ LAYOUT: tuple[Move, ...] = (
         "nesting_walk",  # split-the-themes D-5
         "collection_guard",  # split-the-themes D-5
         "collection_reads",  # split-the-themes D-5
+        "member_sources",  # listing-query-cost D-2
         "collection_cascade",  # split-the-themes D-5
         "prefixes",
         "find_checks",

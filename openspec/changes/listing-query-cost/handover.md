@@ -1,17 +1,17 @@
-# Hand-over: listing-query-cost, after stage 3
+# Hand-over: listing-query-cost, after stage 4
 
 ## Done
-Stage 3, the stream (tasks 3.1, 3.2b and 3.4; 3.2 and 3.3 not taken, D-15). The PR number is in the merge commit.
-Merged PRs of this EPIC: #1178 (plan), #1205, #1216, and stage 3.
+Stage 4, ruled and deep collection filters (tasks 4.1 to 4.9), PR #1225 (merged by the merge command after this note). It was the last build stage.
+Merged PRs of this EPIC: #1178 (plan), #1205, #1216, #1221, #1225.
 
 ## Decided since the PLAN
-D-8 to D-15 (evidence/decisions-log.md, Delivery decisions).
+The entries under Delivery decisions in evidence/decisions-log.md.
 
 ## Open
 none
 
 ## Next
-Stage 4, task 4.1, on branch feat/listing-query-cost-4 from origin/develop. Read first: tasks.md §4, design.md D-2. For the owner, not blocking: OQ-3 on the referrers page (D-14) and the excluded page (D-11); the stage 3 figures were taken on a loaded machine, so the idle-machine rerun is task 4.9's.
+Accept: the close of the EPIC, the acceptance report. Read first: evidence/figures.md (stage 4), evidence/decisions-log.md, evidence/acceptance-report.md. For the owner, not blocking: OQ-3 on the deep and ruled pages, the referrers page and the excluded page; the stage 4 figures were taken on a loaded machine; issue #1206 holds the findings under the floor.
 
 ## Prompt
-On feat/listing-query-cost-4: Start on sonnet. Act as the roadmap lead. Deliver stage 4 of openspec/changes/listing-query-cost from handover.md.
+On develop: Start on sonnet. Act as the roadmap lead. Close openspec/changes/listing-query-cost from handover.md: write the acceptance report.

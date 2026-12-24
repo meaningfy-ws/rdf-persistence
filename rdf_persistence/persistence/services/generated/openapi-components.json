@@ -600,6 +600,14 @@
           },
           "type": "array"
         },
+        "join_structure": {
+          "description": "The IRIs of the sub-collections a deep walk treats as structure, never as members (listing-query-cost D-2).",
+          "items": {
+            "format": "uri",
+            "type": "string"
+          },
+          "type": "array"
+        },
         "type": {
           "description": "The class of the node: its name or IRI. Set by the service on a read; a write may name the class or one of its subclasses.",
           "type": "string"
@@ -615,6 +623,21 @@
       "additionalProperties": false,
       "description": "One collection a membership filter joins in the listing query: the collection and the named graph that holds it (listing-query-cost D-1).",
       "properties": {
+        "rule_conditions": {
+          "description": "The conditions of the collection's rule, all of which a member by the rule meets; absent with no rule (listing-query-cost D-2).",
+          "items": {
+            "$ref": "#/components/schemas/Condition"
+          },
+          "type": "array"
+        },
+        "rule_targets": {
+          "description": "The types a member by the collection's rule may have; absent with no rule (listing-query-cost D-2).",
+          "items": {
+            "format": "uri",
+            "type": "string"
+          },
+          "type": "array"
+        },
         "source_collection": {
           "description": "The IRI of the collection a member source names (listing-query-cost D-1).",
           "format": "uri",
@@ -624,6 +647,10 @@
           "description": "The IRI of the named graph that holds the source's collection (listing-query-cost D-1).",
           "format": "uri",
           "type": "string"
+        },
+        "source_names": {
+          "description": "Whether the caller sees the members the source's collection names (listing-query-cost D-2).",
+          "type": "boolean"
         },
         "type": {
           "description": "The class of the node: its name or IRI. Set by the service on a read; a write may name the class or one of its subclasses.",
