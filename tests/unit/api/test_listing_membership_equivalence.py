@@ -15,7 +15,7 @@ from urllib.parse import urlencode
 
 import httpx
 import pytest
-from hypothesis import HealthCheck, Phase, example, given, settings
+from hypothesis import HealthCheck, Phase, given, settings
 from hypothesis import strategies as st
 from rdflib import RDF, Dataset, Literal, URIRef
 
@@ -557,27 +557,15 @@ MEMBERSHIP_STEPS = (
 )
 
 PROPERTY = settings(
-    max_examples=2,  # an example is a whole tenant; the two explicit ones take every step
+    max_examples=2,  # an example is a whole tenant; the given sequences take every step
     deadline=None,
     derandomize=True,
-    phases=(Phase.explicit, Phase.generate),  # the message names the steps; shrinking takes minutes
+    phases=(Phase.generate,),  # the message names the steps; shrinking takes minutes
     suppress_health_check=[HealthCheck.too_slow],
 )
 
 
-@pytest.mark.slow
-@pytest.mark.timeout(600)  # the explicit examples run past 120 s on a loaded machine
-@PROPERTY
-@example(steps=list(MEMBERSHIP_STEPS))
-@example(steps=[delete_shelf, import_members, restore_tenant, add_member])
-@example(steps=list(STAGE_4_MEMBERSHIP_STEPS))
-@example(steps=[delete_shelf, import_ruled_members, restore_tenant, add_sub_shelf])
-@given(
-    steps=st.lists(
-        st.sampled_from(MEMBERSHIP_STEPS + STAGE_4_MEMBERSHIP_STEPS), min_size=1, max_size=4
-    )
-)
-def test_join_equals_member_list(steps) -> None:
+def join_equals_after(steps) -> None:
     async def case(world: World) -> None:
         first = await world.same(*FILTERS, EMPTY, NOT_EMPTY)
         assert [total(first, "ada", q) for q in FILTERS] == [2, 2, 2], "a and b held of four books"
@@ -591,6 +579,35 @@ def test_join_equals_member_list(steps) -> None:
             await world.same(*STAGE_4)
 
     run(case)
+
+
+# one test per given sequence, so that each stays under the 600 s a timeout mark may ask for
+@pytest.mark.slow
+@pytest.mark.timeout(600)
+@pytest.mark.parametrize(
+    "steps",
+    [
+        MEMBERSHIP_STEPS,
+        (delete_shelf, import_members, restore_tenant, add_member),
+        STAGE_4_MEMBERSHIP_STEPS,
+        (delete_shelf, import_ruled_members, restore_tenant, add_sub_shelf),
+    ],
+    ids=["every write", "a deleted shelf", "every stage 4 write", "a deleted ruled shelf"],
+)
+def test_join_equals_member_list(steps) -> None:
+    join_equals_after(steps)
+
+
+@pytest.mark.slow
+@pytest.mark.timeout(600)
+@PROPERTY
+@given(
+    steps=st.lists(
+        st.sampled_from(MEMBERSHIP_STEPS + STAGE_4_MEMBERSHIP_STEPS), min_size=1, max_size=4
+    )
+)
+def test_join_equals_member_list_after_any_writes(steps) -> None:
+    join_equals_after(steps)
 
 
 # -- INV-2 --------------------------------------------------------------------------------------
@@ -665,15 +682,7 @@ HIDING_STEPS = (
 )
 
 
-@pytest.mark.slow
-@pytest.mark.timeout(1200)  # alone it takes 470 s at load 20, more under xdist
-@settings(PROPERTY, max_examples=1)
-@example(steps=list(HIDING_STEPS))
-@example(steps=[import_prohibited_member, replace_member, prohibit_member, hide_has_part])
-@example(steps=list(STAGE_4_HIDING_STEPS))
-@example(steps=[hide_has_part, hide_membership_rule, prohibit_sub_shelf, lift_prohibition])
-@given(steps=st.lists(st.sampled_from(HIDING_STEPS + STAGE_4_HIDING_STEPS), min_size=1, max_size=2))
-def test_join_hides_what_the_member_list_hides(steps) -> None:
+def join_hides_after(steps) -> None:
     async def case(world: World) -> None:
         await world.prohibit("b")
         first = await world.same(*FILTERS, who=("rita", "ada"))
@@ -696,7 +705,31 @@ def test_join_hides_what_the_member_list_hides(steps) -> None:
     run(case)
 
 
-# -- the cases D-4 lists for stage 1 ------------------------------------------------------------
+@pytest.mark.slow
+@pytest.mark.timeout(600)
+@pytest.mark.parametrize(
+    "steps",
+    [
+        HIDING_STEPS,
+        (import_prohibited_member, replace_member, prohibit_member, hide_has_part),
+        STAGE_4_HIDING_STEPS,
+        (hide_has_part, hide_membership_rule, prohibit_sub_shelf, lift_prohibition),
+    ],
+    ids=["every write", "an imported ban", "every stage 4 write", "hidden slots"],
+)
+def test_join_hides_what_the_member_list_hides(steps) -> None:
+    join_hides_after(steps)
+
+
+@pytest.mark.slow
+@pytest.mark.timeout(600)
+@settings(PROPERTY, max_examples=1)
+@given(steps=st.lists(st.sampled_from(HIDING_STEPS + STAGE_4_HIDING_STEPS), min_size=1, max_size=2))
+def test_join_hides_after_any_writes(steps) -> None:
+    join_hides_after(steps)
+
+
+# -- the cases D-4 lists for stage 1------------------------------------------------------------
 
 
 @pytest.mark.parametrize("own_hidden", [True, False], ids=["own graph", "second graph"])

@@ -168,13 +168,15 @@
 - D-23 · 2026-12-23 · `collaboration/services/member_sources.py` is added to the files that may
   open a trusted block (`tests/unit/tooling/test_trusted_blocks.py`): D-2 has the level walk run
   trusted, and the walk sits in its own module for the 300-line limit (D-18). It carries the
-  guard's hidden graphs (D-19). The hiding property's test timeout goes from 600 to 1200 s (468 s
-  alone at load 20). Recommendation: keep. Undo: move the walk into `collection_reads.py`.
+  guard's hidden graphs (D-19). The two equivalence properties ran past 600 s under load, the limit
+  of a timeout mark, so each given step sequence is now its own test and the generated sequences
+  another. Recommendation: keep. Undo: move the walk into `collection_reads.py`.
 - D-24 · 2026-12-23 · checker: the D-4 case "may read the collection but not list the tenant" is not
   in the equivalence property, because no route reaches it. It is covered at the service tier in
   `tests/unit/api/test_member_source.py`. Recommendation: keep. Undo: none needed.
 - D-25 · 2026-12-23 · checker, the task 4.9 gates. `make test-containers`: 686 passed at 89492809e.
   `make check-all` at 89492809e: failed on the trusted-block allowlist and on the hiding property's
-  timeout; both fixed (D-23). The verdict of `make check-all` on the head commit is in the pull
+  timeout; at 19d37bdd0 on the timeout rules and the equivalence property's timeout; all fixed
+  (D-23). The verdict of `make check-all` on the head commit is in the pull
   request body and `handover.md`, since a commit after that run would void it. Production code is
   the same at 89492809e and the head. Recommendation: keep. Undo: none needed.
