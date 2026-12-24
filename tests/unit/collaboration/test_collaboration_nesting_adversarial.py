@@ -9,7 +9,7 @@ from contextlib import asynccontextmanager
 import pytest
 
 from rdf_persistence import Conflict, InvalidBody, StoredDataInvalid
-from rdf_persistence.collaboration.services.nesting_walk import walk_from
+from rdf_persistence.reference_collections.services.nesting_walk import walk_from
 from rdf_persistence.schema.services import vocabulary as v
 from rdf_persistence.testkit import FakeStore, fake_session
 from tests.toy import TENANT, book_iri, shelf_iri, toy_mapper

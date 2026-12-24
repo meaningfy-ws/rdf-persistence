@@ -785,7 +785,16 @@ SCHEMA_SERVICES = "rdf_persistence.schema.services"
 COLLABORATION_SERVICES = "rdf_persistence.collaboration.services"
 DISCUSSION_SERVICES = "rdf_persistence.discussion.services"
 WORKFLOW_SERVICES = "rdf_persistence.workflow.services"
+COLLECTIONS_SERVICES = "rdf_persistence.reference_collections.services"
 TENANCY_PARTS_ORDERS = {
+    "reference-collection-parts": [
+        f"{COLLECTIONS_SERVICES}.reference_collections | {COLLECTIONS_SERVICES}.collection_guard",
+        f"{COLLECTIONS_SERVICES}.collection_cascade | {COLLECTIONS_SERVICES}.nesting_walk"
+        f" | {COLLECTIONS_SERVICES}.member_sources",
+        f"{COLLECTIONS_SERVICES}.collection_reads",
+        f"{COLLECTIONS_SERVICES}.collection_shape",
+        f"{COLLECTIONS_SERVICES}.collection_check | {COLLECTIONS_SERVICES}.collection_rules",
+    ],
     "workflow-parts": [
         f"{WORKFLOW_SERVICES}.transitions | {WORKFLOW_SERVICES}.assignments",
         f"{WORKFLOW_SERVICES}.assignee_release",
@@ -827,15 +836,12 @@ TENANCY_PARTS_ORDERS = {
         f"{SCHEMA_SERVICES}.schema",
     ],
     "collaboration-rule-parts": [
-        f"{COLLABORATION_SERVICES}.write_guards | {COLLABORATION_SERVICES}.reference_collections",
+        f"{COLLABORATION_SERVICES}.write_guards",
         f"{COLLABORATION_SERVICES}.write_transformers | {COLLABORATION_SERVICES}.rule_runs"
-        f" | {COLLABORATION_SERVICES}.aggregate_validators | {COLLABORATION_SERVICES}.collection_guard"
-        f" | {COLLABORATION_SERVICES}.collection_cascade",
+        f" | {COLLABORATION_SERVICES}.aggregate_validators",
         f"{COLLABORATION_SERVICES}.rule_registry",
-        f"{COLLABORATION_SERVICES}.aggregate_reader | {COLLABORATION_SERVICES}.nesting_walk"
-        f" | {COLLABORATION_SERVICES}.collection_reads",
-        f"{COLLABORATION_SERVICES}.rule_types | {COLLABORATION_SERVICES}.collection_shape",
-        f"{COLLABORATION_SERVICES}.collection_check | {COLLABORATION_SERVICES}.collection_rules",
+        f"{COLLABORATION_SERVICES}.aggregate_reader",
+        f"{COLLABORATION_SERVICES}.rule_types",
     ],
     "schema-views-and-terms": [f"{SCHEMA_SERVICES}.service_views", f"{SCHEMA_SERVICES}.schema"],
     "vocabulary-terms": [f"{SCHEMA_SERVICES}.template_terms", f"{SCHEMA_SERVICES}.vocabulary"],

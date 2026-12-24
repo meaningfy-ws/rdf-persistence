@@ -21,12 +21,12 @@ CALLERS = {
         "workflow/services/assignments.py",
         "workflow/services/transitions.py",
     },
-    "_require_match": {"collaboration/services/collection_cascade.py"},
+    "_require_match": {"reference_collections/services/collection_cascade.py"},
     "_require_present": {"discussion/services/discussion.py"},
     # ``GuardContext.rely_on`` is the ledger's own (``Ledger.guard_context``), so the transaction no
     # longer calls ``_rely_on``; ``ReferenceCollections.delete_cascade`` relies on the nested
     # collections it read (DEC-2)
-    "_rely_on": {"collaboration/services/collection_cascade.py"},
+    "_rely_on": {"reference_collections/services/collection_cascade.py"},
 }
 
 

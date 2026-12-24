@@ -3,7 +3,7 @@ name: rp_collaboration_services
 title: RDF persistence collaboration services module
 description: >-
   The served technical models of the `collaboration` theme: what the service answers about the
-  aggregates that point at a resource and about the members of a collection. The HTTP service serves
+  aggregates that point at a resource and about an aggregate's history. The HTTP service serves
   them, so the toolkit's OpenAPI document and TypeScript types describe them; they are generated into
   their own package, so an application's models do not carry them (technical-models DEC-3, DEC-7;
   thematic-structure PD-2).
@@ -16,6 +16,7 @@ imports:
   - linkml:types
   - rdf_persistence/model/rp_core
   - rdf_persistence/model/rp_provenance
+  - ../reference_collections/rp_reference_collections_services
 annotations:
   module_kind: technical
   python_package: rdf_persistence.collaboration.services.generated
@@ -53,19 +54,6 @@ classes:
     slot_usage:
       referrers:
         inlined_as_list: true
-      hidden_count:
-        required: true
-  MemberList:
-    title: Member list
-    description: >-
-      The members of a collection that the caller may read, and the number of members left out because
-      the caller may not read them.
-    class_uri: rp:MemberList
-    slots:
-      - member_iris
-      - hidden_count
-      - by_rule_iris
-    slot_usage:
       hidden_count:
         required: true
   History:
@@ -142,27 +130,9 @@ slots:
     slot_uri: rp:historyNextOffset
     range: integer
     minimum_value: 1
-  hidden_count:
-    title: Hidden count
-    description: The number of referrers or members the caller may not read, so are not listed.
-    slot_uri: rp:hiddenCount
-    range: integer
-    minimum_value: 0
   more_count:
     title: More count
     description: The number of referrers the caller may read but the answer does not name, past the limit.
     slot_uri: rp:moreCount
     range: integer
     minimum_value: 0
-  member_iris:
-    title: Member IRIs
-    description: The IRIs of the members of a collection.
-    slot_uri: rp:memberIri
-    range: uri
-    multivalued: true
-  by_rule_iris:
-    title: By-rule IRIs
-    description: Of the listed IRIs, those held by a rule only, not named.
-    slot_uri: rp:byRuleIri
-    range: uri
-    multivalued: true

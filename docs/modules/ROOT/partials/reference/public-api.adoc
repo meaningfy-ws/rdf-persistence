@@ -90,7 +90,7 @@
 |<<api-load_role_definitions,`load_role_definitions`>> |access |function |The role definitions in the YAML file ``path``, validated against ``rp_access``.
 |<<api-load_schema,`load_schema`>> |schema |function |Open the schema at ``path``; ``rdf_persistence/model/<module>`` imports find the package's modules.
 |<<api-Mapper,`Mapper`>> |persistence |class |Maps the generated classes of a schema to and from the triples of an aggregate.
-|<<api-MemberList,`MemberList`>> |collaboration |class |The members of a collection that the caller may read, and the number of members left out because the caller may not read them.
+|<<api-MemberList,`MemberList`>> |reference_collections |class |The members of a collection that the caller may read, and the number of members left out because the caller may not read them.
 |<<api-MembershipRule,`MembershipRule`>> |reference_collections |class |The rule of a collection, a part of its graph with no identifier of its own.
 |<<api-MessageBus,`MessageBus`>> |messaging |class |Dispatches commands to handlers (``handle``) and committed activities to observers (``publish``).
 |<<api-MessageLimitExceeded,`MessageLimitExceeded`>> |core |class |A message bus started or published more messages in one chain than its ``limit`` allows.

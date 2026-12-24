@@ -126,7 +126,7 @@ test for the theme in `test_theme_contracts.py` (INV-3).
   `test_theme_map.py`, `test_schema.py`, `test_rp_model.py`.
   Keep: the combined core artefacts. Done when: no code, test or config file names
   `rp_collaboration.yaml` (the docs follow in 3.3).
-- [ ] 3.2 Move the collection modules and `MemberList` · D-1 · D-8 · DEC-6 · DEC-8 · after 3.1
+- [x] 3.2 Move the collection modules and `MemberList` · D-1 · D-8 · DEC-6 · DEC-8 · after 3.1
   Files: the eight modules of D-1 → `rp/reference_collections/services/`;
   `technical/reference_collections/rp_reference_collections_services.yaml` (new: `MemberList`,
   its slots, `hidden_count`), `rp_collaboration_services.yaml` (imports it), `pyproject.toml`,
@@ -161,7 +161,7 @@ test for the theme in `test_theme_contracts.py` (INV-3).
 
 ## Roadmap
 
-- [x] 1.1 · [x] 1.2 · [x] 1.3 · [x] 1.4 · [x] 2.1 · [x] 2.2 · [x] 2.3 · [x] 2.4 · [x] 2.5 · [x] 2.6 · [x] 3.1 · [ ] 3.2 · [ ] 3.3
+- [x] 1.1 · [x] 1.2 · [x] 1.3 · [x] 1.4 · [x] 2.1 · [x] 2.2 · [x] 2.3 · [x] 2.4 · [x] 2.5 · [x] 2.6 · [x] 3.1 · [x] 3.2 · [ ] 3.3
 
 ## Verification
 

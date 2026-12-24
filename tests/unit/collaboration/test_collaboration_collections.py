@@ -8,7 +8,6 @@ from rdf_persistence.access.services.access import AccessRules
 from rdf_persistence.access.services.policy import AccessPolicy
 from rdf_persistence.access.services.policy_file import load_role_definitions
 from rdf_persistence.collaboration.services.collaboration import Collaboration
-from rdf_persistence.collaboration.services.generated.rp_collaboration_services import MemberList
 from rdf_persistence.collaboration.services.write_guards import WriteGuards
 from rdf_persistence.core.domain.exceptions import (
     CommitTooLarge,
@@ -29,6 +28,9 @@ from rdf_persistence.persistence.services.mapper import Mapper
 from rdf_persistence.persistence.services.unit_of_work import UnitOfWork
 from rdf_persistence.reference_collections.domain.generated.rp_collections import (
     MembershipRule,
+)
+from rdf_persistence.reference_collections.services.generated.rp_reference_collections_services import (
+    MemberList,
 )
 from rdf_persistence.schema.services import vocabulary as v
 from rdf_persistence.schema.services.schema import load_schema

@@ -1,9 +1,7 @@
 """The access-aware reads and writes over a session: who refers to a resource (PD-1, PD-3).
 
-A ``Collaboration`` holds one ``Session`` and the caller it acts for. The session knows no schema and
-checks no access; the schema's names and the access filter live here, so the generic API and the
-unit of work, which bypass this class, are unaffected. The reads and the cascade of reference
-collections are ``ReferenceCollections``'s; this class hands them over, so the public face is one.
+A ``Collaboration`` holds one ``Session`` and its caller; the schema's names and the access filter,
+which the session lacks, live here. Reference collections are handed to ``ReferenceCollections``.
 """
 
 from collections.abc import Mapping, Sequence
@@ -22,10 +20,8 @@ from rdf_persistence.collaboration.services.aggregate_activities import (
 )
 from rdf_persistence.collaboration.services.generated.rp_collaboration_services import (
     History,
-    MemberList,
     ReferrerList,
 )
-from rdf_persistence.collaboration.services.reference_collections import ReferenceCollections
 from rdf_persistence.collaboration.services.referrer_reads import ReferrerReads
 from rdf_persistence.core.domain.exceptions import InvalidBody, NotFound
 from rdf_persistence.discussion.domain.generated.rp_discussion import (
@@ -43,6 +39,12 @@ from rdf_persistence.persistence.services.mapper import GeneratedModels, Mapper
 from rdf_persistence.persistence.services.session import Session
 from rdf_persistence.persistence.services.transaction import Transaction
 from rdf_persistence.prefixes.services.prefixes import PrefixDeclarations, PrefixRegistry
+from rdf_persistence.reference_collections.services.generated.rp_reference_collections_services import (
+    MemberList,
+)
+from rdf_persistence.reference_collections.services.reference_collections import (
+    ReferenceCollections,
+)
 from rdf_persistence.workflow.domain.generated.rp_workflow import Assignment, Transition
 from rdf_persistence.workflow.services.assignments import AccessOf, Assignments
 from rdf_persistence.workflow.services.transitions import Transitions
@@ -128,9 +130,7 @@ class Collaboration:
 
     @property
     def session(self) -> Session:
-        """The session this collaboration writes through, for the message bus, which gives it to
-        handlers and observers. The session checks no access: a caller of ``session`` holds the
-        session's full reach."""
+        """The session written through, for the message bus; it checks no access (full reach)."""
         return self._session
 
     @property

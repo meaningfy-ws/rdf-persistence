@@ -54,6 +54,7 @@ from rdf_persistence.provenance.domain.generated.rp_provenance import (
     Remove,
     Replace
 )
+from rdf_persistence.reference_collections.services.generated.rp_reference_collections_services import MemberList
 
 
 metamodel_version = "1.12.0"
@@ -81,13 +82,6 @@ class ReferrerList(ConfiguredBaseModel):
     hidden_count: int = _Field(default=..., title="Hidden count", description="The number of referrers or members the caller may not read, so are not listed.", ge=0)
 
 
-class MemberList(ConfiguredBaseModel):
-    "The members of a collection that the caller may read, and the number of members left out because the caller may not read them."
-    member_iris: _Optional[list[str]] = _Field(default=None, title="Member IRIs", description="The IRIs of the members of a collection.")
-    hidden_count: int = _Field(default=..., title="Hidden count", description="The number of referrers or members the caller may not read, so are not listed.", ge=0)
-    by_rule_iris: _Optional[list[str]] = _Field(default=None, title="By-rule IRIs", description="Of the listed IRIs, those held by a rule only, not named.")
-
-
 class History(ConfiguredBaseModel):
     "One page of an aggregate\u0027s history: the activities that generated or invalidated a version of it, oldest first, each in the most specific activity class the schema knows and holding only that aggregate\u0027s generations and invalidations; the offset of the next page when the page was filled to its limit (model-extension D-6)."
     history_activities: list[Activity | Add | Remove | Replace] = _Field(default=..., title="History activities", description="The activities of one page of the history, oldest first, ties by IRI.")
@@ -98,5 +92,4 @@ class History(ConfiguredBaseModel):
 # see https://pydantic-docs.helpmanual.io/usage/models/#rebuilding-a-model
 Referrer.model_rebuild()
 ReferrerList.model_rebuild()
-MemberList.model_rebuild()
 History.model_rebuild()

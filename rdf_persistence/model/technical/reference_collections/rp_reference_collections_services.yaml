@@ -1,0 +1,53 @@
+id: https://meaningfy.ws/ns/rdf-persistence/reference-collections-services
+name: rp_reference_collections_services
+title: RDF persistence reference collections services module
+description: >-
+  The served technical models of the `reference_collections` theme: what the service answers about
+  the members of a collection. The HTTP service serves them, so the toolkit's OpenAPI document and
+  TypeScript types describe them; they are generated into their own package, so an application's
+  models do not carry them (technical-models DEC-3, DEC-7; thematic-structure PD-2).
+prefixes:
+  rp: https://meaningfy.ws/ns/rdf-persistence#
+  linkml: https://w3id.org/linkml/
+default_prefix: rp
+default_range: string
+imports:
+  - linkml:types
+annotations:
+  module_kind: technical
+  python_package: rdf_persistence.reference_collections.services.generated
+
+classes:
+  MemberList:
+    title: Member list
+    description: >-
+      The members of a collection that the caller may read, and the number of members left out because
+      the caller may not read them.
+    class_uri: rp:MemberList
+    slots:
+      - member_iris
+      - hidden_count
+      - by_rule_iris
+    slot_usage:
+      hidden_count:
+        required: true
+
+slots:
+  hidden_count:
+    title: Hidden count
+    description: The number of referrers or members the caller may not read, so are not listed.
+    slot_uri: rp:hiddenCount
+    range: integer
+    minimum_value: 0
+  member_iris:
+    title: Member IRIs
+    description: The IRIs of the members of a collection.
+    slot_uri: rp:memberIri
+    range: uri
+    multivalued: true
+  by_rule_iris:
+    title: By-rule IRIs
+    description: Of the listed IRIs, those held by a rule only, not named.
+    slot_uri: rp:byRuleIri
+    range: uri
+    multivalued: true

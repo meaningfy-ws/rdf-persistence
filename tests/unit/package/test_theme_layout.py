@@ -354,6 +354,15 @@ def test_a_created_row_is_required_once_its_theme_is_on(tmp_path, core_on):
         "transitions",
         "assignments",
         "assignee_release",
+        "reference_collections",
+        "collection_cascade",
+        "collection_check",
+        "collection_guard",
+        "collection_reads",
+        "collection_rules",
+        "collection_shape",
+        "nesting_walk",
+        "member_sources",
     ],
 )
 def test_the_old_path_of_a_module_moved_out_of_collaboration_cannot_be_imported(module):
@@ -370,11 +379,22 @@ def test_the_collaboration_theme_has_no_domain_module_left():
         importlib.import_module(old)
 
 
-@pytest.mark.parametrize(("theme", "held"), [("workflow", True), ("collaboration", False)])
-def test_the_assignable_class_has_one_home(theme, held):
+@pytest.mark.parametrize(
+    ("theme", "name", "held"),
+    [
+        ("workflow", "Assignable", True),
+        ("collaboration", "Assignable", False),
+        ("reference_collections", "MemberList", True),
+        ("collaboration", "MemberList", False),
+    ],
+)
+def test_a_moved_services_class_has_one_home(theme, name, held):
     """themes-follow-features INV-4: the generated class moved, it was not copied."""
     module = importlib.import_module(
         f"rdf_persistence.{theme}.services.generated.rp_{theme}_services"
     )
 
-    assert hasattr(module, "Assignable") is held
+    # an importing module re-binds an imported class, so ask where it is defined
+    home = getattr(getattr(module, name, None), "__module__", None)
+
+    assert (home == module.__name__) is held, f"{theme}: {name} is defined in {home}"

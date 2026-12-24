@@ -8,14 +8,6 @@ from collections.abc import Collection, Mapping, Sequence
 
 from rdflib import Literal, URIRef
 
-from rdf_persistence.collaboration.services.collection_check import CollectionCheck
-from rdf_persistence.collaboration.services.collection_rules import rule_plan
-from rdf_persistence.collaboration.services.collection_shape import (
-    COLLECTION_MIXIN,
-    accepted_members,
-    members_outside_types,
-)
-from rdf_persistence.collaboration.services.nesting_walk import NestingWalk
 from rdf_persistence.core.domain.exceptions import BadQuery, InvalidBody, InvalidIri
 from rdf_persistence.persistence.services.commit_types import types_as_left
 from rdf_persistence.persistence.services.generated.rp_persistence_services import ListPlan
@@ -26,6 +18,14 @@ from rdf_persistence.persistence.services.session import Session
 from rdf_persistence.reference_collections.domain.generated.rp_collections import (
     ReferenceCollection,
 )
+from rdf_persistence.reference_collections.services.collection_check import CollectionCheck
+from rdf_persistence.reference_collections.services.collection_rules import rule_plan
+from rdf_persistence.reference_collections.services.collection_shape import (
+    COLLECTION_MIXIN,
+    accepted_members,
+    members_outside_types,
+)
+from rdf_persistence.reference_collections.services.nesting_walk import NestingWalk
 from rdf_persistence.schema.services import vocabulary as v
 
 

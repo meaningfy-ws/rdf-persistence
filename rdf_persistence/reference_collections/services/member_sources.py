@@ -10,8 +10,6 @@ from functools import partial
 from linkml_runtime.utils.schemaview import SchemaView
 from rdflib import Literal, URIRef
 
-from rdf_persistence.collaboration.services.collection_reads import CollectionReads
-from rdf_persistence.collaboration.services.collection_rules import rule_filters, rule_plan
 from rdf_persistence.core.domain.exceptions import BadQuery
 from rdf_persistence.persistence.services.generated.rp_persistence_services import (
     ListPlan,
@@ -26,6 +24,8 @@ from rdf_persistence.persistence.services.toolkit_writes import trusted
 from rdf_persistence.reference_collections.domain.generated.rp_collections import (
     ReferenceCollection,
 )
+from rdf_persistence.reference_collections.services.collection_reads import CollectionReads
+from rdf_persistence.reference_collections.services.collection_rules import rule_filters, rule_plan
 from rdf_persistence.schema.services import vocabulary as v
 
 Heads = dict[str, tuple[URIRef, object]]  # by IRI: the graph and the sampled has_part

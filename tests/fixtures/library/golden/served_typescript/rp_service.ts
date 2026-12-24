@@ -595,6 +595,16 @@ export interface EventEnvelope {
   context: string;
 }
 
+/** The members of a collection that the caller may read, and the number of members left out because the caller may not read them. */
+export interface MemberList {
+  /** The IRIs of the members of a collection. */
+  member_iris?: string[];
+  /** The number of referrers or members the caller may not read, so are not listed. */
+  hidden_count: number;
+  /** Of the listed IRIs, those held by a rule only, not named. */
+  by_rule_iris?: string[];
+}
+
 /** One aggregate that points at another: its IRI, its schema class and the slot that holds the reference. */
 export interface Referrer {
   /** The IRI of the aggregate that holds the reference. */
@@ -617,16 +627,6 @@ export interface ReferrerList {
   referrers?: Referrer[];
   /** The number of referrers or members the caller may not read, so are not listed. */
   hidden_count: number;
-}
-
-/** The members of a collection that the caller may read, and the number of members left out because the caller may not read them. */
-export interface MemberList {
-  /** The IRIs of the members of a collection. */
-  member_iris?: string[];
-  /** The number of referrers or members the caller may not read, so are not listed. */
-  hidden_count: number;
-  /** Of the listed IRIs, those held by a rule only, not named. */
-  by_rule_iris?: string[];
 }
 
 /** One page of an aggregate's history: the activities that generated or invalidated a version of it, oldest first, each in the most specific activity class the schema knows and holding only that aggregate's generations and invalidations; the offset of the next page when the page was filled to its limit (model-extension D-6). */

@@ -11,9 +11,11 @@ from rdf_persistence.collaboration.services.aggregate_validators import (
     AggregateValidators,
     DeleteValidators,
 )
-from rdf_persistence.collaboration.services.reference_collections import ReferenceCollections
 from rdf_persistence.collaboration.services.write_guards import WriteGuards
 from rdf_persistence.collaboration.services.write_transformers import WriteTransformers
+from rdf_persistence.reference_collections.services.reference_collections import (
+    ReferenceCollections,
+)
 from tests.face_helpers import REQ, SELF, K, P, differences, face_of
 
 _FACE_MEMBERS = (

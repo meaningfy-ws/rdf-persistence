@@ -297,9 +297,23 @@ LAYOUT: tuple[Move, ...] = (
     *_rows("prefixes", "services", "prefixes"),
     *_rows("reference_collections", "domain", created=("generated",)),
     *_rows(
-        "collaboration",
+        "reference_collections",
         "services",
         "reference_collections",
+        "collection_shape",  # split-the-themes D-5
+        "nesting_walk",  # split-the-themes D-5
+        "collection_guard",  # split-the-themes D-5
+        "collection_reads",  # split-the-themes D-5
+        "member_sources",  # listing-query-cost D-2
+        "collection_cascade",  # split-the-themes D-5
+        created=(
+            "collection_check",  # enforcement-in-the-core 2.4, DD-31
+            "collection_rules",  # enforcement-in-the-core 2.4, DD-31
+        ),
+    ),
+    *_rows(
+        "collaboration",
+        "services",
         "referrer_naming",
         "referenced_removals",
         "schema_sessions",
@@ -310,18 +324,10 @@ LAYOUT: tuple[Move, ...] = (
         "rule_registry",  # split-the-themes D-5, D-7
         "rule_runs",  # split-the-themes D-5
         "write_transformers",  # split-the-themes D-5
-        "collection_shape",  # split-the-themes D-5
-        "nesting_walk",  # split-the-themes D-5
-        "collection_guard",  # split-the-themes D-5
-        "collection_reads",  # split-the-themes D-5
-        "member_sources",  # listing-query-cost D-2
-        "collection_cascade",  # split-the-themes D-5
         "find_checks",
         "hidden_referrers",
         "collaboration",
         created=(
-            "collection_check",  # enforcement-in-the-core 2.4, DD-31
-            "collection_rules",  # enforcement-in-the-core 2.4, DD-31
             "file_reads",  # file-routes-per-class D-9
             "referrer_reads",  # split-the-themes D-6
             "aggregate_activities",  # model-extension D-6, D-20
@@ -644,7 +650,8 @@ PLACED: tuple[Placed, ...] = (
         ("EventSettings",),
         tail="settings.rp_events_settings",
     ),
-    Placed("collaboration", "services", "service", ("Referrer", "ReferrerList", "MemberList")),
+    Placed("collaboration", "services", "service", ("Referrer", "ReferrerList")),
+    Placed("reference_collections", "services", "service", ("MemberList",)),
     Placed("prefixes", "services", "service", ("PrefixEntry", "PrefixList")),
     Placed(
         "api",

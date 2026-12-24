@@ -32,10 +32,12 @@ from rdf_persistence.access.domain.generated.rp_access import (
 from rdf_persistence.access.services.policy import AccessPolicy
 from rdf_persistence.access.services.policy_file import load_role_definitions
 from rdf_persistence.api.entrypoints.generated.rp_api_entrypoints import GrantSet
-from rdf_persistence.collaboration.services.reference_collections import ReferenceCollections
 from rdf_persistence.core.domain.generated.rp_core import RegistryKind
 from rdf_persistence.core.domain.media import JSON, NDJSON
 from rdf_persistence.persistence.services.generated.rp_persistence_services import MemberJoin
+from rdf_persistence.reference_collections.services.reference_collections import (
+    ReferenceCollections,
+)
 from rdf_persistence.schema.services import vocabulary as v
 from rdf_persistence.schema.services.schema import load_schema
 from tests.fixtures.library.domain.generated.books import Genre

@@ -6049,6 +6049,7 @@ tests/unit/package/test_theme_layout.py::test_a_module_at_the_old_path_beside_th
 tests/unit/package/test_theme_layout.py::test_a_module_core_does_not_keep_is_named,requirement,rp-generation,Each domain module is generated in its theme,,medium,marker
 tests/unit/package/test_theme_layout.py::test_a_module_without_a_row_fails_by_name,scenario,rp-package-boundaries,Layers import downward only,a module outside the layers,medium,marker
 tests/unit/package/test_theme_layout.py::test_a_moved_module_left_in_core_or_missing_from_its_theme_is_named,requirement,rp-generation,Each domain module is generated in its theme,,medium,marker
+tests/unit/package/test_theme_layout.py::test_a_moved_services_class_has_one_home,requirement,rp-generation,Technical models are generated apart from domain models,,medium,marker
 tests/unit/package/test_theme_layout.py::test_a_row_turned_off_fails_when_the_module_has_moved_early,requirement,rp-package-boundaries,Layers import downward only,,medium,marker
 tests/unit/package/test_theme_layout.py::test_a_row_turned_on_holds_when_the_module_stands_at_its_new_path,requirement,rp-package-boundaries,Layers import downward only,,medium,marker
 tests/unit/package/test_theme_layout.py::test_a_row_turned_on_whose_module_is_still_at_its_old_path_fails_naming_both,requirement,rp-package-boundaries,Layers import downward only,,medium,marker
@@ -6057,7 +6058,6 @@ tests/unit/package/test_theme_layout.py::test_core_generated_holds_only_the_shar
 tests/unit/package/test_theme_layout.py::test_each_moved_generated_module_stands_in_its_theme_and_not_in_core,scenario,rp-generation,Each domain module is generated in its theme,the access concepts,medium,marker
 tests/unit/package/test_theme_layout.py::test_every_row_of_the_layout_is_on,requirement,rp-package-boundaries,Layers import downward only,,high,marker
 tests/unit/package/test_theme_layout.py::test_no_two_rows_share_an_old_or_a_new_path,capability,rp-package-boundaries,,,medium,marker
-tests/unit/package/test_theme_layout.py::test_the_assignable_class_has_one_home,requirement,rp-generation,Technical models are generated apart from domain models,,medium,marker
 tests/unit/package/test_theme_layout.py::test_the_collaboration_theme_has_no_domain_module_left,requirement,rp-generation,Technical models are generated apart from domain models,,medium,marker
 tests/unit/package/test_theme_layout.py::test_the_generated_classes_are_all_placed_and_the_tree_agrees,requirement,rp-generation,Technical models are generated apart from domain models,,medium,marker
 tests/unit/package/test_theme_layout.py::test_the_generated_classes_are_all_placed_and_the_tree_agrees,scenario,rp-generation,Technical models are generated apart from domain models,a setting used by an adapter and by the service kit,medium,marker

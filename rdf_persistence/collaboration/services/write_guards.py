@@ -18,13 +18,6 @@ from rdf_persistence.collaboration.services.aggregate_validators import (
     AggregateValidators,
     DeleteValidators,
 )
-from rdf_persistence.collaboration.services.collection_check import CollectionCheck
-from rdf_persistence.collaboration.services.collection_guard import CollectionGuard
-from rdf_persistence.collaboration.services.collection_shape import (
-    collection_class,
-    collection_classes,
-)
-from rdf_persistence.collaboration.services.nesting_walk import NestingWalk
 from rdf_persistence.collaboration.services.rule_runs import (
     run_aggregate_validators,
     run_delete_validators,
@@ -38,6 +31,13 @@ from rdf_persistence.persistence.services.mapper import GeneratedModels, Mapper
 from rdf_persistence.persistence.services.session import Session
 from rdf_persistence.persistence.services.toolkit_writes import in_system_reach
 from rdf_persistence.persistence.services.write_request import changed_text
+from rdf_persistence.reference_collections.services.collection_check import CollectionCheck
+from rdf_persistence.reference_collections.services.collection_guard import CollectionGuard
+from rdf_persistence.reference_collections.services.collection_shape import (
+    collection_class,
+    collection_classes,
+)
+from rdf_persistence.reference_collections.services.nesting_walk import NestingWalk
 from rdf_persistence.workflow.services.workflows import Workflows
 
 

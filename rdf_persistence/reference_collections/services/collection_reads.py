@@ -1,8 +1,4 @@
-"""The reads of reference collections: their members and the collections that hold a resource (PD-7, PD-8, PD-28).
-
-``CollectionReads`` holds one ``Session`` and its caller, for ``ReferenceCollections`` (members and
-holders) and ``CollectionCascade``. What a collection is lives in ``collection_shape``.
-"""
+"""The reads of reference collections: members and holders (PD-7, PD-8, PD-28)."""
 
 from collections.abc import Callable, Coroutine, Iterator
 from collections.abc import Set as AbstractSet
@@ -18,15 +14,6 @@ from rdf_persistence.access.adapters.generated.callers.rp_access_callers import 
 )
 from rdf_persistence.access.domain.generated.rp_access import Action
 from rdf_persistence.access.services.policy import AccessPolicy
-from rdf_persistence.collaboration.services.collection_rules import rule_filters, rule_plan
-from rdf_persistence.collaboration.services.collection_shape import (
-    COLLECTION_MIXIN,
-    Held,
-    collection_class,
-    collection_classes,
-    decode_collection,
-)
-from rdf_persistence.collaboration.services.generated.rp_collaboration_services import MemberList
 from rdf_persistence.core.domain.exceptions import (
     BadQuery,
     InvalidIri,
@@ -41,6 +28,17 @@ from rdf_persistence.persistence.services.session import Session
 from rdf_persistence.persistence.services.toolkit_writes import trusted
 from rdf_persistence.reference_collections.domain.generated.rp_collections import (
     ReferenceCollection,
+)
+from rdf_persistence.reference_collections.services.collection_rules import rule_filters, rule_plan
+from rdf_persistence.reference_collections.services.collection_shape import (
+    COLLECTION_MIXIN,
+    Held,
+    collection_class,
+    collection_classes,
+    decode_collection,
+)
+from rdf_persistence.reference_collections.services.generated.rp_reference_collections_services import (
+    MemberList,
 )
 from rdf_persistence.schema.services import vocabulary as v
 

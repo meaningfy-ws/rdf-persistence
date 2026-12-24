@@ -815,7 +815,7 @@ Collaboration(
 .Methods
 [source,python]
 ----
-# The session this collaboration writes through, for the message bus, which gives it to handlers and observers.
+# The session written through, for the message bus; it checks no access (full reach).
 session  (property)
 # The IRI of the tenant this collaboration was opened for.
 tenant  (property)
@@ -889,20 +889,6 @@ type alias
 ----
 DeleteValidator = Callable[[BaseModel, Principal, AggregateReader], Awaitable[None] | None]
 ----
-
-[#api-MemberList]
-==== MemberList
-
-class
-
-* `member_iris`: `list[str] | None`, none
-* `hidden_count`: `int`, required
-* `by_rule_iris`: `list[str] | None`, none
-
-
-....
-The members of a collection that the caller may read, and the number of members left out because the caller may not read them.
-....
 
 [#api-open_schema_session]
 ==== open_schema_session
@@ -3020,6 +3006,20 @@ An activity that replaced an aggregate with a new version.
 ....
 
 === reference_collections
+
+[#api-MemberList]
+==== MemberList
+
+class
+
+* `member_iris`: `list[str] | None`, none
+* `hidden_count`: `int`, required
+* `by_rule_iris`: `list[str] | None`, none
+
+
+....
+The members of a collection that the caller may read, and the number of members left out because the caller may not read them.
+....
 
 [#api-MembershipRule]
 ==== MembershipRule
