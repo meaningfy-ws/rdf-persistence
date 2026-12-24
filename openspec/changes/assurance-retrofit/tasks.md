@@ -132,7 +132,7 @@ files; a task that adds a `spec` marker runs `make scenario-map`. No task edits 
   Files: `tests/unit/access/test_access_mutants.py`, `tests/audit/equivalent-mutants.md`
   Done when: each survivor of `uv run mutmut run "rdf_persistence.access.services.*"` has a test
   that kills it or a line there saying why none should.
-- [ ] 5.5 Kill or list every survivor of the persistence services · DEC-5 · small 0
+- [x] 5.5 Kill or list every survivor of the persistence services · DEC-5 · small 0
   Files: `tests/unit/persistence/test_persistence_mutants.py`, `tests/audit/equivalent-mutants.md`
   Done when: the same for `rdf_persistence.persistence.*`.
 - [x] 5.6 Kill or list every survivor of the tenancy services · DEC-5 · small 0
