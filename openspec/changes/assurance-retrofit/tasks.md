@@ -33,20 +33,20 @@ files; a task that adds a `spec` marker runs `make scenario-map`. No task edits 
 
 ## 2. The access invariants
 
-- [ ] 2.1 Ensure denial wins and nothing unpermitted passes `require` · INV-2 · DEC-12 · small 35
+- [x] 2.1 Ensure denial wins and nothing unpermitted passes `require` · INV-2 · DEC-12 · small 35
   Files: `rdf_persistence/access/services/access.py`, `tests/unit/access/test_inv_2_denial.py`
   Steps: test first: a property over drawn grants, prohibitions and global roles; then two
   postconditions on `require`, its body moved to `_require` (DEC-15).
   Impact: `AccessRules.require` HIGH, 2 direct, 42 in all, 22 untyped call sites not counted;
   flows `transition`, `comment`, `delete_cascade`, list and guard.
   Done when: with the prohibition raise removed the test fails naming INV-2.
-- [ ] 2.2 Ensure the same of application data and tenant creation · INV-2 · DEC-11 · DEC-15 · small 25
+- [x] 2.2 Ensure the same of application data and tenant creation · INV-2 · DEC-11 · DEC-15 · small 25
   Files: `rdf_persistence/access/services/access.py`, `tests/unit/access/test_inv_2_denial.py`
   Steps: test first; postconditions on `require_application` and `require_tenant_creation`,
   bodies moved as in 2.1.
   Impact: `require_application` LOW, 1 direct, 8 in all; `require_tenant_creation` LOW.
   Done when: each test fails with its raise removed.
-- [ ] 2.3 Ensure an agent passes a decision only when the policy lists it · INV-3 · DEC-12 · small 35
+- [x] 2.3 Ensure an agent passes a decision only when the policy lists it · INV-3 · DEC-12 · small 35
   Files: `rdf_persistence/access/services/policy.py`,
   `rdf_persistence/access/services/agent_ceilings.py`, `tests/unit/access/test_inv_3_agent.py`
   Steps: test first: a property over drawn ceilings, users and actions; add
@@ -57,7 +57,7 @@ files; a task that adds a `spec` marker runs `make scenario-map`. No task edits 
   Impact: `decide` CRITICAL, 14 direct, 60 in all; `decide_verb` LOW, 2; `decide_application`
   LOW, 3; `decide_tenant_creation` LOW, 1.
   Done when: with `within_ceiling` removed from the body of `decide` the test fails naming INV-3.
-- [ ] 2.4 Prove that assigning, taking and dropping obey both invariants · INV-2 · INV-3 · DEC-11 · small 0
+- [x] 2.4 Prove that assigning, taking and dropping obey both invariants · INV-2 · INV-3 · DEC-11 · small 0
   Files: `tests/unit/access/test_inv_3_agent.py`
   Steps: through `assign` and `change_self`: an unlisted agent and a read-only ceiling over a user
   who may do it, and a user with `modify` prohibited.

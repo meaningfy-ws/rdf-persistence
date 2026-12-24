@@ -16,5 +16,6 @@
 
 ## Delivery decisions
 
-- D-1 · stage 1 · review skipped as a small stage (44 added lines outside tests, docs and locks, no security surface, no recorded risk); no tester (no INV row of the PLAN asks for one); the verifier runs.
-- D-2 · stage 1 · task 1.2 also refreshes `examples/toy-library/uv.lock` (`make lock`), which `check-example` requires once `icontract` is a dependency.
+2026-12-24 · D-1 · stage 1 · review skipped as a small stage (44 added lines outside tests, docs and locks, no security surface, no recorded risk); no tester (no INV row of the PLAN asks for one); the verifier runs.
+2026-12-24 · D-2 · stage 1 · task 1.2 also refreshes `examples/toy-library/uv.lock` (`make lock`), which `check-example` requires once `icontract` is a dependency.
+2026-12-24 · D-3 · stage 2 · review skipped as a small stage (125 added lines outside tests and docs, under 150, no security surface in the sense of a new trust boundary, no recorded risk); no tester (no INV row asks for one); the verifier runs. Tasks 2.1 and 2.2 share two files and went in one commit.
