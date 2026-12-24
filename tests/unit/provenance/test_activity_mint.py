@@ -86,12 +86,12 @@ def test_every_table_row_names_a_module_that_draws():
     [
         (
             "import uuid\nx = uuid.uuid4()\n",
-            "collaboration/services/discussion.py",
+            "discussion/services/discussion.py",
             "discussion.py:2 draws",
         ),
         (
             "from uuid import uuid4\nx = uuid4()\n",
-            "collaboration/services/discussion.py",
+            "discussion/services/discussion.py",
             "discussion.py:2 draws",
         ),
         (

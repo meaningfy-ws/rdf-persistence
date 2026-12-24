@@ -22,7 +22,6 @@ from rdf_persistence.collaboration.services.aggregate_activities import (
     aggregate_history,
 )
 from rdf_persistence.collaboration.services.assignments import AccessOf, Assignments
-from rdf_persistence.collaboration.services.discussion import Discussion
 from rdf_persistence.collaboration.services.generated.rp_collaboration_services import (
     History,
     MemberList,
@@ -38,6 +37,7 @@ from rdf_persistence.discussion.domain.generated.rp_discussion import (
     Comment,
     PostComment,
 )
+from rdf_persistence.discussion.services.discussion import Discussion
 from rdf_persistence.iris.services.iris import Iris
 from rdf_persistence.persistence.services.generated.rows.rp_persistence_rows import ReferrerRow
 from rdf_persistence.persistence.services.generated.rp_persistence_services import MemberJoin

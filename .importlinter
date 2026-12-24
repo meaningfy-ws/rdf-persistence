@@ -347,7 +347,7 @@ layers =
 exhaustive = true
 
 [importlinter:contract:collaboration-layers]
-name = the collaboration modules layer above the session: messagebus > collaboration > transitions | assignments | write_guards | referenced_removals > assignee_release > collection_guard > nesting_walk > discussion | reference_collections | workflows | referrer_naming > collection_cascade > collection_reads > access > session (PD-28, PD-32, review-floors PD-2, split-the-themes D-5)
+name = the collaboration modules layer above the session: messagebus > collaboration > transitions | assignments | write_guards | referenced_removals > assignee_release > collection_guard > nesting_walk > reference_collections | workflows | referrer_naming > collection_cascade > collection_reads > access > session (PD-28, PD-32, review-floors PD-2, split-the-themes D-5)
 ; access sits above session, not beside it: it reaches the session through the mapper (access -> mapper -> session).
 type = layers
 layers =
@@ -360,9 +360,7 @@ layers =
     rdf_persistence.collaboration.services.assignee_release
     rdf_persistence.collaboration.services.collection_guard
     rdf_persistence.collaboration.services.nesting_walk
-    rdf_persistence.collaboration.services.discussion | rdf_persistence.collaboration.services.reference_collections | rdf_persistence.collaboration.services.workflows | rdf_persistence.collaboration.services.referrer_naming
-    rdf_persistence.collaboration.services.comment_fields
-    rdf_persistence.collaboration.services.comment_visibility | rdf_persistence.collaboration.services.comment_checks
+    rdf_persistence.collaboration.services.reference_collections | rdf_persistence.collaboration.services.workflows | rdf_persistence.collaboration.services.referrer_naming
     rdf_persistence.collaboration.services.workflow_guard | rdf_persistence.collaboration.services.workflow_checks
     rdf_persistence.collaboration.services.workflow_states
     rdf_persistence.collaboration.services.collection_cascade
@@ -560,6 +558,15 @@ layers =
     rdf_persistence.collaboration.services.aggregate_reader | rdf_persistence.collaboration.services.nesting_walk | rdf_persistence.collaboration.services.collection_reads
     rdf_persistence.collaboration.services.rule_types | rdf_persistence.collaboration.services.collection_shape
     rdf_persistence.collaboration.services.collection_check | rdf_persistence.collaboration.services.collection_rules
+exhaustive = false
+
+[importlinter:contract:discussion-parts]
+name = the discussion imports the comment fields, these the visibility and the checks, never the other way (themes-follow-features D-8)
+type = layers
+layers =
+    rdf_persistence.discussion.services.discussion
+    rdf_persistence.discussion.services.comment_fields
+    rdf_persistence.discussion.services.comment_visibility | rdf_persistence.discussion.services.comment_checks
 exhaustive = false
 
 [importlinter:contract:bus-parts]

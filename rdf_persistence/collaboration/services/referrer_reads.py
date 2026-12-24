@@ -11,10 +11,10 @@ from rdf_persistence.access.adapters.generated.callers.rp_access_callers import 
 )
 from rdf_persistence.access.domain.generated.rp_access import Action
 from rdf_persistence.access.services.policy import AccessPolicy
-from rdf_persistence.collaboration.services.discussion import Discussion
 from rdf_persistence.collaboration.services.generated.rp_collaboration_services import ReferrerList
 from rdf_persistence.collaboration.services.referrer_naming import located, named, referrer_item
 from rdf_persistence.core.domain.exceptions import BadQuery, InvalidIri
+from rdf_persistence.discussion.services.discussion import Discussion
 from rdf_persistence.iris.services.iris import Iris
 from rdf_persistence.persistence.services.generated.rows.rp_persistence_rows import ReferrerRow
 from rdf_persistence.persistence.services.session import Session

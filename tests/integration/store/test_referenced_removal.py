@@ -19,12 +19,12 @@ from rdf_persistence.access.services.access import AccessRules
 from rdf_persistence.access.services.policy import AccessPolicy
 from rdf_persistence.access.services.policy_file import load_role_definitions
 from rdf_persistence.collaboration.services.collaboration import Collaboration
-from rdf_persistence.collaboration.services.discussion import dependent_records
 from rdf_persistence.collaboration.services.referenced_removals import ReferencedRemovals
 from rdf_persistence.collaboration.services.workflows import Workflows, load_workflow
 from rdf_persistence.collaboration.services.write_guards import WriteGuards
 from rdf_persistence.core.domain.exceptions import Conflict, InUse, NotFound
 from rdf_persistence.core.domain.generated.rp_core import Principal
+from rdf_persistence.discussion.services.discussion import dependent_records
 from rdf_persistence.iris.services.iris import DEFAULT_IRIS
 from rdf_persistence.persistence.services.generated.settings.rp_persistence_settings import (
     LimitSettings,

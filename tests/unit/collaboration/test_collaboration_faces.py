@@ -13,7 +13,8 @@ import typing
 
 import pytest
 
-from rdf_persistence.collaboration.services import assignments, collaboration, discussion, workflows
+from rdf_persistence.collaboration.services import assignments, collaboration, workflows
+from rdf_persistence.discussion.services import discussion
 from rdf_persistence.messaging.services import bus_work, messagebus
 from rdf_persistence.persistence.services import typed_decoding
 from tests.face_helpers import REQ, SELF, VK, K, P, differences, face_of

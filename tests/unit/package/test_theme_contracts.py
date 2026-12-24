@@ -734,7 +734,13 @@ MIGRATIONS_SERVICES = "rdf_persistence.migrations.services"
 IRIS_SERVICES = "rdf_persistence.iris.services"
 SCHEMA_SERVICES = "rdf_persistence.schema.services"
 COLLABORATION_SERVICES = "rdf_persistence.collaboration.services"
+DISCUSSION_SERVICES = "rdf_persistence.discussion.services"
 TENANCY_PARTS_ORDERS = {
+    "discussion-parts": [
+        f"{DISCUSSION_SERVICES}.discussion",
+        f"{DISCUSSION_SERVICES}.comment_fields",
+        f"{DISCUSSION_SERVICES}.comment_visibility | {DISCUSSION_SERVICES}.comment_checks",
+    ],
     "tenant-dump-parts": [
         f"{TENANCY_SERVICES}.tenant_dump",
         f"{TENANCY_SERVICES}.tenant_archive | {TENANCY_SERVICES}.dump_checks",

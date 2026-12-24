@@ -41,7 +41,6 @@ from rdf_persistence.api.entrypoints.thread_routes import (
     add_thread_routes,
 )
 from rdf_persistence.collaboration.services.collection_shape import collection_classes
-from rdf_persistence.collaboration.services.discussion import COMMENT
 from rdf_persistence.core.domain.media import JSON, JSON_LD, TURTLE
 from rdf_persistence.core.services.artifacts import (
     COMPONENT_REFERENCES,
@@ -49,6 +48,7 @@ from rdf_persistence.core.services.artifacts import (
     CONTEXT_KEY,
     SHAPES_FILE,
 )
+from rdf_persistence.discussion.services.discussion import COMMENT
 from rdf_persistence.schema.services.schema_roots import stored_file_class
 
 # Not in ``core.services.artifacts``: that file is an input of the generation manifests, and the workflows file is no generator output (the route builds it at start-up).

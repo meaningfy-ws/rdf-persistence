@@ -66,7 +66,7 @@ test for the theme in `test_theme_contracts.py` (INV-3).
   `messaging/services/messagebus.py`, `tests/toy.py`; `test_theme_domain_targets.py`,
   `test_theme_map.py`.
   Done when: `rp_discussion`'s classes import from `rp/discussion/domain/generated/`.
-- [ ] 2.2 Move the discussion modules · D-1 · D-8 · DEC-6 · after 2.1
+- [x] 2.2 Move the discussion modules · D-1 · D-8 · DEC-6 · after 2.1
   Files: `c/services/{discussion,comment_checks,comment_fields,comment_visibility}.py` →
   `rp/discussion/services/`; importers `c/services/{referrer_reads,collaboration,
   schema_sessions}.py`, `api/entrypoints/{route_assembly,openapi_components}.py`;
@@ -161,7 +161,7 @@ test for the theme in `test_theme_contracts.py` (INV-3).
 
 ## Roadmap
 
-- [x] 1.1 · [x] 1.2 · [x] 1.3 · [x] 1.4 · [x] 2.1 · [ ] 2.2 · [ ] 2.3 · [ ] 2.4 · [ ] 2.5 · [ ] 2.6 · [ ] 3.1 · [ ] 3.2 · [ ] 3.3
+- [x] 1.1 · [x] 1.2 · [x] 1.3 · [x] 1.4 · [x] 2.1 · [x] 2.2 · [ ] 2.3 · [ ] 2.4 · [ ] 2.5 · [ ] 2.6 · [ ] 3.1 · [ ] 3.2 · [ ] 3.3
 
 ## Verification
 

@@ -4,9 +4,9 @@ import pytest
 from linkml_runtime.utils.schemaview import SchemaView
 
 from rdf_persistence import generated_models
-from rdf_persistence.collaboration.services.comment_fields import comment_class, with_fields
 from rdf_persistence.core.domain.exceptions import InvalidBody
 from rdf_persistence.discussion.domain.generated.rp_discussion import Comment, Motivation
+from rdf_persistence.discussion.services.comment_fields import comment_class, with_fields
 from rdf_persistence.schema.services.schema import load_schema
 from tests.fixtures.library.domain.generated.library import ReviewComment, Severity
 from tests.toy import MODULES, TOY_SCHEMA

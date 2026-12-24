@@ -267,13 +267,22 @@ LAYOUT: tuple[Move, ...] = (
     *_rows("events", "services", "events", "event_hub", "event_stream", "relay"),
     *_rows("events", "adapters", "redis_events", created=("ports",)),
     *_rows("discussion", "domain", created=("generated",)),
+    *_rows(
+        "discussion",
+        "services",
+        "discussion",
+        created=(
+            "comment_visibility",  # split-the-themes D-6
+            "comment_checks",  # split-the-themes D-6
+            "comment_fields",  # model-extension D-9
+        ),
+    ),
     *_rows("prefixes", "domain", created=("generated",)),
     *_rows("prefixes", "services", "prefixes"),
     *_rows("collaboration", "domain", created=("generated",)),
     *_rows(
         "collaboration",
         "services",
-        "discussion",
         "reference_collections",
         "referrer_naming",
         "referenced_removals",
@@ -305,11 +314,8 @@ LAYOUT: tuple[Move, ...] = (
             "workflow_guard",  # split-the-themes D-6
             "workflow_checks",  # split-the-themes D-6
             "assignee_release",  # split-the-themes D-6
-            "comment_visibility",  # split-the-themes D-6
-            "comment_checks",  # split-the-themes D-6
             "referrer_reads",  # split-the-themes D-6
             "aggregate_activities",  # model-extension D-6, D-20
-            "comment_fields",  # model-extension D-9
         ),
     ),
     *_rows("messaging", "services", "messagebus", created=("binding", "bus_work")),
