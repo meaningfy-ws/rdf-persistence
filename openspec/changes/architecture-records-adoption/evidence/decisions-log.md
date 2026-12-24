@@ -11,3 +11,9 @@
 2026-12-24 · DEC-4 · changed by the owner: stages 1 and 2 start before `assurance-retrofit` is archived, 3 and 4 wait; `starts_after` emptied in `roadmap.yaml` · owner: "Then implement ASAP"
 2026-12-24 · DEC-6 · lead decision by recommendation, the owner may overturn it: Semgrep gates the packages, reports on the tests · the 1,519 test findings are outside the shaped triage
 2026-12-24 · DEC-7 · owner: need owners and reader name marked assumed until stage 4; the gate passes at 8.7/10 or more · "Yes: mark as assumed, merge at 8.7 or more"
+
+## Delivery decisions
+
+- D-15 · stage 1 · the adversarial tester runs on task 1.1: the docs checks are a gate, and a silent no-op in them is the risk D-2 names; the coordinator's task asks for a tester. Undo: drop its tests.
+- D-16 · stage 1 · builders use no Serena: the session's Serena project is another worktree. Undo: activate the stage worktree.
+- D-17 · stage 1 · no reindex or impact at stage start: `tasks.md` carries each task's impact lines; `detect_changes` runs once before `make check-all`. Undo: run `make reindex-graph` and `impact`.

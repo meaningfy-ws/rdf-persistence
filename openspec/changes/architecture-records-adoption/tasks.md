@@ -11,7 +11,7 @@ tests.audit.refresh_map`, generated).
 
 ## 1. One checked home for architecture facts
 
-- [ ] 1.1 Make the docs checks read the `architecture` module · D-2 · small 40
+- [x] 1.1 Make the docs checks read the `architecture` module · D-2 · small 40
   Files: `docs/tools/check_docs.py`, `tests/unit/tooling/test_check_docs.py`
   Steps: test first, on a temporary tree: a broken `architecture:` anchor, a consumer term, a page
   without a quadrant and a page missing from the nav, each in the new module, are reported; a

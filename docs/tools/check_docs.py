@@ -22,6 +22,8 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 MODULE = ROOT / "docs/modules/ROOT"
+ARCHITECTURE_PREFIX = "architecture:"
+NAV_XREF = re.compile(r"xref:([\w./:\-]+\.adoc)")
 OWED_NAME = "docs/pages-owed.toml"
 PAGES_OWED = ROOT / OWED_NAME
 OWED_KEYS = ("path", "gap", "nav", "change")
@@ -54,12 +56,36 @@ FORBIDDEN = [
 ]
 
 
+def modules() -> dict[str, Path]:
+    """Each module's folder by the prefix that names its pages, none for `ROOT`; one may be absent."""
+    repo = MODULE.parents[2]
+    return {"": MODULE, ARCHITECTURE_PREFIX: repo / "architecture/modules/architecture"}
+
+
+def module_of(file: Path) -> tuple[str, Path]:
+    return next(
+        (prefix, folder) for prefix, folder in modules().items() if file.is_relative_to(folder)
+    )
+
+
 def pages() -> list[Path]:
-    return sorted((MODULE / "pages").rglob("*.adoc"))
+    return [p for folder in modules().values() for p in sorted((folder / "pages").rglob("*.adoc"))]
 
 
 def rel(page: Path) -> str:
-    return page.relative_to(MODULE / "pages").as_posix()
+    prefix, folder = module_of(page)
+    return prefix + page.relative_to(folder / "pages").as_posix()
+
+
+def qualify(target: str, prefix: str) -> str:
+    """The name of the page a `target` written in the module of `prefix` means."""
+    if target.startswith(ROOT_MODULE):
+        return target.removeprefix(ROOT_MODULE)
+    return target if MODULE_MARK in target else prefix + target
+
+
+def nav_targets(text: str) -> list[str]:
+    return [qualify(target, "") for target in NAV_XREF.findall(text)]
 
 
 def code_files() -> list[Path]:
@@ -90,7 +116,7 @@ def check_forbidden_terms() -> list[str]:
 
 
 def check_nav() -> list[str]:
-    linked = set(re.findall(r"xref:([\w./\-]+\.adoc)", (MODULE / "nav.adoc").read_text()))
+    linked = set(nav_targets((MODULE / "nav.adoc").read_text()))
     return [f"page not in nav: {rel(p)}" for p in pages() if rel(p) not in linked]
 
 
@@ -115,7 +141,7 @@ def _nav_sections() -> dict[str, set[str]]:
     for line in (MODULE / "nav.adoc").read_text().splitlines():
         if heading := re.match(r"^\.(\S.*)$", line):
             title = heading.group(1)
-        for target in re.findall(r"xref:([\w./\-]+\.adoc)", line):
+        for target in nav_targets(line):
             sections.setdefault(target, set()).add(title)
     return sections
 
@@ -266,24 +292,26 @@ def link_targets(text: str) -> list[tuple[str, str]]:
             page, _, anchor = target.partition("#")
             if not page.endswith(".adoc"):
                 page, anchor = "", anchor or page
-            targets.append((page.removeprefix(ROOT_MODULE), anchor))
+            targets.append((page, anchor))
     return targets
 
 
 def check_links() -> list[str]:
     """Every xref and cross reference names a page (or an alias) and an anchor that exist."""
     prefix, separator = playbook_attribute("idprefix", "_"), playbook_attribute("idseparator", "_")
-    texts = {rel(p): expand_partials(p.read_text()) for p in pages()}
+    texts = {rel(p): expand_partials(p.read_text(), module_of(p)[1]) for p in pages()}
     ids = {name: page_ids(text, prefix, separator) for name, text in texts.items()}
     for name, text in texts.items():
         for line in ALIASES.findall(text):
             for alias in line.split(","):
-                ids[alias.strip().removeprefix(ROOT_MODULE)] = ids[name]
+                ids[qualify(alias.strip(), name[: name.find(MODULE_MARK) + 1])] = ids[name]
     sources = {**texts, "nav.adoc": (MODULE / "nav.adoc").read_text()}
     errors = []
     for name, text in sources.items():
-        for page, anchor in link_targets(text):
-            if MODULE_MARK in page or ATTRIBUTE_MARK in page + anchor:
+        for written, anchor in link_targets(text):
+            page = written and qualify(written, name[: name.find(MODULE_MARK) + 1])
+            other = MODULE_MARK in page.removeprefix(ARCHITECTURE_PREFIX)
+            if other or ATTRIBUTE_MARK in page + anchor:
                 continue  # another component or module, or an attribute: not ours to resolve
             target = page or name
             shown = f"{page}#{anchor}" if page and anchor else page or anchor
@@ -298,10 +326,13 @@ def mermaid_markdown() -> str:
     """Every `[mermaid]` block of every page, as one Markdown file the mermaid CLI renders at once."""
     blocks = re.compile(r"^\[mermaid\]\n\.{4}\n(.*?)\n\.{4}$", re.M | re.S)
     partial = re.compile(r"^include::partial\$([^\[]+)\[\]$", re.M)
+
+    def expanded(page: Path, body: str) -> str:
+        root = module_of(page)[1] / "partials"
+        return partial.sub(lambda m: (root / m.group(1)).read_text().rstrip(), body)
+
     return "".join(
-        f"<!-- {rel(page)} -->\n```mermaid\n"
-        + partial.sub(lambda m: (MODULE / "partials" / m.group(1)).read_text().rstrip(), body)
-        + "\n```\n\n"
+        f"<!-- {rel(page)} -->\n```mermaid\n{expanded(page, body)}\n```\n\n"
         for page in pages()
         for body in blocks.findall(page.read_text())
     )
@@ -557,13 +588,13 @@ def _tagged(lines: list[str], tags: list[str]) -> list[str]:
 
 
 def expand_partials(
-    text: str, used: set[str] | None = None, offset: int = 0, depth: int = 0
+    text: str, module: Path, used: set[Path] | None = None, offset: int = 0, depth: int = 0
 ) -> str:
     """`text` with each `include::partial$` line replaced by the partial's text, recursively (D-9).
 
     A `tag=`/`tags=` include keeps only its regions; wildcards and exclusions keep the whole file;
-    `leveloffset` shifts the section marks; an `example$` include stays as it is. The partials met go
-    into `used`.
+    `leveloffset` shifts the section marks; an `example$` include stays as it is. Partials are those
+    of `module`; the files met go into `used`.
     """
     out = []
     for line in text.splitlines():
@@ -574,18 +605,19 @@ def expand_partials(
             out.append(line)
             continue
         target, attributes = found.group(2), found.group(3)
-        file = MODULE / "partials" / target
+        file = module / "partials" / target
         if MODULE_MARK in target or ATTRIBUTE_MARK in target or not file.is_file():
             out.append(line)
             continue
         if used is not None:
-            used.add(target)
+            used.add(file)
         lines = file.read_text(errors="replace").splitlines()
         tags = include_tags(attributes)
         shift = LEVEL_OFFSET.search(attributes)
         out.append(
             expand_partials(
                 "\n".join(_tagged(lines, tags) if tags else lines),
+                module,
                 used,
                 offset + int(shift.group(1) if shift else 0),
                 depth + 1,
@@ -596,14 +628,14 @@ def expand_partials(
 
 def check_partials_used() -> list[str]:
     """Every file under `partials/` is included by a page, or by a partial that is used (D-9)."""
-    used: set[str] = set()
+    used: set[Path] = set()
     for page in pages():
-        expand_partials(page.read_text(), used)
-    root = MODULE / "partials"
+        expand_partials(page.read_text(), module_of(page)[1], used)
     return [
-        f"partials/{name}: no page includes it"
-        for name in sorted(p.relative_to(root).as_posix() for p in root.rglob("*") if p.is_file())
-        if name not in used
+        f"{prefix}{file.relative_to(folder).as_posix()}: no page includes it"
+        for prefix, folder in modules().items()
+        for file in sorted((folder / "partials").rglob("*"))
+        if file.is_file() and file not in used
     ]
 
 
@@ -611,9 +643,12 @@ def check_includes() -> list[str]:
     """Every `include::example$` and `include::partial$` names a file that exists and the tagged regions it asks for (D-5)."""
     errors = []
     sources = {rel(p): p for p in pages()} | {
-        p.relative_to(MODULE).as_posix(): p for p in sorted((MODULE / "partials").rglob("*.adoc"))
+        prefix + p.relative_to(folder).as_posix(): p
+        for prefix, folder in modules().items()
+        for p in sorted((folder / "partials").rglob("*.adoc"))
     }
     for name, page in sources.items():
+        module = module_of(page)[1]
         for line in page.read_text().splitlines():
             found = INCLUDE.match(line)
             if not found:
@@ -621,7 +656,7 @@ def check_includes() -> list[str]:
             family, target, attributes = found.groups()
             if MODULE_MARK in target or ATTRIBUTE_MARK in target:
                 continue  # another module, or an attribute: not ours to resolve
-            file = MODULE / f"{family}s" / target
+            file = module / f"{family}s" / target
             shown = f"{family}${target}"
             if not file.is_file():
                 errors.append(f"{name}: includes a file that does not exist: {shown}")
