@@ -1,0 +1,9 @@
+= Architecture records
+:description: Where the architecture overview, its decisions and their records are kept.
+:page-quadrant: explanation
+:page-checked: 2026-12-24
+
+_Where are the architecture facts kept?_
+
+This module holds the architecture of rdf-persistence. Until the overview moves here, read
+xref:ROOT:architecture/index.adoc[the architecture overview].

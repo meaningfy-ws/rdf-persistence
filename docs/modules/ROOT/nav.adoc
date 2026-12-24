@@ -80,6 +80,7 @@
 
 .Explanation
 * xref:architecture/index.adoc[Architecture overview]
+* xref:architecture:index.adoc[Architecture records]
 * xref:architecture/data-flows.adoc[Where data lives]
 * xref:architecture/commits.adoc[Commits and conflicts]
 * xref:architecture/generation.adoc[Model to code]

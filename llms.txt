@@ -99,6 +99,7 @@ Links are relative to the repository root at the release you read.
 ## Optional
 
 - [Architecture overview](docs/modules/ROOT/pages/architecture/index.adoc): What rdf-persistence commits to: the needs it serves, its components and building blocks, the decisions that shape them, its public API and its layers.
+- [Architecture records](architecture/modules/architecture/pages/index.adoc): Where the architecture overview, its decisions and their records are kept.
 - [Where data lives](docs/modules/ROOT/pages/architecture/data-flows.adoc): The databases, graphs and buckets the toolkit writes, shown on the toy library, and what each operation does from the HTTP call or Python call down to the triple store.
 - [Commits and conflicts](docs/modules/ROOT/pages/architecture/commits.adoc): What a commit guarantees, what a version token is, when a commit raises Conflict and what to do then, why one commit holds at most 500 roots, and what batch mode does and does not promise.
 - [Model to code](docs/modules/ROOT/pages/architecture/generation.adoc): How an application's own LinkML model becomes typed, persistable code with rdf-persistence.
