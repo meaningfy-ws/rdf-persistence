@@ -12,6 +12,11 @@ and the reason rule for suppressions SHALL fail on `rdf_persistence/`,
 - **THEN** the gating and reason rules fail on the two packages and test control, and no command
   that scans `tests/` fails on a finding
 
+#### Scenario: the full gate keeps the type checks
+- **WHEN** the commands of `make check-all` are listed
+- **THEN** they type-check the generated code, the generated TypeScript, that of the OpenAPI
+  document, the typed client and the web project
+
 #### Scenario: an enforced check removed from the gate
 - **GIVEN** `check-records` is taken out of the Makefile's `CHECKS`
 - **WHEN** `make check-profile` runs

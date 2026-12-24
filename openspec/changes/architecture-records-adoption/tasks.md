@@ -31,23 +31,27 @@ tests.audit.refresh_map`, generated).
   Files: `architecture/antora.yml`, `architecture/modules/architecture/pages/index.adoc` (stub),
   `docs/modules/ROOT/nav.adoc`, `docs/antora-playbook.yml`, `docs/antora-playbook.local.yml`,
   `.github/workflows/docs.yaml`
-  Steps: the guide's "Move an existing project"; `start_paths: [docs, architecture]`; add
+  Steps: [Move an existing project](https://github.com/meaningfy-ws/skillery/blob/v5.1.0/docs/bundles/meaningfy-building/architecture-records.md#move-an-existing-project);
+  `start_paths: [docs, architecture]`; add
   `architecture/**` to the docs workflow's paths.
   Done when: `make build-docs check-docs` pass.
 - [ ] 1.4 Move the overview and the ADRs, with aliases · D-1 · DEC-2 · *sweep* · small 30
   Files: `docs/modules/ROOT/pages/architecture/index.adoc` to
   `architecture/modules/architecture/pages/index.adoc`, `pages/adr/*.adoc` to
   `architecture/modules/architecture/pages/decisions/`, `docs/modules/ROOT/nav.adoc`, `llms.txt`,
-  `openspec/config.yaml`
+  `openspec/config.yaml`, `README.md`, `CONTRIBUTING.md`,
+  `docs/rules/P-0056 name it as change-id DEC-n in.md`
   Steps: `git mv -f` (the overview replaces the stub of 1.3); add the aliases; point the moved pages' own xrefs at `ROOT:` where the target
-  stayed; fix the path in `openspec/config.yaml` and in every Markdown file that names a moved file
-  (`git grep -nE 'pages/(adr/|architecture/index)' -- '*.md' openspec/config.yaml openspec/specs`).
+  stayed; point the listed Markdown and YAML files at the new paths (in the rule P-0056 only the
+  path of its `do:` line). `CHANGELOG.md` names the old path in a past entry, which stays.
   Keep: every anchor.
-  Done when: `make build-docs check-docs` pass with no edit to `develop/index.adoc`, and that
-  `git grep`, outside `openspec/changes/`, prints nothing.
+  Done when: `make build-docs check-docs` pass with no edit to `develop/index.adoc`, and `git grep
+  -nE 'pages/adr/|pages/architecture/index\.adoc|of architecture/index\.adoc' -- '*.md' '*.yaml'
+  llms.txt ':!openspec/changes' ':!CHANGELOG.md'` prints nothing.
 - [ ] 1.5 Add the record scripts and the reader · DEC-3 · D-5 · *sweep* · small 0
-  Files: `scripts/quality/`, `architecture/readers.txt`, the nine header-only tables under
-  `architecture/modules/architecture/examples/`, `architecture/use-cases/.gitkeep`,
+  Files: `scripts/quality/`, `architecture/readers.txt`,
+  `architecture/modules/architecture/examples/{artefacts,components,contracts,decisions,drivers,nodes,risks,rules,stakeholders}.csv`
+  (the template's header line only, its draft rows dropped), `architecture/use-cases/.gitkeep`,
   `architecture/modules/architecture/pages/decisions/adr-0001-record-architecture-decisions.adoc`,
   `docs/modules/ROOT/nav.adoc`
   Steps: run the scaffold with `--dry-run` once and copy from its templates only: the files of
@@ -58,22 +62,26 @@ tests.audit.refresh_map`, generated).
 - [ ] 1.6 Record the needs and who holds them · DEC-2 · DEC-3 · D-3 · small 25
   Files: `examples/drivers.csv`, `examples/stakeholders.csv`,
   `architecture/modules/architecture/pages/index.adoc`
-  Steps: one driver per need N-1 to N-11, the need's id kept in its text; replace the needs table by
-  the guide's include of the drivers rows, and include the stakeholders table; stakeholders from the
-  overview and use case actors.
+  Steps: one driver per need N-1 to N-11 (`DR-1` to `DR-11`), the need's id kept in its title;
+  `source` is `consumer need N-<n>`, `shapes` the ADRs the need's row cites (else empty), `owned_by`
+  its stakeholder. One stakeholder (`SH-<n>`, `expectation` one sentence) per actor of
+  `requirements/use-cases.adoc`. Every row: values of `design.md` D-12. Replace the needs table by
+  the guide's include of the drivers rows, and include the stakeholders table.
   Done when: records check and `make build-docs` pass, 11 driver rows.
 - [ ] 1.7 Record the decisions that outlive a change · DEC-2 · D-3 · D-10 · small 30
   Files: `examples/decisions.csv`, `architecture/modules/architecture/pages/index.adoc`,
   `architecture/modules/architecture/pages/decisions/index.adoc`
-  Steps: one `draft` row per ADR page, `ADR-0001` to `ADR-0019` for `adr-001` to `adr-019`; include
+  Steps: one `draft` row per ADR page, `ADR-0001` to `ADR-0019` for `adr-001` to `adr-019`, `title`
+  the page's title, `level` and confirmation from D-12, `supersedes` empty; include
   the decisions table in the overview; keep the "Superseded decisions" and "Decisions
   taken" (O-1 to O-3) tables as prose.
   Done when: records check and `make build-docs` pass, 19 rows, each `file` existing.
 - [ ] 1.8 Record the components and the risks · DEC-3 · D-3 · D-5 · small 30
   Files: `examples/components.csv`, `examples/risks.csv`,
   `architecture/modules/architecture/pages/index.adoc`
-  Steps: one component per theme and one for the generator, without a `package` (so
-  `.importlinter` stays hand-written); the proposal's open risks; include both tables.
+  Steps: one component (`title` the folder name) per folder of `rdf_persistence/` and one for the
+  generator, without a `package` (so `.importlinter` stays hand-written); the risks `RK-1` to `RK-4`
+  of D-12; include both tables.
   Done when: records check passes and `git status` shows `.importlinter` unchanged.
 - [ ] 1.9 Register the architecture artefacts · DEC-3 · D-3 · small 30
   Files: `examples/artefacts.csv`, `architecture/modules/architecture/pages/artefacts.adoc`,
@@ -117,15 +125,23 @@ generator input runs `make generate` in its own worktree.
 - [ ] 2.7 Give each silenced warning its reason, in the generator and test control · DEC-6 · D-4 · *sweep* · small 0
   Files: `rdf_persistence_generation/`, `test-control/`
   Done when: reason count on both is 0; `make lint typecheck check-freshness` pass.
-- [ ] 2.8 Tell consumers which public types changed · RISK-4 · small 0
+- [ ] 2.8 Tell consumers which public types changed · D-6 · RISK-4 · small 0
   Files: `CHANGELOG.md`
   Steps: under the unreleased version, name the public generics that 2.1 and 2.2 gave arguments.
   Done when: the entry names them and `make check-docs check-version` pass.
 
 ## 3. The tier's gate is switched on
 
-Starts after `assurance-retrofit` is archived. The new tooling tests are in
-`tests/unit/tooling/test_shared_checks.py`.
+Starts after `assurance-retrofit` is archived (DEC-4). The queue does not hold it (`starts_after`
+is empty so that stages 1 and 2 can start), so two things do (D-13):
+
+- the hand-over that closes the later of stages 1 and 2 sets `handover.md` `## Open` to `Waits for
+  assurance-retrofit to be archived (DEC-4).`, which makes the lead precheck skip this EPIC; a pull
+  request sets it back to `none` once the archive is on `develop`;
+- whoever takes a task of stage 3 first runs `ls -d openspec/changes/archive/*-assurance-retrofit`
+  on `origin/develop` and stops if it prints nothing.
+
+The new tooling tests are in `tests/unit/tooling/test_shared_checks.py`.
 
 - [ ] 3.1 Clear the findings left, then type strictly · D-4 · D-6 · *sweep* · small 20
   Files: `mypy.ini`, the four assurance files, any file the counts now name
@@ -151,7 +167,7 @@ Starts after `assurance-retrofit` is archived. The new tooling tests are in
   records check with `UV_NO_SYNC=1` passes.
 - [ ] 3.5 Add the shared check targets · D-4 · D-7 · small 110
   Files: `Makefile`, `.gitignore`, `tests/unit/tooling/test_shared_checks.py`
-  Steps: test first for the scenario "the packages gate and the tests report"; then the template's
+  Steps: test first for the scenario "the packages gate and the tests report" (D-4); then the template's
   "Shared checks" block and what it calls, the pins, `generate-models`, `page-read`, `records-rdf`,
   `specs-project`, `specs-absorb`, `records-flip`, `install-lint`, `install-checks`,
   `check-artefacts`, `check-setup`; `check-semgrep` as D-4; `check-features` with `RP_WIDE_RUN=1`;
@@ -162,11 +178,14 @@ Starts after `assurance-retrofit` is archived. The new tooling tests are in
 - [ ] 3.6 Put the tier's checks in the gate · D-5 · small 40
   Files: `Makefile`, `tests/unit/tooling/test_shared_checks.py`
   Steps: test first for "an enforced check removed from the gate" (the profile script on a copy of
-  the `Makefile`) and "the full gate reads the records" (`make -n check-all`); then `CHECKS` as the
-  template's Critical list without `check-port-contracts`, `ADVISORY` empty, `JOBS ?= 1`;
-  `check-all` runs `$(CHECKS)`, and its prerequisites become `check-map check-example test-client
-  test-ui check-version check-guards check-style check-spec-docs check-freshness` (`check-quality`
-  stays as it is; `CHECKS` runs the rest, `test` included), so no lane runs twice.
+  the `Makefile`), "the full gate reads the records" and "the full gate keeps the type checks"
+  (`make -n check-all` lists the commands of `typecheck-generated`, `typecheck-ts`,
+  `typecheck-openapi-ts`, `typecheck-client` and `typecheck-web`); then `CHECKS` as the template's
+  Critical list without `check-port-contracts`, `ADVISORY` empty, `JOBS ?= 1`; `check-all` runs
+  `$(CHECKS)`, and its prerequisites become `check-map check-example test-client test-ui
+  check-version check-guards check-style check-spec-docs check-freshness typecheck-generated
+  typecheck-ts typecheck-openapi-ts typecheck-client typecheck-web` (`check-quality` stays as it is;
+  `CHECKS` runs the rest, `typecheck` and `test` included), so no test lane runs twice.
   Done when: `make check-profile check-artefacts` and `make check-all` pass, and
   `tests/unit/tooling/test_lanes.py` still counts one `--maxfail=5` per lane.
 - [ ] 3.7 Run the record checks on pull requests · D-7 · small 30
@@ -186,8 +205,10 @@ Starts after `assurance-retrofit` is archived. The new tooling tests are in
   Steps: the table of fact homes from the proposal, the new checks in the gates, that a change to a
   planned or present record needs the owner's reading.
   Done when: `make check-bindings check-docs` pass.
-- [ ] 3.10 Name the kind of each open change · *sweep* · small 0
+- [ ] 3.10 Name the kind of each open change · DEC-2 · *sweep* · small 0
   Files: `openspec/changes/*/proposal.md` without a `## Kind`
+  Steps: [4.x step 6](https://github.com/meaningfy-ws/skillery/blob/v5.1.0/docs/development/upgrading-to-5.md#from-4x),
+  the `## Kind` part only.
   Done when: `make check-spec` passes and no open proposal lacks the heading.
 
 ## 4. The records say what is present
@@ -196,8 +217,8 @@ Starts after `assurance-retrofit` is archived. The new tooling tests are in
   Files: the record tables, `openspec/architecture-read-back.txt` (written by `make page-read`)
   Steps: the lead asks the owner; only the owner's reading is recorded (`make page-read
   READER="<name>"`); flip what exists to `present`; commit with the D-8 line.
-  Done when: `make check-records check-integrity` pass; then the demo: editing a present decision
-  row makes `check-records` ask for a new reading (the edit is not committed).
+  Done when: `make check-records check-integrity` pass, and both `@manual` scenarios of
+  `features/records.feature` hold (their edits are not committed); the pull request says so.
 
 ## Roadmap
 

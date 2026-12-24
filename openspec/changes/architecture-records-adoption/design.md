@@ -4,7 +4,10 @@
 
 Sources, both at skillery `v5.1.0`: the upgrade guide `docs/development/upgrading-to-5.md` and, for
 the records move, `docs/bundles/meaningfy-building/architecture-records.md`. "The template" is
-`skills/project-setup/assets/templates/` of the `meaningfy-building` plugin 5.1.0.
+`skills/project-setup/assets/templates/` of the `meaningfy-building` plugin 5.1.0. Links:
+[upgrade from 4.x](https://github.com/meaningfy-ws/skillery/blob/v5.1.0/docs/development/upgrading-to-5.md#from-4x),
+[Am I done?](https://github.com/meaningfy-ws/skillery/blob/v5.1.0/docs/development/upgrading-to-5.md#am-i-done),
+[move an existing project](https://github.com/meaningfy-ws/skillery/blob/v5.1.0/docs/bundles/meaningfy-building/architecture-records.md#move-an-existing-project).
 
 ## Order of work
 
@@ -90,6 +93,29 @@ practice, titled without a number, with no record row.
 The record checks need LinkML, and the job `artefacts` installs only the `lint` and `dev` groups.
 `dev` takes the pin of the `generate` extra; the wheel's dependencies do not change.
 
+### D-12 What the draft rows hold
+Every record row: `status` `draft`; `realised_by`, `read_by`, `read_on` empty;
+`confirmation_strength` `reviewed` and `confirmation` "Read by the owner on the architecture page",
+but components: `checked`, `make check-architecture`.
+
+Decision `level` by ADR number: `L1` 016, 017, 019; `L2` 003, 005, 006, 010, 015, 018; `L3` 001,
+002, 004, 007, 008, 009, 012, 014; `L4` 011, 013.
+
+Standing risks, `kind` `risk`, `priority` in this order, `measure` the answer the risk's table gives:
+`RK-1` reading records becomes a rubber stamp or blocks delivery (RISK-2); `RK-2` a newer skillery
+changes the checks (RISK-3); `RK-3` the checks need the network (RISK-7); `RK-4` `check-setup` reads
+an unpinned manifest (RISK-8). `concerns` and `mitigated_by` stay empty. RISK-1 and RISK-4 to
+RISK-6 end with this change and get no row.
+
+`artefacts.csv` is not a record table: each row copies the template's row for an artefact whose
+`path` exists here, with that path.
+
+### D-13 Stages 3 and 4 are held by the hand-over
+`roadmap.yaml` lists no `starts_after`, or stages 1 and 2 could not start (DEC-4). The queue offers a
+started EPIC's next task whatever `starts_after` says, so restoring it later would hold nothing. The
+lead precheck skips an EPIC whose `handover.md` `## Open` is not `none`: the close of stages 1 and 2
+writes the wait there, and stage 3 checks the archive itself (`tasks.md`, stage 3).
+
 ## With `assurance-retrofit`
 
 **Needed from it:** `quality-profile.toml` with tier `critical` (on `develop`), its `contracts`
@@ -146,6 +172,7 @@ RISK-1 to RISK-3 are in the proposal; D-1 answers RISK-1 with aliases.
 | RISK-6 | New code from `assurance-retrofit` adds findings after stage 2 | stage 3 reruns every count before wiring |
 | RISK-7 | The release's quality checks need the network in CI and at first local run | accept: pinned tag, hashes of the two binaries in `tools.sha256` |
 | RISK-8 | `check-setup` reads its manifest from the unpinned `releases` branch, so its report can change with no change here | accept: it is on demand, not a gate |
+| RISK-9 | The hold of D-13 is a line a person writes and later clears: a forgotten clear leaves stages 3 and 4 idle | accept: the line names what it waits for, and the queue reports the EPIC as held |
 
 ## Tests moved or rewritten
 
@@ -154,5 +181,6 @@ None moved. `tests/unit/tooling/test_check_docs.py` and `test_docs_llms.py` gain
 `test_lanes.py` follow the lines that move to `test-targets.mk` and gain the job `artefacts`; same
 lane, same proof.
 
-No `.feature` files: the behaviour is developer tooling, proven by the `make` commands each task
-names and by tooling tests carrying `spec` markers.
+The behaviour is developer tooling, proven by the `make` commands each task names and by tooling
+tests carrying `spec` markers. The two checks that need the owner's reading are `@manual`
+scenarios in `features/records.feature`, run in task 4.1.

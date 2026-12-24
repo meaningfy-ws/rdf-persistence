@@ -1,13 +1,14 @@
 run 1, 2026-12-24, 7/10, fail
 run 2, 2026-12-24, 9/10, pass
 run 3, 2026-12-24, 8/10, fail
+run 4, 2026-12-24, 8.5/10, fail
 
 Run 1: independent reader (`gate-runner`), 14 gaps; the plan attack (`plan-attacker`) ran beside it,
 12 findings, fixed in the same revision. Run 2: inline by the planner, reading only the 14 gaps. It
 is not an independent score. The owner has since answered the start question (DEC-4).
 
 Run 3: independent reader (`gate-runner`), full gate, asked for by the lead. It overrides run 2.
-Open gaps, not yet fixed:
+Its five gaps, addressed before run 4:
 1. Task 3.6 drops `check-types` from `check-all`, so `typecheck-generated`, `typecheck-ts`,
    `typecheck-openapi-ts` and `typecheck-client` would stop running.
 2. Task 1.4's `git grep` matches `README.md`, `CONTRIBUTING.md` and `CHANGELOG.md`, none listed; it
@@ -16,3 +17,15 @@ Open gaps, not yet fixed:
    the nine table names to the builder.
 4. Tasks 2.8 and 3.10 and the pointers to the guide lack a citation or a deep link.
 5. The owner-reading demo and the failing present row have no task test or `@manual` feature.
+
+Run 4: a fresh independent reader, full gate. Open gaps (B: blocks a builder of stage 1 or 2):
+1. B, task 1.3: the cited guide section also asks for a scaffold re-run, dropped status tables,
+   relinking and a replaced ADR-0001, all against the design.
+2. B, task 1.6: no source says which stakeholder owns each need N-1 to N-11.
+3. B (one file), task 1.5: the name to write in `architecture/readers.txt` is not given.
+4. Tasks 1.3, 1.5, 1.9: new nav entries need `llms.txt` regenerated; the template pages lack the
+   required page headers.
+5. Task 1.1 has no include test for the new module; 1.6 to 1.8 do not run `make check-docs`.
+6. Task 1.7: a draft row's `file` is not checked, so its done-when proves nothing about it.
+7. The stage 3 hold is written both in D-13 and in `tasks.md`.
+Stage 2 has no gap.
