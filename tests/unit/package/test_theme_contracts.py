@@ -760,3 +760,29 @@ def test_the_tenancy_and_migrations_parts_lists_are_pinned(contract, reversed_):
     layers = _contracts(text).get(contract, {}).get("layers")
 
     assert (layers == expected) == (not reversed_), f"{contract}: layers are {layers}"
+
+
+ROUTE_CONTRACT = "toolkit-route-modules"
+
+
+@pytest.mark.spec("rp-package-boundaries", "Layers import downward only")
+@pytest.mark.parametrize(
+    ("module", "barred"),
+    [
+        ("persistence.services.toolkit_writes", True),
+        ("persistence.services.typed_decoding", True),
+        ("persistence.domain", False),
+    ],
+    ids=["toolkit-writes", "typed-decoding", "a domain import is the control"],
+)
+def test_a_route_module_stays_off_the_moved_write_helpers(tmp_path, module, barred):
+    """themes-follow-features INV-3: the move keeps the helpers under the route modules' contract."""
+    routes = _contracts()[ROUTE_CONTRACT]["source_modules"]
+    planted = {
+        f"{route.removeprefix('rdf_persistence.').replace('.', '/')}.py": "" for route in routes
+    }
+    planted["persistence/services/toolkit_writes.py"] = ""
+    planted["persistence/services/typed_decoding.py"] = ""
+    planted["api/entrypoints/thread_routes.py"] = _importing(module)
+
+    assert _breaks(tmp_path, ROUTE_CONTRACT, planted) is barred

@@ -328,3 +328,12 @@ def test_a_created_row_is_required_once_its_theme_is_on(tmp_path, core_on):
 
     assert [p.split(" (")[0] for p in missing] == ["rdf_persistence.core.adapters.fresh is missing"]
     assert present == [], "the created module satisfies its row"
+
+
+@pytest.mark.spec(
+    "rp-package-boundaries", "The public names survive the move, the old deep paths do not"
+)
+def test_the_old_path_of_the_moved_write_helpers_cannot_be_imported():
+    """themes-follow-features INV-4: a move, not a copy or a shim."""
+    with pytest.raises(ModuleNotFoundError, match="toolkit_writes"):
+        importlib.import_module("rdf_persistence.collaboration.services.toolkit_writes")

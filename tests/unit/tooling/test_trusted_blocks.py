@@ -195,3 +195,24 @@ def test_the_check_names_a_planted_call_and_spares_the_rest(
     hits = trusted_calls(tmp_path / "pkg")
 
     assert hits == expected, f"found {hits} for {file}, expected {expected}"
+
+
+@pytest.mark.parametrize(
+    ("file", "text"),
+    [
+        ("persistence/services/x.py", "from .toolkit_writes import trusted\n"),
+        ("persistence/services/x.py", "from . import toolkit_writes as w\n"),
+        ("events/services/x.py", "from ...persistence.services.toolkit_writes import *\n"),
+    ],
+    ids=["relative-sibling-name", "relative-sibling-module", "relative-star"],
+)
+def test_a_relative_import_of_the_moved_helpers_is_named(
+    tmp_path: Path, file: str, text: str
+) -> None:
+    planted = tmp_path / "pkg" / file
+    planted.parent.mkdir(parents=True)
+    planted.write_text(text, encoding="utf-8")
+
+    hits = trusted_calls(tmp_path / "pkg")
+
+    assert hits == [f"pkg/{file}:1"], f"{text!r} opens a block unseen: {hits}"

@@ -6233,6 +6233,7 @@ tests/unit/package/test_theme_contracts.py::test_a_planted_import_against_the_la
 tests/unit/package/test_theme_contracts.py::test_a_planted_import_against_the_layer_direction_breaks_exactly_its_contract,scenario,rp-package-boundaries,Layers import downward only,an adapter imports a service,high,marker
 tests/unit/package/test_theme_contracts.py::test_a_planted_import_against_the_layer_direction_breaks_exactly_its_contract,scenario,rp-package-boundaries,Layers import downward only,an adapter imports an entrypoint,high,marker
 tests/unit/package/test_theme_contracts.py::test_a_planted_import_between_the_new_themes_breaks_its_contract,requirement,rp-package-boundaries,Themes import in one order,,high,marker
+tests/unit/package/test_theme_contracts.py::test_a_route_module_stays_off_the_moved_write_helpers,requirement,rp-package-boundaries,Layers import downward only,,high,marker
 tests/unit/package/test_theme_contracts.py::test_a_services_module_of_events_importing_faststream_breaks_the_one_module_rule,capability,rp-package-boundaries,,,medium,marker
 tests/unit/package/test_theme_contracts.py::test_a_turned_on_theme_missing_from_the_containers_is_found,requirement,rp-package-boundaries,Layers import downward only,,medium,marker
 tests/unit/package/test_theme_contracts.py::test_a_turned_on_theme_missing_from_the_ordered_layers_is_found,requirement,rp-package-boundaries,Themes import in one order,,medium,marker
@@ -6282,6 +6283,7 @@ tests/unit/package/test_theme_layout.py::test_the_generated_classes_are_all_plac
 tests/unit/package/test_theme_layout.py::test_the_generated_classes_are_all_placed_and_the_tree_agrees,scenario,rp-generation,Technical models are generated apart from domain models,a setting used by an adapter and by the service kit,medium,marker
 tests/unit/package/test_theme_layout.py::test_the_layout_names_the_themes_the_changed_mapper_knows,capability,rp-package-boundaries,,,medium,marker
 tests/unit/package/test_theme_layout.py::test_the_old_deep_path_of_a_moved_module_cannot_be_imported,requirement,rp-package-boundaries,"The public names survive the move, the old deep paths do not",,high,marker
+tests/unit/package/test_theme_layout.py::test_the_old_path_of_the_moved_write_helpers_cannot_be_imported,requirement,rp-package-boundaries,"The public names survive the move, the old deep paths do not",,high,marker
 tests/unit/package/test_theme_layout.py::test_the_top_level_of_the_package_holds_the_themes_and_nothing_else,requirement,rp-package-boundaries,Layers import downward only,,high,marker
 tests/unit/package/test_theme_layout.py::test_the_tree_matches_the_layout_rows,scenario,rp-package-boundaries,Layers import downward only,a module outside the layers,medium,marker
 tests/unit/package/test_theme_packages.py::test_an_init_that_re_exports_is_named,capability,rp-package-boundaries,,,medium,marker
@@ -8889,5 +8891,6 @@ tests/unit/tooling/test_timeouts.py::test_the_repository_tests_pass_the_timeout_
 tests/unit/tooling/test_timeouts.py::test_the_timeout_walk_skips_node_modules,requirement,rp-developer-checks,A test cannot hang the checks,,medium,marker
 tests/unit/tooling/test_toy_copy.py::test_a_copy_of_the_toy_drops_node_modules_and_keeps_the_rest_of_web,capability,rp-developer-checks,,,medium,marker
 tests/unit/tooling/test_toy_vocabulary.py::test_book_json_is_new_on_each_call,capability,rp-developer-checks,,,low,marker
+tests/unit/tooling/test_trusted_blocks.py::test_a_relative_import_of_the_moved_helpers_is_named,requirement,rp-access,Access is checked below every surface,,high,marker
 tests/unit/tooling/test_trusted_blocks.py::test_the_check_names_a_planted_call_and_spares_the_rest,requirement,rp-access,Access is checked below every surface,,high,marker
 tests/unit/tooling/test_trusted_blocks.py::test_the_package_opens_a_trusted_block_only_in_the_verbs_and_the_bus,requirement,rp-access,Access is checked below every surface,,high,marker
