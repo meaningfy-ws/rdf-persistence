@@ -11,7 +11,7 @@ from rdf_persistence.persistence.services.generated.rows.rp_persistence_rows imp
 )
 
 pytestmark = pytest.mark.spec(
-    "rp-jsonld-serialisation", "One validator reads every JSON-LD document"
+    "rp-service-api", "Plain JSON by default, RDF serialisations on request", confidence="medium"
 )
 
 EX = "http://example.org/"
