@@ -10,12 +10,12 @@ import logging
 from collections.abc import Awaitable, Callable, Mapping, Sequence
 from typing import Any
 
-from rdf_persistence.collaboration.domain.generated.rp_discussion import PostComment, PostReply
 from rdf_persistence.collaboration.domain.generated.rp_workflow import Transition
 from rdf_persistence.collaboration.services.collaboration import Collaboration
 from rdf_persistence.core.adapters.generated.rp_core_adapters import LogContext
 from rdf_persistence.core.adapters.telemetry import log_extra, traced
 from rdf_persistence.core.domain.exceptions import InvalidBody, MessageLimitExceeded
+from rdf_persistence.discussion.domain.generated.rp_discussion import PostComment, PostReply
 from rdf_persistence.messaging.services.binding import bind
 from rdf_persistence.messaging.services.binding import name_of as _name
 from rdf_persistence.messaging.services.bus_work import Run, Work, current_run, publish_depth

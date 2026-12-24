@@ -790,18 +790,6 @@ type alias
 AggregateValidator = Callable[[BaseModel | None, BaseModel, Principal, AggregateReader], Awaitable[None] | None]
 ----
 
-[#api-Anchor]
-==== Anchor
-
-class
-
-The metamodel class: xref:reference/models.adoc#rp_Anchor[]
-
-
-....
-The part of the target a comment is about, and the text it selects there.
-....
-
 [#api-Assignment]
 ==== Assignment
 
@@ -885,18 +873,6 @@ delete_cascade(collection: str, if_version: str) -> None
 What a caller may ask of a tenant beyond one aggregate at a time.
 ....
 
-[#api-Comment]
-==== Comment
-
-class
-
-The metamodel class: xref:reference/models.adoc#rp_Comment[]
-
-
-....
-A remark on an aggregate, or a reply to another remark. Each comment is an aggregate root of its own, whose target is always the aggregate it is about; a reply also names the comment it answers. The toolkit writes and reads it, since its audience limits who may see it. The session writes its author and time as the tracking of its graph.
-....
-
 [#api-delete_rules]
 ==== delete_rules
 
@@ -952,18 +928,6 @@ The metamodel class: xref:reference/models.adoc#rp_MembershipRule[]
 The rule of a collection, a part of its graph with no identifier of its own. An aggregate belongs when it equals every equality; a rule with no equality means every aggregate of the member class.
 ....
 
-[#api-Motivation]
-==== Motivation
-
-class
-
-The metamodel class: xref:reference/models.adoc#rp_Motivation[]
-
-
-....
-Why a comment was made.
-....
-
 [#api-open_schema_session]
 ==== open_schema_session
 
@@ -1002,30 +966,6 @@ write allowed. The schema's invariants still apply under a guard.
 
 Raises:
     ValueError: A name in ``without`` is unknown (see ``schema_invariants``); no session is opened.
-....
-
-[#api-PostComment]
-==== PostComment
-
-class
-
-The metamodel class: xref:reference/models.adoc#rp_PostComment[]
-
-
-....
-The activity of posting a comment on an aggregate: the aggregate it used, and a generation of the comment. The text, the audience and the references belong to the command only; the comment holds them, and the stored record has none of them.
-....
-
-[#api-PostReply]
-==== PostReply
-
-class
-
-The metamodel class: xref:reference/models.adoc#rp_PostReply[]
-
-
-....
-The activity of posting a reply to a comment: a post of a comment that also names the comment it answers.
 ....
 
 [#api-ReferenceCollection]
@@ -1096,18 +1036,6 @@ Raises:
         or ``dependence``.
 ....
 
-[#api-Selector]
-==== Selector
-
-class
-
-The metamodel class: xref:reference/models.adoc#rp_Selector[]
-
-
-....
-How to find the selected text in the anchored part; a concrete selector says how.
-....
-
 [#api-SlotEquality]
 ==== SlotEquality
 
@@ -1149,30 +1077,6 @@ The name of the state with IRI ``iri``, the inverse of ``state_iri``.
 
 Raises:
     ValueError: ``iri`` is not the IRI of a state of ``workflow``; the message names both.
-....
-
-[#api-TextPositionSelector]
-==== TextPositionSelector
-
-class
-
-The metamodel class: xref:reference/models.adoc#rp_TextPositionSelector[]
-
-
-....
-Selects text by its start and end offsets in the anchored property's value.
-....
-
-[#api-TextQuoteSelector]
-==== TextQuoteSelector
-
-class
-
-The metamodel class: xref:reference/models.adoc#rp_TextQuoteSelector[]
-
-
-....
-Selects text by quoting it, with the text just before and just after it to tell repeats apart.
 ....
 
 [#api-Transition]
@@ -2093,6 +1997,104 @@ The metamodel class: xref:reference/models.adoc#rp_WritesKind[]
 
 ....
 How an aggregate root is written, the values of the rp_writes annotation.
+....
+
+=== discussion
+
+[#api-Anchor]
+==== Anchor
+
+class
+
+The metamodel class: xref:reference/models.adoc#rp_Anchor[]
+
+
+....
+The part of the target a comment is about, and the text it selects there.
+....
+
+[#api-Comment]
+==== Comment
+
+class
+
+The metamodel class: xref:reference/models.adoc#rp_Comment[]
+
+
+....
+A remark on an aggregate, or a reply to another remark. Each comment is an aggregate root of its own, whose target is always the aggregate it is about; a reply also names the comment it answers. The toolkit writes and reads it, since its audience limits who may see it. The session writes its author and time as the tracking of its graph.
+....
+
+[#api-Motivation]
+==== Motivation
+
+class
+
+The metamodel class: xref:reference/models.adoc#rp_Motivation[]
+
+
+....
+Why a comment was made.
+....
+
+[#api-PostComment]
+==== PostComment
+
+class
+
+The metamodel class: xref:reference/models.adoc#rp_PostComment[]
+
+
+....
+The activity of posting a comment on an aggregate: the aggregate it used, and a generation of the comment. The text, the audience and the references belong to the command only; the comment holds them, and the stored record has none of them.
+....
+
+[#api-PostReply]
+==== PostReply
+
+class
+
+The metamodel class: xref:reference/models.adoc#rp_PostReply[]
+
+
+....
+The activity of posting a reply to a comment: a post of a comment that also names the comment it answers.
+....
+
+[#api-Selector]
+==== Selector
+
+class
+
+The metamodel class: xref:reference/models.adoc#rp_Selector[]
+
+
+....
+How to find the selected text in the anchored part; a concrete selector says how.
+....
+
+[#api-TextPositionSelector]
+==== TextPositionSelector
+
+class
+
+The metamodel class: xref:reference/models.adoc#rp_TextPositionSelector[]
+
+
+....
+Selects text by its start and end offsets in the anchored property's value.
+....
+
+[#api-TextQuoteSelector]
+==== TextQuoteSelector
+
+class
+
+The metamodel class: xref:reference/models.adoc#rp_TextQuoteSelector[]
+
+
+....
+Selects text by quoting it, with the text just before and just after it to tell repeats apart.
 ....
 
 === events

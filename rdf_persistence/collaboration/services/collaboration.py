@@ -16,11 +16,6 @@ from rdf_persistence.access.adapters.generated.callers.rp_access_callers import 
 )
 from rdf_persistence.access.domain.generated.rp_access import Action
 from rdf_persistence.access.services.policy import AccessPolicy
-from rdf_persistence.collaboration.domain.generated.rp_discussion import (
-    Anchor,
-    Comment,
-    PostComment,
-)
 from rdf_persistence.collaboration.domain.generated.rp_workflow import Assignment, Transition
 from rdf_persistence.collaboration.services.aggregate_activities import (
     activity_decoder,
@@ -38,6 +33,11 @@ from rdf_persistence.collaboration.services.referrer_reads import ReferrerReads
 from rdf_persistence.collaboration.services.transitions import Transitions
 from rdf_persistence.collaboration.services.workflows import Workflows
 from rdf_persistence.core.domain.exceptions import InvalidBody, NotFound
+from rdf_persistence.discussion.domain.generated.rp_discussion import (
+    Anchor,
+    Comment,
+    PostComment,
+)
 from rdf_persistence.iris.services.iris import Iris
 from rdf_persistence.persistence.services.generated.rows.rp_persistence_rows import ReferrerRow
 from rdf_persistence.persistence.services.generated.rp_persistence_services import MemberJoin

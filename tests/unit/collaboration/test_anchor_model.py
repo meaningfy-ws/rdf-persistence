@@ -6,7 +6,7 @@ import pytest
 from pydantic import ValidationError
 from rdflib import RDF, Graph, Namespace, URIRef
 
-from rdf_persistence.collaboration.domain.generated.rp_discussion import (
+from rdf_persistence.discussion.domain.generated.rp_discussion import (
     Anchor,
     Comment,
     Motivation,
@@ -29,7 +29,7 @@ COMMENT = "https://example.org/t1/rp-comments/00000000-0000-0000-0000-0000000000
 SHAPES = (
     Path(__file__).parents[3]
     / "rdf_persistence"
-    / "collaboration"
+    / "discussion"
     / "domain"
     / "generated"
     / "shapes.ttl"

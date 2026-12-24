@@ -27,6 +27,7 @@ TURNED_ON: frozenset[str] = frozenset(
         "access",
         "tenancy",
         "events",
+        "discussion",
         "prefixes",
         "collaboration",
         "messaging",
@@ -265,6 +266,7 @@ LAYOUT: tuple[Move, ...] = (
     ),
     *_rows("events", "services", "events", "event_hub", "event_stream", "relay"),
     *_rows("events", "adapters", "redis_events", created=("ports",)),
+    *_rows("discussion", "domain", created=("generated",)),
     *_rows("prefixes", "domain", created=("generated",)),
     *_rows("prefixes", "services", "prefixes"),
     *_rows("collaboration", "domain", created=("generated",)),
@@ -452,7 +454,7 @@ MOVED_MODULES: tuple[MovedModule, ...] = (
     MovedModule("provenance", "rp_provenance"),
     MovedModule("files", "rp_files"),
     MovedModule("collaboration", "rp_collections"),
-    MovedModule("collaboration", "rp_discussion"),
+    MovedModule("discussion", "rp_discussion"),
     MovedModule("collaboration", "rp_workflow"),
 )
 # What stays generated in `core`: the two shared modules; the combined RDF artefacts are not Python.

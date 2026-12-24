@@ -19,13 +19,6 @@ from rdf_persistence.access.adapters.generated.callers.rp_access_callers import 
 from rdf_persistence.access.domain.generated.rp_access import Action, RelationCondition
 from rdf_persistence.access.services.policy import AccessPolicy
 from rdf_persistence.access.services.relations import relations_to
-from rdf_persistence.collaboration.domain.generated.rp_discussion import (
-    Anchor,
-    Comment,
-    Motivation,
-    PostComment,
-    PostReply,
-)
 from rdf_persistence.collaboration.services.comment_checks import CommentChecks, collected_in
 from rdf_persistence.collaboration.services.comment_fields import comment_class, with_fields
 from rdf_persistence.collaboration.services.comment_visibility import visible
@@ -33,6 +26,13 @@ from rdf_persistence.core.domain.exceptions import (
     InvalidBody,
     InvalidIri,
     NotFound,
+)
+from rdf_persistence.discussion.domain.generated.rp_discussion import (
+    Anchor,
+    Comment,
+    Motivation,
+    PostComment,
+    PostReply,
 )
 from rdf_persistence.iris.services.iris import Iris
 from rdf_persistence.persistence.services.generated.rows.rp_persistence_rows import ReferrerRow

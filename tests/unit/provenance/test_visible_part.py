@@ -4,7 +4,7 @@ from datetime import UTC, datetime
 
 import pytest
 
-from rdf_persistence.collaboration.domain.generated.rp_discussion import PostComment
+from rdf_persistence.discussion.domain.generated.rp_discussion import PostComment
 from rdf_persistence.provenance.domain.generated.rp_provenance import (
     Activity,
     Generation,

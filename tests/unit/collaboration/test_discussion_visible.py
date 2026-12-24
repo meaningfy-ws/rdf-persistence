@@ -5,8 +5,8 @@ from datetime import UTC, datetime, timedelta
 
 import pytest
 
-from rdf_persistence.collaboration.domain.generated.rp_discussion import Comment, Motivation
 from rdf_persistence.collaboration.services.comment_visibility import visible
+from rdf_persistence.discussion.domain.generated.rp_discussion import Comment, Motivation
 
 pytestmark = pytest.mark.spec(
     "rp-discussion", "A thread shows only what the caller's roles may see"

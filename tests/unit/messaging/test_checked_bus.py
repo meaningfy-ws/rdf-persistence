@@ -12,11 +12,11 @@ import pytest
 
 from rdf_persistence.access.services.guard import CallerGuard
 from rdf_persistence.access.services.policy import AccessPolicy
-from rdf_persistence.collaboration.domain.generated.rp_discussion import PostComment
 from rdf_persistence.collaboration.services.assignments import Assignments
 from rdf_persistence.collaboration.services.collaboration import Collaboration
 from rdf_persistence.core.domain.exceptions import Forbidden
 from rdf_persistence.core.domain.generated.rp_core import Principal
+from rdf_persistence.discussion.domain.generated.rp_discussion import PostComment
 from rdf_persistence.messaging.services.bus_work import Work
 from rdf_persistence.messaging.services.messagebus import bootstrap, command
 from rdf_persistence.persistence.services.session import Session

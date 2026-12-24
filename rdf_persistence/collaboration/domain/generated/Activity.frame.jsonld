@@ -5,10 +5,10 @@
   "@omitDefault": true,
   "@type": [
     "Activity",
-    "PostComment",
     "Add",
     "Replace",
     "Remove",
+    "PostComment",
     "Transition",
     "Assignment",
     "PostReply"

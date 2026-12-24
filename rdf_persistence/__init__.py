@@ -64,30 +64,6 @@ from rdf_persistence.collaboration.domain.generated.rp_collections import (
 from rdf_persistence.collaboration.domain.generated.rp_collections import (
     SlotEquality as SlotEquality,
 )
-from rdf_persistence.collaboration.domain.generated.rp_discussion import (
-    Anchor as Anchor,
-)
-from rdf_persistence.collaboration.domain.generated.rp_discussion import (
-    Comment as Comment,
-)
-from rdf_persistence.collaboration.domain.generated.rp_discussion import (
-    Motivation as Motivation,
-)
-from rdf_persistence.collaboration.domain.generated.rp_discussion import (
-    PostComment as PostComment,
-)
-from rdf_persistence.collaboration.domain.generated.rp_discussion import (
-    PostReply as PostReply,
-)
-from rdf_persistence.collaboration.domain.generated.rp_discussion import (
-    Selector as Selector,
-)
-from rdf_persistence.collaboration.domain.generated.rp_discussion import (
-    TextPositionSelector as TextPositionSelector,
-)
-from rdf_persistence.collaboration.domain.generated.rp_discussion import (
-    TextQuoteSelector as TextQuoteSelector,
-)
 from rdf_persistence.collaboration.domain.generated.rp_workflow import (
     Assignment as Assignment,
 )
@@ -264,6 +240,30 @@ from rdf_persistence.core.domain.generated.rp_core import (
     WritesKind as WritesKind,
 )
 from rdf_persistence.core.domain.lang_string import LangString as LangString
+from rdf_persistence.discussion.domain.generated.rp_discussion import (
+    Anchor as Anchor,
+)
+from rdf_persistence.discussion.domain.generated.rp_discussion import (
+    Comment as Comment,
+)
+from rdf_persistence.discussion.domain.generated.rp_discussion import (
+    Motivation as Motivation,
+)
+from rdf_persistence.discussion.domain.generated.rp_discussion import (
+    PostComment as PostComment,
+)
+from rdf_persistence.discussion.domain.generated.rp_discussion import (
+    PostReply as PostReply,
+)
+from rdf_persistence.discussion.domain.generated.rp_discussion import (
+    Selector as Selector,
+)
+from rdf_persistence.discussion.domain.generated.rp_discussion import (
+    TextPositionSelector as TextPositionSelector,
+)
+from rdf_persistence.discussion.domain.generated.rp_discussion import (
+    TextQuoteSelector as TextQuoteSelector,
+)
 from rdf_persistence.files.domain.generated.rp_files import (
     BlobEntry as BlobEntry,
 )

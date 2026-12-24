@@ -39,7 +39,6 @@ from rdf_persistence.api.services.aggregates import Aggregates
 from rdf_persistence.api.services.documents import Documents
 from rdf_persistence.collaboration.domain.generated import (
     rp_collections,
-    rp_discussion,
     rp_workflow,
 )
 from rdf_persistence.collaboration.services.aggregate_validators import (
@@ -55,6 +54,7 @@ from rdf_persistence.collaboration.services.schema_sessions import schema_invari
 from rdf_persistence.collaboration.services.workflows import Workflows
 from rdf_persistence.collaboration.services.write_guards import WriteGuards
 from rdf_persistence.core.domain.generated import rp_core
+from rdf_persistence.discussion.domain.generated import rp_discussion
 from rdf_persistence.events.services.event_hub import EventHub
 from rdf_persistence.events.services.events import EventBus, context_link
 from rdf_persistence.events.services.relay import Relay

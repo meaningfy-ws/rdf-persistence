@@ -12,13 +12,13 @@ from rdflib import RDF, URIRef
 from rdflib.namespace import PROV
 
 from rdf_persistence import bootstrap
-from rdf_persistence.collaboration.domain.generated.rp_discussion import (
+from rdf_persistence.collaboration.domain.generated.rp_workflow import Transition
+from rdf_persistence.core.domain.exceptions import NotFound
+from rdf_persistence.discussion.domain.generated.rp_discussion import (
     Comment,
     PostComment,
     PostReply,
 )
-from rdf_persistence.collaboration.domain.generated.rp_workflow import Transition
-from rdf_persistence.core.domain.exceptions import NotFound
 from rdf_persistence.files.domain.generated.rp_files import DeleteFile
 from rdf_persistence.messaging.services.bus_work import Work
 from rdf_persistence.messaging.services.messagebus import command

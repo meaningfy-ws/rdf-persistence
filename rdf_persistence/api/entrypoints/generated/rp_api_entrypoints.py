@@ -53,16 +53,6 @@ from rdf_persistence.access.domain.generated.rp_tenancy import (
     TenantState,
     TenantSweepReport
 )
-from rdf_persistence.collaboration.domain.generated.rp_discussion import (
-    Anchor,
-    Comment,
-    Motivation,
-    PostComment,
-    PostReply,
-    Selector,
-    TextPositionSelector,
-    TextQuoteSelector
-)
 from rdf_persistence.collaboration.domain.generated.rp_workflow import (
     Assignment,
     Transition,
@@ -98,6 +88,16 @@ from rdf_persistence.core.domain.generated.rp_core import (
     RpAnnotation,
     UniqueScope,
     WritesKind
+)
+from rdf_persistence.discussion.domain.generated.rp_discussion import (
+    Anchor,
+    Comment,
+    Motivation,
+    PostComment,
+    PostReply,
+    Selector,
+    TextPositionSelector,
+    TextQuoteSelector
 )
 from rdf_persistence.persistence.services.generated.rp_persistence_services import (
     AggregateHead,

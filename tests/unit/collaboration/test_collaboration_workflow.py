@@ -15,7 +15,6 @@ from rdflib import RDF, XSD, Graph, URIRef
 from rdf_persistence import Action
 from rdf_persistence.access.services.access import AccessRules
 from rdf_persistence.access.services.policy_file import load_role_definitions
-from rdf_persistence.collaboration.domain.generated.rp_discussion import Motivation
 from rdf_persistence.collaboration.domain.generated.rp_workflow import Transition
 from rdf_persistence.core.domain.exceptions import (
     Conflict,
@@ -23,6 +22,7 @@ from rdf_persistence.core.domain.exceptions import (
     InvalidBody,
     NotFound,
 )
+from rdf_persistence.discussion.domain.generated.rp_discussion import Motivation
 from rdf_persistence.schema.services import vocabulary as v
 from rdf_persistence.schema.services.schema import load_schema
 from rdf_persistence.testkit import FakeStore, assert_isomorphic

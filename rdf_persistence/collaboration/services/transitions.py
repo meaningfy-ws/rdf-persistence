@@ -19,7 +19,6 @@ from rdf_persistence.access.domain.generated.rp_access import Action
 from rdf_persistence.access.domain.relations import relations_for
 from rdf_persistence.access.services.policy import AccessPolicy
 from rdf_persistence.access.services.relations import relations_to
-from rdf_persistence.collaboration.domain.generated.rp_discussion import Comment, Motivation
 from rdf_persistence.collaboration.domain.generated.rp_workflow import (
     Transition,
     Workflow,
@@ -35,6 +34,7 @@ from rdf_persistence.collaboration.services.workflows import Workflows, workflow
 from rdf_persistence.core.domain.exceptions import Conflict, Forbidden, InvalidBody, NotFound
 from rdf_persistence.core.domain.sparql import Triple
 from rdf_persistence.core.services.yaml_files import SHOWN
+from rdf_persistence.discussion.domain.generated.rp_discussion import Comment, Motivation
 from rdf_persistence.iris.services.iris import Iris
 from rdf_persistence.persistence.services.mapper import Mapper
 from rdf_persistence.persistence.services.session import Session

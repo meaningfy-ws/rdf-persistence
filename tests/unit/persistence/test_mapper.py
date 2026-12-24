@@ -18,8 +18,8 @@ from rdf_persistence.collaboration.domain.generated.rp_collections import (
     MembershipRule,
     SlotEquality,
 )
-from rdf_persistence.collaboration.domain.generated.rp_discussion import Comment, Motivation
 from rdf_persistence.collaboration.domain.generated.rp_workflow import Transition, Workflow
+from rdf_persistence.discussion.domain.generated.rp_discussion import Comment, Motivation
 from rdf_persistence.iris.domain.layout import graph_iri
 from rdf_persistence.iris.services.iris import DEFAULT_IRIS
 from rdf_persistence.persistence.services.generated.settings.rp_persistence_settings import (

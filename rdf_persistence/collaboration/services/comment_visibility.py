@@ -3,7 +3,7 @@
 from collections.abc import Iterable
 from collections.abc import Set as AbstractSet
 
-from rdf_persistence.collaboration.domain.generated.rp_discussion import Comment
+from rdf_persistence.discussion.domain.generated.rp_discussion import Comment
 from rdf_persistence.provenance.services.activity_reads import moment_of
 
 

@@ -58,7 +58,7 @@ test for the theme in `test_theme_contracts.py` (INV-3).
 
 ## 2. Stage 2: `discussion`, then `workflow`
 
-- [ ] 2.1 Register `discussion` and generate `rp_discussion` in it · D-4 · DEC-2
+- [x] 2.1 Register `discussion` and generate `rp_discussion` in it · D-4 · DEC-2
   Files: `rp/discussion/` (new); registration; `rp_discussion.yaml`, `rp_collaboration.yaml`,
   `pyproject.toml`; importers of `c.domain.generated`: `rp/__init__.py`,
   `api/entrypoints/{thread_routes,kit_wiring}.py`, `c/services/{collaboration,comment_checks,
@@ -161,7 +161,7 @@ test for the theme in `test_theme_contracts.py` (INV-3).
 
 ## Roadmap
 
-- [x] 1.1 · [x] 1.2 · [x] 1.3 · [x] 1.4 · [ ] 2.1 · [ ] 2.2 · [ ] 2.3 · [ ] 2.4 · [ ] 2.5 · [ ] 2.6 · [ ] 3.1 · [ ] 3.2 · [ ] 3.3
+- [x] 1.1 · [x] 1.2 · [x] 1.3 · [x] 1.4 · [x] 2.1 · [ ] 2.2 · [ ] 2.3 · [ ] 2.4 · [ ] 2.5 · [ ] 2.6 · [ ] 3.1 · [ ] 3.2 · [ ] 3.3
 
 ## Verification
 

@@ -19,7 +19,7 @@
     },
     {
       "path": "rdf_persistence/model/rp_collaboration.yaml",
-      "sha256": "68960be346c4ade9e7eccc615de7166567e21216c7c283fffccd31824a881062"
+      "sha256": "4f0a27023cefaf8449695728093b2a2915c3dc6a474a8b004ceb55d6828d9e81"
     },
     {
       "path": "rdf_persistence/model/rp_collections.yaml",
@@ -31,7 +31,7 @@
     },
     {
       "path": "rdf_persistence/model/rp_discussion.yaml",
-      "sha256": "9c6f9b1f5eb5bcccbcc5946e610899c3a202b7f6cf21ec43b27ebfc8f6996fec"
+      "sha256": "a16039d62279f1459e50151cea2e328161fe2747bb09ab70352970875ee0e785"
     },
     {
       "path": "rdf_persistence/model/rp_provenance.yaml",
@@ -809,7 +809,7 @@
   "outputs": [
     {
       "path": "rdf_persistence/collaboration/domain/generated/Activity.frame.jsonld",
-      "sha256": "ebf79de93f2b303e62e5b9d1dae22c84a35fe4e4fd673d41fe42693990922511"
+      "sha256": "217feb3fa74098821fe244fc4710724d8ca2d38b98fb10849047737ca6eefac7"
     },
     {
       "path": "rdf_persistence/collaboration/domain/generated/Add.frame.jsonld",
@@ -854,10 +854,6 @@
     {
       "path": "rdf_persistence/collaboration/domain/generated/rp_collections.py",
       "sha256": "b69434618ed8a833e6368a6bb4089abe05807232b5a7173fd6228a7823d62ddc"
-    },
-    {
-      "path": "rdf_persistence/collaboration/domain/generated/rp_discussion.py",
-      "sha256": "611ce76630f548509427da1e62b4eda974a1bddec57cefc7e5c4ee536eb8ac0b"
     },
     {
       "path": "rdf_persistence/collaboration/domain/generated/rp_workflow.py",

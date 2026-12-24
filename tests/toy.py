@@ -26,10 +26,10 @@ from rdf_persistence import (
 from rdf_persistence.access.domain.generated import rp_access
 from rdf_persistence.collaboration.domain.generated import (
     rp_collections,
-    rp_discussion,
     rp_workflow,
 )
 from rdf_persistence.core.domain.generated import rp_core
+from rdf_persistence.discussion.domain.generated import rp_discussion
 from rdf_persistence.files.domain.generated import rp_files
 from rdf_persistence.iris.domain.layout import graph_iri
 from rdf_persistence.persistence.services.generated.settings.rp_persistence_settings import (

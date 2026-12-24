@@ -38,6 +38,7 @@ containers =
     rdf_persistence.access
     rdf_persistence.tenancy
     rdf_persistence.events
+    rdf_persistence.discussion
     rdf_persistence.prefixes
     rdf_persistence.collaboration
     rdf_persistence.messaging
@@ -57,6 +58,7 @@ layers =
     rdf_persistence.messaging
     rdf_persistence.collaboration | rdf_persistence.events
     rdf_persistence.prefixes
+    rdf_persistence.discussion
     rdf_persistence.tenancy
     rdf_persistence.access | rdf_persistence.migrations
     rdf_persistence.persistence
@@ -916,6 +918,7 @@ forbidden_modules =
     rdf_persistence.persistence.services
     rdf_persistence.collaboration.services
     rdf_persistence.prefixes.services
+    rdf_persistence.discussion.services
     rdf_persistence.tenancy.services
     rdf_persistence.files
 allow_indirect_imports = True

@@ -35,7 +35,7 @@
     },
     {
       "path": "rdf_persistence/model/rp_discussion.yaml",
-      "sha256": "9c6f9b1f5eb5bcccbcc5946e610899c3a202b7f6cf21ec43b27ebfc8f6996fec"
+      "sha256": "a16039d62279f1459e50151cea2e328161fe2747bb09ab70352970875ee0e785"
     },
     {
       "path": "rdf_persistence/model/rp_files.yaml",

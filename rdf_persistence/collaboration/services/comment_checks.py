@@ -6,15 +6,15 @@ from linkml_runtime.utils.schemaview import SchemaView
 from rdflib import RDF, Graph, Literal, URIRef
 
 from rdf_persistence.access.services.policy import AccessPolicy
-from rdf_persistence.collaboration.domain.generated.rp_discussion import (
+from rdf_persistence.core.domain.exceptions import InvalidBody, InvalidIri, NotFound, UnknownRole
+from rdf_persistence.core.domain.sparql import Triple
+from rdf_persistence.discussion.domain.generated.rp_discussion import (
     Anchor,
     Comment,
     PostComment,
     TextPositionSelector,
     TextQuoteSelector,
 )
-from rdf_persistence.core.domain.exceptions import InvalidBody, InvalidIri, NotFound, UnknownRole
-from rdf_persistence.core.domain.sparql import Triple
 from rdf_persistence.iris.domain.layout import graph_iri, is_skolem_of
 from rdf_persistence.persistence.services.session import Session
 from rdf_persistence.persistence.services.transaction import Transaction

@@ -22,15 +22,6 @@ from rdf_persistence import Action, generated_models
 from rdf_persistence.access.services.access import AccessRules
 from rdf_persistence.access.services.policy import AccessPolicy
 from rdf_persistence.access.services.policy_file import load_role_definitions
-from rdf_persistence.collaboration.domain.generated.rp_discussion import (
-    Anchor,
-    Comment,
-    Motivation,
-    PostComment,
-    PostReply,
-    TextPositionSelector,
-    TextQuoteSelector,
-)
 from rdf_persistence.collaboration.services.aggregate_validators import DeleteValidators
 from rdf_persistence.collaboration.services.collaboration import Collaboration
 from rdf_persistence.collaboration.services.discussion import dependent_records
@@ -45,6 +36,15 @@ from rdf_persistence.core.domain.exceptions import (
     UnknownRole,
 )
 from rdf_persistence.core.domain.generated.rp_core import Principal
+from rdf_persistence.discussion.domain.generated.rp_discussion import (
+    Anchor,
+    Comment,
+    Motivation,
+    PostComment,
+    PostReply,
+    TextPositionSelector,
+    TextQuoteSelector,
+)
 from rdf_persistence.iris.services.iris import DEFAULT_IRIS
 from rdf_persistence.persistence.services.listing import Listings
 from rdf_persistence.persistence.services.session import Session

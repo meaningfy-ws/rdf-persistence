@@ -10,8 +10,8 @@ from collections.abc import Mapping
 from linkml_runtime.utils.schemaview import SchemaView
 from pydantic import ValidationError
 
-from rdf_persistence.collaboration.domain.generated.rp_discussion import Comment
 from rdf_persistence.core.domain.exceptions import InvalidBody
+from rdf_persistence.discussion.domain.generated.rp_discussion import Comment
 from rdf_persistence.persistence.services.generated_models import GeneratedModels
 from rdf_persistence.schema.services.schema_families import extension_of
 
