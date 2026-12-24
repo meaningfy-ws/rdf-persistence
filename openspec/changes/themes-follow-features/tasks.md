@@ -139,7 +139,7 @@ test for the theme in `test_theme_contracts.py` (INV-3).
   Keep: bodies. Done when: scenario "a feature module's old path" passes for
   `reference_collections`.
   impact: `ReferenceCollections` CRITICAL (fan-in, DEC-6), 9 direct.
-- [ ] 3.3 Move the collection tests and close the docs · D-4 · small 0
+- [x] 3.3 Move the collection tests and close the docs · D-4 · small 0
   Files: `tests/unit/collaboration/test_{collaboration_cascade,collaboration_collections,
   collaboration_collections_adversarial,collaboration_nested_reads,collaboration_nesting,
   collaboration_nesting_adversarial,collaboration_nesting_cycles,collection_class,
@@ -161,7 +161,7 @@ test for the theme in `test_theme_contracts.py` (INV-3).
 
 ## Roadmap
 
-- [x] 1.1 · [x] 1.2 · [x] 1.3 · [x] 1.4 · [x] 2.1 · [x] 2.2 · [x] 2.3 · [x] 2.4 · [x] 2.5 · [x] 2.6 · [x] 3.1 · [x] 3.2 · [ ] 3.3
+- [x] 1.1 · [x] 1.2 · [x] 1.3 · [x] 1.4 · [x] 2.1 · [x] 2.2 · [x] 2.3 · [x] 2.4 · [x] 2.5 · [x] 2.6 · [x] 3.1 · [x] 3.2 · [x] 3.3
 
 ## Verification
 

@@ -338,6 +338,11 @@ def test_a_created_row_is_required_once_its_theme_is_on(tmp_path, core_on):
 @pytest.mark.spec(
     "rp-package-boundaries", "The public names survive the move, the old deep paths do not"
 )
+@pytest.mark.spec(
+    "rp-package-boundaries",
+    "Each collaboration feature has a theme of its own",
+    "a feature module's old path",
+)
 @pytest.mark.parametrize(
     "module",
     [
