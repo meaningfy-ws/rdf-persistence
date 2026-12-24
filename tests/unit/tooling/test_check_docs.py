@@ -419,6 +419,174 @@ def test_a_broken_link_in_the_nav_is_reported(tmp_path, monkeypatch):
     assert "nav.adoc" in errors[0], "the nav is named"
 
 
+_R = "docs/modules/ROOT/"
+_A = "architecture/modules/architecture/"
+_COVERS = "The docs checks cover the architecture module"
+_HEADER = "= P\n:page-quadrant: reference\n:page-checked: 2026-01-01\n\n"
+_LINK = {_R + "pages/a.adoc": "xref:architecture:index.adoc#here[x]\n"}
+_INCLUDE = {_A + "pages/index.adoc": "include::partial$p.adoc[]\n"}
+
+
+def _judge_two_modules(tmp_path, monkeypatch, check: str, files: dict, expected: list[str]):
+    """Run `check` on a tmp tree holding `files`: no error, or one naming every `expected` part."""
+    monkeypatch.setattr(check_docs, "ROOT", tmp_path)
+    monkeypatch.setattr(check_docs, "MODULE", tmp_path / _R)
+    site = {"docs/antora-playbook.yml": "idprefix: ''\nidseparator: '-'\n", _R + "nav.adoc": ""}
+    for path, text in (site | files).items():
+        (tmp_path / path).parent.mkdir(parents=True, exist_ok=True)
+        (tmp_path / path).write_text(text)
+
+    errors = getattr(check_docs, check)()
+
+    assert len(errors) == bool(expected), errors
+    assert all(fragment in errors[0] for fragment in expected), errors
+
+
+@pytest.mark.spec("rp-developer-checks", _COVERS, "a broken anchor across modules")
+@pytest.mark.parametrize(
+    ("target", "expected"),
+    [
+        (
+            "[#here]\n== H\n\nxref:ROOT:a.adoc[] xref:d/b.adoc[]\n",
+            [],
+        ),
+        ("= I\n", ["a.adoc", "architecture:index.adoc#here"]),
+    ],
+    ids=["anchors across modules", "broken anchor"],
+)
+def test_a_link_into_the_architecture_module_needs_its_anchor(
+    tmp_path, monkeypatch, target, expected
+):
+    files = _LINK | {
+        _A + "pages/index.adoc": target,
+        _A + "pages/d/b.adoc": "xref:ROOT:a.adoc[]\n",
+    }
+
+    _judge_two_modules(tmp_path, monkeypatch, "check_links", files, expected)
+
+
+@pytest.mark.spec("rp-developer-checks", _COVERS, "a consumer term in the architecture module")
+@pytest.mark.parametrize(
+    ("text", "expected"),
+    [(f"see the {_TERM} adapter", [_A + "pages/index.adoc", _TERM]), ("a toy library", [])],
+    ids=["consumer term", "no consumer term"],
+)
+def test_the_architecture_module_names_no_consumer(tmp_path, monkeypatch, text, expected):
+    files = {_A + "pages/index.adoc": text}
+
+    _judge_two_modules(tmp_path, monkeypatch, "check_forbidden_terms", files, expected)
+
+
+@pytest.mark.spec("rp-developer-checks", _COVERS, "a consumer term in the architecture module")
+@pytest.mark.parametrize(
+    ("row", "expected"),
+    [(f"D-1,{_TERM}", [_A + "examples/risks.csv:2", _TERM]), ("D-1,a toy library", [])],
+    ids=["consumer term", "no consumer term"],
+)
+def test_the_record_tables_name_no_consumer(tmp_path, monkeypatch, row, expected):
+    files = {_A + "examples/risks.csv": f"id,text\n{row}\n"}
+
+    _judge_two_modules(tmp_path, monkeypatch, "check_forbidden_terms", files, expected)
+
+
+@pytest.mark.spec("rp-developer-checks", _COVERS)
+@pytest.mark.parametrize(
+    ("check", "files", "expected"),
+    [
+        pytest.param(
+            "check_links",
+            {
+                _R + "pages/a.adoc": "xref:old/x.adoc[x]\n",
+                # its own unprefixed link stays within the module
+                _A + "pages/d/x.adoc": "= X\n:page-aliases: ROOT:old/x.adoc\n\nxref:d/x.adoc[]\n",
+            },
+            [],
+            id="alias of a moved page",
+        ),
+        pytest.param(
+            "check_page_tags",
+            {_A + "pages/index.adoc": "= I\n:page-checked: 2026-01-01\n"},
+            ["architecture:index.adoc", "page-quadrant"],
+            id="no quadrant",
+        ),
+        pytest.param(
+            "check_page_tags", {_A + "pages/index.adoc": _HEADER}, [], id="quadrant stated"
+        ),
+        pytest.param(
+            "check_nav",
+            {_A + "pages/index.adoc": "= I\n"},
+            ["page not in nav: architecture:index.adoc"],
+            id="not in nav",
+        ),
+        pytest.param(
+            "check_nav",
+            {
+                _A + "pages/index.adoc": "= I\n",
+                _R + "nav.adoc": "* xref:architecture:index.adoc[I]\n",
+            },
+            [],
+            id="in nav",
+        ),
+        pytest.param(
+            "check_includes",
+            _INCLUDE | {_R + "partials/p.adoc": "x\n"},
+            ["architecture:index.adoc", "partial$p.adoc"],
+            id="include only another module has",
+        ),
+        pytest.param(
+            "check_includes", _INCLUDE | {_A + "partials/p.adoc": "x\n"}, [], id="own include"
+        ),
+        pytest.param(
+            "check_partials_used",
+            _INCLUDE | {_A + "partials/p.adoc": "x\n"},
+            [],
+            id="partial used",
+        ),
+        pytest.param(
+            "check_partials_used",
+            {_A + "partials/p.adoc": "x\n"},
+            ["architecture:partials/p.adoc"],
+            id="partial unused",
+        ),
+    ],
+)
+def test_the_checks_cover_the_architecture_module(tmp_path, monkeypatch, check, files, expected):
+    _judge_two_modules(tmp_path, monkeypatch, check, files, expected)
+
+
+@pytest.mark.spec("rp-developer-checks", _COVERS)
+@pytest.mark.parametrize(
+    ("link", "expected"),
+    [
+        ("xref:ROOT:a.adoc#here[x]", []),
+        ("xref:ROOT:a.adoc#gone[x]", ["architecture:index.adoc", "a.adoc#gone"]),
+        # a moved page that kept its old unprefixed link must not be satisfied by ROOT's page
+        ("xref:a.adoc[x]", ["architecture:index.adoc", "architecture:a.adoc"]),
+    ],
+    ids=["prefixed", "broken anchor", "unprefixed stays in its module"],
+)
+def test_a_link_out_of_the_architecture_module_is_resolved(tmp_path, monkeypatch, link, expected):
+    files = {_R + "pages/a.adoc": "[#here]\n== H\n", _A + "pages/index.adoc": f"{link}\n"}
+
+    _judge_two_modules(tmp_path, monkeypatch, "check_links", files, expected)
+
+
+@pytest.mark.spec("rp-developer-checks", _COVERS)
+def test_mermaid_markdown_holds_the_architecture_modules_diagrams(tmp_path, monkeypatch):
+    monkeypatch.setattr(check_docs, "MODULE", tmp_path / _R)
+    files = {
+        _A + "pages/index.adoc": "[mermaid]\n....\ninclude::partial$m.mmd[]\n....\n",
+        _A + "partials/m.mmd": "classDiagram\n",
+    }
+    for path, text in files.items():
+        (tmp_path / path).parent.mkdir(parents=True)
+        (tmp_path / path).write_text(text)
+
+    markdown = check_docs.mermaid_markdown()
+
+    assert "```mermaid\nclassDiagram\n```" in markdown, "the diagram, from the module's own partial"
+
+
 def _specs(tmp_path, monkeypatch, files: dict[str, str]) -> Path:
     """A tmp repo: `files` (path from the root -> text); the specs root is openspec/specs."""
     monkeypatch.setattr(check_docs, "ROOT", tmp_path)
