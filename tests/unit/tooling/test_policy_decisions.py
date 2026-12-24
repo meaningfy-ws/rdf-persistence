@@ -26,14 +26,14 @@ VERB_CALL = re.compile(r"\.(within_ceiling|prohibits)\(")
 # ((path, enclosing function): reason).
 ALLOWED_VERB_CALLS = {
     (
-        "rdf_persistence/collaboration/services/assignments.py",
+        "rdf_persistence/workflow/services/assignments.py",
         "assign",
     ): (
         "assign checks the version and the body between its Prohibition and its ceiling; "
         "decide_verb up front would turn a Conflict or InvalidBody into a Forbidden for an agent"
     ),
     (
-        "rdf_persistence/collaboration/services/assignments.py",
+        "rdf_persistence/workflow/services/assignments.py",
         "_require_authority",
     ): "the ceiling check of assign's authority step, after the same version and body checks",
 }

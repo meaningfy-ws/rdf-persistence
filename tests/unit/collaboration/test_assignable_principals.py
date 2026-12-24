@@ -7,8 +7,8 @@ from rdf_persistence.access.adapters.generated.callers.rp_access_callers import 
 from rdf_persistence.access.domain.generated.rp_access import Action, Grant, Prohibition
 from rdf_persistence.access.domain.generated.rp_tenancy import TenantState
 from rdf_persistence.access.services.policy import AccessPolicy
-from rdf_persistence.collaboration.services.assignments import assignable_principals
-from rdf_persistence.collaboration.services.generated.rp_collaboration_services import Assignable
+from rdf_persistence.workflow.services.assignments import assignable_principals
+from rdf_persistence.workflow.services.generated.rp_workflow_services import Assignable
 from tests.toy import ROLES
 
 REQUIREMENT = "A tenant lists the principals who may be assigned"

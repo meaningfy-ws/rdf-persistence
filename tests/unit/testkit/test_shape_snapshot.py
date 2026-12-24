@@ -66,6 +66,10 @@ PREFIXES = (
     ROOT / "rdf_persistence" / "model" / "technical" / "prefixes" / "rp_prefixes_services.yaml"
 )
 PREFIXES_PACKAGE = "rdf_persistence.prefixes.services.generated"
+WORKFLOW = (
+    ROOT / "rdf_persistence" / "model" / "technical" / "workflow" / "rp_workflow_services.yaml"
+)
+WORKFLOW_PACKAGE = "rdf_persistence.workflow.services.generated"
 TESTKIT_PACKAGE = "rdf_persistence.testkit.generated"
 REFRESH = "RP_REFRESH_SNAPSHOT"
 
@@ -109,6 +113,7 @@ def test_the_current_shapes_equal_the_reviewed_snapshot() -> None:
             EVENTS,
             COLLABORATION,
             PREFIXES,
+            WORKFLOW,
             SERVICE,
             TOY,
         ]
@@ -256,6 +261,7 @@ def test_snapshot_diff_describes_each_kind_of_change(
         pytest.param(EVENTS, EVENTS_PACKAGE, id="events"),
         pytest.param(COLLABORATION, COLLABORATION_PACKAGE, id="collaboration"),
         pytest.param(PREFIXES, PREFIXES_PACKAGE, id="prefixes"),
+        pytest.param(WORKFLOW, WORKFLOW_PACKAGE, id="workflow"),
         pytest.param(SERVICE, SERVICE_PACKAGE, id="service"),
         pytest.param(TESTKIT, TESTKIT_PACKAGE, id="testkit"),
     ],

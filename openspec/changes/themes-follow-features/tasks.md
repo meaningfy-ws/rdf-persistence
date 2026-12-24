@@ -90,7 +90,7 @@ test for the theme in `test_theme_contracts.py` (INV-3).
   Steps: D-4 step 2, its order matters here: the generator imports `rp_workflow`.
   Done when: `rp_workflow`'s classes import from `rp/workflow/domain/generated/` (scenario "a
   feature's domain module").
-- [ ] 2.5 Move the workflow modules and `Assignable` · D-1 · D-8 · DEC-6 · after 2.2, 2.4
+- [x] 2.5 Move the workflow modules and `Assignable` · D-1 · D-8 · DEC-6 · after 2.2, 2.4
   Files: the seven `workflow` modules of D-1 → `rp/workflow/services/`;
   `technical/workflow/rp_workflow_services.yaml` (new), `rp_collaboration_services.yaml`,
   `pyproject.toml`, `schema.py`; importers `rp/__init__.py`,
@@ -161,7 +161,7 @@ test for the theme in `test_theme_contracts.py` (INV-3).
 
 ## Roadmap
 
-- [x] 1.1 · [x] 1.2 · [x] 1.3 · [x] 1.4 · [x] 2.1 · [x] 2.2 · [x] 2.3 · [x] 2.4 · [ ] 2.5 · [ ] 2.6 · [ ] 3.1 · [ ] 3.2 · [ ] 3.3
+- [x] 1.1 · [x] 1.2 · [x] 1.3 · [x] 1.4 · [x] 2.1 · [x] 2.2 · [x] 2.3 · [x] 2.4 · [x] 2.5 · [ ] 2.6 · [ ] 3.1 · [ ] 3.2 · [ ] 3.3
 
 ## Verification
 

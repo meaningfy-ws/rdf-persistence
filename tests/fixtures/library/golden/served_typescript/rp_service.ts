@@ -637,14 +637,6 @@ export interface History {
   history_next_offset?: number;
 }
 
-/** A principal who may be assigned in a tenant, with the sorted names of its roles on the tenant; empty for a principal that holds none by role. */
-export interface Assignable {
-  /** The IRI of the principal who may be assigned. */
-  assignable_principal: string;
-  /** The sorted names of the roles the principal holds on the tenant. */
-  assignable_roles?: string[];
-}
-
 /** One prefix declaration of the tenant as the service answers it: its IRI, its id in its path (where a client replaces or deletes it), the prefix, the namespace and the version to send back in If-Match (tenant-prefix-registry D-2). */
 export interface PrefixEntry {
   /** The IRI that identifies the object. */
@@ -663,6 +655,14 @@ export interface PrefixEntry {
 export interface PrefixList {
   /** The prefix entries of a tenant. */
   entries: PrefixEntry[];
+}
+
+/** A principal who may be assigned in a tenant, with the sorted names of its roles on the tenant; empty for a principal that holds none by role. */
+export interface Assignable {
+  /** The IRI of the principal who may be assigned. */
+  assignable_principal: string;
+  /** The sorted names of the roles the principal holds on the tenant. */
+  assignable_roles?: string[];
 }
 
 /** The body that creates a tenant, its label and the slots of the tenant's root object. */

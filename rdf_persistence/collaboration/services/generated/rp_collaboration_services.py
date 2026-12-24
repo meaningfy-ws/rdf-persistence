@@ -94,16 +94,9 @@ class History(ConfiguredBaseModel):
     history_next_offset: _Optional[int] = _Field(default=None, title="History next offset", description="The offset of the next page of the history; absent when the page was not filled.", ge=1)
 
 
-class Assignable(ConfiguredBaseModel):
-    "A principal who may be assigned in a tenant, with the sorted names of its roles on the tenant; empty for a principal that holds none by role."
-    assignable_principal: str = _Field(default=..., title="Assignable principal", description="The IRI of the principal who may be assigned.")
-    assignable_roles: _Optional[list[str]] = _Field(default=None, title="Assignable roles", description="The sorted names of the roles the principal holds on the tenant.")
-
-
 # Model rebuild
 # see https://pydantic-docs.helpmanual.io/usage/models/#rebuilding-a-model
 Referrer.model_rebuild()
 ReferrerList.model_rebuild()
 MemberList.model_rebuild()
 History.model_rebuild()
-Assignable.model_rebuild()

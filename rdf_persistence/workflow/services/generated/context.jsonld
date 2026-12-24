@@ -1,0 +1,22 @@
+{
+   "@context": {
+      "xsd": "http://www.w3.org/2001/XMLSchema#",
+      "linkml": "https://w3id.org/linkml/",
+      "rp": "https://meaningfy.ws/ns/rdf-persistence#",
+      "schema": "http://schema.org/",
+      "shex": "http://www.w3.org/ns/shex#",
+      "@vocab": "https://meaningfy.ws/ns/rdf-persistence#",
+      "assignable_principal": {
+         "@id": "assignablePrincipal"
+      },
+      "assignable_roles": {
+         "@container": "@set",
+         "@id": "assignableRole"
+      },
+      "@version": 1.1,
+      "type": "@type",
+      "Assignable": {
+         "@id": "Assignable"
+      }
+   }
+}

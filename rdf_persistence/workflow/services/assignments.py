@@ -19,18 +19,6 @@ from rdf_persistence.access.adapters.generated.callers.rp_access_callers import 
 )
 from rdf_persistence.access.domain.generated.rp_access import Action
 from rdf_persistence.access.services.policy import AccessPolicy
-from rdf_persistence.collaboration.services.assignee_release import (
-    AssigneeRelease,
-    assignment_record,
-)
-from rdf_persistence.collaboration.services.generated.rp_collaboration_services import Assignable
-from rdf_persistence.collaboration.services.workflow_states import (
-    assignees_of,
-    current_state,
-    state_iri,
-    with_root_values,
-)
-from rdf_persistence.collaboration.services.workflows import Workflows, workflow_of
 from rdf_persistence.core.domain.exceptions import Conflict, Forbidden, InvalidBody, NotFound
 from rdf_persistence.core.domain.sparql import Triple, is_absolute_iri
 from rdf_persistence.core.services.yaml_files import SHOWN
@@ -41,6 +29,18 @@ from rdf_persistence.persistence.services.write_request import changed_text
 from rdf_persistence.provenance.services.activity_reads import activities_about
 from rdf_persistence.schema.services import vocabulary as v
 from rdf_persistence.workflow.domain.generated.rp_workflow import Assignment, Workflow
+from rdf_persistence.workflow.services.assignee_release import (
+    AssigneeRelease,
+    assignment_record,
+)
+from rdf_persistence.workflow.services.generated.rp_workflow_services import Assignable
+from rdf_persistence.workflow.services.workflow_states import (
+    assignees_of,
+    current_state,
+    state_iri,
+    with_root_values,
+)
+from rdf_persistence.workflow.services.workflows import Workflows, workflow_of
 
 log = logging.getLogger(__name__)
 

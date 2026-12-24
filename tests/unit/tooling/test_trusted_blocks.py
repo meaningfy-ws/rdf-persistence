@@ -18,11 +18,11 @@ PACKAGE = REPO / "rdf_persistence"
 ALLOWED = (
     "access/services/guard.py",
     "persistence/services/toolkit_writes.py",
-    "collaboration/services/assignments.py",
+    "workflow/services/assignments.py",
     "discussion/services/discussion.py",
     "collaboration/services/collection_reads.py",
     "collaboration/services/member_sources.py",  # the deep walk of the collections (D-2)
-    "collaboration/services/transitions.py",
+    "workflow/services/transitions.py",
     "collaboration/services/write_guards.py",
     "messaging/services/messagebus.py",
     "persistence/services/commit_request.py",

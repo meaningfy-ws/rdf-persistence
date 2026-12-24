@@ -18,9 +18,7 @@ from rdf_persistence import generated_models
 from rdf_persistence.access.adapters.generated.callers.rp_access_callers import CallerAccess
 from rdf_persistence.access.services.policy import AccessPolicy
 from rdf_persistence.collaboration.services.aggregate_validators import AggregateValidators
-from rdf_persistence.collaboration.services.assignments import Assignments
 from rdf_persistence.collaboration.services.rule_types import AggregateReader
-from rdf_persistence.collaboration.services.workflows import Workflows
 from rdf_persistence.collaboration.services.write_guards import WriteGuards
 from rdf_persistence.core.domain.exceptions import (
     DatabaseGone,
@@ -37,6 +35,8 @@ from rdf_persistence.persistence.services.listing import Listings
 from rdf_persistence.persistence.services.session import Session
 from rdf_persistence.testkit import FakeStore, fake_session
 from rdf_persistence.testkit.fakes import FAKE_DATABASE
+from rdf_persistence.workflow.services.assignments import Assignments
+from rdf_persistence.workflow.services.workflows import Workflows
 from tests.toy import (
     ADA,
     MODULES,

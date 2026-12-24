@@ -12,7 +12,6 @@ from rdf_persistence import Action, generated_models
 from rdf_persistence.access.domain.generated.rp_access import AgentCeiling, PolicyDocument
 from rdf_persistence.access.services.policy import AccessPolicy
 from rdf_persistence.collaboration.services.collaboration import Collaboration
-from rdf_persistence.collaboration.services.workflows import Workflows
 from rdf_persistence.collaboration.services.write_guards import WriteGuards
 from rdf_persistence.core.domain.exceptions import Conflict, Forbidden, InvalidBody, NotFound
 from rdf_persistence.core.domain.generated.rp_core import Principal
@@ -24,6 +23,7 @@ from rdf_persistence.schema.services import vocabulary as v
 from rdf_persistence.testkit import FakeStore, fake_session
 from rdf_persistence.testkit.fakes import FAKE_DATABASE
 from rdf_persistence.workflow.domain.generated.rp_workflow import Assignment, Transition
+from rdf_persistence.workflow.services.workflows import Workflows
 from tests.toy import (
     BOB,
     BOOK_CLASS,

@@ -6227,7 +6227,6 @@ tests/unit/package/test_theme_contracts.py::test_a_services_module_of_events_imp
 tests/unit/package/test_theme_contracts.py::test_a_turned_on_theme_missing_from_the_containers_is_found,requirement,rp-package-boundaries,Layers import downward only,,medium,marker
 tests/unit/package/test_theme_contracts.py::test_a_turned_on_theme_missing_from_the_ordered_layers_is_found,requirement,rp-package-boundaries,Themes import in one order,,medium,marker
 tests/unit/package/test_theme_contracts.py::test_an_api_services_module_importing_the_message_bus_breaks_its_contract,capability,rp-package-boundaries,,,high,marker
-tests/unit/package/test_theme_contracts.py::test_collaboration_importing_the_message_bus_breaks_the_theme_order,scenario,rp-package-boundaries,Themes import in one order,a theme imports one above it,high,marker
 tests/unit/package/test_theme_contracts.py::test_domain_pure_and_the_runtime_contract_cover_every_theme_domain,requirement,rp-package-boundaries,Layers import downward only,,medium,marker
 tests/unit/package/test_theme_contracts.py::test_events_importing_collaboration_breaks_the_theme_order,scenario,rp-package-boundaries,Themes import in one order,two themes of one rank,high,marker
 tests/unit/package/test_theme_contracts.py::test_files_importing_provenance_keeps_the_theme_order,scenario,rp-package-boundaries,Themes import in one order,files above provenance,high,marker
@@ -6245,6 +6244,7 @@ tests/unit/package/test_theme_contracts.py::test_the_test_control_parts_list_is_
 tests/unit/package/test_theme_contracts.py::test_the_testkit_fakes_parts_list_is_pinned,requirement,rp-package-boundaries,A theme module's concerns live in parts behind its face,,high,marker
 tests/unit/package/test_theme_contracts.py::test_the_theme_contracts_name_every_turned_on_theme,requirement,rp-package-boundaries,Layers import downward only,,medium,marker
 tests/unit/package/test_theme_contracts.py::test_the_themes_layered_list_is_pinned,requirement,rp-package-boundaries,Layers import downward only,,high,marker
+tests/unit/package/test_theme_contracts.py::test_workflow_importing_the_message_bus_breaks_the_theme_order,scenario,rp-package-boundaries,Themes import in one order,a theme imports one above it,high,marker
 tests/unit/package/test_theme_domain_targets.py::test_a_module_names_the_package_of_its_theme,requirement,rp-generation,Each domain module is generated in its theme,,high,marker
 tests/unit/package/test_theme_domain_targets.py::test_no_model_file_moved,requirement,rp-generation,Each domain module is generated in its theme,,medium,marker
 tests/unit/package/test_theme_domain_targets.py::test_the_collaboration_root_imports_its_one_module_and_nothing_else_of_the_model,requirement,rp-generation,Each domain module is generated in its theme,,high,marker

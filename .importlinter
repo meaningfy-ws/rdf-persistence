@@ -348,7 +348,7 @@ layers =
 exhaustive = true
 
 [importlinter:contract:collaboration-layers]
-name = the collaboration modules layer above the session: messagebus > collaboration > transitions | assignments | write_guards | referenced_removals > assignee_release > collection_guard > nesting_walk > reference_collections | workflows | referrer_naming > collection_cascade > collection_reads > access > session (PD-28, PD-32, review-floors PD-2, split-the-themes D-5)
+name = the collaboration modules layer above the session: messagebus > collaboration > write_guards | referenced_removals > collection_guard > nesting_walk > reference_collections | referrer_naming > collection_cascade > collection_reads > access > session (PD-28, PD-32, review-floors PD-2, split-the-themes D-5)
 ; access sits above session, not beside it: it reaches the session through the mapper (access -> mapper -> session).
 type = layers
 layers =
@@ -357,13 +357,10 @@ layers =
     rdf_persistence.collaboration.services.collaboration
     rdf_persistence.collaboration.services.referrer_reads
     rdf_persistence.collaboration.services.aggregate_activities
-    rdf_persistence.collaboration.services.transitions | rdf_persistence.collaboration.services.assignments | rdf_persistence.collaboration.services.write_guards | rdf_persistence.collaboration.services.referenced_removals
-    rdf_persistence.collaboration.services.assignee_release
+    rdf_persistence.collaboration.services.write_guards | rdf_persistence.collaboration.services.referenced_removals
     rdf_persistence.collaboration.services.collection_guard
     rdf_persistence.collaboration.services.nesting_walk
-    rdf_persistence.collaboration.services.reference_collections | rdf_persistence.collaboration.services.workflows | rdf_persistence.collaboration.services.referrer_naming
-    rdf_persistence.collaboration.services.workflow_guard | rdf_persistence.collaboration.services.workflow_checks
-    rdf_persistence.collaboration.services.workflow_states
+    rdf_persistence.collaboration.services.reference_collections | rdf_persistence.collaboration.services.referrer_naming
     rdf_persistence.collaboration.services.collection_cascade
     rdf_persistence.collaboration.services.collection_reads
     rdf_persistence.access.services.access
@@ -579,12 +576,14 @@ layers =
 exhaustive = false
 
 [importlinter:contract:workflow-parts]
-name = the workflows import the guard and the checks, these the stored states, never the other way (split-the-themes D-6)
+name = the transitions and the assignments import the release, this the workflows, these the guard and the checks, these the stored states, never the other way (split-the-themes D-6, themes-follow-features D-8)
 type = layers
 layers =
-    rdf_persistence.collaboration.services.workflows
-    rdf_persistence.collaboration.services.workflow_guard | rdf_persistence.collaboration.services.workflow_checks
-    rdf_persistence.collaboration.services.workflow_states
+    rdf_persistence.workflow.services.transitions | rdf_persistence.workflow.services.assignments
+    rdf_persistence.workflow.services.assignee_release
+    rdf_persistence.workflow.services.workflows
+    rdf_persistence.workflow.services.workflow_guard | rdf_persistence.workflow.services.workflow_checks
+    rdf_persistence.workflow.services.workflow_states
 exhaustive = false
 
 [importlinter:contract:schema-views-and-terms]

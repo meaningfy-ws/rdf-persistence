@@ -6,7 +6,7 @@ import pytest
 import yaml
 
 from rdf_persistence.access.services.policy_file import load_policy
-from rdf_persistence.collaboration.services.workflows import load_workflow
+from rdf_persistence.workflow.services.workflows import load_workflow
 
 from .toy_run import copy_toy, generate
 

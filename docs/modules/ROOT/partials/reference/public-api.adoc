@@ -148,8 +148,8 @@
 |<<api-SessionInvariants,`SessionInvariants`>> |persistence |class |What a session enforces that the schema decides: the keys across aggregates, the removal refusal, the records a remove drops and the links of dependence.
 |<<api-SlotEquality,`SlotEquality`>> |collaboration |class |One condition of a membership rule, a slot of the member class and the value it must equal.
 |<<api-SlotRule,`SlotRule`>> |access |class |Protects one slot of one class: the roles that may read it and the roles that may modify it.
-|<<api-state_iri,`state_iri`>> |collaboration |function |The IRI of the state named ``state``: the workflow's identifier, a slash and the name.
-|<<api-state_name,`state_name`>> |collaboration |function |The name of the state with IRI ``iri``, the inverse of ``state_iri``.
+|<<api-state_iri,`state_iri`>> |workflow |function |The IRI of the state named ``state``: the workflow's identifier, a slash and the name.
+|<<api-state_name,`state_name`>> |workflow |function |The name of the state with IRI ``iri``, the inverse of ``state_iri``.
 |<<api-Store,`Store`>> |persistence |class |A SPARQL 1.1 store with a Graph Store endpoint and dataset administration.
 |<<api-StoredDataInvalid,`StoredDataInvalid`>> |core |class |What the store holds cannot be decoded: a fault of the service or its data, never of the request.
 |<<api-StoredFile,`StoredFile`>> |files |class |A mixin for the current content of a kept file; the bytes live in the tenant's bucket under the file key.
@@ -181,7 +181,7 @@
 |<<api-Visibility,`Visibility`>> |access |class |What a listing may show one caller in one tenant, decided before it pages: whether the caller may read the tenant, and the graphs of the aggregates a Prohibition of read hides.
 |<<api-Work,`Work`>> |messaging |class |What a handler or an observer works with: ``session`` and ``unit_of_work()`` are the caller's checked session when the kit opened it with a guard.
 |<<api-Workflow,`Workflow`>> |workflow |class |The definition of a workflow, read from a file when the service starts and never stored: its name, its states, the state an aggregate starts in and the transitions between states.
-|<<api-Workflows,`Workflows`>> |collaboration |class |The workflows of a service, checked, and the class each one governs.
+|<<api-Workflows,`Workflows`>> |workflow |class |The workflows of a service, checked, and the class each one governs.
 |<<api-WorkflowTransition,`WorkflowTransition`>> |workflow |class |One transition of a workflow, from one state to another, with the roles that may make it.
 |<<api-WritesKind,`WritesKind`>> |core |class |How an aggregate root is written, the values of the rp_writes annotation.
 |<<api-WriteTransformer,`WriteTransformer`>> |collaboration |type alias |

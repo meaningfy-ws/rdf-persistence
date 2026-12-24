@@ -12,7 +12,6 @@ import pytest
 
 from rdf_persistence.access.services.guard import CallerGuard
 from rdf_persistence.access.services.policy import AccessPolicy
-from rdf_persistence.collaboration.services.assignments import Assignments
 from rdf_persistence.collaboration.services.collaboration import Collaboration
 from rdf_persistence.core.domain.exceptions import Forbidden
 from rdf_persistence.core.domain.generated.rp_core import Principal
@@ -26,6 +25,7 @@ from rdf_persistence.provenance.domain.generated.rp_provenance import Activity, 
 from rdf_persistence.schema.services import vocabulary as v
 from rdf_persistence.testkit import FakeStore, fake_session
 from rdf_persistence.testkit.fakes import FAKE_DATABASE
+from rdf_persistence.workflow.services.assignments import Assignments
 from tests.toy import ADA, TENANT, ShelveBooks, book_iri, caller, dune, toy_mapper
 from tests.unit.collaboration.assignees_world import (
     LIBRARIAN,

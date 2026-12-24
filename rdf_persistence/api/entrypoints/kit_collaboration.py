@@ -27,10 +27,10 @@ from rdf_persistence.api.entrypoints.generated.rp_api_entrypoints import (
     AssignablePrincipal,
     Authorised,
 )
-from rdf_persistence.collaboration.services.assignments import Assignments, assignable_principals
 from rdf_persistence.collaboration.services.collaboration import Collaboration
 from rdf_persistence.core.domain.generated.rp_core import Principal
 from rdf_persistence.persistence.services.scope_guard import ScopeGuard
+from rdf_persistence.workflow.services.assignments import Assignments, assignable_principals
 
 if TYPE_CHECKING:  # the kit builds this part, so it cannot be imported here at run time
     from rdf_persistence.api.entrypoints.kit import ServiceKit

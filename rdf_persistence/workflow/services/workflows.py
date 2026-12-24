@@ -14,20 +14,6 @@ from rdflib import RDF, Graph, URIRef
 from rdflib.term import Node
 
 from rdf_persistence.access.services.access import AccessRules
-from rdf_persistence.collaboration.services.workflow_checks import (
-    by_class,
-    by_iri,
-    by_name,
-    check,
-    require_same_workflows,
-)
-from rdf_persistence.collaboration.services.workflow_guard import (
-    SEVERAL,
-    Object,
-    added,
-    replaced,
-    values,
-)
 from rdf_persistence.core.domain.exceptions import (
     Forbidden,
     InvalidBody,
@@ -40,6 +26,20 @@ from rdf_persistence.core.services.yaml_files import problems_of, read_mapping, 
 from rdf_persistence.persistence.services.session import Session
 from rdf_persistence.schema.services import vocabulary as v
 from rdf_persistence.workflow.domain.generated.rp_workflow import Workflow
+from rdf_persistence.workflow.services.workflow_checks import (
+    by_class,
+    by_iri,
+    by_name,
+    check,
+    require_same_workflows,
+)
+from rdf_persistence.workflow.services.workflow_guard import (
+    SEVERAL,
+    Object,
+    added,
+    replaced,
+    values,
+)
 
 
 def load_workflow(path: Path) -> Workflow:

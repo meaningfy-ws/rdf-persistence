@@ -15,8 +15,6 @@ from rdf_persistence.collaboration.domain.generated.rp_collections import (
     SlotEquality,
 )
 from rdf_persistence.collaboration.services.collaboration import Collaboration
-from rdf_persistence.collaboration.services.workflow_states import state_iri
-from rdf_persistence.collaboration.services.workflows import Workflows, load_workflow
 from rdf_persistence.collaboration.services.write_guards import WriteGuards
 from rdf_persistence.core.domain.generated.rp_core import Principal
 from rdf_persistence.core.domain.sparql import fill, term
@@ -31,6 +29,8 @@ from rdf_persistence.schema.services import vocabulary as v
 from rdf_persistence.schema.services.schema import load_schema
 from rdf_persistence.testkit import FakeStore, fake_session
 from rdf_persistence.testkit.fakes import FAKE_DATABASE
+from rdf_persistence.workflow.services.workflow_states import state_iri
+from rdf_persistence.workflow.services.workflows import Workflows, load_workflow
 from tests.fixtures.library.domain.generated.books import Genre
 from tests.toy import (
     ADA,

@@ -7,17 +7,17 @@ import yaml
 from rdflib import RDF, Graph, Literal, URIRef
 
 from rdf_persistence import AccessRules, load_role_definitions
-from rdf_persistence.collaboration.services.workflow_states import (
+from rdf_persistence.core.domain.exceptions import InvalidBody, InvalidWorkflow
+from rdf_persistence.schema.services import vocabulary as v
+from rdf_persistence.schema.services.schema import load_schema
+from rdf_persistence.workflow.domain.generated.rp_workflow import WorkflowTransition
+from rdf_persistence.workflow.services.workflow_states import (
     assignees_of,
     state_iri,
     state_name,
     with_root_values,
 )
-from rdf_persistence.collaboration.services.workflows import Workflows, load_workflow, workflow_of
-from rdf_persistence.core.domain.exceptions import InvalidBody, InvalidWorkflow
-from rdf_persistence.schema.services import vocabulary as v
-from rdf_persistence.schema.services.schema import load_schema
-from rdf_persistence.workflow.domain.generated.rp_workflow import WorkflowTransition
+from rdf_persistence.workflow.services.workflows import Workflows, load_workflow, workflow_of
 from tests.toy import REVIEW_WORKFLOW, ROLES, TOY_SCHEMA
 from tests.toy_service import ToyService
 from tests.unit.collaboration.collaboration_data import copy_schema, edit

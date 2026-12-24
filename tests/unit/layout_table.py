@@ -279,6 +279,19 @@ LAYOUT: tuple[Move, ...] = (
         ),
     ),
     *_rows("workflow", "domain", created=("generated",)),
+    *_rows(
+        "workflow",
+        "services",
+        "workflows",
+        "transitions",
+        "assignments",
+        created=(
+            "workflow_states",  # split-the-themes D-6
+            "workflow_guard",  # split-the-themes D-6
+            "workflow_checks",  # split-the-themes D-6
+            "assignee_release",  # split-the-themes D-6
+        ),
+    ),
     *_rows("prefixes", "domain", created=("generated",)),
     *_rows("prefixes", "services", "prefixes"),
     *_rows("collaboration", "domain", created=("generated",)),
@@ -289,9 +302,6 @@ LAYOUT: tuple[Move, ...] = (
         "referrer_naming",
         "referenced_removals",
         "schema_sessions",
-        "workflows",
-        "transitions",
-        "assignments",
         "write_guards",
         "aggregate_validators",
         "rule_types",  # split-the-themes D-5
@@ -312,10 +322,6 @@ LAYOUT: tuple[Move, ...] = (
             "collection_check",  # enforcement-in-the-core 2.4, DD-31
             "collection_rules",  # enforcement-in-the-core 2.4, DD-31
             "file_reads",  # file-routes-per-class D-9
-            "workflow_states",  # split-the-themes D-6
-            "workflow_guard",  # split-the-themes D-6
-            "workflow_checks",  # split-the-themes D-6
-            "assignee_release",  # split-the-themes D-6
             "referrer_reads",  # split-the-themes D-6
             "aggregate_activities",  # model-extension D-6, D-20
         ),

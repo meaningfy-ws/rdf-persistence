@@ -388,13 +388,6 @@ if TYPE_CHECKING:  # what the lazy names are, for type checkers and editors
     from rdf_persistence.collaboration.services.schema_sessions import (
         schema_invariants as schema_invariants,
     )
-    from rdf_persistence.collaboration.services.workflow_states import (
-        state_iri as state_iri,
-    )
-    from rdf_persistence.collaboration.services.workflow_states import (
-        state_name as state_name,
-    )
-    from rdf_persistence.collaboration.services.workflows import Workflows as Workflows
     from rdf_persistence.core.adapters.generated.rp_core_adapters import (
         HttpSettings as HttpSettings,
     )
@@ -503,6 +496,13 @@ if TYPE_CHECKING:  # what the lazy names are, for type checkers and editors
         TenantSessionOptions as TenantSessionOptions,
     )
     from rdf_persistence.tenancy.services.tenant_sweep import sweep_tenant as sweep_tenant
+    from rdf_persistence.workflow.services.workflow_states import (
+        state_iri as state_iri,
+    )
+    from rdf_persistence.workflow.services.workflow_states import (
+        state_name as state_name,
+    )
+    from rdf_persistence.workflow.services.workflows import Workflows as Workflows
 
 _STDLIB = {"TYPE_CHECKING", "Any", "ModuleType", "import_module", "version"}
 # The eager names: what the imports above bound, less the standard library and the subpackages
@@ -521,6 +521,7 @@ _EVENTS_MODELS = "rdf_persistence.events.adapters.generated.rp_events_adapters"
 _EVENTS_SETTINGS_MODELS = "rdf_persistence.events.adapters.generated.settings.rp_events_settings"
 _COLLABORATION = "rdf_persistence.collaboration.services"
 _COLLABORATION_MODELS = f"{_COLLABORATION}.generated.rp_collaboration_services"
+_WORKFLOW = "rdf_persistence.workflow.services"
 _MESSAGING = "rdf_persistence.messaging.services"
 _API_ENTRYPOINTS = "rdf_persistence.api.entrypoints"
 _ACCESS = "rdf_persistence.access.services"
@@ -609,9 +610,9 @@ _LAZY_MODULES = {
     ),
     "SessionInvariants": f"{_PERSISTENCE}.session_scope",
     "TenantSessionOptions": f"{_TENANCY}.tenant_sessions",
-    "Workflows": f"{_COLLABORATION}.workflows",
-    "state_iri": f"{_COLLABORATION}.workflow_states",
-    "state_name": f"{_COLLABORATION}.workflow_states",
+    "Workflows": f"{_WORKFLOW}.workflows",
+    "state_iri": f"{_WORKFLOW}.workflow_states",
+    "state_name": f"{_WORKFLOW}.workflow_states",
     "aggregate_rules": f"{_COLLABORATION}.aggregate_validators",
     "delete_rules": f"{_COLLABORATION}.aggregate_validators",
     "MessageBus": f"{_MESSAGING}.messagebus",

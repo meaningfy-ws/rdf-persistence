@@ -48,7 +48,6 @@ from rdf_persistence.collaboration.services.rule_types import (
     WriteTransformer,
 )
 from rdf_persistence.collaboration.services.schema_sessions import schema_invariants
-from rdf_persistence.collaboration.services.workflows import Workflows
 from rdf_persistence.collaboration.services.write_guards import WriteGuards
 from rdf_persistence.core.domain.generated import rp_core
 from rdf_persistence.discussion.domain.generated import rp_discussion
@@ -87,6 +86,7 @@ from rdf_persistence.tenancy.services.tenancy import (
 )
 from rdf_persistence.tenancy.services.tenant_sessions import TenantSessionOptions
 from rdf_persistence.workflow.domain.generated import rp_workflow
+from rdf_persistence.workflow.services.workflows import Workflows
 
 
 def _policy_of(rules: AccessRules | AccessPolicy, iris: Iris, view: SchemaView) -> AccessPolicy:

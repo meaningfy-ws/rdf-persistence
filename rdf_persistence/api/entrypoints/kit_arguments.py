@@ -16,7 +16,6 @@ from rdf_persistence.access.services.policy_file import load_policy
 from rdf_persistence.api.entrypoints.generated.rp_api_entrypoints import Problem
 from rdf_persistence.collaboration.services.file_reads import FileReads
 from rdf_persistence.collaboration.services.rule_types import WriteTransformer
-from rdf_persistence.collaboration.services.workflows import Workflows
 from rdf_persistence.collaboration.services.write_transformers import WriteTransformers
 from rdf_persistence.core.adapters.generated.rp_core_adapters import LogContext
 from rdf_persistence.core.adapters.telemetry import log_extra
@@ -35,6 +34,7 @@ from rdf_persistence.schema.services.schema_families import (
     derived_slots,
     family,
 )
+from rdf_persistence.workflow.services.workflows import Workflows
 
 log = logging.getLogger(__name__)
 

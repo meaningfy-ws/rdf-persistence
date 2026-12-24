@@ -15,8 +15,6 @@ from rdf_persistence.access.adapters.generated.callers.rp_access_callers import 
 )
 from rdf_persistence.access.domain.generated.rp_access import Action
 from rdf_persistence.access.services.policy import AccessPolicy
-from rdf_persistence.collaboration.services.workflow_states import assignees_of
-from rdf_persistence.collaboration.services.workflows import Workflows
 from rdf_persistence.core.adapters.generated.rp_core_adapters import LogContext
 from rdf_persistence.core.adapters.telemetry import error_type, log_extra, traced
 from rdf_persistence.core.domain.exceptions import (
@@ -33,6 +31,8 @@ from rdf_persistence.persistence.services.session import Session
 from rdf_persistence.provenance.services.activity_reads import activity_record
 from rdf_persistence.schema.services import vocabulary as v
 from rdf_persistence.workflow.domain.generated.rp_workflow import Assignment
+from rdf_persistence.workflow.services.workflow_states import assignees_of
+from rdf_persistence.workflow.services.workflows import Workflows
 
 # what leaves one root in the release, with no retry (assignee-release-hardening D-4)
 _ROOT_REFUSALS = (

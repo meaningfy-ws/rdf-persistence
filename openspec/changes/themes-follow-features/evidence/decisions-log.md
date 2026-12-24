@@ -17,4 +17,6 @@
 - 2026-12-24 · D-2 · task 1.1 also repoints `member_sources.py` and `tests/feature/test_anchored_comments.py`, which its file list missed; stage 3 must place `member_sources.py`, which D-1 of the design does not list
 - 2026-12-24 · D-3 · tasks 1.2 to 1.4 were built in one child worktree and fast-forwarded into the stage branch, with no task PR; the stage PR shows every commit. Undo: none needed
 - 2026-12-24 · D-4 · findings below Critical are listed in [#1232](https://github.com/meaningfy-ws/rdf-persistence/issues/1232); the tester's three failing guard cases were deleted
+- 2026-12-24 · D-6 · stage 2 builds in the stage worktree, one builder at a time (the lead writes nothing meanwhile), so no child worktree per generating task. Undo: none needed
+- 2026-12-24 · D-7 · after 2.5 `Assignable` leaves the generated context and shapes of `api/entrypoints` and of the toy `services`, as `PrefixEntry` did in stage 1; the served OpenAPI, the TypeScript golden and the core artefacts are unchanged, so INV-2 holds. Undo: import `rp_workflow_services` in `rp_api_entrypoints.yaml`
 - 2026-12-24 · D-5 · the checker's one unmet item (two pages kept their old checked date) is met by finishing their whole-page check; its examples were checked by reading the code, not run. Undo: none needed

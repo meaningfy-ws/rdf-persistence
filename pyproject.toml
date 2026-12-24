@@ -270,6 +270,11 @@ package = "rdf_persistence.prefixes.services.generated"
 regenerate-command = "make generate"
 
 [[tool.rp-generate]]
+schema = "rdf_persistence/model/technical/workflow/rp_workflow_services.yaml"
+package = "rdf_persistence.workflow.services.generated"
+regenerate-command = "make generate"
+
+[[tool.rp-generate]]
 schema = "rdf_persistence/model/technical/collaboration/rp_collaboration_services.yaml"
 package = "rdf_persistence.collaboration.services.generated"
 regenerate-command = "make generate"

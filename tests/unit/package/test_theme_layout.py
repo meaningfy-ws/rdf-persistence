@@ -346,6 +346,13 @@ def test_a_created_row_is_required_once_its_theme_is_on(tmp_path, core_on):
         "comment_checks",
         "comment_fields",
         "comment_visibility",
+        "workflows",
+        "workflow_checks",
+        "workflow_guard",
+        "workflow_states",
+        "transitions",
+        "assignments",
+        "assignee_release",
     ],
 )
 def test_the_old_path_of_a_module_moved_out_of_collaboration_cannot_be_imported(module):

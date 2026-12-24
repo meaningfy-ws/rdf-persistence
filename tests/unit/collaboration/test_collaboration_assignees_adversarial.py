@@ -7,12 +7,12 @@ The helpers and fixtures are those of ``test_collaboration_assignees``.
 import pytest
 
 from rdf_persistence import Action, generated_models
-from rdf_persistence.collaboration.services.workflows import Workflows
 from rdf_persistence.collaboration.services.write_guards import WriteGuards
 from rdf_persistence.core.domain.exceptions import Forbidden, InvalidBody
 from rdf_persistence.persistence.services.listing import Listings
 from rdf_persistence.testkit import FakeStore, fake_session
 from rdf_persistence.testkit.fakes import FAKE_DATABASE
+from rdf_persistence.workflow.services.workflows import Workflows
 from tests.toy import ADA, MODULES, TENANT, ban, held, role, toy_mapper
 from tests.unit.collaboration.assignees_world import (
     LIBRARIAN,

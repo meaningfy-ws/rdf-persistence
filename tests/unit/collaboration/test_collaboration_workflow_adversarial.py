@@ -26,9 +26,6 @@ from rdf_persistence.access.services.policy import AccessPolicy
 from rdf_persistence.access.services.policy_file import load_role_definitions
 from rdf_persistence.api.entrypoints.kit import ServiceKit
 from rdf_persistence.collaboration.services.collaboration import Collaboration
-from rdf_persistence.collaboration.services.transitions import Transitions
-from rdf_persistence.collaboration.services.workflow_states import state_iri
-from rdf_persistence.collaboration.services.workflows import Workflows, load_workflow
 from rdf_persistence.collaboration.services.write_guards import WriteGuards
 from rdf_persistence.core.domain.exceptions import (
     Conflict,
@@ -56,6 +53,9 @@ from rdf_persistence.workflow.domain.generated.rp_workflow import (
     Transition,
     WorkflowTransition,
 )
+from rdf_persistence.workflow.services.transitions import Transitions
+from rdf_persistence.workflow.services.workflow_states import state_iri
+from rdf_persistence.workflow.services.workflows import Workflows, load_workflow
 from rdf_persistence_generation.checks.hard.check import hard_problems
 from rdf_persistence_generation.generated.rp_generation import HardRule
 from rdf_persistence_generation.problems import format_problem

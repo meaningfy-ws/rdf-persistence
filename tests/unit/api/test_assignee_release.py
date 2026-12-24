@@ -14,7 +14,6 @@ from rdf_persistence import Action, Conflict, Grant, GrantSet, InvalidBody, Unkn
 from rdf_persistence.access.domain.generated.rp_access import Prohibition
 from rdf_persistence.api.entrypoints import service_startup as service_module
 from rdf_persistence.collaboration.services.rule_types import AggregateReader
-from rdf_persistence.collaboration.services.workflows import load_workflow
 from rdf_persistence.core.adapters.telemetry import error_type
 from rdf_persistence.core.domain.exceptions import StoreUnavailable
 from rdf_persistence.core.domain.generated.rp_core import Principal
@@ -27,6 +26,7 @@ from rdf_persistence.schema.services import vocabulary as v
 from rdf_persistence.schema.services.service_views import service_view
 from rdf_persistence.testkit import FakeStore
 from rdf_persistence.workflow.domain.generated.rp_workflow import Assignment
+from rdf_persistence.workflow.services.workflows import load_workflow
 from tests.migration_helpers import ISBN, LIB, OLD_ISBN, chain_of, rename
 from tests.scene import Scene
 from tests.toy import REVIEW_WORKFLOW, TOY_SCHEMA, caller, graph_of
