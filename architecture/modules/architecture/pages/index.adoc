@@ -39,6 +39,15 @@ xref:ROOT:background/soa/index.adoc[background study] is research, not a commitm
 |xref:ROOT:background/soa/walkthrough.adoc[Background study] |The state-of-the-art research the architecture started from, kept as it was
 |===
 
+== Stakeholders
+
+_Who has an interest in the architecture?_
+
+[%header,format=csv]
+|===
+include::example$stakeholders.csv[]
+|===
+
 == Consumer needs
 
 _What must the toolkit do for its consumers?_
@@ -48,25 +57,21 @@ repository, maps its decisions and use cases to these ids; this toolkit does not
 The xref:ROOT:requirements/use-cases.adoc[use cases] state the same needs from the side of the people who
 use the toolkit.
 
-[cols="1,6",options="header"]
+[%header,format=csv]
 |===
-|Id |Need
-|N-1 |Store domain objects as RDF, one aggregate per named graph, and read them back as typed objects.
-|N-2 |Refuse a change made on stale data with a conflict, never a silent overwrite.
-|N-3 |Keep each tenant's data in its own database: create it when the tenant is created, drop it when the tenant is deleted, never read across tenants.
-|N-4 |Keep designated graphs in each tenant database: a metadata graph for the tenant's own details and a registry of the other graphs.
-|N-5 |Load an RDF file into a named graph of its own, replace it and drop it.
-|N-6 |Keep uploaded files byte for byte, per tenant, next to the RDF metadata that describes them.
-|N-7 |Authenticate every request with an OpenID Connect access token, and administer accounts through the identity provider.
-|N-8 |Allow or refuse each action from the caller's roles, global or per tenant, with the rules supplied by the consumer as data.
-|N-9 |Serve all of this over an HTTP API with a published contract, explicit error responses and version-checked writes.
-|N-10 |Test all of the above quickly without servers, and against the real store in CI.
-|N-11 |Keep a catalogue of tenants with their lifecycle state and the role grants of each user in each tenant, in a system database, so that listing a user's tenants and checking access never open a tenant database.
+include::example$drivers.csv[]
 |===
 
 == Components (C4 level 3)
 
 _Which parts does the toolkit have, and how do they depend on each other?_
+
+One component for each folder of the library, and one for the generator:
+
+[%header,format=csv]
+|===
+include::example$components.csv[]
+|===
 
 [mermaid]
 ....
@@ -406,12 +411,31 @@ Each user decides something different with the same answer:
 
 _Which choices shape everything else?_
 
+The decisions that outlive the change that took them, one xref:decisions/index.adoc[record] each:
+
+[%header,format=csv]
+|===
+include::example$decisions.csv[]
+|===
+
+The choices about generation and the representations:
+
 [cols="1,4",options="header"]
 |===
 |Id |Decision
 |O-1 |Generated domain classes, runtime mapper: only the standard LinkML generators run, through the toolkit's templates (extended where needed); no generated mappers, repositories or routes. The classes and the mapper serve domain services only; the API path needs neither (D-2). See xref:ROOT:architecture/generation.adoc[generation workflow].
 |O-2 |Plain JSON with an `id` field holding the IRI, described by OpenAPI, and JSON-LD through a context generated from the schema: the body stays `application/json`, and a `Link` header (`rel="http://www.w3.org/ns/json-ld#context"`) points to the context. Plain clients are unaffected; JSON-LD processors read the body as RDF. By content negotiation (D-1), a route that answers one aggregate serves seven representations: JSON, JSON-LD, Turtle, N-Triples, N-Quads, TriG and RDF/XML; a listing stays JSON and JSON-LD (xref:decisions/adr-005-representations.adoc[ADR-005]).
 |O-3 |*Generate contracts, configure behaviour* (option B, owner 2026-12-03; `record-rules-and-decisions` DEC-1). Generated code is only what a compiler or type checker reads: the Python classes, the TypeScript types and the typed client. What the server or the UI does with a model (routes, validation, payload shape, forms, access, workflows) is model-derived data, read at start-up by generic code, in a W3C form where one fits: SHACL (and SHACL UI hints), JSON-LD contexts and frames, the ODRL vocabulary. That data is still generated from LinkML, never written by hand. Today routes and validation follow it; roles and workflows are the one known exception: configured, but not yet derived from the model nor in a W3C form, until the review's backlog items B5 and B10. Accepted risk: SHACL 1.2 UI is a Working Draft (F-P4-014), so the toolkit pins to the terms of the draft. O-1 is the Python half of O-3. Paper: `openspec/changes/archive/2026-12-04-toolkit-critical-review/analysis/p6-generate-or-configure.md`.
+|===
+
+== Risks
+
+_Which risks does the design carry?_
+
+.Risks, debts and threats, priority 1 first
+[%header,format=csv]
+|===
+include::example$risks.csv[]
 |===
 
 [#superseded-decisions]

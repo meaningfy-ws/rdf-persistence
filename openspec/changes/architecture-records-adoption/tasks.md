@@ -51,7 +51,7 @@ tests.audit.refresh_map`, generated).
   Done when: `make build-docs check-docs` pass with no edit to `develop/index.adoc`, and `git grep
   -nE 'pages/adr/|pages/architecture/index\.adoc|of architecture/index\.adoc' -- '*.md' '*.yaml'
   llms.txt ':!openspec/changes' ':!CHANGELOG.md'` prints nothing.
-- [ ] 1.5 Add the record scripts and the reader · DEC-3 · D-5 · *sweep* · small 0
+- [x] 1.5 Add the record scripts and the reader · DEC-3 · D-5 · *sweep* · small 0
   Files: `scripts/quality/`, `architecture/readers.txt`,
   `architecture/modules/architecture/examples/{artefacts,components,contracts,decisions,drivers,nodes,risks,rules,stakeholders}.csv`
   (the template's header line only, its draft rows dropped), `architecture/use-cases/.gitkeep`,
@@ -63,7 +63,7 @@ tests.audit.refresh_map`, generated).
   asks for (D-10), its title without a number and with the three page headers of 1.3; add that page
   to the nav and run `make docs-reference`. `architecture/readers.txt` holds the assumed name of D-14.
   Done when: records check and `make check-docs` pass.
-- [ ] 1.6 Record the needs and who holds them · DEC-2 · DEC-3 · D-3 · small 25
+- [x] 1.6 Record the needs and who holds them · DEC-2 · DEC-3 · D-3 · small 25
   Files: `examples/drivers.csv`, `examples/stakeholders.csv`,
   `architecture/modules/architecture/pages/index.adoc`
   Steps: one driver per need N-1 to N-11 (`DR-1` to `DR-11`), the need's id kept in its title;
@@ -72,7 +72,7 @@ tests.audit.refresh_map`, generated).
   sentence of `requirements/use-cases.adoc`. Every row: values of `design.md` D-12. Replace the needs table by
   the guide's include of the drivers rows, and include the stakeholders table.
   Done when: records check and `make build-docs check-docs` pass, 11 driver rows.
-- [ ] 1.7 Record the decisions that outlive a change · DEC-2 · D-3 · D-10 · small 30
+- [x] 1.7 Record the decisions that outlive a change · DEC-2 · D-3 · D-10 · small 30
   Files: `examples/decisions.csv`, `architecture/modules/architecture/pages/index.adoc`
   Steps: one `draft` row per ADR page, `ADR-0001` to `ADR-0019` for `adr-001` to `adr-019`, `title`
   the page's title, `level` and confirmation from D-12, `supersedes` empty; include
@@ -83,7 +83,7 @@ tests.audit.refresh_map`, generated).
   (the records check skips the file of a draft row):
   `grep -o 'decisions/[^,]*\.adoc' architecture/modules/architecture/examples/decisions.csv | while
   read -r f; do test -f "architecture/modules/architecture/pages/$f" || echo "$f"; done`
-- [ ] 1.8 Record the components and the risks · DEC-3 · D-3 · D-5 · small 30
+- [x] 1.8 Record the components and the risks · DEC-3 · D-3 · D-5 · small 30
   Files: `examples/components.csv`, `examples/risks.csv`,
   `architecture/modules/architecture/pages/index.adoc`
   Steps: one component (`title` the folder name) per folder of `rdf_persistence/` and one for the
@@ -91,7 +91,7 @@ tests.audit.refresh_map`, generated).
   of D-12; include both tables.
   Done when: records check and `make check-docs` pass and `git status` shows `.importlinter`
   unchanged.
-- [ ] 1.9 Register the architecture artefacts · DEC-3 · D-3 · small 30
+- [x] 1.9 Register the architecture artefacts · DEC-3 · D-3 · small 30
   Files: `examples/artefacts.csv`, `architecture/modules/architecture/pages/artefacts.adoc`,
   `docs/modules/ROOT/nav.adoc`, `llms.txt`
   Steps: give the page the three headers of 1.3 and run `make docs-reference`; the template's rows for the artefacts that exist here; its `checks` column holds ids of

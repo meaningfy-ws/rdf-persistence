@@ -80,6 +80,7 @@
 
 .Explanation
 * xref:architecture:index.adoc[Architecture overview]
+** xref:architecture:artefacts.adoc[Artefacts]
 * xref:architecture/data-flows.adoc[Where data lives]
 * xref:architecture/commits.adoc[Commits and conflicts]
 * xref:architecture/generation.adoc[Model to code]
@@ -95,6 +96,7 @@
 * xref:develop/agents.adoc[Working with agents]
 * xref:develop/roadmap.adoc[How the roadmap is shown]
 * xref:architecture:decisions/index.adoc[Decision records]
+** xref:architecture:decisions/adr-0001-record-architecture-decisions.adoc[Record architecture decisions]
 ** xref:architecture:decisions/adr-001-sparql-client.adoc[ADR-001: Own async SPARQL client]
 ** xref:architecture:decisions/adr-002-jwks-cache.adoc[ADR-002: Own JWKS cache over PyJWT]
 ** xref:architecture:decisions/adr-003-fastapi-not-connexion.adoc[ADR-003: FastAPI, not connexion]

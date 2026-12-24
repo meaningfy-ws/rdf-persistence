@@ -25,7 +25,8 @@ DESCRIPTION = re.compile(r"^:description:\s*(?P<text>.+?)\s*$", re.MULTILINE)
 INTRO = (
     "Links are relative to the repository root at the release you read.",
     "`include::partial$X[]` is `docs/modules/ROOT/partials/X`; `example$X` is "
-    "`docs/modules/ROOT/examples/X`.",
+    "`docs/modules/ROOT/examples/X`. On a page under `architecture/`, `example$X` is "
+    "`architecture/modules/architecture/examples/X`.",
 )
 
 
