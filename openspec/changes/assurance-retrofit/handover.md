@@ -2,7 +2,7 @@
 
 ## Done
 Stage 3, PR #1230 (merged by the merge command after this note): tasks 3.1 and 3.2, the INV-4 postcondition on `tenant_restore._moved` and the failed-restore test.
-Gates: PASS make check-all @cfd91e8.
+Gates: PASS make check-all @0727992 (develop merged in).
 Merged PRs of this EPIC: #1224, #1227, #1230.
 
 ## Decided since the PLAN
