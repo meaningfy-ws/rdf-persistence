@@ -5,6 +5,7 @@ from hypothesis import example, given
 from hypothesis import strategies as st
 
 from rdf_persistence import Action, RelationCondition
+from rdf_persistence.access.services.policy import AccessPolicy
 from rdf_persistence.core.domain.exceptions import Forbidden, NotFound
 from tests.toy import (
     ADA,
@@ -96,3 +97,29 @@ def test_require_tenant_creation_passes_only_a_listed_creator(global_roles, crea
     except Forbidden:
         return
     assert "*" in creator_roles or any(name in creator_roles for name in global_roles)
+
+
+@given(
+    grants=st.lists(
+        GRANTS, max_size=4, unique_by=lambda g: (g.assignee, g.target, g.role, g.action)
+    ),
+    bans=st.lists(
+        st.builds(ban, ACTION, TARGETS, WHO),
+        max_size=3,
+        unique_by=lambda b: (b.assignee, b.target, b.action),
+    ),
+    action=ACTION,
+)
+@example([role("librarian")], [ban(Action.MODIFY)], Action.MODIFY)
+def test_decide_verb_passes_no_move_whose_action_is_prohibited(grants, bans, action) -> None:
+    scope = {TENANT, graph_of(BOOK)}
+    banned = any(
+        b.assignee == ADA and b.target in scope and b.action in (action, Action.READ) for b in bans
+    )
+    try:
+        AccessPolicy.from_rules(RULES).decide_verb(
+            caller(), held(*grants, bans=bans or None), BOOK, action
+        )
+    except (Forbidden, NotFound):
+        return
+    assert not banned

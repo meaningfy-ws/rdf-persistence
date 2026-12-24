@@ -2406,6 +2406,16 @@ tests/unit/access/test_guard_visible.py::test_a_protected_slot_is_left_out_for_a
 tests/unit/access/test_guard_visible.py::test_a_trusted_block_sees_everything,requirement,rp-access,Protected slots are hidden from callers without access,,high,marker
 tests/unit/access/test_guard_visible.py::test_the_application_guard_hides_every_protected_slot,requirement,rp-access,Protected slots are hidden from callers without access,,high,marker
 tests/unit/access/test_guard_visible.py::test_the_version_and_bookkeeping_are_kept,requirement,rp-access,Protected slots are hidden from callers without access,,high,marker
+tests/unit/access/test_inv_2_denial.py::test_decide_verb_passes_no_move_whose_action_is_prohibited,requirement,rp-access,Access is decided per tenant and per aggregate,,high,marker
+tests/unit/access/test_inv_2_denial.py::test_require_application_passes_only_what_a_global_role_permits,requirement,rp-access,Application data is decided by global roles,,high,marker
+tests/unit/access/test_inv_2_denial.py::test_require_passes_nothing_prohibited_or_ungranted,requirement,rp-access,Access is decided per tenant and per aggregate,,high,marker
+tests/unit/access/test_inv_2_denial.py::test_require_tenant_creation_passes_only_a_listed_creator,requirement,rp-access,Creating a tenant is closed until the consumer names who may,,high,marker
+tests/unit/access/test_inv_3_agent.py::test_a_user_with_modify_prohibited_changes_no_assignee,requirement,rp-access,Access is decided per tenant and per aggregate,,high,marker
+tests/unit/access/test_inv_3_agent.py::test_an_agent_not_listed_to_modify_changes_no_assignee,requirement,rp-access,A service agent acts with at most its user's rights,,high,marker
+tests/unit/access/test_inv_3_agent.py::test_decide_application_passes_an_agent_only_when_listed,requirement,rp-access,A service agent acts with at most its user's rights,,high,marker
+tests/unit/access/test_inv_3_agent.py::test_decide_passes_an_agent_only_when_listed,requirement,rp-access,A service agent acts with at most its user's rights,,high,marker
+tests/unit/access/test_inv_3_agent.py::test_decide_tenant_creation_passes_an_agent_only_when_listed_to_modify,requirement,rp-access,A service agent acts with at most its user's rights,,high,marker
+tests/unit/access/test_inv_3_agent.py::test_decide_verb_passes_an_agent_only_when_listed,requirement,rp-access,A service agent acts with at most its user's rights,,high,marker
 tests/unit/access/test_jwks.py::test_a_broken_discovery_document_is_unavailable,requirement,rp-identity,Every request carries a valid token,,medium,marker
 tests/unit/access/test_jwks.py::test_a_burst_of_unknown_kids_refreshes_once,requirement,rp-identity,Every request carries a valid token,,high,marker
 tests/unit/access/test_jwks.py::test_a_cooldown_longer_than_the_ttl_is_refused_naming_both,requirement,rp-settings,Deployment values are generated settings with today's defaults,,medium,marker

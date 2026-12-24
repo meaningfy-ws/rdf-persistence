@@ -7,6 +7,7 @@ agent may do; an agent never widens what its user may do.
 
 from collections.abc import Mapping, Sequence
 
+from icontract import ensure
 from linkml_runtime.utils.schemaview import SchemaView
 
 from rdf_persistence.access.adapters.generated.callers.rp_access_callers import (
@@ -121,6 +122,24 @@ class AccessPolicy(SlotQuestions):
         """
         return self._with(self._rules, SlotRules.of(self._declared_slots, view))
 
+    def _agent_is_listed_for(self, caller: VerifiedCaller, action: Action) -> bool:
+        """No agent, or the action is in the agent's listed ceiling (``read``: any listed action)."""
+        if caller.agent is None:
+            return True
+        ceiling = self._agents.ceiling_of(caller.agent)
+        return action in ceiling or (action == Action.READ and bool(ceiling))
+
+    def _agent_is_listed_to_modify(self, caller: VerifiedCaller) -> bool:
+        """``_agent_is_listed_for`` ``modify``: tenant creation has no ``action`` argument."""
+        return self._agent_is_listed_for(caller, Action.MODIFY)
+
+    def _no_prohibition_applies_to_the_verb(
+        self, caller: VerifiedCaller, access: CallerAccess, iri: str, action: Action
+    ) -> bool:
+        """``AccessRules._no_prohibition_applies``, under ``decide_verb``'s argument names."""
+        return self._rules._no_prohibition_applies(caller, access, iri, action)
+
+    @ensure(_agent_is_listed_for, "INV-3: an agent does only what is listed", enabled=True)
     def decide(
         self,
         caller: VerifiedCaller,
@@ -140,9 +159,21 @@ class AccessPolicy(SlotQuestions):
             Forbidden: As ``AccessRules.require``; or the agent is not named in the policy, or its
                 ceiling lacks ``action`` (``read`` is allowed by any action of the ceiling).
         """
+        self._decide(caller, access, target_iri, action, relations)
+
+    def _decide(  # ``decide``'s body, undecorated so mutmut mutates it (DEC-15)
+        self,
+        caller: VerifiedCaller,
+        access: CallerAccess,
+        target_iri: str,
+        action: Action,
+        relations: frozenset[RelationCondition],
+    ) -> None:
         self._rules.require(caller, access, target_iri, action, relations=relations)
         self.within_ceiling(caller, action)
 
+    @ensure(_no_prohibition_applies_to_the_verb, "INV-2: denial wins", enabled=True)
+    @ensure(_agent_is_listed_for, "INV-3: an agent does only what is listed", enabled=True)
     def decide_verb(
         self, caller: VerifiedCaller, access: CallerAccess, iri: str, action: Action
     ) -> None:
@@ -158,26 +189,39 @@ class AccessPolicy(SlotQuestions):
             Forbidden: The caller may see ``iri`` but not read it; the agent is not named in the
                 policy or its ceiling lacks ``action``; or a Prohibition forbids ``action``.
         """
+        self._decide_verb(caller, access, iri, action)
+
+    def _decide_verb(
+        self, caller: VerifiedCaller, access: CallerAccess, iri: str, action: Action
+    ) -> None:
         self.decide(caller, access, iri, Action.READ)
         self.within_ceiling(caller, action)
         if self.prohibits(caller, access, iri, action):
             raise Forbidden(f"{action.value} is prohibited")
 
+    @ensure(_agent_is_listed_for, "INV-3: an agent does only what is listed", enabled=True)
     def decide_application(self, caller: VerifiedCaller, action: Action) -> None:
         """Raise unless ``caller`` may take ``action`` on the application's data, and so may its agent.
 
         Raises:
             Forbidden: As ``AccessRules.require_application``, or the agent's ceiling forbids it.
         """
+        self._decide_application(caller, action)
+
+    def _decide_application(self, caller: VerifiedCaller, action: Action) -> None:
         self._rules.require_application(caller, action)
         self.within_ceiling(caller, action)
 
+    @ensure(_agent_is_listed_to_modify, "INV-3: an agent does only what is listed", enabled=True)
     def decide_tenant_creation(self, caller: VerifiedCaller, creator_roles: Sequence[str]) -> None:
         """Raise unless ``caller`` may create a tenant, and so may its agent: ``modify`` in its ceiling.
 
         Raises:
             Forbidden: As ``AccessRules.require_tenant_creation``, or the agent's ceiling forbids it.
         """
+        self._decide_tenant_creation(caller, creator_roles)
+
+    def _decide_tenant_creation(self, caller: VerifiedCaller, creator_roles: Sequence[str]) -> None:
         self._rules.require_tenant_creation(caller, creator_roles)
         self.within_ceiling(caller, Action.MODIFY)
 
