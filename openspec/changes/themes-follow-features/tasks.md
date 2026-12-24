@@ -73,7 +73,7 @@ test for the theme in `test_theme_contracts.py` (INV-3).
   `.importlinter`, `ruff.toml`, `layout_table.py`, `test_theme_layout.py`.
   Keep: bodies. Done when: scenario "a feature module's old path" passes for `discussion`.
   impact: `Discussion` CRITICAL (fan-in, DEC-6), 15 direct.
-- [ ] 2.3 Move the discussion tests · D-4 · small 0
+- [x] 2.3 Move the discussion tests · D-4 · small 0
   Files: `tests/unit/collaboration/test_{collaboration_discussion,
   collaboration_discussion_adversarial,comment_extension,comment_fields,
   comment_fields_adversarial,comment_in_transaction,discussion_visible}.py` →
@@ -161,7 +161,7 @@ test for the theme in `test_theme_contracts.py` (INV-3).
 
 ## Roadmap
 
-- [x] 1.1 · [x] 1.2 · [x] 1.3 · [x] 1.4 · [x] 2.1 · [x] 2.2 · [ ] 2.3 · [ ] 2.4 · [ ] 2.5 · [ ] 2.6 · [ ] 3.1 · [ ] 3.2 · [ ] 3.3
+- [x] 1.1 · [x] 1.2 · [x] 1.3 · [x] 1.4 · [x] 2.1 · [x] 2.2 · [x] 2.3 · [ ] 2.4 · [ ] 2.5 · [ ] 2.6 · [ ] 3.1 · [ ] 3.2 · [ ] 3.3
 
 ## Verification
 
