@@ -28,26 +28,18 @@ from rdf_persistence.access.domain.generated.rp_access import (
     RoleLevel,
 )
 from rdf_persistence.access.domain.generated.rp_tenancy import TenantState
+from rdf_persistence.access.services import access_contracts as checks
 from rdf_persistence.access.services.role_permissions import RolePermissions
 from rdf_persistence.core.domain.exceptions import Forbidden, NotFound, UnknownRole
-from rdf_persistence.iris.domain.layout import graph_iri
 from rdf_persistence.iris.services.iris import DEFAULT_IRIS, Iris
 
-# In ``tenant_creator_roles``, the entry that lets any verified caller create a tenant.
-CREATOR_ANY = "*"
+CREATOR_ANY = checks.CREATOR_ANY
 ACTIONS = tuple(Action)  # the schema's order, which is the order a read lists them in
 
 
 def _gate(action: Action, is_tenant: bool) -> Action:
     """The action a route needs to do ``action`` to the tenant (``administer`` for delete) or to an aggregate."""
     return Action.ADMINISTER if is_tenant and action == Action.DELETE else action
-
-
-def _scope_of(access: CallerAccess, target_iri: str) -> set[str]:
-    """The targets whose rules apply, for a contract: the tenant, and the aggregate's graph."""
-    if target_iri == access.tenant:
-        return {access.tenant}
-    return {access.tenant, str(graph_iri(target_iri))}
 
 
 class AccessRules:
@@ -107,37 +99,8 @@ class AccessRules:
             for grant in grants
         )
 
-    def _no_prohibition_applies(
-        self, caller: VerifiedCaller, access: CallerAccess, target_iri: str, action: Action
-    ) -> bool:
-        """No Prohibition of the caller on the tenant or the target's graph names ``action`` or ``read``."""
-        scope = _scope_of(access, target_iri)
-        return not any(
-            p.assignee == caller.principal
-            and p.target in scope
-            and p.action in (action, Action.READ)  # every action implies read
-            for p in access.prohibitions or []
-        )
-
-    def _a_grant_or_role_permits(
-        self,
-        caller: VerifiedCaller,
-        access: CallerAccess,
-        target_iri: str,
-        action: Action,
-        relations: frozenset[RelationCondition],
-    ) -> bool:
-        """A grant or a global role permits ``action``, or the assignee's relation role does."""
-        permissions = self._permissions
-        scope = _scope_of(access, target_iri)
-        return permissions.allows(permissions.permitted_actions(caller, access, scope), action) or (
-            action != Action.READ
-            and RelationCondition.ASSIGNEE in relations
-            and action in permissions.relation_actions(caller, access, scope)
-        )
-
-    @ensure(_no_prohibition_applies, "INV-2: denial wins", enabled=True)
-    @ensure(_a_grant_or_role_permits, "INV-2: what is not permitted is denied", enabled=True)
+    @ensure(checks.no_prohibition_applies, "INV-2: denial wins", enabled=True)
+    @ensure(checks.a_grant_or_role_permits, "INV-2: what is not permitted is denied", enabled=True)
     def require(
         self,
         caller: VerifiedCaller,
@@ -189,20 +152,8 @@ class AccessRules:
             return
         raise Forbidden(f"{action.value} is not permitted")
 
-    def _a_global_role_permits_on_application_data(
-        self, caller: VerifiedCaller, action: Action
-    ) -> bool:
-        """A role the caller's token carries, defined at level ``system``, permits ``action``."""
-        return self._permissions.allows(self._permissions.system_actions(caller), action)
-
-    def _a_creator_role_is_held(self, caller: VerifiedCaller, creator_roles: Sequence[str]) -> bool:
-        """``creator_roles`` lets any caller create, or names one of the caller's global roles."""
-        return CREATOR_ANY in creator_roles or any(
-            role in creator_roles for role in caller.global_roles or []
-        )
-
     @ensure(
-        _a_global_role_permits_on_application_data,
+        checks.a_global_role_permits_on_application_data,
         "INV-2: what is not permitted is denied",
         enabled=True,
     )
@@ -223,7 +174,7 @@ class AccessRules:
         if not RolePermissions.allows(self._permissions.system_actions(caller), action):
             raise Forbidden(f"{action.value} is not permitted on application data")
 
-    @ensure(_a_creator_role_is_held, "INV-2: what is not permitted is denied", enabled=True)
+    @ensure(checks.a_creator_role_is_held, "INV-2: what is not permitted is denied", enabled=True)
     def require_tenant_creation(self, caller: VerifiedCaller, creator_roles: Sequence[str]) -> None:
         """Raise unless the caller may create a tenant, by its global roles and ``creator_roles`` alone.
 
