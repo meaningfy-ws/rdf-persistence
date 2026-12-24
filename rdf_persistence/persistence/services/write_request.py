@@ -111,7 +111,7 @@ READ_VERSIONS = (
 )
 
 
-def _entries_block(entries: Iterable[RegistryEntry]):
+def _entries_block(entries: Iterable[RegistryEntry]) -> SparqlTerm:
     return triples_block(t for entry in entries for t in registry_triples(entry))
 
 

@@ -3327,7 +3327,7 @@ sweep_tenant(
     remove: bool = False,
     remove_blobs: bool = False,
     older_than: timedelta = <timedelta>,
-    clock=utc_now,
+    clock: Callable[[], datetime] = utc_now,
 ) -> TenantSweepReport
 ----
 
@@ -4015,7 +4015,7 @@ function
 [source,python]
 ----
 model_schema_diff(
-    components: Mapping[str, Mapping],
+    components: Mapping[str, Mapping[str, Any]],
     models: Iterable[type[BaseModel]],
 ) -> list[str]
 ----

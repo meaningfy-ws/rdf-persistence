@@ -2,7 +2,7 @@
 
 import threading
 import time
-from collections.abc import Callable, Iterator, Sequence
+from collections.abc import Buffer, Callable, Iterator, Sequence
 from contextlib import contextmanager
 from functools import partial
 from io import BytesIO
@@ -67,7 +67,7 @@ class _BoundedAnswer(BytesIO):
         self._deadline = deadline
         self._ran_past = ran_past
 
-    def write(self, data) -> int:
+    def write(self, data: Buffer) -> int:
         if time.monotonic() >= self._deadline:
             raise QueryRefused(self._ran_past)
         written = super().write(data)

@@ -122,7 +122,7 @@ def same_value(claims: Sequence[KeyClaim]) -> list[KeyClaim]:
     """The claims another claim repeats: the same key and the same values for two roots (PD-6a).
 
     Two equal claims of one root (a key given twice) are no clash (D-4)."""
-    roots: defaultdict[tuple, set[str]] = defaultdict(set)
+    roots: defaultdict[tuple[str, str, tuple[Value, ...]], set[str]] = defaultdict(set)
     for claim in claims:
         roots[_identity(claim)].add(claim.root)
     return [claim for claim in claims if len(roots[_identity(claim)]) > 1]

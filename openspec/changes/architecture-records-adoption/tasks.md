@@ -103,11 +103,11 @@ tests.audit.refresh_map`, generated).
 Every task leaves the four library files of `assurance-retrofit` alone. A task that edits a
 generator input runs `make generate` in its own worktree.
 
-- [ ] 2.1 Type the generics of the `api` theme under strict mypy · D-6 · *sweep* · small 60
+- [x] 2.1 Type the generics of the `api` theme under strict mypy · D-6 · *sweep* · small 60
   Files: `rdf_persistence/api/`
   Done when: `uv run mypy --strict rdf_persistence rdf_persistence_generation
   test-control/rdf_persistence_test_control` names no file of `api/`, and `make typecheck` passes.
-- [ ] 2.2 Type the other themes and the testkit under strict mypy · D-6 · *sweep* · small 60
+- [x] 2.2 Type the other themes and the testkit under strict mypy · D-6 · *sweep* · small 60
   Files: `rdf_persistence/{access,core,events,migrations,persistence,schema,tenancy,testkit}/`
   Done when: the same command names no file of those folders except `testkit/fake_store.py`;
   `make typecheck` passes. The other themes and test control have no finding today.

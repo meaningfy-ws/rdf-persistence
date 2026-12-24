@@ -73,25 +73,25 @@ _BLANK = "_"
 _AUTHORITY = "//"
 
 
-def expand(document: Any, options: dict) -> Any:
+def expand(document: Any, options: dict[str, Any]) -> Any:
     """``jsonld.expand`` under the lock."""
     with _PYLD:
         return jsonld.expand(document, options)
 
 
-def to_rdf(document: Any, options: dict) -> Any:
+def to_rdf(document: Any, options: dict[str, Any]) -> Any:
     """``jsonld.to_rdf`` under the lock."""
     with _PYLD:
         return jsonld.to_rdf(document, options)
 
 
-def from_rdf(dataset: Any, options: dict) -> Any:
+def from_rdf(dataset: Any, options: dict[str, Any]) -> Any:
     """``jsonld.from_rdf`` under the lock."""
     with _PYLD:
         return jsonld.from_rdf(dataset, options)
 
 
-def frame(document: Any, frame: Any, options: dict) -> Any:
+def frame(document: Any, frame: Any, options: dict[str, Any]) -> Any:
     """``jsonld.frame`` under the lock."""
     with _PYLD:
         return jsonld.frame(document, frame, options)
@@ -156,7 +156,7 @@ def term_map(context: Any) -> TermMap:
     )
 
 
-def triples_of(document: dict | list) -> Graph:
+def triples_of(document: dict[str, Any] | list[Any]) -> Graph:
     """The triples of the JSON-LD ``document``, which must describe the default graph alone.
 
     Raises:
@@ -202,7 +202,7 @@ def _refusal_in(error: BaseException) -> RemoteContextRefused | None:
     return None
 
 
-def _refuse_unreadable_iris(expanded: list) -> None:
+def _refuse_unreadable_iris(expanded: list[Any]) -> None:
     """Raise for the first IRI of the ``expanded`` document that PyLD would drop from the triples.
 
     PyLD's ``to_rdf`` leaves out a statement whose IRI is relative or not valid, without a word, so
@@ -254,7 +254,7 @@ def _check_iri(iri: Any) -> None:
         raise InvalidIriRefused(iri[:100])
 
 
-def dataset_of(graph: Graph) -> dict:
+def dataset_of(graph: Graph) -> dict[str, Any]:
     """The triples of ``graph`` as the dataset ``jsonld.from_rdf`` takes.
 
     pyld 3.3.0 reads backslash sequences in N-Quads text wrongly (a literal of a backslash and `r`
@@ -262,7 +262,7 @@ def dataset_of(graph: Graph) -> dict:
     language-tagged literal carries its ``language`` and the datatype ``rdf:langString``.
     """
 
-    def term(node: Node) -> dict:
+    def term(node: Node) -> dict[str, str]:
         if isinstance(node, URIRef):
             return {"type": "IRI", "value": str(node)}
         if isinstance(node, BNode):

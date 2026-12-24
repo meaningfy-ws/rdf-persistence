@@ -25,7 +25,7 @@ from rdf_persistence.core.domain.generated.rp_core import (
     DependenceLink,
     Principal,
 )
-from rdf_persistence.core.domain.sparql import fill
+from rdf_persistence.core.domain.sparql import SparqlTerm, fill
 from rdf_persistence.iris.domain.layout import graph_iri
 from rdf_persistence.iris.services.iris import Iris
 from rdf_persistence.persistence.services.catalogue import Catalogue
@@ -163,7 +163,7 @@ class SessionScope:
         """The result rows of the ``SELECT`` ``text``."""
         return result_rows(await self.query(text))
 
-    async def ask(self, template: str, **terms) -> bool:
+    async def ask(self, template: str, **terms: SparqlTerm) -> bool:
         """The answer of the ``ASK`` query ``template`` filled with ``terms``."""
         return await self.asked(fill(template, **terms))
 

@@ -1,6 +1,7 @@
 """The query of a listing (PD-15): one ``CONSTRUCT`` of the page's triples and the total, and its answer."""
 
 from collections import defaultdict
+from typing import Any
 
 from rdflib import Graph, Literal, URIRef
 
@@ -253,13 +254,13 @@ def total_of(answer: Graph, plan: ListPlan) -> int:
     return int(total.toPython())
 
 
-def _order_key(graph: Graph, root: URIRef, sort: URIRef) -> tuple:
+def _order_key(graph: Graph, root: URIRef, sort: URIRef) -> tuple[Any, ...]:
     """The key an aggregate sorts by: its smallest value of the sort slot; none sorts first."""
     values = [o.toPython() if isinstance(o, Literal) else str(o) for o in graph.objects(root, sort)]
     return (1, min(values)) if values else (0,)
 
 
-def _stamp_order_key(graph: Graph, root: URIRef, sort: URIRef) -> tuple:
+def _stamp_order_key(graph: Graph, root: URIRef, sort: URIRef) -> tuple[Any, ...]:
     """The key a stamp sort uses: the stamp ``sort`` of the aggregate's graph, else its ``created``; none sorts first."""
     for stamp in dict.fromkeys([sort, v.CREATED]):
         key = _order_key(graph, graph_iri(root), stamp)

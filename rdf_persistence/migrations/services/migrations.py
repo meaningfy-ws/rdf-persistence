@@ -7,6 +7,7 @@ while the database's stamp is still ``from_version``, so a second sender changes
 
 import re
 from pathlib import Path
+from typing import Any
 
 from linkml_runtime.utils.schemaview import SchemaView
 from pydantic import ValidationError
@@ -200,7 +201,7 @@ def _one_per(files: dict[Path, Migration], field: str, verb: str) -> dict[str, P
     return found
 
 
-def _with_renames_listed(data: dict) -> dict:
+def _with_renames_listed(data: dict[Any, Any]) -> dict[Any, Any]:
     """``data`` with ``grant_roles.rename`` as the list of pairs the model has, when the file wrote a map.
 
     The file reads ``rename: {old: new}``; a map keeps the pairs in file order and cannot repeat an old
@@ -213,7 +214,7 @@ def _with_renames_listed(data: dict) -> dict:
     return {**data, "grant_roles": {**roles, "rename": pairs}}
 
 
-def _validated(path: Path, data: dict) -> Migration:
+def _validated(path: Path, data: dict[Any, Any]) -> Migration:
     try:
         return Migration.model_validate(data)
     except ValidationError as error:

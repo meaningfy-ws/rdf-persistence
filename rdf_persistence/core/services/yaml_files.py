@@ -7,6 +7,7 @@ text for a validation error. Each caller raises its own error type with its own 
 
 from collections.abc import Hashable
 from pathlib import Path
+from typing import Any
 
 import yaml
 from pydantic import ValidationError
@@ -21,10 +22,10 @@ def shown(value: object) -> str:
     return text if len(text) <= SHOWN else f"{text[:SHOWN]}..."
 
 
-class _UniqueKeyLoader(yaml.SafeLoader):
+class _UniqueKeyLoader(yaml.SafeLoader):  # type: ignore[misc, unused-ignore]  # -- PyYAML ships no types
     """A safe loader that refuses a mapping key given twice: a reviewer reads what runs (PD-21)."""
 
-    def construct_mapping(self, node: yaml.MappingNode, deep: bool = False) -> dict:
+    def construct_mapping(self, node: yaml.MappingNode, deep: bool = False) -> dict[Any, Any]:
         seen: set[Hashable] = set()
         for key_node, _ in node.value:
             key = self.construct_object(key_node, deep=deep)
@@ -35,7 +36,7 @@ class _UniqueKeyLoader(yaml.SafeLoader):
                     None, None, f"found the key {key!r} twice", key_node.start_mark
                 )
             seen.add(key)
-        mapping: dict = super().construct_mapping(node, deep)
+        mapping: dict[Any, Any] = super().construct_mapping(node, deep)
         return mapping
 
 
@@ -59,7 +60,7 @@ def read_yaml(path: Path, noun: str, error_type: type[Exception]) -> object:
     return data
 
 
-def read_mapping(path: Path, noun: str, error_type: type[Exception]) -> dict:
+def read_mapping(path: Path, noun: str, error_type: type[Exception]) -> dict[Any, Any]:
     """The mapping the YAML file ``path`` holds.
 
     Raises:

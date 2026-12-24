@@ -12,7 +12,7 @@ from abc import ABC, abstractmethod
 from collections.abc import Sequence
 from http import HTTPMethod, HTTPStatus
 from io import BytesIO
-from typing import ClassVar, Self
+from typing import Any, ClassVar, Self
 
 import httpx
 from rdflib import Graph, URIRef
@@ -95,7 +95,7 @@ class SparqlProtocolStore(HttpAdapter, ABC):
         path: str,
         *,
         on_missing: type[PersistenceError] = DatabaseGone,
-        **kwargs,
+        **kwargs: Any,
     ) -> httpx.Response:
         response = await self.request(method, path, **kwargs)
         self._raise_for_status(response, on_missing=on_missing)
