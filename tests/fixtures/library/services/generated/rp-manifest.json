@@ -55,7 +55,7 @@
     },
     {
       "path": "rdf_persistence/model/technical/collaboration/rp_collaboration_services.yaml",
-      "sha256": "5b1f45217cc28179efc3f124d2816afa74196c26bfc12f4881c0e8013b641341"
+      "sha256": "3751be9da5f44c7a95a0e97d91013f02f75d5065f78c0385df7b608a7867c3e3"
     },
     {
       "path": "rdf_persistence/model/technical/events/rp_events_adapters.yaml",
@@ -74,6 +74,10 @@
       "sha256": "28658c1ab53fe5e05c52187f69cde684c0f2b4ec85d59472bdb06e4250165267"
     },
     {
+      "path": "rdf_persistence/model/technical/prefixes/rp_prefixes_services.yaml",
+      "sha256": "a8b3f28fe43183682363fb95ce0c113d05beadf85913ce0cd8192c4e42845c44"
+    },
+    {
       "path": "rdf_persistence/model/technical/tenancy/rp_tenancy_services.yaml",
       "sha256": "07b9fa34692ab4385b28ce25b1252d626d2aebee17394232b741edabdade541c"
     },
@@ -83,7 +87,7 @@
     },
     {
       "path": "rdf_persistence/schema/services/schema.py",
-      "sha256": "fc5ed5d786d1dbdb75725c5dcea0ce2fadfa2fe2e941198102579101a1009c01"
+      "sha256": "1940f8529d73ac8c70d1849662ff356e5d917a1b1e4fd568063b7c1a9299a197"
     },
     {
       "path": "rdf_persistence/schema/services/schema_annotations.py",
@@ -893,7 +897,7 @@
     },
     {
       "path": "services/generated/context.jsonld",
-      "sha256": "7617215025fe62d2652ab2602f6327a0844c781290cb4ed3eaccba0688cceea3"
+      "sha256": "de7675a1660f64838bb3d4231c609fa62166922e46aaeae9217834eea69ddf7e"
     },
     {
       "path": "services/generated/library_problems.py",
@@ -901,11 +905,11 @@
     },
     {
       "path": "services/generated/loan_checks_response.py",
-      "sha256": "7a57f6ecb709241f692ab8a100ee46b42d8778c42480104068c2ac803fdf7e6e"
+      "sha256": "c6ff3ea54fd0fc4e1c63158fe45480c990e77053eeb4252beffbcaf92e5e4605"
     },
     {
       "path": "services/generated/shapes.ttl",
-      "sha256": "3c5174cf899c640bc856c8ef0e4b1145c0ae457d4eb5fd65c065056d54942aef"
+      "sha256": "cb3e4fc4ceb923914b347c1ef7d6f8b5ac27a3f4ddedb35b8a04b692eef747f5"
     },
     {
       "path": "web/src/services/generated/index.ts",

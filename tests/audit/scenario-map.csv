@@ -6284,7 +6284,7 @@ tests/unit/package/test_theme_layout.py::test_the_generated_classes_are_all_plac
 tests/unit/package/test_theme_layout.py::test_the_generated_classes_are_all_placed_and_the_tree_agrees,scenario,rp-generation,Technical models are generated apart from domain models,a setting used by an adapter and by the service kit,medium,marker
 tests/unit/package/test_theme_layout.py::test_the_layout_names_the_themes_the_changed_mapper_knows,capability,rp-package-boundaries,,,medium,marker
 tests/unit/package/test_theme_layout.py::test_the_old_deep_path_of_a_moved_module_cannot_be_imported,requirement,rp-package-boundaries,"The public names survive the move, the old deep paths do not",,high,marker
-tests/unit/package/test_theme_layout.py::test_the_old_path_of_the_moved_write_helpers_cannot_be_imported,requirement,rp-package-boundaries,"The public names survive the move, the old deep paths do not",,high,marker
+tests/unit/package/test_theme_layout.py::test_the_old_path_of_a_module_moved_out_of_collaboration_cannot_be_imported,requirement,rp-package-boundaries,"The public names survive the move, the old deep paths do not",,high,marker
 tests/unit/package/test_theme_layout.py::test_the_top_level_of_the_package_holds_the_themes_and_nothing_else,requirement,rp-package-boundaries,Layers import downward only,,high,marker
 tests/unit/package/test_theme_layout.py::test_the_tree_matches_the_layout_rows,scenario,rp-package-boundaries,Layers import downward only,a module outside the layers,medium,marker
 tests/unit/package/test_theme_packages.py::test_an_init_that_re_exports_is_named,capability,rp-package-boundaries,,,medium,marker

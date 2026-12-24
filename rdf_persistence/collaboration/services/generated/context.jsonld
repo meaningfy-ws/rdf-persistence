@@ -53,11 +53,6 @@
       "entity_version": {
          "@id": "entityVersion"
       },
-      "entries": {
-         "@type": "@id",
-         "@container": "@set",
-         "@id": "prefixEntry"
-      },
       "generated_at_time": {
          "@type": "xsd:dateTime",
          "@id": "prov:generatedAtTime"
@@ -135,10 +130,6 @@
       "more_count": {
          "@id": "moreCount"
       },
-      "namespace_iri": {
-         "@type": "@id",
-         "@id": "namespaceIri"
-      },
       "owned_by": {
          "@type": "@id",
          "@id": "ownedBy"
@@ -154,12 +145,6 @@
       },
       "pointer_optional": {
          "@id": "pointerOptional"
-      },
-      "prefix_id": {
-         "@id": "prefixId"
-      },
-      "prefix_name": {
-         "@id": "prefixName"
       },
       "referrer": {
          "@type": "@id",
@@ -284,15 +269,6 @@
       },
       "PendingLoad": {
          "@id": "PendingLoad"
-      },
-      "PrefixDeclaration": {
-         "@id": "PrefixDeclaration"
-      },
-      "PrefixEntry": {
-         "@id": "PrefixEntry"
-      },
-      "PrefixList": {
-         "@id": "PrefixList"
       },
       "Principal": {
          "@id": "prov:Agent"

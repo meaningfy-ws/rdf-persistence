@@ -12,7 +12,7 @@ from rdf_persistence.api.services.components import served_folders
 )
 @pytest.mark.spec("rp-service-api", confidence="medium")
 def test_the_toolkit_components_files_are_found_under_the_generated_service_models():
-    iris, persistence, migrations, access, tenancy, events, collaboration, service = (
+    iris, persistence, migrations, access, tenancy, events, collaboration, prefixes, service = (
         served_folders()
     )
     assert iris.parts[-3:] == ("iris", "services", "generated"), "the iris theme's served schema"
@@ -22,6 +22,8 @@ def test_the_toolkit_components_files_are_found_under_the_generated_service_mode
     assert tenancy.parts[-3:] == ("tenancy", "services", "generated"), "tenancy's"
     assert events.parts[-3:] == ("events", "adapters", "generated"), "events'"
     assert collaboration.parts[-3:] == ("collaboration", "services", "generated"), "collaboration's"
+    assert prefixes.parts[-3:] == ("prefixes", "services", "generated"), "prefixes'"
     assert service.parts[-3:] == ("api", "entrypoints", "generated"), "the api theme's schema"
-    folders = (iris, persistence, migrations, access, tenancy, events, collaboration, service)
+    folders = (iris, persistence, migrations, access, tenancy, events, collaboration)
+    folders += (prefixes, service)
     assert all((folder / "openapi-components.json").is_file() for folder in folders)

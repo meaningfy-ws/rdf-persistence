@@ -62,6 +62,10 @@ COLLABORATION = (
     / "rp_collaboration_services.yaml"
 )
 COLLABORATION_PACKAGE = "rdf_persistence.collaboration.services.generated"
+PREFIXES = (
+    ROOT / "rdf_persistence" / "model" / "technical" / "prefixes" / "rp_prefixes_services.yaml"
+)
+PREFIXES_PACKAGE = "rdf_persistence.prefixes.services.generated"
 TESTKIT_PACKAGE = "rdf_persistence.testkit.generated"
 REFRESH = "RP_REFRESH_SNAPSHOT"
 
@@ -104,6 +108,7 @@ def test_the_current_shapes_equal_the_reviewed_snapshot() -> None:
             TENANCY,
             EVENTS,
             COLLABORATION,
+            PREFIXES,
             SERVICE,
             TOY,
         ]
@@ -250,6 +255,7 @@ def test_snapshot_diff_describes_each_kind_of_change(
         pytest.param(TENANCY, TENANCY_PACKAGE, id="tenancy"),
         pytest.param(EVENTS, EVENTS_PACKAGE, id="events"),
         pytest.param(COLLABORATION, COLLABORATION_PACKAGE, id="collaboration"),
+        pytest.param(PREFIXES, PREFIXES_PACKAGE, id="prefixes"),
         pytest.param(SERVICE, SERVICE_PACKAGE, id="service"),
         pytest.param(TESTKIT, TESTKIT_PACKAGE, id="testkit"),
     ],
@@ -266,6 +272,7 @@ def test_generated_classes_match_the_induced_slots(schema: Path, package: str) -
         + generated_models(TENANCY_PACKAGE)
         + generated_models(EVENTS_PACKAGE)
         + generated_models(COLLABORATION_PACKAGE)
+        + generated_models(PREFIXES_PACKAGE)
     )
     shapes = class_shapes([schema])
     own = {m.__name__ for m in generated_models(package)}

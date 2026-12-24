@@ -1028,34 +1028,6 @@ The metamodel class: xref:reference/models.adoc#rp_PostReply[]
 The activity of posting a reply to a comment: a post of a comment that also names the comment it answers.
 ....
 
-[#api-PrefixEntry]
-==== PrefixEntry
-
-class
-
-* `id`: `str`, required
-* `prefix_id`: `str`, required
-* `prefix_name`: `str`, required
-* `namespace_iri`: `str`, required
-* `version`: `str`, required
-
-
-....
-One prefix declaration of the tenant as the service answers it: its IRI, its id in its path (where a client replaces or deletes it), the prefix, the namespace and the version to send back in If-Match (tenant-prefix-registry D-2).
-....
-
-[#api-PrefixList]
-==== PrefixList
-
-class
-
-* `entries`: `list[PrefixEntry]`, required
-
-
-....
-The prefix declarations of the tenant, ordered by prefix.
-....
-
 [#api-ReferenceCollection]
 ==== ReferenceCollection
 
@@ -3096,6 +3068,34 @@ The metamodel class: xref:reference/models.adoc#rp_PrefixDeclaration[]
 
 ....
 One prefix of the tenant and the namespace it stands for. A prefix is declared at most once per tenant; several prefixes may share a namespace. The rules of form hold here, not on the slots, so a served request body that reuses the slots refuses nothing by pattern.
+....
+
+[#api-PrefixEntry]
+==== PrefixEntry
+
+class
+
+* `id`: `str`, required
+* `prefix_id`: `str`, required
+* `prefix_name`: `str`, required
+* `namespace_iri`: `str`, required
+* `version`: `str`, required
+
+
+....
+One prefix declaration of the tenant as the service answers it: its IRI, its id in its path (where a client replaces or deletes it), the prefix, the namespace and the version to send back in If-Match (tenant-prefix-registry D-2).
+....
+
+[#api-PrefixList]
+==== PrefixList
+
+class
+
+* `entries`: `list[PrefixEntry]`, required
+
+
+....
+The prefix declarations of the tenant, ordered by prefix.
 ....
 
 === provenance

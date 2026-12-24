@@ -266,6 +266,7 @@ LAYOUT: tuple[Move, ...] = (
     *_rows("events", "services", "events", "event_hub", "event_stream", "relay"),
     *_rows("events", "adapters", "redis_events", created=("ports",)),
     *_rows("prefixes", "domain", created=("generated",)),
+    *_rows("prefixes", "services", "prefixes"),
     *_rows("collaboration", "domain", created=("generated",)),
     *_rows(
         "collaboration",
@@ -291,7 +292,6 @@ LAYOUT: tuple[Move, ...] = (
         "collection_reads",  # split-the-themes D-5
         "member_sources",  # listing-query-cost D-2
         "collection_cascade",  # split-the-themes D-5
-        "prefixes",
         "find_checks",
         "hidden_referrers",
         "collaboration",
@@ -628,6 +628,7 @@ PLACED: tuple[Placed, ...] = (
         tail="settings.rp_events_settings",
     ),
     Placed("collaboration", "services", "service", ("Referrer", "ReferrerList", "MemberList")),
+    Placed("prefixes", "services", "service", ("PrefixEntry", "PrefixList")),
     Placed(
         "api",
         "entrypoints",

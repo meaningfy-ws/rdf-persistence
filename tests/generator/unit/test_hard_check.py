@@ -1710,12 +1710,13 @@ def test_the_toolkits_seven_targets_pass_the_hard_check_with_their_own_settings(
     (`rp_collaboration_services`) make twenty (6.1). The four theme targets of the domain model
     (`rp_tenancy`, `rp_provenance`, `rp_files`, `rp_collaboration`; domain-model-per-theme 2.1) make
     twenty-four. The `persistence` theme's `rp_persistence_rows` (#227) makes twenty-five, and the
-    `prefixes` theme's `rp_prefixes` (themes-follow-features 1.2) twenty-six.
+    `prefixes` theme's `rp_prefixes` (themes-follow-features 1.2) twenty-six, its
+    `rp_prefixes_services` (1.3) twenty-seven.
     """
     targets = read_targets(REPO / "pyproject.toml")
-    assert len(targets) == 26, [t.schema_file for t in targets]
+    assert len(targets) == 27, [t.schema_file for t in targets]
     found = generate(targets, REPO, (order.HARD_STEP,), check=True)
-    assert [format_problem(p) for p in found] == [], "the toolkit's 26 targets raise no problem"
+    assert [format_problem(p) for p in found] == [], "the toolkit's 27 targets raise no problem"
 
 
 def _flag_problems(tmp_path: Path, written: str) -> list[str]:
@@ -1879,6 +1880,10 @@ TOOLKIT_PACKAGES = [
     (
         "rdf_persistence/model/technical/collaboration/rp_collaboration_services.yaml",
         "rdf_persistence.collaboration.services.generated",
+    ),
+    (
+        "rdf_persistence/model/technical/prefixes/rp_prefixes_services.yaml",
+        "rdf_persistence.prefixes.services.generated",
     ),
     (
         "rdf_persistence/model/technical/api/rp_api_entrypoints.yaml",

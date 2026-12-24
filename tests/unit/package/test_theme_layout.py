@@ -333,7 +333,8 @@ def test_a_created_row_is_required_once_its_theme_is_on(tmp_path, core_on):
 @pytest.mark.spec(
     "rp-package-boundaries", "The public names survive the move, the old deep paths do not"
 )
-def test_the_old_path_of_the_moved_write_helpers_cannot_be_imported():
+@pytest.mark.parametrize("module", ["toolkit_writes", "prefixes"])
+def test_the_old_path_of_a_module_moved_out_of_collaboration_cannot_be_imported(module):
     """themes-follow-features INV-4: a move, not a copy or a shim."""
-    with pytest.raises(ModuleNotFoundError, match="toolkit_writes"):
-        importlib.import_module("rdf_persistence.collaboration.services.toolkit_writes")
+    with pytest.raises(ModuleNotFoundError, match=module):
+        importlib.import_module(f"rdf_persistence.collaboration.services.{module}")

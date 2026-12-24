@@ -253,6 +253,11 @@ regenerate-command = "make generate"
 openapi = false
 
 [[tool.rp-generate]]
+schema = "rdf_persistence/model/technical/prefixes/rp_prefixes_services.yaml"
+package = "rdf_persistence.prefixes.services.generated"
+regenerate-command = "make generate"
+
+[[tool.rp-generate]]
 schema = "rdf_persistence/model/technical/collaboration/rp_collaboration_services.yaml"
 package = "rdf_persistence.collaboration.services.generated"
 regenerate-command = "make generate"

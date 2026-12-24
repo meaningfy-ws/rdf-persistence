@@ -24,19 +24,19 @@ from rdf_persistence.access.adapters.generated.callers.rp_access_callers import 
 )
 from rdf_persistence.access.domain.generated.rp_access import Action
 from rdf_persistence.access.services.policy import AccessPolicy
-from rdf_persistence.collaboration.services.generated.rp_collaboration_services import (
-    PrefixEntry,
-    PrefixList,
-)
-from rdf_persistence.collaboration.services.prefixes import (
-    MODULE_MISSING,
-    PrefixDeclarations,
-    PrefixRegistry,
-)
 from rdf_persistence.core.domain.exceptions import Forbidden
 from rdf_persistence.iris.services.iris import DEFAULT_IRIS
 from rdf_persistence.persistence.services.listing import Listings
 from rdf_persistence.persistence.services.session import Session
+from rdf_persistence.prefixes.services.generated.rp_prefixes_services import (
+    PrefixEntry,
+    PrefixList,
+)
+from rdf_persistence.prefixes.services.prefixes import (
+    MODULE_MISSING,
+    PrefixDeclarations,
+    PrefixRegistry,
+)
 from rdf_persistence.schema.services.schema import load_schema
 from rdf_persistence.schema.services.served_structure import aggregate_keys
 from rdf_persistence.testkit import declare_prefixes, fake_session

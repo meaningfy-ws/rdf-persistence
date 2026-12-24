@@ -114,8 +114,8 @@
 |<<api-PostReply,`PostReply`>> |collaboration |class |The activity of posting a reply to a comment: a post of a comment that also names the comment it answers.
 |<<api-PreconditionRequired,`PreconditionRequired`>> |core |class |An update or a delete came without the ``If-Match`` header that names the version it expects.
 |<<api-PrefixDeclaration,`PrefixDeclaration`>> |prefixes |class |One prefix of the tenant and the namespace it stands for.
-|<<api-PrefixEntry,`PrefixEntry`>> |collaboration |class |One prefix declaration of the tenant as the service answers it: its IRI, its id in its path (where a client replaces or deletes it), the prefix, the namespace and the version to send back in If-Match (tenant-prefix-registry D-2).
-|<<api-PrefixList,`PrefixList`>> |collaboration |class |The prefix declarations of the tenant, ordered by prefix.
+|<<api-PrefixEntry,`PrefixEntry`>> |prefixes |class |One prefix declaration of the tenant as the service answers it: its IRI, its id in its path (where a client replaces or deletes it), the prefix, the namespace and the version to send back in If-Match (tenant-prefix-registry D-2).
+|<<api-PrefixList,`PrefixList`>> |prefixes |class |The prefix declarations of the tenant, ordered by prefix.
 |<<api-PrefixTaken,`PrefixTaken`>> |core |class |A tenant already declares the prefix name that a declaration sends (tenant-prefix-registry D-4).
 |<<api-Principal,`Principal`>> |core |class |A reference to a user account in the identity provider, by IRI only.
 |<<api-PrincipalIris,`PrincipalIris`>> |access |class |What the verifier needs of an IRI policy: the principal it mints, and the template it mints by.

@@ -10,11 +10,11 @@ from rdf_persistence.access.services.access import AccessRules
 from rdf_persistence.access.services.policy import AccessPolicy
 from rdf_persistence.access.services.policy_file import load_role_definitions
 from rdf_persistence.collaboration.services.collaboration import Collaboration
-from rdf_persistence.collaboration.services.prefixes import MODULE_MISSING, PrefixRegistry
 from rdf_persistence.core.domain.exceptions import Forbidden, NotFound
 from rdf_persistence.iris.services.iris import DEFAULT_IRIS
 from rdf_persistence.persistence.services.listing import Listings
 from rdf_persistence.persistence.services.session import Session
+from rdf_persistence.prefixes.services.prefixes import MODULE_MISSING, PrefixRegistry
 from rdf_persistence.schema.services.schema import load_schema
 from tests.toy import MODULES, ROLES, VALUE_SCHEMA, caller, held, role, toy_mapper
 

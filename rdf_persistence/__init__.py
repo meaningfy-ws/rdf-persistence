@@ -365,12 +365,6 @@ if TYPE_CHECKING:  # what the lazy names are, for type checkers and editors
         MemberList as MemberList,
     )
     from rdf_persistence.collaboration.services.generated.rp_collaboration_services import (
-        PrefixEntry as PrefixEntry,
-    )
-    from rdf_persistence.collaboration.services.generated.rp_collaboration_services import (
-        PrefixList as PrefixList,
-    )
-    from rdf_persistence.collaboration.services.generated.rp_collaboration_services import (
         Referrer as Referrer,
     )
     from rdf_persistence.collaboration.services.generated.rp_collaboration_services import (
@@ -475,6 +469,12 @@ if TYPE_CHECKING:  # what the lazy names are, for type checkers and editors
     )
     from rdf_persistence.persistence.services.store import Store as Store
     from rdf_persistence.persistence.services.unit_of_work import UnitOfWork as UnitOfWork
+    from rdf_persistence.prefixes.services.generated.rp_prefixes_services import (
+        PrefixEntry as PrefixEntry,
+    )
+    from rdf_persistence.prefixes.services.generated.rp_prefixes_services import (
+        PrefixList as PrefixList,
+    )
     from rdf_persistence.schema.services.schema import load_schema as load_schema
     from rdf_persistence.schema.services.served_structure import (
         aggregate_keys as aggregate_keys,
@@ -554,8 +554,12 @@ _LAZY_MODULES = {
     **dict.fromkeys(("FileChange", "FileCommit"), _API_MODELS),
     "EventEnvelope": _EVENTS_MODELS,
     **dict.fromkeys(
-        ("MemberList", "PrefixEntry", "PrefixList", "Referrer", "ReferrerList"),
+        ("MemberList", "Referrer", "ReferrerList"),
         _COLLABORATION_MODELS,
+    ),
+    **dict.fromkeys(
+        ("PrefixEntry", "PrefixList"),
+        "rdf_persistence.prefixes.services.generated.rp_prefixes_services",
     ),
     **dict.fromkeys(("IdKind", "IdSpec", "IriPolicy", "ServiceSettings"), _IRIS_MODELS),
     **dict.fromkeys(("Contains", "Page"), _PERSISTENCE_MODELS),

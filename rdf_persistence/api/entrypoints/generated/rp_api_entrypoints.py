@@ -74,8 +74,6 @@ from rdf_persistence.collaboration.services.generated.rp_collaboration_services 
     Assignable,
     History,
     MemberList,
-    PrefixEntry,
-    PrefixList,
     Referrer,
     ReferrerList
 )

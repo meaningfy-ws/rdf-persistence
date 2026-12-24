@@ -48,13 +48,13 @@ from rdf_persistence.api.entrypoints.route_docs import (
 )
 from rdf_persistence.api.entrypoints.router import read_model
 from rdf_persistence.api.entrypoints.tenant_openapi import TenantOpenApi
-from rdf_persistence.collaboration.services.generated.rp_collaboration_services import (
+from rdf_persistence.core.domain.generated.rp_core import RpAnnotation
+from rdf_persistence.core.domain.media import JSON, PROBLEM_JSON
+from rdf_persistence.prefixes.services.generated.rp_prefixes_services import (
     PrefixEntry,
     PrefixList,
 )
-from rdf_persistence.collaboration.services.prefixes import DECLARATION
-from rdf_persistence.core.domain.generated.rp_core import RpAnnotation
-from rdf_persistence.core.domain.media import JSON, PROBLEM_JSON
+from rdf_persistence.prefixes.services.prefixes import DECLARATION
 from rdf_persistence.schema.services.schema_annotations import annotation_text
 
 

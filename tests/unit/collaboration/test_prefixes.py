@@ -6,7 +6,6 @@ from contextlib import asynccontextmanager
 import pytest
 from rdflib import RDF, URIRef
 
-from rdf_persistence.collaboration.services.prefixes import PrefixDeclarations
 from rdf_persistence.core.domain.exceptions import (
     Conflict,
     InvalidPrefixDeclaration,
@@ -17,6 +16,7 @@ from rdf_persistence.core.domain.exceptions import (
 from rdf_persistence.iris.services.iris import DEFAULT_IRIS
 from rdf_persistence.persistence.services.listing import Listings
 from rdf_persistence.persistence.services.session import Session
+from rdf_persistence.prefixes.services.prefixes import PrefixDeclarations
 from rdf_persistence.schema.services.schema import load_schema
 from rdf_persistence.schema.services.served_structure import aggregate_keys
 from rdf_persistence.testkit import FakeStore, fake_session

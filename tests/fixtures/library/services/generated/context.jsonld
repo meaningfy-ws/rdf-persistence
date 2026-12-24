@@ -344,11 +344,6 @@
       "entity_version": {
          "@id": "rp:entityVersion"
       },
-      "entries": {
-         "@type": "@id",
-         "@container": "@set",
-         "@id": "rp:prefixEntry"
-      },
       "exact_text": {
          "@id": "oa:exact"
       },
@@ -808,9 +803,6 @@
       },
       "pointer_optional": {
          "@id": "rp:pointerOptional"
-      },
-      "prefix_id": {
-         "@id": "rp:prefixId"
       },
       "prefix_name": {
          "@id": "rp:prefixName"
@@ -1366,12 +1358,6 @@
       },
       "PrefixDeclarationBody": {
          "@id": "rp:PrefixDeclarationBody"
-      },
-      "PrefixEntry": {
-         "@id": "rp:PrefixEntry"
-      },
-      "PrefixList": {
-         "@id": "rp:PrefixList"
       },
       "PrefixProblem": {
          "@id": "rp:PrefixProblem"

@@ -106,7 +106,7 @@ def test_the_bookkeeping_and_internal_slots_of_every_class_are_left_out(schemas:
 )
 def test_a_toolkit_written_class_shows_its_tracking_read_only(schemas: dict) -> None:
     """react-layer DD-13: the answer of a comment carries its tracking; a document's answer does not."""
-    [file] = render(SERVED_SCHEMAS[7])  # api entrypoints: where the Comment is published
+    [file] = render(SERVED_SCHEMAS[8])  # api entrypoints: where the Comment is published
     comment = json.loads(file.text)["schemas"]["Comment"]
     for prop in ("created", "creator"):
         assert comment["properties"][prop].get("readOnly") is True, f"{prop} is shown, read-only"
@@ -122,7 +122,7 @@ def test_a_toolkit_written_class_shows_its_tracking_read_only(schemas: dict) -> 
 )
 def test_a_bookkeeping_slot_the_class_requires_is_shown() -> None:
     """TC-1.4d-3: ``PrefixEntry`` requires ``version``; the negative case (not required, hidden) is the test above."""
-    [file] = render(SERVED_SCHEMAS[6])  # collaboration
+    [file] = render(SERVED_SCHEMAS[7])  # prefixes
     shown = json.loads(file.text)["schemas"]
     assert "version" in shown["PrefixEntry"]["properties"], "a required bookkeeping slot is shown"
     assert "version" in shown["PrefixEntry"]["required"], "and stays required"
@@ -272,7 +272,7 @@ def _names(schema_path: Path) -> list[str]:
 )
 def test_a_served_schema_leaves_the_classes_of_another_served_schema_to_its_file() -> None:  # TC-21
     """A schema that imports a served one would publish its classes twice: the merge refuses that."""
-    iris, persistence, migrations, access, tenancy, events, collaboration, service = (
+    iris, persistence, migrations, access, tenancy, events, collaboration, prefixes, service = (
         _names(path) for path in SERVED_SCHEMAS
     )
     assert {"IriPolicy", "ServiceSettings", "IdSpec", "IdKind"} <= set(iris), "its own classes"
@@ -287,6 +287,7 @@ def test_a_served_schema_leaves_the_classes_of_another_served_schema_to_its_file
     assert {"TenantDump", "TenantSummary"} <= set(tenancy), "its own classes"
     assert {"EventEnvelope"} <= set(events), "its own class"
     assert {"Referrer", "ReferrerList", "MemberList"} <= set(collaboration), "its own classes"
+    assert {"PrefixEntry", "PrefixList"} <= set(prefixes), "its own classes"
     assert {"Problem", "TenantCreate"} <= set(service), "its own classes stay"
     served = {
         "iris": iris,
@@ -296,6 +297,7 @@ def test_a_served_schema_leaves_the_classes_of_another_served_schema_to_its_file
         "tenancy": tenancy,
         "events": events,
         "collaboration": collaboration,
+        "prefixes": prefixes,
         "service": service,
     }
     twice = {
