@@ -104,6 +104,7 @@ the sentence.
 - `tenant_lifecycle.xǁTenantLifecycleǁfinish_deletion__mutmut_3`: the session only removes the
   access record, which names no principal
 
+<<<<<<< HEAD
 ## Access services (assurance-retrofit 5.4)
 
 Names below are under `rdf_persistence.access.services.`.
@@ -218,3 +219,52 @@ Names are under `rdf_persistence.persistence.services.`.
 
 - `jsonld.x__refuse_unreadable_iris__mutmut_2`, `jsonld.x__refuse_dropped_properties__mutmut_2`:
   the walk never ends, which mutmut's own timeout reports
+
+## Persistence, write side (assurance-retrofit 5.5)
+
+Names are under `rdf_persistence.persistence.services.`.
+
+### Only an error message's wording changes (DEC-3)
+
+- `unit_of_work.xǁUnitOfWorkǁ_refuse_batches__mutmut_2`, `_3`, `_4`, `_7`
+- `store.xǁToolkitStoreǁquery__mutmut_5`, `_6`, `_7`
+- `store.xǁToolkitStoreǁupdate__mutmut_5`, `_6`, `_7`
+- `guard_port.x__unwired_absence_guard__mutmut_2`, `_3`, `_4`, `_5`
+- `transaction.xǁTransactionǁ_require_open_of__mutmut_2`, `_3`, `_4`, `_5`, `_6`, `_7`
+- `dependence.x_pointed_whole__mutmut_12`, `_13`, `_14`, `_15`, `_16`, `_17`, `_18`: how many values
+  are wanted; the refusal still names the part
+- `mapper.xǁMapperǁserved__mutmut_4`, `_5`
+- `cascade.xǁCascadeǁ_discover__mutmut_28`, `_29`
+- `unique_keys.x_key_conflict__mutmut_11`, `_13`, `_15`, `_16`: the separator and which sentence
+- `commit_refusals.xǁCommitRefusalsǁ_refused_by_store__mutmut_6`: `within_commit` words the message
+- `commit_refusals.xǁCommitRefusalsǁ_reasons__mutmut_3`, `_5`: the result is sorted by root again;
+  only which of two reasons of one root is kept changes
+- `part_class.xǁPartClassesǁof__mutmut_31`, `_32`, `_33`, `_36`: the separators and the word for
+  "no type"
+- `part_class.x__refuse_twins__mutmut_7`, `_8`: the advice of the refusal
+- `graph_reader.xǁGraphReaderǁ_value__mutmut_41`, `_43`, `_45`, `_53`, `_54`, `_55`
+
+### No legal input tells them apart
+
+- `unit_of_work.xǁUnitOfWorkǁ_write_batch__mutmut_6`, `_9`, `_10`: `zip` over lists of one length
+- `unit_of_work.x__same_triples__mutmut_6`: `cast` ignores its type at run time
+- `mapper.xǁMapperǁ_triples__mutmut_1`: the same value by another spelling
+- `dependence.x__key__mutmut_13`, `_16`, `_17`, `_20`: no IRI holds a space
+- `dependence.x_holding_wholes_query__mutmut_3`, `_5`, `_7`: the order of the `VALUES` rows
+- `unique_keys.x__values__mutmut_4`, `_7`, `_12`: predicates and values of a claim have one length
+- `unique_keys.x_duplicates__mutmut_12`: splitting on any blank is splitting on a space for IRIs
+- `outbox.x__mark_key__mutmut_4`, `_5`: only invalid marks are compared with each other
+- `commit_request.xǁCommitRequestǁ_change__mutmut_13`, `_15`: a created or replaced root always has
+  collected triples
+- `commit_request.xǁCommitRequestǁ_overtaken_is_stored__mutmut_2`: `send` publishes only with an
+  activity
+- `commit_refusals.xǁCommitRefusalsǁ_refused_by_store__mutmut_3`: `None` is as false as `False`
+- `part_class.x__stored_types__mutmut_2`, `_4`: IRIs sort as their text does
+- `mapper.xǁMapperǁto_triples__mutmut_1`: `cast` ignores its type at run time
+- `graph_writer.xǁGraphWriterǁ_term__mutmut_1`, `graph_writer.xǁGraphWriterǁ_write_part__mutmut_1`:
+  the defaults of private methods whose callers all pass `values`
+- `graph_reader.xǁGraphReaderǁread_root__mutmut_15`: `None` is as false as `False`
+- `graph_reader.xǁGraphReaderǁ_value__mutmut_57`, `_58`: they differ only for a blank node in a
+  text slot, which no toolkit write stores; a test would pin the label it reads as
+- `graph_reader.x__by_text_and_tag__mutmut_10`: a valid slot never holds both a tagged and an
+  untagged literal, so the key of "no tag" is only compared with itself
