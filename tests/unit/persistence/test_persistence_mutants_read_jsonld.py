@@ -151,7 +151,7 @@ def _raising(monkeypatch: pytest.MonkeyPatch, error: Exception) -> None:
     def fail(*_args: object) -> None:
         raise error
 
-    monkeypatch.setattr(jsonld.jsonld, "expand", fail)
+    monkeypatch.setattr(jsonld.jsonld, "expand", fail)  # X3
 
 
 def test_a_refusal_reached_by_the_cause_alone_is_the_one_raised(monkeypatch) -> None:
