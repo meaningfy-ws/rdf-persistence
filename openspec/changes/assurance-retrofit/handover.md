@@ -1,18 +1,18 @@
-# Hand-over: assurance-retrofit, after stage 2
+# Hand-over: assurance-retrofit, after stage 3
 
 ## Done
-Stage 2, PR #1227 (merged by the merge command after this note): tasks 2.1 to 2.4, the INV-2 and INV-3 contracts on the access decision path; the contract predicates live in `access_contracts.py`, `policy_contracts.py` and `role_questions.py` (D-4).
-Gates: PASS make check-all @0e9bf77.
-Merged PRs of this EPIC: #1224, #1227.
+Stage 3, PR #1230 (merged by the merge command after this note): tasks 3.1 and 3.2, the INV-4 postcondition on `tenant_restore._moved` and the failed-restore test.
+Gates: PASS make check-all @0727992 (develop merged in).
+Merged PRs of this EPIC: #1224, #1227, #1230.
 
 ## Decided since the PLAN
-D-3 to D-6 in evidence/decisions-log.md, Delivery decisions: not a small stage, the module split, the review (three minors) and the tester (three minors) rejected under the floor; the three review minors are open for any later stage that touches `access_contracts.py` or `test_inv_2_denial.py`.
+D-7 and D-8 in evidence/decisions-log.md, Delivery decisions: the deep review and its findings (no Critical; one important and three minors rejected under the floor, open for any later stage that touches `test_inv_4_restore.py`).
 
 ## Open
 none
 
 ## Next
-Stage 3, task 3.1. Read first: tasks.md §3, design.md DEC-9, DEC-11, specs/.
+Stage 4, task 4.1. Read first: tasks.md §4, design.md "Port rows" and "Suite coverage", specs/. The stage runs `make test-containers`.
 
 ## Prompt
-On feat/assurance-retrofit-3: Start on sonnet (guardrails §5). Act as the team lead. Deliver stage 3 of openspec/changes/assurance-retrofit from handover.md.
+On feat/assurance-retrofit-4: Start on sonnet (guardrails §5). Act as the team lead. Deliver stage 4 of openspec/changes/assurance-retrofit from handover.md.

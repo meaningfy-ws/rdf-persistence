@@ -4,13 +4,16 @@ import logging
 from collections.abc import AsyncIterable, Sequence
 
 import anyio.to_thread
+from icontract import ensure
 from rdflib import Dataset, URIRef
+from rdflib.graph import DATASET_DEFAULT_GRAPH_ID
 
 from rdf_persistence.access.domain.generated.rp_tenancy import TenantState
 from rdf_persistence.core.domain.exceptions import InvalidBody, PersistenceError
 from rdf_persistence.core.domain.generated.rp_core import Principal
 from rdf_persistence.core.domain.media import N_QUADS
 from rdf_persistence.files.services.files import FileStore
+from rdf_persistence.iris.domain.layout import stamps_graph_iri
 from rdf_persistence.iris.services.iris import Iris
 from rdf_persistence.migrations.services.migration_stamps import stamp_problems
 from rdf_persistence.persistence.services.store import Store
@@ -154,6 +157,30 @@ class TenantRestore:
             )
 
 
+def _only_minted_graphs(result: Dataset, tenant: str, iris: Iris) -> bool:
+    """No quad in the default graph; every graph is one the IRI policy mints for ``tenant``, or the stamps graph."""
+    fixed = {
+        iris.meta(tenant),
+        iris.registry(tenant),
+        iris.provenance(tenant),
+        stamps_graph_iri(iris.settings.base),
+    }
+    return all(
+        graph != str(DATASET_DEFAULT_GRAPH_ID)
+        and (
+            URIRef(graph) in fixed
+            or iris.is_aggregate_graph(tenant, graph)
+            or iris.is_loaded_graph(tenant, graph)
+        )
+        for graph in {str(graph) for *_, graph in result.quads()}
+    )
+
+
+@ensure(
+    _only_minted_graphs,
+    description="INV-4: a moved dump holds only graphs minted for the new tenant",
+    enabled=True,
+)
 def _moved(
     parsed: Dataset, base: str, source_id: str, new_id: str, tenant: str, iris: Iris
 ) -> Dataset:
