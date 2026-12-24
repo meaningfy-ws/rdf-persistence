@@ -5,6 +5,7 @@ Garage is a bug in the fake. Run a case with ``run_case``, which creates the buc
 (and any ``<bucket>-*`` the case made) afterwards.
 """
 
+import io
 import uuid
 from collections.abc import Awaitable, Callable
 
@@ -112,7 +113,21 @@ async def listing_a_missing_bucket_is_tenant_gone(files: FileStore, bucket: str)
         await files.list_blobs(f"{bucket}-missing")
 
 
+async def a_streamed_blob_comes_back_byte_for_byte(files: FileStore, bucket: str) -> None:
+    await files.write_from(bucket, KEY, io.BytesIO(BINARY))
+    sink = io.BytesIO()
+    await files.read_into(bucket, KEY, sink)
+    assert sink.getvalue() == BINARY
+
+
+async def streaming_a_missing_blob_is_not_found(files: FileStore, bucket: str) -> None:
+    with pytest.raises(NotFound):
+        await files.read_into(bucket, KEY, io.BytesIO())
+
+
 CASES: tuple[Case, ...] = (
+    a_streamed_blob_comes_back_byte_for_byte,
+    streaming_a_missing_blob_is_not_found,
     blob_comes_back_byte_for_byte,
     empty_blob_round_trips,
     key_with_special_characters_round_trips,
