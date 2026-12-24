@@ -299,6 +299,39 @@ def test_a_route_module_importing_the_workflow_services_breaks_its_contract(tmp_
     assert _breaks(tmp_path, ROUTE_MODULES, {**routes, **planted})
 
 
+@pytest.mark.spec(
+    "rp-package-boundaries",
+    "Each collaboration feature has a theme of its own",
+    "a route module reaches a feature's services",
+)
+def test_a_route_module_importing_the_reference_collections_services_breaks_its_contract(tmp_path):
+    """themes-follow-features INV-3: the route modules stay off the services of the new theme."""
+    routes = {
+        f"{module.removeprefix(f'{LIBRARY}.').replace('.', '/')}.py": ""
+        for module in _contracts()[ROUTE_MODULES]["source_modules"]
+    }
+    planted = {"api/entrypoints/thread_routes.py": _importing("reference_collections.services")}
+
+    assert _breaks(tmp_path, ROUTE_MODULES, {**routes, **planted})
+
+
+@pytest.mark.spec(
+    "rp-package-boundaries",
+    "Themes import in one order",
+    "one feature imports another beside it",
+)
+def test_prefixes_importing_workflow_names_both_modules_in_the_failure(tmp_path):
+    """themes-follow-features: the features of one rank import neither the other."""
+    planted = {"prefixes/services/x.py": _importing("workflow.services")}
+
+    files = {f"{package}/__init__.py".removeprefix("/"): "" for package in SCRATCH_PACKAGES}
+    linted = lint_contracts(tmp_path, {**files, **SCRATCH_MODULES, **planted}, ("themes-ordered",))
+
+    assert linted.broken == ["themes-ordered"], linted.broken
+    assert "rdf_persistence.prefixes.services.x" in linted.report, "the importer is named"
+    assert "rdf_persistence.workflow.services" in linted.report, "the imported module is named"
+
+
 SERVICES_NO_ENTRYPOINTS = "services-of-themes-import-no-entrypoints"
 
 

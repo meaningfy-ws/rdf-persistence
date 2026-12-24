@@ -15,7 +15,7 @@ HEAVY = (
     "fastapi",
     "rdf_persistence.api",
     "rdf_persistence.persistence.adapters",
-    # `access` and `collaboration` hold generated domain packages now (domain-model-per-theme), which the
+    # `access` and `reference_collections` hold generated domain packages now (domain-model-per-theme), which the
     # eager imports of `rdf_persistence` load; only their services and adapters are heavy.
     "rdf_persistence.access.services",
     "rdf_persistence.access.adapters",
@@ -25,6 +25,7 @@ HEAVY = (
     "rdf_persistence.prefixes.services",
     "rdf_persistence.discussion.services",
     "rdf_persistence.workflow.services",
+    "rdf_persistence.reference_collections.services",
     "rdf_persistence.messaging",
     "rdf_persistence.migrations.services.migrations",
     "rdf_persistence.migrations.services.migration_stamps",

@@ -30,6 +30,7 @@ TURNED_ON: frozenset[str] = frozenset(
         "discussion",
         "workflow",
         "prefixes",
+        "reference_collections",
         "collaboration",
         "messaging",
         "api",
@@ -294,7 +295,7 @@ LAYOUT: tuple[Move, ...] = (
     ),
     *_rows("prefixes", "domain", created=("generated",)),
     *_rows("prefixes", "services", "prefixes"),
-    *_rows("collaboration", "domain", created=("generated",)),
+    *_rows("reference_collections", "domain", created=("generated",)),
     *_rows(
         "collaboration",
         "services",
@@ -467,7 +468,7 @@ MOVED_MODULES: tuple[MovedModule, ...] = (
     MovedModule("access", "rp_tenancy"),
     MovedModule("provenance", "rp_provenance"),
     MovedModule("files", "rp_files"),
-    MovedModule("collaboration", "rp_collections"),
+    MovedModule("reference_collections", "rp_collections"),
     MovedModule("discussion", "rp_discussion"),
     MovedModule("workflow", "rp_workflow"),
 )

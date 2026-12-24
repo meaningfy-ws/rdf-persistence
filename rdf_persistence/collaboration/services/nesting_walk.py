@@ -9,7 +9,6 @@ from collections.abc import Collection, Iterable, Mapping
 
 from rdflib import Graph, Literal, URIRef
 
-from rdf_persistence.collaboration.domain.generated.rp_collections import ReferenceCollection
 from rdf_persistence.collaboration.services.collection_check import CollectionCheck, exact_heads
 from rdf_persistence.collaboration.services.collection_shape import (
     collection_class,
@@ -21,6 +20,9 @@ from rdf_persistence.iris.domain.layout import graph_iri
 from rdf_persistence.persistence.services.guard_port import GuardContext
 from rdf_persistence.persistence.services.mapper import GeneratedModels, Mapper
 from rdf_persistence.persistence.services.session import Session
+from rdf_persistence.reference_collections.domain.generated.rp_collections import (
+    ReferenceCollection,
+)
 from rdf_persistence.schema.services import vocabulary as v
 
 

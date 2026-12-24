@@ -116,7 +116,7 @@ test for the theme in `test_theme_contracts.py` (INV-3).
 
 ## 3. Stage 3: `reference_collections`
 
-- [ ] 3.1 Register `reference_collections`, generate `rp_collections` in it, remove the root
+- [x] 3.1 Register `reference_collections`, generate `rp_collections` in it, remove the root
   · D-3 · D-4 · DEC-3
   Files: `rp/reference_collections/` (new); registration; `rp_collections.yaml`;
   `rp/model/rp_collaboration.yaml` and `c/domain/` (deleted); `pyproject.toml`; importers of
@@ -161,7 +161,7 @@ test for the theme in `test_theme_contracts.py` (INV-3).
 
 ## Roadmap
 
-- [x] 1.1 · [x] 1.2 · [x] 1.3 · [x] 1.4 · [x] 2.1 · [x] 2.2 · [x] 2.3 · [x] 2.4 · [x] 2.5 · [x] 2.6 · [ ] 3.1 · [ ] 3.2 · [ ] 3.3
+- [x] 1.1 · [x] 1.2 · [x] 1.3 · [x] 1.4 · [x] 2.1 · [x] 2.2 · [x] 2.3 · [x] 2.4 · [x] 2.5 · [x] 2.6 · [x] 3.1 · [ ] 3.2 · [ ] 3.3
 
 ## Verification
 

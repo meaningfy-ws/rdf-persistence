@@ -904,18 +904,6 @@ class
 The members of a collection that the caller may read, and the number of members left out because the caller may not read them.
 ....
 
-[#api-MembershipRule]
-==== MembershipRule
-
-class
-
-The metamodel class: xref:reference/models.adoc#rp_MembershipRule[]
-
-
-....
-The rule of a collection, a part of its graph with no identifier of its own. An aggregate belongs when it equals every equality; a rule with no equality means every aggregate of the member class.
-....
-
 [#api-open_schema_session]
 ==== open_schema_session
 
@@ -954,18 +942,6 @@ write allowed. The schema's invariants still apply under a guard.
 
 Raises:
     ValueError: A name in ``without`` is unknown (see ``schema_invariants``); no session is opened.
-....
-
-[#api-ReferenceCollection]
-==== ReferenceCollection
-
-class
-
-The metamodel class: xref:reference/models.adoc#rp_ReferenceCollection[]
-
-
-....
-A mixin for an aggregate that collects other aggregates of one class: the members it names, and a rule that says which aggregates of that class belong. A collection of collections has the collection class as its member class.
 ....
 
 [#api-Referrer]
@@ -1022,18 +998,6 @@ The invariants of ``view``, less the fields named in ``without`` (each gives its
 Raises:
     ValueError: A name in ``without`` is not one of ``keys``, ``removals``, ``dependent_records``
         or ``dependence``.
-....
-
-[#api-SlotEquality]
-==== SlotEquality
-
-class
-
-The metamodel class: xref:reference/models.adoc#rp_SlotEquality[]
-
-
-....
-One condition of a membership rule, a slot of the member class and the value it must equal.
 ....
 
 [#api-WriteTransformer]
@@ -3053,6 +3017,44 @@ The metamodel class: xref:reference/models.adoc#rp_Replace[]
 
 ....
 An activity that replaced an aggregate with a new version.
+....
+
+=== reference_collections
+
+[#api-MembershipRule]
+==== MembershipRule
+
+class
+
+The metamodel class: xref:reference/models.adoc#rp_MembershipRule[]
+
+
+....
+The rule of a collection, a part of its graph with no identifier of its own. An aggregate belongs when it equals every equality; a rule with no equality means every aggregate of the member class.
+....
+
+[#api-ReferenceCollection]
+==== ReferenceCollection
+
+class
+
+The metamodel class: xref:reference/models.adoc#rp_ReferenceCollection[]
+
+
+....
+A mixin for an aggregate that collects other aggregates of one class: the members it names, and a rule that says which aggregates of that class belong. A collection of collections has the collection class as its member class.
+....
+
+[#api-SlotEquality]
+==== SlotEquality
+
+class
+
+The metamodel class: xref:reference/models.adoc#rp_SlotEquality[]
+
+
+....
+One condition of a membership rule, a slot of the member class and the value it must equal.
 ....
 
 === schema

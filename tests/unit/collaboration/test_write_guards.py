@@ -26,10 +26,6 @@ from rdf_persistence import (
     generated_models,
     load_role_definitions,
 )
-from rdf_persistence.collaboration.domain.generated.rp_collections import (
-    MembershipRule,
-    SlotEquality,
-)
 from rdf_persistence.collaboration.services.aggregate_validators import DeleteValidators
 from rdf_persistence.collaboration.services.collection_shape import member_class_iris
 from rdf_persistence.collaboration.services.rule_types import AggregateReader, DeleteValidator
@@ -41,6 +37,10 @@ from rdf_persistence.persistence.services.session import Session
 from rdf_persistence.persistence.services.session_open import open_session
 from rdf_persistence.persistence.services.transaction import Transaction
 from rdf_persistence.persistence.services.unit_of_work import UnitOfWork
+from rdf_persistence.reference_collections.domain.generated.rp_collections import (
+    MembershipRule,
+    SlotEquality,
+)
 from rdf_persistence.schema.services import vocabulary as v
 from rdf_persistence.schema.services.schema import load_schema
 from rdf_persistence.testkit import FakeStore, fake_session

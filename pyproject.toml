@@ -179,8 +179,8 @@ regenerate-command = "make generate"
 openapi = false
 
 [[tool.rp-generate]]
-schema = "rdf_persistence/model/rp_collaboration.yaml"
-package = "rdf_persistence.collaboration.domain.generated"
+schema = "rdf_persistence/model/rp_collections.yaml"
+package = "rdf_persistence.reference_collections.domain.generated"
 regenerate-command = "make generate"
 openapi = false
 

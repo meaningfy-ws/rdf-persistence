@@ -34,6 +34,7 @@ THEMES = frozenset(
         "discussion",
         "workflow",
         "prefixes",
+        "reference_collections",
         "collaboration",
         "messaging",
         "api",

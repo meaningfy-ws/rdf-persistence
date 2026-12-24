@@ -55,15 +55,6 @@ from rdf_persistence.access.domain.generated.rp_tenancy import (
 from rdf_persistence.access.domain.generated.rp_tenancy import (
     TenantSweepReport as TenantSweepReport,
 )
-from rdf_persistence.collaboration.domain.generated.rp_collections import (
-    MembershipRule as MembershipRule,
-)
-from rdf_persistence.collaboration.domain.generated.rp_collections import (
-    ReferenceCollection as ReferenceCollection,
-)
-from rdf_persistence.collaboration.domain.generated.rp_collections import (
-    SlotEquality as SlotEquality,
-)
 from rdf_persistence.core.domain.base import RpModel as RpModel
 from rdf_persistence.core.domain.exceptions import (
     BadQuery as BadQuery,
@@ -284,6 +275,15 @@ from rdf_persistence.provenance.domain.generated.rp_provenance import (
 )
 from rdf_persistence.provenance.domain.generated.rp_provenance import (
     Replace as Replace,
+)
+from rdf_persistence.reference_collections.domain.generated.rp_collections import (
+    MembershipRule as MembershipRule,
+)
+from rdf_persistence.reference_collections.domain.generated.rp_collections import (
+    ReferenceCollection as ReferenceCollection,
+)
+from rdf_persistence.reference_collections.domain.generated.rp_collections import (
+    SlotEquality as SlotEquality,
 )
 from rdf_persistence.workflow.domain.generated.rp_workflow import (
     Assignment as Assignment,

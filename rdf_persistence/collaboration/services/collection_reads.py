@@ -1,8 +1,7 @@
 """The reads of reference collections: their members and the collections that hold a resource (PD-7, PD-8, PD-28).
 
-``CollectionReads`` holds one ``Session`` and the caller it acts for. ``ReferenceCollections`` asks
-it for the members and the holders; ``CollectionCascade`` asks it for what a cascading delete reads.
-What a collection is lives in ``collection_shape``.
+``CollectionReads`` holds one ``Session`` and its caller, for ``ReferenceCollections`` (members and
+holders) and ``CollectionCascade``. What a collection is lives in ``collection_shape``.
 """
 
 from collections.abc import Callable, Coroutine, Iterator
@@ -19,7 +18,6 @@ from rdf_persistence.access.adapters.generated.callers.rp_access_callers import 
 )
 from rdf_persistence.access.domain.generated.rp_access import Action
 from rdf_persistence.access.services.policy import AccessPolicy
-from rdf_persistence.collaboration.domain.generated.rp_collections import ReferenceCollection
 from rdf_persistence.collaboration.services.collection_rules import rule_filters, rule_plan
 from rdf_persistence.collaboration.services.collection_shape import (
     COLLECTION_MIXIN,
@@ -41,6 +39,9 @@ from rdf_persistence.persistence.services.listing import Listings
 from rdf_persistence.persistence.services.mapper import GeneratedModels, Mapper
 from rdf_persistence.persistence.services.session import Session
 from rdf_persistence.persistence.services.toolkit_writes import trusted
+from rdf_persistence.reference_collections.domain.generated.rp_collections import (
+    ReferenceCollection,
+)
 from rdf_persistence.schema.services import vocabulary as v
 
 Read = Callable[[str], Coroutine[None, None, ReferenceCollection]]  # reads a collection by IRI
