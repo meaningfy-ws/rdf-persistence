@@ -104,7 +104,6 @@ the sentence.
 - `tenant_lifecycle.xǁTenantLifecycleǁfinish_deletion__mutmut_3`: the session only removes the
   access record, which names no principal
 
-<<<<<<< HEAD
 ## Access services (assurance-retrofit 5.4)
 
 Names below are under `rdf_persistence.access.services.`.
