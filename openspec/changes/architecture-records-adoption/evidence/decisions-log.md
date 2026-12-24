@@ -8,3 +8,5 @@
 2026-12-24 · D-9 · spec delta written inline, not by a subagent · the worker was told not to use helpers
 2026-12-24 · D-10, D-11 · existing ADR numbers kept; LinkML joins the `dev` group · gate run 1
 2026-12-24 · gate · passed at run 2 (9/10, inline); pull request held as a draft · DEC-6 and the start of stages 1 and 2 await the owner
+2026-12-24 · DEC-4 · changed by the owner: stages 1 and 2 start before `assurance-retrofit` is archived, 3 and 4 wait; `starts_after` emptied in `roadmap.yaml` · owner: "Then implement ASAP"
+2026-12-24 · DEC-6 · lead decision by recommendation, the owner may overturn it: Semgrep gates the packages, reports on the tests · the 1,519 test findings are outside the shaped triage

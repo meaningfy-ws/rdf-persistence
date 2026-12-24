@@ -97,7 +97,8 @@ initiatives:
         starts_after: []
       - id: architecture-records-adoption
         summary: Architecture records beside the docs site, and the shared checks of the 5.x setup.
-        starts_after: [assurance-retrofit]
+        # Stages 1 and 2 start now (owner, 2026-12-24); 3 and 4 wait for assurance-retrofit (DEC-4).
+        starts_after: []
   - id: consumer
     title: The consumer's asks
     group: consumer

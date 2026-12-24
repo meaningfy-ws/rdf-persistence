@@ -1,9 +1,9 @@
 > Derives from: [`proposal.md`](proposal.md) (EPIC `architecture-records-adoption`), DEC-1 to DEC-6.
 
 Stages 1 and 2 share no file with each other or with the work `assurance-retrofit` has left
-(`design.md`, *With `assurance-retrofit`*), so they can run at once. The proposal starts the whole
-EPIC after `assurance-retrofit` is archived (DEC-1, DEC-4); they start earlier only on the owner's
-word. Stages 3 and 4 wait in any case.
+(`design.md`, *With `assurance-retrofit`*), so they can run at once, and they start before
+`assurance-retrofit` is archived (DEC-4 as changed by the owner on 2026-12-24). Stages 3 and 4 wait
+for that archive.
 
 "Records check", "semgrep count", "reason count" and `SK` are defined in `design.md`. A task that
 adds a `spec` marker refreshes `tests/audit/scenario-map.csv` (`uv run python -m
@@ -203,8 +203,8 @@ Starts after `assurance-retrofit` is archived. The new tooling tests are in
 
 | Stage | Value | Starts |
 |---|---|---|
-| 1 | every need, decision, component and risk has one home a check can read | at once, on the owner's word |
-| 2 | the packages meet strict typing and the shared rules before the gate exists | at once, on the owner's word |
+| 1 | every need, decision, component and risk has one home a check can read | at once (DEC-4) |
+| 2 | the packages meet strict typing and the shared rules before the gate exists | at once (DEC-4) |
 | 3 | the tier's checks block locally and on pull requests | after `assurance-retrofit` is archived |
 | 4 | records are confirmed by a person and guard against drift | after stage 3; needs the owner |
 

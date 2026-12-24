@@ -1,7 +1,7 @@
 # EPIC: One home for every architecture fact, and the rest of the 5.x setup
 
 Parents: none; the owner's ask of 2026-12-23 (`inputs/seeds/owner-seeds.md`, item 3).
-Starts after: `assurance-retrofit` archived.
+Starts after: none for stages 1 and 2; stages 3 and 4 wait for `assurance-retrofit` archived (DEC-4).
 
 ## Appetite
 
@@ -81,7 +81,8 @@ Edit a present decision row: `make check-records` asks for a new reading of the 
 
 The owner answered the shaping round of 2026-12-23 with "Accept all seven".
 
-- **DEC-1** This work is a change of its own, delivered after `assurance-retrofit`.
+- **DEC-1** This work is a change of its own, delivered after `assurance-retrofit`; DEC-4 as changed
+  on 2026-12-24 lets stages 1 and 2 go first.
 - **DEC-2** Records sit beside the Antora site: the overview, the ADRs and the record tables move to
   the `architecture/` module; explanation pages and `rp-*` specs stay; no use case files are written
   for behaviour the specs hold. Not: a full move to use cases, which rewrites 494 requirements for
@@ -92,11 +93,13 @@ The owner answered the shaping round of 2026-12-23 with "Accept all seven".
 - **DEC-4** Owner, 2026-12-23: "after assurance-retrofit, plan and deliver the second epic too".
   This change is planned and delivered once `assurance-retrofit` is finished, led by the rp-lead
   bot; no further word is needed to start it.
+  Changed by the owner, 2026-12-24: "Then implement ASAP". Stages 1 and 2 start before
+  `assurance-retrofit` is archived; stages 3 and 4 still wait for that archive.
 - **DEC-5** Owner, 2026-12-23: "prioritise this upgrade (along with the followup epic also for the
   upgrade) over other epics and the delivery and implementation". It comes directly after
   `assurance-retrofit` in the roadmap.
-- **DEC-6** Assumed, the owner has not answered: the Semgrep rules gate the two packages; on the
-  tests they report only. Because: the shaped triage counted the packages, and the test findings are
+- **DEC-6** Lead decision by recommendation, 2026-12-24, not an owner answer; the owner may
+  overturn it: the Semgrep rules gate the two packages; on the tests they report only. Because: the shaped triage counted the packages, and the test findings are
   twelve times that and mostly the rules meeting test fixtures. So: fixing the test findings is not
   part of this change.
 
