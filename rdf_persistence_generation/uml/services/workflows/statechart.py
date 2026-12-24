@@ -215,7 +215,7 @@ def _roles_of(written: str, roles: Collection[str]) -> list[str] | str:
     return named
 
 
-def _validated(  # noqa: PLR0913 - one argument per field the diagram gives the workflow
+def _validated(  # noqa: PLR0913 -- one argument per field the diagram gives the workflow
     ctx: Context,
     drawn: Drawn,
     states: list[str],

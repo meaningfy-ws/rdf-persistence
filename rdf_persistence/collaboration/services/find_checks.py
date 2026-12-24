@@ -31,7 +31,7 @@ def _item_type(cls: type[BaseModel], slot: str) -> object:
 def _adapter(cls: type[BaseModel], slot: str) -> TypeAdapter[object]:
     # ponytail: one entry per (class, slot) a rule ever asks for; classes are module-level, so the
     # cache stays small. Ceiling: a service that builds classes at run time would grow it unbounded.
-    return TypeAdapter(_item_type(cls, slot))  # type: ignore[arg-type]
+    return TypeAdapter(_item_type(cls, slot))  # type: ignore[arg-type]  # -- _item_type gives an annotation typed as object
 
 
 def checked_find_values(cls: type[BaseModel], slot: str, items: Sequence[object]) -> list[object]:

@@ -256,7 +256,7 @@ class JwksTokenVerifier(HttpAdapter):
         ``verify``, is skipped (RFC 7517 sections 4.2 and 4.3).
         """
         usable: dict[str, Mapping[str, object]] = {}
-        for jwk in document["keys"]:  # type: ignore[attr-defined]
+        for jwk in document["keys"]:  # type: ignore[attr-defined]  # -- fetched JSON; a non-iterable raises TypeError, caught by _refresh
             kid = jwk.get("kid") if isinstance(jwk, Mapping) else None
             if not isinstance(kid, str) or not kid:
                 continue

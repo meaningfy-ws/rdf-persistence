@@ -135,7 +135,7 @@ class TenantSessions:
         """Store ``obj`` over the root already there in ``database`` of ``store``, if it still has ``if_version``; answers the new version."""
         async with self.open(database, tenant, principal, store=store) as session:
             return await session.replace_graph(
-                str(getattr(obj, "id")),  # noqa: B009 - a root always has an id
+                str(getattr(obj, "id")),  # noqa: B009 -- a root always has an id
                 self._mapper.to_triples(obj),
                 if_version,
             )

@@ -46,7 +46,7 @@ class WriteTransformers(RuleRegistry[WriteTransformer]):
         TypeError: A rule is not callable; the message names the key.
     """
 
-    def __init__(  # noqa: PLR0913 - the signature PD-4 fixes
+    def __init__(  # noqa: PLR0913 -- the signature PD-4 fixes
         self,
         view: SchemaView,
         mapping: Mapping[str, Sequence[WriteTransformer]],
@@ -110,7 +110,7 @@ def check_served(
             )
 
 
-async def run_write_transformers(  # noqa: PLR0913 - the signature PD-4 fixes
+async def run_write_transformers(  # noqa: PLR0913 -- the signature PD-4 fixes
     rules: Iterable[WriteTransformer],
     old: BaseModel | None,
     body: dict[str, Any],

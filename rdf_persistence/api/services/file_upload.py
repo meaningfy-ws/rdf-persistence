@@ -51,7 +51,7 @@ async def _chunks(body: bytes | AsyncIterable[bytes]) -> AsyncIterator[bytes]:
 class FileUpload:
     """Stores the file of a ``StoredFile`` aggregate with its document, and reads it back."""
 
-    def __init__(  # noqa: PLR0913 - the ports and bounds one upload needs
+    def __init__(  # noqa: PLR0913 -- the ports and bounds one upload needs
         self,
         documents: Documents,
         tenancy: Tenancy,
@@ -76,7 +76,7 @@ class FileUpload:
         self._max_document_bytes = max_document_bytes
         self._write = FileWrite(documents, tenancy, now=now)
 
-    async def upload(  # noqa: PLR0913 - what one upload names
+    async def upload(  # noqa: PLR0913 -- what one upload names
         self,
         tenant: str,
         principal: Principal,
@@ -117,7 +117,7 @@ class FileUpload:
                 tenant, principal, cls, rp_path, parts, represented_as, replacing, if_version, guard
             )
 
-    async def _store(  # noqa: PLR0913 - the upload's place, its parsed parts and what it replaces
+    async def _store(  # noqa: PLR0913 -- the upload's place, its parsed parts and what it replaces
         self,
         tenant: str,
         principal: Principal,
@@ -180,7 +180,7 @@ class FileUpload:
 
         return iri, await self._put_and_write(tenant, principal, key, parts.file, write)
 
-    async def change_document(  # noqa: PLR0913 - what one document change names
+    async def change_document(  # noqa: PLR0913 -- what one document change names
         self,
         tenant: str,
         principal: Principal,

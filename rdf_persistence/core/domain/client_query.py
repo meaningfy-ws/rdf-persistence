@@ -285,7 +285,7 @@ def check_client_query(text: str, *, served_predicates: frozenset[str]) -> tuple
     written = write_query(text, note)
     try:
         algebra = prepare_query(written).algebra
-    except Exception:  # noqa: BLE001 - rdflib raises parse errors, translation errors and RecursionError alike
+    except Exception:  # noqa: BLE001 -- rdflib raises parse errors, translation errors and RecursionError alike
         raise QueryRefused(NOT_A_QUERY) from None
 
     if algebra.name == _DESCRIBE:

@@ -5,7 +5,7 @@ they refuse the same things: a context that is not inline (PyLD fetches nothing)
 relative IRI with no base, an IRI that is not valid, a document that is no object or array. Each caller maps the private errors below to its own refusal.
 """
 
-# ruff: noqa: N818  (the refusals are named for what they refuse, as in domain/exceptions.py: PD-6)
+# ruff: noqa: N818 -- the refusals are named for what they refuse, as in domain/exceptions.py: PD-6
 
 import re
 import threading

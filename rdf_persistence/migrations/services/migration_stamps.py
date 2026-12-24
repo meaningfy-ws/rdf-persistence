@@ -90,7 +90,7 @@ async def stamps(store: Store, database: str, stamps_graph: URIRef) -> dict[str,
     text = fill(SELECT_STAMPS, graph=term(stamps_graph), p_stamp=term(v.DATA_SCHEMA_VERSION))
     found: dict[str, set[str]] = {}
     for row in await store.query(database, text):
-        found.setdefault(str(row.schema), set()).add(str(row.version))  # type: ignore[union-attr]
+        found.setdefault(str(row.schema), set()).add(str(row.version))  # type: ignore[union-attr]  # -- a SELECT answers rows, not bool or tuple
     for schema, held in found.items():
         if len(held) > 1:
             both = " and ".join(repr(version) for version in sorted(held))

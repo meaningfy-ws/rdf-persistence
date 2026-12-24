@@ -121,7 +121,7 @@ def _standard(changes: Sequence[Change]) -> type[Activity]:
     return found.get(next(iter(kinds)), Activity) if len(kinds) == 1 else Activity
 
 
-def completed(  # noqa: PLR0913 - one keyword per slot the session fills, and the placed id (PD-5)
+def completed(  # noqa: PLR0913 -- one keyword per slot the session fills, and the placed id (PD-5)
     changes: Sequence[Change],
     *,
     served: Served | None,

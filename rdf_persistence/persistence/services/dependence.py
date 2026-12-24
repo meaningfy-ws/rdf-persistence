@@ -188,7 +188,7 @@ _BY_MARK = "1"
 def _key(row: ResultRow) -> tuple[str, str] | None:
     """``(by, whole)`` of a row of the marked query; ``None`` for a row of the unmarked one."""
     key = getattr(row, "key", None)
-    return None if key is None else tuple(str(key).split(" ", 1))  # type: ignore[return-value]
+    return None if key is None else tuple(str(key).split(" ", 1))  # type: ignore[return-value]  # -- ?key is "by whole": two parts
 
 
 def discovered(row: ResultRow) -> tuple[str, str, str, str]:

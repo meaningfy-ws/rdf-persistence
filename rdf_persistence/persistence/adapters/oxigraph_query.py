@@ -32,7 +32,7 @@ def _on_stack_for(text_bytes: int, call: Callable[[], None]) -> None:
     def target() -> None:
         try:
             call()
-        except BaseException as error:  # noqa: BLE001 - raised again in the caller's thread
+        except BaseException as error:  # noqa: BLE001 -- raised again in the caller's thread
             raised.append(error)
 
     thread = threading.Thread(target=target, name="oxigraph-query")
@@ -105,7 +105,7 @@ def _run(
             del answer  # bound to this thread: an error's traceback must not carry it out
 
 
-async def answer_within(  # noqa: PLR0913 - the port's arguments, the slots and the way to the store
+async def answer_within(  # noqa: PLR0913 -- the port's arguments, the slots and the way to the store
     slots: threading.BoundedSemaphore,
     open_store: Callable[[], pyoxigraph.Store],
     sparql: str,

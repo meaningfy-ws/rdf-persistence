@@ -147,7 +147,7 @@ class SparqlProtocolStore(HttpAdapter, ABC):
         except Exception as error:  # rdflib's parsers raise many types; none is the caller's
             raise StoreUnavailable(f"{self.unreadable}: {type(error).__name__}") from error
 
-    async def query_within(  # noqa: PLR0913 - the port of D-3: the text, its dataset and the three limits
+    async def query_within(  # noqa: PLR0913 -- the port of D-3: the text, its dataset and the three limits
         self,
         dataset: str,
         sparql: str,

@@ -22,7 +22,7 @@ class Reader:
     """The reader of one guarded write (PD-5): built from the session, the context, the view's class IRI to
     name map, the function that decodes a root and the one that names its model class."""
 
-    def __init__(  # noqa: PLR0913 - the reader's collaborators, and the root it guards (D-2)
+    def __init__(  # noqa: PLR0913 -- the reader's collaborators, and the root it guards (D-2)
         self,
         session: Session,
         context: GuardContext,

@@ -43,7 +43,7 @@ class Seeded:
       ``other_ref_slot`` holds ``referred``.
     """
 
-    def __init__(  # noqa: PLR0913
+    def __init__(  # noqa: PLR0913 -- one keyword per seeded value the cases read
         self,
         *,
         root: type[BaseModel],
@@ -124,7 +124,7 @@ async def classes_of_another_root_is_its_class(reader: AggregateReader, seeded: 
 async def aggregate_of_readable_is_its_model(reader: AggregateReader, seeded: Seeded) -> None:
     model = await reader.aggregate(seeded.readable)
     assert type(model) is seeded.root, "the model of its class"
-    assert getattr(model, "id") == seeded.readable, "the model at the IRI"  # noqa: B009
+    assert getattr(model, "id") == seeded.readable, "the model at the IRI"  # noqa: B009 -- BaseModel declares no id; a root has one
 
 
 async def aggregate_of_unreadable_is_none(reader: AggregateReader, seeded: Seeded) -> None:

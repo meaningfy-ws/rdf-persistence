@@ -116,7 +116,7 @@ class Ledger(LedgerGuards):
         "INV-1: a change carries the guard of the version read",
         enabled=True,
     )
-    def collect(  # noqa: PLR0913 - one change: its root, versions, parts, confirmation and event
+    def collect(  # noqa: PLR0913 -- one change: its root, versions, parts, confirmation and event
         self,
         iri: str,
         graph: URIRef,
@@ -130,7 +130,7 @@ class Ledger(LedgerGuards):
         its guard and operations, the pattern the commit confirms and what its event records."""
         self._keep(iri, graph, read_at, wrote, parts, confirm, change)
 
-    def _keep(  # noqa: PLR0913 - ``collect``'s body, undecorated so mutmut mutates it (DEC-15)
+    def _keep(  # noqa: PLR0913 -- ``collect``'s body, undecorated so mutmut mutates it (DEC-15)
         self,
         iri: str,
         graph: URIRef,
@@ -150,7 +150,7 @@ class Ledger(LedgerGuards):
         self.confirm.append(confirm)
         self.read_cache.pop(str(iri), None)  # a reader's model of the root is stale now
 
-    def collect_write(  # noqa: PLR0913 - ``collect``'s change, and the triples and claims it writes
+    def collect_write(  # noqa: PLR0913 -- ``collect``'s change, and the triples and claims it writes
         self,
         iri: str,
         graph: URIRef,

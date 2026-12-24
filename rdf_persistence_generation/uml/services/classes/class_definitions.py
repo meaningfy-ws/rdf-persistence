@@ -60,7 +60,7 @@ def note_tags(ctx: Context, element: UmlElement, skip: tuple[str, ...]) -> None:
             )
 
 
-def build_class(  # noqa: PLR0913 - PD-7 passes the pointer in, in place of a read of the Context
+def build_class(  # noqa: PLR0913 -- PD-7 passes the pointer in, in place of a read of the Context
     ctx: Context,
     element: UmlElement,
     parent: str | None,

@@ -50,7 +50,7 @@ def contains_patterns(variable: str, pairs: Iterable[tuple[URIRef, Literal]]) ->
     return SparqlTerm(" ".join(filters))
 
 
-def hop_patterns(  # noqa: PLR0913 - the hop's two ends, its graph suffix, the hidden graphs and the inner patterns (D-2)
+def hop_patterns(  # noqa: PLR0913 -- the hop's two ends, its graph suffix, the hidden graphs and the inner patterns (D-2)
     subject: str,
     predicate: URIRef,
     target: str,

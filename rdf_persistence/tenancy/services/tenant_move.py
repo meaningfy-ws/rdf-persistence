@@ -42,7 +42,7 @@ def rewrite(dataset: Dataset, base: str, old_id: str, new_id: str) -> Dataset:
     result = Dataset()
     for subject, predicate, obj, graph in dataset.quads():
         into, subject_, object_ = moved(subject, obj, graph)
-        result.graph(into).add((subject_, predicate, object_))  # type: ignore[arg-type]
+        result.graph(into).add((subject_, predicate, object_))  # type: ignore[arg-type]  # -- a quad's terms, moved: typed Node | None, never None
     return result
 
 

@@ -125,15 +125,15 @@ generator input runs `make generate` in its own worktree.
   Steps: the reason says why the class stays where it is.
   Done when: semgrep count on `rdf_persistence_generation test-control` and on `rdf_persistence`
   names only `testkit/store_conformance.py`.
-- [ ] 2.6 Give each silenced warning its reason, in the library · DEC-6 · D-4 · *sweep* · small 0
+- [x] 2.6 Give each silenced warning its reason, in the library · DEC-6 · D-4 · *sweep* · small 0
   Files: `rdf_persistence/` (about 80 lines)
   Steps: the form is `# noqa: <code> -- <reason>` or `# type: ignore[<code>]  # -- <reason>`.
   Done when: reason count on `rdf_persistence` names at most the four assurance files; `make lint
   typecheck` pass.
-- [ ] 2.7 Give each silenced warning its reason, in the generator and test control · DEC-6 · D-4 · *sweep* · small 0
+- [x] 2.7 Give each silenced warning its reason, in the generator and test control · DEC-6 · D-4 · *sweep* · small 0
   Files: `rdf_persistence_generation/`, `test-control/`
   Done when: reason count on both is 0; `make lint typecheck check-freshness` pass.
-- [ ] 2.8 Tell consumers which public types changed · D-6 · RISK-4 · small 0
+- [x] 2.8 Tell consumers which public types changed · D-6 · RISK-4 · small 0
   Files: `CHANGELOG.md`
   Steps: under the unreleased version, name the public generics that 2.1 and 2.2 gave arguments.
   Done when: the entry names them and `make check-docs check-version` pass.

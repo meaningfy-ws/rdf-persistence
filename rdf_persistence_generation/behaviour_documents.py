@@ -25,7 +25,7 @@ from rdf_persistence_generation.model_behaviour import POLICY, WORKFLOWS
 
 
 # nosemgrep: mfy-exception-outside-exceptions-module -- its callers import it with load_documents, which raises it (D-4)
-class BehaviourRefused(Exception):  # noqa: N818 - a refusal, named for what it says
+class BehaviourRefused(Exception):  # noqa: N818 -- a refusal, named for what it says
     """The library refuses a staged document.
 
     Attributes:

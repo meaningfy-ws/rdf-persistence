@@ -55,7 +55,7 @@ class Cascade:
     its rows, and ``asked`` answers an ``ASK`` text.
     """
 
-    def __init__(  # noqa: PLR0913 - the session's four values and its three callables (PD-1)
+    def __init__(  # noqa: PLR0913 -- the session's four values and its three callables (PD-1)
         self,
         links: Sequence[DependenceLink],
         root_limit: int,

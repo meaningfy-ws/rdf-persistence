@@ -74,7 +74,7 @@ def owner_terms(root: URIRef) -> OwnerTerms:
     )
 
 
-def listing_terms(  # noqa: PLR0913 - one keyword per varying field of the listing
+def listing_terms(  # noqa: PLR0913 -- one keyword per varying field of the listing
     registry: URIRef,
     *,
     target: URIRef,

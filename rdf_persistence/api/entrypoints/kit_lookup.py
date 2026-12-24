@@ -70,7 +70,7 @@ class KitLookup:
         kit = self._kit
         return Searches(kit.view, kit.lookups, kit.policy)
 
-    async def search(  # noqa: PLR0913 - the tenant, the caller, the text, the types and the three keyword options
+    async def search(  # noqa: PLR0913 -- the tenant, the caller, the text, the types and the three keyword options
         self,
         tenant: str,
         caller: VerifiedCaller,

@@ -109,7 +109,7 @@ class _Settings:
         )
 
 
-def main(  # noqa: PLR0913 - the config boundary's four seams, as the tests inject them
+def main(  # noqa: PLR0913 -- the config boundary's four seams, as the tests inject them
     argv: Sequence[str],
     environ: Mapping[str, str],
     *,
@@ -206,4 +206,4 @@ def _hand_over(command: list[str], execute: Callable[[str, list[str]], object]) 
 
 
 if __name__ == "__main__":
-    sys.exit(main(sys.argv[1:], os.environ))  # noqa: TID251 - the command line is this module's config boundary
+    sys.exit(main(sys.argv[1:], os.environ))  # noqa: TID251 -- the command line is this module's config boundary

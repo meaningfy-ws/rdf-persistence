@@ -28,7 +28,7 @@ async def tell_committed(
             )  # its own copy: no callback sees another's change
             if inspect.isawaitable(result):
                 await result
-        except Exception:  # noqa: BLE001 - a consumer's callback may raise anything; the file is committed
+        except Exception:  # noqa: BLE001 -- a consumer's callback may raise anything; the file is committed
             log.warning(
                 "after_commit callback failed",
                 exc_info=True,

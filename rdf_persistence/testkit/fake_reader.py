@@ -45,7 +45,7 @@ class FakeAggregateReader:
         files: Mapping[str, bytes] | None = None,
     ) -> None:
         # a root has an ``id``; ``BaseModel`` does not say so
-        self._models = {str(getattr(model, "id")): model for model in aggregates}  # noqa: B009
+        self._models = {str(getattr(model, "id")): model for model in aggregates}  # noqa: B009 -- BaseModel declares no id; a root has one
         self._files = files
         self._root = root
         self._roots = tuple(roots)

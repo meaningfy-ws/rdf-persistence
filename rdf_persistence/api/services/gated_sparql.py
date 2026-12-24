@@ -184,7 +184,7 @@ class GatedSparql:
         )
         store = await self._tenancy.store_of(tenant)
         rows = await store.query(self._tenancy.database_of(tenant), text)
-        graphs = [str(row.graph) for row in rows]  # type: ignore[union-attr]
+        graphs = [str(row.graph) for row in rows]  # type: ignore[union-attr]  # -- a SELECT answers rows, not bool or tuple
         if len(graphs) > cap:
             raise QueryRefused(
                 f"the tenant holds more than {cap} readable aggregates, the most gated SPARQL serves"

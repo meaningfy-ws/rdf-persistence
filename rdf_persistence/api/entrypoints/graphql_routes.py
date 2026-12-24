@@ -80,7 +80,7 @@ def add_graphql_route(router: APIRouter, kit: ServiceKit) -> None:
     if not kit.toolkit.graphql.enabled:
         return  # build_router calls it unconditionally: its complexity is at Xenon's bound
     try:
-        import graphql  # noqa: F401
+        import graphql  # noqa: F401 -- imported only to check the extra is installed
     except ImportError as error:
         raise ImportError(MISSING_GRAPHQL) from error
     from rdf_persistence.api.entrypoints.graphql_calls import execute

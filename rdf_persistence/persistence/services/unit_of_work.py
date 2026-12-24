@@ -119,7 +119,7 @@ class UnitOfWork:
     def _root_iri(self, obj: BaseModel) -> str:
         if not self._mapper.is_root(type(obj)):
             raise ValueError(f"{type(obj).__name__} is not an aggregate root")
-        return str(getattr(obj, "id"))  # noqa: B009
+        return str(getattr(obj, "id"))  # noqa: B009 -- BaseModel declares no id; a root has one
 
     async def commit(
         self,
