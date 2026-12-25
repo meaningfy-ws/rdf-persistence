@@ -32,6 +32,74 @@ Arguments, answers and exceptions are unchanged.
   `rdf_persistence.persistence.services.session_open`. `from rdf_persistence import open_session`
   is unchanged.
 
+*Prefixes, discussion, workflow and reference collections left the `collaboration` theme*
+(`themes-follow-features`), with no alias at the old path. Behaviour is unchanged. Regenerate once,
+so that generated code imports from the new paths. A name you import from `rdf_persistence` itself
+is unchanged; change each deep import below. In the two tables a module keeps its own name and only
+the package before it changes. A module of `rdf_persistence.collaboration.services` that is not
+listed here did not move.
+
+.Service modules, from `rdf_persistence.collaboration.services`
+[cols="2,3"]
+|===
+| New package | Modules
+
+| `rdf_persistence.prefixes.services`
+| `prefixes`
+
+| `rdf_persistence.discussion.services`
+| `discussion`, `comment_checks`, `comment_fields`, `comment_visibility`
+
+| `rdf_persistence.workflow.services`
+| `workflows`, `workflow_checks`, `workflow_guard`, `workflow_states`, `transitions`,
+  `assignments`, `assignee_release`
+
+| `rdf_persistence.reference_collections.services`
+| `reference_collections`, `collection_cascade`, `collection_check`, `collection_guard`,
+  `collection_reads`, `collection_rules`, `collection_shape`, `nesting_walk`, `member_sources`
+
+| `rdf_persistence.persistence.services`
+| `toolkit_writes`
+|===
+
+.Generated domain modules, from `rdf_persistence.collaboration.domain.generated`
+[cols="2,3"]
+|===
+| New package | Module
+
+| `rdf_persistence.prefixes.domain.generated`
+| `rp_prefixes` (`PrefixDeclaration`)
+
+| `rdf_persistence.discussion.domain.generated`
+| `rp_discussion` (`Comment`, `PostComment`, `Anchor` and the others)
+
+| `rdf_persistence.workflow.domain.generated`
+| `rp_workflow` (`Workflow`, `Transition`, `Assignment` and the others)
+
+| `rdf_persistence.reference_collections.domain.generated`
+| `rp_collections` (`ReferenceCollection`, `MembershipRule` and the others)
+|===
+
+Five names also changed module:
+
+* `decode_typed`: from `rdf_persistence.collaboration.services.discussion` to
+  `rdf_persistence.persistence.services.typed_decoding`;
+* `PrefixEntry` and `PrefixList`: from
+  `rdf_persistence.collaboration.services.generated.rp_collaboration_services` to
+  `rdf_persistence.prefixes.services.generated.rp_prefixes_services`;
+* `Assignable`: from the same old module to
+  `rdf_persistence.workflow.services.generated.rp_workflow_services`;
+* `MemberList`: from the same old module to
+  `rdf_persistence.reference_collections.services.generated.rp_reference_collections_services`.
+
+The package `rdf_persistence.collaboration.domain` and the schema file
+`rdf_persistence/model/rp_collaboration.yaml` are removed.
+
+*One log source has a new name.* The assignments module now logs as
+`rdf_persistence.workflow.services.assignments`, no longer as
+`rdf_persistence.collaboration.services.assignments`. Change any log filter or logger setting that
+names the old one, or it stops matching.
+
 [#v0-42-1]
 == 0.42.1
 
