@@ -197,6 +197,7 @@ class SparqlProtocolStore(HttpAdapter, ABC):
         ):
             raise QueryRefused(ran_past)
         path = self.query_path(dataset)
+        headers.pop("content-encoding", None)  # the body is decoded: httpx would decode it again
         self._raise_for_status(
             httpx.Response(
                 status, headers=headers, content=body, request=httpx.Request(HTTPMethod.POST, path)
@@ -205,6 +206,11 @@ class SparqlProtocolStore(HttpAdapter, ABC):
         )
         if len(body) > max_bytes:
             raise QueryRefused(f"the answer passed {max_bytes} bytes")
+        # Fuseki past its 200 can only cut the answer; its last line says so, a comment to a Turtle parser
+        last_line = body.rstrip().rpartition(b"\n")[2]
+        cut = last_line.startswith(b"##") and last_line.endswith(b"##")  # no whole answer ends so
+        if cut and b"Incomplete results" in last_line:
+            raise QueryRefused(ran_past)
         return body, headers.get(CONTENT_TYPE, "")
 
     async def update(self, dataset: str, sparql: str) -> None:

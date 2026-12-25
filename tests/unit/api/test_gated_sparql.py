@@ -8,7 +8,7 @@ from dataclasses import dataclass
 import anyio
 import pytest
 from linkml_runtime.utils.schemaview import SchemaView
-from rdflib import RDF, SKOS, Graph, Literal, URIRef
+from rdflib import RDF, SKOS, Dataset, Graph, Literal, URIRef
 
 from rdf_persistence.access.adapters.generated.callers.rp_access_callers import (
     CallerAccess,
@@ -31,6 +31,7 @@ from rdf_persistence.core.domain.exceptions import (
     QueryRefused,
     StoreUnavailable,
 )
+from rdf_persistence.core.domain.generated.rp_core import RegistryKind
 from rdf_persistence.core.domain.media import TURTLE
 from rdf_persistence.schema.services import vocabulary as v
 from rdf_persistence.testkit import FakeStore
@@ -138,6 +139,29 @@ async def test_dataset_leaves_out_a_hidden_book_and_the_provenance(
     hidden = Visibility(tenant_readable=True, hidden=world.graphs(world.books[0]))
     graphs = await world.sparql.dataset(world.scene.tenant_iri, hidden)
     assert graphs == sorted(world.graphs(*world.books[1:])), "b2 and b3 only, no provenance"
+
+
+@pytest.mark.spec("rp-sparql-surface", ANSWERS, "a hidden book is not in the dataset")
+async def test_dataset_leaves_out_the_second_graph_of_a_hidden_book(world: World) -> None:
+    """#1193: the own graph decides, as in a listing; an import can bring the second graph."""
+    kit, tenant = world.toy.kit, world.scene.tenant_iri
+    book = URIRef(world.books[0])
+    second = URIRef(graph_of(str(kit.iris.mint_aggregate(tenant, "book", "books"))))
+    registry = URIRef(str(kit.iris.registry(tenant)))
+    kind = URIRef(str(v.REGISTRY_KIND_IRIS[RegistryKind.AGGREGATE]))
+    quads = Dataset()
+    for cls in sorted(world.sparql.targets):
+        quads.add((book, RDF.type, URIRef(cls), quads.graph(second)))
+    quads.add((second, v.REGISTRY_KIND, kind, quads.graph(registry)))
+    quads.add((second, v.REGISTRY_OWNED_BY, book, quads.graph(registry)))
+    await world.store.import_quads(
+        kit.tenancy.database_of(tenant), quads.serialize(format="nquads").encode()
+    )
+    shown = await world.sparql.dataset(tenant, everything(world))
+    assert str(second) in shown, "the second graph is read while its book is"
+    hidden = Visibility(tenant_readable=True, hidden=world.graphs(world.books[0]))
+    graphs = await world.sparql.dataset(tenant, hidden)
+    assert graphs == sorted(world.graphs(*world.books[1:])), "b2 and b3 only"
 
 
 async def test_dataset_of_an_empty_tenant_is_the_no_graph(world: World) -> None:  # TC-1.5-3

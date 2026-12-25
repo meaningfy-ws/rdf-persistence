@@ -2112,7 +2112,7 @@ tests/integration/store/test_listing_queries_fuseki.py::test_held_and_excluded_i
 tests/integration/store/test_listing_queries_fuseki.py::test_held_iris_and_iris_together_list_only_the_books_in_both,requirement,rp-service-api,A listing filters by the collections that hold its aggregates,,high,marker
 tests/integration/store/test_listing_queries_fuseki.py::test_sorting_by_created_descending_lists_the_latest_commit_first,requirement,rp-service-api,A listing sorts by an aggregate's creation and modification times,,high,marker
 tests/integration/store/test_listing_queries_fuseki.py::test_sorting_by_modified_puts_a_changed_book_first_and_the_others_by_creation,requirement,rp-service-api,A listing sorts by an aggregate's creation and modification times,,high,marker
-tests/integration/store/test_listing_queries_fuseki.py::test_the_joined_page_neither_holds_nor_leaves_out_a_member_whose_own_graph_is_hidden,requirement,rp-service-api,A listing filters by the collections that hold its aggregates,,high,marker
+tests/integration/store/test_listing_queries_fuseki.py::test_the_joined_page_lists_no_member_whose_own_graph_is_hidden,requirement,rp-service-api,A listing filters by the collections that hold its aggregates,,high,marker
 tests/integration/store/test_listing_queries_fuseki.py::test_the_values_keep_term_equality_an_integer_does_not_match_a_decimal,requirement,rp-service-api,A listing filter takes any of several values of one slot,,high,marker
 tests/integration/store/test_listing_queries_fuseki.py::test_two_genres_list_the_books_of_either_once_and_count_their_sum,requirement,rp-service-api,A listing filter takes any of several values of one slot,,high,marker
 tests/integration/store/test_listing_queries_fuseki.py::test_two_values_of_a_paths_last_hop_list_the_books_of_either_author,requirement,rp-service-api,A listing filter takes any of several values of one slot,,high,marker
@@ -2194,10 +2194,12 @@ tests/integration/store/test_oxigraph_store.py::test_the_data_is_there_after_the
 tests/integration/store/test_query_within_fuseki.py::test_a_list_of_graphs_is_answered_within_the_timeout,capability,rp-sparql-surface,,,medium,marker
 tests/integration/store/test_query_within_fuseki.py::test_a_query_past_its_timeout_is_refused_and_stops,capability,rp-sparql-surface,,,medium,marker
 tests/integration/store/test_query_within_fuseki.py::test_an_absent_database_is_gone,capability,rp-sparql-surface,,,medium,marker
+tests/integration/store/test_query_within_fuseki.py::test_an_answer_cut_by_the_timeout_is_refused,capability,rp-sparql-surface,,,medium,marker
 tests/integration/store/test_query_within_fuseki.py::test_an_answer_past_max_bytes_is_refused,capability,rp-sparql-surface,,,medium,marker
 tests/integration/store/test_query_within_fuseki.py::test_an_answer_that_breaks_off_is_never_passed_on,capability,rp-sparql-surface,,,medium,marker
 tests/integration/store/test_query_within_fuseki.py::test_an_empty_graph_list_is_refused_before_any_request,capability,rp-sparql-surface,,,medium,marker
 tests/integration/store/test_query_within_fuseki.py::test_malformed_text_is_a_bad_query,capability,rp-sparql-surface,,,medium,marker
+tests/integration/store/test_query_within_fuseki.py::test_only_the_stores_own_last_line_marks_a_cut_turtle_answer,capability,rp-sparql-surface,,,medium,marker
 tests/integration/store/test_query_within_fuseki.py::test_service_to_an_unreachable_host_is_attempted_by_the_store,capability,rp-sparql-surface,,,medium,marker
 tests/integration/store/test_query_within_fuseki.py::test_the_dataset_restricts_what_a_query_reads,capability,rp-sparql-surface,,,medium,marker
 tests/integration/store/test_query_within_fuseki.py::test_the_union_graph_names_read_no_more_than_the_dataset,capability,rp-sparql-surface,,,medium,marker
@@ -3129,6 +3131,7 @@ tests/unit/api/test_gated_sparql.py::test_answer_negotiates_the_form_s_media_typ
 tests/unit/api/test_gated_sparql.py::test_dataset_is_the_book_graphs_and_provenance_sorted,scenario,rp-sparql-surface,A gated SPARQL endpoint answers from the graphs the caller may read,an editor queries every book,high,marker
 tests/unit/api/test_gated_sparql.py::test_dataset_leaves_out_a_hidden_book_and_the_provenance,scenario,rp-sparql-surface,A gated SPARQL endpoint answers from the graphs the caller may read,a hidden book is not in the dataset,high,marker
 tests/unit/api/test_gated_sparql.py::test_dataset_leaves_out_comments_and_a_reply,scenario,rp-sparql-surface,A gated SPARQL endpoint answers from the graphs the caller may read,comments stay with their audience,high,marker
+tests/unit/api/test_gated_sparql.py::test_dataset_leaves_out_the_second_graph_of_a_hidden_book,scenario,rp-sparql-surface,A gated SPARQL endpoint answers from the graphs the caller may read,a hidden book is not in the dataset,high,marker
 tests/unit/api/test_gated_sparql.py::test_dataset_of_an_empty_tenant_is_the_no_graph,scenario,rp-sparql-surface,A gated SPARQL endpoint answers from the graphs the caller may read,an editor queries every book,high,marker
 tests/unit/api/test_gated_sparql.py::test_dataset_past_max_graphs_is_refused,scenario,rp-sparql-surface,Gated SPARQL bounds what a query costs,a limit,high,marker
 tests/unit/api/test_gated_sparql.py::test_dataset_text_is_built_from_terms_only,scenario,rp-sparql-surface,A gated SPARQL endpoint answers from the graphs the caller may read,an editor queries every book,high,marker
@@ -3396,6 +3399,7 @@ tests/unit/api/test_listing_membership.py::test_each_filter_of_a_plan_takes_one_
 tests/unit/api/test_listing_membership.py::test_held_by_keeps_the_named_and_the_ruled_books_in_the_order_asked,scenario,rp-service-api,A listing filters by the collections that hold its aggregates,"held, sorted",medium,marker
 tests/unit/api/test_listing_membership.py::test_not_held_by_keeps_the_books_the_shelf_does_not_hold,scenario,rp-service-api,A listing filters by the collections that hold its aggregates,not in a collection,medium,marker
 tests/unit/api/test_listing_membership.py::test_the_summary_and_the_stream_answer_the_resolved_plan,requirement,rp-service-api,A listing filters by the collections that hold its aggregates,,medium,marker
+tests/unit/api/test_listing_membership_equivalence.py::test_a_banned_root_with_a_second_graph_is_never_found,scenario,rp-service-api,A collection filter is joined inside the listing query,the join answers as the member list,high,marker
 tests/unit/api/test_listing_membership_equivalence.py::test_a_banned_root_with_a_second_graph_is_never_listed,scenario,rp-service-api,A collection filter is joined inside the listing query,the join answers as the member list,high,marker
 tests/unit/api/test_listing_membership_equivalence.py::test_a_caller_under_an_agent_ceiling,scenario,rp-service-api,A collection filter is joined inside the listing query,the join answers as the member list,high,marker
 tests/unit/api/test_listing_membership_equivalence.py::test_a_cursor_across_a_membership_change,scenario,rp-service-api,A collection filter is joined inside the listing query,the join answers as the member list,high,marker
@@ -5945,6 +5949,7 @@ tests/unit/persistence/test_dependence.py::test_one_no_late_part_guard_covers_ev
 tests/unit/persistence/test_dependence.py::test_pointed_whole,requirement,rp-aggregate-store,A dependent part is written only while its whole exists,,high,marker
 tests/unit/persistence/test_dependence.py::test_whole_guard,requirement,rp-aggregate-store,A dependent part is written only while its whole exists,,high,marker
 tests/unit/persistence/test_dependence.py::test_whole_guards_carry_their_index,requirement,rp-aggregate-store,A dependent part is written only while its whole exists,,medium,marker
+tests/unit/persistence/test_fuseki_store.py::test_a_compressed_answer_is_passed_on_decoded,capability,rp-sparql-surface,,,medium,marker
 tests/unit/persistence/test_fuseki_store.py::test_a_dataset_name_cannot_change_the_path,capability,rp-aggregate-store,,,medium,marker
 tests/unit/persistence/test_fuseki_store.py::test_a_refused_query_carries_a_fixed_message_and_the_body_only_in_the_log,capability,rp-aggregate-store,,,medium,marker
 tests/unit/persistence/test_fuseki_store.py::test_a_refused_query_logs_one_debug_record_with_the_status_and_the_body,requirement,rp-observability,Log records carry a constant message and conventional attributes,,medium,marker
@@ -6041,7 +6046,7 @@ tests/unit/persistence/test_listing.py::test_a_listable_slot_named_like_a_stamp_
 tests/unit/persistence/test_listing.py::test_a_literal_filter_keeps_its_datatype_in_the_plan,requirement,rp-service-api,Listings are filtered and paged,,high,marker
 tests/unit/persistence/test_listing.py::test_a_member_join_takes_the_rule_and_the_structure,requirement,rp-service-api,A collection filter is joined inside the listing query,,high,marker
 tests/unit/persistence/test_listing.py::test_a_member_named_and_ruled_is_listed_once,scenario,rp-service-api,A collection filter is joined inside the listing query,a ruled shelf is joined,high,marker
-tests/unit/persistence/test_listing.py::test_a_member_whose_own_graph_is_hidden_is_neither_held_nor_left_out,scenario,rp-service-api,A collection filter is joined inside the listing query,the join answers as the member list,high,marker
+tests/unit/persistence/test_listing.py::test_a_member_whose_own_graph_is_hidden_is_on_neither_page,scenario,rp-service-api,A collection filter is joined inside the listing query,the join answers as the member list,high,marker
 tests/unit/persistence/test_listing.py::test_a_name_ending_in_a_tilde_is_a_contains_filter,requirement,rp-service-api,Listings filter by a case-insensitive substring,,high,marker
 tests/unit/persistence/test_listing.py::test_a_path_filter_resolves_to_a_condition_on_its_last_slot_with_the_hops_as_via,scenario,rp-service-api,A listing filters through references,two references,high,marker
 tests/unit/persistence/test_listing.py::test_a_path_filter_that_cannot_be_resolved_is_a_bad_query_that_says_why,scenario,rp-service-api,A listing filters through references,a path that is not one,high,marker
