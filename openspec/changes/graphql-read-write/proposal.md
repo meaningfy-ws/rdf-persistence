@@ -4,14 +4,10 @@
 
 # EPIC: GraphQL as a full contract: writes, typed reads, subscriptions
 
-**Draft, 2026-12-25.** The question round in `inputs/qa.md` is not answered. A decision marked
-*(asked, Q-n)* is the planner's recommendation and waits for the owner. The others are settled by
-the evidence they name, and the owner can still overturn them.
-
 **Golden-thread parent:** capability `rp-graphql-surface`, driver DR-9, ADR-006.
 
-**Starts after:** the architecture change `graphql-second-contract`, archived (DEC-1). It does not
-exist yet; until it is archived this EPIC has no `design.md`, `tasks.md` or spec deltas.
+**Starts after:** the architecture change `graphql-second-contract`, archived (DEC-1). Until
+then this EPIC has no `design.md`, `tasks.md` or spec deltas.
 
 **Extends:** `rdf_persistence/api/entrypoints/graphql_schema.py`, `graphql_calls.py`,
 `graphql_routes.py`, `graphql_bounds.py`; reuses `mcp_writes.py`, `surface_reads.py` and
@@ -84,14 +80,14 @@ then print the schema, generate a TypeScript client from it and compile it.
 
 The lessons (L-n) are in `inputs/seeds/framework-lessons-2026-12-25.md`.
 
-- **DEC-1** *(asked, Q-1)* GraphQL becomes a full second contract, which contradicts ADR-006. An
+- **DEC-1** GraphQL becomes a full second contract, which contradicts ADR-006. An
   architecture change of its own records that first, and this EPIC starts after it. Because: the fit
   check refuses a development change that edits `architecture/`; tried with the real command, it
   answered "needs an architecture shape". So: `graphql-second-contract` writes the record that
   replaces the "read-only backup" part of ADR-006 and corrects the building-block table; this EPIC
   edits nothing under `architecture/`. Not: the record in this EPIC's first stage, as the first draft
   had it; it cannot pass.
-- **DEC-2** *(asked, Q-2)* A GraphQL client does not hold the whole document, so a full replace would
+- **DEC-2** A GraphQL client does not hold the whole document, so a full replace would
   silently delete what it did not select. Mutations are create, update, delete, and move where the
   class has a workflow; update changes only the slots it names (left out: unchanged; `null`: cleared).
   Update, delete and move require the version read. Because: every model-driven layer surveyed that
@@ -102,7 +98,7 @@ The lessons (L-n) are in `inputs/seeds/framework-lessons-2026-12-25.md`.
   and MCP call and decides nothing itself. Because: one decision point (`enforcement-in-the-core`),
   and the general advice is the same (L-9). So: no validation, access or version rule in a GraphQL
   module.
-- **DEC-4** *(asked, Q-3)* A refused write needs an error form. It answers `null` for its field and an
+- **DEC-4** A refused write needs an error form. It answers `null` for its field and an
   entry in `errors` that carries the REST problem document, as a refused read does. Because: one error
   form on the surface, already published. Not: typed errors in the mutation's result, which most
   frameworks read here prefer (L-2); its cost is a second error form beside the first. In both cases
@@ -128,7 +124,7 @@ The lessons (L-n) are in `inputs/seeds/framework-lessons-2026-12-25.md`.
 - **DEC-9** The server library stays `graphql-core`. Because: it builds a schema from a model in
   code, prints it and runs subscriptions; the other libraries add a second source of types or a layer
   not needed (`gated-sparql-graphql` DEC-7 stands).
-- **DEC-10** *(asked, Q-5)* One request stays inside the tenant of its path. Because: the tenant is
+- **DEC-10** One request stays inside the tenant of its path. Because: the tenant is
   the security boundary of every surface.
 - **DEC-11** Some model names are not valid in GraphQL. `-` becomes `_`; the model can state the
   GraphQL name itself; what is still invalid or clashes stops the start-up with a message that says
@@ -140,7 +136,7 @@ The lessons (L-n) are in `inputs/seeds/framework-lessons-2026-12-25.md`.
 - **DEC-13** A deployment that reads over GraphQL today must not start writing after an upgrade.
   Writes and deletes are two settings, off by default, as MCP has them (`allow_writes`,
   `allow_deletes`). With them off, the schema has no such mutation.
-- **DEC-14** *(asked, Q-4)* `filter` is removed in the release that brings `where`, with an upgrade
+- **DEC-14** `filter` is removed in the release that brings `where`, with an upgrade
   note (**BREAKING**). Because: the endpoint is an optional extra, off by default, and two filter forms
   must be kept equal. Not: one release with both, `filter` marked deprecated.
 
@@ -164,8 +160,8 @@ The lessons (L-n) are in `inputs/seeds/framework-lessons-2026-12-25.md`.
 
 ## No-gos
 
-- No query or write across tenants; no store other than the tenant's own *(asked, Q-5)*.
-- No GraphQL-LD: no wire format, no query with a JSON-LD context *(asked, Q-6)*.
+- No query or write across tenants; no store other than the tenant's own.
+- No GraphQL-LD: no wire format, no query with a JSON-LD context.
 - No access, validation or version decision in a GraphQL module; no surface less guarded than REST.
 - No batch import, file upload, collection, comment, history or administration call over GraphQL: the
   contract covers aggregates.

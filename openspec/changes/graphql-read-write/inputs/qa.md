@@ -68,7 +68,9 @@ false hits.
 
 ## Round 1, for the owner
 
-Nothing here is answered yet. Q-1 to Q-6 are decisions, each with a recommendation; Q-7 is open.
+Answered by the owner on 2026-12-25, word for word: "Yes, all six as recommended (recommended)".
+That settles Q-1 to Q-6, the first six below, each with its option (a). Q-7, the last, got no answer:
+it stays open and blocks nothing, and the lists at the end of this file are taken as they are.
 
 ## Q: May a separate architecture change go first and record that GraphQL is now a full second contract?
 
@@ -77,7 +79,7 @@ Nothing here is answered yet. Q-1 to Q-6 are decisions, each with a recommendati
 - Options: (a) a small architecture change first, then this work (recommended: it is the only order the
   check accepts, and it is short because the decision is already yours); (b) keep GraphQL read-only
   and shape only the read improvements.
-- Answer: open
+- Answer: (a), as recommended (owner, 2026-12-25)
 - → DEC-1
 
 ## Q: Should changing something over GraphQL touch only the fields the client names, or replace the whole thing?
@@ -88,7 +90,7 @@ Nothing here is answered yet. Q-1 to Q-6 are decisions, each with a recommendati
   read that write from a model do this, and it cannot lose data by omission; its cost is one new
   shared write call); (b) replace the whole thing, as REST does: no new call, but that risk;
   (c) both: two ways to do one thing.
-- Answer: open
+- Answer: (a), as recommended (owner, 2026-12-25)
 - → DEC-2
 
 ## Q: How should GraphQL report a refused write, such as an outdated version or a broken rule of the model?
@@ -99,7 +101,7 @@ Nothing here is answered yet. Q-1 to Q-6 are decisions, each with a recommendati
   reads do today (recommended: one form for the whole surface, and nothing new to publish);
   (b) as typed fields in the result of each write: a generated client is told of every refusal it must
   handle, which most frameworks read here prefer; the cost is a second error form beside the first.
-- Answer: open
+- Answer: (a), as recommended (owner, 2026-12-25)
 - → DEC-4
 
 ## Q: May the old text filter disappear in the same release that brings the typed one?
@@ -108,7 +110,7 @@ Nothing here is answered yet. Q-1 to Q-6 are decisions, each with a recommendati
 - Options: (a) remove it at once, with an upgrade note (recommended: the endpoint is optional and off
   by default, and I know of no client); (b) keep both for one release, the old one marked deprecated,
   if a client uses it today.
-- Answer: open
+- Answer: (a), as recommended (owner, 2026-12-25)
 - → DEC-14
 
 ## Q: Should one GraphQL request be able to read across several tenants?
@@ -117,7 +119,7 @@ Nothing here is answered yet. Q-1 to Q-6 are decisions, each with a recommendati
 - Options: (a) no, one request stays inside one tenant (recommended: the tenant is the security
   boundary on every surface, and REST cannot do it either); (b) yes, as an architecture decision and
   an EPIC of its own.
-- Answer: open
+- Answer: (a), as recommended (owner, 2026-12-25)
 - → DEC-10
 
 ## Q: Should the endpoint also accept GraphQL-LD, where the client sends its own mapping to RDF terms?
@@ -127,7 +129,7 @@ Nothing here is answered yet. Q-1 to Q-6 are decisions, each with a recommendati
 - Options: (a) no (recommended: it has no typed schema, which is the point of this EPIC, and the
   guarded SPARQL endpoint already serves clients who think in RDF terms); (b) yes, as an EPIC of its
   own.
-- Answer: open
+- Answer: (a), as recommended (owner, 2026-12-25)
 - → the no-go
 
 ## Q: What else must stay true, be proved, or could go wrong in the world around this, that the lists below do not hold?
