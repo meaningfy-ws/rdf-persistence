@@ -104,3 +104,24 @@ async def test_a_file_part_that_does_not_decode_is_refused(encoding: str, payloa
     body = body_of(f"\r\nContent-Transfer-Encoding: {encoding}", payload)
     with pytest.raises(InvalidBody):
         await parse_stream(CONTENT_TYPE, chunks_of(body, 7), **LIMITS)
+
+
+@pytest.mark.spec(
+    "rp-service-api", "The router serves a file's content", "a media type no header can carry"
+)
+@pytest.mark.parametrize(
+    ("media_type", "taken"),
+    [
+        pytest.param("text/plain; title=\u00ff", True, id="U+00FF-is-taken"),
+        pytest.param("text/plain; title=\u0100", False, id="U+0100-is-refused"),
+    ],
+)
+async def test_a_media_type_no_header_can_carry_is_refused(media_type: str, taken: bool) -> None:
+    body = body_of(f"\r\nContent-Type: {media_type}", b"data")
+    if taken:
+        parts = await parse_stream(CONTENT_TYPE, chunks_of(body, 64), **LIMITS)
+        parts.file.close()
+        assert "\u00ff" in parts.media_type, "a character a header can carry is kept"
+    else:
+        with pytest.raises(InvalidBody, match="media type"):
+            await parse_stream(CONTENT_TYPE, chunks_of(body, 64), **LIMITS)
