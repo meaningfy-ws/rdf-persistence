@@ -1,13 +1,15 @@
 = ADR-006: One generic router, plain JSON by default, JSON-LD by negotiation
 :description: Which API contract the toolkit serves: a generic router driven by the schema, with plain JSON, JSON-LD and Turtle, and GraphQL kept as a backup.
 :page-quadrant: explanation
-:page-checked: 2026-12-05
+:page-checked: 2026-12-25
 :page-aliases: ROOT:adr/adr-006-api-contract.adoc
 
 Status: *Accepted* (developer, 2026-11-05). Recorded from the
 xref:ROOT:architecture/open-decisions.adoc[decision log of 2026-11-05], row D-1. Narrowed and widened by
-xref:decisions/adr-005-representations.adoc[ADR-005]: the representations grew from three to seven. The
-change `graphql-read-api` would build the backup this record names, option C.
+xref:decisions/adr-005-representations.adoc[ADR-005]: the representations grew from three to seven. Since
+then, the change `graphql-read-api` (archived 2026-12-05) has built option C, the backup this record
+names, as a read-only GraphQL surface, off by default. See xref:ROOT:howto/graphql.adoc[Read aggregates
+over GraphQL].
 
 == Context
 
@@ -29,7 +31,7 @@ client that needs deep nested reads, to be built later.
   aggregate (xref:decisions/adr-007-mapper-domain-services.adoc[ADR-007]).
 * Each route checks access through one dependency, and keeps the HTTP `ETag` and status codes that
   a GraphQL endpoint would not bring.
-* GraphQL stays out of v1, with its SPARQL compiler unbuilt.
+* GraphQL was left out of v1 when this was decided, with its SPARQL compiler unbuilt.
 
 == Alternatives weighed
 
