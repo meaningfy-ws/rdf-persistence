@@ -46403,7 +46403,11 @@
         "oneOf": [
           {
             "properties": {
-              "role": {}
+              "action": false,
+              "role": {
+                "type": "string",
+                "description": "The name of a role, matched against the application's role definitions."
+              }
             },
             "required": [
               "role"
@@ -46411,7 +46415,11 @@
           },
           {
             "properties": {
-              "action": {}
+              "action": {
+                "$ref": "#/components/schemas/Action",
+                "description": "The action a direct permission allows, or a prohibition forbids."
+              },
+              "role": false
             },
             "required": [
               "action"

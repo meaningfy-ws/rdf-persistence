@@ -1,7 +1,7 @@
 = The generated TypeScript
 :description: What rp-generate writes as TypeScript: the model's types, rp_service.ts, the typed client rp_client.ts export by export, the typescript-client key, and the React layer's rp_react/ folder with its react-layer key.
 :page-quadrant: reference
-:page-checked: 2026-12-24
+:page-checked: 2026-12-25
 
 _What does the generated TypeScript hold?_
 
@@ -31,8 +31,8 @@ may not reuse these module and type names.
 
 The OpenAPI document describes the same classes as components, and the toolkit tests that each
 component of a shared name is the same type as its type here (the field `fields` of `CommentRequest`
-is left out of the comparison; `Grant` and `GrantSet` are checked one way: the type here is
-assignable to the component, since `exactly_one_of` narrows only the type here). Use either, never a
+is left out of the comparison; each branch of a component's `oneOf` types the slot it names and bars
+the other, so `Grant` and `GrantSet` are checked both ways, as the rest are). Use either, never a
 hand-written copy.
 
 [#client]

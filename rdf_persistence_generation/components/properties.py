@@ -57,6 +57,7 @@ def identifier_properties(view: SchemaView, class_name: str) -> set[str]:
 
 
 PROPERTIES_KEY = "properties"  # the key of a JSON Schema definition that holds its slots
+ONE_OF_KEY = "oneOf"  # what linkml writes for an exactly_one_of class: one branch per alternative
 TYPE_PROPERTY = (
     "type"  # a plain JSON read carries it, and a write may name it (services.documents.TYPE_KEYS)
 )
@@ -123,6 +124,26 @@ def _rewrites(view: SchemaView, class_name: str) -> dict[str, JsonSchema]:
         elif members := held_members(view, slot):  # D-3: a part is any of the concrete family
             found[json_name(slot)] = {"anyOf": [{REF: f"{DEFINITIONS}{name}"} for name in members]}
     return found
+
+
+def typed_branches(definition: JsonSchema) -> JsonSchema:
+    """``definition`` with each ``oneOf`` branch (an ``exactly_one_of`` alternative) typed by the class's own slots (#1261).
+
+    linkml writes the slots of a branch empty (``{"role": {}}``), so a client types the required slot
+    ``string | undefined``. Each branch gives its slots the schema the class gives them, and bars
+    (``false``) the slots only the other branches name, as the TypeScript presence type does (``never``).
+    """
+    branches = definition.get(ONE_OF_KEY)
+    if not branches:
+        return definition
+    slots = definition.get(PROPERTIES_KEY, {})
+    every = {name for branch in branches for name in branch.get(PROPERTIES_KEY, {})}
+    typed = []
+    for branch in branches:
+        held = branch.get(PROPERTIES_KEY, {})
+        properties = {name: slots.get(name, {}) if name in held else False for name in every}
+        typed.append({**branch, PROPERTIES_KEY: properties})
+    return {**definition, ONE_OF_KEY: typed}
 
 
 def shown_properties(
