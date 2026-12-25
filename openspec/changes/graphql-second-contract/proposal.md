@@ -96,7 +96,7 @@ reaches in one click the decision that makes it a full contract. ADR-006 leads t
 | Id | Risk | Likelihood, harm | Answer |
 |---|---|---|---|
 | RISK-1 | `graphql-read-write` is dropped after this change merges, and the record promises a contract nobody builds | low, medium | Accept: the row stays planned and names that change, so `make check-records` fails when its folder goes |
-| RISK-2 | A reader takes the planned decision for a built feature | medium, low | Mitigate: ADR-020 says in its status line that it is planned, and the building-block row points to what is served today |
+| RISK-2 | A reader takes the planned decision for a built feature | medium, low | Mitigate: the status line of ADR-020 names the change that builds the contract, and both it and the building-block row point to what is served today |
 
 ## No-gos
 
