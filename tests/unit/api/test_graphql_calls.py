@@ -301,7 +301,7 @@ async def test_an_error_many_fields_share_keeps_its_first_traceback(
         async def failing(*_: Any) -> Any:
             raise RuntimeError("a fault")
 
-        monkeypatch.setattr("rdf_persistence.api.entrypoints.graphql_calls.read_many_in", failing)
+        monkeypatch.setattr(scene.service.kit.documents, "render", failing)
         fields = " ".join(f'b{n}: book(id: "{scene.book_iri}") {{ id }}' for n in range(9))
         result = await ask(scene, f"{{ {fields} }}")
         errors = [e.original_error for e in result.errors or []]

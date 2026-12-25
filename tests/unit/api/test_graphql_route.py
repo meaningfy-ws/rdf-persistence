@@ -20,7 +20,7 @@ from rdf_persistence.api.entrypoints.graphql_routes import MISSING_GRAPHQL
 from rdf_persistence.core.domain.media import CONTENT_TYPE, JSON
 from rdf_persistence.core.domain.sparql import fill, term
 from rdf_persistence.iris.domain.layout import graph_iri
-from rdf_persistence.persistence.services.aggregate_reads import READ_GRAPH
+from rdf_persistence.persistence.services.head_reads import READ_GRAPHS
 from rdf_persistence.testkit import FakeStore
 from tests.scene import NIL, Scene, problem_of
 from tests.toy_service import ADA, OMAR, ToyService, assert_problem
@@ -135,7 +135,7 @@ async def test_an_unexpected_error_says_nothing_and_is_logged_once(
 ) -> None:  # TC-2.5-5
     store = served.scene.service.store
     assert isinstance(store, BreakingStore)
-    store.breaks_on = fill(READ_GRAPH, graph=term(graph_iri(served.scene.book_iri)))
+    store.breaks_on = fill(READ_GRAPHS, graphs=term(graph_iri(served.scene.book_iri)))
     with caplog.at_level(logging.ERROR, logger=LOGGER):
         response = await served.post(book_query(served))
     assert response.status_code == 200, response.text
