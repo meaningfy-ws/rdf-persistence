@@ -4,10 +4,10 @@
 Stages 1 to 4, PRs #1234, #1237, #1263, #1265, on the plan of #1229; close PR #1266, accepted by the
 owner on 2026-12-25 with two exceptions (evidence/acceptance.md). No docs owed (evidence/docs-owed.md).
 The change is archived and its delta is merged into openspec/specs/rp-developer-checks/spec.md.
-Gates: `make check-all` on the head of the archive PR, result in its body.
+Gates: `make check-all` and the checks re-run after it (D-57), results in the body of the archive PR.
 
 ## Decided since the PLAN
-D-15 to D-56 (evidence/decisions-log.md, Delivery decisions).
+D-15 to D-57 (evidence/decisions-log.md, Delivery decisions).
 
 ## Open
 none
