@@ -6036,7 +6036,7 @@ tests/unit/persistence/test_listing.py::test_a_listable_slot_named_like_a_stamp_
 tests/unit/persistence/test_listing.py::test_a_literal_filter_keeps_its_datatype_in_the_plan,requirement,rp-service-api,Listings are filtered and paged,,high,marker
 tests/unit/persistence/test_listing.py::test_a_member_join_takes_the_rule_and_the_structure,requirement,rp-service-api,A collection filter is joined inside the listing query,,high,marker
 tests/unit/persistence/test_listing.py::test_a_member_named_and_ruled_is_listed_once,scenario,rp-service-api,A collection filter is joined inside the listing query,a ruled shelf is joined,high,marker
-tests/unit/persistence/test_listing.py::test_a_member_whose_own_graph_is_hidden_is_neither_held_nor_left_out,scenario,rp-service-api,A collection filter is joined inside the listing query,the join answers as the member list,high,marker
+tests/unit/persistence/test_listing.py::test_a_member_whose_own_graph_is_hidden_is_on_neither_page,scenario,rp-service-api,A collection filter is joined inside the listing query,the join answers as the member list,high,marker
 tests/unit/persistence/test_listing.py::test_a_name_ending_in_a_tilde_is_a_contains_filter,requirement,rp-service-api,Listings filter by a case-insensitive substring,,high,marker
 tests/unit/persistence/test_listing.py::test_a_path_filter_resolves_to_a_condition_on_its_last_slot_with_the_hops_as_via,scenario,rp-service-api,A listing filters through references,two references,high,marker
 tests/unit/persistence/test_listing.py::test_a_path_filter_that_cannot_be_resolved_is_a_bad_query_that_says_why,scenario,rp-service-api,A listing filters through references,a path that is not one,high,marker

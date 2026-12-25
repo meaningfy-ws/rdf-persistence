@@ -845,10 +845,10 @@ async def test_a_joined_listing_pages_and_counts(shelved, listings, view, side, 
 @pytest.mark.spec("rp-service-api", JOINED, "the join answers as the member list")
 @pytest.mark.parametrize(
     ("side", "numbers"),
-    [("held_join", [2, 3]), ("excluded_join", [1, 4, 5])],
+    [("held_join", [2, 3]), ("excluded_join", [4, 5])],
     ids=["held", "excluded"],
 )
-async def test_a_member_whose_own_graph_is_hidden_is_neither_held_nor_left_out(
+async def test_a_member_whose_own_graph_is_hidden_is_on_neither_page(
     shelved, listings, view, side, numbers
 ):
     store, session = shelved
@@ -863,7 +863,7 @@ async def test_a_member_whose_own_graph_is_hidden_is_neither_held_nor_left_out(
     )
     plan = joined_plan(listings, view, side, hidden=[str(graph_iri(str(root)))])
     expected = ([[book_iri(n) for n in numbers]], {len(numbers)})
-    assert await walked(session, plan) == expected, "book 1 is listed, and counts as no member"
+    assert await walked(session, plan) == expected, "book 1 is neither shown nor counted"
 
 
 GENRE = URIRef(f"{SCHEMA_ORG}genre")
