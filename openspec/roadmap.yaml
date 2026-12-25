@@ -124,6 +124,12 @@ initiatives:
       - "second-store is held by the owner: stage 1 is delivered (#1208), stage 2 waits on the draft PR #1211."
       - "streamed-dump-restore and graphdb-store are parked since 2026-12-22, until the owner resumes them."
     epics:
+      - id: graphql-second-contract
+        summary: The architecture record that makes GraphQL a full API beside REST, no longer a read-only backup; SMALL.
+        starts_after: []
+      - id: graphql-read-write
+        summary: GraphQL writes, typed reads, subscriptions and a published schema, in four stages.
+        starts_after: [graphql-second-contract]
       - id: ldes-view
         group: pool
         summary: A Linked Data Event Stream view of a tenant's history.
