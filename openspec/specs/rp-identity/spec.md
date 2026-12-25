@@ -48,8 +48,9 @@ algorithms are empty, name `none` or any HMAC (HS*) algorithm, or name an algori
 library does not implement. It SHALL tolerate a configurable clock skew, by default 30 seconds, on
 the token's expiry and not-before times. It SHALL NOT use a key to verify when the key's `use` is
 present and not `sig`, or its `key_ops` is present and lacks `verify`: such a key is as unknown as
-one that is not published, and an answer that holds no key set, or a key set with no key left to
-verify with, leaves the identity provider unavailable.
+one that is not published. An answer that holds no key set or cannot be read, a discovered key set
+address that is no URL, or a key set with no key left to verify with, leaves the identity provider
+unavailable.
 
 #### Scenario: the provider rotates to another asymmetric key type
 - **GIVEN** a deployment with the default allowed algorithms
@@ -78,6 +79,11 @@ verify with, leaves the identity provider unavailable.
 
 #### Scenario: an answer without a key set
 - **GIVEN** the provider answers the request for its key set with a JSON object that has no `keys`
+- **WHEN** a request carries a token
+- **THEN** the identity provider is unavailable and no handler runs
+
+#### Scenario: a key set nested too deeply, or at an address that is no URL
+- **GIVEN** a provider whose key set is 100000 nested arrays, or whose discovery document gives `https://idp.test:abc/keys` as the key set's address
 - **WHEN** a request carries a token
 - **THEN** the identity provider is unavailable and no handler runs
 
