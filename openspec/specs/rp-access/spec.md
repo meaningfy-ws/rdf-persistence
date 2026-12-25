@@ -166,7 +166,7 @@ number, class or slot of a hidden aggregate SHALL be given to the rule.
 #### Scenario: a value probe stays blind
 - **GIVEN** a stored `Book` with isbn `v` that the writer may not read, and a rule for `Book` that refuses when `reader.find(Book, isbn=new.isbn)` is not empty
 - **WHEN** the writer creates a `Book` with isbn `v`
-- **THEN** the rule does not refuse (the unique key, if declared, decides)
+- **THEN** the rule does not refuse (the unique key, if declared, decides). A tenant-wide unique key that refuses the write reveals that some hidden aggregate holds `v`, never which one
 
 #### Scenario: the question is about the guarded root only
 - **GIVEN** a reader built for the write of shelf `s1`

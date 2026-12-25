@@ -123,6 +123,12 @@ What each version asks of you beyond regenerating is in the upgrade notes,
 - **The `ServiceKit` delegates' docstrings are their first sentence** (`oversized-modules` stage 4);
   the full text is on the part methods; no behaviour changes.
 
+### Fixed
+- **An upload whose media type no header can carry is refused with `422`** (#1112, F6): a character
+  above U+00FF in the `file` part's media type was stored, and every download then answered 500.
+- **An identity provider that answers without `keys` is unavailable** (#1235, F8): the token
+  verifier raised a `KeyError`, answered as 500.
+
 ## [0.42.1] - 2026-12-22
 
 ### Security
