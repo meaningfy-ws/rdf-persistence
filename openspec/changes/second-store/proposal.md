@@ -31,6 +31,10 @@ services' SPARQL runs on anything but Jena. Oxigraph ships as a Python library, 
 keeps a store in a directory inside the service's own process; every install of the toolkit has it
 already, through `linkml-runtime`.
 
+## Kind
+
+`development`: it adds one new adapter in the existing structure, with its tests and docs.
+
 ## Solution outline
 
 A consumer wires `OxigraphStore(root)` in its composition root, instead of Fuseki or beside it as

@@ -16,6 +16,10 @@ to plug it into the toolkit: roles come from the access records only. The owner 
 and planned (2026-12-23). No consumer has asked for it yet, so it is planned and not delivered
 (DEC-6).
 
+## Kind
+
+`development`: it adds one new capability, a role source port and its OpenFGA adapter.
+
 ## Solution outline
 
 The access policy may carry a **role source**. The access record stays the only place grants are

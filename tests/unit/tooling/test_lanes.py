@@ -18,6 +18,8 @@ pytestmark = pytest.mark.spec(
 )
 
 MAKEFILE = (TESTS_ROOT_DIR.parent / "Makefile").read_text(encoding="utf-8")
+# The target-specific variable lines, which the Makefile includes.
+TEST_TARGETS = (TESTS_ROOT_DIR.parent / "test-targets.mk").read_text(encoding="utf-8")
 SELECTION = re.compile(r'-m "([^"]+)"')
 MAX_RECIPE_LINES = 15
 # `test` is no lane of its own: it runs the three below (test_the_test_target_runs_the_three_lanes).
@@ -727,7 +729,9 @@ def test_test_changed_runs_the_module_without_syncing() -> None:
     recipe = "\n".join(recipe_of("test-changed"))
 
     assert "uv run --no-sync python -m tests.changed" in recipe, "the module runs with --no-sync"
-    assert "test-changed: export UV_NO_SYNC = 1\n" in MAKEFILE, "the fallback must not sync either"
+    assert "test-changed: export UV_NO_SYNC = 1\n" in TEST_TARGETS, (
+        "the fallback must not sync either"
+    )
 
 
 @pytest.mark.spec(
@@ -806,7 +810,7 @@ def test_the_seed_restores_a_cached_seed_first_and_seeds_only_on_a_miss() -> Non
     "rp-developer-checks", "The lead seeds a worktree with the testkit's seed", confidence="medium"
 )
 def test_the_seed_writes_its_own_data_file() -> None:
-    assert "test-seed: export TESTMON_DATAFILE = .testmondata.seed\n" in MAKEFILE, (
+    assert "test-seed: export TESTMON_DATAFILE = .testmondata.seed\n" in TEST_TARGETS, (
         "the seed run records into .testmondata.seed, which the swap then moves"
     )
 
@@ -846,10 +850,10 @@ def test_the_queue_slots_follow_the_worker_count_and_the_container_lane_fixes_it
     assert "TEST_QUEUE_SLOTS" not in ci, "CI runs no queue, so it exports no slots"
     assert (
         "test-containers: export TEST_QUEUE_SLOTS = $(CONTAINERS_MIN)-$(CONTAINERS_MAX)\n"
-        in MAKEFILE
+        in TEST_TARGETS
     ), "the container lane asks the queue for a range"
-    assert "test-containers: export PYTEST_WORKER_MB = 3072\n" in MAKEFILE, "a stack per worker"
-    assert "test-containers: export TEST_QUEUE_MB = 3072\n" in MAKEFILE, "3072 MB reserved"
+    assert "test-containers: export PYTEST_WORKER_MB = 3072\n" in TEST_TARGETS, "a stack per worker"
+    assert "test-containers: export TEST_QUEUE_MB = 3072\n" in TEST_TARGETS, "3072 MB reserved"
     recipe = recipe_of("test-containers")
     assert any(QUEUE_PREFIX in line for line in recipe), (
         "the container recipe keeps its queue prefix"
@@ -967,6 +971,7 @@ def test_the_pr_gate_runs_the_static_checks_and_the_feature_tests_only() -> None
         "types",
         "architecture",
         "spec-docs-generation",
+        "artefacts",
     ]
     assert "make test-unit" not in ci, "the PR gate runs no unit lane"
     assert "make test-feature" not in ci, "the PR gate runs no feature lane"

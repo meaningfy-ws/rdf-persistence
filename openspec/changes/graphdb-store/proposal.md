@@ -31,6 +31,10 @@ Freiburg, 2025) GraphDB 11.0.0 answered faster than Jena 5.5.0 on all eight read
 Nothing states what a store must offer, so a consumer's own store that lacks atomic update
 requests would be served as if it had them.
 
+## Kind
+
+`development`: it adds one more store adapter, its test container and a capability descriptor.
+
 ## Solution outline
 
 A consumer wires the GraphDB adapter in its composition root, instead of another store or beside

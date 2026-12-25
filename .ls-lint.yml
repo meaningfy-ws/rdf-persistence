@@ -1,0 +1,3 @@
+# check-example creates this git-ignored venv; skillery's config ignores .venv at the root only.
+ignore:
+  - examples/*/.venv

@@ -294,5 +294,9 @@ tests/fixtures/library/web/src/api/paths.ts
 # mutmut work folder (left behind by `make mutation`)
 mutants/
 
-# Serena MCP state (its memories are not used; the truth is openspec/specs/)
-.serena/
+# Serena MCP state, but its project file (its memories are not used; the truth is openspec/specs/)
+.serena/*
+!.serena/project.yml
+
+# The shared checks, fetched at QUALITY_VERSION (make quality-fetch)
+.quality/

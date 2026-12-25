@@ -44,7 +44,9 @@ CORE_THEME = "core"
 NO_TEST_ROOTS = frozenset({"openspec", ".claude", "temp"})
 # The generator's manifest file name (test-time-cuts PD-1); a test asserts it equals the generator's.
 MANIFEST_NAME = "rp-manifest.json"
-SHARED_FILES = frozenset({"pytest.ini", "pyproject.toml", "uv.lock", "Makefile", ".coveragerc"})
+SHARED_FILES = frozenset(
+    {"pytest.ini", "pyproject.toml", "uv.lock", "Makefile", "test-targets.mk", ".coveragerc"}
+)
 # The generator's own pyramid (generator-package PD-9, PD-10): its code selects all of it.
 GENERATOR_PACKAGE = "rdf_persistence_generation"
 GENERATOR_TESTS = "tests/generator/"

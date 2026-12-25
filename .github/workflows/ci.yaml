@@ -2,7 +2,8 @@
 # ============================================================================
 # Thin workflow (decision D12): every step calls a `make` target — never an
 # inline tool command. The PR gate is the fast static checks only: style, types,
-# architecture, and spec, docs and generated code, in parallel. Every test lane
+# architecture, spec, docs and generated code, and the artefact checks
+# (`make check-artefacts`), in parallel. Every test lane
 # (unit, feature, generator, client, UI, example) runs once a day in nightly.yaml
 # and, slow tests included, in the local `make check-all` before every PR: green
 # locally means green here, not the reverse (ci-minimal-gate DEC-4).
@@ -76,3 +77,22 @@ jobs:
           node-version: "22"
       - run: make check-spec-docs
       - run: make check-generation
+
+  artefacts:
+    name: Artefact checks
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      # `uv run` must not sync the full project: only the lint and dev groups are installed.
+      UV_NO_SYNC: "1"
+      BASE: origin/${{ github.base_ref }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0 # the integrity guard needs the merge base
+      - uses: astral-sh/setup-uv@v7
+        with:
+          python-version: "3.12"
+          enable-cache: true
+      - run: make install-checks
+      - run: make check-artefacts
