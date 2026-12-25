@@ -415,6 +415,7 @@ LAYOUT: tuple[Move, ...] = (
             "tenant_openapi",  # split-the-api-kit D-3
             "aggregate_openapi",  # split-the-api-kit D-3
             "openapi_components",  # split-the-api-kit D-3
+            "own_models",  # api-defects-seen D-3 (openapi_components is near 300)
             "filter_openapi",  # split-the-api-kit D-3 (its fallback: aggregate_openapi was over 300)
             "text_match_openapi",  # search-in-list-screens D-7 (aggregate_openapi was at 300)
             "route_assembly",  # split-the-api-kit D-3
