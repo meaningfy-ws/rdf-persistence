@@ -4,7 +4,8 @@
 
 # EPIC: GraphQL as a full contract: writes, typed reads, subscriptions
 
-**Golden-thread parent:** capability `rp-graphql-surface`, driver DR-9, ADR-006.
+**Golden-thread parent:** capability `rp-graphql-surface`, driver DR-9, ADR-006 and ADR-020, the
+record `graphql-second-contract` adds.
 
 **Starts after:** `graphql-second-contract` archived, the architecture change (DEC-1). Until
 then this EPIC has no `design.md`, `tasks.md` or spec deltas.
@@ -83,8 +84,8 @@ The lessons (L-n) are in `inputs/seeds/framework-lessons-2026-12-25.md`.
 - **DEC-1** GraphQL becomes a full second contract, which contradicts ADR-006. An
   architecture change of its own records that first, and this EPIC starts after it. Because: the fit
   check refuses a development change that edits `architecture/`; tried with the real command, it
-  answered "needs an architecture shape". So: `graphql-second-contract` writes the record that
-  replaces the "read-only backup" part of ADR-006 and corrects the building-block table; this EPIC
+  answered "needs an architecture shape". So: `graphql-second-contract` writes ADR-020, which
+  narrows ADR-006 (its REST half stands), and corrects the building-block table; this EPIC
   edits nothing under `architecture/`. Not: the record in this EPIC's first stage, as the first draft
   had it; it cannot pass.
 - **DEC-2** A GraphQL client does not hold the whole document, so a full replace would
@@ -142,6 +143,18 @@ The lessons (L-n) are in `inputs/seeds/framework-lessons-2026-12-25.md`.
 
 ## Rabbit-holes
 
+- **What ADR-020 fixes.** The record states, in the owner's reading, what DEC-2, DEC-4 and DEC-10
+  decide, that there is no GraphQL-LD and that the endpoint is off by default, and it cites those
+  three by number. This EPIC cannot change any of them, or renumber them: that takes an architecture
+  change and a new reading.
+- **The page the record points to.** Three architecture pages say that
+  `docs/modules/ROOT/pages/howto/graphql.adoc` tells what the endpoint serves today, and link to it by
+  its title, "Read aggregates over GraphQL". The page keeps its path, and every stage brings it up to
+  date in the same pull request. Its title stays, unless the PLAN finds that the links follow it.
+- **The archive makes the record present.** ADR-020 names the parity table as its confirmation, and
+  the rows ADR-0020 and DR-9 are planned with this change as `realised_by`. So the last stage closes
+  with every row of the table passing, and the archive runs
+  `make records-flip CHANGE=graphql-read-write`, which the fit check does not see.
 - **A concrete parent class.** A GraphQL type is an object or an interface, never both. The object
   keeps the name clients use today and the interface gets another; the PLAN settles which parents
   become interfaces, mixins included.
@@ -170,7 +183,7 @@ The lessons (L-n) are in `inputs/seeds/framework-lessons-2026-12-25.md`.
 - No GraphQL client generator of the toolkit's own.
 - No new listing condition, store query or access rule.
 - No change to a REST or MCP route, status or body; no partial update on REST.
-- No edit under `architecture/` (DEC-1).
+- No edit under `architecture/` (DEC-1); the flip of the two rows is the archive's step.
 - No consumer terms in package code, tests or pages.
 
 ---
@@ -204,6 +217,7 @@ None.
   server-sent-events answer.
 - Dependencies: none new.
 - Docs: `howto/graphql.adoc`, `architecture/api.adoc` and `architecture/access-control.adoc` under
-  `docs/`, the HTTP and settings reference, the upgrade notes.
-- Not here: ADR-006, its successor and the building-block table, which `graphql-second-contract`
+  `docs/`, the answer "How do I read aggregates over GraphQL?" of `questions.adoc`, which says
+  "read-only", the HTTP and settings reference, the upgrade notes.
+- Not here: ADR-006, ADR-020 and the building-block table, which `graphql-second-contract`
   changes.
