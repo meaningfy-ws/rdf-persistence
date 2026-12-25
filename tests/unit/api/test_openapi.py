@@ -2,10 +2,11 @@
 
 import json
 import shutil
+from dataclasses import make_dataclass
 from enum import Enum
 from http import HTTPStatus
 from pathlib import Path
-from typing import Any
+from typing import Any, TypedDict
 
 import pytest
 from openapi_spec_validator import validate
@@ -31,6 +32,7 @@ from rdf_persistence.schema.services.schema_annotations import is_internal
 from rdf_persistence.schema.services.schema_families import listable_slots
 from rdf_persistence.schema.services.schema_roots import is_toolkit_written
 from rdf_persistence.schema.services.schema_slots import holds_text
+from tests.fixtures.library.domain.generated.books import Book
 from tests.fixtures.library.services.generated.library_problems import HeldKeyProblem
 from tests.toy import TOY_SCHEMA
 from tests.toy_service import ToyService
@@ -1630,6 +1632,90 @@ def test_a_clashing_refusal_problem_stops_the_service(registered, match: str) ->
     """TC-3d: a differing definition, a clash with a component, a twin class or a FastAPI name."""
     with pytest.raises(ValueError, match=match):
         ToyService(refusal_problems=registered)
+
+
+OWN = "/own"
+
+
+def own_problem(kind: str) -> type:
+    """A consumer's class named ``Problem`` with the field ``mine``, of one of the kinds FastAPI publishes."""
+    match kind:
+        case "dataclass":
+            return make_dataclass("Problem", [("mine", int)], module="shop.routes")
+        case "typed-dict":
+            typed = TypedDict("Problem", {"mine": int})  # noqa: UP013 -- the name must be Problem
+            typed.__module__ = "shop.routes"
+            return typed
+    return create_model("Problem", __module__="shop.routes", mine=(int, ...))
+
+
+def document_with(*answers: Any, refusal_problems: tuple[type[Problem], ...] = ()) -> dict:
+    """The toy's document with one consumer route per type of ``answers``, at ``/own/0`` and on."""
+    app = ToyService(refusal_problems=refusal_problems).app
+    for i, answer in enumerate(answers):
+        app.add_api_route(f"{OWN}/{i}", lambda: None, response_model=answer, methods=["GET"])
+    return app.openapi()
+
+
+def own_answer(document: dict, i: int = 0) -> dict:
+    return document["paths"][f"{OWN}/{i}"]["get"]["responses"]["200"]["content"][JSON]["schema"]
+
+
+OWN_MODELS = "A consumer's own model keeps its schema in the document"
+
+
+@pytest.mark.spec("rp-service-api", OWN_MODELS, "a model named like a toolkit component")
+@pytest.mark.parametrize("kind", ["model", "dataclass", "typed-dict"])
+def test_a_consumer_class_named_like_a_component_is_published_beside_it(
+    document, kind: str
+) -> None:
+    published = document_with(own_problem(kind))
+    schemas = published["components"]["schemas"]
+    assert own_answer(published) == {"$ref": f"{COMPONENT}shop__routes__Problem"}
+    assert set(schemas["shop__routes__Problem"]["properties"]) == {"mine"}, "its own fields"
+    assert schemas["Problem"] == document["components"]["schemas"]["Problem"], "the toolkit's stays"
+    kept = {path: item for path, item in published["paths"].items() if not path.startswith(OWN)}
+    assert kept == document["paths"], "the toolkit's routes refer to the toolkit's Problem"
+
+
+@pytest.mark.spec("rp-service-api", OWN_MODELS, "a model named like a toolkit component", part=True)
+def test_a_nested_consumer_model_is_renamed_in_the_models_that_hold_it() -> None:
+    outer = create_model("Report", first=(own_problem("model"), ...))
+    published = document_with(list[outer])
+    report = published["components"]["schemas"]["Report"]
+    assert report["properties"]["first"] == {"$ref": f"{COMPONENT}shop__routes__Problem"}
+
+
+@pytest.mark.spec("rp-service-api", OWN_MODELS, "a model named like a toolkit component", part=True)
+@pytest.mark.parametrize("place", ["responses", "openapi_extra"])
+def test_a_reference_written_by_hand_still_means_the_toolkits_component(place: str) -> None:
+    app = ToyService().app
+    refused = {"409": {"content": {JSON: {"schema": {"$ref": f"{COMPONENT}Problem"}}}}}
+    written = {"responses": refused}
+    if place == "openapi_extra":
+        written = {"openapi_extra": written}
+    app.add_api_route(f"{OWN}/0", lambda: None, response_model=own_problem("model"), **written)
+    published = app.openapi()
+    answers = published["paths"][f"{OWN}/0"]["get"]["responses"]
+    assert answers["409"]["content"] == refused["409"]["content"]
+    assert own_answer(published) == {"$ref": f"{COMPONENT}shop__routes__Problem"}
+
+
+@pytest.mark.spec("rp-service-api", OWN_MODELS, "a model named like a toolkit component", part=True)
+def test_a_consumer_model_of_a_webhook_is_published_beside_the_component() -> None:
+    app = ToyService().app
+    app.webhooks.add_api_route("sold", lambda: None, response_model=own_problem("model"))
+    answer = app.openapi()["webhooks"]["sold"]["get"]["responses"]["200"]
+    assert answer["content"][JSON]["schema"] == {"$ref": f"{COMPONENT}shop__routes__Problem"}
+
+
+@pytest.mark.spec("rp-service-api", OWN_MODELS, "a route that answers a generated class")
+def test_a_generated_or_registered_class_on_a_consumer_route_keeps_its_component(document) -> None:
+    published = document_with(Book, Problem, HeldKeyProblem, refusal_problems=(HeldKeyProblem,))
+    refs = [own_answer(published, i) for i in range(3)]
+    assert refs == [{"$ref": f"{COMPONENT}{n}"} for n in ("Book", "Problem", "HeldKeyProblem")]
+    added = published["components"]["schemas"].keys() - document["components"]["schemas"].keys()
+    assert added == {"HeldKeyProblem"}, "no second component for a class the document has"
 
 
 @pytest.mark.spec(
