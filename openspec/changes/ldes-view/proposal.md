@@ -46,6 +46,10 @@ The history needed is already stored and kept forever (`rp-messages`), so the vi
 write. Python has no LDES library that passes the reuse bar (inputs/seed.md), so the toolkit
 honours the specification with rdflib, as it does SPARQL and JSON-LD.
 
+## Kind
+
+`development`: it adds one new read capability, a set of tenant routes over the history already stored.
+
 ## Solution outline
 
 A consumer turns the view on with one setting. Each tenant then publishes an `ldes:EventStream`

@@ -25,6 +25,10 @@ rewrites the tenant as one in-memory rdflib `Dataset` (`tenant_dump.py:110, 233`
 `tenant_restore.py:100-122`). A tenant's dump and restore therefore need memory in proportion to
 the tenant (#1051).
 
+## Kind
+
+`development`: it changes the port's whole-database members, their adapters and a tenant's dump and restore so they stream.
+
 ## Solution outline
 
 A whole database moves through the port as a stream of N-Quads chunks: a dump spools the store's
