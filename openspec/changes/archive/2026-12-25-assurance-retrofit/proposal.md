@@ -134,3 +134,18 @@ None.
 - Code: the `services/` of `access`, `persistence` and `tenancy`; `rdf_persistence/testkit/`.
 - Dependency: `icontract` at run time.
 - Tooling: `setup.cfg`, `Makefile`, `tests/conftest.py`.
+
+## As delivered
+
+| Stage | PR | Delivered | Differs from the shape |
+|---|---|---|---|
+| 1 tier and the commit invariant | #1224 | as shaped | none |
+| 2 the access invariants | #1227 | as shaped | the contracts sit in three new modules, for the size guard (D-4) |
+| 3 the restore invariant | #1230 | as shaped | none |
+| 4 ports and the test profile | #1236 | as shaped | new cases in the store and file-store suites only: the PLAN found the other promises already covered or not askable of every implementation (`design.md`) |
+| 5 mutation | #1239 | as shaped; `mutmut` stays alone | `fermut` not chosen (D-16); the full mutation run was not repeated on the final head (D-17) |
+| docs | #1254 | the changelog, the upgrade note and two pages | none |
+
+Not closed here, each for a change of its own: the assurance check that fails with 19 lines (D-23) and
+the `vet_root` defect (D-19). The known limit RISK-5 of the PLAN stays. Each D-n is in
+`evidence/decisions-log.md`.
