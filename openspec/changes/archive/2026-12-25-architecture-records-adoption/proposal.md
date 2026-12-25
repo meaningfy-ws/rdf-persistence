@@ -170,3 +170,16 @@ Recorded here, not filed.
    registry and the upgrade guide require records from Standard.
 4. The upgrade guide at tag `v5.1.0` pins `QUALITY_VERSION v5.0.0` and `OPENSPEC_VERSION 1.4.1`; a
    project on OpenSpec 2.4.1 would downgrade by following it.
+
+## As delivered
+
+| Stage | PR | Delivered | Differs from the shape |
+|---|---|---|---|
+| 1 the checked home | #1234 | as shaped | none |
+| 2 the strict floors | #1237 | as shaped | none |
+| 3 the gate | #1263 | as shaped | the pins are skillery 5.3.0 and OpenSpec 2.4.2 (D-33); the development style is recorded too (D-34) |
+| 4 the reading | #1265 | all 58 rows are present | four needs are narrowed to what exists (D-48); the roadmap lead ran the recording on the owner's word, a departure from DEC-3 (D-50) |
+| acceptance | #1266 | accepted by the owner with two exceptions (D-55) | `make check-setup` prints 9 lines since skillery 5.4.0 came out; `check-specs` and `check-models` pass with nothing to compare (D-54) |
+
+Not closed here: the findings under the floor (#1235) and the move to skillery 5.4.0. Each D-n is in
+`evidence/decisions-log.md`.
