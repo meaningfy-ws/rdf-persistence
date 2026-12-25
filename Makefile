@@ -43,8 +43,70 @@ GENERATOR_COV_FLAGS = --cov=$(GENERATOR_NAME) \
                       --cov-report=xml:$(REPO_ROOT)/coverage-generator.xml \
                       --cov-fail-under=80
 
-# The git ref `test-changed` reads the changed files against.
+# The git ref `test-changed`, `check-integrity` and `check-fit` read the changed files against.
 BASE ?= develop
+
+# Shared checks (Semgrep rules, ls-lint, checkmake) fetched from skillery at one pin.
+# Raise the pin by hand; the tool versions move together with scripts/quality/tools.sha256.
+QUALITY_VERSION   = v5.3.0
+# scripts/quality/external_sources.py assumes QUALITY_DIR is .quality.
+QUALITY_DIR       = .quality
+SEMGREP_VERSION   = 1.185.0
+LS_LINT_VERSION   = 2.3.2
+CHECKMAKE_VERSION = 0.3.2
+# The spine check (CI runs it too).
+OPENSPEC_VERSION  = 2.4.2
+
+QUALITY_OS   = $(shell uname -s | tr '[:upper:]' '[:lower:]')
+QUALITY_ARCH = $(shell uname -m | sed -e 's/x86_64/amd64/' -e 's/aarch64/arm64/')
+SEMGREP      = "$(QUALITY_DIR)/venv/bin/semgrep" scan --metrics=off --quiet
+LS_LINT      = "$(QUALITY_DIR)/bin/ls-lint-$(LS_LINT_VERSION)-$(QUALITY_OS)-$(QUALITY_ARCH)"
+CHECKMAKE    = "$(QUALITY_DIR)/bin/checkmake-$(CHECKMAKE_VERSION)-$(QUALITY_OS)-$(QUALITY_ARCH)"
+# Semgrep fails on these; on tests/ it only reports, into the file, so its findings stay out of the output.
+SEMGREP_GATED        = $(PACKAGE_NAME) $(GENERATOR_NAME) $(TEST_CONTROL_DIR)
+SEMGREP_TESTS_REPORT = temp/semgrep-tests.txt
+
+# get-tool(name, version, url): save the binary under tool-version-os-arch, verified against
+# scripts/quality/tools.sha256; no line for this platform, or a wrong sum, fails naming the cause.
+define get-tool
+f="$(QUALITY_DIR)/bin/$(1)-$(2)-$(QUALITY_OS)-$(QUALITY_ARCH)"; n=$$(basename "$$f"); \
+if [ ! -x "$$f" ]; then \
+  grep -q "  $$n$$" scripts/quality/tools.sha256 || { echo "$(ICON_ERROR) no checksum for $(1) $(2) on $(QUALITY_OS)-$(QUALITY_ARCH)"; exit 1; }; \
+  curl -fsSL -o "$$f" $(3) && \
+  { grep "  $$n$$" scripts/quality/tools.sha256 | (cd "$(QUALITY_DIR)/bin" && shasum -a 256 -c - >/dev/null) \
+    || { rm -f "$$f"; echo "$(ICON_ERROR) $(1) $(2) checksum mismatch on $(QUALITY_OS)-$(QUALITY_ARCH)"; exit 1; }; } && chmod +x "$$f"; \
+fi
+endef
+
+# Where the LinkML model of the shared model targets lives (ours are in the packages: make generate).
+MODEL_DIR ?= architecture/model
+# The schema `generate-models` and `check-models` read; both write and compare $(MODEL_DIR)/generated/.
+MODEL_SCHEMA ?= $(MODEL_DIR)/schema.yaml
+PYDANTIC_FLAGS ?= --meta None
+
+# A project's own generators and its ruff pass, run after the four below: one shell command that
+# writes into the folder $(1), for example into $(1)/neo4j/. Chain several with && \.
+define model-extra
+endef
+
+# Every generated file of the model, written into the folder $(1).
+define model-files
+uv run gen-pydantic $(PYDANTIC_FLAGS) $(MODEL_SCHEMA) > "$(1)/model.py" && \
+uv run gen-json-schema $(MODEL_SCHEMA) > "$(1)/schema.json" && \
+uv run gen-owl $(MODEL_SCHEMA) > "$(1)/owl.ttl" && \
+uv run gen-shacl $(MODEL_SCHEMA) > "$(1)/shacl.ttl" $(if $(strip $(call model-extra,$(1))),&& $(call model-extra,$(1)))
+endef
+
+# .importlinter is derived from components.csv once a component has a package (hand-written until then).
+DERIVE = python3 scripts/quality/derive_importlinter.py \
+         architecture/modules/architecture/examples/components.csv $(PACKAGE_NAME) $(REPO_ROOT)/.importlinter
+
+# The reading of the architecture page: `check-records` checks it, `page-read` writes it.
+PAGE_READ_BACK = openspec/architecture-read-back.txt
+RECORDS_BASE ?= https://example.org/rdf-persistence/architecture/
+
+# Where `check-setup` reads the current scaffold from.
+SETUP_MANIFEST_URL ?= https://raw.githubusercontent.com/meaningfy-ws/skillery/releases/quality/setup-manifest.json
 
 # The unit lane never collects the container tests, so it runs without testcontainers (PD-16).
 # The generator's e2e conftest registers the container plugin whenever a session collects it (D-27).
@@ -145,6 +207,14 @@ install: install-uv ## Install project dependencies (all groups and extras; does
 	@ echo -e "$(BUILD_PRINT)$(ICON_DONE) Dependencies installed$(END_BUILD_PRINT)"
 
 worktree-setup: install ## Prepare a new worktree (Orca's repo setup command): its own environment, so tests run its code
+
+.PHONY: install-lint install-checks
+
+install-lint: install-uv ## Install only the lint group (what CI's lint job needs; run with UV_NO_SYNC=1 afterwards)
+	@ uv sync --only-group lint --locked
+
+install-checks: install-uv ## Install the lint and dev groups (what CI's artefacts job needs; run with UV_NO_SYNC=1 afterwards)
+	@ uv sync --only-group lint --only-group dev --locked
 
 lock: ## Update uv.lock
 	@ echo -e "$(BUILD_PRINT)$(ICON_PROGRESS) Locking dependencies$(END_BUILD_PRINT)"
@@ -338,7 +408,16 @@ check-guards: ## The structural guards (module size, layout table, theme contrac
 	@ echo -e "$(BUILD_PRINT)$(ICON_DONE) Structural guards passed$(END_BUILD_PRINT)"
 
 check-spec: ## Validate the OpenSpec spine (pinned CLI, strict; the long requirements in openspec/long-requirements.txt pass)
-	@ { npx -y @fission-ai/openspec@2.4.2 validate --all --strict --json 2>/dev/null || true; } | python3 -I docs/tools/check_spec.py
+	@ { npx -y @fission-ai/openspec@$(OPENSPEC_VERSION) validate --all --strict --json 2>/dev/null || true; } | python3 -I docs/tools/check_spec.py
+
+.PHONY: validate-spine check-features
+
+validate-spine: check-spec ## Validate the openspec/ spine (check-spec, under the shared name)
+
+check-features: ## Check that each feature scenario is bound to a test (pytest-bdd)
+	@ [ ! -d $(TEST_PATH)/feature ] || { out=$$(RP_WIDE_RUN=1 TEST_QUEUE_LABEL=$@ $(PYTEST) $(TEST_PATH)/feature -q -p no:cacheprovider \
+	  --generate-missing --feature $(TEST_PATH)/feature 2>&1) || { echo "$$out"; exit 1; }; \
+	  bad=$$(echo "$$out" | grep -E '^(Scenario "|ERROR )'); [ -z "$$bad" ] || { echo "$$bad"; exit 1; }; }
 
 test: ## Run the generator's tests and the library's feature and unit tests, shortest lane first, each with its coverage floor
 	@ echo -e "$(BUILD_PRINT)$(ICON_PROGRESS) Running unit and feature tests$(END_BUILD_PRINT)"
@@ -452,6 +531,7 @@ test-e2e: ## Run end-to-end tests only
 .PHONY: check-spec check-style check-types check-spec-docs check-generation check-version check-quality check-guards check-map check-all
 
 check-style: lint clean-code ## Formatting, lint and the complexity thresholds (CI job "style")
+	@ python3 scripts/quality/check_style.py
 	@ echo -e "$(BUILD_PRINT)$(ICON_DONE) Style checks passed$(END_BUILD_PRINT)"
 
 check-types: typecheck typecheck-generated typecheck-ts typecheck-openapi-ts typecheck-client typecheck-web ## mypy on the code and the generated code, tsc on the generated TypeScript, on that of the OpenAPI document, on the typed client and on the web project (CI job "types")
@@ -487,6 +567,143 @@ reindex: ## Re-index GitNexus with embeddings, for the query tool's search by me
 # phase, the slow part, and keeps the stored embeddings.
 reindex-graph: ## Re-index the GitNexus graph only (the lead, at stage start and after the stage's last code edit)
 	@ npx gitnexus analyze --index-only
+
+#-----------------------------------------------------------------------------
+# Shared checks — fetched from skillery at QUALITY_VERSION into .quality/ (git-ignored)
+#-----------------------------------------------------------------------------
+.PHONY: quality-fetch quality-tools check-semgrep check-layout check-makefile
+
+quality-fetch: ## Fetch the shared checks at the pinned skillery release
+	@ if [ "$$(cat "$(QUALITY_DIR)/.version" 2>/dev/null)" != "$(QUALITY_VERSION)" ]; then \
+	    tmp=$$(mktemp -d) || exit 1; \
+	    { curl -fsSL "https://github.com/meaningfy-ws/skillery/archive/$(QUALITY_VERSION).tar.gz" \
+	      | tar -xz -C "$$tmp" --strip-components=1; } \
+	      || { echo "$(ICON_ERROR) cannot download skillery at $(QUALITY_VERSION)"; rm -rf "$$tmp"; exit 1; }; \
+	    test -d "$$tmp/quality" || { echo "$(ICON_ERROR) no quality/ at $(QUALITY_VERSION)"; rm -rf "$$tmp"; exit 1; }; \
+	    rm -rf "$(QUALITY_DIR)" && mv "$$tmp/quality" "$(QUALITY_DIR)" && rm -rf "$$tmp" && \
+	    echo "$(QUALITY_VERSION)" > "$(QUALITY_DIR)/.version"; fi
+
+quality-tools: quality-fetch ## Install Semgrep, ls-lint and checkmake into .quality/ (checksum-verified)
+	@ echo -e "$(BUILD_PRINT)$(ICON_PROGRESS) Installing the shared check tools$(END_BUILD_PRINT)"
+	@ [ "$$("$(QUALITY_DIR)/venv/bin/semgrep" --version 2>/dev/null)" = "$(SEMGREP_VERSION)" ] \
+	    || { rm -rf "$(QUALITY_DIR)/venv" && python3 -m venv "$(QUALITY_DIR)/venv" \
+	    && "$(QUALITY_DIR)/venv/bin/pip" install --quiet semgrep==$(SEMGREP_VERSION); }
+	@ mkdir -p "$(QUALITY_DIR)/bin"
+	@ $(call get-tool,ls-lint,$(LS_LINT_VERSION),https://github.com/loeffel-io/ls-lint/releases/download/v$(LS_LINT_VERSION)/ls-lint-$(QUALITY_OS)-$(QUALITY_ARCH))
+	@ $(call get-tool,checkmake,$(CHECKMAKE_VERSION),https://github.com/checkmake/checkmake/releases/download/v$(CHECKMAKE_VERSION)/checkmake-v$(CHECKMAKE_VERSION).$(QUALITY_OS).$(QUALITY_ARCH))
+	@ python3 scripts/quality/external_sources.py fetch
+	@ echo -e "$(BUILD_PRINT)$(ICON_DONE) Shared check tools installed$(END_BUILD_PRINT)"
+
+check-semgrep: quality-tools ## Run the shared Semgrep rules (gating and reasons fail on the packages, tests/ only reports)
+	@ echo -e "$(BUILD_PRINT)$(ICON_PROGRESS) Running Semgrep rules$(END_BUILD_PRINT)"
+	@ mkdir -p $(dir $(SEMGREP_TESTS_REPORT))
+	@ gate=$$(python3 scripts/quality/external_sources.py paths gate) || exit 1; \
+	    $(SEMGREP) --config "$(QUALITY_DIR)/semgrep/rules" $$gate "$(TEST_PATH)" > $(SEMGREP_TESTS_REPORT) && \
+	    $(SEMGREP) --config "$(QUALITY_DIR)/semgrep/rules" $$gate --error $(SEMGREP_GATED)
+	@ $(SEMGREP) --config "$(QUALITY_DIR)/semgrep/suppressions" --disable-nosem "$(TEST_PATH)" >> $(SEMGREP_TESTS_REPORT)
+	@ $(SEMGREP) --config "$(QUALITY_DIR)/semgrep/suppressions" --disable-nosem --error $(SEMGREP_GATED)
+	@ report=$$(python3 scripts/quality/external_sources.py paths report-only) || exit 1; \
+	    $(SEMGREP) --config "$(QUALITY_DIR)/semgrep/report-only" $$report "$(TEST_PATH)" >> $(SEMGREP_TESTS_REPORT) && \
+	    $(SEMGREP) --config "$(QUALITY_DIR)/semgrep/report-only" $$report $(SEMGREP_GATED)
+	@ echo "tests/ is report-only: its findings are in $(SEMGREP_TESTS_REPORT)"
+	@ echo -e "$(BUILD_PRINT)$(ICON_DONE) Semgrep rules passed$(END_BUILD_PRINT)"
+
+check-layout: quality-tools ## Check banned file names (ls-lint) and required files
+	@ echo -e "$(BUILD_PRINT)$(ICON_PROGRESS) Checking file layout$(END_BUILD_PRINT)"
+	@ $(LS_LINT) --config "$(QUALITY_DIR)/ls-lint/python-project.yml"
+	@ for f in $(PACKAGE_NAME)/__init__.py $(TEST_PATH)/conftest.py ruff.toml .importlinter; do \
+	    test -f "$$f" || { echo "$(ICON_ERROR) missing $$f"; exit 1; }; done
+	@ echo -e "$(BUILD_PRINT)$(ICON_DONE) File layout checks passed$(END_BUILD_PRINT)"
+
+check-makefile: quality-tools ## Check Makefile hygiene and required targets (checkmake)
+	@ echo -e "$(BUILD_PRINT)$(ICON_PROGRESS) Checking the Makefile$(END_BUILD_PRINT)"
+	@ $(CHECKMAKE) --config "$(QUALITY_DIR)/checkmake/python-project.ini" Makefile
+	@ echo -e "$(BUILD_PRINT)$(ICON_DONE) Makefile checks passed$(END_BUILD_PRINT)"
+
+#-----------------------------------------------------------------------------
+# Integrity, architecture records, specs, models and profile (scripts/quality/)
+#-----------------------------------------------------------------------------
+.PHONY: check-integrity check-records page-read records-rdf specs-project specs-absorb check-specs
+
+check-integrity: ## Check that no test, scenario, contract or gate was weakened without a decision
+	@ echo -e "$(BUILD_PRINT)$(ICON_PROGRESS) Checking test integrity$(END_BUILD_PRINT)"
+	@ python3 scripts/quality/check_test_integrity.py $(BASE)
+	@ echo -e "$(BUILD_PRINT)$(ICON_DONE) No test, scenario, contract or gate was weakened$(END_BUILD_PRINT)"
+
+check-records: quality-fetch ## Check the architecture record tables against their schema
+	@ echo -e "$(BUILD_PRINT)$(ICON_PROGRESS) Checking the architecture records$(END_BUILD_PRINT)"
+	@ uv run python scripts/quality/check_records.py architecture $(QUALITY_DIR)/architecture-records/records.yaml openspec/changes
+	@ uv run python scripts/quality/check_page.py architecture $(PAGE_READ_BACK)
+	@ echo -e "$(BUILD_PRINT)$(ICON_DONE) The architecture records pass$(END_BUILD_PRINT)"
+
+page-read: ## Record that a listed person read the architecture page (READER="<name>")
+	@ uv run python scripts/quality/check_page.py architecture $(PAGE_READ_BACK) --record "$(READER)"
+
+records-rdf: check-records ## Render the architecture records as Turtle
+	@ mkdir -p build
+	@ uv run python scripts/quality/render_records.py architecture \
+	  $(QUALITY_DIR)/architecture-records/records.yaml $(RECORDS_BASE) build/architecture.ttl
+
+specs-project: ## Write openspec/specs/ from the use cases in architecture/use-cases/
+	@ python3 scripts/quality/project_specs.py architecture openspec
+
+specs-absorb: ## Bring an archived change into the use cases (CHANGE=<id>)
+	@ python3 scripts/quality/project_specs.py architecture openspec --absorb "$(CHANGE)"
+
+check-specs: ## Check that openspec/specs/ is the projection of the use cases
+	@ echo -e "$(BUILD_PRINT)$(ICON_PROGRESS) Checking the specs$(END_BUILD_PRINT)"
+	@ python3 scripts/quality/project_specs.py architecture openspec --check
+	@ echo -e "$(BUILD_PRINT)$(ICON_DONE) The specs match the use cases$(END_BUILD_PRINT)"
+
+.PHONY: check-fit records-flip generate-models check-models check-profile check-setup check-artefacts
+
+check-fit: ## Check that a development change does not edit the architecture source (CHANGE=<id>)
+	@ echo -e "$(BUILD_PRINT)$(ICON_PROGRESS) Checking the fit of the change$(END_BUILD_PRINT)"
+	@ python3 scripts/quality/check_fit.py $(BASE) $(CHANGE)
+	@ echo -e "$(BUILD_PRINT)$(ICON_DONE) The change keeps to its kind$(END_BUILD_PRINT)"
+
+records-flip: ## Make the planned records of an archived change present (CHANGE=<id>)
+	@ python3 scripts/quality/flip_records.py "$(CHANGE)" architecture/modules/architecture/examples openspec/changes
+	@ [ ! -f scripts/quality/derive_importlinter.py ] || $(DERIVE) --if-generated
+
+# The new files are written aside and swapped in only when every generator passed.
+generate-models: ## Generate the model files into $(MODEL_DIR)/generated/ from $(MODEL_SCHEMA)
+	@ test -f "$(MODEL_SCHEMA)" || { echo "$(ICON_ERROR) no model schema: $(MODEL_SCHEMA)"; exit 2; }
+	@ tmp=$$(mktemp -d) && trap 'rm -rf "$$tmp"' EXIT && mkdir "$$tmp/generated" && \
+	  { $(call model-files,$$tmp/generated); } && mkdir -p "$(MODEL_DIR)" && \
+	  rm -rf "$(MODEL_DIR)/generated" && mv "$$tmp/generated" "$(MODEL_DIR)/generated"
+	@ echo -e "$(BUILD_PRINT)$(ICON_DONE) Model files written to $(MODEL_DIR)/generated/$(END_BUILD_PRINT)"
+
+check-models: ## Check that $(MODEL_DIR)/generated/ is what the generators give for $(MODEL_SCHEMA)
+	@ if [ ! -f "$(MODEL_SCHEMA)" ]; then \
+	    [ ! -d "$(MODEL_DIR)/generated" ] || { echo "$(ICON_ERROR) $(MODEL_DIR)/generated/ is there, but no model schema: $(MODEL_SCHEMA)"; exit 1; }; \
+	    echo "$(ICON_DONE) no model schema at $(MODEL_SCHEMA): nothing to check"; \
+	  elif [ ! -d "$(MODEL_DIR)/generated" ]; then \
+	    echo "$(ICON_DONE) no $(MODEL_DIR)/generated/: nothing to check (make generate-models writes it)"; \
+	  else \
+	    tmp=$$(mktemp -d) && trap 'rm -rf "$$tmp"' EXIT && mkdir "$$tmp/generated" && \
+	    { $(call model-files,$$tmp/generated); } && \
+	    { diff -rq -x __pycache__ "$(MODEL_DIR)/generated" "$$tmp/generated" || { echo "$(ICON_ERROR) the generated model files are stale: run make generate-models"; exit 1; }; } && \
+	    echo "$(ICON_DONE) The generated model files match the schema"; \
+	  fi
+
+check-profile: ## Check that the enforced checks are in CHECKS and the config floors hold (quality-profile.toml)
+	@ echo -e "$(BUILD_PRINT)$(ICON_PROGRESS) Checking the quality profile$(END_BUILD_PRINT)"
+	@ python3 scripts/quality/check_profile.py
+	@ echo -e "$(BUILD_PRINT)$(ICON_DONE) The profile is honoured$(END_BUILD_PRINT)"
+
+# On demand, never in CHECKS or ADVISORY: it needs the network and reports drift, it does not gate.
+# FAN=1 adds the component fan figures, RUBRIC=1 the gap rubric.
+check-setup: ## Report drift from the current scaffold (FAN=1 fan figures, RUBRIC=1 gap rubric); not a gate
+	@ tmp=$$(mktemp) && trap 'rm -f "$$tmp"' EXIT; \
+	curl -fsSL "$(SETUP_MANIFEST_URL)" -o "$$tmp" || { echo "$(ICON_ERROR) cannot download $(SETUP_MANIFEST_URL)"; exit 2; }; \
+	python3 scripts/quality/check_setup.py "$$tmp" . $(if $(FAN),--fan) $(if $(RUBRIC),--rubric)
+
+# The list is made first, so a list that cannot be made fails the recipe instead of running nothing.
+check-artefacts: ## Run the checks of CHECKS that the artefact registry cites (CI runs this on pull requests)
+	@ lane=$$(python3 scripts/quality/artefact_checks.py architecture/modules/architecture/examples/artefacts.csv \
+	      scripts/quality/assurance-tiers.tsv $(CHECKS)) || exit $$?; \
+	  if [ -z "$$lane" ]; then echo "$(ICON_DONE) no artefact check to run"; else $(MAKE) -k -O $$lane; fi
 
 #-----------------------------------------------------------------------------
 # Aggregates — run locally before a PR

@@ -173,7 +173,7 @@ The new tooling tests are in `tests/unit/tooling/test_shared_checks.py`.
   Steps: add `linkml==1.12.1`, the pin of the `generate` extra, to the `dev` group; `make lock`.
   Done when: in a fresh worktree, `uv sync --only-group lint --only-group dev --locked` then the
   records check with `UV_NO_SYNC=1` passes.
-- [ ] 3.5 Add the shared check targets · D-4 · D-7 · small 110
+- [x] 3.5 Add the shared check targets · D-4 · D-7 · small 110
   Files: `Makefile`, `.gitignore`, `tests/unit/tooling/test_shared_checks.py`
   Steps: test first for the scenario "the packages gate and the tests report" (D-4); then the template's
   "Shared checks" block and what it calls, the pins, `generate-models`, `page-read`, `records-rdf`,
@@ -203,7 +203,7 @@ The new tooling tests are in `tests/unit/tooling/test_shared_checks.py`.
   asserts; then the job of the template's `ci/ci.yaml.tmpl`, base `origin/<base branch>`, full
   history.
   Done when: both test files pass and the job is green on the stage's pull request.
-- [ ] 3.8 Add the files `check-setup` asks for · D-5 · *sweep* · small 10
+- [x] 3.8 Add the files `check-setup` asks for · D-5 · *sweep* · small 10
   Files: `.semgrepignore`, `.serena/project.yml`, `.gitignore` (keep `.serena/*` ignored but
   `project.yml`), `.claude/memory/MEMORY.md`
   Done when: `make check-setup` prints nothing.
