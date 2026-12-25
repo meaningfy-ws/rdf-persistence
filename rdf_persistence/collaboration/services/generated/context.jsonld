@@ -22,11 +22,6 @@
          "@type": "xsd:dateTime",
          "@id": "prov:atTime"
       },
-      "by_rule_iris": {
-         "@type": "@id",
-         "@container": "@set",
-         "@id": "byRuleIri"
-      },
       "id": "@id",
       "data_schema_version": {
          "@id": "dataSchemaVersion"
@@ -114,11 +109,6 @@
       "loaded_graph": {
          "@type": "@id",
          "@id": "loadedGraph"
-      },
-      "member_iris": {
-         "@type": "@id",
-         "@container": "@set",
-         "@id": "memberIri"
       },
       "more_count": {
          "@id": "moreCount"
@@ -253,9 +243,6 @@
       },
       "KeyDuplicate": {
          "@id": "KeyDuplicate"
-      },
-      "MemberList": {
-         "@id": "MemberList"
       },
       "PendingLoad": {
          "@id": "PendingLoad"

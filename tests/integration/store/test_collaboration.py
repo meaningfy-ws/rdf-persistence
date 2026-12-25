@@ -12,10 +12,6 @@ from rdf_persistence import Action, CallerAccess, InvalidBody, VerifiedCaller, g
 from rdf_persistence.access.services.access import AccessRules
 from rdf_persistence.access.services.policy import AccessPolicy
 from rdf_persistence.access.services.policy_file import load_role_definitions
-from rdf_persistence.collaboration.domain.generated.rp_collections import (
-    MembershipRule,
-    SlotEquality,
-)
 from rdf_persistence.collaboration.services.collaboration import Collaboration
 from rdf_persistence.collaboration.services.generated.rp_collaboration_services import ReferrerList
 from rdf_persistence.collaboration.services.write_guards import WriteGuards
@@ -28,6 +24,10 @@ from rdf_persistence.persistence.services.listing import Listings
 from rdf_persistence.persistence.services.session import Session
 from rdf_persistence.persistence.services.session_open import open_session
 from rdf_persistence.persistence.services.unit_of_work import UnitOfWork
+from rdf_persistence.reference_collections.domain.generated.rp_collections import (
+    MembershipRule,
+    SlotEquality,
+)
 from rdf_persistence.schema.services import vocabulary as v
 from rdf_persistence.schema.services.schema import load_schema
 from rdf_persistence.workflow.services.workflow_states import state_iri

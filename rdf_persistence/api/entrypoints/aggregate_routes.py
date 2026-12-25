@@ -36,7 +36,7 @@ from rdf_persistence.api.entrypoints.need import (
 )
 from rdf_persistence.api.entrypoints.route_checks import FILES
 from rdf_persistence.api.entrypoints.workflow_routes import add_workflow_routes
-from rdf_persistence.collaboration.services.collection_shape import collection_classes
+from rdf_persistence.reference_collections.services.collection_shape import collection_classes
 from rdf_persistence.schema.services.schema_roots import is_service_written
 
 

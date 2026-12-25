@@ -134,10 +134,11 @@ xref:architecture/generation.adoc#hard-check[The hard check].
 |the model reference fragments (<<reference>>)
 |===
 
-`rp_service.ts` holds the classes of the toolkit's ten served schemas, in this order
+`rp_service.ts` holds the classes of the toolkit's eleven served schemas, in this order
 (`rp_iris_services.yaml` of the `iris` theme, `rp_persistence_services.yaml` of `persistence`,
 `rp_migrations_services.yaml` of `migrations`, `rp_access_callers.yaml` of `access`,
 `rp_tenancy_services.yaml` of `tenancy`, `rp_events_adapters.yaml` of `events`,
+`rp_reference_collections_services.yaml` of `reference_collections`,
 `rp_collaboration_services.yaml` of `collaboration`, `rp_prefixes_services.yaml` of `prefixes`,
 `rp_workflow_services.yaml` of `workflow` and
 `rp_api_entrypoints.yaml` of `api`), among them the API's wire types (`TenantCreate`, `TenantSummary`, `LabelUpdate`, `GrantSet`, `Page`,

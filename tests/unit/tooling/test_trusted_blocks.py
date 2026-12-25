@@ -20,8 +20,8 @@ ALLOWED = (
     "persistence/services/toolkit_writes.py",
     "workflow/services/assignments.py",
     "discussion/services/discussion.py",
-    "collaboration/services/collection_reads.py",
-    "collaboration/services/member_sources.py",  # the deep walk of the collections (D-2)
+    "reference_collections/services/collection_reads.py",
+    "reference_collections/services/member_sources.py",  # the deep walk of the collections (D-2)
     "workflow/services/transitions.py",
     "collaboration/services/write_guards.py",
     "messaging/services/messagebus.py",

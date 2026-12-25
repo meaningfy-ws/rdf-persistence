@@ -22,9 +22,6 @@ from rdf_persistence.access.services.access import AccessRules
 from rdf_persistence.access.services.guard import CallerGuard
 from rdf_persistence.access.services.policy import AccessPolicy
 from rdf_persistence.access.services.policy_file import load_policy, load_role_definitions
-from rdf_persistence.collaboration.services.collection_rules import rule_plan
-from rdf_persistence.collaboration.services.collection_shape import collection_classes
-from rdf_persistence.collaboration.services.reference_collections import ReferenceCollections
 from rdf_persistence.core.domain.generated.rp_core import Principal, RegistryKind
 from rdf_persistence.iris.services.iris import DEFAULT_IRIS
 from rdf_persistence.persistence.services.generated.rp_persistence_services import (
@@ -35,6 +32,11 @@ from rdf_persistence.persistence.services.generated.rp_persistence_services impo
 )
 from rdf_persistence.persistence.services.listing import Listings
 from rdf_persistence.persistence.services.session_open import open_session
+from rdf_persistence.reference_collections.services.collection_rules import rule_plan
+from rdf_persistence.reference_collections.services.collection_shape import collection_classes
+from rdf_persistence.reference_collections.services.reference_collections import (
+    ReferenceCollections,
+)
 from rdf_persistence.schema.services import vocabulary as v
 from rdf_persistence.schema.services.schema import load_schema
 from rdf_persistence.testkit import FakeStore, fake_session

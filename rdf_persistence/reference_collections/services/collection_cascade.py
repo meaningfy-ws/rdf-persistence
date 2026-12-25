@@ -16,13 +16,6 @@ from rdf_persistence.access.adapters.generated.callers.rp_access_callers import 
 )
 from rdf_persistence.access.domain.generated.rp_access import Action
 from rdf_persistence.access.services.policy import AccessPolicy
-from rdf_persistence.collaboration.domain.generated.rp_collections import ReferenceCollection
-from rdf_persistence.collaboration.services.collection_reads import CollectionReads
-from rdf_persistence.collaboration.services.collection_shape import (
-    Held,
-    accepted_members,
-    outside_member_class,
-)
 from rdf_persistence.core.domain.exceptions import (
     BadQuery,
     CommitTooLarge,
@@ -35,6 +28,15 @@ from rdf_persistence.persistence.services.generated.rp_persistence_services impo
 from rdf_persistence.persistence.services.mapper import Mapper
 from rdf_persistence.persistence.services.referrers import Readable
 from rdf_persistence.persistence.services.session import Session
+from rdf_persistence.reference_collections.domain.generated.rp_collections import (
+    ReferenceCollection,
+)
+from rdf_persistence.reference_collections.services.collection_reads import CollectionReads
+from rdf_persistence.reference_collections.services.collection_shape import (
+    Held,
+    accepted_members,
+    outside_member_class,
+)
 from rdf_persistence.schema.services import vocabulary as v
 from rdf_persistence.schema.services.schema_roots import is_service_written, stored_file_class
 

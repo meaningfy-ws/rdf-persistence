@@ -105,6 +105,7 @@ def test_root_block_equals_table():
         "files",
         "prefixes",
         "provenance",
+        "reference_collections",
         "workflow",
     ],
 )

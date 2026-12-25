@@ -52,7 +52,6 @@ from rdf_persistence import (
     GraphKind,
     Invalidation,
     KeyDuplicate,
-    MemberList,
     ModuleKind,
     Motivation,
     OnReferencedDelete,

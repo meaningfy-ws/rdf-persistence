@@ -1,6 +1,5 @@
 """The listing a reference collection's membership rule stands for (reference-collections D-13)."""
 
-from rdf_persistence.collaboration.domain.generated.rp_collections import ReferenceCollection
 from rdf_persistence.core.domain.exceptions import BadQuery
 from rdf_persistence.persistence.services.generated.rp_persistence_services import (
     Filter,
@@ -9,6 +8,9 @@ from rdf_persistence.persistence.services.generated.rp_persistence_services impo
 )
 from rdf_persistence.persistence.services.list_request import PATH
 from rdf_persistence.persistence.services.listing import Listings
+from rdf_persistence.reference_collections.domain.generated.rp_collections import (
+    ReferenceCollection,
+)
 
 
 def rule_filters(collection: ReferenceCollection) -> list[Filter]:

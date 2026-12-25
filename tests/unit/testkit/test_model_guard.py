@@ -120,7 +120,7 @@ HAND_WRITTEN = (
     "rdf_persistence/persistence/services/catalogue.py:CataloguePage",
     # holds a Session and a GuardContext, what one collection check of the write guard reads
     # (review-floors PD-5, D-11)
-    "rdf_persistence/collaboration/services/collection_check.py:CollectionCheck",
+    "rdf_persistence/reference_collections/services/collection_check.py:CollectionCheck",
     # holds an open spooled file, what a streamed upload's parse leaves for the caller to read and
     # close: a file object is no LinkML type (file-routes-per-class D-10)
     "rdf_persistence/api/services/multipart_stream.py:UploadParts",

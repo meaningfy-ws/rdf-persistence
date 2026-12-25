@@ -15,7 +15,7 @@ DOMAIN_ROOTS = {
     "rp_discussion",
     "rp_workflow",
     "rp_prefixes",
-    "rp_collaboration",
+    "rp_collections",
 }
 
 

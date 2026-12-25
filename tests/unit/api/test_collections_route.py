@@ -24,13 +24,15 @@ from rdf_persistence.api.entrypoints.generated.rp_api_entrypoints import (
     CollectionRef,
 )
 from rdf_persistence.api.entrypoints.reach_queries import collection_items
-from rdf_persistence.collaboration.domain.generated.rp_collections import (
+from rdf_persistence.core.domain.generated.rp_core import Principal
+from rdf_persistence.persistence.services.generated.rp_persistence_services import AggregateHead
+from rdf_persistence.reference_collections.domain.generated.rp_collections import (
     MembershipRule,
     SlotEquality,
 )
-from rdf_persistence.collaboration.services.generated.rp_collaboration_services import MemberList
-from rdf_persistence.core.domain.generated.rp_core import Principal
-from rdf_persistence.persistence.services.generated.rp_persistence_services import AggregateHead
+from rdf_persistence.reference_collections.services.generated.rp_reference_collections_services import (
+    MemberList,
+)
 from rdf_persistence.testkit import fake_session
 from tests.scene import Scene, everyone_has_a_role
 from tests.toy import graph_of, poetry

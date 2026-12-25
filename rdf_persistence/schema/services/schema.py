@@ -28,6 +28,13 @@ MIGRATIONS_SCHEMA = (
 ACCESS_SCHEMA = PACKAGE_DIR / "model" / "technical" / "access" / "rp_access_callers.yaml"
 TENANCY_SCHEMA = PACKAGE_DIR / "model" / "technical" / "tenancy" / "rp_tenancy_services.yaml"
 EVENTS_SCHEMA = PACKAGE_DIR / "model" / "technical" / "events" / "rp_events_adapters.yaml"
+REFERENCE_COLLECTIONS_SCHEMA = (
+    PACKAGE_DIR
+    / "model"
+    / "technical"
+    / "reference_collections"
+    / "rp_reference_collections_services.yaml"
+)
 COLLABORATION_SCHEMA = (
     PACKAGE_DIR / "model" / "technical" / "collaboration" / "rp_collaboration_services.yaml"
 )
@@ -42,6 +49,7 @@ SERVED_SCHEMAS = (
     ACCESS_SCHEMA,
     TENANCY_SCHEMA,
     EVENTS_SCHEMA,
+    REFERENCE_COLLECTIONS_SCHEMA,
     COLLABORATION_SCHEMA,
     PREFIXES_SCHEMA,
     WORKFLOW_SERVICES_SCHEMA,

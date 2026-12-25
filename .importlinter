@@ -41,6 +41,7 @@ containers =
     rdf_persistence.discussion
     rdf_persistence.prefixes
     rdf_persistence.workflow
+    rdf_persistence.reference_collections
     rdf_persistence.collaboration
     rdf_persistence.messaging
     rdf_persistence.api
@@ -58,7 +59,7 @@ layers =
     rdf_persistence.api
     rdf_persistence.messaging
     rdf_persistence.collaboration | rdf_persistence.events
-    rdf_persistence.prefixes | rdf_persistence.workflow
+    rdf_persistence.prefixes | rdf_persistence.reference_collections | rdf_persistence.workflow
     rdf_persistence.discussion
     rdf_persistence.tenancy
     rdf_persistence.access | rdf_persistence.migrations
@@ -348,7 +349,7 @@ layers =
 exhaustive = true
 
 [importlinter:contract:collaboration-layers]
-name = the collaboration modules layer above the session: messagebus > collaboration > write_guards | referenced_removals > collection_guard > nesting_walk > reference_collections | referrer_naming > collection_cascade > collection_reads > access > session (PD-28, PD-32, review-floors PD-2, split-the-themes D-5)
+name = the collaboration modules layer above the session: messagebus > collaboration > write_guards | referenced_removals > referrer_naming > access > session (PD-28, PD-32, review-floors PD-2, split-the-themes D-5)
 ; access sits above session, not beside it: it reaches the session through the mapper (access -> mapper -> session).
 type = layers
 layers =
@@ -358,11 +359,7 @@ layers =
     rdf_persistence.collaboration.services.referrer_reads
     rdf_persistence.collaboration.services.aggregate_activities
     rdf_persistence.collaboration.services.write_guards | rdf_persistence.collaboration.services.referenced_removals
-    rdf_persistence.collaboration.services.collection_guard
-    rdf_persistence.collaboration.services.nesting_walk
-    rdf_persistence.collaboration.services.reference_collections | rdf_persistence.collaboration.services.referrer_naming
-    rdf_persistence.collaboration.services.collection_cascade
-    rdf_persistence.collaboration.services.collection_reads
+    rdf_persistence.collaboration.services.referrer_naming
     rdf_persistence.access.services.access
     rdf_persistence.persistence.services.session_open
     rdf_persistence.persistence.services.session
@@ -547,15 +544,25 @@ layers =
 exhaustive = false
 
 [importlinter:contract:collaboration-rule-parts]
-name = the write guards and the reference collections import their parts, these the rule registry, this the reader, the walk and the reads, these the rule types and the collection shape, never the other way (split-the-themes D-5)
+name = the write guards import their parts, these the rule registry, this the reader, this the rule types, never the other way (split-the-themes D-5)
 type = layers
 layers =
-    rdf_persistence.collaboration.services.write_guards | rdf_persistence.collaboration.services.reference_collections
-    rdf_persistence.collaboration.services.write_transformers | rdf_persistence.collaboration.services.rule_runs | rdf_persistence.collaboration.services.aggregate_validators | rdf_persistence.collaboration.services.collection_guard | rdf_persistence.collaboration.services.collection_cascade
+    rdf_persistence.collaboration.services.write_guards
+    rdf_persistence.collaboration.services.write_transformers | rdf_persistence.collaboration.services.rule_runs | rdf_persistence.collaboration.services.aggregate_validators
     rdf_persistence.collaboration.services.rule_registry
-    rdf_persistence.collaboration.services.aggregate_reader | rdf_persistence.collaboration.services.nesting_walk | rdf_persistence.collaboration.services.collection_reads
-    rdf_persistence.collaboration.services.rule_types | rdf_persistence.collaboration.services.collection_shape
-    rdf_persistence.collaboration.services.collection_check | rdf_persistence.collaboration.services.collection_rules
+    rdf_persistence.collaboration.services.aggregate_reader
+    rdf_persistence.collaboration.services.rule_types
+exhaustive = false
+
+[importlinter:contract:reference-collection-parts]
+name = the reference collections and the guard import the cascade, the walk and the sources, these the reads, these the shape, this the check and the rules, never the other way (split-the-themes D-5, themes-follow-features D-8)
+type = layers
+layers =
+    rdf_persistence.reference_collections.services.reference_collections | rdf_persistence.reference_collections.services.collection_guard
+    rdf_persistence.reference_collections.services.collection_cascade | rdf_persistence.reference_collections.services.nesting_walk | rdf_persistence.reference_collections.services.member_sources
+    rdf_persistence.reference_collections.services.collection_reads
+    rdf_persistence.reference_collections.services.collection_shape
+    rdf_persistence.reference_collections.services.collection_check | rdf_persistence.reference_collections.services.collection_rules
 exhaustive = false
 
 [importlinter:contract:discussion-parts]
@@ -927,6 +934,7 @@ forbidden_modules =
     rdf_persistence.prefixes.services
     rdf_persistence.discussion.services
     rdf_persistence.workflow.services
+    rdf_persistence.reference_collections.services
     rdf_persistence.tenancy.services
     rdf_persistence.files
 allow_indirect_imports = True

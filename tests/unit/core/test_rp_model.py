@@ -24,7 +24,7 @@ DOMAIN_MODULES = (
     "rdf_persistence.access.domain.generated.rp_tenancy",
     "rdf_persistence.provenance.domain.generated.rp_provenance",
     "rdf_persistence.files.domain.generated.rp_files",
-    "rdf_persistence.collaboration.domain.generated.rp_collections",
+    "rdf_persistence.reference_collections.domain.generated.rp_collections",
     "rdf_persistence.discussion.domain.generated.rp_discussion",
     "rdf_persistence.workflow.domain.generated.rp_workflow",
 )

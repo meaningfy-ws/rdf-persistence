@@ -55,7 +55,6 @@ from rdf_persistence.access.domain.generated.rp_tenancy import (
 )
 from rdf_persistence.collaboration.services.generated.rp_collaboration_services import (
     History,
-    MemberList,
     Referrer,
     ReferrerList
 )
