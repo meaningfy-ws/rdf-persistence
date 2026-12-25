@@ -1619,10 +1619,10 @@ def test_a_theme_target_that_generates_a_tenant_root_needs_no_migrations_folder(
 def test_a_theme_target_that_generates_an_aggregate_root_needs_no_migrations_folder(
     toolkit_project: Path,
 ) -> None:
-    """E-7: the collaboration target generates ``Comment`` and sets no `migrations`."""
+    """E-7: a theme target generates ``Comment`` and sets no `migrations`."""
     _combined_target_stores_its_migrations(toolkit_project)
     found = _hard_problems_of_all(toolkit_project)
-    assert [p for p in found if "rp_collaboration" in p or "Comment" in p] == [], found
+    assert [p for p in found if "rp_collections" in p or "Comment" in p] == [], found
 
 
 @pytest.mark.spec("rp-generation", "Each domain module is generated in its theme")
@@ -1713,12 +1713,13 @@ def test_the_toolkits_seven_targets_pass_the_hard_check_with_their_own_settings(
     `prefixes` theme's `rp_prefixes` (themes-follow-features 1.2) twenty-six, its
     `rp_prefixes_services` (1.3) twenty-seven, the `discussion` theme's `rp_discussion` (2.1)
     twenty-eight, the `workflow` theme's `rp_workflow` (2.4) twenty-nine, its `rp_workflow_services`
-    (2.5) thirty.
+    (2.5) thirty. The collaboration root's target gives way to that of `rp_collections` (3.1), and
+    `rp_reference_collections_services` (3.2) makes thirty-one.
     """
     targets = read_targets(REPO / "pyproject.toml")
-    assert len(targets) == 30, [t.schema_file for t in targets]
+    assert len(targets) == 31, [t.schema_file for t in targets]
     found = generate(targets, REPO, (order.HARD_STEP,), check=True)
-    assert [format_problem(p) for p in found] == [], "the toolkit's 30 targets raise no problem"
+    assert [format_problem(p) for p in found] == [], "the toolkit's 31 targets raise no problem"
 
 
 def _flag_problems(tmp_path: Path, written: str) -> list[str]:
@@ -1851,10 +1852,9 @@ TOOLKIT_PACKAGES = [
     ("rdf_persistence/model/rp_provenance.yaml", _package_of_root("rp_provenance")),
     ("rdf_persistence/model/rp_files.yaml", _package_of_root("rp_files")),
     ("rdf_persistence/model/rp_prefixes.yaml", _package_of_root("rp_prefixes")),
-    ("rdf_persistence/model/rp_collections.yaml", _package_of_root("rp_collaboration")),
+    ("rdf_persistence/model/rp_collections.yaml", _package_of_root("rp_collections")),
     ("rdf_persistence/model/rp_discussion.yaml", _package_of_root("rp_discussion")),
     ("rdf_persistence/model/rp_workflow.yaml", _package_of_root("rp_workflow")),
-    ("rdf_persistence/model/rp_collaboration.yaml", _package_of_root("rp_collaboration")),
     (
         "rdf_persistence/model/technical/access/rp_access_adapters.yaml",
         "rdf_persistence.access.adapters.generated",
@@ -1878,6 +1878,10 @@ TOOLKIT_PACKAGES = [
     (
         "rdf_persistence/model/technical/events/rp_events_settings.yaml",
         "rdf_persistence.events.adapters.generated.settings",
+    ),
+    (
+        "rdf_persistence/model/technical/reference_collections/rp_reference_collections_services.yaml",
+        "rdf_persistence.reference_collections.services.generated",
     ),
     (
         "rdf_persistence/model/technical/collaboration/rp_collaboration_services.yaml",

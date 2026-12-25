@@ -41,6 +41,18 @@ What each version asks of you beyond regenerating is in the upgrade notes,
   - `Assignable`:
     `rdf_persistence.collaboration.services.generated.rp_collaboration_services` →
     `rdf_persistence.workflow.services.generated.rp_workflow_services`.
+- **BREAKING: the reference collections have a theme of their own** (`themes-follow-features`
+  stage 3), with no alias at the old path; no behaviour changes. Regenerate once.
+  - `rdf_persistence.collaboration.services.{reference_collections,collection_cascade,collection_check,collection_guard,collection_reads,collection_rules,collection_shape,nesting_walk,member_sources}`
+    → `rdf_persistence.reference_collections.services.{…}`, the same module names.
+  - The `rp_collections` domain classes (`ReferenceCollection`, `MembershipRule` and the others):
+    `rdf_persistence.collaboration.domain.generated.rp_collections` →
+    `rdf_persistence.reference_collections.domain.generated.rp_collections`.
+  - `MemberList`:
+    `rdf_persistence.collaboration.services.generated.rp_collaboration_services` →
+    `rdf_persistence.reference_collections.services.generated.rp_reference_collections_services`.
+  - `rdf_persistence.collaboration.domain` and `rdf_persistence/model/rp_collaboration.yaml` are
+    removed.
 - **Public types now name their arguments, so your type check may report new errors**
   (`architecture-records-adoption`); no behaviour changes.
   - `dict[str, Any]`: `Documents.context`, `.body_class`, `.expand`, `.plain_body`, `.frame`,

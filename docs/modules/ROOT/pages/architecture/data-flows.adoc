@@ -789,7 +789,7 @@ refused with a `Conflict` whose `iris` names the target, and nothing is stored.
 
 [#private-pieces]
 *The six pieces, side by side.* A transaction has no public method that takes SPARQL or
-lifts a rule. What the collaboration, discussion and workflow code needs beyond add, replace and
+lifts a rule. What the collaboration, discussion, workflow and reference collection code needs beyond add, replace and
 remove is six pieces: five private methods of `Transaction`, and `rely_on_absent` of the
 `GuardContext` a write guard is handed. Each collects no change and has a fixed, short list of
 callers; a test (`tests/unit/collaboration/test_private_transaction_pieces.py`) fails when another
@@ -802,7 +802,7 @@ module uses one of the five methods, so a new way past a rule has to be argued f
 |`_require_match(iri, class_iri, conditions)` (match)
 |Adds a guard to the request: `iri` is of exactly that class and holds every condition when the
 request is applied.
-|`CollectionCascade.delete_cascade` (`collaboration/services/collection_cascade.py`), for each member that only meets the rule
+|`CollectionCascade.delete_cascade` (`reference_collections/services/collection_cascade.py`), for each member that only meets the rule
 |`Conflict` with empty `iris`: no version moved, so no root is named.
 
 |`_require_present(iri)` (presence)
@@ -818,7 +818,7 @@ second call for the same graph and version changes nothing. A write guard reache
 through the `GuardContext` the transaction hands it (`guard_context()` in `commit_state.py`);
 `_rely_on` itself is called by the cascade (DEC-2 of
 `guard-hardening`).
-|`NestingWalk` (`collaboration/services/nesting_walk.py`) and `CollectionGuard` (`collaboration/services/collection_guard.py`), for each collection the cycle walk reached; and `CollectionCascade.delete_cascade` (`collaboration/services/collection_cascade.py`), for each nested collection whose member class it read
+|`NestingWalk` (`reference_collections/services/nesting_walk.py`) and `CollectionGuard` (`reference_collections/services/collection_guard.py`), for each collection the cycle walk reached; and `CollectionCascade.delete_cascade` (`reference_collections/services/collection_cascade.py`), for each nested collection whose member class it read
 |`Conflict` whose `iris` names `iri`, when the graph changed or was removed. At once, a `Conflict`
 too, when the same graph is relied on at another version in one transaction.
 
@@ -828,7 +828,7 @@ too, when the same graph is relied on at another version in one transaction.
 is its own guard. Reached only through the `GuardContext` the transaction hands a write guard: a
 context built by hand raises `RuntimeError` ("built outside a transaction and checks no absence
 guard") instead.
-|`CollectionGuard` (`collaboration/services/collection_guard.py`), when a collection's member class changes
+|`CollectionGuard` (`reference_collections/services/collection_guard.py`), when a collection's member class changes
 |`Conflict` that names no root: "the commit lost a race with another writer; read again and retry".
 
 |`_allow_state(iri, state_iri)` (state allowance)

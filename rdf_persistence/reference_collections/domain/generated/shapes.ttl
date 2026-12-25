@@ -2,7 +2,7 @@
 @prefix rp: <https://meaningfy.ws/ns/rdf-persistence#> .
 @prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
 @prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
-@prefix dcmitype: <http://purl.org/dc/dcmitype/> .
+@prefix dctypes: <http://purl.org/dc/dcmitype/> .
 @prefix sh: <http://www.w3.org/ns/shacl#> .
 @prefix prov: <http://www.w3.org/ns/prov#> .
 @prefix dcterms: <http://purl.org/dc/terms/> .
@@ -69,7 +69,7 @@ rp:ReferenceCollection a sh:NodeShape ;
 	sh:closed false ;
 	sh:ignoredProperties _:c14n1 ;
 	sh:property _:c14n0 , _:c14n17 , _:c14n21 , _:c14n31 ;
-	sh:targetClass dcmitype:Collection .
+	sh:targetClass dctypes:Collection .
 rp:RegistryEntry a sh:NodeShape ;
 	rdfs:comment "An entry of a tenant's registry graph, naming a graph that belongs to an aggregate. It is written by the session, never by the application." ;
 	rdfs:label "Registry entry" ;

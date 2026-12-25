@@ -37,7 +37,6 @@ from rdf_persistence.api.entrypoints.kit_parts import (
 from rdf_persistence.api.entrypoints.kit_sparql import gated_sparql
 from rdf_persistence.api.services.aggregates import Aggregates
 from rdf_persistence.api.services.documents import Documents
-from rdf_persistence.collaboration.domain.generated import rp_collections
 from rdf_persistence.collaboration.services.aggregate_validators import (
     AggregateValidators,
     DeleteValidators,
@@ -70,6 +69,7 @@ from rdf_persistence.persistence.services.mapper import (
 from rdf_persistence.persistence.services.session_scope import OnCommit
 from rdf_persistence.persistence.services.store import Store
 from rdf_persistence.provenance.domain.generated import rp_provenance
+from rdf_persistence.reference_collections.domain.generated import rp_collections
 from rdf_persistence.schema.services.schema_families import write_set
 from rdf_persistence.schema.services.served_structure import (
     iri_types,

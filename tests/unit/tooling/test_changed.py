@@ -166,7 +166,7 @@ def test_the_folders_of_the_package_are_the_themes_and_the_testkit():
 @pytest.mark.spec(
     "rp-developer-checks", "The tests of the changed files run on their own", confidence="medium"
 )
-def test_the_themes_are_the_sixteen_of_the_design():
+def test_the_themes_are_the_seventeen_of_the_design():
     """thematic-structure PD-1 and themes-follow-features D-1: the themes of the module map."""
     expected = {
         "core",
@@ -182,6 +182,7 @@ def test_the_themes_are_the_sixteen_of_the_design():
         "discussion",
         "workflow",
         "prefixes",
+        "reference_collections",
         "collaboration",
         "messaging",
         "api",

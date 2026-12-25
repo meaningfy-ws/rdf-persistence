@@ -3,10 +3,12 @@
 from collections.abc import Iterable
 from dataclasses import dataclass
 
-from rdf_persistence.collaboration.domain.generated.rp_collections import ReferenceCollection
 from rdf_persistence.persistence.services.generated.rp_persistence_services import AggregateHead
 from rdf_persistence.persistence.services.guard_port import GuardContext
 from rdf_persistence.persistence.services.session import Session
+from rdf_persistence.reference_collections.domain.generated.rp_collections import (
+    ReferenceCollection,
+)
 
 
 def exact_heads(own: str, heads: Iterable[AggregateHead]) -> list[AggregateHead]:

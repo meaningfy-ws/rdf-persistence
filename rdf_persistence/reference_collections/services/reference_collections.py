@@ -15,16 +15,18 @@ from rdf_persistence.access.adapters.generated.callers.rp_access_callers import 
 )
 from rdf_persistence.access.domain.generated.rp_access import Action
 from rdf_persistence.access.services.policy import AccessPolicy
-from rdf_persistence.collaboration.services.collection_cascade import CollectionCascade
-from rdf_persistence.collaboration.services.collection_reads import CollectionReads
-from rdf_persistence.collaboration.services.generated.rp_collaboration_services import MemberList
-from rdf_persistence.collaboration.services.member_sources import MemberSources
 from rdf_persistence.iris.services.iris import Iris
 from rdf_persistence.persistence.services.generated.rp_persistence_services import MemberJoin
 from rdf_persistence.persistence.services.listing import Listings
 from rdf_persistence.persistence.services.mapper import GeneratedModels, Mapper
 from rdf_persistence.persistence.services.referrers import Readable
 from rdf_persistence.persistence.services.session import Session
+from rdf_persistence.reference_collections.services.collection_cascade import CollectionCascade
+from rdf_persistence.reference_collections.services.collection_reads import CollectionReads
+from rdf_persistence.reference_collections.services.generated.rp_reference_collections_services import (
+    MemberList,
+)
+from rdf_persistence.reference_collections.services.member_sources import MemberSources
 from rdf_persistence.schema.services import vocabulary as v
 
 

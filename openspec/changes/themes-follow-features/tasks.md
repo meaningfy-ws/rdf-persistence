@@ -116,7 +116,7 @@ test for the theme in `test_theme_contracts.py` (INV-3).
 
 ## 3. Stage 3: `reference_collections`
 
-- [ ] 3.1 Register `reference_collections`, generate `rp_collections` in it, remove the root
+- [x] 3.1 Register `reference_collections`, generate `rp_collections` in it, remove the root
   · D-3 · D-4 · DEC-3
   Files: `rp/reference_collections/` (new); registration; `rp_collections.yaml`;
   `rp/model/rp_collaboration.yaml` and `c/domain/` (deleted); `pyproject.toml`; importers of
@@ -126,7 +126,7 @@ test for the theme in `test_theme_contracts.py` (INV-3).
   `test_theme_map.py`, `test_schema.py`, `test_rp_model.py`.
   Keep: the combined core artefacts. Done when: no code, test or config file names
   `rp_collaboration.yaml` (the docs follow in 3.3).
-- [ ] 3.2 Move the collection modules and `MemberList` · D-1 · D-8 · DEC-6 · DEC-8 · after 3.1
+- [x] 3.2 Move the collection modules and `MemberList` · D-1 · D-8 · DEC-6 · DEC-8 · after 3.1
   Files: the eight modules of D-1 → `rp/reference_collections/services/`;
   `technical/reference_collections/rp_reference_collections_services.yaml` (new: `MemberList`,
   its slots, `hidden_count`), `rp_collaboration_services.yaml` (imports it), `pyproject.toml`,
@@ -139,7 +139,7 @@ test for the theme in `test_theme_contracts.py` (INV-3).
   Keep: bodies. Done when: scenario "a feature module's old path" passes for
   `reference_collections`.
   impact: `ReferenceCollections` CRITICAL (fan-in, DEC-6), 9 direct.
-- [ ] 3.3 Move the collection tests and close the docs · D-4 · small 0
+- [x] 3.3 Move the collection tests and close the docs · D-4 · small 0
   Files: `tests/unit/collaboration/test_{collaboration_cascade,collaboration_collections,
   collaboration_collections_adversarial,collaboration_nested_reads,collaboration_nesting,
   collaboration_nesting_adversarial,collaboration_nesting_cycles,collection_class,
@@ -161,7 +161,7 @@ test for the theme in `test_theme_contracts.py` (INV-3).
 
 ## Roadmap
 
-- [x] 1.1 · [x] 1.2 · [x] 1.3 · [x] 1.4 · [x] 2.1 · [x] 2.2 · [x] 2.3 · [x] 2.4 · [x] 2.5 · [x] 2.6 · [ ] 3.1 · [ ] 3.2 · [ ] 3.3
+- [x] 1.1 · [x] 1.2 · [x] 1.3 · [x] 1.4 · [x] 2.1 · [x] 2.2 · [x] 2.3 · [x] 2.4 · [x] 2.5 · [x] 2.6 · [x] 3.1 · [x] 3.2 · [x] 3.3
 
 ## Verification
 

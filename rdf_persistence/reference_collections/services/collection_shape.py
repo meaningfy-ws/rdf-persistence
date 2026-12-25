@@ -11,10 +11,12 @@ from typing import cast
 from linkml_runtime.utils.schemaview import SchemaView
 from rdflib import RDF, Graph, URIRef
 
-from rdf_persistence.collaboration.domain.generated.rp_collections import ReferenceCollection
 from rdf_persistence.iris.domain.layout import graph_iri
 from rdf_persistence.persistence.services.generated.rp_persistence_services import AggregateHead
 from rdf_persistence.persistence.services.mapper import GeneratedModels, Mapper
+from rdf_persistence.reference_collections.domain.generated.rp_collections import (
+    ReferenceCollection,
+)
 from rdf_persistence.schema.services.schema_families import family
 from rdf_persistence.schema.services.specificity import most_specific
 

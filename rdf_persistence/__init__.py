@@ -55,15 +55,6 @@ from rdf_persistence.access.domain.generated.rp_tenancy import (
 from rdf_persistence.access.domain.generated.rp_tenancy import (
     TenantSweepReport as TenantSweepReport,
 )
-from rdf_persistence.collaboration.domain.generated.rp_collections import (
-    MembershipRule as MembershipRule,
-)
-from rdf_persistence.collaboration.domain.generated.rp_collections import (
-    ReferenceCollection as ReferenceCollection,
-)
-from rdf_persistence.collaboration.domain.generated.rp_collections import (
-    SlotEquality as SlotEquality,
-)
 from rdf_persistence.core.domain.base import RpModel as RpModel
 from rdf_persistence.core.domain.exceptions import (
     BadQuery as BadQuery,
@@ -285,6 +276,15 @@ from rdf_persistence.provenance.domain.generated.rp_provenance import (
 from rdf_persistence.provenance.domain.generated.rp_provenance import (
     Replace as Replace,
 )
+from rdf_persistence.reference_collections.domain.generated.rp_collections import (
+    MembershipRule as MembershipRule,
+)
+from rdf_persistence.reference_collections.domain.generated.rp_collections import (
+    ReferenceCollection as ReferenceCollection,
+)
+from rdf_persistence.reference_collections.domain.generated.rp_collections import (
+    SlotEquality as SlotEquality,
+)
 from rdf_persistence.workflow.domain.generated.rp_workflow import (
     Assignment as Assignment,
 )
@@ -361,9 +361,6 @@ if TYPE_CHECKING:  # what the lazy names are, for type checkers and editors
         delete_rules as delete_rules,
     )
     from rdf_persistence.collaboration.services.collaboration import Collaboration as Collaboration
-    from rdf_persistence.collaboration.services.generated.rp_collaboration_services import (
-        MemberList as MemberList,
-    )
     from rdf_persistence.collaboration.services.generated.rp_collaboration_services import (
         Referrer as Referrer,
     )
@@ -468,6 +465,9 @@ if TYPE_CHECKING:  # what the lazy names are, for type checkers and editors
     from rdf_persistence.prefixes.services.generated.rp_prefixes_services import (
         PrefixList as PrefixList,
     )
+    from rdf_persistence.reference_collections.services.generated.rp_reference_collections_services import (
+        MemberList as MemberList,
+    )
     from rdf_persistence.schema.services.schema import load_schema as load_schema
     from rdf_persistence.schema.services.served_structure import (
         aggregate_keys as aggregate_keys,
@@ -554,10 +554,9 @@ _LAZY_MODULES = {
     **dict.fromkeys(("TenantDump", "TenantSummary"), _TENANCY_MODELS),
     **dict.fromkeys(("FileChange", "FileCommit"), _API_MODELS),
     "EventEnvelope": _EVENTS_MODELS,
-    **dict.fromkeys(
-        ("MemberList", "Referrer", "ReferrerList"),
-        _COLLABORATION_MODELS,
-    ),
+    **dict.fromkeys(("Referrer", "ReferrerList"), _COLLABORATION_MODELS),
+    "MemberList": "rdf_persistence.reference_collections.services.generated."
+    "rp_reference_collections_services",
     **dict.fromkeys(
         ("PrefixEntry", "PrefixList"),
         "rdf_persistence.prefixes.services.generated.rp_prefixes_services",

@@ -179,8 +179,8 @@ regenerate-command = "make generate"
 openapi = false
 
 [[tool.rp-generate]]
-schema = "rdf_persistence/model/rp_collaboration.yaml"
-package = "rdf_persistence.collaboration.domain.generated"
+schema = "rdf_persistence/model/rp_collections.yaml"
+package = "rdf_persistence.reference_collections.domain.generated"
 regenerate-command = "make generate"
 openapi = false
 
@@ -272,6 +272,11 @@ regenerate-command = "make generate"
 [[tool.rp-generate]]
 schema = "rdf_persistence/model/technical/workflow/rp_workflow_services.yaml"
 package = "rdf_persistence.workflow.services.generated"
+regenerate-command = "make generate"
+
+[[tool.rp-generate]]
+schema = "rdf_persistence/model/technical/reference_collections/rp_reference_collections_services.yaml"
+package = "rdf_persistence.reference_collections.services.generated"
 regenerate-command = "make generate"
 
 [[tool.rp-generate]]
