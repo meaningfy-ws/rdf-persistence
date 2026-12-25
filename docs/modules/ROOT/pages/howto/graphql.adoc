@@ -1,7 +1,7 @@
 = Read aggregates over GraphQL
 :description: Switch on the read-only GraphQL endpoint of a tenant, send a query, and know the schema built from the model, who may read, the limits and where each refusal appears.
 :page-quadrant: how-to
-:page-checked: 2026-12-22
+:page-checked: 2026-12-25
 
 _How do I read aggregates over GraphQL?_
 
@@ -113,15 +113,15 @@ endpoint for it with a standard introspection query, as GraphQL tools do.
 each slot that is not internal, named as in the plain JSON (`written_by`).
 * A part the aggregate owns is a nested type. A reference to a served class has that class's type, and
 following it reads that aggregate. A reference to any other class is a `String`, its IRI.
-* Integers are `Int`, floats that are XSD doubles are `Float`, booleans are `Boolean`. A language
-string is the scalar `LangString`, its JSON-LD value object. Everything else, dates, decimals and
+* Integers are the scalar `BigInt`, a plain JSON number of any size: GraphQL's own `Int` has 32 bits.
+JavaScript's `JSON.parse` rounds a number beyond 2^53^. Floats that are XSD doubles are `Float`,
+booleans are `Boolean`. A language string is the scalar `LangString`, its JSON-LD value object. Everything else, dates, decimals and
 enums included, is a `String`, as the plain JSON holds it.
 * Slot fields are nullable. A multivalued slot is `[T!]`, except a list of references to a served class,
 `[T]`: a reference you may not read is a `null` item.
 * A page of a class shows that class's fields for every item, items of a subclass included.
-* `Int` has 32 bits. A larger value is answered as an `Internal error` (<<errors>>).
 
-A model name GraphQL cannot carry (a hyphen, a leading `__`, a class named `Query` or `Filter`, a
+A model name GraphQL cannot carry (a hyphen, a leading `__`, a class named `Query`, `Filter` or `BigInt`, a
 class `X` beside `XPage`) stops the start-up with a `ValueError` that names it.
 
 A `filter` entry is one parameter of the HTTP listing, `name` and `value` both strings:
@@ -192,7 +192,7 @@ Each slot of the `graphql` group is set in code or, with `settings_from_env`, fr
 
 |`max_aggregates`
 |The most aggregates one request reads; 1 to 1000.
-|`200`
+|`1000`
 |A 400 problem on the field
 
 |`max_query_bytes`
@@ -207,7 +207,8 @@ setting; the standard introspection query is within it.
 `max_aggregates` counts each `book(id:)`, each item of a page and each aggregate reached by a
 reference. A reference to an aggregate already read in the request is not counted again. A page is
 cut to the reads that are left, and its `limit` shows the number used; a page asked when none is left
-is refused. A reference field you do not select reads nothing.
+is refused. A reference field you do not select reads nothing. The references that sibling fields
+follow are read together, so a page with its references takes a few queries, not some for each item.
 
 Two more limits are fixed, not settings. One operation selects at most 200 fields, counted at every
 level, aliases and each use of a fragment included; above it the answer is
