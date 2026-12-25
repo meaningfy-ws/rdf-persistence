@@ -18,6 +18,10 @@ only what is specific to this repository. A request that conflicts with the stan
   (the generator), one wheel. Model: the LinkML schemas, `make generate`.
 - **Orientation:** `openspec/config.yaml` `context:`. Truth: `rp-*` capabilities in
   `openspec/specs/`. Docs: `docs/` (Antora), start with `questions.adoc`.
+- **Where each fact lives:**
+  [`develop/index.adoc#fact-homes`](docs/modules/ROOT/pages/develop/index.adoc). A change to a
+  planned or present record needs the owner's reading (`make page-read`), and only the owner
+  records it.
 - **GitNexus repo name:** `rdf-persistence` (the main checkout); in a worktree pass
   `repo=<worktree path>`.
 - **UI tests:** Playwright (Python) via pytest-playwright; components: Vitest.

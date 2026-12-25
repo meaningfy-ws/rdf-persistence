@@ -207,13 +207,13 @@ The new tooling tests are in `tests/unit/tooling/test_shared_checks.py`.
   Files: `.semgrepignore`, `.serena/project.yml`, `.gitignore` (keep `.serena/*` ignored but
   `project.yml`), `.claude/memory/MEMORY.md`
   Done when: `make check-setup` prints nothing.
-- [ ] 3.9 Tell developers and agents where facts live · DEC-2 · small 30
+- [x] 3.9 Tell developers and agents where facts live · DEC-2 · small 30
   Files: `AGENTS.md`, `docs/modules/ROOT/pages/develop/agents.adoc`,
   `docs/modules/ROOT/pages/develop/index.adoc`
   Steps: the table of fact homes from the proposal, the new checks in the gates, that a change to a
   planned or present record needs the owner's reading.
   Done when: `make check-bindings check-docs` pass.
-- [ ] 3.10 Name the kind of each open change · DEC-2 · *sweep* · small 0
+- [x] 3.10 Name the kind of each open change · DEC-2 · *sweep* · small 0
   Files: `openspec/changes/*/proposal.md` without a `## Kind`
   Steps: [4.x step 6](https://github.com/meaningfy-ws/skillery/blob/v5.1.0/docs/development/upgrading-to-5.md#from-4x),
   the `## Kind` part only.

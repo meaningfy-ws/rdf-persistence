@@ -1,7 +1,7 @@
 = Working with agents
 :description: What is specific to rdf-persistence when agents deliver its work: where the work lands, the rules every brief carries, the gates, the release, and the habits. The method itself is skillery's.
 :page-quadrant: reference
-:page-checked: 2026-12-05
+:page-checked: 2026-12-25
 
 The method agents follow here (the shaping and epic sessions, the team and its briefs, the loop of
 a stage scaled by appetite, the lead's authority, how questions are put to the developer,
@@ -10,7 +10,7 @@ short) is owned by skillery's `epic-delivery` skill, installed with the `meaning
 (3.22.0 or later: the lean method, with the gate table and the lead owning impact, comes from that
 version); shaping is `epic-planning`, and subagent dispatch and session hygiene are
 `guardrails` (`meaningfy-core`). The explanation for people is skillery's
-https://github.com/meaningfy-ws/skillery/blob/develop/docs/practice/ai-coding/working-with-agents.md[Working with agents].
+https://github.com/meaningfy-ws/skillery/blob/develop/docs/modules/ROOT/pages/practice/ai-coding/working-with-agents.adoc[Working with agents].
 `AGENTS.md` at the repository root says what the project is, how it is developed and its
 principles; this page holds what the lead and the builders need beyond it here, with the reasons,
 and the gate reference with timings.
@@ -34,8 +34,10 @@ The standing rules and the report in <<brief>>.
 
 == Where the work lands
 
-* *Shaping session:* architecture pages and decision records under
-  `docs/modules/ROOT/pages/architecture/`; the LinkML schema changes the design needs, if any; one
+* *Shaping session:* the overview and decision records under
+  `architecture/modules/architecture/pages/`, the explanation pages under
+  `docs/modules/ROOT/pages/architecture/` (which fact goes where:
+  xref:develop/index.adoc#fact-homes[Where each fact lives]); the LinkML schema changes the design needs, if any; one
   OpenSpec change per EPIC in `openspec/changes/<id>/` (`proposal.md`, spec deltas,
   `inputs/seed.md` with the developer's answers), ordered in `openspec/changes/README.md`.
 * *Epic session:* merged PRs into `develop`; the change archived into `openspec/specs/`
@@ -147,8 +149,8 @@ One tool per question:
   may run it read-only; builders do not.
 
 Serena's limits: use only `s.lsp` and `s.edit`. Never `s.shell` (shell commands go through Bash,
-where the hooks and permissions apply) and never `s.mem` (Serena memories are not used; `.serena/`
-is git-ignored). Reviewers use only the read queries (`find_symbol`, `get_symbols_overview`,
+where the hooks and permissions apply) and never `s.mem` (Serena memories are not used; of
+`.serena/` only `project.yml` is tracked). Reviewers use only the read queries (`find_symbol`, `get_symbols_overview`,
 `find_referencing_symbols`, `find_declaration`, `find_implementations`) and read-only GitNexus
 queries; never `s.edit`, `rename_symbol`, `safe_delete_symbol` or GitNexus `rename`.
 
@@ -216,8 +218,15 @@ run it again after `uv sync`
 |`make check-quality` |builder |Once per task, with `make lint` (≈ 1 min); it holds `make check-architecture`,
 `make clean-code` and `make check-docs`
 |`make check-all` |lead |Once per stage before the PR, and again after the fix pass: it already
-holds `make test`, so never run both
-|`make test-containers` |lead |With `make check-all`; never in a task
+holds `make test`, so never run both. It also runs the record, Semgrep, integrity and profile
+checks (xref:develop/index.adoc#make-targets[the full list])
+|`make check-integrity` |lead |Part of `make check-all`: before the PR, each weakened test or gate
+and each changed `architecture/` file is named by its full path on a line with a decision id
+(xref:develop/index.adoc#make-targets[where the line may stand])
+|`make page-read` |owner |When a planned or present record changes
+(xref:develop/index.adoc#fact-homes[Where each fact lives]); no agent runs it
+|`make test-containers` |lead |With `make check-all` when adapters or containers changed; never in a
+task
 |`make check-generated` |lead |After committing a schema change (it compares against the commit)
 |`openspec validate --all --strict` |both |Part of `make check-quality`
 |The clarity gate (≥ 9/10) |lead |Before a PLAN's first task
@@ -250,7 +259,8 @@ whole list.
 
 == Merge and release
 
-Each stage ends in one PR into `develop`, merged only on green CI. A release comes last, after the
+Each stage ends in one PR into `develop`, merged once the local gates are green; GitHub CI is not
+waited for (rule P-0013). A release comes last, after the
 change is archived, so no commit follows the tag. Release-please proposes the release and a person
 merges it; the steps are in xref:develop/index.adoc#release[Cutting a release].
 
