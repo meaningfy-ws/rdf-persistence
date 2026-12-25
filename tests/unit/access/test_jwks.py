@@ -257,6 +257,26 @@ async def test_a_jwks_without_a_usable_key_is_unavailable(clock: ManualClock) ->
         await verifier.verify(TokenSigner(clock=clock).issue())
 
 
+@pytest.mark.spec(
+    "rp-identity",
+    "The token verifier follows the provider's signing algorithm",
+    "an answer without a key set",
+)
+async def test_a_jwks_answer_without_keys_is_unavailable(clock: ManualClock) -> None:
+    transport = httpx.MockTransport(lambda _r: httpx.Response(200, json={"error": "busy"}))
+    verifier = JwksTokenVerifier(
+        ISSUER,
+        "aud",
+        "roles",
+        jwks_uri=f"{ISSUER}/keys",
+        iris=DEFAULT_IRIS,
+        transport=transport,
+        clock=clock,
+    )
+    with pytest.raises(IdentityUnavailable, match="key set"):
+        await verifier.verify(TokenSigner(clock=clock).issue())
+
+
 # --- availability (PD-28a): a request never queues on the network for another's sake ----------
 
 
