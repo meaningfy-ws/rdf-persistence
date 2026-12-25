@@ -1,6 +1,6 @@
 # Acceptance report: architecture-records-adoption
 
-Date: 2026-12-25. Verdict: **open, the owner's to give** (section 8).
+Date: 2026-12-25. Verdict: **accepted by the owner with two exceptions** (section 8).
 
 **Two of the eight criteria do not pass as written** (4 and 7 in section 5). The other six pass.
 
@@ -101,4 +101,13 @@ knew both facts, but the criterion was not reworded. The specifications are stil
 Reply `accept architecture-records-adoption` (this accepts the two exceptions) or
 `reject architecture-records-adoption: <what is wrong>`.
 
-Verdict: _open_
+Verdict: **accepted with two exceptions**, by the owner, 2026-12-25. The answer in full, on item 262,
+"Accept architecture-records-adoption with two exceptions" (event e2962):
+
+> Yes, accept with both exceptions (recommended)
+
+The exceptions:
+
+1. Criterion 4: `make check-setup` prints 9 lines, because skillery 5.4.0 is out and the project is
+   on 5.3.0.
+2. Criterion 7: `check-specs` and `check-models` pass with nothing to compare.
