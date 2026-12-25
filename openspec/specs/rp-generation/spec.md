@@ -580,14 +580,11 @@ The Python classes `rp-generate` writes for an application SHALL import every to
 
 ### Requirement: Each domain module is generated in its theme
 
-Each module of the toolkit's domain model SHALL be generated into the `domain/generated/` package of
-its theme: `rp_core` and `rp_annotations` into `rdf_persistence.core.domain.generated`, `rp_access`
-and `rp_tenancy` into `rdf_persistence.access.domain.generated`, `rp_provenance` into `provenance`,
-`rp_files` into `files`, and `rp_collections`, `rp_discussion` and `rp_workflow` into
-`collaboration`, each importing the classes of the modules it uses from their packages. One combined
-`shapes.ttl`, `context.jsonld` and set of frames, built from all the domain modules, SHALL be
-generated into `rdf_persistence.core.domain.generated`, with the model's migrations lock. The
-toolkit's run SHALL write no root module that imports every theme.
+Each domain module SHALL be generated into its theme's `domain/generated/` package: `rp_core`,
+`rp_annotations` in `core`; `rp_access`, `rp_tenancy` in `access`; `rp_provenance`, `rp_files`,
+`rp_discussion`, `rp_workflow`, `rp_prefixes` in the theme of their name; `rp_collections` in
+`reference_collections`. The combined shapes, context, frames and migrations lock SHALL be generated
+in `core`, and no root module SHALL import every theme.
 
 #### Scenario: the access concepts
 - **WHEN** the toolkit is generated
@@ -596,6 +593,11 @@ toolkit's run SHALL write no root module that imports every theme.
 #### Scenario: the combined shapes
 - **WHEN** the toolkit is generated
 - **THEN** `rdf_persistence/core/domain/generated/` holds one `shapes.ttl`, one `context.jsonld` and the frames, built from every domain module, with the same set of frames as before the split, the migrations lock sits beside the metamodel, and the committed files equal a regeneration
+
+#### Scenario: a feature's domain module
+- **WHEN** the toolkit is generated
+- **THEN** `rdf_persistence.workflow.domain.generated` holds the classes of `rp_workflow`, and
+  `rdf_persistence/collaboration/` has no `domain/` folder
 
 ### Requirement: LinkML may be generated from a UML class model
 
