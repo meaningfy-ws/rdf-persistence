@@ -1,7 +1,7 @@
 = Architecture decision records
 :description: The settled architecture decisions of rdf-persistence that outlive the change that took them, one record each.
 :page-quadrant: explanation
-:page-checked: 2026-12-05
+:page-checked: 2026-12-25
 :page-aliases: ROOT:adr/index.adoc
 
 A record here is a decision that outlives its change. Each says the context, the decision, its
@@ -42,7 +42,7 @@ A record names the earlier decision it supersedes, narrows or widens.
 |Accepted (developer, 2026-11-17); the routes are the leader's choice
 
 |xref:decisions/adr-006-api-contract.adoc[ADR-006]
-|One generic router, plain JSON by default, JSON-LD and Turtle by negotiation; GraphQL is the backup, since built read-only and off by default. Log row D-1, narrowed and widened by ADR-005.
+|One generic router, plain JSON by default, JSON-LD and Turtle by negotiation; GraphQL was the backup until xref:decisions/adr-020-graphql-second-contract.adoc[ADR-020]. Log row D-1, narrowed and widened by ADR-005.
 |Accepted (developer, 2026-11-05)
 
 |xref:decisions/adr-007-mapper-domain-services.adoc[ADR-007]
@@ -96,6 +96,10 @@ A record names the earlier decision it supersedes, narrows or widens.
 |xref:decisions/adr-019-rdf-is-data.adoc[ADR-019]
 |What is, or can be, RDF is stored in the triple store as data; only non-RDF content is kept as files.
 |Accepted (developer, 2026-11-28)
+
+|xref:decisions/adr-020-graphql-second-contract.adoc[ADR-020]
+|GraphQL is a full API for aggregates beside REST, of equal standing, off by default. Narrows ADR-006 and D-1.
+|Accepted (owner, 2026-12-25)
 |===
 
 ADR-006 to ADR-018 were recorded from the decision log of 2026-11-05. Their date is the day the

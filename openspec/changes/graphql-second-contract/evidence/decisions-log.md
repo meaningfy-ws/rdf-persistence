@@ -12,3 +12,15 @@
 2026-12-25 · closing round · no question for the owner; the planner accepts RISK-3, which the owner can overturn · the inputs settle the rest
 
 ## Delivery decisions
+
+D-1 architecture/modules/architecture/examples/decisions.csv: ADR-0020 added
+D-3 architecture/modules/architecture/pages/decisions/adr-020-graphql-second-contract.adoc: new page
+D-5 architecture/modules/architecture/pages/decisions/adr-006-api-contract.adoc: ADR-0006 wording only
+D-5 architecture/modules/architecture/pages/decisions/index.adoc: the lines of ADR-006 and ADR-020
+D-5 architecture/modules/architecture/pages/index.adoc: the GraphQL building block
+D-1 architecture/modules/architecture/examples/drivers.csv: DR-9, a row beside the present one
+
+D-7 one builder brief carries tasks 1.1 to 1.3: they are consecutive, small, and share the log and the
+decisions page. Undo: none needed.
+D-8 the branch is `feat/graphql-second-contract-1`, the name given with the delivery task, not
+`feature/graphql-second-contract`. Undo: rename the branch.

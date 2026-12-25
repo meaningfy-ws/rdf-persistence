@@ -116,6 +116,7 @@
 ** xref:architecture:decisions/adr-017-linkml-single-source.adoc[ADR-017: LinkML is the single source]
 ** xref:architecture:decisions/adr-018-metamodel-revision.adoc[ADR-018: Metamodel revision of 2026-11-05]
 ** xref:architecture:decisions/adr-019-rdf-is-data.adoc[ADR-019: What is RDF is stored as data]
+** xref:architecture:decisions/adr-020-graphql-second-contract.adoc[ADR-020: GraphQL is a full API beside REST]
 
 .Archive
 * xref:architecture/open-decisions.adoc[Decision log of 2026-11-05]

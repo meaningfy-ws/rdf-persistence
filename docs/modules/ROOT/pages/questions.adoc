@@ -1,7 +1,7 @@
 = Common questions
 :description: Short answers to the questions people ask about rdf-persistence, each with a link to the page that goes deeper.
 :page-quadrant: reference
-:page-checked: 2026-12-22
+:page-checked: 2026-12-25
 
 Each answer is one or two sentences and links to the page with the details. The questions follow
 the sections of the site: the tutorial, the how-to guides (including Build an application), the architecture,
@@ -547,9 +547,15 @@ xref:architecture/api.adoc#representations[Representations].
 
 *Which API contract does the toolkit serve?*::
 One generic router, driven by the LinkML schema, serves every aggregate: plain JSON by default, and
-JSON-LD and Turtle by content negotiation. A read-only GraphQL endpoint can be switched on beside it
+JSON-LD and Turtle by content negotiation. A GraphQL endpoint can be switched on beside it
 (xref:howto/graphql.adoc[Read aggregates over GraphQL]). See
-xref:adr/adr-006-api-contract.adoc[ADR-006].
+xref:adr/adr-006-api-contract.adoc[ADR-006] and
+xref:architecture:decisions/adr-020-graphql-second-contract.adoc[ADR-020].
+
+*Is GraphQL a backup of the REST API?*::
+No: by decision it is a full API beside REST, of equal standing. See
+xref:architecture:decisions/adr-020-graphql-second-contract.adoc[ADR-020]; what it serves today is in
+xref:howto/graphql.adoc[Read aggregates over GraphQL].
 
 *Where do the generated classes and the mapper fit, if the API does not use them?*::
 Generate the classes and use the mapper only for domain services; the API path uses the context and

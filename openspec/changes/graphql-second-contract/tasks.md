@@ -7,19 +7,19 @@ it is not, the delivery stops and the lead asks the owner.
 
 ## 1. The decision is recorded and read
 
-- [ ] 1.1 Write ADR-020 with its row and its place in the navigation · D-1 · D-2 · D-3 · D-5 · DEC-1
+- [x] 1.1 Write ADR-020 with its row and its place in the navigation · D-1 · D-2 · D-3 · D-5 · DEC-1
   Files: `PAG/decisions/adr-020-graphql-second-contract.adoc`, `REC/decisions.csv`,
   `docs/modules/ROOT/nav.adoc`
   Reuses: the form of `PAG/decisions/adr-019-rdf-is-data.adoc`.
   Keep: every existing row; `supersedes` empty (DEC-2).
   Done when: `make check-records` and `make check-docs` pass, and the page holds INV-1.
-- [ ] 1.2 Correct the three pages that state the old position · D-5 · DEC-2 · DEC-4
+- [x] 1.2 Correct the three pages that state the old position · D-5 · DEC-2 · DEC-4
   Files: `PAG/decisions/adr-006-api-contract.adoc`, `PAG/decisions/index.adoc`, `PAG/index.adoc`
   Reuses: the existing rows and the status paragraph.
   Keep: everything else on ADR-006 (INV-2); the gated SPARQL row, which is read-only by design.
   Done when: of the lines search P finds, those about GraphQL are all on ADR-006, on ADR-020 or in
   the decisions-page line that points to ADR-020; INV-1 and INV-2 hold; `make check-docs` passes.
-- [ ] 1.3 Link the driver, the decision log and the questions to ADR-020 · D-1 · D-5 · DEC-5
+- [x] 1.3 Link the driver, the decision log and the questions to ADR-020 · D-1 · D-5 · DEC-5
   Files: `REC/drivers.csv`, `LOG`, `docs/modules/ROOT/pages/questions.adoc`
   Reuses: the present DR-9 row, copied.
   Keep: the present DR-9 row; the log's column "Decision".
@@ -44,7 +44,7 @@ it is not, the delivery stops and the lead asks the owner.
 
 ## Roadmap
 
-- [ ] 1.1 · [ ] 1.2 · [ ] 1.3 · [ ] 1.4
+- [x] 1.1 · [x] 1.2 · [x] 1.3 · [ ] 1.4
 
 ## Verification
 
