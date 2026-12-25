@@ -1,9 +1,15 @@
 run 1, 2026-12-25, 8.5/10, fail
 run 1, 2026-12-25, gap check of 8.5/10: 6 of 6 gaps closed, pass
 run 2, 2026-12-25, 8.8/10, pass
+run 2, 2026-12-25, change check of 8.8/10: 9 of 9 parts sound, pass
 
 Owner decision, 2026-12-25, on the lead's item: "Yes, accept at 8.8, merge the plan and deliver
 (recommended)". The PLAN is gated at 8.8, below the skill's usual 9, by that acceptance.
+
+Change check: the planner's own, inline, asked for by the owner ("revise one more time at the end"),
+with no new score. It read the six fixes below and three further revisions against the pages they
+change: `tasks.md` says at its top that the lead checks for `graphql-read-write` before task 1.1;
+task 1.1 cites D-5, which holds its navigation line; D-1 says "the delivery pull request".
 
 Run 2: a fresh independent reader (`gate-runner`), full gate, asked for by the lead, on commit
 `875025a91`; it read neither this file nor the decisions log before scoring. It passes against the line of 8.7

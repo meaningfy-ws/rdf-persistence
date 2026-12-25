@@ -1,11 +1,13 @@
 > Derives from: [`proposal.md`](proposal.md) (EPIC `graphql-second-contract`), DEC-1 to DEC-5.
 
 `REC`, `PAG`, `LOG` and search P are defined in `design.md`. No task touches a code symbol, so none
-has an `impact` line. Each task also adds its lines of D-4 to `evidence/decisions-log.md`.
+has an `impact` line. Each task also adds its lines of D-4 to `evidence/decisions-log.md`. Before
+task 1.1 the lead checks that the folder `openspec/changes/graphql-read-write/` is on `develop`; if
+it is not, the delivery stops and the lead asks the owner.
 
 ## 1. The decision is recorded and read
 
-- [ ] 1.1 Write ADR-020 with its row and its place in the navigation · D-1 · D-2 · D-3 · DEC-1
+- [ ] 1.1 Write ADR-020 with its row and its place in the navigation · D-1 · D-2 · D-3 · D-5 · DEC-1
   Files: `PAG/decisions/adr-020-graphql-second-contract.adoc`, `REC/decisions.csv`,
   `docs/modules/ROOT/nav.adoc`
   Reuses: the form of `PAG/decisions/adr-019-rdf-is-data.adoc`.

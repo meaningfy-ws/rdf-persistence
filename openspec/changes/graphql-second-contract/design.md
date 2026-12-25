@@ -34,7 +34,7 @@ DR-9,"<the title of the present DR-9 row, unchanged>",draft,graphql-read-write,,
 ```
 
 The first goes last in `REC/decisions.csv`; the second directly under the present DR-9 row in
-`REC/drivers.csv`. The pull request does not merge while a row is `draft`. Not: `planned` rows with the owner's name
+`REC/drivers.csv`. The delivery pull request does not merge while a row is `draft`. Not: `planned` rows with the owner's name
 filled in by the builder; its cost is a reading nobody made.
 
 ### D-2 Every new sentence is true before and after `graphql-read-write`
