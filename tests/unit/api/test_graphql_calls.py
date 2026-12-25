@@ -1,6 +1,7 @@
 """GraphQL resolution and limits (gated-sparql-graphql D-8, TC-2.4-1 to -15)."""
 
 import time
+import traceback
 from collections.abc import AsyncIterator, Mapping
 from contextlib import asynccontextmanager
 from types import SimpleNamespace
@@ -200,7 +201,7 @@ async def test_a_hidden_reference_is_null_at_its_path_and_a_shared_one_is_read_o
 
 
 async def test_references_of_a_page_are_read_together() -> None:  # 1251
-    async with library() as scene:
+    async with library(max_aggregates=12) as scene:  # exactly a page of 6 and its 6 authors
         sent: list[int] = []
         for count in (2, 6):
             for n in range(count):
@@ -275,6 +276,40 @@ async def test_a_reference_past_max_aggregates_is_refused() -> None:  # TC-2.4-6
         assert {(c, m) for _, c, m in failures(result)} == {
             (QueryRefused, "the request reads more than 2 aggregates")
         }, result.errors
+
+
+async def test_references_that_fit_are_read_beside_the_refused_ones() -> None:
+    async with library(max_aggregates=3) as scene:
+        for label in ("one", "two"):
+            await book(scene, f"rdf {label}", written_by=await author(scene, label))
+        result = await ask(
+            scene,
+            '{ bookPage(filter: [{name: "label~", value: "rdf"}])'
+            " { items { written_by { id } } } }",
+        )
+        assert result.data is not None, result.errors
+        answered = [i["written_by"] is not None for i in result.data["bookPage"]["items"]]
+        assert answered == [True, False], "the one read left goes to the first reference"
+        assert [c for _, c, _ in failures(result)] == [QueryRefused], result.errors
+
+
+async def test_an_error_many_fields_share_keeps_its_first_traceback(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    async with library() as scene:
+
+        async def failing(*_: Any) -> Any:
+            raise RuntimeError("a fault")
+
+        monkeypatch.setattr("rdf_persistence.api.entrypoints.graphql_calls.read_many_in", failing)
+        fields = " ".join(f'b{n}: book(id: "{scene.book_iri}") {{ id }}' for n in range(9))
+        result = await ask(scene, f"{{ {fields} }}")
+        errors = [e.original_error for e in result.errors or []]
+        assert len(errors) == 9, result.errors
+        assert errors[0] is not None
+        frames = [f.name for f in traceback.extract_tb(errors[0].__traceback__)]
+        assert frames.count("_aggregate") == 1, f"not one frame per field: {frames}"
+        assert frames[-1] == "failing", "the log still names the origin"
 
 
 async def test_pages_share_the_reads_of_one_request() -> None:  # TC-2.4-6b

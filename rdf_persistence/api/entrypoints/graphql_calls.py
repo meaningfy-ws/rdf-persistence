@@ -8,6 +8,7 @@ Imports ``graphql``, so it is imported only when GraphQL is on.
 import asyncio
 from inspect import isawaitable
 from itertools import batched
+from types import TracebackType
 from typing import Any
 
 from graphql import ExecutionResult, GraphQLResolveInfo, GraphQLSchema, get_named_type
@@ -53,7 +54,8 @@ class _RequestScope:
 
     graphql-core resolves sibling fields concurrently: the references they follow are read together
     (#1251), and one lock makes the reads one after another, so an aggregate is read once and the
-    count holds before the store is asked.
+    count holds before the store is asked. A read by IRI joins the ones before it, so it may count
+    before a page asked earlier.
     """
 
     def __init__(
@@ -68,6 +70,7 @@ class _RequestScope:
         self._reads = 0
         self._wanted: dict[str, None] = {}  # the IRIs fields wait for, in the order asked
         self._cache: dict[str, _Found | Exception] = {}
+        self._origins: dict[str, TracebackType | None] = {}  # where each error was raised first
         self._lock = asyncio.Lock()
         self.served = {str(cls.name): cls for cls in kit.documents.aggregates.values()}
         self._roots = query_fields(list(self.served.values()))
@@ -99,11 +102,10 @@ class _RequestScope:
             except Exception as error:  # noqa: BLE001 - the error of every field that waits for it
                 found = dict.fromkeys(iris, error)
             for iri, read in found.items():
-                self._cache[iri] = (
-                    read
-                    if isinstance(read, Exception)
-                    else (read.class_name, {**read.document, "version": read.version})
-                )
+                if isinstance(read, Exception):
+                    self._cache[iri], self._origins[iri] = read, read.__traceback__
+                else:
+                    self._cache[iri] = read.class_name, {**read.document, "version": read.version}
 
     async def _aggregate(self, cls: ClassDefinition, text: str) -> dict[str, Any]:
         iri = self._kit.documents.expand_iri(text)
@@ -114,7 +116,8 @@ class _RequestScope:
                 await self._read_wanted()
             found = self._cache[iri]
         if isinstance(found, Exception):
-            raise found
+            # many fields raise one error: from its origin, or its traceback grows with each of them
+            raise found.with_traceback(self._origins.get(iri))
         class_name, document = found
         if cls.name not in self._kit.view.class_ancestors(class_name):
             raise NotFound(f"no {cls.name} {text}")
@@ -133,7 +136,7 @@ class _RequestScope:
         limit = _DEFAULT_LIMIT if limit is None else limit
         if limit > PAGE:
             raise BadQuery(f"limit is at most {PAGE}")
-        await asyncio.sleep(0)  # as ``_aggregate``: the fields count in the order asked
+        await asyncio.sleep(0)  # as ``_aggregate``: a page counts after the reads asked before it
         async with self._lock:
             if (left := self._max - self._reads) <= 0:
                 raise self._refusal()

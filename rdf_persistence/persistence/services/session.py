@@ -195,8 +195,7 @@ class Session:
             DatabaseGone: The tenant database does not exist.
         """
         graph, graph_iri, version = await self._reads.get_graph(iri)
-        guard = self._scope.checking
-        return (graph if guard is None else guard.visible(iri, graph)), graph_iri, version
+        return self._scope.visible(iri, graph), graph_iri, version
 
     async def get_graphs(self, iris: Sequence[str]) -> dict[str, Stored | PersistenceError]:
         """As ``get_graph`` for each of ``iris``, in one query.
@@ -220,8 +219,7 @@ class Session:
             DatabaseGone: The tenant database does not exist.
         """
         graph, graph_iri, version = await head_graph(self._scope, self._reads, iri, sample)
-        guard = self._scope.checking
-        return (graph if guard is None else guard.visible(iri, graph)), graph_iri, version
+        return self._scope.visible(iri, graph), graph_iri, version
 
     async def stored_graph(self, iri: str) -> Stored:
         """As ``get_graph``, whatever the caller may not read left in.

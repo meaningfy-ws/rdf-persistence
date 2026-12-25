@@ -64,5 +64,4 @@ def _shown(scope: SessionScope, iri: str, name: URIRef, graph: Graph) -> Stored 
     version = graph.value(name, v.VERSION)
     if version is None:
         return NotFound(f"no graph {name}")
-    guard = scope.checking
-    return (graph if guard is None else guard.visible(iri, graph)), name, str(version)
+    return scope.visible(iri, graph), name, str(version)
