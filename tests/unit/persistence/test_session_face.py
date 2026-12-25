@@ -135,6 +135,7 @@ SESSION_FACE = {
         (("self", PO, REQ), ("cls", PO, REQ), ("hidden", PO, REQ), ("equals", VK, REQ)),
     ),
     "get_graph": ("async method", (SELF, ("iri", P, REQ))),
+    "get_graphs": ("async method", (SELF, ("iris", P, REQ))),
     "graphs_with": ("async method", (SELF, ("predicate", P, REQ), ("obj", P, "None"))),
     "guard": ("property", ()),
     "head_graph": ("async method", (SELF, ("iri", P, REQ), ("sample", K, REQ))),
@@ -277,9 +278,9 @@ def test_open_session_is_not_re_exported_by_the_session_module():
 @pytest.mark.spec(
     "rp-package-boundaries", "A session's concerns live in their own modules behind one face"
 )
-def test_session_records_34_public_members():
-    """Accept: 34 ``Session`` members of B4 plus ``guard`` and ``assignees`` (enforcement-in-the-core), ``completed`` (fine-grained-access D-5), ``database`` (file-routes-per-class D-9), ``outbox``, less the outbox's eight (oversized-modules DEC-9, ``history`` of model-extension D-6 among them), and ``head_graph`` (listing-query-cost D-3), ``__init__`` apart."""
-    assert len([n for n in SESSION_FACE if n != "__init__"]) == 34, "the literal lost a member"
+def test_session_records_35_public_members():
+    """Accept: 34 ``Session`` members of B4 plus ``guard`` and ``assignees`` (enforcement-in-the-core), ``completed`` (fine-grained-access D-5), ``database`` (file-routes-per-class D-9), ``outbox``, less the outbox's eight (oversized-modules DEC-9, ``history`` of model-extension D-6 among them), ``head_graph`` (listing-query-cost D-3) and ``get_graphs`` (#1251), ``__init__`` apart."""
+    assert len([n for n in SESSION_FACE if n != "__init__"]) == 35, "the literal lost a member"
 
 
 OUTBOX_NAMES = (

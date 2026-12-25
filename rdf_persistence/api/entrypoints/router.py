@@ -49,11 +49,15 @@ async def served_class_of(kit: "ServiceKit", session: HeadReader, iri: str) -> C
         NotFound: Nothing is stored at ``iri``, or no served class meets its types (the tenant
             root's IRI, which the gate admits and no aggregate route serves).
     """
-    heads = await session.heads([iri])
-    if not heads:
+    return class_of_head(kit, next(iter(await session.heads([iri])), None), iri)
+
+
+def class_of_head(kit: "ServiceKit", head: AggregateHead | None, iri: str) -> ClassDefinition:
+    """As ``served_class_of``, for the ``head`` read of the aggregate at ``iri``; none: nothing is stored."""
+    if head is None:
         raise NotFound(f"no served aggregate {iri}")
     try:
-        return kit.documents.served_class(heads[0].head_types)
+        return kit.documents.served_class(head.head_types)
     except StoredDataInvalid:
         raise NotFound(f"no served aggregate {iri}") from None
 

@@ -21,9 +21,8 @@ from rdf_persistence.api.entrypoints.graphql_calls import _RequestScope, execute
 from rdf_persistence.api.entrypoints.graphql_schema import build_schema
 from rdf_persistence.api.entrypoints.problem_kinds import kind_of
 from rdf_persistence.core.domain.exceptions import BadQuery, Forbidden, NotFound, QueryRefused
-from rdf_persistence.core.domain.sparql import fill, term
 from rdf_persistence.iris.domain.layout import graph_iri
-from rdf_persistence.persistence.services.aggregate_reads import READ_GRAPH
+from rdf_persistence.persistence.services.list_request import PAGE
 from tests.scene import Scene, ban_reading
 from tests.toy_service import ADA, DUNE_BODY, ToyService, principal_of
 
@@ -196,8 +195,55 @@ async def test_a_hidden_reference_is_null_at_its_path_and_a_shared_one_is_read_o
             "written_by",
             Forbidden,
         ), "the 403 at the reference's path"
-        read_of_shown = fill(READ_GRAPH, graph=term(graph_iri(shown)))
-        assert store.sent("query")[before:].count(read_of_shown) == 1, "the shared author"
+        reads = [q for q in store.sent("query")[before:] if str(graph_iri(shown)) in q]
+        assert len(reads) == 1, "the shared author's graph is read once"
+
+
+async def test_references_of_a_page_are_read_together() -> None:  # 1251
+    async with library() as scene:
+        sent: list[int] = []
+        for count in (2, 6):
+            for n in range(count):
+                by = await author(scene, f"author {count}.{n}")
+                await book(scene, f"set {count}.{n}", written_by=by)
+            before = calls(scene)
+            result = await ask(
+                scene,
+                f'{{ bookPage(filter: [{{name: "label~", value: "set {count}"}}])'
+                " { items { label written_by { label } } } }",
+            )
+            sent.append(calls(scene) - before)
+            assert result.errors is None, result.errors
+            assert result.data is not None
+            found = {i["label"]: i["written_by"]["label"] for i in result.data["bookPage"]["items"]}
+            assert found == {f"set {count}.{n}": f"author {count}.{n}" for n in range(count)}
+        assert sent[0] == sent[1], f"as many queries for 6 references as for 2: {sent}"
+
+
+async def test_one_aggregate_that_cannot_be_rendered_fails_alone(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    async with library() as scene:
+        bad = await book(scene, "bad")
+        documents = scene.service.kit.documents
+        render = documents.render
+
+        async def failing(stored: Any, graph: Any, *rest: Any) -> Any:
+            if graph == graph_iri(bad):
+                raise RuntimeError("no such document")
+            return await render(stored, graph, *rest)
+
+        monkeypatch.setattr(documents, "render", failing)
+        result = await ask(
+            scene,
+            f'{{ bad: book(id: "{bad}") {{ label }} good: book(id: "{scene.book_iri}") {{ label }} }}',
+        )
+        assert result.data == {"bad": None, "good": {"label": "Dune"}}, result.errors
+        assert [(p, c) for p, c, _ in failures(result)] == [(["bad"], RuntimeError)]
+
+
+async def test_the_default_limit_leaves_a_full_page_its_references() -> None:  # 1250
+    assert GraphqlSettings().max_aggregates >= 2 * PAGE, "a full page and one reference of each"
 
 
 @pytest.mark.spec("rp-graphql-surface", "GraphQL reads pass the same access check as the HTTP API")
