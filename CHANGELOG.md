@@ -10,7 +10,23 @@ What each version asks of you beyond regenerating is in the upgrade notes,
 
 ## [Unreleased]
 
+### Added
+- **Five new conformance cases: an adapter of your own that passed before may now fail**
+  (`assurance-retrofit` stage 4). They check promises the ports already made.
+  - `testkit.store_conformance`, on `Store.query_within`: `a_scoped_read_names_a_graph` (no graph is
+    a `ValueError` whose message contains `graphs`), `a_scoped_read_sees_only_the_named_graphs` and
+    `a_scoped_read_past_the_byte_limit_is_refused` (`QueryRefused` past `max_bytes`).
+  - `testkit.file_store_conformance`, on `FileStore.write_from` and `read_into`:
+    `a_streamed_blob_comes_back_byte_for_byte` and `streaming_a_missing_blob_is_not_found`
+    (`NotFound`).
+
 ### Changed
+- **New runtime dependency: `icontract==2.7.3`** (`assurance-retrofit`). Four rules are now also
+  checked while the library runs, on the methods that decide them: a change to be committed carries
+  the version read, a prohibition wins and what is not permitted is denied, a service agent does only
+  what the policy lists for it, and a tenant restored under a new id holds only its own graphs. A
+  correct call behaves as before. A broken rule is a defect in the toolkit: it raises
+  `icontract.ViolationError` (an `AssertionError`), which a service answers 500.
 - **BREAKING: the prefix registry has a theme of its own** (`themes-follow-features` stage 1), with
   no alias at the old path; no behaviour changes. Regenerate once.
   - `rdf_persistence.collaboration.services.toolkit_writes` →

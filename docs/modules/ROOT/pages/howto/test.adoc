@@ -583,6 +583,14 @@ containers; the fourth suite, `event_bus_conformance`, is for an event bus and r
 bus that delivers within milliseconds can pass a shorter interval, such as `poll_seconds=0.05`. A
 fifth suite, `reader_conformance`, is for an `AggregateReader` of your own (<<reader-conformance>>).
 
+Beside the plain reads and writes, two suites ask for this:
+
+* `store_conformance`, of `query_within`: with no graph it raises `ValueError`, with the word `graphs`
+in its message; it reads only the graphs named; and an answer larger than `max_bytes` raises
+`QueryRefused` (from `rdf_persistence.core.domain.exceptions`).
+* `file_store_conformance`, of the streamed forms: `read_into` writes to the sink the bytes that
+`write_from` stored, and raises `NotFound` for a missing blob.
+
 To keep committed activities pending while a test looks at them, hold the relay with
 `async with kit.relay.paused():`; no round runs inside the block, and `run_once()` called inside it
 hangs, because the block holds the lock the round needs.
