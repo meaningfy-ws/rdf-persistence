@@ -10,7 +10,23 @@ What each version asks of you beyond regenerating is in the upgrade notes,
 
 ## [Unreleased]
 
+### Added
+- **Five new conformance cases: an adapter of your own that passed before may now fail**
+  (`assurance-retrofit` stage 4). They check promises the ports already made.
+  - `testkit.store_conformance`, on `Store.query_within`: `a_scoped_read_names_a_graph` (no graph is
+    a `ValueError` whose message contains `graphs`), `a_scoped_read_sees_only_the_named_graphs` and
+    `a_scoped_read_past_the_byte_limit_is_refused` (`QueryRefused` past `max_bytes`).
+  - `testkit.file_store_conformance`, on `FileStore.write_from` and `read_into`:
+    `a_streamed_blob_comes_back_byte_for_byte` and `streaming_a_missing_blob_is_not_found`
+    (`NotFound`).
+
 ### Changed
+- **New runtime dependency: `icontract==2.7.3`** (`assurance-retrofit`). Four rules are now also
+  checked while the library runs, on the methods that decide them: a change to be committed carries
+  the version read, a prohibition wins and what is not permitted is denied, a service agent does only
+  what the policy lists for it, and a tenant restored under a new id holds only its own graphs. A
+  correct call behaves as before. A broken rule is a defect in the toolkit: it raises
+  `icontract.ViolationError` (an `AssertionError`), which a service answers 500.
 - **BREAKING: the prefix registry has a theme of its own** (`themes-follow-features` stage 1), with
   no alias at the old path; no behaviour changes. Regenerate once.
   - `rdf_persistence.collaboration.services.toolkit_writes` →
@@ -132,6 +148,12 @@ What each version asks of you beyond regenerating is in the upgrade notes,
 - **GraphQL reads the references of a page together** (#1251), in two queries for up to 200 of them,
   no longer two for each. The access check of each aggregate is unchanged. New:
   `Session.get_graphs(iris)`, `get_graph` for many aggregates in one query.
+
+### Fixed
+- **An upload whose media type no header can carry is refused with `422`** (#1112, F6): a character
+  above U+00FF in the `file` part's media type was stored, and every download then answered 500.
+- **An identity provider that answers without `keys` is unavailable** (#1235, F8): the token
+  verifier raised a `KeyError`, answered as 500.
 
 ## [0.42.1] - 2026-12-22
 

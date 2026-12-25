@@ -109,6 +109,14 @@ rename it. See xref:howto/graphql.adoc#schema[The schema].
 *One GraphQL request reads up to 1000 aggregates by default, no longer 200.* To keep the old limit,
 set `graphql.max_aggregates` to 200.
 
+*The conformance suites ask more of an adapter of your own.* If you run `store_conformance` or
+`file_store_conformance` on your adapter, five new cases check `query_within`, `write_from` and
+`read_into`. A case that fails shows a promise of the port your adapter does not keep: fix the
+adapter. What they ask is in xref:howto/test.adoc#check-an-adapter-of-your-own[Check an adapter of your own].
+
+*The toolkit now depends on `icontract`, pinned to 2.7.3.* A project that pins another version of it
+must move to this one.
+
 [#v0-42-1]
 == 0.42.1
 

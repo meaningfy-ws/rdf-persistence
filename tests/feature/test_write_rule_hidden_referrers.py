@@ -42,7 +42,7 @@ SPEC_SCENARIOS = {
         "A consumer rule learns that a hidden aggregate refers to the root it guards",
         "only readable referrers",
     ),
-    "Guessing a hidden book's isbn tells nothing": pytest.mark.spec(
+    "Guessing a hidden book's isbn tells only that some book holds it": pytest.mark.spec(
         "rp-access",
         "A write rule learns of hidden aggregates only what refers to its own root",
         "a value probe stays blind",

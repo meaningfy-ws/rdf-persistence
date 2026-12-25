@@ -447,7 +447,7 @@ same answer, but with a JSON body (<<change-document>>).
 |`409` |The `If-Match` version is stale, or a key is already taken.
 |`413` |The `file` part is larger than the class's file limit, the `document` part larger than `max_body_bytes` (1 MiB by default), or the body larger than both together. On `PUT {member}`, the body is larger than `max_body_bytes`.
 |`415` |The body is not `multipart/form-data` (on `PUT {member}`: not `application/json`).
-|`422` |The body is not valid multipart, does not hold exactly the two parts, the `document` is not valid for the class or names a slot the service sets, or the file name holds a control character or is longer than 255 bytes in UTF-8. On `PUT {member}`: the body is not a valid document of the class or names a slot the service sets.
+|`422` |The body is not valid multipart, does not hold exactly the two parts, the `document` is not valid for the class or names a slot the service sets, the file name holds a control character or is longer than 255 bytes in UTF-8, or the media type of the `file` part holds a control character or one above U+00FF. On `PUT {member}`: the body is not a valid document of the class or names a slot the service sets.
 |`428` |`If-Match` is missing (`PUT`, `DELETE`).
 |===
 

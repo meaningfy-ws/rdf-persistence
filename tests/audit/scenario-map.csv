@@ -426,7 +426,7 @@ tests/feature/test_write_rule_hidden_referrers.py::test_a_book_bob_may_not_read_
 tests/feature/test_write_rule_hidden_referrers.py::test_a_book_bob_may_not_read_still_holds_the_shelf,scenario,rp-service-api,A consumer rule learns that a hidden aggregate refers to the root it guards,a hidden aggregate refers to the root,high,marker
 tests/feature/test_write_rule_hidden_referrers.py::test_a_book_bob_may_read_holds_the_shelf,scenario,rp-service-api,A consumer rule learns that a hidden aggregate refers to the root it guards,only readable referrers,high,marker
 tests/feature/test_write_rule_hidden_referrers.py::test_a_hidden_book_on_another_shelf_does_not_hold_this_one,requirement,rp-service-api,A consumer rule learns that a hidden aggregate refers to the root it guards,,high,marker
-tests/feature/test_write_rule_hidden_referrers.py::test_guessing_a_hidden_books_isbn_tells_nothing,scenario,rp-access,A write rule learns of hidden aggregates only what refers to its own root,a value probe stays blind,high,marker
+tests/feature/test_write_rule_hidden_referrers.py::test_guessing_a_hidden_books_isbn_tells_only_that_some_book_holds_it,scenario,rp-access,A write rule learns of hidden aggregates only what refers to its own root,a value probe stays blind,high,marker
 tests/feature/test_write_transactions.py::test_a_book_moves_in_one_step,scenario,rp-service-api,Several aggregates are written in one transaction,a book moves between two shelves,high,marker
 tests/feature/test_write_transactions.py::test_an_invalid_new_book_stops_the_others,scenario,rp-service-api,Several aggregates are written in one transaction,an invalid body in one operation,high,marker
 tests/feature/test_write_transactions.py::test_one_refused_change_stops_every_change,scenario,rp-service-api,Several aggregates are written in one transaction,one stale version refuses all,high,marker; part
@@ -2465,6 +2465,7 @@ tests/unit/access/test_jwks.py::test_a_discovery_document_naming_another_issuer_
 tests/unit/access/test_jwks.py::test_a_dot_or_empty_subject_is_refused,requirement,rp-iri-policy,Principals are minted by the service's policy,,high,marker
 tests/unit/access/test_jwks.py::test_a_forged_kid_during_a_slow_provider_does_not_delay_a_valid_token,requirement,rp-identity,Every request carries a valid token,,medium,marker
 tests/unit/access/test_jwks.py::test_a_group_that_got_past_the_schema_with_an_unusable_list_is_still_refused,requirement,rp-identity,Every request carries a valid token,,medium,marker
+tests/unit/access/test_jwks.py::test_a_jwks_answer_without_keys_is_unavailable,scenario,rp-identity,The token verifier follows the provider's signing algorithm,an answer without a key set,high,marker
 tests/unit/access/test_jwks.py::test_a_jwks_whose_only_key_has_no_kty_is_unavailable,requirement,rp-identity,The token verifier follows the provider's signing algorithm,,medium,marker
 tests/unit/access/test_jwks.py::test_a_jwks_whose_only_key_is_for_encryption_is_unavailable,scenario,rp-identity,The token verifier follows the provider's signing algorithm,a key set whose only key is for encryption,high,marker
 tests/unit/access/test_jwks.py::test_a_jwks_without_a_usable_key_is_unavailable,requirement,rp-identity,Every request carries a valid token,,medium,marker
@@ -4331,6 +4332,7 @@ tests/unit/api/test_transitions_route.py::test_two_moves_are_listed_oldest_first
 tests/unit/api/test_upload_memory.py::test_tc_3_2a_b_the_parse_and_the_put_hold_a_bounded_amount_of_memory,scenario,rp-file-store,An upload holds a bounded amount of memory,a large upload without checks,high,marker
 tests/unit/api/test_upload_parsing.py::test_a_boundary_of_one_to_seventy_characters_is_taken,scenario,rp-file-store,An upload holds a bounded amount of memory,a boundary RFC 2046 does not allow,high,marker
 tests/unit/api/test_upload_parsing.py::test_a_file_part_that_does_not_decode_is_refused,requirement,rp-file-store,An upload holds a bounded amount of memory,,high,marker
+tests/unit/api/test_upload_parsing.py::test_a_media_type_no_header_can_carry_is_refused,scenario,rp-service-api,The router serves a file's content,a media type no header can carry,high,marker
 tests/unit/api/test_upload_parsing.py::test_tc_3_2d_a_base64_file_part_is_stored_decoded_and_digested_decoded,requirement,rp-file-store,An upload holds a bounded amount of memory,,high,marker
 tests/unit/api/test_upload_parsing.py::test_the_digest_and_size_are_of_the_file_whatever_the_chunking,requirement,rp-file-store,An upload holds a bounded amount of memory,,high,marker
 tests/unit/api/test_workflow_routes_adversarial.py::test_no_generic_route_reads_replaces_or_deletes_a_transition,requirement,rp-workflow,Every transition is recorded as provenance,,medium,marker
