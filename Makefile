@@ -33,7 +33,7 @@ FUSEKI_COMPOSE   = $(REPO_ROOT)/rdf_persistence/testkit/containers/compose.yaml
 FUSEKI_IMAGE_TAR = $(REPO_ROOT)/temp/fuseki-image.tar
 
 # Coverage flags — appended only in coverage-aware targets, never in pytest.ini.
-# `make test-containers` overrides the floor with --cov-fail-under=0 (PD-16).
+# `make test-containers` drops the floor to zero (PD-16).
 # The library's lanes measure `rdf_persistence` alone and the generator's lane `rdf_persistence_generation`
 # alone, each against its own pyramid (generator-package PD-10). `make test-containers` measures both.
 COV_FLAGS = --cov=$(PACKAGE_NAME) --cov=$(TEST_CONTROL_NAME) \
@@ -118,6 +118,8 @@ RECORD_COPY  = $(if $(STORE_DURATIONS),; rc=$$?; [ .test_durations -nt temp/dura
 PROFILE_MARK ?= unit or feature
 
 .DEFAULT_GOAL := help
+
+include test-targets.mk
 
 #-----------------------------------------------------------------------------
 # Help — auto-generated from `## ` comments on targets.
@@ -324,8 +326,6 @@ test-ui: build-web ## Run the toy's React app in Chromium, against the built pag
 	@ TEST_QUEUE_LABEL=$@ $(PYTEST) $(TEST_PATH)/integration/ui $(PARALLEL) -m "ui $(NOT_QUARANTINE)"
 	@ echo -e "$(BUILD_PRINT)$(ICON_DONE) UI tests passed$(END_BUILD_PRINT)"
 
-test-ui: export PYTEST_N = 2
-
 check-architecture: ## Check architecture constraints with import-linter
 	@ echo -e "$(BUILD_PRINT)$(ICON_PROGRESS) Checking architecture constraints$(END_BUILD_PRINT)"
 	@ uv run lint-imports --config $(REPO_ROOT)/.importlinter
@@ -349,11 +349,6 @@ test-containers: ## Run the integration and e2e tests against Docker containers 
 	@ echo -e "$(BUILD_PRINT)$(ICON_PROGRESS) Running container tests$(END_BUILD_PRINT)"
 	@ TEST_QUEUE_LABEL=$@ $(PYTEST) $(TEST_PATH) -n $(CONTAINERS_WORKERS) --dist loadgroup -m "(integration or e2e) and not client and not ui $(NOT_QUARANTINE)" $(COV_FLAGS) --cov=$(GENERATOR_NAME) --cov-report=xml:$(REPO_ROOT)/coverage-containers.xml --cov-fail-under=0 --junitxml=$(REPO_ROOT)/test-results-containers.xml
 	@ echo -e "$(BUILD_PRINT)$(ICON_DONE) Container tests passed$(END_BUILD_PRINT)"
-
-# A worker and its stack take 3072 MB and one core slot (test-queue-core-slots D-7, D-12); the range is above.
-test-containers: export TEST_QUEUE_SLOTS = $(CONTAINERS_MIN)-$(CONTAINERS_MAX)
-test-containers: export PYTEST_WORKER_MB = 3072
-test-containers: export TEST_QUEUE_MB = 3072
 
 $(FUSEKI_IMAGE_TAR): $(FUSEKI_COMPOSE) $(shell find $(dir $(FUSEKI_COMPOSE))fuseki -type f)
 	@ echo -e "$(BUILD_PRINT)$(ICON_PROGRESS) Building the Fuseki image$(END_BUILD_PRINT)"
@@ -441,14 +436,6 @@ test-seed: ## The lead's: record the test selection data of this worktree (slow 
 	@ echo -e "$(BUILD_PRINT)$(ICON_PROGRESS) Seeding the test selection data$(END_BUILD_PRINT)"
 	@ uv run python -m rdf_persistence_test_control.selection_data restore; code=$$?; if [ $$code -eq 75 ]; then TEST_QUEUE_LABEL=$@ $(SEED_RUN) python -m rdf_persistence_test_control.selection_data seed -- pytest $(TEST_PATH) $(UNIT_LANE) -m "(unit or feature) $(NOT_QUARANTINE)" --testmon --testmon-forceselect $(PARALLEL) -p no:randomly; else exit $$code; fi
 
-# The seed run records into its own file; `selection_data seed` cleans the earlier files, runs
-# pytest and swaps the file over .testmondata, all inside the queue (PD-7 of agent-test-control
-# and test-control-testkit).
-test-seed: export TESTMON_DATAFILE = .testmondata.seed
-
-# test-changed never syncs, and neither does its test-fast fallback (test-control-testkit PD-6).
-test-changed: export UV_NO_SYNC = 1
-
 profile-tests: ## Print the 15 slowest unit and feature tests, set-up and call apart, without coverage (PROFILE_MARK narrows)
 	@ echo -e "$(BUILD_PRINT)$(ICON_PROGRESS) Profiling the unit and feature tests$(END_BUILD_PRINT)"
 	@ TEST_QUEUE_LABEL=$@ $(PYTEST) $(TEST_PATH) $(UNIT_LANE) $(PARALLEL) -q -p no:randomly -m "($(PROFILE_MARK)) $(NOT_QUARANTINE)" --durations=15
@@ -522,7 +509,6 @@ check-example-release: ## The first-api example runs against its pinned release,
 	@ python3 -I docs/tools/check_example.py examples/first-api --against=release
 	@ echo -e "$(BUILD_PRINT)$(ICON_DONE) The first-api example passed against its release$(END_BUILD_PRINT)"
 
-check-all: export MAXFAIL ?= 5
 check-all: check-quality check-map check-example test-client test-ui test ## Full suite, cheapest first: quality + unit and feature tests (containers, locally only: make test-containers)
 	@ echo -e "$(BUILD_PRINT)$(ICON_DONE) Full verification suite passed$(END_BUILD_PRINT)"
 

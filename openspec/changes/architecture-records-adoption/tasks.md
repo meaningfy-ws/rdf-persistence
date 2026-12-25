@@ -151,24 +151,24 @@ is empty so that stages 1 and 2 can start), so two things do (D-13):
 
 The new tooling tests are in `tests/unit/tooling/test_shared_checks.py`.
 
-- [ ] 3.1 Clear the findings left, then type strictly · D-4 · D-6 · *sweep* · small 20
+- [x] 3.1 Clear the findings left, then type strictly · D-4 · D-6 · *sweep* · small 20
   Files: `mypy.ini`, the four assurance files, any file the counts now name
   Steps: rerun semgrep count and reason count over the packages; then `strict = True`, keeping the
   other settings of `mypy.ini`.
   Done when: both counts are 0 and `make typecheck` passes.
-- [ ] 3.2 Count the new included file as a shared test input · D-5 · small 2
+- [x] 3.2 Count the new included file as a shared test input · D-5 · small 2
   Files: `tests/changed.py`
   Steps: add `test-targets.mk` to `SHARED_FILES`.
   Impact: `SHARED_FILES` is a constant of the changed-tests selection; adding a name widens a run.
   Done when: `uv run ruff check tests/changed.py` passes.
-- [ ] 3.3 Make the `Makefile` pass checkmake and the profile's floors · D-5 · small 25
+- [x] 3.3 Make the `Makefile` pass checkmake and the profile's floors · D-5 · small 25
   Files: `Makefile`, `test-targets.mk` (new), `tests/unit/tooling/test_lanes.py`
   Steps: move the target-specific variable lines into the included file; point the assertions that
   read those lines at it; reword the comment that holds `--cov-fail-under=0`.
   Keep: every target's behaviour (`make -n test-ui test-containers test-seed test-changed
   check-all` shows the same variables).
   Done when: `uv run pytest tests/unit/tooling/test_lanes.py` passes.
-- [ ] 3.4 Give the artefacts job its dependencies · D-11 · small 2
+- [x] 3.4 Give the artefacts job its dependencies · D-11 · small 2
   Files: `pyproject.toml`, `uv.lock`
   Steps: add `linkml==1.12.1`, the pin of the `generate` extra, to the `dev` group; `make lock`.
   Done when: in a fresh worktree, `uv sync --only-group lint --only-group dev --locked` then the
