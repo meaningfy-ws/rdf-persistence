@@ -610,7 +610,7 @@ check-semgrep: quality-tools ## Run the shared Semgrep rules (gating and reasons
 
 check-layout: quality-tools ## Check banned file names (ls-lint) and required files
 	@ echo -e "$(BUILD_PRINT)$(ICON_PROGRESS) Checking file layout$(END_BUILD_PRINT)"
-	@ $(LS_LINT) --config "$(QUALITY_DIR)/ls-lint/python-project.yml"
+	@ $(LS_LINT) --config "$(QUALITY_DIR)/ls-lint/python-project.yml" --config .ls-lint.yml
 	@ for f in $(PACKAGE_NAME)/__init__.py $(TEST_PATH)/conftest.py ruff.toml .importlinter; do \
 	    test -f "$$f" || { echo "$(ICON_ERROR) missing $$f"; exit 1; }; done
 	@ echo -e "$(BUILD_PRINT)$(ICON_DONE) File layout checks passed$(END_BUILD_PRINT)"

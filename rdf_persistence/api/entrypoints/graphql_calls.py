@@ -99,7 +99,7 @@ class _RequestScope:
                 found = await read_many_in(
                     self._kit, self._session, self._caller, self._access, iris
                 )
-            except Exception as error:  # noqa: BLE001 - the error of every field that waits for it
+            except Exception as error:  # noqa: BLE001 -- the error of every field that waits for it
                 found = dict.fromkeys(iris, error)
             for iri, read in found.items():
                 if isinstance(read, Exception):

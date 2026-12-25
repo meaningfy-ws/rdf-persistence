@@ -8910,6 +8910,7 @@ tests/unit/tooling/test_shared_checks.py::test_the_artefacts_job_checks_against_
 tests/unit/tooling/test_shared_checks.py::test_the_full_gate_keeps_the_type_checks,scenario,rp-developer-checks,The full gate runs the tier's shared checks,the full gate keeps the type checks,high,marker
 tests/unit/tooling/test_shared_checks.py::test_the_full_gate_reads_the_records,scenario,rp-developer-checks,Architecture records are checked,the full gate reads the records,high,marker
 tests/unit/tooling/test_shared_checks.py::test_the_packages_gate_and_the_tests_report,scenario,rp-developer-checks,The full gate runs the tier's shared checks,the packages gate and the tests report,high,marker
+tests/unit/tooling/test_shared_checks_attacks.py::test_a_banned_file_name_fails_the_layout_check_outside_an_example_venv,requirement,rp-developer-checks,The full gate runs the tier's shared checks,,high,marker
 tests/unit/tooling/test_shared_checks_attacks.py::test_a_broken_style_record_or_table_does_not_pass,none,,,,none,tooling; marker
 tests/unit/tooling/test_shared_checks_attacks.py::test_a_failed_download_of_the_rules_fails_the_check,requirement,rp-developer-checks,Architecture records are checked,,high,marker
 tests/unit/tooling/test_shared_checks_attacks.py::test_a_failing_advisory_check_is_reported_and_does_not_block,requirement,rp-developer-checks,The full gate runs the tier's shared checks,,high,marker

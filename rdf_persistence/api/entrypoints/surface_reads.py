@@ -81,7 +81,7 @@ async def read_many_in(
             cls = class_of_head(kit, heads.get(iri), iri)
             actions = kit.policy.allowed_actions(caller, access, iri)
             found[iri] = await _read_of(kit, iri, stored, cls, actions)
-        except Exception as error:  # noqa: BLE001 - one bad aggregate does not fail the others
+        except Exception as error:  # noqa: BLE001 -- one bad aggregate does not fail the others
             found[iri] = error
     return found
 

@@ -265,6 +265,31 @@ def test_a_suppression_without_a_reason_fails_the_gate(tmp_path: Path) -> None:
     assert "rdf_persistence/silenced.py" in result.stdout, result.stdout + result.stderr
 
 
+# --- the file layout -----------------------------------------------------------------------------
+
+
+@pytest.mark.spec("rp-developer-checks", GATE)
+@pytest.mark.parametrize(
+    ("banned", "passes"),
+    [
+        ("examples/toy-library/.venv/lib/utils.py", True),
+        ("rdf_persistence/utils.py", False),
+    ],
+    ids=["example-venv", "package"],
+)
+def test_a_banned_file_name_fails_the_layout_check_outside_an_example_venv(
+    tmp_path: Path, banned: str, passes: bool
+) -> None:
+    required = ("rdf_persistence/__init__.py", "tests/conftest.py", "ruff.toml", ".importlinter")
+    planted_tree(tmp_path, dict.fromkeys((*required, banned), ""))
+    copy_into(tmp_path, ".ls-lint.yml")
+
+    result = run(tmp_path, "make", "check-layout")
+
+    assert (result.returncode == 0) is passes, result.stdout + result.stderr
+    assert passes or "utils.py" in result.stdout + result.stderr
+
+
 # --- the record checks ---------------------------------------------------------------------------
 
 
