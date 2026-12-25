@@ -2,7 +2,7 @@
 :description: Grant and check access per tenant and per aggregate; verify the caller's token; enforce your own rules on writes.
 :page-aliases: user-manual/access.adoc
 :page-quadrant: how-to
-:page-checked: 2026-12-22
+:page-checked: 2026-12-25
 
 _Who may do what?_
 
@@ -612,9 +612,9 @@ the type. A class registered twice is listed once. A class whose name is already
 component schema (for example the name of an aggregate class), the name of another registered class,
 or `HTTPValidationError` or `ValidationError` (FastAPI's) stops the service at start-up with
 `ValueError`; rename it. So does a definition your class brings with such a name and another body;
-a definition two classes bring with equal bodies is listed once. The models of your own routes are
-not checked, and a class named like one replaces it in the document: name refusal classes
-`...Problem`. A service with no refusal classes publishes the same document as before.
+a definition two classes bring with equal bodies is listed once. A model of
+your own routes named like one of these classes is listed beside it, under its
+xref:howto/serve.adoc#own-models[name with its module]. A service with no refusal classes publishes the same document as before.
 
 === Ask the reader about other aggregates
 

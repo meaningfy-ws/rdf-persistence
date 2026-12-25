@@ -1,7 +1,7 @@
 = Upgrade notes
 :description: What each toolkit version asks of you beyond regenerating, newest first.
 :page-quadrant: reference
-:page-checked: 2026-12-22
+:page-checked: 2026-12-25
 
 _What must I do beyond regenerating when I upgrade the toolkit?_
 
@@ -20,6 +20,10 @@ changes. From 0.15.0 on, a version with no note needs nothing beyond regeneratin
 `relayed_since`, `mark_relayed`, `mark_failed`, `activity_iri` and `is_recorded` through
 `session.outbox`: `session.pending_activities()` becomes `session.outbox.pending_activities()`.
 Arguments, answers and exceptions are unchanged.
+
+*A model of your own routes named like a toolkit component has a new name in the OpenAPI document*
+(xref:howto/serve.adoc#own-models[the name with its module]). If you generate a client from the
+document, regenerate it and use the new type name on those routes.
 
 *Some deep import paths moved, with no alias at the old path.* Change these if you import them:
 

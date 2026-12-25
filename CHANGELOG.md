@@ -156,6 +156,15 @@ What each version asks of you beyond regenerating is in the upgrade notes,
   above U+00FF in the `file` part's media type was stored, and every download then answered 500.
 - **An identity provider that answers without `keys` is unavailable** (#1235, F8): the token
   verifier raised a `KeyError`, answered as 500.
+- **A media type that ends in a space is stored without it** (#1256): the space was stored, and the
+  HTTP server refuses such a header on the download.
+- **A key set that cannot be read leaves the identity provider unavailable** (#1257): one nested too
+  deeply raised `RecursionError`, and a discovered `jwks_uri` that is no URL raised
+  `httpx.InvalidURL`.
+- **The OpenAPI document keeps a model of your own routes that has a component's name** (#1258): a
+  model named `Problem`, `Comment` or like an aggregate class was replaced by the toolkit's schema.
+  It is now listed under its name with its module (`my_app__routes__Problem`). The type name changes
+  on the affected routes, so regenerate a client generated from the document.
 
 ## [0.42.1] - 2026-12-22
 

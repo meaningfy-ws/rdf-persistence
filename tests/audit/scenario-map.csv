@@ -2472,6 +2472,7 @@ tests/unit/access/test_jwks.py::test_a_key_for_signatures_or_without_use_is_used
 tests/unit/access/test_jwks.py::test_a_key_naming_another_algorithm_than_the_token_is_refused,scenario,rp-identity,The token verifier follows the provider's signing algorithm,a token whose algorithm is not its key's,high,marker
 tests/unit/access/test_jwks.py::test_a_key_not_meant_for_signatures_is_not_used_beside_the_signing_key,scenario,rp-identity,The token verifier follows the provider's signing algorithm,a token whose key is published for encryption,medium,marker
 tests/unit/access/test_jwks.py::test_a_key_of_a_type_that_does_not_fit_the_token_algorithm_is_refused,requirement,rp-identity,The token verifier follows the provider's signing algorithm,,medium,marker
+tests/unit/access/test_jwks.py::test_a_key_set_that_cannot_be_read_is_unavailable,scenario,rp-identity,The token verifier follows the provider's signing algorithm,"a key set nested too deeply, or at an address that is no URL",high,marker
 tests/unit/access/test_jwks.py::test_a_leeway_outside_zero_to_300_or_not_finite_never_reaches_the_verifier,requirement,rp-settings,Deployment values are generated settings with today's defaults,,medium,marker
 tests/unit/access/test_jwks.py::test_a_narrower_list_still_accepts_its_own_algorithm,requirement,rp-identity,The token verifier follows the provider's signing algorithm,,high,marker
 tests/unit/access/test_jwks.py::test_a_policy_principal_keeps_the_subject_in_one_segment,requirement,rp-iri-policy,Principals are minted by the service's policy,,high,marker
@@ -3631,9 +3632,12 @@ tests/unit/api/test_openapi.py::test_a_bookkeeping_slot_is_published_only_if_req
 tests/unit/api/test_openapi.py::test_a_clashing_refusal_problem_stops_the_service,requirement,rp-service-api,A consumer rule refuses a write with its own problem,,high,marker
 tests/unit/api/test_openapi.py::test_a_class_registered_twice_is_listed_once,requirement,rp-service-api,A consumer rule refuses a write with its own problem,,medium,marker
 tests/unit/api/test_openapi.py::test_a_class_with_a_write_transformer_keeps_its_json_and_json_ld_bodies,requirement,rp-service-api,A consumer derives slots on the generic writes,,high,marker
+tests/unit/api/test_openapi.py::test_a_consumer_class_named_like_a_component_is_published_beside_it,scenario,rp-service-api,A consumer's own model keeps its schema in the document,a model named like a toolkit component,high,marker
+tests/unit/api/test_openapi.py::test_a_consumer_model_of_a_webhook_is_published_beside_the_component,scenario,rp-service-api,A consumer's own model keeps its schema in the document,a model named like a toolkit component,high,marker; part
 tests/unit/api/test_openapi.py::test_a_create_answers_the_location_and_the_version,requirement,rp-service-api,The contract is published,,high,marker
 tests/unit/api/test_openapi.py::test_a_delete_carries_its_expected_version_in_if_match,requirement,rp-service-api,The contract is published,,high,marker
 tests/unit/api/test_openapi.py::test_a_dependent_class_lists_404_on_its_writes_and_a_whole_413_on_its_delete,requirement,rp-service-api,A whole's delete removes its dependent parts,,high,marker
+tests/unit/api/test_openapi.py::test_a_generated_or_registered_class_on_a_consumer_route_keeps_its_component,scenario,rp-service-api,A consumer's own model keeps its schema in the document,a route that answers a generated class,high,marker
 tests/unit/api/test_openapi.py::test_a_generic_write_answers_the_refusal_problem_too,scenario,rp-service-api,A consumer rule refuses a write with its own problem,the document lists the problem,high,marker; part
 tests/unit/api/test_openapi.py::test_a_kind_outside_the_write_set_keeps_its_class_in_the_bodies,requirement,rp-service-api,A create or replace body asks only what the client sends,,high,marker
 tests/unit/api/test_openapi.py::test_a_listing_answers_a_page_of_the_type,requirement,rp-service-api,The contract is published,,high,marker
@@ -3649,9 +3653,11 @@ tests/unit/api/test_openapi.py::test_a_listing_takes_a_repeatable_id_parameter_o
 tests/unit/api/test_openapi.py::test_a_listing_takes_an_opaque_cursor_parameter_of_text,requirement,rp-service-api,"The contract shows summaries, cursors, the stream and the lookup",,medium,marker
 tests/unit/api/test_openapi.py::test_a_member_page_pages_by_offset_and_carries_no_cursor,scenario,rp-service-api,The router serves a collection's members,the contract shows the route for each collection class,high,marker
 tests/unit/api/test_openapi.py::test_a_name_already_a_component_stops_the_service,scenario,rp-service-api,A consumer rule refuses a write with its own problem,a registered name that is already a component,high,marker
+tests/unit/api/test_openapi.py::test_a_nested_consumer_model_is_renamed_in_the_models_that_hold_it,scenario,rp-service-api,A consumer's own model keeps its schema in the document,a model named like a toolkit component,high,marker; part
 tests/unit/api/test_openapi.py::test_a_problem_response_is_an_rfc_9457_problem_with_the_fixed_title,scenario,rp-service-api,The contract is published,the document lists the routes,high,marker
 tests/unit/api/test_openapi.py::test_a_read_answers_every_representation_and_the_version,requirement,rp-service-api,The contract is published,,high,marker
 tests/unit/api/test_openapi.py::test_a_read_documents_the_allowed_actions_header,requirement,rp-service-api,Reads tell the caller what it may do,,medium,marker
+tests/unit/api/test_openapi.py::test_a_reference_written_by_hand_still_means_the_toolkits_component,scenario,rp-service-api,A consumer's own model keeps its schema in the document,a model named like a toolkit component,high,marker; part
 tests/unit/api/test_openapi.py::test_a_registered_refusal_problem_is_a_component,scenario,rp-service-api,A consumer rule refuses a write with its own problem,the document lists the problem,high,marker; part
 tests/unit/api/test_openapi.py::test_a_route_without_subclasses_names_its_class_alone,scenario,rp-service-api,A route serves its class's subclasses as themselves,the OpenAPI lists the family,high,marker
 tests/unit/api/test_openapi.py::test_a_write_that_a_unique_key_can_refuse_lists_the_key_conflict,requirement,rp-service-api,A key clash is a problem of its own type,,high,marker
@@ -4327,6 +4333,7 @@ tests/unit/api/test_upload_memory.py::test_tc_3_2a_b_the_parse_and_the_put_hold_
 tests/unit/api/test_upload_parsing.py::test_a_boundary_of_one_to_seventy_characters_is_taken,scenario,rp-file-store,An upload holds a bounded amount of memory,a boundary RFC 2046 does not allow,high,marker
 tests/unit/api/test_upload_parsing.py::test_a_file_part_that_does_not_decode_is_refused,requirement,rp-file-store,An upload holds a bounded amount of memory,,high,marker
 tests/unit/api/test_upload_parsing.py::test_a_media_type_no_header_can_carry_is_refused,scenario,rp-service-api,The router serves a file's content,a media type no header can carry,high,marker
+tests/unit/api/test_upload_parsing.py::test_a_space_at_the_end_of_a_media_type_is_dropped,scenario,rp-service-api,The router serves a file's content,a media type that ends in a space,high,marker
 tests/unit/api/test_upload_parsing.py::test_tc_3_2d_a_base64_file_part_is_stored_decoded_and_digested_decoded,requirement,rp-file-store,An upload holds a bounded amount of memory,,high,marker
 tests/unit/api/test_upload_parsing.py::test_the_digest_and_size_are_of_the_file_whatever_the_chunking,requirement,rp-file-store,An upload holds a bounded amount of memory,,high,marker
 tests/unit/api/test_workflow_routes_adversarial.py::test_no_generic_route_reads_replaces_or_deletes_a_transition,requirement,rp-workflow,Every transition is recorded as provenance,,medium,marker
