@@ -46,7 +46,7 @@ from rdf_persistence_generation.generated.rp_generation import (
 
 
 @dataclass
-class ToolkitTypescriptGenerator(TypescriptGenerator):
+class ToolkitTypescriptGenerator(TypescriptGenerator):  # type: ignore[misc, unused-ignore]  # -- LinkML is untyped
     """``gen-typescript`` with the toolkit's templates; use ``module_files`` instead of ``serialize``."""
 
     # the folder of the schema's modules: it has the write set

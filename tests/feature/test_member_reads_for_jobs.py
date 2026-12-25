@@ -15,8 +15,10 @@ from pytest_bdd import given, parsers, scenarios, then, when
 
 from rdf_persistence import GrantSet
 from rdf_persistence.access.domain.generated.rp_access import Action
-from rdf_persistence.collaboration.services.generated.rp_collaboration_services import MemberList
 from rdf_persistence.core.domain.exceptions import Forbidden, NotFound
+from rdf_persistence.reference_collections.services.generated.rp_reference_collections_services import (
+    MemberList,
+)
 from rdf_persistence.testkit import prohibit
 from tests.scene import Scene
 from tests.toy import poetry

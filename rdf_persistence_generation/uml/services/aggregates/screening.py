@@ -57,7 +57,7 @@ class Screened:
 class Screening:
     """Which compositions convert: the classes left inside an own graph, then each refusal (A-7..A-9, A-25, PD-8, PD-13)."""
 
-    def __init__(  # noqa: PLR0913 - the pass's inputs are PD-19's arguments, passed on as they are
+    def __init__(  # noqa: PLR0913 -- the pass's inputs are PD-19's arguments, passed on as they are
         self,
         element: Mapping[int, UmlElement],
         compositions: list[UmlComposition],

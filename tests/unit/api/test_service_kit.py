@@ -33,7 +33,6 @@ from rdf_persistence.api.entrypoints.generated.settings.rp_api_settings import (
     ToolkitSettings,
 )
 from rdf_persistence.api.entrypoints.route_assembly import build_router
-from rdf_persistence.collaboration.domain.generated.rp_workflow import Transition
 from rdf_persistence.core.domain.exceptions import (
     CommitTooLarge,
     Forbidden,
@@ -55,6 +54,7 @@ from rdf_persistence.persistence.services.unit_of_work import UnitOfWork
 from rdf_persistence.provenance.domain.generated.rp_provenance import Activity, Replace
 from rdf_persistence.schema.services.vocabulary import ANNOTATION, HAS_TARGET, metamodel
 from rdf_persistence.testkit import FakeStore, RecordingObserver, open_event_stream
+from rdf_persistence.workflow.domain.generated.rp_workflow import Transition
 from tests.fixtures.library.domain.generated.books import Book
 from tests.scene import Scene
 from tests.toy import (

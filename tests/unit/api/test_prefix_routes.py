@@ -11,7 +11,7 @@ import httpx
 import pytest
 
 from rdf_persistence.api.entrypoints.generated.rp_api_entrypoints import PrefixProblem
-from rdf_persistence.collaboration.services.generated.rp_collaboration_services import (
+from rdf_persistence.prefixes.services.generated.rp_prefixes_services import (
     PrefixEntry,
     PrefixList,
 )

@@ -34,11 +34,11 @@ from rdf_persistence.api.entrypoints.generated.rp_api_entrypoints import (
 from rdf_persistence.api.entrypoints.kit import ServiceKit
 from rdf_persistence.api.entrypoints.route_doc_constants import PREFIX_BODIES, TOOLKIT_BODIES
 from rdf_persistence.api.services.components import JsonSchema
-from rdf_persistence.collaboration.services.collection_shape import collection_classes
-from rdf_persistence.collaboration.services.discussion import COMMENT
-from rdf_persistence.collaboration.services.prefixes import DECLARATION
 from rdf_persistence.core.domain.media import PROBLEM_JSON
 from rdf_persistence.core.services.artifacts import COMPONENT_REFERENCES, PROPERTIES, REF
+from rdf_persistence.discussion.services.discussion import COMMENT
+from rdf_persistence.prefixes.services.prefixes import DECLARATION
+from rdf_persistence.reference_collections.services.collection_shape import collection_classes
 from rdf_persistence.schema.services.schema_families import extension_of, family_kinds, write_form
 from rdf_persistence.schema.services.served_structure import DESCRIPTION, refusing_classes
 
@@ -137,7 +137,7 @@ def _target_in(raw: dict[str, JsonSchema], pointer: str) -> JsonSchema:
     return {k: copy.deepcopy(v) for k, v in target.items() if k != DESCRIPTION}
 
 
-def _parameters_of(path: dict) -> Iterator[dict]:
+def _parameters_of(path: dict[str, Any]) -> Iterator[dict[str, Any]]:
     """The parameters of each operation of a path item, in the order of the methods."""
     for method in HTTPMethod:
         yield from path.get(method.lower(), {}).get("parameters", [])
@@ -169,7 +169,9 @@ def without_item_schemas(document: dict[str, object]) -> dict[str, object]:
 
     The routes declare their stream as a ``schema`` of their own, which stays.
     """
-    for operations in cast(dict[str, dict[str, dict]], document.get("paths", {})).values():
+    for operations in cast(
+        dict[str, dict[str, dict[str, Any]]], document.get("paths", {})
+    ).values():
         for operation in operations.values():
             for response in operation.get("responses", {}).values():
                 for media in response.get("content", {}).values():
@@ -259,7 +261,7 @@ def _bring_definitions(
             )
 
 
-def _widen(responses: dict, status: str, refs: list[dict[str, str]]) -> None:
+def _widen(responses: dict[str, Any], status: str, refs: list[dict[str, str]]) -> None:
     """Make the problem schema of the ``status`` answer, if it has one, ``anyOf`` itself and ``refs``."""
     media = responses.get(status, {}).get("content", {}).get(PROBLEM_JSON)
     if media is not None and media.get("schema") is not None:

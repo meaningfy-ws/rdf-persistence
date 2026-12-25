@@ -277,12 +277,20 @@ export interface MemberSource {
   source_collection: string;
   /** The IRI of the named graph that holds the source's collection (listing-query-cost D-1). */
   source_graph: string;
+  /** Whether the caller sees the members the source's collection names (listing-query-cost D-2). */
+  source_names?: boolean;
+  /** The types a member by the collection's rule may have; absent with no rule (listing-query-cost D-2). */
+  rule_targets?: string[];
+  /** The conditions of the collection's rule, all of which a member by the rule meets; absent with no rule (listing-query-cost D-2). */
+  rule_conditions?: Condition[];
 }
 
 /** A membership filter the listing query resolves itself, from the collections it joins (listing-query-cost D-1). */
 export interface MemberJoin {
   /** The collections a membership join reads (listing-query-cost D-1). */
   join_sources: MemberSource[];
+  /** The IRIs of the sub-collections a deep walk treats as structure, never as members (listing-query-cost D-2). */
+  join_structure?: string[];
 }
 
 /** A listing resolved against the slots of the listed type: the class, the typed conditions, the predicate to order by (none orders by IRI), the page, and the graphs of the aggregates the caller may not read. */
@@ -587,6 +595,16 @@ export interface EventEnvelope {
   context: string;
 }
 
+/** The members of a collection that the caller may read, and the number of members left out because the caller may not read them. */
+export interface MemberList {
+  /** The IRIs of the members of a collection. */
+  member_iris?: string[];
+  /** The number of referrers or members the caller may not read, so are not listed. */
+  hidden_count: number;
+  /** Of the listed IRIs, those held by a rule only, not named. */
+  by_rule_iris?: string[];
+}
+
 /** One aggregate that points at another: its IRI, its schema class and the slot that holds the reference. */
 export interface Referrer {
   /** The IRI of the aggregate that holds the reference. */
@@ -609,16 +627,6 @@ export interface ReferrerList {
   referrers?: Referrer[];
   /** The number of referrers or members the caller may not read, so are not listed. */
   hidden_count: number;
-}
-
-/** The members of a collection that the caller may read, and the number of members left out because the caller may not read them. */
-export interface MemberList {
-  /** The IRIs of the members of a collection. */
-  member_iris?: string[];
-  /** The number of referrers or members the caller may not read, so are not listed. */
-  hidden_count: number;
-  /** Of the listed IRIs, those held by a rule only, not named. */
-  by_rule_iris?: string[];
 }
 
 /** One page of an aggregate's history: the activities that generated or invalidated a version of it, oldest first, each in the most specific activity class the schema knows and holding only that aggregate's generations and invalidations; the offset of the next page when the page was filled to its limit (model-extension D-6). */

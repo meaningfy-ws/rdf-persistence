@@ -1,0 +1,9 @@
+# Assurance profile: which checks block, report or are off. Rules: the assurance-profile skill.
+archetype = "library"
+tier = "critical"
+
+[[override]]
+check = "port-contract-tests"
+level = "off"
+reason = "the check reads abc.ABC ports only, ours are Protocols; a local test replaces it"
+decision = "DEC-10"

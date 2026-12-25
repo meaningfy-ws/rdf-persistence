@@ -12,14 +12,16 @@ from rdflib import RDF, Graph, URIRef
 from rdf_persistence.api.entrypoints.reach_queries import collection_items
 from rdf_persistence.api.services.documents import Documents
 from rdf_persistence.api.services.part_types import named_part_class
-from rdf_persistence.collaboration.services.collection_shape import (
-    collection_class,
-    collection_classes,
-)
-from rdf_persistence.collaboration.services.generated.rp_collaboration_services import MemberList
 from rdf_persistence.iris.services.iris import DEFAULT_IRIS
 from rdf_persistence.persistence.services.generated.rp_persistence_services import AggregateHead
 from rdf_persistence.persistence.services.part_class import PartClasses
+from rdf_persistence.reference_collections.services.collection_shape import (
+    collection_class,
+    collection_classes,
+)
+from rdf_persistence.reference_collections.services.generated.rp_reference_collections_services import (
+    MemberList,
+)
 from rdf_persistence.schema.services.schema import load_schema
 from tests.toy import GENERATED, TOY_SCHEMA
 

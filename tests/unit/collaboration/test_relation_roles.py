@@ -14,7 +14,6 @@ from rdf_persistence.access.services.guard import CallerGuard
 from rdf_persistence.access.services.policy import AccessPolicy
 from rdf_persistence.access.services.policy_file import load_role_definitions
 from rdf_persistence.collaboration.services.collaboration import Collaboration
-from rdf_persistence.collaboration.services.workflows import Workflows, load_workflow
 from rdf_persistence.core.domain.exceptions import Forbidden
 from rdf_persistence.core.domain.generated.rp_core import Principal
 from rdf_persistence.iris.services.iris import DEFAULT_IRIS
@@ -22,6 +21,7 @@ from rdf_persistence.persistence.services.listing import Listings
 from rdf_persistence.persistence.services.session import Session
 from rdf_persistence.schema.services import vocabulary as v
 from rdf_persistence.testkit.fakes import FAKE_DATABASE
+from rdf_persistence.workflow.services.workflows import Workflows, load_workflow
 from tests.toy import (
     BOB,
     MODULES,

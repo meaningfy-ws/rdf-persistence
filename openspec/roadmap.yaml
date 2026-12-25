@@ -6,6 +6,9 @@
 schema: roadmap/1
 repository: meaningfy-ws/rdf-persistence
 groups:
+  - id: assurance
+    title: First, the two upgrade EPICs, assurance then architecture records (owner, 2026-12-23)
+    kind: epics
   - id: structure
     title: Structure first (owner, 2026-12-09)
     kind: epics
@@ -84,6 +87,17 @@ initiatives:
         starts_after: []
       - id: model-extension
         summary: A declared extension of a toolkit class, and W3C vocabularies; all stages merged and accepted.
+        starts_after: []
+  - id: assurance
+    title: Assurance and architecture records
+    group: assurance
+    epics:
+      - id: assurance-retrofit
+        summary: Tier Critical, four invariants as contracts and suite rows, mutation on the access, persistence and tenancy services.
+        starts_after: []
+      - id: architecture-records-adoption
+        summary: Architecture records beside the docs site, and the shared checks of the 5.x setup.
+        # Stages 1 and 2 start now (owner, 2026-12-24); 3 and 4 wait for assurance-retrofit (DEC-4).
         starts_after: []
   - id: consumer
     title: The consumer's asks

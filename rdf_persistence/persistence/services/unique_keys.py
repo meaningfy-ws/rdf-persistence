@@ -49,8 +49,10 @@ _BRANCH = "{ " + KEY_HELD + " BIND($index AS ?claim) }"
 _DIAGNOSIS = "SELECT DISTINCT ?claim WHERE { $branches }"
 _ROOTS_SEPARATOR = " "  # no IRI holds a space
 _DUPLICATES = (
-    'SELECT $variables (GROUP_CONCAT(DISTINCT STR(?key_root); SEPARATOR="' + _ROOTS_SEPARATOR + '")'
-    " AS ?key_roots) WHERE { $held } GROUP BY $variables HAVING (COUNT(DISTINCT ?key_root) > 1)"
+    'SELECT $variables (GROUP_CONCAT(DISTINCT STR(?key_root); SEPARATOR="'  # nosemgrep: mfy-sparql-built-from-strings -- joined only with the constant _ROOTS_SEPARATOR, one space
+    + _ROOTS_SEPARATOR
+    + '")'
+    " AS ?key_roots) WHERE { $held } GROUP BY $variables HAVING (COUNT(DISTINCT ?key_root) > 1)"  # nosemgrep: mfy-sparql-built-from-strings -- a literal; $held escapes every value with term(), $variables are ?vN from count()
 )
 Value = URIRef | Literal
 
@@ -122,7 +124,7 @@ def same_value(claims: Sequence[KeyClaim]) -> list[KeyClaim]:
     """The claims another claim repeats: the same key and the same values for two roots (PD-6a).
 
     Two equal claims of one root (a key given twice) are no clash (D-4)."""
-    roots: defaultdict[tuple, set[str]] = defaultdict(set)
+    roots: defaultdict[tuple[str, str, tuple[Value, ...]], set[str]] = defaultdict(set)
     for claim in claims:
         roots[_identity(claim)].add(claim.root)
     return [claim for claim in claims if len(roots[_identity(claim)]) > 1]

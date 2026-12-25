@@ -22,7 +22,7 @@ def default_cache_dir() -> Path:
     # The directory of ``run_queue.lock_path``, repeated here: this module may import only
     # ``selection_files`` among the test-control modules, never a tool face such as ``run_queue``
     # (``test-control-parts`` contract; ``test_test_control_imports.py``: a consumer may lack them).
-    cache = os.environ.get("XDG_CACHE_HOME") or str(Path.home() / ".cache")  # noqa: TID251 - the cache location is this module's config boundary
+    cache = os.environ.get("XDG_CACHE_HOME") or str(Path.home() / ".cache")  # noqa: TID251 -- the cache location is this module's config boundary
     return Path(cache) / "meaningfy" / "seeds"
 
 

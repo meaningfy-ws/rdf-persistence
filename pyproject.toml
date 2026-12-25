@@ -42,6 +42,7 @@ dependencies = [
     "pyjwt[crypto]==2.15.1",
     "boto3==1.43.124",
     "anyio==4.16.0",
+    "icontract==2.7.3",
     "pyyaml==6.0.3",  # latest on 2026-11-06 (PD-2); reads the role definitions
     "python-mimeparse==2.0.0",  # parses the Accept header (PD-5)
     # <1.46: 1.46.0 made get_logger's arguments keyword-only and fastapi 0.162.0 still passes them
@@ -160,8 +161,26 @@ regenerate-command = "make generate"
 openapi = false
 
 [[tool.rp-generate]]
-schema = "rdf_persistence/model/rp_collaboration.yaml"
-package = "rdf_persistence.collaboration.domain.generated"
+schema = "rdf_persistence/model/rp_discussion.yaml"
+package = "rdf_persistence.discussion.domain.generated"
+regenerate-command = "make generate"
+openapi = false
+
+[[tool.rp-generate]]
+schema = "rdf_persistence/model/rp_workflow.yaml"
+package = "rdf_persistence.workflow.domain.generated"
+regenerate-command = "make generate"
+openapi = false
+
+[[tool.rp-generate]]
+schema = "rdf_persistence/model/rp_prefixes.yaml"
+package = "rdf_persistence.prefixes.domain.generated"
+regenerate-command = "make generate"
+openapi = false
+
+[[tool.rp-generate]]
+schema = "rdf_persistence/model/rp_collections.yaml"
+package = "rdf_persistence.reference_collections.domain.generated"
 regenerate-command = "make generate"
 openapi = false
 
@@ -244,6 +263,21 @@ schema = "rdf_persistence/model/technical/events/rp_events_settings.yaml"
 package = "rdf_persistence.events.adapters.generated.settings"
 regenerate-command = "make generate"
 openapi = false
+
+[[tool.rp-generate]]
+schema = "rdf_persistence/model/technical/prefixes/rp_prefixes_services.yaml"
+package = "rdf_persistence.prefixes.services.generated"
+regenerate-command = "make generate"
+
+[[tool.rp-generate]]
+schema = "rdf_persistence/model/technical/workflow/rp_workflow_services.yaml"
+package = "rdf_persistence.workflow.services.generated"
+regenerate-command = "make generate"
+
+[[tool.rp-generate]]
+schema = "rdf_persistence/model/technical/reference_collections/rp_reference_collections_services.yaml"
+package = "rdf_persistence.reference_collections.services.generated"
+regenerate-command = "make generate"
 
 [[tool.rp-generate]]
 schema = "rdf_persistence/model/technical/collaboration/rp_collaboration_services.yaml"

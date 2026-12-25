@@ -8,6 +8,7 @@ from rdf_persistence.core.domain.sparql import term
 from rdf_persistence.persistence.services.aggregate_reads import AggregateReads
 from rdf_persistence.persistence.services.cascade import Cascade
 from rdf_persistence.persistence.services.commit_refusals import CommitRefusals
+from rdf_persistence.persistence.services.write_request import absent
 from rdf_persistence.schema.services import vocabulary as v
 from tests.toy import book_iri
 from tests.unit.persistence.conftest import COMMIT_DATABASE, CommitParts
@@ -29,9 +30,8 @@ async def test_an_add_whose_graph_now_holds_another_version_is_a_conflict(
         commit_parts.ledger,
     )
     graph = ledger.claim(BOOK)
-    ledger.collect(
-        BOOK, graph, None, "v1", (term(graph), "INSERT DATA {}"), term(graph), (None, None)
-    )
+    parts = (absent(graph, 0), "INSERT DATA {}")
+    ledger.collect(BOOK, graph, None, "v1", parts, term(graph), (None, None))
     held = Graph(identifier=graph)
     held.add((graph, v.VERSION, Literal("v2")))
     await store.put_graph(COMMIT_DATABASE, graph, held)

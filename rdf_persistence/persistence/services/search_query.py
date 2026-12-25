@@ -107,7 +107,7 @@ def search_query(registry: URIRef, plan: SearchPlan) -> str:
         types=join(term(URIRef(iri)) for iri in plan.types or []),
         words=words,
         group=_group(plan, labels),
-        key=_key(plan),  # type: ignore[arg-type]  # reads `plan.rows` only
+        key=_key(plan),  # type: ignore[arg-type]  # -- reads `plan.rows` only
         order=order_by(("best", False), ("key_absent", False), ("key", False), ("root_key", False)),
         offset=count(plan.offset),
         limit=count(plan.limit + 1),

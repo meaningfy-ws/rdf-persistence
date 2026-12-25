@@ -53,30 +53,8 @@ from rdf_persistence.access.domain.generated.rp_tenancy import (
     TenantState,
     TenantSweepReport
 )
-from rdf_persistence.collaboration.domain.generated.rp_discussion import (
-    Anchor,
-    Comment,
-    Motivation,
-    PostComment,
-    PostReply,
-    Selector,
-    TextPositionSelector,
-    TextQuoteSelector
-)
-from rdf_persistence.collaboration.domain.generated.rp_prefixes import PrefixDeclaration
-from rdf_persistence.collaboration.domain.generated.rp_workflow import (
-    Assignment,
-    Transition,
-    UnderWorkflow,
-    Workflow,
-    WorkflowTransition
-)
 from rdf_persistence.collaboration.services.generated.rp_collaboration_services import (
-    Assignable,
     History,
-    MemberList,
-    PrefixEntry,
-    PrefixList,
     Referrer,
     ReferrerList
 )
@@ -102,6 +80,16 @@ from rdf_persistence.core.domain.generated.rp_core import (
     UniqueScope,
     WritesKind
 )
+from rdf_persistence.discussion.domain.generated.rp_discussion import (
+    Anchor,
+    Comment,
+    Motivation,
+    PostComment,
+    PostReply,
+    Selector,
+    TextPositionSelector,
+    TextQuoteSelector
+)
 from rdf_persistence.persistence.services.generated.rp_persistence_services import (
     AggregateHead,
     ChangeKind,
@@ -126,6 +114,7 @@ from rdf_persistence.persistence.services.generated.rp_persistence_services impo
     SearchPlan,
     WriteMethod
 )
+from rdf_persistence.prefixes.domain.generated.rp_prefixes import PrefixDeclaration
 from rdf_persistence.provenance.domain.generated.rp_provenance import (
     Activity,
     Add,
@@ -134,6 +123,13 @@ from rdf_persistence.provenance.domain.generated.rp_provenance import (
     Provenanced,
     Remove,
     Replace
+)
+from rdf_persistence.workflow.domain.generated.rp_workflow import (
+    Assignment,
+    Transition,
+    UnderWorkflow,
+    Workflow,
+    WorkflowTransition
 )
 
 

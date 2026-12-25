@@ -8,8 +8,8 @@ import yaml
 
 from rdf_persistence.access.services.access import AccessRules
 from rdf_persistence.access.services.policy_file import load_policy
-from rdf_persistence.collaboration.services.workflows import Workflows
 from rdf_persistence.schema.services.schema import load_schema
+from rdf_persistence.workflow.services.workflows import Workflows
 from rdf_persistence_generation.generated.rp_generation import GenerationTarget
 from rdf_persistence_generation.manifest import freshness_problems, read_manifest
 from rdf_persistence_generation.pipeline import generate

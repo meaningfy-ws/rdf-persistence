@@ -141,7 +141,7 @@ class _RequestScope:
         return kept
 
 
-def _resolve(source: Any, info: GraphQLResolveInfo, **args: Any) -> Any:
+def _resolve(source: Any, info: GraphQLResolveInfo[Any], **args: Any) -> Any:
     """Every field's resolver: a root field reads, a served class's IRI is followed, the rest is the JSON's."""
     scope: _RequestScope = info.context
     if info.path.prev is None:

@@ -1,7 +1,7 @@
 = Keep a tenant's prefixes
 :description: How to give a tenant a registry of prefix declarations, import its module, call its four routes, read the mapping from a request or a job, declare prefixes in a test, what each refusal answers, and what the toolkit does not do.
 :page-quadrant: how-to
-:page-checked: 2026-12-05
+:page-checked: 2026-12-24
 
 _Where does a tenant keep its prefixes? How does a job read them? Does the toolkit expand a compact
 name for me?_
@@ -119,7 +119,7 @@ from rdf_persistence import (
     load_schema,
     service_view,
 )
-from rdf_persistence.collaboration.domain.generated import rp_prefixes
+from rdf_persistence.prefixes.domain.generated import rp_prefixes
 from rdf_persistence.testkit import declare_prefixes, fake_session
 
 view = service_view(load_schema("models/app.yaml"))   # your schema, which imports rp_prefixes

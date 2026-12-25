@@ -15,7 +15,7 @@ imports:
   - linkml:types
   - rp_core
 annotations:
-  python_package: rdf_persistence.collaboration.domain.generated
+  python_package: rdf_persistence.prefixes.domain.generated
 
 classes:
   PrefixDeclaration:

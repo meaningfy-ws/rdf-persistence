@@ -37,11 +37,6 @@ from rdf_persistence.api.entrypoints.kit_parts import (
 from rdf_persistence.api.entrypoints.kit_sparql import gated_sparql
 from rdf_persistence.api.services.aggregates import Aggregates
 from rdf_persistence.api.services.documents import Documents
-from rdf_persistence.collaboration.domain.generated import (
-    rp_collections,
-    rp_discussion,
-    rp_workflow,
-)
 from rdf_persistence.collaboration.services.aggregate_validators import (
     AggregateValidators,
     DeleteValidators,
@@ -52,9 +47,9 @@ from rdf_persistence.collaboration.services.rule_types import (
     WriteTransformer,
 )
 from rdf_persistence.collaboration.services.schema_sessions import schema_invariants
-from rdf_persistence.collaboration.services.workflows import Workflows
 from rdf_persistence.collaboration.services.write_guards import WriteGuards
 from rdf_persistence.core.domain.generated import rp_core
+from rdf_persistence.discussion.domain.generated import rp_discussion
 from rdf_persistence.events.services.event_hub import EventHub
 from rdf_persistence.events.services.events import EventBus, context_link
 from rdf_persistence.events.services.relay import Relay
@@ -74,6 +69,7 @@ from rdf_persistence.persistence.services.mapper import (
 from rdf_persistence.persistence.services.session_scope import OnCommit
 from rdf_persistence.persistence.services.store import Store
 from rdf_persistence.provenance.domain.generated import rp_provenance
+from rdf_persistence.reference_collections.domain.generated import rp_collections
 from rdf_persistence.schema.services.schema_families import write_set
 from rdf_persistence.schema.services.served_structure import (
     iri_types,
@@ -89,6 +85,8 @@ from rdf_persistence.tenancy.services.tenancy import (
     Tenancy,
 )
 from rdf_persistence.tenancy.services.tenant_sessions import TenantSessionOptions
+from rdf_persistence.workflow.domain.generated import rp_workflow
+from rdf_persistence.workflow.services.workflows import Workflows
 
 
 def _policy_of(rules: AccessRules | AccessPolicy, iris: Iris, view: SchemaView) -> AccessPolicy:

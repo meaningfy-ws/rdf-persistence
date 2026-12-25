@@ -62,7 +62,9 @@ def test_every_row_of_the_layout_is_on():
     off = sorted({row.theme for row in LAYOUT if not row.on})
 
     assert off == [], f"themes still off: {off}"
-    assert len({row.theme for row in LAYOUT}) == 13, "PD-1 has thirteen themes"
+    assert len({row.theme for row in LAYOUT}) == 17, (
+        "PD-1's thirteen themes, prefixes, discussion, workflow and reference_collections"
+    )
 
 
 # --- domain-model-per-theme: the generated domain modules in their themes (TC-01, TC-07) ---------
@@ -96,7 +98,10 @@ def test_core_generated_holds_only_the_shared_modules_and_the_combined_artefacts
 @pytest.mark.spec(
     "rp-generation", "Each domain module is generated in its theme", confidence="medium"
 )
-@pytest.mark.parametrize("theme", ["access", "provenance", "collaboration"])
+@pytest.mark.parametrize(
+    "theme",
+    ["access", "provenance", "discussion", "workflow", "prefixes", "reference_collections"],
+)
 def test_a_theme_that_gains_a_domain_has_its_generated_package_as_a_created_row(theme):
     rows = [r for r in LAYOUT if (r.theme, r.layer, r.module) == (theme, "domain", "generated")]
 
@@ -148,7 +153,7 @@ TOP_LEVEL_FILES = frozenset({"__init__.py", "py.typed"})
 
 @pytest.mark.spec("rp-package-boundaries", "Layers import downward only")
 def test_the_top_level_of_the_package_holds_the_themes_and_nothing_else():
-    """TC-70: exactly the 13 themes, `model`, `testkit`, two files; no `domain` and no `adapters`."""
+    """TC-70: exactly the 17 themes, `model`, `testkit`, two files; no `domain` and no `adapters`."""
     entries = {p.name for p in (ROOT / PACKAGE).iterdir() if p.name != "__pycache__"}
     themes = {row.theme for row in LAYOUT}
 
@@ -328,3 +333,74 @@ def test_a_created_row_is_required_once_its_theme_is_on(tmp_path, core_on):
 
     assert [p.split(" (")[0] for p in missing] == ["rdf_persistence.core.adapters.fresh is missing"]
     assert present == [], "the created module satisfies its row"
+
+
+@pytest.mark.spec(
+    "rp-package-boundaries", "The public names survive the move, the old deep paths do not"
+)
+@pytest.mark.spec(
+    "rp-package-boundaries",
+    "Each collaboration feature has a theme of its own",
+    "a feature module's old path",
+)
+@pytest.mark.parametrize(
+    "module",
+    [
+        "toolkit_writes",
+        "prefixes",
+        "discussion",
+        "comment_checks",
+        "comment_fields",
+        "comment_visibility",
+        "workflows",
+        "workflow_checks",
+        "workflow_guard",
+        "workflow_states",
+        "transitions",
+        "assignments",
+        "assignee_release",
+        "reference_collections",
+        "collection_cascade",
+        "collection_check",
+        "collection_guard",
+        "collection_reads",
+        "collection_rules",
+        "collection_shape",
+        "nesting_walk",
+        "member_sources",
+    ],
+)
+def test_the_old_path_of_a_module_moved_out_of_collaboration_cannot_be_imported(module):
+    """themes-follow-features INV-4: a move, not a copy or a shim."""
+    with pytest.raises(ModuleNotFoundError, match=module):
+        importlib.import_module(f"rdf_persistence.collaboration.services.{module}")
+
+
+def test_the_collaboration_theme_has_no_domain_module_left():
+    """themes-follow-features INV-4: the last one moved; a stale generated file would still import."""
+    old = "rdf_persistence.collaboration.domain.generated.rp_collections"
+
+    with pytest.raises(ModuleNotFoundError, match="collaboration.domain"):
+        importlib.import_module(old)
+
+
+@pytest.mark.parametrize(
+    ("theme", "name", "held"),
+    [
+        ("workflow", "Assignable", True),
+        ("collaboration", "Assignable", False),
+        ("reference_collections", "MemberList", True),
+        ("collaboration", "MemberList", False),
+    ],
+)
+def test_a_moved_services_class_has_one_home(theme, name, held):
+    """themes-follow-features INV-4: the generated class moved, it was not copied."""
+    module = importlib.import_module(
+        f"rdf_persistence.{theme}.services.generated.rp_{theme}_services"
+    )
+
+    # a generated module re-binds what its schema imports, so the old home must not have it at all
+    home = getattr(getattr(module, name, None), "__module__", None)
+
+    assert hasattr(module, name) is held, f"{theme}: {name} is bound from {home}"
+    assert not held or home == module.__name__, f"{theme}: {name} is defined in {home}"

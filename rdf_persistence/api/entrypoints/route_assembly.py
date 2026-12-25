@@ -40,8 +40,6 @@ from rdf_persistence.api.entrypoints.thread_routes import (
     add_target_thread_routes,
     add_thread_routes,
 )
-from rdf_persistence.collaboration.services.collection_shape import collection_classes
-from rdf_persistence.collaboration.services.discussion import COMMENT
 from rdf_persistence.core.domain.media import JSON, JSON_LD, TURTLE
 from rdf_persistence.core.services.artifacts import (
     COMPONENT_REFERENCES,
@@ -49,6 +47,8 @@ from rdf_persistence.core.services.artifacts import (
     CONTEXT_KEY,
     SHAPES_FILE,
 )
+from rdf_persistence.discussion.services.discussion import COMMENT
+from rdf_persistence.reference_collections.services.collection_shape import collection_classes
 from rdf_persistence.schema.services.schema_roots import stored_file_class
 
 # Not in ``core.services.artifacts``: that file is an input of the generation manifests, and the workflows file is no generator output (the route builds it at start-up).
@@ -80,7 +80,7 @@ class JsonLdResponse(Response):
     media_type = JSON_LD
 
 
-def add_public_route(  # noqa: PLR0913 - the router, the file, its endpoint and name, its response class, its media and their schema
+def add_public_route(  # noqa: PLR0913 -- the router, the file, its endpoint and name, its response class, its media and their schema
     router: APIRouter,
     file: str,
     endpoint: Callable[[], Awaitable[Response]],

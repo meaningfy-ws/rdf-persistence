@@ -36,7 +36,7 @@ class Store(Protocol):
         """
         ...
 
-    async def query_within(  # noqa: PLR0913 - the port of D-3: the text, its dataset and the three limits
+    async def query_within(  # noqa: PLR0913 -- the port of D-3: the text, its dataset and the three limits
         self,
         dataset: str,
         sparql: str,
@@ -111,7 +111,7 @@ class ToolkitStore:
         except BadQuery as error:
             raise SparqlError("the store refused a query the toolkit wrote") from error
 
-    async def query_within(  # noqa: PLR0913 - the port of D-3
+    async def query_within(  # noqa: PLR0913 -- the port of D-3
         self,
         dataset: str,
         sparql: str,
@@ -190,7 +190,7 @@ class TracedStore:
         with self._span("query", dataset):
             return await self._store.query(dataset, sparql)
 
-    async def query_within(  # noqa: PLR0913 - the port of D-3
+    async def query_within(  # noqa: PLR0913 -- the port of D-3
         self,
         dataset: str,
         sparql: str,

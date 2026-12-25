@@ -211,7 +211,7 @@ class FileApi:
         return Response(status_code=HTTPStatus.NO_CONTENT)
 
 
-def add_file_routes(  # noqa: PLR0913 - the router, the kit, the gate, the class's api, its paths and its stored-file class
+def add_file_routes(  # noqa: PLR0913 -- the router, the kit, the gate, the class's api, its paths and its stored-file class
     router: APIRouter,
     kit: ServiceKit,
     gate: Gate,

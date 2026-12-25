@@ -11,6 +11,8 @@ except ImportError as error:  # pragma: no cover - exercised by a test through a
         "rdf_persistence_generation.testkit.strategies needs hypothesis: add `hypothesis` to your test dependencies"
     ) from error
 
+from typing import Any
+
 from linkml_runtime.linkml_model.meta import SlotDefinition
 from linkml_runtime.utils.formatutils import underscore
 from pydantic import BaseModel
@@ -130,7 +132,9 @@ def _forced(
     return present, set().union(*(slots for _, slots in held)) - present
 
 
-def _fields(conformance: Conformance, class_name: str, depth: int) -> st.SearchStrategy[dict]:
+def _fields(
+    conformance: Conformance, class_name: str, depth: int
+) -> st.SearchStrategy[dict[str, Any]]:
     """The JSON of an instance of ``class_name``: required slots always, optional ones by draw.
 
     A class that declares ``exactly_one_of`` or ``any_of`` draws one alternative and makes it hold.
@@ -156,7 +160,7 @@ def _drawn(slot: SlotDefinition, depth: int, must: bool) -> bool:
 
 def _fields_for(
     conformance: Conformance, class_name: str, depth: int, forced: tuple[set[str], set[str]]
-) -> st.SearchStrategy[dict]:
+) -> st.SearchStrategy[dict[str, Any]]:
     present, absent = forced
     slots = [s for s in conformance.view.class_induced_slots(class_name) if s.name not in absent]
     required = {underscore(s.name) for s in slots if _must(s, present)}

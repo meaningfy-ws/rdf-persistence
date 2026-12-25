@@ -27,6 +27,10 @@ TURNED_ON: frozenset[str] = frozenset(
         "access",
         "tenancy",
         "events",
+        "discussion",
+        "workflow",
+        "prefixes",
+        "reference_collections",
         "collaboration",
         "messaging",
         "api",
@@ -187,6 +191,8 @@ LAYOUT: tuple[Move, ...] = (
             "schema_lookup",
             "graph_writer",
             "graph_reader",
+            "toolkit_writes",  # enforcement-in-the-core 2.4; themes-follow-features D-1
+            "typed_decoding",  # themes-follow-features D-1
         ),
     ),
     *_rows(
@@ -227,6 +233,9 @@ LAYOUT: tuple[Move, ...] = (
             "commit_slots",
             "guard_slots",
             "relations",
+            "access_contracts",  # assurance-retrofit stage 2
+            "policy_contracts",  # assurance-retrofit stage 2
+            "role_questions",  # assurance-retrofit stage 2
         ),
     ),
     *_rows("access", "adapters", "jwks", "zitadel", created=("ports", "jwt_claims")),
@@ -259,18 +268,55 @@ LAYOUT: tuple[Move, ...] = (
     ),
     *_rows("events", "services", "events", "event_hub", "event_stream", "relay"),
     *_rows("events", "adapters", "redis_events", created=("ports",)),
-    *_rows("collaboration", "domain", created=("generated",)),
+    *_rows("discussion", "domain", created=("generated",)),
     *_rows(
-        "collaboration",
+        "discussion",
         "services",
         "discussion",
-        "reference_collections",
-        "referrer_naming",
-        "referenced_removals",
-        "schema_sessions",
+        created=(
+            "comment_visibility",  # split-the-themes D-6
+            "comment_checks",  # split-the-themes D-6
+            "comment_fields",  # model-extension D-9
+        ),
+    ),
+    *_rows("workflow", "domain", created=("generated",)),
+    *_rows(
+        "workflow",
+        "services",
         "workflows",
         "transitions",
         "assignments",
+        created=(
+            "workflow_states",  # split-the-themes D-6
+            "workflow_guard",  # split-the-themes D-6
+            "workflow_checks",  # split-the-themes D-6
+            "assignee_release",  # split-the-themes D-6
+        ),
+    ),
+    *_rows("prefixes", "domain", created=("generated",)),
+    *_rows("prefixes", "services", "prefixes"),
+    *_rows("reference_collections", "domain", created=("generated",)),
+    *_rows(
+        "reference_collections",
+        "services",
+        "reference_collections",
+        "collection_shape",  # split-the-themes D-5
+        "nesting_walk",  # split-the-themes D-5
+        "collection_guard",  # split-the-themes D-5
+        "collection_reads",  # split-the-themes D-5
+        "member_sources",  # listing-query-cost D-2
+        "collection_cascade",  # split-the-themes D-5
+        created=(
+            "collection_check",  # enforcement-in-the-core 2.4, DD-31
+            "collection_rules",  # enforcement-in-the-core 2.4, DD-31
+        ),
+    ),
+    *_rows(
+        "collaboration",
+        "services",
+        "referrer_naming",
+        "referenced_removals",
+        "schema_sessions",
         "write_guards",
         "aggregate_validators",
         "rule_types",  # split-the-themes D-5
@@ -278,29 +324,13 @@ LAYOUT: tuple[Move, ...] = (
         "rule_registry",  # split-the-themes D-5, D-7
         "rule_runs",  # split-the-themes D-5
         "write_transformers",  # split-the-themes D-5
-        "collection_shape",  # split-the-themes D-5
-        "nesting_walk",  # split-the-themes D-5
-        "collection_guard",  # split-the-themes D-5
-        "collection_reads",  # split-the-themes D-5
-        "collection_cascade",  # split-the-themes D-5
-        "prefixes",
         "find_checks",
         "hidden_referrers",
         "collaboration",
         created=(
-            "toolkit_writes",  # enforcement-in-the-core 2.4
-            "collection_check",  # enforcement-in-the-core 2.4, DD-31
-            "collection_rules",  # enforcement-in-the-core 2.4, DD-31
             "file_reads",  # file-routes-per-class D-9
-            "workflow_states",  # split-the-themes D-6
-            "workflow_guard",  # split-the-themes D-6
-            "workflow_checks",  # split-the-themes D-6
-            "assignee_release",  # split-the-themes D-6
-            "comment_visibility",  # split-the-themes D-6
-            "comment_checks",  # split-the-themes D-6
             "referrer_reads",  # split-the-themes D-6
             "aggregate_activities",  # model-extension D-6, D-20
-            "comment_fields",  # model-extension D-9
         ),
     ),
     *_rows("messaging", "services", "messagebus", created=("binding", "bus_work")),
@@ -444,9 +474,9 @@ MOVED_MODULES: tuple[MovedModule, ...] = (
     MovedModule("access", "rp_tenancy"),
     MovedModule("provenance", "rp_provenance"),
     MovedModule("files", "rp_files"),
-    MovedModule("collaboration", "rp_collections"),
-    MovedModule("collaboration", "rp_discussion"),
-    MovedModule("collaboration", "rp_workflow"),
+    MovedModule("reference_collections", "rp_collections"),
+    MovedModule("discussion", "rp_discussion"),
+    MovedModule("workflow", "rp_workflow"),
 )
 # What stays generated in `core`: the two shared modules; the combined RDF artefacts are not Python.
 CORE_GENERATED_MODULES = frozenset({"rp_core", "rp_annotations"})
@@ -620,7 +650,9 @@ PLACED: tuple[Placed, ...] = (
         ("EventSettings",),
         tail="settings.rp_events_settings",
     ),
-    Placed("collaboration", "services", "service", ("Referrer", "ReferrerList", "MemberList")),
+    Placed("collaboration", "services", "service", ("Referrer", "ReferrerList")),
+    Placed("reference_collections", "services", "service", ("MemberList",)),
+    Placed("prefixes", "services", "service", ("PrefixEntry", "PrefixList")),
     Placed(
         "api",
         "entrypoints",

@@ -4,6 +4,8 @@ import pytest
 from rdflib import Literal, URIRef
 
 from rdf_persistence.core.domain.sparql import fill, term
+from rdf_persistence.persistence.adapters.fuseki import FusekiStore
+from rdf_persistence.persistence.adapters.oxigraph import OxigraphStore
 from rdf_persistence.persistence.services.store import Store
 from rdf_persistence.testkit.store_conformance import (
     ASK_TRIPLE,
@@ -38,7 +40,7 @@ WHERE { FILTER NOT EXISTS { GRAPH $other { $s $p ?seen } } }
     "rp-aggregate-store", "Several aggregates of one tenant commit atomically", confidence="medium"
 )
 @pytest.mark.parametrize("case", CASES, ids=lambda case: case.__name__)
-async def test_fuseki_conforms(case, store):
+async def test_fuseki_conforms(case, store: FusekiStore):
     await run_case(case, store)
 
 
@@ -48,7 +50,7 @@ async def test_fuseki_conforms(case, store):
     "the conformance suite on Oxigraph",
 )
 @pytest.mark.parametrize("case", CASES, ids=lambda case: case.__name__)
-async def test_oxigraph_conforms(case, oxigraph_store):
+async def test_oxigraph_conforms(case, oxigraph_store: OxigraphStore):
     await run_case(case, oxigraph_store)
 
 

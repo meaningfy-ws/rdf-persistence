@@ -21,16 +21,16 @@ from rdf_persistence.api.entrypoints.generated.rp_api_entrypoints import (
     WriteOperation,
     WriteResult,
 )
-from rdf_persistence.collaboration.services.generated.rp_collaboration_services import (
-    PrefixEntry,
-    PrefixList,
-)
 from rdf_persistence.persistence.services.generated.rp_persistence_services import (
     ListRequest,
     Page,
     PagePosition,
 )
 from rdf_persistence.persistence.services.list_request import CONTAINS, MAX_HOPS, PATH
+from rdf_persistence.prefixes.services.generated.rp_prefixes_services import (
+    PrefixEntry,
+    PrefixList,
+)
 from rdf_persistence.tenancy.services.generated.rp_tenancy_services import TenantSummary
 
 BEARER_AUTH = "bearerAuth"

@@ -18,19 +18,10 @@ from rdf_persistence.collaboration.services.aggregate_validators import (
     AggregateValidators,
     DeleteValidators,
 )
-from rdf_persistence.collaboration.services.collection_check import CollectionCheck
-from rdf_persistence.collaboration.services.collection_guard import CollectionGuard
-from rdf_persistence.collaboration.services.collection_shape import (
-    collection_class,
-    collection_classes,
-)
-from rdf_persistence.collaboration.services.nesting_walk import NestingWalk
 from rdf_persistence.collaboration.services.rule_runs import (
     run_aggregate_validators,
     run_delete_validators,
 )
-from rdf_persistence.collaboration.services.toolkit_writes import in_system_reach
-from rdf_persistence.collaboration.services.workflows import Workflows
 from rdf_persistence.core.domain.exceptions import Conflict, InvalidBody, StoredDataInvalid
 from rdf_persistence.core.domain.generated.rp_annotations import Tracked
 from rdf_persistence.core.domain.sparql import Triple
@@ -38,13 +29,22 @@ from rdf_persistence.persistence.services.guard_port import GuardContext
 from rdf_persistence.persistence.services.listing import Listings
 from rdf_persistence.persistence.services.mapper import GeneratedModels, Mapper
 from rdf_persistence.persistence.services.session import Session
+from rdf_persistence.persistence.services.toolkit_writes import in_system_reach
 from rdf_persistence.persistence.services.write_request import changed_text
+from rdf_persistence.reference_collections.services.collection_check import CollectionCheck
+from rdf_persistence.reference_collections.services.collection_guard import CollectionGuard
+from rdf_persistence.reference_collections.services.collection_shape import (
+    collection_class,
+    collection_classes,
+)
+from rdf_persistence.reference_collections.services.nesting_walk import NestingWalk
+from rdf_persistence.workflow.services.workflows import Workflows
 
 
 class WriteGuards:
     """The checks of the writes of one schema, built once and shared by every session."""
 
-    def __init__(  # noqa: PLR0913 - the schema's parts and the two registries of rules
+    def __init__(  # noqa: PLR0913 -- the schema's parts and the two registries of rules
         self,
         mapper: Mapper,
         models: GeneratedModels,
@@ -65,7 +65,7 @@ class WriteGuards:
         self._guard = CollectionGuard(mapper, listings, self._walk)
 
     @in_system_reach
-    async def prepare(  # noqa: PLR0913 - the WriteGuard port's signature (nested-collections PD-5)
+    async def prepare(  # noqa: PLR0913 -- the WriteGuard port's signature (nested-collections PD-5)
         self,
         session: Session,
         iri: str,

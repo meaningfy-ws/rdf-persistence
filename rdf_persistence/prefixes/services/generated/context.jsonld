@@ -1,0 +1,161 @@
+{
+   "@context": {
+      "xsd": "http://www.w3.org/2001/XMLSchema#",
+      "ODRL": "http://www.w3.org/ns/odrl/2/",
+      "dcterms": "http://purl.org/dc/terms/",
+      "linkml": "https://w3id.org/linkml/",
+      "owl": "http://www.w3.org/2002/07/owl#",
+      "prov": "http://www.w3.org/ns/prov#",
+      "rdf": "http://www.w3.org/1999/02/22-rdf-syntax-ns#",
+      "rdfs": "http://www.w3.org/2000/01/rdf-schema#",
+      "rp": "https://meaningfy.ws/ns/rdf-persistence#",
+      "schema": "http://schema.org/",
+      "sh": "http://www.w3.org/ns/shacl#",
+      "shex": "http://www.w3.org/ns/shex#",
+      "skos": "http://www.w3.org/2004/02/skos/core#",
+      "@vocab": "https://meaningfy.ws/ns/rdf-persistence#",
+      "id": "@id",
+      "data_schema_version": {
+         "@id": "dataSchemaVersion"
+      },
+      "entries": {
+         "@type": "@id",
+         "@container": "@set",
+         "@id": "prefixEntry"
+      },
+      "graph": {
+         "@type": "@id",
+         "@id": "graph"
+      },
+      "key_counts_absent": {
+         "@id": "keyCountsAbsent"
+      },
+      "key_name": {
+         "@id": "keyName"
+      },
+      "key_predicates": {
+         "@type": "@id",
+         "@container": "@set",
+         "@id": "keyPredicates"
+      },
+      "key_roots": {
+         "@type": "@id",
+         "@container": "@set",
+         "@id": "keyRoots"
+      },
+      "key_values": {
+         "@container": "@set",
+         "@id": "keyValues"
+      },
+      "kind": {
+         "@id": "kind",
+         "@type": "@vocab",
+         "@context": {
+            "aggregate": "https://meaningfy.ws/ns/rdf-persistence#Aggregate",
+            "loaded_graph": "https://meaningfy.ws/ns/rdf-persistence#LoadedGraph"
+         }
+      },
+      "listed_in": {
+         "@type": "@id",
+         "@id": "listedIn"
+      },
+      "loaded_at": {
+         "@type": "xsd:dateTime",
+         "@id": "loadedAt"
+      },
+      "loaded_graph": {
+         "@type": "@id",
+         "@id": "loadedGraph"
+      },
+      "namespace_iri": {
+         "@type": "@id",
+         "@id": "namespaceIri"
+      },
+      "owned_by": {
+         "@type": "@id",
+         "@id": "ownedBy"
+      },
+      "part_classes": {
+         "@type": "@id",
+         "@container": "@set",
+         "@id": "partClass"
+      },
+      "pointer": {
+         "@type": "@id",
+         "@id": "pointer"
+      },
+      "pointer_optional": {
+         "@id": "pointerOptional"
+      },
+      "prefix_id": {
+         "@id": "prefixId"
+      },
+      "prefix_name": {
+         "@id": "prefixName"
+      },
+      "root_class": {
+         "@type": "@id",
+         "@id": "rootClass"
+      },
+      "started_at": {
+         "@type": "xsd:dateTime",
+         "@id": "startedAt"
+      },
+      "swept_classes": {
+         "@type": "@id",
+         "@container": "@set",
+         "@id": "sweptClass"
+      },
+      "swept_pointers": {
+         "@type": "@id",
+         "@container": "@set",
+         "@id": "sweptPointer"
+      },
+      "url_segment": {
+         "@id": "urlSegment"
+      },
+      "version": {
+         "@id": "version"
+      },
+      "whole_classes": {
+         "@type": "@id",
+         "@container": "@set",
+         "@id": "wholeClass"
+      },
+      "@version": 1.1,
+      "type": "@type",
+      "AggregateKey": {
+         "@id": "AggregateKey"
+      },
+      "AggregateRoot": {
+         "@id": "AggregateRoot"
+      },
+      "CommitMarker": {
+         "@id": "CommitMarker"
+      },
+      "DependenceLink": {
+         "@id": "DependenceLink"
+      },
+      "KeyDuplicate": {
+         "@id": "KeyDuplicate"
+      },
+      "PendingLoad": {
+         "@id": "PendingLoad"
+      },
+      "PrefixDeclaration": {
+         "@id": "PrefixDeclaration"
+      },
+      "PrefixEntry": {
+         "@id": "PrefixEntry"
+      },
+      "PrefixList": {
+         "@id": "PrefixList"
+      },
+      "Principal": {
+         "@id": "prov:Agent"
+      },
+      "RegistryEntry": {
+         "@id": "RegistryEntry"
+      }
+   }
+}

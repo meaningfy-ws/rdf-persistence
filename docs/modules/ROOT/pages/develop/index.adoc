@@ -1,7 +1,7 @@
 = Working on the library
 :description: How to change rdf-persistence itself: the package layout, the Make targets, hand-written types, container tests, how long the checks take, releases and what to run before a PR.
 :page-quadrant: reference
-:page-checked: 2026-12-21
+:page-checked: 2026-12-24
 
 This page is for developers changing rdf-persistence itself. To set up a machine (uv, pre-commit,
 Docker), follow `INSTALL.md` at the repository root. Changing the generator or the toolkit's own
@@ -26,8 +26,8 @@ types are allowed only where a field holds a run-time object LinkML cannot expre
 [cols="2,4",options="header"]
 |===
 |Path |What it holds
-|`rdf_persistence/model/` |The metamodel schemas (`rp_core.yaml`, `rp_annotations.yaml`, `rp_provenance.yaml`, `rp_access.yaml`, `rp_tenancy.yaml`, `rp_files.yaml`, `rp_collections.yaml`, `rp_discussion.yaml`, `rp_workflow.yaml`, imported together by `rp.yaml`, and `rp_collaboration.yaml`, the root of the collaboration target, which `rp.yaml` does not import; xref:reference/models.adoc[Models]), flat, and `technical/<theme>/rp_<theme>_<layer>.yaml` (or `rp_<theme>_settings.yaml` / `rp_<theme>_templates.yaml` for a non-served group), the schemas of the technical models (`core`, `iris`, `schema`, `persistence`, `migrations`, `access`, `tenancy`, `events`, `collaboration`, `api`), with `technical/testkit/rp_testkit.yaml`
-|`rdf_persistence/<theme>/<layer>/` |The hand-written modules: thirteen themes, each with the layers it needs (`domain`, `services`, `adapters`, `entrypoints`); which module sits where is in xref:architecture/index.adoc#themes[Where a module lives].
+|`rdf_persistence/model/` |The metamodel schemas (`rp_core.yaml`, `rp_annotations.yaml`, `rp_provenance.yaml`, `rp_access.yaml`, `rp_tenancy.yaml`, `rp_files.yaml`, `rp_collections.yaml`, `rp_discussion.yaml`, `rp_prefixes.yaml`, `rp_workflow.yaml`, imported together by `rp.yaml`; xref:reference/models.adoc[Models]), flat, and `technical/<theme>/rp_<theme>_<layer>.yaml` (or `rp_<theme>_settings.yaml` / `rp_<theme>_templates.yaml` for a non-served group), the schemas of the technical models (`core`, `iris`, `schema`, `persistence`, `migrations`, `access`, `tenancy`, `events`, `prefixes`, `workflow`, `reference_collections`, `collaboration`, `api`), with `technical/testkit/rp_testkit.yaml`
+|`rdf_persistence/<theme>/<layer>/` |The hand-written modules: seventeen themes, each with the layers it needs (`domain`, `services`, `adapters`, `entrypoints`); which module sits where is in xref:architecture/index.adoc#themes[Where a module lives].
 |`rdf_persistence/core/domain/generated/` |`rp_core` and `rp_annotations`, and the combined shapes, context and frames of every domain module; the other domain classes are in their theme's `domain/generated/`
 |`rdf_persistence/<theme>/<layer>/generated/`, `testkit/generated/` |The generated technical models, each in the highest layer every user may import, in the lowest theme that uses it: for example `HttpSettings` and `LogContext` in `core/adapters/generated/`, the IRI settings and policy in `iris/services/generated/`, the wire shapes in `access/adapters/generated/` and `persistence/adapters/generated/`, the API's bodies and `ToolkitSettings` in `api/entrypoints/generated/`, the testkit's records in `testkit/generated/`. The full list: xref:architecture/generation.adoc#kinds[Two kinds of model]
 |`rdf_persistence/core/domain/base.py` |`RpModel`, the strict base class of every generated class
@@ -83,11 +83,11 @@ xref:develop/testing.adoc#slow[the testing checklist].
 |`make test-generator` |Run the generator's unit, feature and integration tests of `tests/generator/` in parallel, without containers; fails under 80 % coverage of `rdf_persistence_generation`; needs Node 22 for the `tsc` test, which the nightly job `test-generator` sets up
 |`make test-perf` |Run the wall-clock budget tests alone (needs Docker); not part of `check-all` or CI
 |`make scenario-map` |Generate `tests/audit/scenario-map.csv` from the `spec` markers of the collected tests (see xref:develop/testing.adoc#mapping[Mapping a test]) and write it; never edit the file by hand. A test with no marker of its own takes its module's default; a test with neither has no row. It lists the tests that have no row (exit 1 while some are unmapped), writes nothing and exits 5 when a marker is malformed, and keeps the map when the collection fails (2) or too many ids would lose every row (3)
-|`make mutation` |Mutate the domain layer of every theme (`rdf_persistence/*/domain/*`, without `generated`), `iris/services/iris.py` and `tenancy/services/tenant_move.py` (`mutmut`, selection in `setup.cfg`: `tests/unit/core`, `tests/unit/files`, `tests/unit/iris` and `tests/unit/tenancy/test_tenant_move.py`) and print the killed, survived and untested counts; slow, not part of `check-all` or CI
+|`make mutation` |Mutate the domain layer of every theme (`rdf_persistence/*/domain/*`, without `generated`), the IRI modules of `iris/services/` (`iris.py`, `iri_policy.py`, `iri_templates.py`, `iri_minter.py`, `iri_reader.py`, `iri_checks.py`) and the services of access, persistence and tenancy (`mutmut`, selection in `setup.cfg`: the `tests/unit/` folders `access`, `core`, `files`, `iris`, `persistence` and `tenancy`) and print the killed, survived and untested counts; slow, not part of `check-all` or CI
 |`make test-containers` |Run the integration and e2e tests against Fuseki, Garage, Zitadel and Redis (needs Docker); local only, not in CI
 |`make fuseki-image` |Load the Fuseki test image from `temp/fuseki-image.tar`; build it and save the tar first when the tar is missing or older than `fuseki/` or `compose.yaml`
 |`make format`, `make format-check` |Format the code with Ruff, or only check it (`check-quality` runs the check)
-|`make check-style`, `make check-types`, `make check-architecture`, `make check-spec-docs`, `make check-generation` |The check groups; the PR gate (`ci.yaml`) runs each as its own job, in parallel; a pull request that changes only `docs/**`, `openspec/**` or Markdown skips it and is checked by `docs.yaml`. The unit lane (`test-unit-ci`, in shards), the feature shards, `test-generator`, `test-client`, `test-ui` and `check-example` run in the nightly workflow (`nightly.yaml`), and with the slow tests in your local `make check-all`; the nightly also runs `check-example-release`. Containers, e2e and Fuseki never run in CI
+|`make check-style`, `make check-types`, `make check-architecture`, `make check-spec-docs`, `make check-generation` |The check groups; the PR gate (`ci.yaml`) runs them as parallel jobs (spec and docs share one with generation);a pull request that changes only `docs/**`, `openspec/**` or Markdown skips it and is checked by `docs.yaml`. The unit lane (`test-unit-ci`, in shards), the feature shards, `test-generator`, `test-client`, `test-ui` and `check-example` run in the nightly workflow (`nightly.yaml`), and with the slow tests in your local `make check-all`; the nightly also runs `check-example-release`. Containers, e2e and Fuseki never run in CI
 |`make check-quality` |Every check group except `check-generated`, cheapest first so a quick mistake fails in seconds: lint, architecture, bindings (`make check-bindings`), version, the structural guards (`make check-guards`), then style, types, spec and docs, freshness
 |`make check-guards` |The structural guards in about 13 s on one process, outside the test queue: module size, the layout table, the theme contracts, the public surface and the old module paths (`GUARD_TESTS` in the `Makefile`; add a file there when it guards the tree's shape). The unit lane runs them again
 |`make check-map` |Fail when `tests/audit/scenario-map.csv` is out of step with the collected tests and the specs: a row whose test is gone, a name that is in no spec, a scenario that is not one of the row's requirement, a level or confidence that disagrees, a level none whose evidence does not start with one of the four reasons. It also fails under *Malformed markers* (a `spec` marker or a feature table that is wrong) and under *Not generated* (the committed file differs from what the markers give: run `make scenario-map`). It collects the suite (about 40 s), writes nothing and prints one line when the map is sound. Every collected test function must have a row, and one row per scenario it serves. To map one, give it a `spec` marker (xref:develop/testing.adoc#mapping[Mapping a test]) and run `make scenario-map`; the level, the four fixed reasons for level none (`tooling`, `design decision <id>`, `test helper`, `no requirement yet`) and the confidence (high, medium or none) are those of the scenario map method of the `test-suite-care` skill. The check also accepts confidence `low`, which 28 rows written before the method hold; do not write it for a new row. `make check-all` runs it
@@ -159,7 +159,7 @@ comes later.
 |`selection_data restore` copies the green seed of the same commit and packages from `~/.cache/meaningfy/seeds/`. Without a cached copy the seed runs as before: the seed of 2026-11-28 ran 11,918 tests in 13 min 27 s.
 
 |Freshness check of the pytest session |– |About 0.8 to 2.3 s per project under load when it runs (a session checks two projects, so about twice that); nothing when its snapshot is unchanged |2026-11-28, test-time-cuts stage 1
-|The plugin skips the check when no file it reads changed (`.pytest_cache/rp-freshness.json`); `make check-freshness` always runs it in full. Measurements: `openspec/changes/test-time-cuts/evidence/freshness.md`.
+|The plugin skips the check when no file it reads changed (`.pytest_cache/rp-freshness.json`); `make check-freshness` always runs it in full. Measurements: `openspec/changes/archive/2026-11-29-test-time-cuts/evidence/freshness.md`.
 
 |`make check-all` |10,294 (5 xfailed) |17 min 0 s, of which ≈ 10 min queued; the three lanes ran 3 min 48 s, 45 s and 1 min 46 s on 17 workers |2026-11-25, agent-test-control stage 1
 |Unit 8415 (96.50 %), feature 99 (69.73 %), generator 1780 (96.95 %), with the memory release on; each lane waited in the queue behind the lead's seed and measurements, the machine at load ≈ 20.
@@ -280,9 +280,9 @@ release-please writes into `pyproject.toml` (`make check-version` keeps the two 
   gets no CI run of its own, because a PR made with the workflow token starts no workflow, and
   `ci.yaml` does not run on the merge commit either, and runs no tests: run `gh workflow run nightly.yaml --ref develop`
   before you merge it, and merge on green.
-. The merge tags `vX.Y.Z` and creates the GitHub Release. The `build` job then builds the wheel
-  and sdist with `uv build`, checks that the wheel carries `X.Y.Z` and imports in a clean
-  environment, and attaches both to the Release.
+. The merge tags `vX.Y.Z` and creates the GitHub Release. The `build` job then builds the wheels
+  and sdists of the library and the test-control tools with `uv build --all-packages`, checks that
+  both wheels carry `X.Y.Z` and import in a clean environment, and attaches them to the Release.
 . Once `build` is green, fast-forward `main` to the release, by hand:
 +
 [source,bash]

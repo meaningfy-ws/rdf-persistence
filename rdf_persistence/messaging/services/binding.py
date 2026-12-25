@@ -37,5 +37,5 @@ def bind(
         return function
     used.update(names)
     bound = functools.partial(function, **{n: dependencies[n] for n in names})
-    bound.__qualname__ = name_of(function)  # type: ignore[attr-defined]  # a partial takes attributes
+    bound.__qualname__ = name_of(function)  # type: ignore[attr-defined]  # -- a partial takes attributes
     return bound

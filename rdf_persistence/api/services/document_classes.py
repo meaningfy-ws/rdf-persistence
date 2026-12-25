@@ -134,7 +134,7 @@ class DocumentClasses:
         )
         return None if chosen is None else self._scope.view.get_class(chosen)
 
-    def _frame_of(self, class_name: str) -> dict:
+    def _frame_of(self, class_name: str) -> dict[str, Any]:
         frames = self._scope.frames
         if class_name not in frames:
             text = (self._scope.folder / f"{class_name}{FRAME_SUFFIX}").read_text(encoding="utf-8")
@@ -158,7 +158,7 @@ class DocumentClasses:
     def _iri_of(self, cls: ClassDefinition) -> URIRef:
         return class_iri(self._scope.view, cls)
 
-    def _named_class(self, node: dict, class_name: str, everywhere: bool = False) -> str:
+    def _named_class(self, node: dict[str, Any], class_name: str, everywhere: bool = False) -> str:
         """The class a node says it is, when it names ``class_name`` or a subclass of it (any class, if ``everywhere``); else ``class_name``."""
         view = self._scope.view
         named = next((node[key] for key in TYPE_KEYS if key in node), None)
@@ -197,7 +197,7 @@ def _tagged(value: Any, term: str) -> Any:
     return value
 
 
-def _bound(body: dict, limit: int) -> None:
+def _bound(body: dict[str, Any], limit: int) -> None:
     """Raise unless the body holds at most ``limit`` objects and list values; counted without recursion."""
     pending: list[Any] = [body]
     count = 0

@@ -14,12 +14,7 @@ from rdflib import RDF, BNode, Graph, Literal, URIRef
 
 from rdf_persistence import generated_models
 from rdf_persistence.access.domain.generated.rp_access import Action, Grant, Prohibition
-from rdf_persistence.collaboration.domain.generated.rp_collections import (
-    MembershipRule,
-    SlotEquality,
-)
-from rdf_persistence.collaboration.domain.generated.rp_discussion import Comment, Motivation
-from rdf_persistence.collaboration.domain.generated.rp_workflow import Transition, Workflow
+from rdf_persistence.discussion.domain.generated.rp_discussion import Comment, Motivation
 from rdf_persistence.iris.domain.layout import graph_iri
 from rdf_persistence.iris.services.iris import DEFAULT_IRIS
 from rdf_persistence.persistence.services.generated.settings.rp_persistence_settings import (
@@ -32,10 +27,15 @@ from rdf_persistence.provenance.domain.generated.rp_provenance import (
     Invalidation,
     Replace,
 )
+from rdf_persistence.reference_collections.domain.generated.rp_collections import (
+    MembershipRule,
+    SlotEquality,
+)
 from rdf_persistence.schema.services import vocabulary as v
 from rdf_persistence.schema.services.schema import load_schema
 from rdf_persistence.schema.services.schema_annotations import is_bookkeeping, is_internal
 from rdf_persistence.testkit import assert_isomorphic
+from rdf_persistence.workflow.domain.generated.rp_workflow import Transition, Workflow
 from rdf_persistence_generation.testkit.conformance import Conformance
 from rdf_persistence_generation.testkit.strategies import aggregate
 from tests.fixtures.library.domain.generated.books import Book, Chapter, Genre, Note, Shelf

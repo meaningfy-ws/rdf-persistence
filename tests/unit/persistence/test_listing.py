@@ -771,6 +771,23 @@ def test_a_plan_takes_a_member_join_for_each_collection_filter():
     assert join.join_sources == [source], "a join holds its sources"
 
 
+@pytest.mark.spec("rp-service-api", "A collection filter is joined inside the listing query")
+def test_a_member_join_takes_the_rule_and_the_structure():
+    bare = MemberSource(source_collection="urn:x:shelf", source_graph="urn:x:shelf/graph")
+    assert (bare.source_names, bare.rule_targets, bare.rule_conditions) == (None, None, None), (
+        "a source defaults to no names flag and no rule"
+    )
+    assert MemberJoin(join_sources=[bare]).join_structure is None, "no structure by default"
+    condition = Condition(predicate=SCHEMA_ORG + "genre", value="poetry")
+    source = bare.replaced(
+        source_names=True, rule_targets=[SCHEMA_ORG + "Book"], rule_conditions=[condition]
+    )
+    assert (source.source_names, source.rule_conditions) == (True, [condition]), "the rule is held"
+    assert [str(t) for t in source.rule_targets or []] == [SCHEMA_ORG + "Book"], "the targets"
+    join = MemberJoin(join_sources=[source], join_structure=["urn:x:sub"])
+    assert [str(s) for s in join.join_structure or []] == ["urn:x:sub"], "the structure is held"
+
+
 JOINED = "A collection filter is joined inside the listing query"
 
 
@@ -847,3 +864,123 @@ async def test_a_member_whose_own_graph_is_hidden_is_neither_held_nor_left_out(
     plan = joined_plan(listings, view, side, hidden=[str(graph_iri(str(root)))])
     expected = ([[book_iri(n) for n in numbers]], {len(numbers)})
     assert await walked(session, plan) == expected, "book 1 is listed, and counts as no member"
+
+
+GENRE = URIRef(f"{SCHEMA_ORG}genre")
+POETRY = Condition(predicate=str(GENRE), value="poetry")
+
+
+async def give_poetry(store, graph: URIRef, root: URIRef) -> None:
+    await store.update(
+        FAKE_DATABASE,
+        f"INSERT DATA {{ GRAPH {term(graph)} {{ {term(root)} {term(GENRE)} "
+        f"{term(Literal('poetry'))} }} }}",
+    )
+
+
+def ruled_plan(listings, view, side: str, *shelves: int, hidden=(), limit=10) -> ListPlan:
+    """A plan whose join reads the ``shelves``, each ruled: books of genre poetry."""
+    sources = [
+        MemberSource(
+            source_collection=shelf_iri(n),
+            source_graph=str(graph_iri(shelf_iri(n))),
+            rule_targets=[str(BOOK_CLASS)],
+            rule_conditions=[POETRY],
+        )
+        for n in shelves
+    ]
+    plan = plan_of(listings, view, ("limit", str(limit)), hidden=hidden)
+    return plan.model_copy(update={side: MemberJoin(join_sources=sources)})
+
+
+@pytest.mark.spec("rp-service-api", JOINED, "a ruled shelf is joined")
+@pytest.mark.parametrize(
+    ("side", "pages", "total"),
+    [("held_join", [[1, 4], [5]], 3), ("excluded_join", [[2, 3]], 2)],
+    ids=["held", "excluded"],
+)
+async def test_a_ruled_source_holds_its_matches_once_each(
+    shelved, listings, view, side, pages, total
+):
+    store, session = shelved
+    for n in (1, 4, 5):
+        await give_poetry(store, graph_iri(book_iri(n)), URIRef(book_iri(n)))
+    # Two ruled sources that match the same books; neither shelf names one (shelf 1 is left out).
+    plan = ruled_plan(listings, view, side, 2, 3, limit=len(pages[0]))
+    expected = [[book_iri(n) for n in page] for page in pages]
+    assert await walked(session, plan) == (expected, {total}), "the pages by cursor and the total"
+    answer = await session.page(plan)
+    assert [str(root) for root, _ in items_of(answer, plan)] == expected[0], "the CONSTRUCT page"
+    assert total_of(answer, plan) == total, "the CONSTRUCT total"
+
+
+@pytest.mark.spec("rp-service-api", JOINED, "a ruled shelf is joined")
+@pytest.mark.parametrize(
+    ("side", "hide", "numbers"),
+    [
+        ("held_join", True, []),
+        ("held_join", False, [2]),
+        ("excluded_join", True, [1, 2, 3, 4, 5]),
+        ("excluded_join", False, [1, 3, 4, 5]),
+    ],
+    ids=["held-hidden", "held-shown", "excluded-hidden", "excluded-shown"],
+)
+async def test_a_rule_met_only_in_a_hidden_second_graph_holds_nothing(
+    shelved, listings, view, side, hide, numbers
+):
+    store, session = shelved
+    root, extra = URIRef(book_iri(2)), URIRef("https://example.org/second-graph")
+    await store.update(
+        FAKE_DATABASE,
+        f"INSERT DATA {{ GRAPH {term(extra)} {{ {term(root)} {term(RDF.type)} "
+        f"{term(BOOK_CLASS)} }} "
+        f"GRAPH {term(DEFAULT_IRIS.registry(TENANT))} {{ {term(extra)} {term(v.REGISTRY_KIND)} "
+        f"{term(v.REGISTRY_KIND_IRIS[RegistryKind.AGGREGATE])} ; "
+        f"{term(v.REGISTRY_OWNED_BY)} {term(root)} }} }}",
+    )
+    await give_poetry(store, extra, root)
+    plan = ruled_plan(listings, view, side, 2, hidden=[str(extra)] if hide else [])
+    expected = ([[book_iri(n) for n in numbers]], {len(numbers)})
+    assert await walked(session, plan) == expected, "only a shown graph can meet the rule"
+
+
+@pytest.mark.spec("rp-service-api", JOINED, "a ruled shelf is joined")
+@pytest.mark.parametrize(
+    ("side", "numbers"),
+    [("held_join", [1, 2, 3, 4]), ("excluded_join", [5])],
+    ids=["held", "excluded"],
+)
+async def test_a_member_named_and_ruled_is_listed_once(shelved, listings, view, side, numbers):
+    store, session = shelved
+    for n in (1, 4):
+        await give_poetry(store, graph_iri(book_iri(n)), URIRef(book_iri(n)))
+    plan = ruled_plan(listings, view, side, 1)
+    expected = ([[book_iri(n) for n in numbers]], {len(numbers)})
+    assert await walked(session, plan) == expected, "book 1, named and ruled, counts once"
+
+
+@pytest.mark.spec("rp-service-api", JOINED, "a deep listing of collections")
+@pytest.mark.parametrize(
+    ("side", "numbers"),
+    [("held_join", [3]), ("excluded_join", [2, 4])],
+    ids=["held", "excluded"],
+)
+async def test_the_structure_is_neither_held_nor_left_out(shelved, listings, view, side, numbers):
+    store, session = shelved
+    plan = listings.plan(view.get_class("Shelf"), list_request([]))
+    for n in (2, 3, 4):
+        await session.add_graph(
+            shelf_iri(n), [(URIRef(shelf_iri(n)), RDF.type, URIRef(plan.target))]
+        )
+    named = ", ".join(term(URIRef(shelf_iri(n))) for n in (2, 3))
+    await store.update(
+        FAKE_DATABASE,
+        f"INSERT DATA {{ GRAPH {term(graph_iri(shelf_iri(1)))} "
+        f"{{ {term(URIRef(shelf_iri(1)))} {term(v.HAS_PART)} {named} }} }}",
+    )
+    source = MemberSource(source_collection=shelf_iri(1), source_graph=str(graph_iri(shelf_iri(1))))
+    join = MemberJoin(join_sources=[source], join_structure=[shelf_iri(2)])
+    expected = ([[shelf_iri(n) for n in numbers]], {len(numbers)})
+    assert await walked(session, plan.model_copy(update={side: join})) == expected, (
+        "shelf 2 is the structure: not a member, and not left out"
+    )

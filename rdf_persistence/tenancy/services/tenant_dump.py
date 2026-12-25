@@ -266,7 +266,7 @@ def _head(
     head.stream = gzip.GzipFile(fileobj=src, mode="rb")  # named: a spooled file reports ``w+b``
     with readable("it is not a gzipped tar"):
         # a stream: members are read in order, never back; closed by ``close_reader``
-        head.tar = tarfile.open(fileobj=Counted(head.stream, limit), mode="r|")  # type: ignore[call-overload]  # noqa: SIM115
+        head.tar = tarfile.open(fileobj=Counted(head.stream, limit), mode="r|")  # type: ignore[call-overload]  # noqa: SIM115 -- Counted only reads, all a stream tar needs; close_reader closes
     head.members = members = iter(head.tar)
     head.manifest = manifest = read_manifest(head.tar, members, budget, manifest_cap)
     check_manifest(manifest, view, iris, chains=chains)

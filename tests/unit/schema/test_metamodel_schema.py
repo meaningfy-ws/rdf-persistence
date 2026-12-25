@@ -7,7 +7,6 @@ import pytest
 from pydantic import ValidationError
 from rdflib import URIRef
 
-from rdf_persistence.collaboration.domain.generated.rp_workflow import Transition
 from rdf_persistence.provenance.domain.generated.rp_provenance import (
     Generation,
     Invalidation,
@@ -16,6 +15,7 @@ from rdf_persistence.provenance.domain.generated.rp_provenance import (
 from rdf_persistence.schema.services import vocabulary
 from rdf_persistence.schema.services.schema import API_ENTRYPOINTS_SCHEMA, load_schema
 from rdf_persistence.schema.services.schema_annotations import is_internal, is_owned
+from rdf_persistence.workflow.domain.generated.rp_workflow import Transition
 from tests.toy import ADA, book_iri, toy_mapper
 
 pytestmark = pytest.mark.spec("rp-metamodel", confidence="medium")

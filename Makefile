@@ -189,8 +189,8 @@ refresh-served-golden: ## Rewrite the served OpenAPI and TypeScript goldens; thi
 refresh-term-models-golden: ## Rewrite the term-models query-text golden (tests/unit/migrations/golden/term_models_sparql.json) after a deliberate change of a listing, guard or migration query (review the diff)
 	@ RP_REFRESH_GOLDEN=1 uv run pytest tests/unit/migrations/test_term_models.py -k test_the_query_text_is_what_it_was_before_the_term_models -q
 
-roadmap: ## Regenerate docs/development/roadmap.md and roadmap.html from openspec/roadmap.yaml and the change folders (skillery-roadmap; needs network the first time)
-	@ uvx --from "git+https://github.com/meaningfy-ws/skillery.git@releases#egg=skillery-roadmap" skillery-roadmap
+roadmap: ## Regenerate docs/development/roadmap.html from openspec/roadmap.yaml and the change folders (skillery-roadmap; needs network the first time)
+	@ uvx --from "git+https://github.com/meaningfy-ws/skillery.git@v5.2.0#egg=skillery-roadmap" skillery-roadmap
 
 build: generate ## Build the package distribution (generates first)
 	@ echo -e "$(BUILD_PRINT)$(ICON_PROGRESS) Building package$(END_BUILD_PRINT)"
@@ -338,7 +338,7 @@ check-guards: ## The structural guards (module size, layout table, theme contrac
 	@ echo -e "$(BUILD_PRINT)$(ICON_DONE) Structural guards passed$(END_BUILD_PRINT)"
 
 check-spec: ## Validate the OpenSpec spine (pinned CLI, strict; the long requirements in openspec/long-requirements.txt pass)
-	@ { npx -y @fission-ai/openspec@2.4.1 validate --all --strict --json 2>/dev/null || true; } | python3 -I docs/tools/check_spec.py
+	@ { npx -y @fission-ai/openspec@2.4.2 validate --all --strict --json 2>/dev/null || true; } | python3 -I docs/tools/check_spec.py
 
 test: ## Run the generator's tests and the library's feature and unit tests, shortest lane first, each with its coverage floor
 	@ echo -e "$(BUILD_PRINT)$(ICON_PROGRESS) Running unit and feature tests$(END_BUILD_PRINT)"
@@ -533,7 +533,7 @@ check-all: check-quality check-map check-example test-client test-ui test ## Ful
 #-----------------------------------------------------------------------------
 .PHONY: coverage-report quality-report mutation
 
-mutation: ## Mutate the domain layer, iris/services/iris.py and tenancy/services/tenant_move.py (domain, iris and tenant-move tests) and print the killed, survived and untested counts (selection in setup.cfg; slow)
+mutation: ## Mutate the domain layer, the iris services and the access, persistence and tenancy services and print the killed, survived and untested counts (selection in setup.cfg; slow)
 	@ echo -e "$(BUILD_PRINT)$(ICON_PROGRESS) Running mutmut (see setup.cfg for the selection)$(END_BUILD_PRINT)"
 	@ uv run mutmut run
 	@ uv run mutmut results

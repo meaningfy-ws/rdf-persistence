@@ -18,21 +18,9 @@
          "@type": "@id",
          "@id": "prov:activity"
       },
-      "assignable_principal": {
-         "@id": "assignablePrincipal"
-      },
-      "assignable_roles": {
-         "@container": "@set",
-         "@id": "assignableRole"
-      },
       "at_time": {
          "@type": "xsd:dateTime",
          "@id": "prov:atTime"
-      },
-      "by_rule_iris": {
-         "@type": "@id",
-         "@container": "@set",
-         "@id": "byRuleIri"
       },
       "id": "@id",
       "data_schema_version": {
@@ -52,11 +40,6 @@
       },
       "entity_version": {
          "@id": "entityVersion"
-      },
-      "entries": {
-         "@type": "@id",
-         "@container": "@set",
-         "@id": "prefixEntry"
       },
       "generated_at_time": {
          "@type": "xsd:dateTime",
@@ -127,17 +110,8 @@
          "@type": "@id",
          "@id": "loadedGraph"
       },
-      "member_iris": {
-         "@type": "@id",
-         "@container": "@set",
-         "@id": "memberIri"
-      },
       "more_count": {
          "@id": "moreCount"
-      },
-      "namespace_iri": {
-         "@type": "@id",
-         "@id": "namespaceIri"
       },
       "owned_by": {
          "@type": "@id",
@@ -154,12 +128,6 @@
       },
       "pointer_optional": {
          "@id": "pointerOptional"
-      },
-      "prefix_id": {
-         "@id": "prefixId"
-      },
-      "prefix_name": {
-         "@id": "prefixName"
       },
       "referrer": {
          "@type": "@id",
@@ -258,9 +226,6 @@
       "AggregateRoot": {
          "@id": "AggregateRoot"
       },
-      "Assignable": {
-         "@id": "Assignable"
-      },
       "CommitMarker": {
          "@id": "CommitMarker"
       },
@@ -279,20 +244,8 @@
       "KeyDuplicate": {
          "@id": "KeyDuplicate"
       },
-      "MemberList": {
-         "@id": "MemberList"
-      },
       "PendingLoad": {
          "@id": "PendingLoad"
-      },
-      "PrefixDeclaration": {
-         "@id": "PrefixDeclaration"
-      },
-      "PrefixEntry": {
-         "@id": "PrefixEntry"
-      },
-      "PrefixList": {
-         "@id": "PrefixList"
       },
       "Principal": {
          "@id": "prov:Agent"

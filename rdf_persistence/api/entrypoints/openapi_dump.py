@@ -47,7 +47,7 @@ def main(argv: Sequence[str] | None = None) -> int:
     importlib.invalidate_caches()
     try:
         module = importlib.import_module(module_name)
-    except Exception as error:  # noqa: BLE001  a module body may fail on anything (a store unreachable)
+    except Exception as error:  # noqa: BLE001 -- a module body may fail on anything (a store unreachable)
         return _fail(f"cannot import {module_name}: {error}")
     if not hasattr(module, attribute):
         return _fail(f"{module_name} has no attribute {attribute}")

@@ -15,7 +15,7 @@ from contextlib import contextmanager
 from copy import deepcopy
 from typing import Any
 
-from hbreader import Pathilizer  # type: ignore[import-untyped]  # LinkML's dependency, untyped
+from hbreader import Pathilizer  # type: ignore[import-untyped]  # -- LinkML's dependency, untyped
 from linkml_runtime.linkml_model.meta import SchemaDefinition
 from linkml_runtime.utils import schemaview
 

@@ -3,7 +3,7 @@ name: rp_collaboration_services
 title: RDF persistence collaboration services module
 description: >-
   The served technical models of the `collaboration` theme: what the service answers about the
-  aggregates that point at a resource and about the members of a collection. The HTTP service serves
+  aggregates that point at a resource and about an aggregate's history. The HTTP service serves
   them, so the toolkit's OpenAPI document and TypeScript types describe them; they are generated into
   their own package, so an application's models do not carry them (technical-models DEC-3, DEC-7;
   thematic-structure PD-2).
@@ -15,7 +15,6 @@ default_range: string
 imports:
   - linkml:types
   - rdf_persistence/model/rp_core
-  - rdf_persistence/model/rp_prefixes
   - rdf_persistence/model/rp_provenance
 annotations:
   module_kind: technical
@@ -56,19 +55,6 @@ classes:
         inlined_as_list: true
       hidden_count:
         required: true
-  MemberList:
-    title: Member list
-    description: >-
-      The members of a collection that the caller may read, and the number of members left out because
-      the caller may not read them.
-    class_uri: rp:MemberList
-    slots:
-      - member_iris
-      - hidden_count
-      - by_rule_iris
-    slot_usage:
-      hidden_count:
-        required: true
   History:
     title: History
     description: >-
@@ -83,64 +69,16 @@ classes:
     slot_usage:
       history_activities:
         required: true
-  PrefixEntry:
-    title: Prefix entry
-    description: >-
-      One prefix declaration of the tenant as the service answers it: its IRI, its id in its path
-      (where a client replaces or deletes it), the prefix, the namespace and the version to send back
-      in If-Match (tenant-prefix-registry D-2).
-    class_uri: rp:PrefixEntry
-    slots:
-      - id
-      - prefix_id
-      - prefix_name
-      - namespace_iri
-      - version
-    slot_usage:
-      id:
-        required: true
-      prefix_id:
-        required: true
-      prefix_name:
-        required: true
-      namespace_iri:
-        required: true
-      version:
-        required: true
-  PrefixList:
-    title: Prefix list
-    description: The prefix declarations of the tenant, ordered by prefix.
-    class_uri: rp:PrefixList
-    slots:
-      - entries
-    slot_usage:
-      entries:
-        required: true
-  Assignable:
-    title: Assignable
-    description: >-
-      A principal who may be assigned in a tenant, with the sorted names of its roles on the tenant;
-      empty for a principal that holds none by role.
-    class_uri: rp:Assignable
-    slots:
-      - assignable_principal
-      - assignable_roles
-    slot_usage:
-      assignable_principal:
-        required: true
 
 slots:
-  assignable_principal:
-    title: Assignable principal
-    description: The IRI of the principal who may be assigned.
-    slot_uri: rp:assignablePrincipal
-    range: string
-  assignable_roles:
-    title: Assignable roles
-    description: The sorted names of the roles the principal holds on the tenant.
-    slot_uri: rp:assignableRole
-    range: string
-    multivalued: true
+  # also declared, identically, by rp_reference_collections_services: importing it would re-bind
+  # MemberList in this module (D-13)
+  hidden_count:
+    title: Hidden count
+    description: The number of referrers or members the caller may not read, so are not listed.
+    slot_uri: rp:hiddenCount
+    range: integer
+    minimum_value: 0
   referrer:
     title: Referrer
     description: The IRI of the aggregate that holds the reference.
@@ -199,39 +137,9 @@ slots:
     slot_uri: rp:historyNextOffset
     range: integer
     minimum_value: 1
-  hidden_count:
-    title: Hidden count
-    description: The number of referrers or members the caller may not read, so are not listed.
-    slot_uri: rp:hiddenCount
-    range: integer
-    minimum_value: 0
   more_count:
     title: More count
     description: The number of referrers the caller may read but the answer does not name, past the limit.
     slot_uri: rp:moreCount
     range: integer
     minimum_value: 0
-  member_iris:
-    title: Member IRIs
-    description: The IRIs of the members of a collection.
-    slot_uri: rp:memberIri
-    range: uri
-    multivalued: true
-  by_rule_iris:
-    title: By-rule IRIs
-    description: Of the listed IRIs, those held by a rule only, not named.
-    slot_uri: rp:byRuleIri
-    range: uri
-    multivalued: true
-  prefix_id:
-    title: Prefix id
-    description: The id of the declaration in its path.
-    slot_uri: rp:prefixId
-    range: string
-  entries:
-    title: Entries
-    description: The prefix entries of a tenant.
-    slot_uri: rp:prefixEntry
-    range: PrefixEntry
-    multivalued: true
-    inlined_as_list: true

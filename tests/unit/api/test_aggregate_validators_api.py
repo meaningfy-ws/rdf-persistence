@@ -14,8 +14,8 @@ from rdf_persistence.collaboration.services.rule_types import (
     AggregateValidator,
     DeleteValidator,
 )
-from rdf_persistence.collaboration.services.workflow_states import state_iri
-from rdf_persistence.collaboration.services.workflows import load_workflow
+from rdf_persistence.workflow.services.workflow_states import state_iri
+from rdf_persistence.workflow.services.workflows import load_workflow
 from tests.fixtures.library.domain.generated.books import Shelf
 from tests.scene import PROBLEMS, Scene, ban_reading, problem_of
 from tests.toy import REVIEW_WORKFLOW, toy_mapper

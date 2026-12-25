@@ -7,10 +7,19 @@ from tests.generator.theme_map import THEME_OF_ROOT
 pytestmark = pytest.mark.spec("rp-developer-checks", confidence="low")
 
 # The root stems of the domain targets of ``[tool.rp-generate]`` in ``pyproject.toml``, written down.
-DOMAIN_ROOTS = {"rp", "rp_tenancy", "rp_provenance", "rp_files", "rp_collaboration"}
+DOMAIN_ROOTS = {
+    "rp",
+    "rp_tenancy",
+    "rp_provenance",
+    "rp_files",
+    "rp_discussion",
+    "rp_workflow",
+    "rp_prefixes",
+    "rp_collections",
+}
 
 
-def test_the_theme_map_names_the_five_domain_roots_of_the_targets() -> None:
+def test_the_theme_map_names_the_eight_domain_roots_of_the_targets() -> None:
     """Only the targets whose package ends in ``.domain.generated`` are themes."""
     assert set(THEME_OF_ROOT) == DOMAIN_ROOTS, "one theme per domain target, no other target"
 

@@ -11,7 +11,7 @@ the query does not name. The parse error's own text is never passed on.
 The walk is iterative: a deeply nested query must not raise ``RecursionError`` here.
 """
 
-from typing import Literal
+from typing import Any, Literal
 
 from rdflib import XSD, URIRef, Variable
 from rdflib.paths import (
@@ -179,7 +179,7 @@ _CASTS = frozenset(
 _LEAVES = (str, int, set, type(None))
 
 
-def _path_parts(path: Path) -> list:
+def _path_parts(path: Path) -> list[object]:
     """The paths and IRIs one step inside a path."""
     match path:
         case SequencePath() | AlternativePath() | NegatedPath():
@@ -213,7 +213,7 @@ def _check_predicate(predicate: object, served: frozenset[str], note: Note) -> N
         note(15, _UNREADABLE)
 
 
-def _inspect_triples(entries: list, served: frozenset[str], note: Note) -> None:
+def _inspect_triples(entries: list[Any], served: frozenset[str], note: Note) -> None:
     """Rows 5, 7 and 15 for the predicates of (s, p, o) triples, or of untranslated runs of s, p, o, s, p, o."""
     for entry in entries:
         if len(entry) % 3:
@@ -222,7 +222,7 @@ def _inspect_triples(entries: list, served: frozenset[str], note: Note) -> None:
             _check_predicate(predicate, served, note)
 
 
-def _inspect_path(path: Path, served: frozenset[str], note: Note) -> list:
+def _inspect_path(path: Path, served: frozenset[str], note: Note) -> list[object]:
     """Rows 6, 7, 9 and 15 for one path node; the nodes one step inside it."""
     if isinstance(path, NegatedPath):
         note(6, "a negated property set is not run")
@@ -246,7 +246,7 @@ def _check_listed(node: CompValue, note: Note) -> None:
         note(15, _UNREADABLE)
 
 
-def _inspect_node(node: CompValue, served: frozenset[str], note: Note) -> list:
+def _inspect_node(node: CompValue, served: frozenset[str], note: Note) -> list[object]:
     """The rows one algebra node breaks; the values the walk goes on to."""
     _check_listed(node, note)
     if _TRIPLES in node:
@@ -256,7 +256,7 @@ def _inspect_node(node: CompValue, served: frozenset[str], note: Note) -> list:
     return [v for key, v in (*node.items(), *vars(node).items()) if key not in skipped]
 
 
-def _inspect(node: object, served: frozenset[str], note: Note) -> list:
+def _inspect(node: object, served: frozenset[str], note: Note) -> list[object]:
     """The rows one value of the algebra breaks, and the values inside it."""
     if isinstance(node, Path):
         return _inspect_path(node, served, note)
@@ -285,14 +285,14 @@ def check_client_query(text: str, *, served_predicates: frozenset[str]) -> tuple
     written = write_query(text, note)
     try:
         algebra = prepare_query(written).algebra
-    except Exception:  # noqa: BLE001 - rdflib raises parse errors, translation errors and RecursionError alike
+    except Exception:  # noqa: BLE001 -- rdflib raises parse errors, translation errors and RecursionError alike
         raise QueryRefused(NOT_A_QUERY) from None
 
     if algebra.name == _DESCRIBE:
         note(2, "DESCRIBE is not run; use CONSTRUCT")
     if algebra.datasetClause:
         note(3, "the service names the dataset; remove FROM and FROM NAMED")
-    stack: list = [algebra]
+    stack: list[object] = [algebra]
     while stack:
         stack.extend(_inspect(stack.pop(), served_predicates, note))
     if found:

@@ -51,7 +51,6 @@ from rdf_persistence.collaboration.services.rule_types import (
     DeleteValidator,
     WriteTransformer,
 )
-from rdf_persistence.collaboration.services.workflows import Workflows
 from rdf_persistence.core.domain.generated.rp_core import Principal
 from rdf_persistence.core.domain.media import JSON
 from rdf_persistence.events.adapters.generated.rp_events_adapters import EventEnvelope
@@ -71,6 +70,7 @@ from rdf_persistence.tenancy.services.generated.rp_tenancy_services import (
     TenantSummary,
 )
 from rdf_persistence.tenancy.services.tenancy import GrantValidator, RootValidator
+from rdf_persistence.workflow.services.workflows import Workflows
 
 log = logging.getLogger(__name__)
 

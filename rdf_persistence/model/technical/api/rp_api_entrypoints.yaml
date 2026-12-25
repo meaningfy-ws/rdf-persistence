@@ -6,9 +6,9 @@ description: >-
   below it owns: the request bodies of the tenant routes, the answer of an access check and the
   problem details (the caller a token verifier returns is in the `access` theme's schema, the tenant
   dump and summary in the `tenancy` theme's, the event envelope in the `events` theme's, the
-  referrers and members in the `collaboration` theme's). They are generated into their own package,
-  so an application's models do not carry them (technical-models DEC-3, DEC-7; thematic-structure
-  PD-2).
+  referrers in the `collaboration` theme's, the members of a collection in the
+  `reference_collections` theme's). They are generated into their own package, so an application's
+  models do not carry them (technical-models DEC-3, DEC-7; thematic-structure PD-2).
 prefixes:
   rp: https://meaningfy.ws/ns/rdf-persistence#
   linkml: https://w3id.org/linkml/

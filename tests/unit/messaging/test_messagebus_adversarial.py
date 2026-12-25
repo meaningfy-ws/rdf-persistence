@@ -15,7 +15,6 @@ import pytest
 from rdflib import RDF, URIRef
 
 from rdf_persistence import bootstrap
-from rdf_persistence.collaboration.domain.generated.rp_workflow import Transition
 from rdf_persistence.core.domain.exceptions import (
     Conflict,
     InvalidBody,
@@ -35,6 +34,7 @@ from rdf_persistence.tenancy.services.tenancy import Tenancy
 from rdf_persistence.tenancy.services.tenant_sessions import TenantSessionOptions
 from rdf_persistence.testkit import FakeStore, RecordingObserver
 from rdf_persistence.testkit.fakes import FAKE_DATABASE
+from rdf_persistence.workflow.domain.generated.rp_workflow import Transition
 from tests.fixtures.library.domain.generated.books import Book
 from tests.fixtures.library.domain.generated.library import Library
 from tests.fixtures.library.domain.generated.library_access import LibraryAccess

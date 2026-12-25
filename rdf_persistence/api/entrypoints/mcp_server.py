@@ -53,7 +53,7 @@ def install_mcp(app: FastAPI, kit: ServiceKit, *, verifier: TokenVerifier) -> No
         InvalidIri: ``verifier`` mints principals by another template than the kit's.
     """
     try:
-        import mcp  # noqa: F401
+        import mcp  # noqa: F401 -- imported only to check the extra is installed
     except ImportError as error:
         raise ImportError(MISSING_EXTRA) from error
     _require_fit(app, kit, verifier)

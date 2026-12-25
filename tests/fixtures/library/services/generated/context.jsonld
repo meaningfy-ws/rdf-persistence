@@ -92,13 +92,6 @@
       "assignable": {
          "@id": "rp:assignable"
       },
-      "assignable_principal": {
-         "@id": "rp:assignablePrincipal"
-      },
-      "assignable_roles": {
-         "@container": "@set",
-         "@id": "rp:assignableRole"
-      },
       "assigned_principals": {
          "@type": "@id",
          "@container": "@set",
@@ -148,11 +141,6 @@
       },
       "by_rule": {
          "@id": "rp:byRule"
-      },
-      "by_rule_iris": {
-         "@type": "@id",
-         "@container": "@set",
-         "@id": "rp:byRuleIri"
       },
       "caller_access": {
          "@type": "@id",
@@ -343,11 +331,6 @@
       },
       "entity_version": {
          "@id": "rp:entityVersion"
-      },
-      "entries": {
-         "@type": "@id",
-         "@container": "@set",
-         "@id": "rp:prefixEntry"
       },
       "exact_text": {
          "@id": "oa:exact"
@@ -548,6 +531,11 @@
          "@container": "@set",
          "@id": "rp:joinSource"
       },
+      "join_structure": {
+         "@type": "@id",
+         "@container": "@set",
+         "@id": "rp:joinStructure"
+      },
       "key_counts_absent": {
          "@id": "rp:keyCountsAbsent"
       },
@@ -624,11 +612,6 @@
       },
       "match_text": {
          "@id": "rp:matchText"
-      },
-      "member_iris": {
-         "@type": "@id",
-         "@container": "@set",
-         "@id": "rp:memberIri"
       },
       "authorization_servers": {
          "@type": "@id",
@@ -804,9 +787,6 @@
       "pointer_optional": {
          "@id": "rp:pointerOptional"
       },
-      "prefix_id": {
-         "@id": "rp:prefixId"
-      },
       "prefix_name": {
          "@id": "rp:prefixName"
       },
@@ -941,6 +921,16 @@
          "@type": "@id",
          "@id": "rp:rowPredicate"
       },
+      "rule_conditions": {
+         "@type": "@id",
+         "@container": "@set",
+         "@id": "rp:ruleCondition"
+      },
+      "rule_targets": {
+         "@type": "@id",
+         "@container": "@set",
+         "@id": "rp:ruleTarget"
+      },
       "search_language": {
          "@id": "rp:searchLanguage"
       },
@@ -974,6 +964,9 @@
       "source_graph": {
          "@type": "@id",
          "@id": "rp:sourceGraph"
+      },
+      "source_names": {
+         "@id": "rp:sourceNames"
       },
       "start_position": {
          "@id": "oa:start"
@@ -1133,9 +1126,6 @@
       },
       "Any": {
          "@id": "linkml:Any"
-      },
-      "Assignable": {
-         "@id": "rp:Assignable"
       },
       "AssignablePage": {
          "@id": "rp:AssignablePage"
@@ -1304,9 +1294,6 @@
       "MemberJoin": {
          "@id": "rp:MemberJoin"
       },
-      "MemberList": {
-         "@id": "rp:MemberList"
-      },
       "MemberPage": {
          "@id": "rp:MemberPage"
       },
@@ -1348,12 +1335,6 @@
       },
       "PrefixDeclarationBody": {
          "@id": "rp:PrefixDeclarationBody"
-      },
-      "PrefixEntry": {
-         "@id": "rp:PrefixEntry"
-      },
-      "PrefixList": {
-         "@id": "rp:PrefixList"
       },
       "PrefixProblem": {
          "@id": "rp:PrefixProblem"

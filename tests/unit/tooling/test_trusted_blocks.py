@@ -1,7 +1,7 @@
 """Only the toolkit's verbs and the bus open a ``trusted`` block (enforcement-in-the-core D-6).
 
 A ``.trusted(`` call anywhere else would let code skip the caller's guard, and so would an import of
-``trusted`` or ``trusted_transaction`` from ``collaboration/services/toolkit_writes.py``, which wraps
+``trusted`` or ``trusted_transaction`` from ``persistence/services/toolkit_writes.py``, which wraps
 the call. The definition in ``access/services/guard.py`` is a ``def``, not a call, so it is not counted.
 """
 
@@ -17,11 +17,12 @@ REPO = Path(__file__).resolve().parents[3]
 PACKAGE = REPO / "rdf_persistence"
 ALLOWED = (
     "access/services/guard.py",
-    "collaboration/services/toolkit_writes.py",
-    "collaboration/services/assignments.py",
-    "collaboration/services/discussion.py",
-    "collaboration/services/collection_reads.py",
-    "collaboration/services/transitions.py",
+    "persistence/services/toolkit_writes.py",
+    "workflow/services/assignments.py",
+    "discussion/services/discussion.py",
+    "reference_collections/services/collection_reads.py",
+    "reference_collections/services/member_sources.py",  # the deep walk of the collections (D-2)
+    "workflow/services/transitions.py",
     "collaboration/services/write_guards.py",
     "messaging/services/messagebus.py",
     "persistence/services/commit_request.py",
@@ -103,46 +104,46 @@ def test_the_package_opens_a_trusted_block_only_in_the_verbs_and_the_bus() -> No
             "getattr(guard, 'trusted')('x')\n",
             ["pkg/api/entrypoints/x.py:1"],
         ),
-        ("collaboration/services/discussion.py", "t = guard.trusted\n", []),
+        ("discussion/services/discussion.py", "t = guard.trusted\n", []),
         ("messaging/services/messagebus.py", "guard.trusted('observe')\n", []),
         (
             "api/entrypoints/y.py",
-            "from rdf_persistence.collaboration.services.toolkit_writes import (\n    mint_iri,\n    trusted,\n)\n",
+            "from rdf_persistence.persistence.services.toolkit_writes import (\n    mint_iri,\n    trusted,\n)\n",
             ["pkg/api/entrypoints/y.py:1"],
         ),
         (
             "api/entrypoints/y.py",
-            "import rdf_persistence.collaboration.services.toolkit_writes as writes\n",
+            "import rdf_persistence.persistence.services.toolkit_writes as writes\n",
             ["pkg/api/entrypoints/y.py:1"],
         ),
         (
             "api/entrypoints/y.py",
-            "from rdf_persistence.collaboration.services import toolkit_writes\n",
+            "from rdf_persistence.persistence.services import toolkit_writes\n",
             ["pkg/api/entrypoints/y.py:1"],
         ),
         (
             "api/entrypoints/y.py",
-            "from rdf_persistence.collaboration.services.toolkit_writes import mint_iri\n",
+            "from rdf_persistence.persistence.services.toolkit_writes import mint_iri\n",
             [],
         ),
         (
-            "collaboration/services/discussion.py",
-            "from rdf_persistence.collaboration.services.toolkit_writes import trusted_transaction\n",
+            "discussion/services/discussion.py",
+            "from rdf_persistence.persistence.services.toolkit_writes import trusted_transaction\n",
             [],
         ),
         (
             "messaging/services/messagebus.py",
-            "from rdf_persistence.collaboration.services.toolkit_writes import trusted\n",
+            "from rdf_persistence.persistence.services.toolkit_writes import trusted\n",
             [],
         ),
         (
             "api/entrypoints/y.py",
-            "from rdf_persistence.collaboration.services.toolkit_writes import in_system_reach\n",
+            "from rdf_persistence.persistence.services.toolkit_writes import in_system_reach\n",
             ["pkg/api/entrypoints/y.py:1"],
         ),
         (
             "collaboration/services/write_guards.py",
-            "from rdf_persistence.collaboration.services.toolkit_writes import in_system_reach\n",
+            "from rdf_persistence.persistence.services.toolkit_writes import in_system_reach\n",
             [],
         ),
         (
@@ -194,3 +195,24 @@ def test_the_check_names_a_planted_call_and_spares_the_rest(
     hits = trusted_calls(tmp_path / "pkg")
 
     assert hits == expected, f"found {hits} for {file}, expected {expected}"
+
+
+@pytest.mark.parametrize(
+    ("file", "text"),
+    [
+        ("persistence/services/x.py", "from .toolkit_writes import trusted\n"),
+        ("persistence/services/x.py", "from . import toolkit_writes as w\n"),
+        ("events/services/x.py", "from ...persistence.services.toolkit_writes import *\n"),
+    ],
+    ids=["relative-sibling-name", "relative-sibling-module", "relative-star"],
+)
+def test_a_relative_import_of_the_moved_helpers_is_named(
+    tmp_path: Path, file: str, text: str
+) -> None:
+    planted = tmp_path / "pkg" / file
+    planted.parent.mkdir(parents=True)
+    planted.write_text(text, encoding="utf-8")
+
+    hits = trusted_calls(tmp_path / "pkg")
+
+    assert hits == [f"pkg/{file}:1"], f"{text!r} opens a block unseen: {hits}"

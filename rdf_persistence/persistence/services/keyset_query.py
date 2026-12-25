@@ -23,20 +23,23 @@ from rdf_persistence.persistence.services.listing_query import MATCHING
 # The matches up to a position: those the keyset filter leaves out.
 BEFORE = " UNION { SELECT (COUNT(DISTINCT ?root) AS ?before) WHERE { %(keyed)s $before } }"
 # Each root with the text it is ordered by, the root's own text last (D-10, D-12).
-KEYED_BY_IRI = MATCHING + " BIND (STR(?root) AS ?root_key)"
+KEYED_BY_IRI = (
+    MATCHING
+    + " BIND (STR(?root) AS ?root_key)"  # nosemgrep: mfy-sparql-built-from-strings -- the constant MATCHING and a literal; no value enters here
+)
 # By a slot: an IRI or a language string sorts by its text, as SPARQL's `<` is no order on them (D-10).
 # One key per root, the smallest over all its matching graphs, so a page limits roots, not graphs.
 KEYED_BY_SLOT = (
-    "{ SELECT ?root "
-    "(MIN(?text) AS ?key) "
+    "{ SELECT ?root "  # nosemgrep: mfy-sparql-built-from-strings -- a literal joined with the constant MATCHING and literals
+    "(MIN(?text) AS ?key) "  # nosemgrep: mfy-sparql-built-from-strings -- a literal; nothing is interpolated
     "WHERE { "
     + MATCHING
-    + " $sort_value"
-    # A BIND over no value leaves ?text unbound on every store; inside the aggregate the same
+    + " $sort_value"  # nosemgrep: mfy-sparql-built-from-strings -- a literal; $sort_value is a fragment() whose predicate goes through term()
+    # A BIND over no value leaves the text unbound on every store; inside the aggregate the same
     # error would be a bound error-text literal in rdflib (D-43).
-    + ' BIND (IF(isIRI(?value), STR(?value), IF(LANG(?value) != "", STR(?value), ?value)) AS ?text) }'
+    + ' BIND (IF(isIRI(?value), STR(?value), IF(LANG(?value) != "", STR(?value), ?value)) AS ?text) }'  # nosemgrep: mfy-sparql-built-from-strings -- a literal; nothing is interpolated
     # With no match the engine still answers one group with no root, which would join every graph.
-    + " GROUP BY ?root HAVING (BOUND(?root)) } BIND (STR(?root) AS ?root_key)"
+    + " GROUP BY ?root HAVING (BOUND(?root)) } BIND (STR(?root) AS ?root_key)"  # nosemgrep: mfy-sparql-built-from-strings -- a literal; nothing is interpolated
 )
 # A keyset page: the roots past the position, in order, one more than a page to know whether more follow.
 # One row per root, without its graphs: a root in two matching graphs fills one place of the page.

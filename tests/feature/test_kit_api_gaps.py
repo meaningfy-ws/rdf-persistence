@@ -29,8 +29,8 @@ from rdf_persistence import (
 )
 from rdf_persistence.api import Authorised, ServiceKit
 from rdf_persistence.collaboration.services.rule_types import AggregateReader
-from rdf_persistence.collaboration.services.workflow_states import state_iri
 from rdf_persistence.schema.services.schema import load_schema
+from rdf_persistence.workflow.services.workflow_states import state_iri
 from tests.fixtures.library.domain import generated
 from tests.fixtures.library.domain.generated.books import Book
 from tests.scene import Scene, ada_and_mia_are_members, ban_reading, use_roles

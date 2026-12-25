@@ -58,7 +58,7 @@ class Documents:
             self._scope, self._classes, self._plain, self._settler, self._renderer
         )
         # public attributes, as before: the face test reads the class, where a property would show
-        self.context: dict = self._scope.context
+        self.context: dict[str, Any] = self._scope.context
         self.shapes = self._scope.shapes
 
     @cached_property
@@ -127,11 +127,11 @@ class Documents:
         *,
         creating: bool,
         tenant: str,
-    ) -> dict:
+    ) -> dict[str, Any]:
         """The plain JSON body that the JSON-LD body ``data`` stands for (DEC-7)."""
         return await self._parser.framed_body(data, cls, iri, creating=creating, tenant=tenant)
 
-    def body_class(self, body: dict, cls: ClassDefinition) -> ClassDefinition:
+    def body_class(self, body: dict[str, Any], cls: ClassDefinition) -> ClassDefinition:
         """The class ``body`` says it is, ``cls`` or a subclass of it; ``cls`` when it names none."""
         return self._plain.body_class(body, cls)
 
@@ -139,11 +139,11 @@ class Documents:
         """The JSON names of the slots of ``cls`` a client writes: all but the ``internal`` and ``toolkit_filled`` ones."""
         return self._plain.field_names(cls)
 
-    def plain_body(self, data: bytes) -> dict:
+    def plain_body(self, data: bytes) -> dict[str, Any]:
         """The JSON object ``data`` holds, within the bound on objects and values."""
         return self._plain.plain_body(data)
 
-    def expand(self, body: dict, cls: ClassDefinition) -> Graph:
+    def expand(self, body: dict[str, Any], cls: ClassDefinition) -> Graph:
         """The triples of a plain JSON ``body`` of class ``cls``, as the router reads a JSON request."""
         return self._plain.expand(body, cls)
 
@@ -176,7 +176,7 @@ class Documents:
         """Raise unless the aggregate ``triples`` can be served as ``media_type``; a write calls it before it stores."""
         Renderer.require_form(triples, media_type)
 
-    def frame(self, graph: Graph, cls: ClassDefinition) -> dict:
+    def frame(self, graph: Graph, cls: ClassDefinition) -> dict[str, Any]:
         """The aggregate of class ``cls`` in ``graph``, framed with the generated frame and compacted with the generated context."""
         return self._renderer.frame(graph, cls)
 

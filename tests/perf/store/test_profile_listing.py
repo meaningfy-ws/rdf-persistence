@@ -5,6 +5,8 @@ rule. The books are imported as quads (the ``serve`` form); the timed operation 
 summaries. Run one file at a time with ``-s``; the lead takes the large sizes.
 """
 
+import time
+
 import pytest
 from rdflib import RDF, Graph, URIRef
 from rdflib import Literal as Lit
@@ -53,9 +55,11 @@ def shelf_entry(
     return entry
 
 
-async def shelved(store: FusekiStore, toy, held: int, shape: str) -> tuple[Served, str]:
+async def shelved(
+    store: FusekiStore, toy, held: int, shape: str, sub_shelves: int = SUB_SHELVES
+) -> tuple[Served, str]:
     """A tenant of ``2 * held`` books and one shelf that holds the first ``held`` of them: by name
-    (``named``), through ``SUB_SHELVES`` sub-shelves (``deep``) or by its rule (``ruled``)."""
+    (``named``), through ``sub_shelves`` sub-shelves (``deep``) or by its rule (``ruled``)."""
     service, http = toy
     headers = service.bearer(ADA)
     made = await http.post("/libraries", json=TENANT_BODY, headers=headers)
@@ -70,10 +74,10 @@ async def shelved(store: FusekiStore, toy, held: int, shape: str) -> tuple[Serve
             book.graph.add((book.root, GENRE, POETRY))
     else:
         if shape == "deep":
-            size = held // SUB_SHELVES
+            size = held // sub_shelves
             shelves = [
                 shelf_entry(service, iri, len(catalogue) + k, members[k * size : (k + 1) * size])
-                for k in range(SUB_SHELVES)
+                for k in range(sub_shelves)
             ]
             members = [sub.root for sub in shelves]
         number = len(catalogue) + len(shelves)
@@ -116,8 +120,10 @@ async def measure(
     return timing.median
 
 
-async def budgeted(store: FusekiStore, toy, held: int, filter_name: str, record_property) -> None:
-    median = await measure(store, toy, held, filter_name, record_property)
+async def budgeted(
+    store: FusekiStore, toy, held: int, filter_name: str, record_property, shape: str = "named"
+) -> None:
+    median = await measure(store, toy, held, filter_name, record_property, shape)
     if held <= BUDGETED:
         assert median <= PAGE_MEDIAN_MS, f"median {median:.0f} ms of a page at {held}"
 
@@ -138,7 +144,51 @@ async def test_an_excluded_page(store: FusekiStore, toy, held: int, record_prope
 
 @pytest.mark.slow
 @pytest.mark.timeout(600)
+@pytest.mark.parametrize("held", SIZES)
 @pytest.mark.parametrize("shape", ["deep", "ruled"])
-async def test_a_deep_or_ruled_held_page(store: FusekiStore, toy, shape: str, record_property):
-    """The before figures of stage 4: no budget yet (task 4.8 gives them one)."""
-    await measure(store, toy, BUDGETED, "held_by", record_property, shape)
+async def test_a_deep_or_ruled_held_page(
+    store: FusekiStore, toy, shape: str, held: int, record_property
+):
+    await budgeted(store, toy, held, "held_by", record_property, shape)
+
+
+MANY_SUB_SHELVES, BOOKS_EACH = 1_000, 10
+
+
+@pytest.mark.slow
+@pytest.mark.timeout(600)
+async def test_a_deep_page_of_a_thousand_sub_shelves(store: FusekiStore, toy, monkeypatch):
+    """RISK-7: the time, store requests and query length of one page; reported, nothing asserted."""
+    held = MANY_SUB_SHELVES * BOOKS_EACH
+    served, shelf = await shelved(store, toy, held, "deep", MANY_SUB_SHELVES)
+    sent: list[int] = []  # the body length of each request to the store
+    failures: list[str] = []
+    send = store._send
+
+    async def counted(*args, **kwargs):
+        sent.append(len(kwargs.get("content") or b""))
+        begun = time.perf_counter()
+        try:
+            return await send(*args, **kwargs)
+        except Exception as error:
+            failures.append(
+                f"after {time.perf_counter() - begun:.3f}s of a {sent[-1]} byte request: "
+                f"{error!r} from {error.__cause__!r}"
+            )
+            raise
+
+    monkeypatch.setattr(store, "_send", counted)
+    started = time.perf_counter()
+    answer = await served.http.get(
+        f"{served.tenant}/books",
+        params={"held_by": shelf, "deep": "true", "fields": "", "limit": PAGE},
+        headers=served.headers,
+    )
+    seconds = time.perf_counter() - started
+    body = answer.json()
+    print(
+        f"RISK-7 sub_shelves={MANY_SUB_SHELVES} books_each={BOOKS_EACH} "
+        f"status={answer.status_code} total={body.get('total')} items={len(body.get('items', []))} "
+        f"seconds={seconds:.3f} requests={len(sent)} longest_query_bytes={max(sent, default=0)} "
+        f"all_query_bytes={sum(sent)} failures={failures}"
+    )

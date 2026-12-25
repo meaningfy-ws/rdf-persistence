@@ -13,6 +13,10 @@ class AgentCeilings:
     def __init__(self, ceilings: Mapping[str, set[Action]]) -> None:
         self._ceilings = ceilings
 
+    def ceiling_of(self, agent: str) -> frozenset[Action]:
+        """The actions the policy lists for ``agent``; none for an agent it does not name."""
+        return frozenset(self._ceilings.get(agent, ()))
+
     def allows(self, caller: VerifiedCaller, action: Action) -> bool:
         """True without an agent; else when the agent is named and its ceiling allows ``action``."""
         if caller.agent is None:

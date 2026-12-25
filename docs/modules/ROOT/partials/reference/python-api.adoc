@@ -52,14 +52,10 @@ decide_tenant_creation(caller: VerifiedCaller, creator_roles: Sequence[str]) -> 
 may(caller: VerifiedCaller, access: CallerAccess, target_iri: str, action: Action, *, relations: frozenset[RelationCondition] = frozenset()) -> bool
 # ``AccessRules.allowed_actions`` less the actions the agent's ceiling forbids.
 allowed_actions(caller: VerifiedCaller, access: CallerAccess, target_iri: str, *, relations: frozenset[RelationCondition] = frozenset()) -> list[Action]
-# The roles ``caller`` holds on ``target_iri`` (``AccessRules.roles``); an agent's ceiling removes none.
-roles(caller: VerifiedCaller, access: CallerAccess, target_iri: str, *, relations: frozenset[RelationCondition] = frozenset()) -> set[str]
 # ``AccessRules.prohibits``: a Prohibition is the user's, so an agent's ceiling changes nothing.
 prohibits(caller: VerifiedCaller, access: CallerAccess, target_iri: str, action: Action) -> bool
 # Whether the tenant is readable by ``caller`` and which aggregate graphs a Prohibition hides.
 visible_graphs(caller: VerifiedCaller, access: CallerAccess) -> Visibility
-# True when a grant of ``caller`` in scope of ``target_iri`` names a role that requires a relation.
-holds_relation_role(caller: VerifiedCaller, access: CallerAccess, target_iri: str) -> bool
 # Raise unless the agent acting for ``caller``, if any, may take ``action`` (DD-18).
 within_ceiling(caller: VerifiedCaller, action: Action) -> None
 # False when no slot is protected, so a read can return at once; declared and unresolved raises ``InvalidRoleDefinition``.
@@ -78,6 +74,10 @@ hidden_predicates(caller: VerifiedCaller, access: CallerAccess, class_iri: str, 
 frozen_predicates(caller: VerifiedCaller, access: CallerAccess, class_iri: str, *, target_iri: str | None = None, relations: frozenset[RelationCondition] = frozenset()) -> frozenset[str]
 # The slots of ``cls`` the caller may read, or ``None`` when no slot is hidden (``SlotPolicy``, D-18).
 readable_slots(caller: VerifiedCaller, access: CallerAccess, cls: ClassDefinition, *, target_iri: str | None = None) -> frozenset[str] | None
+# The roles ``caller`` holds on ``target_iri`` (``AccessRules.roles``); an agent's ceiling removes none.
+roles(caller: VerifiedCaller, access: CallerAccess, target_iri: str, *, relations: frozenset[RelationCondition] = frozenset()) -> set[str]
+# True when a grant of ``caller`` in scope of ``target_iri`` names a role that requires a relation.
+holds_relation_role(caller: VerifiedCaller, access: CallerAccess, target_iri: str) -> bool
 ----
 
 ....
@@ -790,30 +790,6 @@ type alias
 AggregateValidator = Callable[[BaseModel | None, BaseModel, Principal, AggregateReader], Awaitable[None] | None]
 ----
 
-[#api-Anchor]
-==== Anchor
-
-class
-
-The metamodel class: xref:reference/models.adoc#rp_Anchor[]
-
-
-....
-The part of the target a comment is about, and the text it selects there.
-....
-
-[#api-Assignment]
-==== Assignment
-
-class
-
-The metamodel class: xref:reference/models.adoc#rp_Assignment[]
-
-
-....
-One change of the assignees of an aggregate, as an activity: which aggregate it used, which principals it added and which it removed, when and by whom. The toolkit stores it as the activity of the commit that changes the assignees, in the provenance graph, and keeps it when the aggregate is deleted. The payload slots belong to the command only: the stored record has none of them.
-....
-
 [#api-Collaboration]
 ==== Collaboration
 
@@ -839,7 +815,7 @@ Collaboration(
 .Methods
 [source,python]
 ----
-# The session this collaboration writes through, for the message bus, which gives it to handlers and observers.
+# The session written through, for the message bus; it checks no access (full reach).
 session  (property)
 # The IRI of the tenant this collaboration was opened for.
 tenant  (property)
@@ -885,18 +861,6 @@ delete_cascade(collection: str, if_version: str) -> None
 What a caller may ask of a tenant beyond one aggregate at a time.
 ....
 
-[#api-Comment]
-==== Comment
-
-class
-
-The metamodel class: xref:reference/models.adoc#rp_Comment[]
-
-
-....
-A remark on an aggregate, or a reply to another remark. Each comment is an aggregate root of its own, whose target is always the aggregate it is about; a reply also names the comment it answers. The toolkit writes and reads it, since its audience limits who may see it. The session writes its author and time as the tracking of its graph.
-....
-
 [#api-delete_rules]
 ==== delete_rules
 
@@ -925,44 +889,6 @@ type alias
 ----
 DeleteValidator = Callable[[BaseModel, Principal, AggregateReader], Awaitable[None] | None]
 ----
-
-[#api-MemberList]
-==== MemberList
-
-class
-
-* `member_iris`: `list[str] | None`, none
-* `hidden_count`: `int`, required
-* `by_rule_iris`: `list[str] | None`, none
-
-
-....
-The members of a collection that the caller may read, and the number of members left out because the caller may not read them.
-....
-
-[#api-MembershipRule]
-==== MembershipRule
-
-class
-
-The metamodel class: xref:reference/models.adoc#rp_MembershipRule[]
-
-
-....
-The rule of a collection, a part of its graph with no identifier of its own. An aggregate belongs when it equals every equality; a rule with no equality means every aggregate of the member class.
-....
-
-[#api-Motivation]
-==== Motivation
-
-class
-
-The metamodel class: xref:reference/models.adoc#rp_Motivation[]
-
-
-....
-Why a comment was made.
-....
 
 [#api-open_schema_session]
 ==== open_schema_session
@@ -1002,82 +928,6 @@ write allowed. The schema's invariants still apply under a guard.
 
 Raises:
     ValueError: A name in ``without`` is unknown (see ``schema_invariants``); no session is opened.
-....
-
-[#api-PostComment]
-==== PostComment
-
-class
-
-The metamodel class: xref:reference/models.adoc#rp_PostComment[]
-
-
-....
-The activity of posting a comment on an aggregate: the aggregate it used, and a generation of the comment. The text, the audience and the references belong to the command only; the comment holds them, and the stored record has none of them.
-....
-
-[#api-PostReply]
-==== PostReply
-
-class
-
-The metamodel class: xref:reference/models.adoc#rp_PostReply[]
-
-
-....
-The activity of posting a reply to a comment: a post of a comment that also names the comment it answers.
-....
-
-[#api-PrefixDeclaration]
-==== PrefixDeclaration
-
-class
-
-The metamodel class: xref:reference/models.adoc#rp_PrefixDeclaration[]
-
-
-....
-One prefix of the tenant and the namespace it stands for. A prefix is declared at most once per tenant; several prefixes may share a namespace. The rules of form hold here, not on the slots, so a served request body that reuses the slots refuses nothing by pattern.
-....
-
-[#api-PrefixEntry]
-==== PrefixEntry
-
-class
-
-* `id`: `str`, required
-* `prefix_id`: `str`, required
-* `prefix_name`: `str`, required
-* `namespace_iri`: `str`, required
-* `version`: `str`, required
-
-
-....
-One prefix declaration of the tenant as the service answers it: its IRI, its id in its path (where a client replaces or deletes it), the prefix, the namespace and the version to send back in If-Match (tenant-prefix-registry D-2).
-....
-
-[#api-PrefixList]
-==== PrefixList
-
-class
-
-* `entries`: `list[PrefixEntry]`, required
-
-
-....
-The prefix declarations of the tenant, ordered by prefix.
-....
-
-[#api-ReferenceCollection]
-==== ReferenceCollection
-
-class
-
-The metamodel class: xref:reference/models.adoc#rp_ReferenceCollection[]
-
-
-....
-A mixin for an aggregate that collects other aggregates of one class: the members it names, and a rule that says which aggregates of that class belong. A collection of collections has the collection class as its member class.
 ....
 
 [#api-Referrer]
@@ -1134,173 +984,6 @@ The invariants of ``view``, less the fields named in ``without`` (each gives its
 Raises:
     ValueError: A name in ``without`` is not one of ``keys``, ``removals``, ``dependent_records``
         or ``dependence``.
-....
-
-[#api-Selector]
-==== Selector
-
-class
-
-The metamodel class: xref:reference/models.adoc#rp_Selector[]
-
-
-....
-How to find the selected text in the anchored part; a concrete selector says how.
-....
-
-[#api-SlotEquality]
-==== SlotEquality
-
-class
-
-The metamodel class: xref:reference/models.adoc#rp_SlotEquality[]
-
-
-....
-One condition of a membership rule, a slot of the member class and the value it must equal.
-....
-
-[#api-state_iri]
-==== state_iri
-
-function
-
-[source,python]
-----
-state_iri(workflow: Workflow, state: str) -> str
-----
-
-....
-The IRI of the state named ``state``: the workflow's identifier, a slash and the name.
-....
-
-[#api-state_name]
-==== state_name
-
-function
-
-[source,python]
-----
-state_name(workflow: Workflow, iri: str) -> str
-----
-
-....
-The name of the state with IRI ``iri``, the inverse of ``state_iri``.
-
-Raises:
-    ValueError: ``iri`` is not the IRI of a state of ``workflow``; the message names both.
-....
-
-[#api-TextPositionSelector]
-==== TextPositionSelector
-
-class
-
-The metamodel class: xref:reference/models.adoc#rp_TextPositionSelector[]
-
-
-....
-Selects text by its start and end offsets in the anchored property's value.
-....
-
-[#api-TextQuoteSelector]
-==== TextQuoteSelector
-
-class
-
-The metamodel class: xref:reference/models.adoc#rp_TextQuoteSelector[]
-
-
-....
-Selects text by quoting it, with the text just before and just after it to tell repeats apart.
-....
-
-[#api-Transition]
-==== Transition
-
-class
-
-The metamodel class: xref:reference/models.adoc#rp_Transition[]
-
-
-....
-One transition of an aggregate, as an activity: which aggregate it used, from which state to which, when, by whom and with which comment. The toolkit stores it as the activity of the commit that moves the aggregate, in the provenance graph, and keeps it when the aggregate is deleted. The payload slots belong to the command only: the stored record has none of them.
-....
-
-[#api-UnderWorkflow]
-==== UnderWorkflow
-
-class
-
-The metamodel class: xref:reference/models.adoc#rp_UnderWorkflow[]
-
-
-....
-A mixin for an aggregate root that follows a workflow, which its class names with the workflow annotation. It gives the root its current state, which only a transition changes, and, under an assignable workflow, its assignees, which only an assignment or a clearing transition changes.
-....
-
-[#api-Workflow]
-==== Workflow
-
-class
-
-The metamodel class: xref:reference/models.adoc#rp_Workflow[]
-
-
-....
-The definition of a workflow, read from a file when the service starts and never stored: its name, its states, the state an aggregate starts in and the transitions between states. Its identifier is the IRI of the scheme whose concepts are the states, and it must stay stable once aggregates have states.
-....
-
-[#api-Workflows]
-==== Workflows
-
-class
-
-[source,python]
-----
-Workflows(
-    definitions: Sequence[Workflow],
-    view: SchemaView,
-    rules: AccessRules,
-    *,
-    places: Sequence[str] = (),
-) -> None
-----
-.Methods
-[source,python]
-----
-# Check these workflows, built earlier, against ``view`` and ``rules``; read no file.
-require_consistent(view: SchemaView, rules: AccessRules) -> None
-# The workflows in the YAML files ``paths``; an error names the file it came from.
-from_files(paths: Sequence[Path], view: SchemaView, rules: AccessRules) -> Workflows
-# The workflow the schema class ``name`` follows, if any.
-for_class(name: str) -> Workflow | None
-# The workflows of the service, sorted by name.
-definitions() -> list[Workflow]
-# The ``(class name, workflow)`` pairs of the classes that follow a workflow, sorted by class name.
-followed() -> list[tuple[str, Workflow]]
-# The workflow the class with IRI ``class_iri`` follows, if any.
-for_iri(class_iri: str) -> Workflow | None
-# The triples to write for the root ``iri`` so that a plain write never changes its state or its assignees (PD-19, PD-32 item 1, workflow-assignees D-2).
-keep_state(session: Session, iri: str, triples: list[tuple[URIRef | BNode, URIRef, URIRef | Literal | BNode]], stored: Tracked | None, allowed_state: str | None, *, allowed_assignees: frozenset[str] | None = None) -> list[tuple[URIRef | BNode, URIRef, URIRef | Literal | BNode]]
-# The distinct workflows the classes with these IRIs follow: none, one, or several (a fault).
-of_types(types: Iterable[Node]) -> list[Workflow]
-----
-
-....
-The workflows of a service, checked, and the class each one governs.
-....
-
-[#api-WorkflowTransition]
-==== WorkflowTransition
-
-class
-
-The metamodel class: xref:reference/models.adoc#rp_WorkflowTransition[]
-
-
-....
-One transition of a workflow, from one state to another, with the roles that may make it. The states are named, not given as IRIs.
 ....
 
 [#api-WriteTransformer]
@@ -2133,6 +1816,104 @@ The metamodel class: xref:reference/models.adoc#rp_WritesKind[]
 
 ....
 How an aggregate root is written, the values of the rp_writes annotation.
+....
+
+=== discussion
+
+[#api-Anchor]
+==== Anchor
+
+class
+
+The metamodel class: xref:reference/models.adoc#rp_Anchor[]
+
+
+....
+The part of the target a comment is about, and the text it selects there.
+....
+
+[#api-Comment]
+==== Comment
+
+class
+
+The metamodel class: xref:reference/models.adoc#rp_Comment[]
+
+
+....
+A remark on an aggregate, or a reply to another remark. Each comment is an aggregate root of its own, whose target is always the aggregate it is about; a reply also names the comment it answers. The toolkit writes and reads it, since its audience limits who may see it. The session writes its author and time as the tracking of its graph.
+....
+
+[#api-Motivation]
+==== Motivation
+
+class
+
+The metamodel class: xref:reference/models.adoc#rp_Motivation[]
+
+
+....
+Why a comment was made.
+....
+
+[#api-PostComment]
+==== PostComment
+
+class
+
+The metamodel class: xref:reference/models.adoc#rp_PostComment[]
+
+
+....
+The activity of posting a comment on an aggregate: the aggregate it used, and a generation of the comment. The text, the audience and the references belong to the command only; the comment holds them, and the stored record has none of them.
+....
+
+[#api-PostReply]
+==== PostReply
+
+class
+
+The metamodel class: xref:reference/models.adoc#rp_PostReply[]
+
+
+....
+The activity of posting a reply to a comment: a post of a comment that also names the comment it answers.
+....
+
+[#api-Selector]
+==== Selector
+
+class
+
+The metamodel class: xref:reference/models.adoc#rp_Selector[]
+
+
+....
+How to find the selected text in the anchored part; a concrete selector says how.
+....
+
+[#api-TextPositionSelector]
+==== TextPositionSelector
+
+class
+
+The metamodel class: xref:reference/models.adoc#rp_TextPositionSelector[]
+
+
+....
+Selects text by its start and end offsets in the anchored property's value.
+....
+
+[#api-TextQuoteSelector]
+==== TextQuoteSelector
+
+class
+
+The metamodel class: xref:reference/models.adoc#rp_TextQuoteSelector[]
+
+
+....
+Selects text by quoting it, with the text just before and just after it to tell repeats apart.
 ....
 
 === events
@@ -3096,6 +2877,48 @@ roots is refused (``CommitTooLarge``); ``commit(batches=True)`` takes it in seve
 ``max_roots`` is the mapper's.
 ....
 
+=== prefixes
+
+[#api-PrefixDeclaration]
+==== PrefixDeclaration
+
+class
+
+The metamodel class: xref:reference/models.adoc#rp_PrefixDeclaration[]
+
+
+....
+One prefix of the tenant and the namespace it stands for. A prefix is declared at most once per tenant; several prefixes may share a namespace. The rules of form hold here, not on the slots, so a served request body that reuses the slots refuses nothing by pattern.
+....
+
+[#api-PrefixEntry]
+==== PrefixEntry
+
+class
+
+* `id`: `str`, required
+* `prefix_id`: `str`, required
+* `prefix_name`: `str`, required
+* `namespace_iri`: `str`, required
+* `version`: `str`, required
+
+
+....
+One prefix declaration of the tenant as the service answers it: its IRI, its id in its path (where a client replaces or deletes it), the prefix, the namespace and the version to send back in If-Match (tenant-prefix-registry D-2).
+....
+
+[#api-PrefixList]
+==== PrefixList
+
+class
+
+* `entries`: `list[PrefixEntry]`, required
+
+
+....
+The prefix declarations of the tenant, ordered by prefix.
+....
+
 === provenance
 
 [#api-Activity]
@@ -3180,6 +3003,58 @@ The metamodel class: xref:reference/models.adoc#rp_Replace[]
 
 ....
 An activity that replaced an aggregate with a new version.
+....
+
+=== reference_collections
+
+[#api-MemberList]
+==== MemberList
+
+class
+
+* `member_iris`: `list[str] | None`, none
+* `hidden_count`: `int`, required
+* `by_rule_iris`: `list[str] | None`, none
+
+
+....
+The members of a collection that the caller may read, and the number of members left out because the caller may not read them.
+....
+
+[#api-MembershipRule]
+==== MembershipRule
+
+class
+
+The metamodel class: xref:reference/models.adoc#rp_MembershipRule[]
+
+
+....
+The rule of a collection, a part of its graph with no identifier of its own. An aggregate belongs when it equals every equality; a rule with no equality means every aggregate of the member class.
+....
+
+[#api-ReferenceCollection]
+==== ReferenceCollection
+
+class
+
+The metamodel class: xref:reference/models.adoc#rp_ReferenceCollection[]
+
+
+....
+A mixin for an aggregate that collects other aggregates of one class: the members it names, and a rule that says which aggregates of that class belong. A collection of collections has the collection class as its member class.
+....
+
+[#api-SlotEquality]
+==== SlotEquality
+
+class
+
+The metamodel class: xref:reference/models.adoc#rp_SlotEquality[]
+
+
+....
+One condition of a membership rule, a slot of the member class and the value it must equal.
 ....
 
 === schema
@@ -3327,7 +3202,7 @@ sweep_tenant(
     remove: bool = False,
     remove_blobs: bool = False,
     older_than: timedelta = <timedelta>,
-    clock=utc_now,
+    clock: Callable[[], datetime] = utc_now,
 ) -> TenantSweepReport
 ----
 
@@ -3486,6 +3361,139 @@ class
 
 ....
 What the service answers about one tenant, in a listing or after creating it.
+....
+
+=== workflow
+
+[#api-Assignment]
+==== Assignment
+
+class
+
+The metamodel class: xref:reference/models.adoc#rp_Assignment[]
+
+
+....
+One change of the assignees of an aggregate, as an activity: which aggregate it used, which principals it added and which it removed, when and by whom. The toolkit stores it as the activity of the commit that changes the assignees, in the provenance graph, and keeps it when the aggregate is deleted. The payload slots belong to the command only: the stored record has none of them.
+....
+
+[#api-state_iri]
+==== state_iri
+
+function
+
+[source,python]
+----
+state_iri(workflow: Workflow, state: str) -> str
+----
+
+....
+The IRI of the state named ``state``: the workflow's identifier, a slash and the name.
+....
+
+[#api-state_name]
+==== state_name
+
+function
+
+[source,python]
+----
+state_name(workflow: Workflow, iri: str) -> str
+----
+
+....
+The name of the state with IRI ``iri``, the inverse of ``state_iri``.
+
+Raises:
+    ValueError: ``iri`` is not the IRI of a state of ``workflow``; the message names both.
+....
+
+[#api-Transition]
+==== Transition
+
+class
+
+The metamodel class: xref:reference/models.adoc#rp_Transition[]
+
+
+....
+One transition of an aggregate, as an activity: which aggregate it used, from which state to which, when, by whom and with which comment. The toolkit stores it as the activity of the commit that moves the aggregate, in the provenance graph, and keeps it when the aggregate is deleted. The payload slots belong to the command only: the stored record has none of them.
+....
+
+[#api-UnderWorkflow]
+==== UnderWorkflow
+
+class
+
+The metamodel class: xref:reference/models.adoc#rp_UnderWorkflow[]
+
+
+....
+A mixin for an aggregate root that follows a workflow, which its class names with the workflow annotation. It gives the root its current state, which only a transition changes, and, under an assignable workflow, its assignees, which only an assignment or a clearing transition changes.
+....
+
+[#api-Workflow]
+==== Workflow
+
+class
+
+The metamodel class: xref:reference/models.adoc#rp_Workflow[]
+
+
+....
+The definition of a workflow, read from a file when the service starts and never stored: its name, its states, the state an aggregate starts in and the transitions between states. Its identifier is the IRI of the scheme whose concepts are the states, and it must stay stable once aggregates have states.
+....
+
+[#api-Workflows]
+==== Workflows
+
+class
+
+[source,python]
+----
+Workflows(
+    definitions: Sequence[Workflow],
+    view: SchemaView,
+    rules: AccessRules,
+    *,
+    places: Sequence[str] = (),
+) -> None
+----
+.Methods
+[source,python]
+----
+# Check these workflows, built earlier, against ``view`` and ``rules``; read no file.
+require_consistent(view: SchemaView, rules: AccessRules) -> None
+# The workflows in the YAML files ``paths``; an error names the file it came from.
+from_files(paths: Sequence[Path], view: SchemaView, rules: AccessRules) -> Workflows
+# The workflow the schema class ``name`` follows, if any.
+for_class(name: str) -> Workflow | None
+# The workflows of the service, sorted by name.
+definitions() -> list[Workflow]
+# The ``(class name, workflow)`` pairs of the classes that follow a workflow, sorted by class name.
+followed() -> list[tuple[str, Workflow]]
+# The workflow the class with IRI ``class_iri`` follows, if any.
+for_iri(class_iri: str) -> Workflow | None
+# The triples to write for the root ``iri`` so that a plain write never changes its state or its assignees (PD-19, PD-32 item 1, workflow-assignees D-2).
+keep_state(session: Session, iri: str, triples: list[tuple[URIRef | BNode, URIRef, URIRef | Literal | BNode]], stored: Tracked | None, allowed_state: str | None, *, allowed_assignees: frozenset[str] | None = None) -> list[tuple[URIRef | BNode, URIRef, URIRef | Literal | BNode]]
+# The distinct workflows the classes with these IRIs follow: none, one, or several (a fault).
+of_types(types: Iterable[Node]) -> list[Workflow]
+----
+
+....
+The workflows of a service, checked, and the class each one governs.
+....
+
+[#api-WorkflowTransition]
+==== WorkflowTransition
+
+class
+
+The metamodel class: xref:reference/models.adoc#rp_WorkflowTransition[]
+
+
+....
+One transition of a workflow, from one state to another, with the roles that may make it. The states are named, not given as IRIs.
 ....
 
 === testkit
@@ -4015,7 +4023,7 @@ function
 [source,python]
 ----
 model_schema_diff(
-    components: Mapping[str, Mapping],
+    components: Mapping[str, Mapping[str, Any]],
     models: Iterable[type[BaseModel]],
 ) -> list[str]
 ----

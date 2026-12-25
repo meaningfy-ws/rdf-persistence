@@ -22,6 +22,7 @@ from rdf_persistence.schema.services.schema import SERVED_SCHEMAS, generated_fol
 JsonSchema = dict[str, Any]
 
 
+# nosemgrep: mfy-exception-outside-exceptions-module -- public import path; it stays with the merge that raises it (D-4)
 class DuplicateComponentError(ValueError):
     """Two served targets declare a component of the same name."""
 

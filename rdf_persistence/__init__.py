@@ -55,57 +55,6 @@ from rdf_persistence.access.domain.generated.rp_tenancy import (
 from rdf_persistence.access.domain.generated.rp_tenancy import (
     TenantSweepReport as TenantSweepReport,
 )
-from rdf_persistence.collaboration.domain.generated.rp_collections import (
-    MembershipRule as MembershipRule,
-)
-from rdf_persistence.collaboration.domain.generated.rp_collections import (
-    ReferenceCollection as ReferenceCollection,
-)
-from rdf_persistence.collaboration.domain.generated.rp_collections import (
-    SlotEquality as SlotEquality,
-)
-from rdf_persistence.collaboration.domain.generated.rp_discussion import (
-    Anchor as Anchor,
-)
-from rdf_persistence.collaboration.domain.generated.rp_discussion import (
-    Comment as Comment,
-)
-from rdf_persistence.collaboration.domain.generated.rp_discussion import (
-    Motivation as Motivation,
-)
-from rdf_persistence.collaboration.domain.generated.rp_discussion import (
-    PostComment as PostComment,
-)
-from rdf_persistence.collaboration.domain.generated.rp_discussion import (
-    PostReply as PostReply,
-)
-from rdf_persistence.collaboration.domain.generated.rp_discussion import (
-    Selector as Selector,
-)
-from rdf_persistence.collaboration.domain.generated.rp_discussion import (
-    TextPositionSelector as TextPositionSelector,
-)
-from rdf_persistence.collaboration.domain.generated.rp_discussion import (
-    TextQuoteSelector as TextQuoteSelector,
-)
-from rdf_persistence.collaboration.domain.generated.rp_prefixes import (
-    PrefixDeclaration as PrefixDeclaration,
-)
-from rdf_persistence.collaboration.domain.generated.rp_workflow import (
-    Assignment as Assignment,
-)
-from rdf_persistence.collaboration.domain.generated.rp_workflow import (
-    Transition as Transition,
-)
-from rdf_persistence.collaboration.domain.generated.rp_workflow import (
-    UnderWorkflow as UnderWorkflow,
-)
-from rdf_persistence.collaboration.domain.generated.rp_workflow import (
-    Workflow as Workflow,
-)
-from rdf_persistence.collaboration.domain.generated.rp_workflow import (
-    WorkflowTransition as WorkflowTransition,
-)
 from rdf_persistence.core.domain.base import RpModel as RpModel
 from rdf_persistence.core.domain.exceptions import (
     BadQuery as BadQuery,
@@ -267,6 +216,30 @@ from rdf_persistence.core.domain.generated.rp_core import (
     WritesKind as WritesKind,
 )
 from rdf_persistence.core.domain.lang_string import LangString as LangString
+from rdf_persistence.discussion.domain.generated.rp_discussion import (
+    Anchor as Anchor,
+)
+from rdf_persistence.discussion.domain.generated.rp_discussion import (
+    Comment as Comment,
+)
+from rdf_persistence.discussion.domain.generated.rp_discussion import (
+    Motivation as Motivation,
+)
+from rdf_persistence.discussion.domain.generated.rp_discussion import (
+    PostComment as PostComment,
+)
+from rdf_persistence.discussion.domain.generated.rp_discussion import (
+    PostReply as PostReply,
+)
+from rdf_persistence.discussion.domain.generated.rp_discussion import (
+    Selector as Selector,
+)
+from rdf_persistence.discussion.domain.generated.rp_discussion import (
+    TextPositionSelector as TextPositionSelector,
+)
+from rdf_persistence.discussion.domain.generated.rp_discussion import (
+    TextQuoteSelector as TextQuoteSelector,
+)
 from rdf_persistence.files.domain.generated.rp_files import (
     BlobEntry as BlobEntry,
 )
@@ -278,6 +251,9 @@ from rdf_persistence.files.domain.generated.rp_files import (
 )
 from rdf_persistence.files.domain.generated.rp_files import (
     StoredFile as StoredFile,
+)
+from rdf_persistence.prefixes.domain.generated.rp_prefixes import (
+    PrefixDeclaration as PrefixDeclaration,
 )
 from rdf_persistence.provenance.domain.generated.rp_provenance import (
     Activity as Activity,
@@ -299,6 +275,30 @@ from rdf_persistence.provenance.domain.generated.rp_provenance import (
 )
 from rdf_persistence.provenance.domain.generated.rp_provenance import (
     Replace as Replace,
+)
+from rdf_persistence.reference_collections.domain.generated.rp_collections import (
+    MembershipRule as MembershipRule,
+)
+from rdf_persistence.reference_collections.domain.generated.rp_collections import (
+    ReferenceCollection as ReferenceCollection,
+)
+from rdf_persistence.reference_collections.domain.generated.rp_collections import (
+    SlotEquality as SlotEquality,
+)
+from rdf_persistence.workflow.domain.generated.rp_workflow import (
+    Assignment as Assignment,
+)
+from rdf_persistence.workflow.domain.generated.rp_workflow import (
+    Transition as Transition,
+)
+from rdf_persistence.workflow.domain.generated.rp_workflow import (
+    UnderWorkflow as UnderWorkflow,
+)
+from rdf_persistence.workflow.domain.generated.rp_workflow import (
+    Workflow as Workflow,
+)
+from rdf_persistence.workflow.domain.generated.rp_workflow import (
+    WorkflowTransition as WorkflowTransition,
 )
 
 if TYPE_CHECKING:  # what the lazy names are, for type checkers and editors
@@ -362,15 +362,6 @@ if TYPE_CHECKING:  # what the lazy names are, for type checkers and editors
     )
     from rdf_persistence.collaboration.services.collaboration import Collaboration as Collaboration
     from rdf_persistence.collaboration.services.generated.rp_collaboration_services import (
-        MemberList as MemberList,
-    )
-    from rdf_persistence.collaboration.services.generated.rp_collaboration_services import (
-        PrefixEntry as PrefixEntry,
-    )
-    from rdf_persistence.collaboration.services.generated.rp_collaboration_services import (
-        PrefixList as PrefixList,
-    )
-    from rdf_persistence.collaboration.services.generated.rp_collaboration_services import (
         Referrer as Referrer,
     )
     from rdf_persistence.collaboration.services.generated.rp_collaboration_services import (
@@ -394,13 +385,6 @@ if TYPE_CHECKING:  # what the lazy names are, for type checkers and editors
     from rdf_persistence.collaboration.services.schema_sessions import (
         schema_invariants as schema_invariants,
     )
-    from rdf_persistence.collaboration.services.workflow_states import (
-        state_iri as state_iri,
-    )
-    from rdf_persistence.collaboration.services.workflow_states import (
-        state_name as state_name,
-    )
-    from rdf_persistence.collaboration.services.workflows import Workflows as Workflows
     from rdf_persistence.core.adapters.generated.rp_core_adapters import (
         HttpSettings as HttpSettings,
     )
@@ -475,6 +459,15 @@ if TYPE_CHECKING:  # what the lazy names are, for type checkers and editors
     )
     from rdf_persistence.persistence.services.store import Store as Store
     from rdf_persistence.persistence.services.unit_of_work import UnitOfWork as UnitOfWork
+    from rdf_persistence.prefixes.services.generated.rp_prefixes_services import (
+        PrefixEntry as PrefixEntry,
+    )
+    from rdf_persistence.prefixes.services.generated.rp_prefixes_services import (
+        PrefixList as PrefixList,
+    )
+    from rdf_persistence.reference_collections.services.generated.rp_reference_collections_services import (
+        MemberList as MemberList,
+    )
     from rdf_persistence.schema.services.schema import load_schema as load_schema
     from rdf_persistence.schema.services.served_structure import (
         aggregate_keys as aggregate_keys,
@@ -503,6 +496,13 @@ if TYPE_CHECKING:  # what the lazy names are, for type checkers and editors
         TenantSessionOptions as TenantSessionOptions,
     )
     from rdf_persistence.tenancy.services.tenant_sweep import sweep_tenant as sweep_tenant
+    from rdf_persistence.workflow.services.workflow_states import (
+        state_iri as state_iri,
+    )
+    from rdf_persistence.workflow.services.workflow_states import (
+        state_name as state_name,
+    )
+    from rdf_persistence.workflow.services.workflows import Workflows as Workflows
 
 _STDLIB = {"TYPE_CHECKING", "Any", "ModuleType", "import_module", "version"}
 # The eager names: what the imports above bound, less the standard library and the subpackages
@@ -521,6 +521,7 @@ _EVENTS_MODELS = "rdf_persistence.events.adapters.generated.rp_events_adapters"
 _EVENTS_SETTINGS_MODELS = "rdf_persistence.events.adapters.generated.settings.rp_events_settings"
 _COLLABORATION = "rdf_persistence.collaboration.services"
 _COLLABORATION_MODELS = f"{_COLLABORATION}.generated.rp_collaboration_services"
+_WORKFLOW = "rdf_persistence.workflow.services"
 _MESSAGING = "rdf_persistence.messaging.services"
 _API_ENTRYPOINTS = "rdf_persistence.api.entrypoints"
 _ACCESS = "rdf_persistence.access.services"
@@ -553,9 +554,12 @@ _LAZY_MODULES = {
     **dict.fromkeys(("TenantDump", "TenantSummary"), _TENANCY_MODELS),
     **dict.fromkeys(("FileChange", "FileCommit"), _API_MODELS),
     "EventEnvelope": _EVENTS_MODELS,
+    **dict.fromkeys(("Referrer", "ReferrerList"), _COLLABORATION_MODELS),
+    "MemberList": "rdf_persistence.reference_collections.services.generated."
+    "rp_reference_collections_services",
     **dict.fromkeys(
-        ("MemberList", "PrefixEntry", "PrefixList", "Referrer", "ReferrerList"),
-        _COLLABORATION_MODELS,
+        ("PrefixEntry", "PrefixList"),
+        "rdf_persistence.prefixes.services.generated.rp_prefixes_services",
     ),
     **dict.fromkeys(("IdKind", "IdSpec", "IriPolicy", "ServiceSettings"), _IRIS_MODELS),
     **dict.fromkeys(("Contains", "Page"), _PERSISTENCE_MODELS),
@@ -605,9 +609,9 @@ _LAZY_MODULES = {
     ),
     "SessionInvariants": f"{_PERSISTENCE}.session_scope",
     "TenantSessionOptions": f"{_TENANCY}.tenant_sessions",
-    "Workflows": f"{_COLLABORATION}.workflows",
-    "state_iri": f"{_COLLABORATION}.workflow_states",
-    "state_name": f"{_COLLABORATION}.workflow_states",
+    "Workflows": f"{_WORKFLOW}.workflows",
+    "state_iri": f"{_WORKFLOW}.workflow_states",
+    "state_name": f"{_WORKFLOW}.workflow_states",
     "aggregate_rules": f"{_COLLABORATION}.aggregate_validators",
     "delete_rules": f"{_COLLABORATION}.aggregate_validators",
     "MessageBus": f"{_MESSAGING}.messagebus",

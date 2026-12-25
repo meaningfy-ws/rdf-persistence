@@ -118,11 +118,11 @@ class Renderer:
                 graph.add(triple)
             _serialised(graph, media_type)
 
-    def frame(self, graph: Graph, cls: ClassDefinition) -> dict:
+    def frame(self, graph: Graph, cls: ClassDefinition) -> dict[str, Any]:
         """The aggregate of class ``cls`` in ``graph``, framed with the generated frame and compacted with the generated context."""
         frame = {**self._classes._frame_of(cls.name), CONTEXT_KEY: self._scope.context}
         expanded = jsonld.from_rdf(dataset_of(graph), NATIVE)
-        framed: dict = jsonld.frame(expanded, frame, LOADER)
+        framed: dict[str, Any] = jsonld.frame(expanded, frame, LOADER)
         return framed
 
     def summary_predicates(

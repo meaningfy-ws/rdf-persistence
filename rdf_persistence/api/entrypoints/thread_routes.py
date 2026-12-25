@@ -48,9 +48,9 @@ from rdf_persistence.api.entrypoints.route_docs import (
 from rdf_persistence.api.entrypoints.router import read_model, served_class_of
 from rdf_persistence.api.entrypoints.tenant_openapi import TenantOpenApi
 from rdf_persistence.api.services.paging import ListRequest, page_request
-from rdf_persistence.collaboration.domain.generated.rp_discussion import Comment, Motivation
 from rdf_persistence.core.domain.exceptions import NotFound
 from rdf_persistence.core.domain.media import JSON
+from rdf_persistence.discussion.domain.generated.rp_discussion import Comment, Motivation
 from rdf_persistence.schema.services.schema_families import extension_of
 
 if TYPE_CHECKING:

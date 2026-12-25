@@ -56,7 +56,7 @@ from rdf_persistence_generation.model_behaviour import policy_of, workflows_of
 from rdf_persistence_generation.templating import environment
 
 
-class ToolkitDocGenerator(DocGenerator):
+class ToolkitDocGenerator(DocGenerator):  # type: ignore[misc, unused-ignore]  # -- LinkML is untyped
     """``gen-doc`` with the toolkit's view-models and template, one AsciiDoc fragment per module."""
 
     def __post_init__(self) -> None:

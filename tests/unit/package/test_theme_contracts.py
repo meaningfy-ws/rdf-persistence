@@ -82,7 +82,7 @@ SCRATCH_PACKAGES = (
 # (the contract's ``ignore_imports`` names it), and the bus, workflow and relay modules the plants aim at.
 SCRATCH_MODULES = {
     "messaging/services/messagebus.py": "",
-    "collaboration/services/workflows.py": "",
+    "workflow/services/workflows.py": "",
     "events/services/relay.py": "",
     "events/adapters/redis_events.py": f"import {FASTSTREAM}\n",
 }
@@ -248,6 +248,90 @@ def test_a_domain_module_importing_a_service_of_another_theme_breaks_layers_acro
     assert _breaks(tmp_path, DOMAIN_CONTRACT, planted)
 
 
+ROUTE_MODULES = "toolkit-route-modules"
+
+
+@pytest.mark.spec(
+    "rp-package-boundaries",
+    "Each collaboration feature has a theme of its own",
+    "a route module reaches a feature's services",
+)
+def test_a_route_module_importing_the_prefixes_services_breaks_its_contract(tmp_path):
+    """themes-follow-features INV-3: the route modules stay off the services of the new theme."""
+    routes = {
+        f"{module.removeprefix(f'{LIBRARY}.').replace('.', '/')}.py": ""
+        for module in _contracts()[ROUTE_MODULES]["source_modules"]
+    }
+    planted = {"api/entrypoints/thread_routes.py": _importing("prefixes.services")}
+
+    assert _breaks(tmp_path, ROUTE_MODULES, {**routes, **planted})
+
+
+@pytest.mark.spec(
+    "rp-package-boundaries",
+    "Each collaboration feature has a theme of its own",
+    "a route module reaches a feature's services",
+)
+def test_a_route_module_importing_the_discussion_services_breaks_its_contract(tmp_path):
+    """themes-follow-features INV-3: the route modules stay off the services of the new theme."""
+    routes = {
+        f"{module.removeprefix(f'{LIBRARY}.').replace('.', '/')}.py": ""
+        for module in _contracts()[ROUTE_MODULES]["source_modules"]
+    }
+    planted = {"api/entrypoints/thread_routes.py": _importing("discussion.services")}
+
+    assert _breaks(tmp_path, ROUTE_MODULES, {**routes, **planted})
+
+
+@pytest.mark.spec(
+    "rp-package-boundaries",
+    "Each collaboration feature has a theme of its own",
+    "a route module reaches a feature's services",
+)
+def test_a_route_module_importing_the_workflow_services_breaks_its_contract(tmp_path):
+    """themes-follow-features INV-3: the route modules stay off the services of the new theme."""
+    routes = {
+        f"{module.removeprefix(f'{LIBRARY}.').replace('.', '/')}.py": ""
+        for module in _contracts()[ROUTE_MODULES]["source_modules"]
+    }
+    planted = {"api/entrypoints/thread_routes.py": _importing("workflow.services")}
+
+    assert _breaks(tmp_path, ROUTE_MODULES, {**routes, **planted})
+
+
+@pytest.mark.spec(
+    "rp-package-boundaries",
+    "Each collaboration feature has a theme of its own",
+    "a route module reaches a feature's services",
+)
+def test_a_route_module_importing_the_reference_collections_services_breaks_its_contract(tmp_path):
+    """themes-follow-features INV-3: the route modules stay off the services of the new theme."""
+    routes = {
+        f"{module.removeprefix(f'{LIBRARY}.').replace('.', '/')}.py": ""
+        for module in _contracts()[ROUTE_MODULES]["source_modules"]
+    }
+    planted = {"api/entrypoints/thread_routes.py": _importing("reference_collections.services")}
+
+    assert _breaks(tmp_path, ROUTE_MODULES, {**routes, **planted})
+
+
+@pytest.mark.spec(
+    "rp-package-boundaries",
+    "Themes import in one order",
+    "one feature imports another beside it",
+)
+def test_prefixes_importing_workflow_names_both_modules_in_the_failure(tmp_path):
+    """themes-follow-features: the features of one rank import neither the other."""
+    planted = {"prefixes/services/x.py": _importing("workflow.services")}
+
+    files = {f"{package}/__init__.py".removeprefix("/"): "" for package in SCRATCH_PACKAGES}
+    linted = lint_contracts(tmp_path, {**files, **SCRATCH_MODULES, **planted}, ("themes-ordered",))
+
+    assert linted.broken == ["themes-ordered"], linted.broken
+    assert "rdf_persistence.prefixes.services.x" in linted.report, "the importer is named"
+    assert "rdf_persistence.workflow.services" in linted.report, "the imported module is named"
+
+
 SERVICES_NO_ENTRYPOINTS = "services-of-themes-import-no-entrypoints"
 
 
@@ -391,9 +475,9 @@ def test_the_scratch_layout_itself_keeps_both_contracts(tmp_path):
 @pytest.mark.spec(
     "rp-package-boundaries", "Themes import in one order", "a theme imports one above it"
 )
-def test_collaboration_importing_the_message_bus_breaks_the_theme_order(tmp_path):
-    """TC-60: the bus is in ``messaging``, above ``collaboration``, which it runs."""
-    planted = {"collaboration/services/workflows.py": _importing("messaging.services.messagebus")}
+def test_workflow_importing_the_message_bus_breaks_the_theme_order(tmp_path):
+    """TC-60: the bus is in ``messaging``, above ``workflow``, which it runs."""
+    planted = {"workflow/services/workflows.py": _importing("messaging.services.messagebus")}
 
     assert _breaks(tmp_path, ORDERED, planted)
 
@@ -401,7 +485,7 @@ def test_collaboration_importing_the_message_bus_breaks_the_theme_order(tmp_path
 @pytest.mark.spec("rp-package-boundaries", "Themes import in one order", "two themes of one rank")
 def test_events_importing_collaboration_breaks_the_theme_order(tmp_path):
     """Same rank: ``events`` and ``collaboration`` are beside each other, so neither imports the other."""
-    planted = {"events/services/relay.py": _importing("collaboration.services.workflows")}
+    planted = {"events/services/relay.py": _importing("collaboration.services.write_guards")}
 
     assert _breaks(tmp_path, ORDERED, planted)
 
@@ -699,7 +783,30 @@ MIGRATIONS_SERVICES = "rdf_persistence.migrations.services"
 IRIS_SERVICES = "rdf_persistence.iris.services"
 SCHEMA_SERVICES = "rdf_persistence.schema.services"
 COLLABORATION_SERVICES = "rdf_persistence.collaboration.services"
+DISCUSSION_SERVICES = "rdf_persistence.discussion.services"
+WORKFLOW_SERVICES = "rdf_persistence.workflow.services"
+COLLECTIONS_SERVICES = "rdf_persistence.reference_collections.services"
 TENANCY_PARTS_ORDERS = {
+    "reference-collection-parts": [
+        f"{COLLECTIONS_SERVICES}.reference_collections | {COLLECTIONS_SERVICES}.collection_guard",
+        f"{COLLECTIONS_SERVICES}.collection_cascade | {COLLECTIONS_SERVICES}.nesting_walk"
+        f" | {COLLECTIONS_SERVICES}.member_sources",
+        f"{COLLECTIONS_SERVICES}.collection_reads",
+        f"{COLLECTIONS_SERVICES}.collection_shape",
+        f"{COLLECTIONS_SERVICES}.collection_check | {COLLECTIONS_SERVICES}.collection_rules",
+    ],
+    "workflow-parts": [
+        f"{WORKFLOW_SERVICES}.transitions | {WORKFLOW_SERVICES}.assignments",
+        f"{WORKFLOW_SERVICES}.assignee_release",
+        f"{WORKFLOW_SERVICES}.workflows",
+        f"{WORKFLOW_SERVICES}.workflow_guard | {WORKFLOW_SERVICES}.workflow_checks",
+        f"{WORKFLOW_SERVICES}.workflow_states",
+    ],
+    "discussion-parts": [
+        f"{DISCUSSION_SERVICES}.discussion",
+        f"{DISCUSSION_SERVICES}.comment_fields",
+        f"{DISCUSSION_SERVICES}.comment_visibility | {DISCUSSION_SERVICES}.comment_checks",
+    ],
     "tenant-dump-parts": [
         f"{TENANCY_SERVICES}.tenant_dump",
         f"{TENANCY_SERVICES}.tenant_archive | {TENANCY_SERVICES}.dump_checks",
@@ -729,15 +836,12 @@ TENANCY_PARTS_ORDERS = {
         f"{SCHEMA_SERVICES}.schema",
     ],
     "collaboration-rule-parts": [
-        f"{COLLABORATION_SERVICES}.write_guards | {COLLABORATION_SERVICES}.reference_collections",
+        f"{COLLABORATION_SERVICES}.write_guards",
         f"{COLLABORATION_SERVICES}.write_transformers | {COLLABORATION_SERVICES}.rule_runs"
-        f" | {COLLABORATION_SERVICES}.aggregate_validators | {COLLABORATION_SERVICES}.collection_guard"
-        f" | {COLLABORATION_SERVICES}.collection_cascade",
+        f" | {COLLABORATION_SERVICES}.aggregate_validators",
         f"{COLLABORATION_SERVICES}.rule_registry",
-        f"{COLLABORATION_SERVICES}.aggregate_reader | {COLLABORATION_SERVICES}.nesting_walk"
-        f" | {COLLABORATION_SERVICES}.collection_reads",
-        f"{COLLABORATION_SERVICES}.rule_types | {COLLABORATION_SERVICES}.collection_shape",
-        f"{COLLABORATION_SERVICES}.collection_check | {COLLABORATION_SERVICES}.collection_rules",
+        f"{COLLABORATION_SERVICES}.aggregate_reader",
+        f"{COLLABORATION_SERVICES}.rule_types",
     ],
     "schema-views-and-terms": [f"{SCHEMA_SERVICES}.service_views", f"{SCHEMA_SERVICES}.schema"],
     "vocabulary-terms": [f"{SCHEMA_SERVICES}.template_terms", f"{SCHEMA_SERVICES}.vocabulary"],
@@ -760,3 +864,29 @@ def test_the_tenancy_and_migrations_parts_lists_are_pinned(contract, reversed_):
     layers = _contracts(text).get(contract, {}).get("layers")
 
     assert (layers == expected) == (not reversed_), f"{contract}: layers are {layers}"
+
+
+ROUTE_CONTRACT = "toolkit-route-modules"
+
+
+@pytest.mark.spec("rp-package-boundaries", "Layers import downward only")
+@pytest.mark.parametrize(
+    ("module", "barred"),
+    [
+        ("persistence.services.toolkit_writes", True),
+        ("persistence.services.typed_decoding", True),
+        ("persistence.domain", False),
+    ],
+    ids=["toolkit-writes", "typed-decoding", "a domain import is the control"],
+)
+def test_a_route_module_stays_off_the_moved_write_helpers(tmp_path, module, barred):
+    """themes-follow-features INV-3: the move keeps the helpers under the route modules' contract."""
+    routes = _contracts()[ROUTE_CONTRACT]["source_modules"]
+    planted = {
+        f"{route.removeprefix('rdf_persistence.').replace('.', '/')}.py": "" for route in routes
+    }
+    planted["persistence/services/toolkit_writes.py"] = ""
+    planted["persistence/services/typed_decoding.py"] = ""
+    planted["api/entrypoints/thread_routes.py"] = _importing(module)
+
+    assert _breaks(tmp_path, ROUTE_CONTRACT, planted) is barred

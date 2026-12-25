@@ -8,7 +8,7 @@ from rdf_persistence.core.domain.generated.rp_core import AggregateKey
 from rdf_persistence.core.domain.sparql import term
 from rdf_persistence.persistence.services.commit_state import Ledger
 from rdf_persistence.persistence.services.unique_keys import KeyClaim
-from rdf_persistence.persistence.services.write_request import changed_text
+from rdf_persistence.persistence.services.write_request import absent, at_version, changed_text
 from tests.toy import book_iri
 from tests.unit.persistence.conftest import CommitParts
 
@@ -28,9 +28,8 @@ def ledger(commit_parts: CommitParts) -> Ledger:
 
 def _collect(ledger: Ledger, iri: str, read_at: str | None, wrote: str | None) -> None:
     graph = ledger.claim(iri)
-    ledger.collect(
-        iri, graph, read_at, wrote, (term(graph), "INSERT DATA {}"), term(graph), (None, None)
-    )
+    guard = absent(graph, len(ledger.roots)) if read_at is None else at_version(graph, read_at)
+    ledger.collect(iri, graph, read_at, wrote, (guard, "INSERT DATA {}"), term(graph), (None, None))
 
 
 def test_relying_twice_on_one_version_collects_one_guard(ledger):  # TC-4.1a
@@ -92,7 +91,7 @@ def test_one_call_collects_a_write_and_keeps_its_triples_and_key_claims(ledger):
     triples = [(URIRef(BOOK), RDF.type, URIRef(OTHER))]
     key = AggregateKey(key_name="k", root_class=str(OTHER), key_predicates=[str(RDF.type)])
     claim = KeyClaim(key, BOOK, (Literal("k"),))
-    parts = (term(graph), "INSERT DATA {}")
+    parts = (absent(graph, 0), "INSERT DATA {}")
 
     ledger.collect_write(
         BOOK, graph, None, "v1", parts, term(graph), (None, None), triples, [claim]

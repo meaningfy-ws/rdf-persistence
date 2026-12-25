@@ -5,7 +5,7 @@ Importing this package needs the extra ``rdf-persistence[testkit]``. The pytest 
 """
 
 try:
-    import testcontainers  # noqa: F401
+    import testcontainers  # noqa: F401 -- imported only to check the extra is installed
 except ImportError as error:
     raise ImportError(
         "rdf_persistence.testkit.containers needs the optional dependency testcontainers; "

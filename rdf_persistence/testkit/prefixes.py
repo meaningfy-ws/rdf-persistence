@@ -4,11 +4,11 @@ from collections.abc import Mapping
 
 from linkml_runtime.utils.schemaview import SchemaView
 
-from rdf_persistence.collaboration.services.generated.rp_collaboration_services import PrefixEntry
-from rdf_persistence.collaboration.services.prefixes import PrefixDeclarations
 from rdf_persistence.iris.services.iris import Iris
 from rdf_persistence.persistence.services.mapper import Mapper
 from rdf_persistence.persistence.services.session import Session
+from rdf_persistence.prefixes.services.generated.rp_prefixes_services import PrefixEntry
+from rdf_persistence.prefixes.services.prefixes import PrefixDeclarations
 
 
 async def declare_prefixes(

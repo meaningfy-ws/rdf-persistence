@@ -91,13 +91,6 @@
       "assignable": {
          "@id": "assignable"
       },
-      "assignable_principal": {
-         "@id": "assignablePrincipal"
-      },
-      "assignable_roles": {
-         "@container": "@set",
-         "@id": "assignableRole"
-      },
       "assigned_principals": {
          "@type": "@id",
          "@container": "@set",
@@ -147,11 +140,6 @@
       },
       "by_rule": {
          "@id": "byRule"
-      },
-      "by_rule_iris": {
-         "@type": "@id",
-         "@container": "@set",
-         "@id": "byRuleIri"
       },
       "caller_access": {
          "@type": "@id",
@@ -324,11 +312,6 @@
       },
       "entity_version": {
          "@id": "entityVersion"
-      },
-      "entries": {
-         "@type": "@id",
-         "@container": "@set",
-         "@id": "prefixEntry"
       },
       "exact_text": {
          "@id": "oa:exact"
@@ -519,6 +502,11 @@
          "@container": "@set",
          "@id": "joinSource"
       },
+      "join_structure": {
+         "@type": "@id",
+         "@container": "@set",
+         "@id": "joinStructure"
+      },
       "key_counts_absent": {
          "@id": "keyCountsAbsent"
       },
@@ -592,11 +580,6 @@
       },
       "match_text": {
          "@id": "matchText"
-      },
-      "member_iris": {
-         "@type": "@id",
-         "@container": "@set",
-         "@id": "memberIri"
       },
       "authorization_servers": {
          "@type": "@id",
@@ -772,9 +755,6 @@
       "pointer_optional": {
          "@id": "pointerOptional"
       },
-      "prefix_id": {
-         "@id": "prefixId"
-      },
       "prefix_name": {
          "@id": "prefixName"
       },
@@ -901,6 +881,16 @@
          "@type": "@id",
          "@id": "rowPredicate"
       },
+      "rule_conditions": {
+         "@type": "@id",
+         "@container": "@set",
+         "@id": "ruleCondition"
+      },
+      "rule_targets": {
+         "@type": "@id",
+         "@container": "@set",
+         "@id": "ruleTarget"
+      },
       "search_language": {
          "@id": "searchLanguage"
       },
@@ -934,6 +924,9 @@
       "source_graph": {
          "@type": "@id",
          "@id": "sourceGraph"
+      },
+      "source_names": {
+         "@id": "sourceNames"
       },
       "start_position": {
          "@id": "oa:start"
@@ -1094,9 +1087,6 @@
       "Any": {
          "@id": "linkml:Any"
       },
-      "Assignable": {
-         "@id": "Assignable"
-      },
       "AssignablePage": {
          "@id": "AssignablePage"
       },
@@ -1252,9 +1242,6 @@
       "MemberJoin": {
          "@id": "MemberJoin"
       },
-      "MemberList": {
-         "@id": "MemberList"
-      },
       "MemberPage": {
          "@id": "MemberPage"
       },
@@ -1296,12 +1283,6 @@
       },
       "PrefixDeclarationBody": {
          "@id": "PrefixDeclarationBody"
-      },
-      "PrefixEntry": {
-         "@id": "PrefixEntry"
-      },
-      "PrefixList": {
-         "@id": "PrefixList"
       },
       "PrefixProblem": {
          "@id": "PrefixProblem"

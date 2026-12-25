@@ -608,7 +608,7 @@ async def test_a_blob_key_survives_a_dump_and_a_restore(world, key):
 
 # Classes: below the space (newline; tab is the same), the delete character
 @pytest.mark.spec("rp-tenancy", "A restore refuses a dump it cannot trust", confidence="medium")
-@pytest.mark.parametrize("key", ["line\nbreak", "del\x7f"], ids=repr)
+@pytest.mark.parametrize("key", ["line\nbreak", "del\x7f"], ids=["newline", "delete"])
 async def test_a_blob_key_with_a_control_character_is_refused_by_the_one_key_rule(world, key):
     """Garage refuses such a key (``checked_blob_key``); the archive of a store that held one is refused whole."""
     before = await state_of(world)

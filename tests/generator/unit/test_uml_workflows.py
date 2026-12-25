@@ -8,7 +8,7 @@ library's own ``Workflow`` records, validated by the library's class; the conver
 import pytest
 from linkml_runtime.dumpers import yaml_dumper
 
-from rdf_persistence.collaboration.domain.generated.rp_workflow import (
+from rdf_persistence.workflow.domain.generated.rp_workflow import (
     Workflow,
     WorkflowTransition,
 )

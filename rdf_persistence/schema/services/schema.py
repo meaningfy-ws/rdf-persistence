@@ -4,6 +4,7 @@ from collections.abc import Iterator
 from copy import deepcopy
 from importlib import resources
 from pathlib import Path
+from typing import Any
 
 import yaml
 from linkml_runtime.linkml_model.meta import ClassDefinition, SchemaDefinition, SlotDefinition
@@ -27,8 +28,19 @@ MIGRATIONS_SCHEMA = (
 ACCESS_SCHEMA = PACKAGE_DIR / "model" / "technical" / "access" / "rp_access_callers.yaml"
 TENANCY_SCHEMA = PACKAGE_DIR / "model" / "technical" / "tenancy" / "rp_tenancy_services.yaml"
 EVENTS_SCHEMA = PACKAGE_DIR / "model" / "technical" / "events" / "rp_events_adapters.yaml"
+REFERENCE_COLLECTIONS_SCHEMA = (
+    PACKAGE_DIR
+    / "model"
+    / "technical"
+    / "reference_collections"
+    / "rp_reference_collections_services.yaml"
+)
 COLLABORATION_SCHEMA = (
     PACKAGE_DIR / "model" / "technical" / "collaboration" / "rp_collaboration_services.yaml"
+)
+PREFIXES_SCHEMA = PACKAGE_DIR / "model" / "technical" / "prefixes" / "rp_prefixes_services.yaml"
+WORKFLOW_SERVICES_SCHEMA = (
+    PACKAGE_DIR / "model" / "technical" / "workflow" / "rp_workflow_services.yaml"
 )
 SERVED_SCHEMAS = (
     IRIS_SCHEMA,
@@ -37,7 +49,10 @@ SERVED_SCHEMAS = (
     ACCESS_SCHEMA,
     TENANCY_SCHEMA,
     EVENTS_SCHEMA,
+    REFERENCE_COLLECTIONS_SCHEMA,
     COLLABORATION_SCHEMA,
+    PREFIXES_SCHEMA,
+    WORKFLOW_SERVICES_SCHEMA,
     API_ENTRYPOINTS_SCHEMA,
 )
 PYTHON_PACKAGE = "python_package"  # the annotation of a toolkit schema: where its code is generated
@@ -208,7 +223,7 @@ def merge_slot_usage_annotations(view: SchemaView) -> None:
     nearest last, then its own: a usage overrides a key and never drops one. A module is copied
     before it changes; the loaded module may be shared.
     """
-    merged: dict[str, dict[tuple[str, str], dict]] = {}
+    merged: dict[str, dict[tuple[str, str], dict[str, Any]]] = {}
     for key, module in view.schema_map.items():
         for cls in module.classes.values():
             for name, usage in cls.slot_usage.items():
@@ -228,7 +243,7 @@ def merge_slot_usage_annotations(view: SchemaView) -> None:
         view.set_modified()
 
 
-def _annotations(slot: SlotDefinition | None) -> dict:
+def _annotations(slot: SlotDefinition | None) -> dict[str, Any]:
     """The annotations of ``slot`` by tag; a slot read from a file holds a dict, a changed one a ``JsonObj``."""
     annotations = getattr(slot, "annotations", None) or {}
     return dict(annotations if isinstance(annotations, dict) else items(annotations))

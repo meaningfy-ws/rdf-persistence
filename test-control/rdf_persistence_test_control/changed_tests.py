@@ -69,6 +69,7 @@ USAGE_EXIT = 2
 PYTEST_STATUS = {0: 0, 1: 1, 2: 2, 3: 2, 4: 4, NO_TESTS_EXIT: 0}
 
 
+# nosemgrep: mfy-exception-outside-exceptions-module -- exported by this command module, the one that raises it (D-4)
 class UsageError(Exception):
     """An input of the run is wrong (PYTEST_CHANGED_N); the exit status is 2."""
 
@@ -101,7 +102,7 @@ def exit_status(pytest_exit: int) -> int:
 
 def _workers(default: int) -> int:
     """The workers of PYTEST_CHANGED_N: a decimal integer of 1 or more, or `default` if unset."""
-    value = os.environ.get("PYTEST_CHANGED_N")  # noqa: TID251 - the command line is this module's config boundary
+    value = os.environ.get("PYTEST_CHANGED_N")  # noqa: TID251 -- the command line is this module's config boundary
     if not value:
         return default
     if not (value.isascii() and value.isdigit() and int(value) >= 1):
@@ -151,7 +152,7 @@ def main(
     except UsageError as error:
         print(error, file=sys.stderr)
         return USAGE_EXIT
-    base = os.environ.get("BASE", "develop")  # noqa: TID251 - the command line is this module's config boundary
+    base = os.environ.get("BASE", "develop")  # noqa: TID251 -- the command line is this module's config boundary
     try:
         root = Path(git("rev-parse", "--show-toplevel").strip())
         os.chdir(root)
