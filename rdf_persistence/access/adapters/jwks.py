@@ -241,7 +241,7 @@ class JwksTokenVerifier(HttpAdapter):
         uri = self._jwks_uri or await self._discover()
         try:
             keys = self._usable_keys(json.loads(await self._fetch(uri)))
-        except (ValueError, jwt.PyJWTError, TypeError, AttributeError) as error:
+        except (ValueError, jwt.PyJWTError, TypeError, AttributeError, KeyError) as error:
             raise IdentityUnavailable("the issuer's key set is unusable") from error
         self._keys = keys
         self._fetched_at = self._clock()

@@ -427,6 +427,10 @@ MALFORMED_BODIES = [
     pytest.param(
         lambda s: raw_body(s, disposition=f"; filename*=UTF-8''{'a' * 256}"), id="name-of-256-bytes"
     ),
+    pytest.param(
+        lambda s: raw_body(s, disposition="\r\nContent-Type: text/plain; title=\u0100"),
+        id="media-type-above-U+00FF",
+    ),
 ]
 
 

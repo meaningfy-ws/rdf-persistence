@@ -41,7 +41,7 @@ Feature: A rule refuses a write while a hidden aggregate refers to what is writt
     Then the shelf "s1" has its new name
 
   # rp-access scenario: a value probe stays blind
-  Scenario: Guessing a hidden book's isbn tells nothing
+  Scenario: Guessing a hidden book's isbn tells only that some book holds it
     Given the library refuses a second book with an isbn another book holds
     And the book "b2" has the isbn "978-0"
     And Bob may not read the book "b2"

@@ -48,8 +48,8 @@ algorithms are empty, name `none` or any HMAC (HS*) algorithm, or name an algori
 library does not implement. It SHALL tolerate a configurable clock skew, by default 30 seconds, on
 the token's expiry and not-before times. It SHALL NOT use a key to verify when the key's `use` is
 present and not `sig`, or its `key_ops` is present and lacks `verify`: such a key is as unknown as
-one that is not published, and a key set with no key left to verify with leaves the identity
-provider unavailable.
+one that is not published, and an answer that holds no key set, or a key set with no key left to
+verify with, leaves the identity provider unavailable.
 
 #### Scenario: the provider rotates to another asymmetric key type
 - **GIVEN** a deployment with the default allowed algorithms
@@ -74,6 +74,11 @@ provider unavailable.
 #### Scenario: a key set whose only key is for encryption
 - **GIVEN** the provider publishes a key set whose only key has `use` set to `enc`
 - **WHEN** a request carries a token with that key's id
+- **THEN** the identity provider is unavailable and no handler runs
+
+#### Scenario: an answer without a key set
+- **GIVEN** the provider answers the request for its key set with a JSON object that has no `keys`
+- **WHEN** a request carries a token
 - **THEN** the identity provider is unavailable and no handler runs
 
 #### Scenario: a shared-secret algorithm in the configuration
