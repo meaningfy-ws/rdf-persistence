@@ -155,6 +155,11 @@ class SessionScope:
             return self.iris.meta(self.tenant)
         return graph_iri(iri)
 
+    def visible(self, iri: str, graph: Graph) -> Graph:
+        """What the caller may see of the stored ``graph`` of the aggregate ``iri``."""
+        guard = self.checking
+        return graph if guard is None else guard.visible(iri, graph)
+
     async def query(self, text: str) -> Result:
         """The answer of the SPARQL query ``text`` over the session's database."""
         return await self.store.query(self.database, text)

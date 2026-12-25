@@ -7,6 +7,8 @@ Imports ``graphql``, so it is imported only when GraphQL is on.
 
 import asyncio
 from inspect import isawaitable
+from itertools import batched
+from types import TracebackType
 from typing import Any
 
 from graphql import ExecutionResult, GraphQLResolveInfo, GraphQLSchema, get_named_type
@@ -18,17 +20,15 @@ from rdf_persistence.access.adapters.generated.callers.rp_access_callers import 
     VerifiedCaller,
 )
 from rdf_persistence.access.domain.generated.rp_access import Action
-from rdf_persistence.api.entrypoints.generated.rp_api_entrypoints import GraphqlRequest
+from rdf_persistence.api.entrypoints.generated.rp_api_entrypoints import (
+    AggregateRead,
+    GraphqlRequest,
+)
 from rdf_persistence.api.entrypoints.graphql_bounds import checked_document
 from rdf_persistence.api.entrypoints.graphql_schema import query_fields
 from rdf_persistence.api.entrypoints.kit import ServiceKit
-from rdf_persistence.api.entrypoints.surface_reads import AggregateReader, page_in, read_in
-from rdf_persistence.core.domain.exceptions import (
-    BadQuery,
-    NotFound,
-    PersistenceError,
-    QueryRefused,
-)
+from rdf_persistence.api.entrypoints.surface_reads import GraphsReader, page_in, read_many_in
+from rdf_persistence.core.domain.exceptions import BadQuery, NotFound, QueryRefused
 from rdf_persistence.persistence.services.generated.rp_persistence_services import ListRequest
 from rdf_persistence.persistence.services.list_parameters import (
     CURSOR,
@@ -52,8 +52,10 @@ _Found = tuple[str, dict[str, Any]]
 class _RequestScope:
     """The state of one request: what it has read, and how many aggregates.
 
-    graphql-core resolves sibling fields concurrently: one lock makes the reads one after another,
-    so an aggregate is read once and the count holds before the store is asked.
+    graphql-core resolves sibling fields concurrently: the references they follow are read together
+    (#1251), and one lock makes the reads one after another, so an aggregate is read once and the
+    count holds before the store is asked. A read by IRI joins the ones before it, so it may count
+    before a page asked earlier.
     """
 
     def __init__(
@@ -61,12 +63,14 @@ class _RequestScope:
         kit: ServiceKit,
         caller: VerifiedCaller,
         access: CallerAccess,
-        session: AggregateReader,
+        session: GraphsReader,
     ) -> None:
         self._kit, self._caller, self._access, self._session = kit, caller, access, session
         self._max = kit.toolkit.graphql.max_aggregates
         self._reads = 0
-        self._cache: dict[str, _Found | PersistenceError] = {}
+        self._wanted: dict[str, None] = {}  # the IRIs fields wait for, in the order asked
+        self._cache: dict[str, _Found | Exception] = {}
+        self._origins: dict[str, TracebackType | None] = {}  # where each error was raised first
         self._lock = asyncio.Lock()
         self.served = {str(cls.name): cls for cls in kit.documents.aggregates.values()}
         self._roots = query_fields(list(self.served.values()))
@@ -82,24 +86,38 @@ class _RequestScope:
     def _refusal(self) -> QueryRefused:
         return QueryRefused(f"the request reads more than {self._max} aggregates")
 
-    async def _read(self, iri: str) -> _Found | PersistenceError:
-        try:
-            read = await read_in(self._kit, self._session, self._caller, self._access, iri)
-        except PersistenceError as error:
-            return error
-        return read.class_name, {**read.document, "version": read.version}
+    async def _read_wanted(self) -> None:
+        """Read what the fields wait for, up to ``max_aggregates``; the rest gets the refusal."""
+        wanted = [iri for iri in self._wanted if iri not in self._cache]
+        self._wanted.clear()
+        left = self._max - self._reads
+        self._cache.update((iri, self._refusal()) for iri in wanted[left:])
+        for iris in batched(wanted[:left], PAGE):
+            self._reads += len(iris)  # a refused read counts too
+            found: dict[str, AggregateRead | Exception]
+            try:
+                found = await read_many_in(
+                    self._kit, self._session, self._caller, self._access, iris
+                )
+            except Exception as error:  # noqa: BLE001 - the error of every field that waits for it
+                found = dict.fromkeys(iris, error)
+            for iri, read in found.items():
+                if isinstance(read, Exception):
+                    self._cache[iri], self._origins[iri] = read, read.__traceback__
+                else:
+                    self._cache[iri] = read.class_name, {**read.document, "version": read.version}
 
     async def _aggregate(self, cls: ClassDefinition, text: str) -> dict[str, Any]:
         iri = self._kit.documents.expand_iri(text)
+        self._wanted[iri] = None
+        await asyncio.sleep(0)  # the sibling fields add theirs, and all are read together
         async with self._lock:
             if iri not in self._cache:
-                if self._reads >= self._max:
-                    raise self._refusal()
-                self._reads += 1  # a refused read asked the store too
-                self._cache[iri] = await self._read(iri)
+                await self._read_wanted()
             found = self._cache[iri]
-        if isinstance(found, PersistenceError):
-            raise found
+        if isinstance(found, Exception):
+            # many fields raise one error: from its origin, or its traceback grows with each of them
+            raise found.with_traceback(self._origins.get(iri))
         class_name, document = found
         if cls.name not in self._kit.view.class_ancestors(class_name):
             raise NotFound(f"no {cls.name} {text}")
@@ -118,6 +136,7 @@ class _RequestScope:
         limit = _DEFAULT_LIMIT if limit is None else limit
         if limit > PAGE:
             raise BadQuery(f"limit is at most {PAGE}")
+        await asyncio.sleep(0)  # as ``_aggregate``: a page counts after the reads asked before it
         async with self._lock:
             if (left := self._max - self._reads) <= 0:
                 raise self._refusal()

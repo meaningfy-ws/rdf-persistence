@@ -1,10 +1,11 @@
-"""The reads the query surfaces share (gated-sparql-graphql D-8): one aggregate, one page of a class.
+"""The reads the query surfaces share (gated-sparql-graphql D-8): one aggregate or many, one page of a class.
 
 Each takes the access its caller's early check answered; the MCP tools and the GraphQL resolvers make
 that check and call these, so both surfaces answer alike.
 """
 
 import json
+from collections.abc import Sequence
 from typing import Protocol
 
 from linkml_runtime.linkml_model.meta import ClassDefinition
@@ -13,13 +14,15 @@ from rdf_persistence.access.adapters.generated.callers.rp_access_callers import 
     CallerAccess,
     VerifiedCaller,
 )
+from rdf_persistence.access.domain.generated.rp_access import Action
 from rdf_persistence.api.entrypoints.document_api import DocumentApi
 from rdf_persistence.api.entrypoints.generated.rp_api_entrypoints import (
     AggregatePage,
     AggregateRead,
 )
 from rdf_persistence.api.entrypoints.kit import ServiceKit
-from rdf_persistence.api.entrypoints.router import HeadReader, served_class_of
+from rdf_persistence.api.entrypoints.router import HeadReader, class_of_head, served_class_of
+from rdf_persistence.core.domain.exceptions import PersistenceError
 from rdf_persistence.core.domain.media import JSON
 from rdf_persistence.persistence.services.aggregate_reads import Stored
 from rdf_persistence.persistence.services.list_parameters import http_list_request
@@ -29,6 +32,12 @@ class AggregateReader(HeadReader, Protocol):
     """What ``read_in`` asks of a checked session: an aggregate's graph and its head."""
 
     async def get_graph(self, iri: str) -> Stored: ...
+
+
+class GraphsReader(HeadReader, Protocol):
+    """What ``read_many_in`` asks of a checked session: many aggregates' graphs and their heads."""
+
+    async def get_graphs(self, iris: Sequence[str]) -> dict[str, Stored | PersistenceError]: ...
 
 
 async def read_in(
@@ -43,14 +52,50 @@ async def read_in(
     Raises:
         NotFound: The aggregate is not visible in ``session``, or is no served aggregate.
     """
-    stored, graph, version = await session.get_graph(iri)
+    stored = await session.get_graph(iri)
     cls = await served_class_of(kit, session, iri)
+    return await _read_of(kit, iri, stored, cls, kit.policy.allowed_actions(caller, access, iri))
+
+
+async def read_many_in(
+    kit: ServiceKit,
+    session: GraphsReader,
+    caller: VerifiedCaller,
+    access: CallerAccess,
+    iris: Sequence[str],
+) -> dict[str, AggregateRead | Exception]:
+    """What ``read_in`` answers or raises for each of ``iris``, in two queries for all of them.
+
+    Raises:
+        StoreUnavailable: The store did not answer.
+    """
+    graphs = await session.get_graphs(iris)
+    readable = [iri for iri, stored in graphs.items() if not isinstance(stored, Exception)]
+    heads = {head.head_iri: head for head in await session.heads(readable)}
+    found: dict[str, AggregateRead | Exception] = {}
+    for iri, stored in graphs.items():
+        if isinstance(stored, Exception):
+            found[iri] = stored
+            continue
+        try:
+            cls = class_of_head(kit, heads.get(iri), iri)
+            actions = kit.policy.allowed_actions(caller, access, iri)
+            found[iri] = await _read_of(kit, iri, stored, cls, actions)
+        except Exception as error:  # noqa: BLE001 - one bad aggregate does not fail the others
+            found[iri] = error
+    return found
+
+
+async def _read_of(
+    kit: ServiceKit, iri: str, read: Stored, cls: ClassDefinition, actions: list[Action]
+) -> AggregateRead:
+    stored, graph, version = read
     body = await kit.documents.render(stored, graph, cls, JSON)
     return AggregateRead(
         iri=iri,
         class_name=cls.name,
         version=version,
-        allowed_actions=kit.policy.allowed_actions(caller, access, iri),
+        allowed_actions=actions,
         document=json.loads(body),
     )
 

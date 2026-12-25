@@ -18,7 +18,7 @@ from datetime import datetime
 from pydantic import BaseModel
 from rdflib import BNode, Graph, Literal, URIRef
 
-from rdf_persistence.core.domain.exceptions import NotFound
+from rdf_persistence.core.domain.exceptions import NotFound, PersistenceError
 from rdf_persistence.core.domain.generated.rp_core import (
     AggregateKey,
     DependenceLink,
@@ -42,7 +42,7 @@ from rdf_persistence.persistence.services.generated.settings.rp_persistence_sett
     LimitSettings,
 )
 from rdf_persistence.persistence.services.guard_port import WriteGuard
-from rdf_persistence.persistence.services.head_reads import head_graph
+from rdf_persistence.persistence.services.head_reads import head_graph, read_graphs
 from rdf_persistence.persistence.services.key_reads import KeyReads
 from rdf_persistence.persistence.services.listing import Listings
 from rdf_persistence.persistence.services.outbox import Outbox
@@ -195,8 +195,18 @@ class Session:
             DatabaseGone: The tenant database does not exist.
         """
         graph, graph_iri, version = await self._reads.get_graph(iri)
-        guard = self._scope.checking
-        return (graph if guard is None else guard.visible(iri, graph)), graph_iri, version
+        return self._scope.visible(iri, graph), graph_iri, version
+
+    async def get_graphs(self, iris: Sequence[str]) -> dict[str, Stored | PersistenceError]:
+        """As ``get_graph`` for each of ``iris``, in one query.
+
+        An aggregate that is missing or not the caller's to read has its error as its value, so it
+        does not fail the others.
+
+        Raises:
+            DatabaseGone: The tenant database does not exist.
+        """
+        return await read_graphs(self._scope, iris)
 
     async def head_graph(self, iri: str, *, sample: URIRef) -> Stored:
         """As ``get_graph``, where the graph holds at most one statement of the predicate ``sample``:
@@ -209,8 +219,7 @@ class Session:
             DatabaseGone: The tenant database does not exist.
         """
         graph, graph_iri, version = await head_graph(self._scope, self._reads, iri, sample)
-        guard = self._scope.checking
-        return (graph if guard is None else guard.visible(iri, graph)), graph_iri, version
+        return self._scope.visible(iri, graph), graph_iri, version
 
     async def stored_graph(self, iri: str) -> Stored:
         """As ``get_graph``, whatever the caller may not read left in.

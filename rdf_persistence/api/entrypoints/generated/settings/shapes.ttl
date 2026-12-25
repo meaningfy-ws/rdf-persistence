@@ -7,7 +7,7 @@ rp:DirectorySettings a sh:NodeShape ;
 	rdfs:comment "How the user directory of the identity provider is read." ;
 	rdfs:label "Directory settings" ;
 	sh:closed true ;
-	sh:ignoredProperties _:c14n36 ;
+	sh:ignoredProperties _:c14n35 ;
 	sh:property _:c14n82 ;
 	sh:targetClass rp:DirectorySettings .
 rp:EventSettings a sh:NodeShape ;
@@ -15,70 +15,70 @@ rp:EventSettings a sh:NodeShape ;
 	rdfs:label "Event settings" ;
 	sh:closed true ;
 	sh:ignoredProperties _:c14n80 ;
-	sh:property _:c14n16 , _:c14n18 , _:c14n2 , _:c14n4 , _:c14n49 , _:c14n71 , _:c14n85 ;
+	sh:property _:c14n16 , _:c14n18 , _:c14n2 , _:c14n4 , _:c14n48 , _:c14n70 , _:c14n85 ;
 	sh:targetClass rp:EventSettings .
 rp:GraphqlSettings a sh:NodeShape ;
 	rdfs:comment "The GraphQL surface: whether it is mounted and the bounds of one query." ;
 	rdfs:label "GraphQL settings" ;
 	sh:closed true ;
 	sh:ignoredProperties _:c14n27 ;
-	sh:property _:c14n28 , _:c14n54 , _:c14n63 , _:c14n67 , _:c14n77 ;
+	sh:property _:c14n53 , _:c14n62 , _:c14n66 , _:c14n76 , _:c14n79 ;
 	sh:targetClass rp:GraphqlSettings .
 rp:HttpSettings a sh:NodeShape ;
 	rdfs:comment "The timeouts and the attempts of every HTTP client of the toolkit: the SPARQL store, the identity provider and the object store." ;
 	rdfs:label "HTTP settings" ;
 	sh:closed true ;
 	sh:ignoredProperties _:c14n11 ;
-	sh:property _:c14n53 , _:c14n74 , _:c14n92 ;
+	sh:property _:c14n52 , _:c14n73 , _:c14n92 ;
 	sh:targetClass rp:HttpSettings .
 rp:JwksSettings a sh:NodeShape ;
 	rdfs:comment "How the token verifier caches the identity provider's keys and which signatures it accepts." ;
 	rdfs:label "JWKS settings" ;
 	sh:closed true ;
 	sh:ignoredProperties _:c14n12 ;
-	sh:property _:c14n40 , _:c14n5 , _:c14n57 , _:c14n86 ;
+	sh:property _:c14n39 , _:c14n5 , _:c14n56 , _:c14n86 ;
 	sh:targetClass rp:JwksSettings .
 rp:LimitSettings a sh:NodeShape ;
 	rdfs:comment "The most the toolkit takes in one message bus run, one commit, one body and one restore manifest." ;
 	rdfs:label "Limit settings" ;
 	sh:closed true ;
 	sh:ignoredProperties _:c14n20 ;
-	sh:property _:c14n15 , _:c14n23 , _:c14n29 , _:c14n41 , _:c14n84 ;
+	sh:property _:c14n15 , _:c14n23 , _:c14n28 , _:c14n40 , _:c14n84 ;
 	sh:targetClass rp:LimitSettings .
 rp:LogContext a sh:NodeShape ;
 	rdfs:comment "The data of one step of an operation: the step and whatever else the call site knows. Only the step is required." ;
 	rdfs:label "Log context" ;
 	sh:closed true ;
-	sh:ignoredProperties _:c14n48 ;
-	sh:property _:c14n0 , _:c14n10 , _:c14n17 , _:c14n24 , _:c14n26 , _:c14n3 , _:c14n30 , _:c14n31 , _:c14n32 , _:c14n34 , _:c14n35 , _:c14n37 , _:c14n38 , _:c14n42 , _:c14n43 , _:c14n44 , _:c14n47 , _:c14n50 , _:c14n51 , _:c14n6 , _:c14n61 , _:c14n64 , _:c14n65 , _:c14n66 , _:c14n75 , _:c14n78 , _:c14n79 , _:c14n8 , _:c14n81 , _:c14n89 , _:c14n9 ;
+	sh:ignoredProperties _:c14n47 ;
+	sh:property _:c14n0 , _:c14n10 , _:c14n17 , _:c14n24 , _:c14n26 , _:c14n29 , _:c14n3 , _:c14n30 , _:c14n31 , _:c14n33 , _:c14n34 , _:c14n36 , _:c14n37 , _:c14n41 , _:c14n42 , _:c14n43 , _:c14n46 , _:c14n49 , _:c14n50 , _:c14n6 , _:c14n60 , _:c14n63 , _:c14n64 , _:c14n65 , _:c14n74 , _:c14n77 , _:c14n78 , _:c14n8 , _:c14n81 , _:c14n89 , _:c14n9 ;
 	sh:targetClass rp:LogContext .
 rp:McpSettings a sh:NodeShape ;
 	rdfs:comment "The endpoint of the MCP surface: where it is mounted, the resource and issuers its tokens name, the agent a call acts through, which groups of tools it serves and the largest page." ;
 	rdfs:label "MCP settings" ;
 	sh:closed true ;
-	sh:ignoredProperties _:c14n62 ;
-	sh:property _:c14n1 , _:c14n19 , _:c14n33 , _:c14n52 , _:c14n60 , _:c14n7 , _:c14n88 ;
+	sh:ignoredProperties _:c14n61 ;
+	sh:property _:c14n1 , _:c14n19 , _:c14n32 , _:c14n51 , _:c14n59 , _:c14n7 , _:c14n88 ;
 	sh:targetClass rp:McpSettings .
 rp:SparqlSettings a sh:NodeShape ;
 	rdfs:comment "The gated SPARQL surface: whether it is mounted, how long, how large and how wide a query may be, and how many run at once in one process." ;
 	rdfs:label "SPARQL settings" ;
 	sh:closed true ;
-	sh:ignoredProperties _:c14n55 ;
-	sh:property _:c14n21 , _:c14n22 , _:c14n58 , _:c14n73 , _:c14n76 , _:c14n90 ;
+	sh:ignoredProperties _:c14n54 ;
+	sh:property _:c14n21 , _:c14n22 , _:c14n57 , _:c14n72 , _:c14n75 , _:c14n90 ;
 	sh:targetClass rp:SparqlSettings .
 rp:SseSettings a sh:NodeShape ;
 	rdfs:comment "The lifetime, the access check, the keep-alive and the resume window of the events route." ;
 	rdfs:label "Server-sent events settings" ;
 	sh:closed true ;
 	sh:ignoredProperties _:c14n14 ;
-	sh:property _:c14n13 , _:c14n68 , _:c14n83 , _:c14n87 ;
+	sh:property _:c14n13 , _:c14n67 , _:c14n83 , _:c14n87 ;
 	sh:targetClass rp:SseSettings .
 rp:ToolkitSettings a sh:NodeShape ;
 	rdfs:comment "Every group of settings; each group is a new instance of its class with its own defaults, never absent." ;
 	rdfs:label "Toolkit settings" ;
 	sh:closed true ;
 	sh:ignoredProperties _:c14n91 ;
-	sh:property _:c14n25 , _:c14n39 , _:c14n45 , _:c14n46 , _:c14n56 , _:c14n59 , _:c14n69 , _:c14n70 , _:c14n72 ;
+	sh:property _:c14n25 , _:c14n38 , _:c14n44 , _:c14n45 , _:c14n55 , _:c14n58 , _:c14n68 , _:c14n69 , _:c14n71 ;
 	sh:targetClass rp:ToolkitSettings .
 _:c14n0 sh:datatype xsd:string ;
 	sh:description "The messaging destination, an OpenTelemetry development attribute (v1.45.0)." ;
@@ -227,17 +227,6 @@ _:c14n26 sh:datatype xsd:string ;
 _:c14n27 rdf:first rdf:type ;
 	rdf:rest rdf:nil .
 _:c14n28 sh:datatype xsd:integer ;
-	sh:defaultValue 200 ;
-	sh:description "The most aggregates one request reads." ;
-	sh:maxCount 1 ;
-	sh:maxInclusive 1000 ;
-	sh:minCount 1 ;
-	sh:minInclusive 1 ;
-	sh:name "GraphQL maximum aggregates" ;
-	sh:nodeKind sh:Literal ;
-	sh:order 2 ;
-	sh:path rp:graphql_max_aggregates .
-_:c14n29 sh:datatype xsd:integer ;
 	sh:defaultValue 500 ;
 	sh:description "The most aggregate roots one commit transaction holds (`CommitTooLarge` above it)." ;
 	sh:maxCount 1 ;
@@ -247,6 +236,13 @@ _:c14n29 sh:datatype xsd:integer ;
 	sh:nodeKind sh:Literal ;
 	sh:order 1 ;
 	sh:path rp:max_roots .
+_:c14n29 sh:datatype xsd:integer ;
+	sh:description "The HTTP status of a response, an OpenTelemetry stable attribute." ;
+	sh:maxCount 1 ;
+	sh:name "Http response status code" ;
+	sh:nodeKind sh:Literal ;
+	sh:order 28 ;
+	sh:path rp:httpResponseStatusCode .
 _:c14n3 sh:datatype xsd:string ;
 	sh:description "The qualified class name of an exception, on the `exception` event of a span; the only attribute of that event, an OpenTelemetry stable attribute." ;
 	sh:maxCount 1 ;
@@ -254,68 +250,70 @@ _:c14n3 sh:datatype xsd:string ;
 	sh:nodeKind sh:Literal ;
 	sh:order 27 ;
 	sh:path rp:exceptionType .
-_:c14n30 sh:datatype xsd:integer ;
-	sh:description "The HTTP status of a response, an OpenTelemetry stable attribute." ;
-	sh:maxCount 1 ;
-	sh:name "Http response status code" ;
-	sh:nodeKind sh:Literal ;
-	sh:order 28 ;
-	sh:path rp:httpResponseStatusCode .
-_:c14n31 sh:datatype xsd:string ;
+_:c14n30 sh:datatype xsd:string ;
 	sh:description "The name of the store a record concerns, as the registry records it." ;
 	sh:maxCount 1 ;
 	sh:name "Store name" ;
 	sh:nodeKind sh:Literal ;
 	sh:order 3 ;
 	sh:path rp:storeName .
-_:c14n32 sh:datatype xsd:string ;
+_:c14n31 sh:datatype xsd:string ;
 	sh:description "The id of the schema a migration moves a tenant to." ;
 	sh:maxCount 1 ;
 	sh:name "Schema id" ;
 	sh:nodeKind sh:Literal ;
 	sh:order 5 ;
 	sh:path rp:schemaId .
-_:c14n33 sh:description "The issuers a client gets tokens from (RFC 9728)." ;
+_:c14n32 sh:description "The issuers a client gets tokens from (RFC 9728)." ;
 	sh:name "MCP authorization servers" ;
 	sh:nodeKind sh:IRI ;
 	sh:order 2 ;
 	sh:path rp:mcp_authorization_servers .
-_:c14n34 sh:datatype xsd:string ;
+_:c14n33 sh:datatype xsd:string ;
 	sh:description "The verb a trusted block of the access guard acts for, such as a comment." ;
 	sh:maxCount 1 ;
 	sh:name "Access verb" ;
 	sh:nodeKind sh:Literal ;
 	sh:order 19 ;
 	sh:path rp:accessVerb .
-_:c14n35 sh:datatype xsd:string ;
+_:c14n34 sh:datatype xsd:string ;
 	sh:description "The resource an operation of a sweep or a dump works on." ;
 	sh:maxCount 1 ;
 	sh:name "Resource" ;
 	sh:nodeKind sh:Literal ;
 	sh:order 2 ;
 	sh:path rp:resource .
-_:c14n36 rdf:first rdf:type ;
+_:c14n35 rdf:first rdf:type ;
 	rdf:rest rdf:nil .
-_:c14n37 sh:datatype xsd:string ;
+_:c14n36 sh:datatype xsd:string ;
 	sh:description "The id of the tenant a restore reads from." ;
 	sh:maxCount 1 ;
 	sh:name "Source tenant id" ;
 	sh:nodeKind sh:Literal ;
 	sh:order 8 ;
 	sh:path rp:sourceTenantId .
-_:c14n38 sh:datatype xsd:string ;
+_:c14n37 sh:datatype xsd:string ;
 	sh:description "The qualified class name of an exception, or the code a service answered with." ;
 	sh:maxCount 1 ;
 	sh:name "Error type" ;
 	sh:nodeKind sh:Literal ;
 	sh:order 26 ;
 	sh:path rp:errorType .
-_:c14n39 sh:description "The settings of the events route." ;
+_:c14n38 sh:description "The settings of the events route." ;
 	sh:maxCount 1 ;
 	sh:name "Server-sent events" ;
 	sh:nodeKind sh:BlankNodeOrIRI ;
 	sh:order 4 ;
 	sh:path rp:sse .
+_:c14n39 sh:datatype xsd:string ;
+	sh:defaultValue "RS256, RS384, RS512, PS256, PS384, PS512, ES256, ES384, ES512, EdDSA" ;
+	sh:description "The JWS algorithms a token may be signed with, a list of at least one. Any name but `none` and the shared-secret `HS*` family is accepted here; the token verifier checks each name against the installed JWT library when it is built." ;
+	sh:minCount 1 ;
+	sh:name "Allowed algorithms" ;
+	sh:nodeKind sh:Literal ;
+	sh:order 2 ;
+	sh:path rp:allowed_algorithms ;
+	sh:pattern "^(?:(?i)^(?!none$|hs)\\S+$)(?![\\s\\S])" .
 _:c14n4 sh:datatype xsd:float ;
 	sh:defaultValue "30.0"^^xsd:float ;
 	sh:description "The seconds a delivered event may stay unacknowledged before it is delivered again." ;
@@ -327,16 +325,7 @@ _:c14n4 sh:datatype xsd:float ;
 	sh:nodeKind sh:Literal ;
 	sh:order 2 ;
 	sh:path rp:claim_idle_seconds .
-_:c14n40 sh:datatype xsd:string ;
-	sh:defaultValue "RS256, RS384, RS512, PS256, PS384, PS512, ES256, ES384, ES512, EdDSA" ;
-	sh:description "The JWS algorithms a token may be signed with, a list of at least one. Any name but `none` and the shared-secret `HS*` family is accepted here; the token verifier checks each name against the installed JWT library when it is built." ;
-	sh:minCount 1 ;
-	sh:name "Allowed algorithms" ;
-	sh:nodeKind sh:Literal ;
-	sh:order 2 ;
-	sh:path rp:allowed_algorithms ;
-	sh:pattern "^(?:(?i)^(?!none$|hs)\\S+$)(?![\\s\\S])" .
-_:c14n41 sh:datatype xsd:integer ;
+_:c14n40 sh:datatype xsd:integer ;
 	sh:defaultValue 100 ;
 	sh:description "The most commands one `handle` call of the message bus runs." ;
 	sh:maxCount 1 ;
@@ -346,47 +335,47 @@ _:c14n41 sh:datatype xsd:integer ;
 	sh:nodeKind sh:Literal ;
 	sh:order 0 ;
 	sh:path rp:max_messages .
-_:c14n42 sh:datatype xsd:string ;
+_:c14n41 sh:datatype xsd:string ;
 	sh:description "The id of the activity a record concerns." ;
 	sh:maxCount 1 ;
 	sh:name "Activity id" ;
 	sh:nodeKind sh:Literal ;
 	sh:order 13 ;
 	sh:path rp:activityId .
-_:c14n43 sh:datatype xsd:string ;
+_:c14n42 sh:datatype xsd:string ;
 	sh:description "The roles a tenant's grants name that no role definition covers, each as `level:role`." ;
 	sh:name "Undefined roles" ;
 	sh:nodeKind sh:Literal ;
 	sh:order 12 ;
 	sh:path rp:undefinedRoles .
-_:c14n44 sh:datatype xsd:string ;
+_:c14n43 sh:datatype xsd:string ;
 	sh:description "The database name, an OpenTelemetry stable attribute." ;
 	sh:maxCount 1 ;
 	sh:name "Db namespace" ;
 	sh:nodeKind sh:Literal ;
 	sh:order 23 ;
 	sh:path rp:dbNamespace .
-_:c14n45 sh:description "The key cache and signature settings of the token verifier." ;
+_:c14n44 sh:description "The key cache and signature settings of the token verifier." ;
 	sh:maxCount 1 ;
 	sh:name "JWKS" ;
 	sh:nodeKind sh:BlankNodeOrIRI ;
 	sh:order 1 ;
 	sh:path rp:jwks .
-_:c14n46 sh:description "The size and count limits." ;
+_:c14n45 sh:description "The size and count limits." ;
 	sh:maxCount 1 ;
 	sh:name "Limits" ;
 	sh:nodeKind sh:BlankNodeOrIRI ;
 	sh:order 5 ;
 	sh:path rp:limits .
-_:c14n47 sh:datatype xsd:string ;
+_:c14n46 sh:datatype xsd:string ;
 	sh:description "The resources a sweep reached." ;
 	sh:name "Resources" ;
 	sh:nodeKind sh:Literal ;
 	sh:order 11 ;
 	sh:path rp:resources .
-_:c14n48 rdf:first rdf:type ;
+_:c14n47 rdf:first rdf:type ;
 	rdf:rest rdf:nil .
-_:c14n49 sh:datatype xsd:string ;
+_:c14n48 sh:datatype xsd:string ;
 	sh:defaultValue "rp-events" ;
 	sh:description "The name of the event stream." ;
 	sh:maxCount 1 ;
@@ -395,6 +384,13 @@ _:c14n49 sh:datatype xsd:string ;
 	sh:nodeKind sh:Literal ;
 	sh:order 0 ;
 	sh:path rp:stream .
+_:c14n49 sh:datatype xsd:string ;
+	sh:description "The body a store answered with; written at DEBUG only." ;
+	sh:maxCount 1 ;
+	sh:name "Response body" ;
+	sh:nodeKind sh:Literal ;
+	sh:order 21 ;
+	sh:path rp:responseBody .
 _:c14n5 sh:datatype xsd:float ;
 	sh:defaultValue "600.0"^^xsd:float ;
 	sh:description "The seconds a fetched set of signing keys is used before it is fetched again." ;
@@ -407,13 +403,6 @@ _:c14n5 sh:datatype xsd:float ;
 	sh:order 0 ;
 	sh:path rp:ttl_seconds .
 _:c14n50 sh:datatype xsd:string ;
-	sh:description "The body a store answered with; written at DEBUG only." ;
-	sh:maxCount 1 ;
-	sh:name "Response body" ;
-	sh:nodeKind sh:Literal ;
-	sh:order 21 ;
-	sh:path rp:responseBody .
-_:c14n51 sh:datatype xsd:string ;
 	sh:description "The step of the operation a record or a span stands for, one constant per call site." ;
 	sh:maxCount 1 ;
 	sh:minCount 1 ;
@@ -421,7 +410,7 @@ _:c14n51 sh:datatype xsd:string ;
 	sh:nodeKind sh:Literal ;
 	sh:order 0 ;
 	sh:path rp:step .
-_:c14n52 sh:datatype xsd:boolean ;
+_:c14n51 sh:datatype xsd:boolean ;
 	sh:description "Whether the endpoint lists and serves the write group of tools." ;
 	sh:maxCount 1 ;
 	sh:minCount 1 ;
@@ -429,7 +418,7 @@ _:c14n52 sh:datatype xsd:boolean ;
 	sh:nodeKind sh:Literal ;
 	sh:order 4 ;
 	sh:path rp:mcp_allow_writes .
-_:c14n53 sh:datatype xsd:integer ;
+_:c14n52 sh:datatype xsd:integer ;
 	sh:defaultValue 3 ;
 	sh:description "The most times an HTTP client tries: the object store client any retryable request, the other clients a connection." ;
 	sh:maxCount 1 ;
@@ -439,7 +428,7 @@ _:c14n53 sh:datatype xsd:integer ;
 	sh:nodeKind sh:Literal ;
 	sh:order 2 ;
 	sh:path rp:max_attempts .
-_:c14n54 sh:datatype xsd:integer ;
+_:c14n53 sh:datatype xsd:integer ;
 	sh:defaultValue 4 ;
 	sh:description "The deepest field nesting a query may have." ;
 	sh:maxCount 1 ;
@@ -450,15 +439,15 @@ _:c14n54 sh:datatype xsd:integer ;
 	sh:nodeKind sh:Literal ;
 	sh:order 1 ;
 	sh:path rp:graphql_max_depth .
-_:c14n55 rdf:first rdf:type ;
+_:c14n54 rdf:first rdf:type ;
 	rdf:rest rdf:nil .
-_:c14n56 sh:description "The HTTP client settings." ;
+_:c14n55 sh:description "The HTTP client settings." ;
 	sh:maxCount 1 ;
 	sh:name "HTTP" ;
 	sh:nodeKind sh:BlankNodeOrIRI ;
 	sh:order 0 ;
 	sh:path rp:http .
-_:c14n57 sh:datatype xsd:float ;
+_:c14n56 sh:datatype xsd:float ;
 	sh:defaultValue "30.0"^^xsd:float ;
 	sh:description "The seconds a token's expiry and not-before times may be off, to allow for clock drift." ;
 	sh:maxCount 1 ;
@@ -469,7 +458,7 @@ _:c14n57 sh:datatype xsd:float ;
 	sh:nodeKind sh:Literal ;
 	sh:order 3 ;
 	sh:path rp:leeway_seconds .
-_:c14n58 sh:datatype xsd:integer ;
+_:c14n57 sh:datatype xsd:integer ;
 	sh:defaultValue 4 ;
 	sh:description "The gated queries running at once in one process." ;
 	sh:maxCount 1 ;
@@ -480,12 +469,18 @@ _:c14n58 sh:datatype xsd:integer ;
 	sh:nodeKind sh:Literal ;
 	sh:order 5 ;
 	sh:path rp:sparql_max_concurrent .
-_:c14n59 sh:description "The settings of the GraphQL surface." ;
+_:c14n58 sh:description "The settings of the GraphQL surface." ;
 	sh:maxCount 1 ;
 	sh:name "GraphQL" ;
 	sh:nodeKind sh:BlankNodeOrIRI ;
 	sh:order 8 ;
 	sh:path rp:graphql .
+_:c14n59 sh:description "The agent a call acts through when its token names none." ;
+	sh:maxCount 1 ;
+	sh:name "MCP agent" ;
+	sh:nodeKind sh:IRI ;
+	sh:order 3 ;
+	sh:path rp:mcp_agent .
 _:c14n6 sh:datatype xsd:string ;
 	sh:description "The detail of a validation error, free of the data that failed it." ;
 	sh:maxCount 1 ;
@@ -493,22 +488,16 @@ _:c14n6 sh:datatype xsd:string ;
 	sh:nodeKind sh:Literal ;
 	sh:order 20 ;
 	sh:path rp:errorDetail .
-_:c14n60 sh:description "The agent a call acts through when its token names none." ;
-	sh:maxCount 1 ;
-	sh:name "MCP agent" ;
-	sh:nodeKind sh:IRI ;
-	sh:order 3 ;
-	sh:path rp:mcp_agent .
-_:c14n61 sh:datatype xsd:string ;
+_:c14n60 sh:datatype xsd:string ;
 	sh:description "The messaging system, an OpenTelemetry development attribute (v1.45.0)." ;
 	sh:maxCount 1 ;
 	sh:name "Messaging system name" ;
 	sh:nodeKind sh:Literal ;
 	sh:order 29 ;
 	sh:path rp:messagingSystemName .
-_:c14n62 rdf:first rdf:type ;
+_:c14n61 rdf:first rdf:type ;
 	rdf:rest rdf:nil .
-_:c14n63 sh:datatype xsd:integer ;
+_:c14n62 sh:datatype xsd:integer ;
 	sh:defaultValue 16384 ;
 	sh:description "The largest request body." ;
 	sh:maxCount 1 ;
@@ -519,28 +508,28 @@ _:c14n63 sh:datatype xsd:integer ;
 	sh:nodeKind sh:Literal ;
 	sh:order 4 ;
 	sh:path rp:graphql_max_query_bytes .
-_:c14n64 sh:datatype xsd:string ;
+_:c14n63 sh:datatype xsd:string ;
 	sh:description "The database system, an OpenTelemetry stable attribute." ;
 	sh:maxCount 1 ;
 	sh:name "Db system name" ;
 	sh:nodeKind sh:Literal ;
 	sh:order 22 ;
 	sh:path rp:dbSystemName .
-_:c14n65 sh:datatype xsd:string ;
+_:c14n64 sh:datatype xsd:string ;
 	sh:description "The name of the migration step a record concerns." ;
 	sh:maxCount 1 ;
 	sh:name "Migration name" ;
 	sh:nodeKind sh:Literal ;
 	sh:order 6 ;
 	sh:path rp:migrationName .
-_:c14n66 sh:datatype xsd:string ;
+_:c14n65 sh:datatype xsd:string ;
 	sh:description "The name of the store where the tenant was found instead." ;
 	sh:maxCount 1 ;
 	sh:name "Found store name" ;
 	sh:nodeKind sh:Literal ;
 	sh:order 4 ;
 	sh:path rp:foundStoreName .
-_:c14n67 sh:datatype xsd:integer ;
+_:c14n66 sh:datatype xsd:integer ;
 	sh:defaultValue 10 ;
 	sh:description "The most root fields, aliases included, one query asks." ;
 	sh:maxCount 1 ;
@@ -551,7 +540,7 @@ _:c14n67 sh:datatype xsd:integer ;
 	sh:nodeKind sh:Literal ;
 	sh:order 3 ;
 	sh:path rp:graphql_max_root_fields .
-_:c14n68 sh:datatype xsd:float ;
+_:c14n67 sh:datatype xsd:float ;
 	sh:defaultValue "300.0"^^xsd:float ;
 	sh:description "The seconds an events connection stays open before the client must reconnect." ;
 	sh:maxCount 1 ;
@@ -562,12 +551,18 @@ _:c14n68 sh:datatype xsd:float ;
 	sh:nodeKind sh:Literal ;
 	sh:order 0 ;
 	sh:path rp:max_lifetime_seconds .
-_:c14n69 sh:description "The settings of the gated SPARQL surface." ;
+_:c14n68 sh:description "The settings of the gated SPARQL surface." ;
 	sh:maxCount 1 ;
 	sh:name "SPARQL" ;
 	sh:nodeKind sh:BlankNodeOrIRI ;
 	sh:order 7 ;
 	sh:path rp:sparql .
+_:c14n69 sh:description "The user directory settings." ;
+	sh:maxCount 1 ;
+	sh:name "Directory" ;
+	sh:nodeKind sh:BlankNodeOrIRI ;
+	sh:order 2 ;
+	sh:path rp:directory .
 _:c14n7 sh:datatype xsd:string ;
 	sh:defaultValue "/mcp" ;
 	sh:description "Where the MCP endpoint is mounted on the app." ;
@@ -577,13 +572,7 @@ _:c14n7 sh:datatype xsd:string ;
 	sh:nodeKind sh:Literal ;
 	sh:order 0 ;
 	sh:path rp:mcp_path .
-_:c14n70 sh:description "The user directory settings." ;
-	sh:maxCount 1 ;
-	sh:name "Directory" ;
-	sh:nodeKind sh:BlankNodeOrIRI ;
-	sh:order 2 ;
-	sh:path rp:directory .
-_:c14n71 sh:datatype xsd:float ;
+_:c14n70 sh:datatype xsd:float ;
 	sh:defaultValue "604800.0"^^xsd:float ;
 	sh:description "The seconds an event stays in the stream." ;
 	sh:maxCount 1 ;
@@ -594,13 +583,13 @@ _:c14n71 sh:datatype xsd:float ;
 	sh:nodeKind sh:Literal ;
 	sh:order 1 ;
 	sh:path rp:retention_seconds .
-_:c14n72 sh:description "The event bus, relay and hub settings." ;
+_:c14n71 sh:description "The event bus, relay and hub settings." ;
 	sh:maxCount 1 ;
 	sh:name "Events" ;
 	sh:nodeKind sh:BlankNodeOrIRI ;
 	sh:order 3 ;
 	sh:path rp:events .
-_:c14n73 sh:datatype xsd:integer ;
+_:c14n72 sh:datatype xsd:integer ;
 	sh:defaultValue 16384 ;
 	sh:description "The largest query text." ;
 	sh:maxCount 1 ;
@@ -611,7 +600,7 @@ _:c14n73 sh:datatype xsd:integer ;
 	sh:nodeKind sh:Literal ;
 	sh:order 3 ;
 	sh:path rp:sparql_max_query_bytes .
-_:c14n74 sh:datatype xsd:float ;
+_:c14n73 sh:datatype xsd:float ;
 	sh:defaultValue "5.0"^^xsd:float ;
 	sh:description "The seconds an HTTP client waits to open a connection, for the store, JWKS, identity provider and object store clients." ;
 	sh:maxCount 1 ;
@@ -622,14 +611,14 @@ _:c14n74 sh:datatype xsd:float ;
 	sh:nodeKind sh:Literal ;
 	sh:order 0 ;
 	sh:path rp:connect_timeout_seconds .
-_:c14n75 sh:datatype xsd:string ;
+_:c14n74 sh:datatype xsd:string ;
 	sh:description "The id of the tenant the operation works on." ;
 	sh:maxCount 1 ;
 	sh:name "Tenant id" ;
 	sh:nodeKind sh:Literal ;
 	sh:order 1 ;
 	sh:path rp:tenantId .
-_:c14n76 sh:datatype xsd:integer ;
+_:c14n75 sh:datatype xsd:integer ;
 	sh:defaultValue 10 ;
 	sh:description "The most seconds a query runs." ;
 	sh:maxCount 1 ;
@@ -640,7 +629,7 @@ _:c14n76 sh:datatype xsd:integer ;
 	sh:nodeKind sh:Literal ;
 	sh:order 1 ;
 	sh:path rp:sparql_timeout_seconds .
-_:c14n77 sh:datatype xsd:boolean ;
+_:c14n76 sh:datatype xsd:boolean ;
 	sh:description "Whether the app mounts the GraphQL route." ;
 	sh:maxCount 1 ;
 	sh:minCount 1 ;
@@ -648,20 +637,31 @@ _:c14n77 sh:datatype xsd:boolean ;
 	sh:nodeKind sh:Literal ;
 	sh:order 0 ;
 	sh:path rp:graphql_enabled .
-_:c14n78 sh:datatype xsd:string ;
+_:c14n77 sh:datatype xsd:string ;
 	sh:description "The class IRI an event envelope carries." ;
 	sh:maxCount 1 ;
 	sh:name "Activity class iri" ;
 	sh:nodeKind sh:Literal ;
 	sh:order 15 ;
 	sh:path rp:activityClassIri .
-_:c14n79 sh:datatype xsd:string ;
+_:c14n78 sh:datatype xsd:string ;
 	sh:description "The database operation, an OpenTelemetry stable attribute." ;
 	sh:maxCount 1 ;
 	sh:name "Db operation name" ;
 	sh:nodeKind sh:Literal ;
 	sh:order 24 ;
 	sh:path rp:dbOperationName .
+_:c14n79 sh:datatype xsd:integer ;
+	sh:defaultValue 1000 ;
+	sh:description "The most aggregates one request reads." ;
+	sh:maxCount 1 ;
+	sh:maxInclusive 1000 ;
+	sh:minCount 1 ;
+	sh:minInclusive 1 ;
+	sh:name "GraphQL maximum aggregates" ;
+	sh:nodeKind sh:Literal ;
+	sh:order 2 ;
+	sh:path rp:graphql_max_aggregates .
 _:c14n8 sh:datatype xsd:string ;
 	sh:description "The status code a database answered with, an OpenTelemetry stable attribute." ;
 	sh:maxCount 1 ;

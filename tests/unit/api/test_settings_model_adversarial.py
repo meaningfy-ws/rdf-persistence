@@ -95,7 +95,7 @@ OLD_DEFAULTS = {
         "enabled": False,
         "max_depth": 4,
         "max_root_fields": 10,
-        "max_aggregates": 200,
+        "max_aggregates": 1000,
         "max_query_bytes": 16384,
     },
 }
