@@ -40,6 +40,7 @@ NESTED, BASE64 = (
 )  # a part that is itself multipart is refused; the one encoding decoded
 MAX_BOUNDARY = 70
 IDENTITY_ENCODINGS = frozenset({"7bit", "8bit", "binary"})
+_LAST_LATIN_1 = "\xff"  # the download sends the media type as a header, in latin-1
 _WHITESPACE = re.compile(rb"\s+")
 
 
@@ -90,6 +91,8 @@ def _file_headers(part: EmailMessage) -> tuple[str | None, str]:
     media_type = str(part["content-type"] or OCTET_STREAM)
     if has_control(media_type):
         raise InvalidBody("the file's media type holds a control character")
+    if any(char > _LAST_LATIN_1 for char in media_type):
+        raise InvalidBody("the file's media type holds a character above U+00FF")
     return None if raw_name is None else checked_file_name(raw_name), media_type
 
 
@@ -217,7 +220,8 @@ async def parse_stream(
     Raises:
         InvalidBody: The header or the body is not valid multipart (a body without its closing
             boundary included), is not exactly one ``file`` and one ``document`` part, a part
-            is encoded in a way that does not decode, or the file name breaks ``checked_file_name``.
+            is encoded in a way that does not decode, the file name breaks ``checked_file_name``,
+            or the file's media type holds a control character or one above U+00FF.
         PayloadTooLarge: The ``document`` part is over ``max_document_bytes`` or the ``file`` part
             over ``max_file_bytes``, once decoded.
     """

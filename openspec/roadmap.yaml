@@ -54,7 +54,6 @@ issues:
   - {id: member-class-race-235, number: 235, group: triggers, title: "Nested collections: the member-class race"}
   - {id: events-several-processes-1056, number: 1056, group: triggers, title: "Live events over several processes of one deployment"}
   - {id: class-write-rule-752, number: 752, group: triggers, title: "A root class's writes limited to a role, when the consumer asks again"}
-  - {id: key-conflict-disclosure-742, number: 742, group: triggers, title: "A key conflict discloses a hidden holder: waits for the owner's answer"}
 initiatives:
   - id: structure
     title: Clean, maintainable code

@@ -2512,7 +2512,8 @@ who may read it;
 the aggregate; and `DELETE …/{id}` with a required `If-Match`, removing the aggregate and the blobs
 only it names. Each of the three member routes SHALL answer `404`, reading and changing nothing,
 when what is stored at the IRI is not of the route's class or a class derived from it. A file name
-with a control character, or longer than 255 bytes in UTF-8, SHALL be `422`. A body over `max_file_bytes` for the file (setting, default 33554432) SHALL be
+with a control character, or longer than 255 bytes in UTF-8, SHALL be `422`; so SHALL a media type
+of the file with a control character or a character above U+00FF, which no header can carry. A body over `max_file_bytes` for the file (setting, default 33554432) SHALL be
 `413` with nothing stored; a `document` part naming a slot the service sets SHALL be `422` naming
 it; a body that is not `multipart/form-data` SHALL be `415`. When the aggregate's write is refused,
 the bytes put for it SHALL be deleted, or left for the sweep when the delete fails. Content whose
@@ -2536,6 +2537,10 @@ blob is missing SHALL be `404`.
 #### Scenario: the client may not set the digest
 - **WHEN** a caller posts a `document` part holding `sha256`
 - **THEN** the answer is 422 naming `sha256`, and nothing is stored
+
+#### Scenario: a media type no header can carry
+- **WHEN** a caller posts a `file` part whose media type holds the character U+0100
+- **THEN** the answer is 422 naming the media type, and nothing is stored
 
 ### Requirement: The router dumps and restores a tenant
 
