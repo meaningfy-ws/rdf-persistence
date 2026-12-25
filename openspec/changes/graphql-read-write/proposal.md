@@ -6,7 +6,7 @@
 
 **Golden-thread parent:** capability `rp-graphql-surface`, driver DR-9, ADR-006.
 
-**Starts after:** the architecture change `graphql-second-contract`, archived (DEC-1). Until
+**Starts after:** `graphql-second-contract` archived, the architecture change (DEC-1). Until
 then this EPIC has no `design.md`, `tasks.md` or spec deltas.
 
 **Extends:** `rdf_persistence/api/entrypoints/graphql_schema.py`, `graphql_calls.py`,
