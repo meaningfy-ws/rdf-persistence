@@ -92,6 +92,8 @@ practice, titled without a number, with no record row.
 ### D-11 LinkML joins the `dev` group
 The record checks need LinkML, and the job `artefacts` installs only the `lint` and `dev` groups.
 `dev` takes the pin of the `generate` extra; the wheel's dependencies do not change.
+`check-architecture` reads test control from its source folder (`PYTHONPATH`), since the job
+installs no workspace member.
 
 ### D-12 What the draft rows hold
 Every record row: `status` `draft`; `realised_by`, `read_by`, `read_on` empty;

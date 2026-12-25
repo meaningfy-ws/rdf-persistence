@@ -183,7 +183,7 @@ The new tooling tests are in `tests/unit/tooling/test_shared_checks.py`.
   Keep: `lint`, `typecheck`, `check-architecture`, `test` as they are.
   Done when: the test passes and `make check-records check-semgrep check-specs` pass
   (`check-profile`, `check-artefacts` and `check-setup` pass in 3.6 and 3.8).
-- [ ] 3.6 Put the tier's checks in the gate · D-5 · small 40
+- [x] 3.6 Put the tier's checks in the gate · D-5 · small 40
   Files: `Makefile`, `tests/unit/tooling/test_shared_checks.py`
   Steps: test first for "an enforced check removed from the gate" (the profile script on a copy of
   the `Makefile`), "the full gate reads the records" and "the full gate keeps the type checks"
@@ -196,7 +196,7 @@ The new tooling tests are in `tests/unit/tooling/test_shared_checks.py`.
   `CHECKS` runs the rest, `typecheck` and `test` included), so no test lane runs twice.
   Done when: `make check-profile check-artefacts` and `make check-all` pass, and
   `tests/unit/tooling/test_lanes.py` still counts one `--maxfail=5` per lane.
-- [ ] 3.7 Run the record checks on pull requests · D-7 · small 30
+- [x] 3.7 Run the record checks on pull requests · D-7 · small 30
   Files: `.github/workflows/ci.yaml`, `tests/unit/tooling/test_lanes.py`,
   `tests/unit/tooling/test_shared_checks.py`
   Steps: test first for "the artefacts job", and add `artefacts` to the job list `test_lanes.py`

@@ -398,7 +398,7 @@ test-ui: build-web ## Run the toy's React app in Chromium, against the built pag
 
 check-architecture: ## Check architecture constraints with import-linter
 	@ echo -e "$(BUILD_PRINT)$(ICON_PROGRESS) Checking architecture constraints$(END_BUILD_PRINT)"
-	@ uv run lint-imports --config $(REPO_ROOT)/.importlinter
+	@ PYTHONPATH="$(TEST_CONTROL_DIR)" uv run lint-imports --config $(REPO_ROOT)/.importlinter
 	@ echo -e "$(BUILD_PRINT)$(ICON_DONE) Architecture checks passed$(END_BUILD_PRINT)"
 
 # One process, outside the test queue: the run is a few seconds and must not wait behind a lane.
@@ -726,7 +726,17 @@ check-example-release: ## The first-api example runs against its pinned release,
 	@ python3 -I docs/tools/check_example.py examples/first-api --against=release
 	@ echo -e "$(BUILD_PRINT)$(ICON_DONE) The first-api example passed against its release$(END_BUILD_PRINT)"
 
-check-all: check-quality check-map check-example test-client test-ui test ## Full suite, cheapest first: quality + unit and feature tests (containers, locally only: make test-containers)
+
+# The profile's checks (quality-profile.toml; `make check-profile` reads this one literal line), cheapest
+# first, `test` last. -k reports every failure, -O keeps each target's output together.
+CHECKS = lint check-bindings check-profile check-architecture check-specs check-records check-integrity check-fit check-models check-layout check-makefile check-features validate-spine typecheck check-semgrep test
+ADVISORY =
+JOBS ?= 1
+
+# The prerequisites are what CHECKS does not run; no test lane is in both.
+check-all: check-map check-example test-client test-ui check-version check-guards check-style check-spec-docs check-freshness typecheck-generated typecheck-ts typecheck-openapi-ts typecheck-client typecheck-web ## Full local gate: static checks, examples, client and UI tests, then CHECKS (containers, locally only: make test-containers); JOBS=n to change
+	@ $(MAKE) -k -O -j$(JOBS) $(CHECKS)
+	@ $(if $(strip $(ADVISORY)),$(MAKE) -k -O -j$(JOBS) $(ADVISORY) || echo "$(ICON_WARNING) advisory checks failed: $(ADVISORY) (not blocking)")
 	@ echo -e "$(BUILD_PRINT)$(ICON_DONE) Full verification suite passed$(END_BUILD_PRINT)"
 
 #-----------------------------------------------------------------------------

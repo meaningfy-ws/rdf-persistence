@@ -971,6 +971,7 @@ def test_the_pr_gate_runs_the_static_checks_and_the_feature_tests_only() -> None
         "types",
         "architecture",
         "spec-docs-generation",
+        "artefacts",
     ]
     assert "make test-unit" not in ci, "the PR gate runs no unit lane"
     assert "make test-feature" not in ci, "the PR gate runs no feature lane"
