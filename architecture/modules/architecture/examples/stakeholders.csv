@@ -1,5 +1,5 @@
 id,title,status,realised_by,read_by,read_on,confirmation_strength,confirmation,expectation
-SH-1,Application developer,draft,,,,reviewed,Read by the owner on the architecture page,"Models a domain in LinkML and builds, tests and runs an application with the toolkit: its domain services, composition root and deployment."
-SH-2,API client,draft,,,,reviewed,Read by the owner on the architecture page,"The application's front end, or another system, calling the service the toolkit serves, on behalf of a signed-in person."
-SH-3,System architect,draft,,,,reviewed,Read by the owner on the architecture page,"Designs a system or platform that reuses the toolkit as its data layer, for example an application platform that lets its users build data-centric applications from a model."
-SH-4,Toolkit developer,draft,,,,reviewed,Read by the owner on the architecture page,"Changes rdf-persistence itself: the library, the generator, the metamodel."
+SH-1,Application developer,present,,Eugeniu Costetchi,2026-12-25,reviewed,Read by the owner on the architecture page,"Models a domain in LinkML and builds, tests and runs an application with the toolkit: its domain services, composition root and deployment."
+SH-2,API client,present,,Eugeniu Costetchi,2026-12-25,reviewed,Read by the owner on the architecture page,"The application's front end, or another system, calling the service the toolkit serves, on behalf of a signed-in person."
+SH-3,System architect,present,,Eugeniu Costetchi,2026-12-25,reviewed,Read by the owner on the architecture page,"Designs a system or platform that reuses the toolkit as its data layer, for example an application platform that lets its users build data-centric applications from a model."
+SH-4,Toolkit developer,present,,Eugeniu Costetchi,2026-12-25,reviewed,Read by the owner on the architecture page,"Changes rdf-persistence itself: the library, the generator, the metamodel."

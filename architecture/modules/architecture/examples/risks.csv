@@ -1,5 +1,5 @@
 id,title,status,realised_by,read_by,read_on,confirmation_strength,confirmation,kind,priority,measure,concerns,mitigated_by
-RK-1,Reading records becomes a rubber stamp or blocks delivery,draft,,,,reviewed,Read by the owner on the architecture page,risk,1,"Mitigate: only the owner reads records back, and the record set stays small (`architecture-records-adoption` DEC-3)",,
-RK-2,A newer skillery changes the checks,draft,,,,reviewed,Read by the owner on the architecture page,risk,2,Mitigate: pin `QUALITY_VERSION`,,
-RK-3,The checks need the network in CI and at the first local run,draft,,,,reviewed,Read by the owner on the architecture page,risk,3,"Accept: pinned tag, hashes of the two binaries in `tools.sha256`",,
-RK-4,`check-setup` reads its manifest from the unpinned `releases` branch,draft,,,,reviewed,Read by the owner on the architecture page,risk,4,"Accept: it is on demand, not a gate",,
+RK-1,Reading records becomes a rubber stamp or blocks delivery,present,,Eugeniu Costetchi,2026-12-25,reviewed,Read by the owner on the architecture page,risk,1,"Mitigate: only the owner reads records back, and the record set stays small (`architecture-records-adoption` DEC-3)",,
+RK-2,A newer skillery changes the checks,present,,Eugeniu Costetchi,2026-12-25,reviewed,Read by the owner on the architecture page,risk,2,Mitigate: pin `QUALITY_VERSION`,,
+RK-3,The checks need the network in CI and at the first local run,present,,Eugeniu Costetchi,2026-12-25,reviewed,Read by the owner on the architecture page,risk,3,"Accept: pinned tag, hashes of the two binaries in `tools.sha256`",,
+RK-4,`check-setup` reads its manifest from the unpinned `releases` branch,present,,Eugeniu Costetchi,2026-12-25,reviewed,Read by the owner on the architecture page,risk,4,"Accept: it is on demand, not a gate",,
