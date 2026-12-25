@@ -102,6 +102,8 @@ dev = [
     # Bodies checked against generated write forms (generic-api-client-types T7, 2.6).
     "jsonschema==4.26.0",
     "pytest-playwright==0.7.2",
+    # The record checks need LinkML in CI (D-11); the pin of the `generate` extra.
+    "linkml==1.12.1",
 ]
 test = [
     "pytest==9.0.3",
