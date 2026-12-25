@@ -108,3 +108,16 @@ Decided by the owner, 2026-12-23, on Q-1 to Q-6 of [inputs/qa.md](inputs/qa.md):
 `rdf_persistence/{collaboration,persistence,api,messaging,testkit}/`, the root `__init__.py`, the
 model annotations and `pyproject.toml` targets (`make generate`), `rdf_persistence_generation`
 imports, `.importlinter`, `ruff.toml`, `tests/`, the docs, `CHANGELOG.md`.
+
+## As delivered
+
+| Stage | PR | Delivered | Differs from the shape |
+|---|---|---|---|
+| 1 shared helpers and `prefixes` | #1233 | as shaped | the `Assignable` block of the TypeScript reference file moved until stage 2 moved it back (D-1) |
+| 2 `discussion`, `workflow` | #1238 | as shaped | `Assignable` left the generated context and shapes of the API package (D-7) |
+| 3 `reference_collections` | #1241 | as shaped, with `member_sources.py`, which the plan had missed (D-10) | `hidden_count` is declared in two schemas, and `MemberList` left the generated context and shapes of the API package (D-13) |
+| docs | #1244 | the upgrade note (D-18) | none |
+
+Promised and not got: none; all 18 criteria pass (`evidence/acceptance-criteria.md`). What is left
+open is in section 7 of `evidence/acceptance-report.md` and in #1232. Each D-n is in
+`evidence/decisions-log.md`.
