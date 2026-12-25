@@ -149,7 +149,7 @@ class FakeStore(Instrumented):
             await self._fire_read_hooks(sparql)
         return result
 
-    async def query_within(  # noqa: PLR0913 - the port of D-3: the text, its dataset and the three limits
+    async def query_within(  # noqa: PLR0913 -- the port of D-3: the text, its dataset and the three limits
         self,
         dataset: str,
         sparql: str,
@@ -185,7 +185,7 @@ class FakeStore(Instrumented):
         except ParseException as error:
             raise BadQuery(str(error)) from error
         if result.graph is not None:  # only a CONSTRUCT (or DESCRIBE) answers a graph
-            body, media = cast(Graph, result.graph).serialize(format=TURTLE).encode(), TURTLE
+            body, media = result.graph.serialize(format=TURTLE).encode(), TURTLE
         else:
             body, media = cast(bytes, result.serialize(format=_RESULTS_JSON)), _RESULTS_JSON
         if len(body) > max_bytes:

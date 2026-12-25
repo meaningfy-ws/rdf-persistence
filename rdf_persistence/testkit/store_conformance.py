@@ -99,7 +99,9 @@ async def a_keyset_filter_compares_dates(store: Store, dataset: str) -> None:
         await store.update(dataset, triple_text(INSERT, Literal(day, datatype=XSD.date)))
     after = term(Literal("2020-06-01", datatype=XSD.date))
     result = await store.query(
-        dataset, f"SELECT ?o WHERE {{ GRAPH ?g {{ ?s ?p ?o FILTER (?o > {after}) }} }}"
+        dataset,
+        # nosemgrep: mfy-sparql-built-from-strings -- interpolates only `after`, escaped by term()
+        f"SELECT ?o WHERE {{ GRAPH ?g {{ ?s ?p ?o FILTER (?o > {after}) }} }}",
     )
     assert {str(row.o) for row in cast(Iterable[ResultRow], result)} == {"2021-01-01"}, (
         "only the later date is past the key"
