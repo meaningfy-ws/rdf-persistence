@@ -100,6 +100,14 @@ The package `rdf_persistence.collaboration.domain` and the schema file
 `rdf_persistence.collaboration.services.assignments`. Change any log filter or logger setting that
 names the old one, or it stops matching.
 
+*The conformance suites ask more of an adapter of your own.* If you run `store_conformance` or
+`file_store_conformance` on your adapter, five new cases check `query_within`, `write_from` and
+`read_into`. A case that fails shows a promise of the port your adapter does not keep: fix the
+adapter. What they ask is in xref:howto/test.adoc#check-an-adapter-of-your-own[Check an adapter of your own].
+
+*The toolkit now depends on `icontract`, pinned to 2.7.3.* A project that pins another version of it
+must move to this one.
+
 [#v0-42-1]
 == 0.42.1
 

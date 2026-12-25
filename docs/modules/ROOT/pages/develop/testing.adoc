@@ -102,7 +102,9 @@ anything else runs.
 . Goldens are regenerated only by a make target. Turtle is compared by meaning, other formats by
   exact text, and the file set must match exactly.
 . Hypothesis tests cover invariants (round-trip, order independence, bounds); CI runs them
-  derandomized. Every other random generator is seeded.
+  derandomized. Every other random generator is seeded. For a wide run by hand,
+  `HYPOTHESIS_PROFILE=tester uv run pytest <file>` draws up to 1000 examples a test; no gate selects
+  it.
 . Gherkin uses business language, a Scenario Outline for variants and one shared step library.
   Each `Then` asserts one thing.
 . One assert per idea, each with a message. No `and` chains.
@@ -117,6 +119,33 @@ anything else runs.
 . Container tests start their containers once per session through fixtures, and each test
   namespaces its own data (a fresh dataset or bucket name). In CI a missing Docker is a failure,
   not a skip.
+
+[#contracts]
+== Contracts and port suites
+
+_What must I keep when I touch an access decision, a commit, a restore or an adapter?_
+
+Four invariants are stated as `icontract` conditions, on in production, and proved by tests that
+fail when the rule is broken:
+
+[cols="1,4,4",options="header"]
+|===
+|Id |Invariant |Tests
+|INV-1 |A commit of several aggregates of one tenant applies every change or none; a stale version refuses it |`tests/unit/persistence/test_inv_1_commit.py`
+|INV-2 |Denial wins, and what is not permitted is denied |`tests/unit/access/test_inv_2_denial.py`
+|INV-3 |A service agent is allowed an action only when its user is and the policy lists it for the agent |`tests/unit/access/test_inv_3_agent.py`
+|INV-4 |A tenant restored under a new id has every quad in a graph minted for it, and a failed restore leaves no tenant |`tests/unit/tenancy/test_inv_4_restore.py`
+|===
+
+* A condition states part of its invariant, what one call can see; the tests prove the rest, such as
+  all or none.
+* A condition is a typed, named function that reads only its inputs, never the store, and does not
+  call the method it guards. Its description starts with the invariant's id.
+* A decorated function only delegates to one without a decorator, because `mutmut` makes no mutant in
+  a decorated function (see `make mutation` in xref:develop/index.adoc[Working on the library]).
+* A class of the package that has every public method of a port with a conformance suite runs that suite.
+  Add its row to `TABLE` in `tests/unit/testkit/test_suite_coverage.py`, or, when it refuses every
+  call or passes it through, its name to `EXCLUDED`; without either that test fails and names it.
 
 [#slow]
 == Slow tests
