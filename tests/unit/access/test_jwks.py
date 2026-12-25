@@ -277,6 +277,38 @@ async def test_a_jwks_answer_without_keys_is_unavailable(clock: ManualClock) -> 
         await verifier.verify(TokenSigner(clock=clock).issue())
 
 
+@pytest.mark.spec(
+    "rp-identity",
+    "The token verifier follows the provider's signing algorithm",
+    "a key set nested too deeply, or at an address that is no URL",
+)
+@pytest.mark.parametrize(
+    ("jwks_uri", "key_set"),
+    [
+        pytest.param(f"{ISSUER}/keys", "[" * 100_000 + "]" * 100_000, id="nested-too-deeply"),
+        pytest.param("https://idp.test:abc/keys", "{}", id="address-is-no-URL"),
+    ],
+)
+async def test_a_key_set_that_cannot_be_read_is_unavailable(
+    jwks_uri: str, key_set: str, clock: ManualClock
+) -> None:
+    def respond(request: httpx.Request) -> httpx.Response:
+        if request.url.path == DISCOVERY_PATH:
+            return httpx.Response(200, json={"issuer": ISSUER, "jwks_uri": jwks_uri})
+        return httpx.Response(200, text=key_set)
+
+    verifier = JwksTokenVerifier(
+        ISSUER,
+        "aud",
+        "roles",
+        iris=DEFAULT_IRIS,
+        transport=httpx.MockTransport(respond),
+        clock=clock,
+    )
+    with pytest.raises(IdentityUnavailable, match="key set"):
+        await verifier.verify(TokenSigner(clock=clock).issue())
+
+
 # --- availability (PD-28a): a request never queues on the network for another's sake ----------
 
 
