@@ -88,7 +88,8 @@ def _decoder_of(encoding: str) -> _Base64 | None:
 def _file_headers(part: EmailMessage) -> tuple[str | None, str]:
     """The checked file name (none when it has none) and the media type of the ``file`` part."""
     raw_name = part.get_filename()
-    media_type = str(part["content-type"] or OCTET_STREAM)
+    # the download sends it as a header, which cannot end in a space (RFC 9110, 5.5)
+    media_type = str(part["content-type"] or OCTET_STREAM).rstrip(" ")
     if has_control(media_type):
         raise InvalidBody("the file's media type holds a control character")
     if any(char > _LAST_LATIN_1 for char in media_type):
