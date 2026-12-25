@@ -5930,6 +5930,7 @@ tests/unit/persistence/test_dependence.py::test_one_no_late_part_guard_covers_ev
 tests/unit/persistence/test_dependence.py::test_pointed_whole,requirement,rp-aggregate-store,A dependent part is written only while its whole exists,,high,marker
 tests/unit/persistence/test_dependence.py::test_whole_guard,requirement,rp-aggregate-store,A dependent part is written only while its whole exists,,high,marker
 tests/unit/persistence/test_dependence.py::test_whole_guards_carry_their_index,requirement,rp-aggregate-store,A dependent part is written only while its whole exists,,medium,marker
+tests/unit/persistence/test_fuseki_store.py::test_a_compressed_answer_is_passed_on_decoded,capability,rp-sparql-surface,,,medium,marker
 tests/unit/persistence/test_fuseki_store.py::test_a_dataset_name_cannot_change_the_path,capability,rp-aggregate-store,,,medium,marker
 tests/unit/persistence/test_fuseki_store.py::test_a_refused_query_carries_a_fixed_message_and_the_body_only_in_the_log,capability,rp-aggregate-store,,,medium,marker
 tests/unit/persistence/test_fuseki_store.py::test_a_refused_query_logs_one_debug_record_with_the_status_and_the_body,requirement,rp-observability,Log records carry a constant message and conventional attributes,,medium,marker

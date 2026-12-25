@@ -197,6 +197,7 @@ class SparqlProtocolStore(HttpAdapter, ABC):
         ):
             raise QueryRefused(ran_past)
         path = self.query_path(dataset)
+        headers.pop("content-encoding", None)  # the body is decoded: httpx would decode it again
         self._raise_for_status(
             httpx.Response(
                 status, headers=headers, content=body, request=httpx.Request(HTTPMethod.POST, path)

@@ -21,11 +21,8 @@ What each version asks of you beyond regenerating is in the upgrade notes,
 - **Gated SPARQL refuses an answer Fuseki cut short at the timeout** (#1198). Fuseki had already
   sent its 200, so the client got part of the rows as a success. It now gets the same refusal as any
   query past its time.
-
-### Added
-- **An embedded Oxigraph store adapter, experimental and not ready to use** (`second-store` stage
-  1). No public name exports it, no setting selects it, and Fuseki stays the only supported store.
-  It brings a new required dependency, `pyoxigraph>=0.5.13,<0.6`.
+- **Gated SPARQL reads a compressed store answer** (#1199). When the store, or a proxy before it,
+  compressed its answer, the body was decoded twice and every query failed.
 
 ### Changed
 - **BREAKING: the prefix registry has a theme of its own** (`themes-follow-features` stage 1), with
