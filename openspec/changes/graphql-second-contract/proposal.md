@@ -32,9 +32,9 @@ One new decision record, ADR-020 (row `ADR-0020`), says what GraphQL is from now
 REST half of its decision, which still holds, and points to the new record for the GraphQL half. Each
 other place that states the old position is corrected or points to ADR-020.
 
-**What ADR-020 records.** GraphQL is a full second contract for aggregates beside REST: reads, writes,
-subscriptions and a published schema. It stays optional and off by default. REST stays the first
-contract, unchanged. The consequences the owner settled with it:
+**What ADR-020 records.** GraphQL is a full API for aggregates beside REST, of equal standing, not a
+backup: reads, writes, subscriptions and a published schema. A deployment still switches it on; it is
+off by default. REST does not change. The consequences the owner settled with it:
 
 | Consequence | Its cost, stated in the record |
 |---|---|
@@ -58,9 +58,10 @@ reaches in one click the decision that makes it a full contract. ADR-006 leads t
 
 ## Key decisions
 
-- **DEC-1** The recorded decision is out of date. ADR-020 records that GraphQL is a full second
-  contract, with the four consequences above. Because: the owner decided it on 2026-12-25
-  (`inputs/seeds/owner-decision-2026-12-25.md`). So: the record states the decision and its costs; how
+- **DEC-1** The recorded decision is out of date. ADR-020 records that GraphQL is a full API
+  beside REST, of equal standing, not a backup, with the four consequences above. Because: the owner
+  decided it on 2026-12-25 (`inputs/seeds/owner-decision-2026-12-25.md`) and asked the same day for "a
+  serious second" API next to REST (`inputs/seeds/owner-note-2026-12-25.md`). So: the record states the decision and its costs; how
   it is built stays in `graphql-read-write`.
 - **DEC-2** ADR-006 holds two decisions, and only one changes. ADR-020 *narrows* ADR-006 and leaves
   the cell `supersedes` empty; ADR-006 gets one pointer in its status line. Because: that cell means

@@ -10,6 +10,7 @@ need: no · needed by `graphql-read-write` DEC-1, which starts after this change
 ## Inputs read
 
 - `seeds/owner-decision-2026-12-25.md`: the owner's answer and the lead's scope.
+- `seeds/owner-note-2026-12-25.md`: the owner's note on GraphQL's standing beside REST.
 - `graphql-read-write` on its branch (pull request 1268, commit `09436a64e`): `proposal.md`,
   `inputs/qa.md`, `inputs/seeds/owner-request-2026-12-25.md`, and sections 1 to 6 of
   `inputs/seeds/framework-lessons-2026-12-25.md`.
@@ -21,7 +22,7 @@ need: no · needed by `graphql-read-write` DEC-1, which starts after this change
 
 | Id | Fact | Source |
 |---|---|---|
-| S-1 | GraphQL becomes a full second contract, with four consequences | the owner's answer |
+| S-1 | GraphQL becomes a full second contract, of equal standing with REST, with four consequences | the owner's answer and note |
 | S-2 | A planned row names a change that is open in `openspec/changes/` | `check_records.py`, `unclaimed_rows` |
 | S-3 | A planned row becomes present when the change it names is archived | `flip_records.py` |
 | S-4 | A present row is not edited: a planned row of the same id goes beside it | `living-specification`, *Changing the source* |
