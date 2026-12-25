@@ -81,7 +81,7 @@ class GraphqlSettings(ConfiguredBaseModel):
     "The GraphQL surface: whether it is mounted and the bounds of one query."
     enabled: bool = _Field(default=False, title="GraphQL enabled", description="Whether the app mounts the GraphQL route.")
     max_depth: int = _Field(default=4, title="GraphQL maximum depth", description="The deepest field nesting a query may have.", ge=1, le=10)
-    max_aggregates: int = _Field(default=200, title="GraphQL maximum aggregates", description="The most aggregates one request reads.", ge=1, le=1000)
+    max_aggregates: int = _Field(default=1000, title="GraphQL maximum aggregates", description="The most aggregates one request reads.", ge=1, le=1000)
     max_root_fields: int = _Field(default=10, title="GraphQL maximum root fields", description="The most root fields, aliases included, one query asks.", ge=1, le=50)
     max_query_bytes: int = _Field(default=16384, title="GraphQL maximum query bytes", description="The largest request body.", ge=1, le=1048576)
 

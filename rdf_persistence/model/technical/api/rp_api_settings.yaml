@@ -211,7 +211,7 @@ slots:
     alias: max_aggregates
     range: integer
     required: true
-    ifabsent: int(200)
+    ifabsent: int(1000)
     minimum_value: 1
     maximum_value: 1000
   graphql_max_root_fields:
