@@ -104,6 +104,15 @@ The package `rdf_persistence.collaboration.domain` and the schema file
 `rdf_persistence.collaboration.services.assignments`. Change any log filter or logger setting that
 names the old one, or it stops matching.
 
+*An integer slot is a `BigInt` over GraphQL, no longer an `Int`.* If you serve GraphQL, regenerate
+the types of every client that generates them from the schema, and map the scalar `BigInt` to the
+client's number type. The value is still a plain JSON number, now of any size; JavaScript's
+`JSON.parse` rounds one beyond 2^53^. A served class of yours named `BigInt` stops the start-up:
+rename it. See xref:howto/graphql.adoc#schema[The schema].
+
+*One GraphQL request reads up to 1000 aggregates by default, no longer 200.* To keep the old limit,
+set `graphql.max_aggregates` to 200.
+
 *The conformance suites ask more of an adapter of your own.* If you run `store_conformance` or
 `file_store_conformance` on your adapter, five new cases check `query_within`, `write_from` and
 `read_into`. A case that fails shows a promise of the port your adapter does not keep: fix the

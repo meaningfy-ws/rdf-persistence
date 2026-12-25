@@ -1905,6 +1905,9 @@ tests/integration/adapters/test_redis_events.py::test_tc28_the_broker_middleware
 tests/integration/adapters/test_redis_events.py::test_the_redis_bus_conforms,requirement,rp-events,"Events reach the bus at least once, in order per aggregate",,medium,marker
 tests/integration/adapters/test_redis_events.py::test_the_redis_bus_takes_no_per_value_keyword_beside_its_events_group,requirement,rp-settings,Deployment values are generated settings with today's defaults,,high,marker
 tests/integration/api/test_aggregates_with.py::test_two_books_sharing_a_chapter_each_keep_it_against_fuseki,requirement,rp-catalogue,Aggregates are read by slot value,,high,marker
+tests/integration/api/test_graphql_fuseki.py::test_a_book_is_read_with_its_chapters_and_its_author,scenario,rp-graphql-surface,A read-only GraphQL endpoint serves the schema's aggregates,a nested read in one query,high,marker
+tests/integration/api/test_graphql_fuseki.py::test_a_filtered_page_is_the_listing_s,scenario,rp-graphql-surface,A read-only GraphQL endpoint serves the schema's aggregates,a page with filters,high,marker
+tests/integration/api/test_graphql_fuseki.py::test_a_hidden_author_on_a_page_is_null_alone,scenario,rp-graphql-surface,GraphQL reads pass the same access check as the HTTP API,a hidden reference,high,marker
 tests/integration/api/test_kit_lookup.py::test_a_book_and_a_term_are_found_with_their_labels_as_a_summary_shows_them,scenario,rp-catalogue,Lookup finds aggregates across types by text,every label value in the item,high,marker
 tests/integration/api/test_listing.py::test_a_book_matching_in_both_slots_is_listed_and_counted_once_against_fuseki,scenario,rp-service-api,A listing matches a text in any of several string slots,a match in both slots counts once,high,marker
 tests/integration/api/test_listing.py::test_a_book_with_two_matching_values_is_listed_once_so_the_page_after_the_matches_is_empty,scenario,rp-service-api,Listings filter by a case-insensitive substring,an item matching on several values is listed once,high,marker
@@ -3138,11 +3141,13 @@ tests/unit/api/test_graphql_adversarial.py::test_a_fragment_fan_out_over_root_fi
 tests/unit/api/test_graphql_adversarial.py::test_a_hostile_body_is_never_a_500,requirement,rp-graphql-surface,GraphQL bounds what a request costs,,high,marker
 tests/unit/api/test_graphql_adversarial.py::test_a_prohibited_book_leaks_through_no_total_reference_or_error,requirement,rp-graphql-surface,GraphQL reads pass the same access check as the HTTP API,,high,marker
 tests/unit/api/test_graphql_adversarial.py::test_a_protected_slot_shows_by_no_graphql_path,requirement,rp-graphql-surface,GraphQL reads pass the same access check as the HTTP API,,high,marker
+tests/unit/api/test_graphql_adversarial.py::test_a_store_that_goes_down_after_the_check_is_a_503_on_each_field,requirement,rp-graphql-surface,GraphQL bounds what a request costs,,high,marker
 tests/unit/api/test_graphql_adversarial.py::test_a_store_that_is_down_is_a_503_that_names_nothing,requirement,rp-graphql-surface,GraphQL bounds what a request costs,,high,marker
 tests/unit/api/test_graphql_adversarial.py::test_aliases_times_page_items_stay_bounded,requirement,rp-graphql-surface,GraphQL bounds what a request costs,,high,marker
 tests/unit/api/test_graphql_adversarial.py::test_amplification_within_the_body_limit_is_answered_quickly,requirement,rp-graphql-surface,GraphQL bounds what a request costs,,high,marker
 tests/unit/api/test_graphql_adversarial.py::test_an_agent_the_policy_does_not_name_is_403,requirement,rp-graphql-surface,GraphQL reads pass the same access check as the HTTP API,,high,marker
 tests/unit/api/test_graphql_adversarial.py::test_an_exponential_introspection_is_refused,requirement,rp-graphql-surface,GraphQL bounds what a request costs,,high,marker
+tests/unit/api/test_graphql_adversarial.py::test_an_integer_of_any_size_is_the_number_rest_serves,requirement,rp-graphql-surface,A read-only GraphQL endpoint serves the schema's aggregates,,high,marker
 tests/unit/api/test_graphql_adversarial.py::test_an_operation_name_that_selects_nothing_runs_nothing,requirement,rp-graphql-surface,GraphQL bounds what a request costs,,high,marker
 tests/unit/api/test_graphql_adversarial.py::test_any_id_and_filter_text_is_answered_without_an_internal_error,requirement,rp-graphql-surface,GraphQL bounds what a request costs,,high,marker
 tests/unit/api/test_graphql_adversarial.py::test_any_page_bounds_are_answered_without_an_internal_error,requirement,rp-graphql-surface,GraphQL bounds what a request costs,,high,marker
@@ -3157,9 +3162,14 @@ tests/unit/api/test_graphql_calls.py::test_a_page_filters_by_a_bound_term_and_pa
 tests/unit/api/test_graphql_calls.py::test_a_page_the_listing_would_not_give_is_a_bad_query,requirement,rp-graphql-surface,GraphQL bounds what a request costs,,high,marker
 tests/unit/api/test_graphql_calls.py::test_a_query_at_its_bounds_is_run,requirement,rp-graphql-surface,GraphQL bounds what a request costs,,high,marker
 tests/unit/api/test_graphql_calls.py::test_a_reference_past_max_aggregates_is_refused,requirement,rp-graphql-surface,GraphQL bounds what a request costs,,high,marker
+tests/unit/api/test_graphql_calls.py::test_an_error_many_fields_share_keeps_its_first_traceback,requirement,rp-graphql-surface,GraphQL bounds what a request costs,,high,marker
 tests/unit/api/test_graphql_calls.py::test_an_iri_that_is_no_book_is_not_found,requirement,rp-graphql-surface,GraphQL reads pass the same access check as the HTTP API,,high,marker
+tests/unit/api/test_graphql_calls.py::test_one_aggregate_that_cannot_be_rendered_fails_alone,requirement,rp-graphql-surface,GraphQL bounds what a request costs,,high,marker
 tests/unit/api/test_graphql_calls.py::test_one_hidden_item_of_a_reference_list_is_null_alone,requirement,rp-graphql-surface,GraphQL reads pass the same access check as the HTTP API,,high,marker
 tests/unit/api/test_graphql_calls.py::test_pages_share_the_reads_of_one_request,requirement,rp-graphql-surface,GraphQL bounds what a request costs,,high,marker
+tests/unit/api/test_graphql_calls.py::test_references_of_a_page_are_read_together,requirement,rp-graphql-surface,GraphQL bounds what a request costs,,high,marker
+tests/unit/api/test_graphql_calls.py::test_references_that_fit_are_read_beside_the_refused_ones,requirement,rp-graphql-surface,GraphQL bounds what a request costs,,high,marker
+tests/unit/api/test_graphql_calls.py::test_the_default_limit_leaves_a_full_page_its_references,requirement,rp-graphql-surface,GraphQL bounds what a request costs,,high,marker
 tests/unit/api/test_graphql_names.py::test_graphql_keyword,requirement,rp-graphql-surface,A read-only GraphQL endpoint serves the schema's aggregates,,high,marker
 tests/unit/api/test_graphql_names.py::test_graphql_name_imports,requirement,rp-graphql-surface,A read-only GraphQL endpoint serves the schema's aggregates,,high,marker
 tests/unit/api/test_graphql_names.py::test_importing_the_toolkit_does_not_import_graphql,requirement,rp-graphql-surface,A read-only GraphQL endpoint serves the schema's aggregates,,high,marker
@@ -6457,6 +6467,7 @@ tests/unit/persistence/test_search_query.py::test_each_word_and_each_label_read_
 tests/unit/persistence/test_search_query.py::test_the_same_plan_gives_the_same_text,scenario,rp-catalogue,Search finds aggregates by the words in their text,every word is required,high,marker
 tests/unit/persistence/test_search_query.py::test_the_text_holds_what_the_plan_asks,scenario,rp-catalogue,Search finds aggregates by the words in their text,every word is required,high,marker
 tests/unit/persistence/test_session.py::test_an_iri_outside_the_tenant_is_refused_before_any_request,requirement,rp-iri-policy,Only IRIs the policy would mint are accepted,,high,marker
+tests/unit/persistence/test_session.py::test_get_graphs_answers_for_each_iri_what_get_graph_does_in_one_query,requirement,rp-graphql-surface,GraphQL reads pass the same access check as the HTTP API,,high,marker
 tests/unit/persistence/test_session.py::test_head_graph_holds_every_statement_but_one_sample_of_the_slot,requirement,rp-service-api,A collection filter is joined inside the listing query,,high,marker
 tests/unit/persistence/test_session.py::test_head_graph_leaves_out_a_protected_slot_as_get_graph_does,requirement,rp-service-api,A collection filter is joined inside the listing query,,high,marker
 tests/unit/persistence/test_session.py::test_head_graph_of_an_aggregate_with_no_graph_raises_not_found,requirement,rp-service-api,A collection filter is joined inside the listing query,,high,marker
@@ -6604,7 +6615,7 @@ tests/unit/persistence/test_session_dependent_write.py::test_an_aggregate_with_n
 tests/unit/persistence/test_session_dependent_write.py::test_writing_a_part_leaves_the_version_of_its_whole_unchanged,scenario,rp-aggregate-store,A dependent part is written only while its whole exists,the whole is there,high,marker
 tests/unit/persistence/test_session_face.py::test_a_planted_difference_names_its_member,scenario,rp-package-boundaries,A session's concerns live in their own modules behind one face,the face keeps its members,high,marker
 tests/unit/persistence/test_session_face.py::test_open_session_is_not_re_exported_by_the_session_module,scenario,rp-package-boundaries,An oversized service module lives in parts behind its face,a moved name is not re-exported,high,marker
-tests/unit/persistence/test_session_face.py::test_session_records_34_public_members,requirement,rp-package-boundaries,A session's concerns live in their own modules behind one face,,high,marker
+tests/unit/persistence/test_session_face.py::test_session_records_35_public_members,requirement,rp-package-boundaries,A session's concerns live in their own modules behind one face,,high,marker
 tests/unit/persistence/test_session_face.py::test_the_face_is_the_recorded_literal,scenario,rp-package-boundaries,A session's concerns live in their own modules behind one face,the face keeps its members,high,marker
 tests/unit/persistence/test_session_face.py::test_the_outbox_is_read_through_its_part,scenario,rp-package-boundaries,An oversized service module lives in parts behind its face,the outbox is read through its part,high,marker
 tests/unit/persistence/test_session_graphs_with.py::test_a_literal_object_narrows_the_aggregates,capability,rp-aggregate-store,,,medium,marker

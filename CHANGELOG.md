@@ -138,6 +138,16 @@ What each version asks of you beyond regenerating is in the upgrade notes,
   - `session.is_recorded(activity_iri)` → `session.outbox.is_recorded(activity_iri)`
 - **The `ServiceKit` delegates' docstrings are their first sentence** (`oversized-modules` stage 4);
   the full text is on the part methods; no behaviour changes.
+- **BREAKING: an integer slot is a `BigInt` in the GraphQL schema**, no longer an `Int` (#1252). It
+  is still a plain JSON number, now of any size: a value beyond 32 bits was answered as
+  `Internal error`. Regenerate the types of a GraphQL client. A served class named `BigInt` now stops
+  the start-up. `total`, `limit` and `offset` stay `Int`.
+- **One GraphQL request reads up to 1000 aggregates by default**, no longer 200
+  (`graphql.max_aggregates`, #1250), so a full page of 200 keeps its references. The maximum stays
+  1000; a service that sets the value keeps its own.
+- **GraphQL reads the references of a page together** (#1251), in two queries for up to 200 of them,
+  no longer two for each. The access check of each aggregate is unchanged. New:
+  `Session.get_graphs(iris)`, `get_graph` for many aggregates in one query.
 
 ### Fixed
 - **An upload whose media type no header can carry is refused with `422`** (#1112, F6): a character

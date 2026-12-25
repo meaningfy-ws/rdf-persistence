@@ -40,9 +40,12 @@ TEXT = st.text(max_size=40) | st.sampled_from(
 
 class DownStore(FakeStore):
     down = False
+    fails = "GRAPH <"  # the queries a store that is down refuses: those that hold this text
+    refused = 0
 
     async def query(self, dataset: str, sparql: str, *args, **kwargs):
-        if self.down and "GRAPH <" in sparql:
+        if self.down and self.fails in sparql:
+            self.refused += 1
             raise StoreUnavailable(SECRET)
         return await super().query(dataset, sparql, *args, **kwargs)
 
@@ -215,6 +218,19 @@ def test_a_store_that_is_down_is_a_503_that_names_nothing(world: World) -> None:
     assert statuses == [503], response.text
 
 
+def test_a_store_that_goes_down_after_the_check_is_a_503_on_each_field(world: World) -> None:
+    other = world.made("books", {**DUNE_BODY, "label": "other"})
+    world.store.down, world.store.fails = True, "VALUES ?g"  # the read of many graphs
+    answer = world.ask(
+        f'{{ a: book(id: "{world.scene.book_iri}") {{ id }} b: book(id: "{other}") {{ id }} }}'
+    )
+    assert answer["data"] == {"a": None, "b": None}, answer
+    problems = {e["path"][0]: e["extensions"]["problem"]["status"] for e in answer["errors"]}
+    assert problems == {"a": 503, "b": 503}, answer
+    assert SECRET not in str(answer), "the store's text never leaves"
+    assert world.store.refused == 1, "a store that is down is asked once, not once per field"
+
+
 # --- what a stored value does to serialisation -----------------------------------------------------
 
 
@@ -230,6 +246,18 @@ def test_language_strings_are_served_as_rest_serves_them(world: World) -> None:
     rest = world.rest_one("terms", term)
     answer = world.ask(f'{{ term(id: "{term}") {{ term_labels definition }} }}')
     assert answer == {"data": {"term": {k: rest[k] for k in ("term_labels", "definition")}}}, answer
+
+
+@pytest.mark.spec(
+    "rp-graphql-surface", "A read-only GraphQL endpoint serves the schema's aggregates"
+)
+@pytest.mark.parametrize("number", [2**31 - 1, 2**31, 3_000_000_000, 2**53 + 1, -(2**31) - 1])
+def test_an_integer_of_any_size_is_the_number_rest_serves(world: World, number: int) -> None:
+    chapter = {**DUNE_BODY["chapters"][0], "number": number}
+    book = world.made("books", {**DUNE_BODY, "label": "long", "chapters": [chapter]})
+    assert world.rest_one("books", book)["chapters"][0]["number"] == number, "the premise"
+    answer = world.ask(f'{{ book(id: "{book}") {{ chapters {{ number }} }} }}')
+    assert answer == {"data": {"book": {"chapters": [{"number": number}]}}}, answer
 
 
 # --- variables and operation names -----------------------------------------------------------------

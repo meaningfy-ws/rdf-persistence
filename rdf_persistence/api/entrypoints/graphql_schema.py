@@ -43,8 +43,14 @@ _NAME = re.compile(r"(?!__)[_A-Za-z][_0-9A-Za-z]*")
 # A language string is served as a value object, ``@value`` and ``@language``, which are no
 # GraphQL names: a scalar carries it as it stands.
 _LANG_STRING = GraphQLScalarType("LangString", description="A JSON-LD value object.")
-_RESERVED = ("Query", "Filter", "String", "Int", "Float", "Boolean", "ID", _LANG_STRING.name)
-_BASES = {"int": GraphQLInt, "Bool": GraphQLBoolean}
+# GraphQL's own Int has 32 bits; an integer slot has no such bound (#1252).
+_BIG_INT = GraphQLScalarType("BigInt", description="An integer of any size, a plain JSON number.")
+_RESERVED = (
+    *("Query", "Filter", "String", "Int", "Float", "Boolean", "ID"),
+    _LANG_STRING.name,
+    _BIG_INT.name,
+)
+_BASES = {"int": _BIG_INT, "Bool": GraphQLBoolean}
 
 
 def _checked(name: str, what: str) -> str:

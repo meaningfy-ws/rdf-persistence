@@ -87,7 +87,9 @@ def test_query_reads_each_served_class_and_nothing_writes(
         ("Book", "genre", "String"),
         ("Book", "authors", "[String!]"),
         ("Book", "titles", "[LangString!]"),
-        ("Scan", "byte_size", "Int"),
+        ("Scan", "byte_size", "BigInt"),
+        ("Chapter", "number", "BigInt"),
+        ("BookPage", "total", "Int!"),
         ("Shelf", "nests", "Boolean"),
     ],
 )
@@ -140,6 +142,7 @@ def named_kit(classes: str) -> ServiceKit:
         ("classes: {Thing: {attributes: {has.dash: {}}}}", ("Thing", "has.dash")),
         ("classes: {Thing: {attributes: {__name: {}}}}", ("Thing", "__name")),
         ("classes: {Query: {}}", ("Query",)),
+        ("classes: {BigInt: {}}", ("BigInt",)),
         ("classes: {X: {}, XPage: {}}", ("XPage",)),
         ("classes: {Thing: {}, thing: {}}", ("thing",)),
     ],
