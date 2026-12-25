@@ -2,6 +2,9 @@ run 1, 2026-12-25, 8.5/10, fail
 run 1, 2026-12-25, gap check of 8.5/10: 6 of 6 gaps closed, pass
 run 2, 2026-12-25, 8.8/10, pass
 
+Owner decision, 2026-12-25, on the lead's item: "Yes, accept at 8.8, merge the plan and deliver
+(recommended)". The PLAN is gated at 8.8, below the skill's usual 9, by that acceptance.
+
 Run 2: a fresh independent reader (`gate-runner`), full gate, asked for by the lead, on commit
 `875025a91`; it read neither this file nor the decisions log before scoring. It passes against the line of 8.7
 that the lead gives as the owner's, and is below the skill's usual 9; the reader's own verdict at 9
