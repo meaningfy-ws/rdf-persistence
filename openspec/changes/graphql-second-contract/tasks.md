@@ -15,8 +15,8 @@ has an `impact` line. Each task also adds its lines of D-4 to `evidence/decision
   Files: `PAG/decisions/adr-006-api-contract.adoc`, `PAG/decisions/index.adoc`, `PAG/index.adoc`
   Reuses: the existing rows and the status paragraph.
   Keep: everything else on ADR-006 (INV-2); the gated SPARQL row, which is read-only by design.
-  Done when: search P finds GraphQL only on ADR-006, on ADR-020 and in the decisions-page line that
-  points to ADR-020; INV-1 and INV-2 hold; `make check-docs` passes.
+  Done when: of the lines search P finds, those about GraphQL are all on ADR-006, on ADR-020 or in
+  the decisions-page line that points to ADR-020; INV-1 and INV-2 hold; `make check-docs` passes.
 - [ ] 1.3 Link the driver, the decision log and the questions to ADR-020 · D-1 · D-5 · DEC-5
   Files: `REC/drivers.csv`, `LOG`, `docs/modules/ROOT/pages/questions.adoc`
   Reuses: the present DR-9 row, copied.
@@ -25,8 +25,10 @@ has an `impact` line. Each task also adds its lines of D-4 to `evidence/decision
 - [ ] 1.4 The owner reads the page and records it · D-1 · DEC-3
   Files: `REC/decisions.csv`, `REC/drivers.csv`, `openspec/architecture-read-back.txt`
   Steps:
-  1. The lead has tasks 1.1 to 1.3 reviewed and the findings fixed.
-  2. The delivery stops. The owner reads ADR-020, ADR-006 and the architecture page and says so.
+  1. The lead has tasks 1.1 to 1.3 reviewed and the findings fixed, then builds the site with
+     `make build-docs` and runs the first three scenarios of the feature file on `docs/build/site/`.
+  2. The lead checks that `openspec/changes/graphql-read-write/` is still on `develop`, as before
+     task 1.1. The delivery stops. The owner reads ADR-020, ADR-006 and the architecture page and says so.
   3. The same day the lead writes `temp/reading.patch` in the delivery worktree, not committed: in
      both rows `draft` becomes `planned`, `read_by` the owner's name as in
      `architecture/readers.txt`, `read_on` that day.

@@ -62,10 +62,19 @@ beside REST, of equal standing, and what that costs a client.`; sections in this
 |---|---|
 | Context | ADR-006 kept GraphQL as a backup for deep nested reads; the owner now asks for "a serious second" API next to REST; the driver is N-9 |
 | Decision | GraphQL is a full API for aggregates, of equal standing with REST. The contract covers reads, writes, subscriptions and a published schema. A deployment switches it on; it is off by default. REST does not change |
-| Consequences | The four rows of the proposal's consequence table, each with its cost; then how the contract meets N-9: it is published as a schema; it reports a refusal as REST's problem document in `errors`; it requires the version the client read for update, delete and move |
+| Consequences | The table below, word for word; then how the contract meets N-9: it is published as a schema; it reports a refusal as REST's problem document in `errors`; it requires the version the client read for update, delete and move |
 | Alternatives weighed | The two of the proposal, with their reasons |
 | Confirmation | "The owner's reading confirms the decision. The parity table that `graphql-read-write` names as its success measure confirms the contract." |
 | Sources | `graphql-second-contract` DEC-1; `graphql-read-write` DEC-2, DEC-4 and DEC-10; log row D-1 |
+
+The consequence table of ADR-020, the proposal's four rows worded by D-2:
+
+| What the contract decides | Its cost |
+|---|---|
+| The contract lets an update change only the fields the client names | It differs from REST, which replaces the whole document |
+| The contract reports a refused write in the `errors` list, with REST's problem document | A generated client gets no typed refusal |
+| The contract keeps one request inside one tenant | A client that needs two tenants sends two requests |
+| The contract leaves out GraphQL-LD | A client that thinks in RDF terms uses the gated SPARQL endpoint |
 
 ### D-4 Each edited source file has its decision line on the delivery branch
 
@@ -101,8 +110,9 @@ decided then. `:page-checked:` moves to the day of the edit on each page that ha
 
 ### D-6 The manual checks are scenarios
 
-The demo and the owner's reading are the `@manual` scenarios of
-`features/graphql-second-contract.feature`; no test runner binds them.
+The demo, INV-1 and the owner's reading are the `@manual` scenarios of
+`features/graphql-second-contract.feature`; no test runner binds them. The lead runs the first three
+in task 1.4, step 1; the last one is the owner's step.
 
 ## Algorithm / approach
 
@@ -115,18 +125,18 @@ repeated: a second run finds the row or the sentence already there.
 
 | Id | Invariant | Kind | Example | Write paths that can break it | Home | Test |
 |---|---|---|---|---|---|---|
-| INV-1 | No sentence under `architecture/` with GraphQL or the endpoint as its subject says that it writes, subscribes or publishes a schema | state | holds: "the contract covers writes"; breaks: "GraphQL writes aggregates" | create: ADR-020; update: the building block, the decisions page; replace: none; delete: none; bulk or import: none; internal: none | pages | builder, by reading: 1.1 for create, 1.2 for update |
+| INV-1 | No sentence under `architecture/` with GraphQL or the endpoint as its subject says that it writes, subscribes or publishes a schema | state | holds: "the contract covers writes"; breaks: "GraphQL writes aggregates" | create: ADR-020; update: the building block, the decisions page; replace: none; delete: none; bulk or import: none; internal: none | pages | builder, by reading: 1.1 for create, 1.2 for update; then the `@manual` scenario "no sentence claims what is not built" |
 | INV-2 | The REST half of ADR-006 reads as before | state | holds: one sentence added; breaks: its Decision section edited | create: none; update: ADR-006; replace: none; delete: none; bulk or import: none; internal: none | page of ADR-006 | builder, 1.2: `git diff` of the page shows the pointer and the date only |
 
 ## Error matrix
 
 | Failure mode | How it is detected | Expected handling |
 |---|---|---|
-| `graphql-read-write` is no longer open at delivery | `make check-records`: "names no open change" | Stop; the lead asks the owner |
+| `graphql-read-write` is no longer open at delivery | The lead looks for the folder `openspec/changes/graphql-read-write/` on `develop` before task 1.1 and again before the owner reads; `make check-records` sees it only once the rows are `planned` | Stop; the lead asks the owner |
 | A row is changed after the owner's reading | `make check-records` asks for a new reading | The owner repeats task 1.4 |
 | The owner asks for another wording | the owner says so before task 1.4 | Change the text, then task 1.4 |
 | An `architecture/` file has no line in the log | `make check-integrity` names it | Add the line of D-4 |
-| Search P finds a GraphQL line outside ADR-006, ADR-020 and the decisions-page line of ADR-006 | task 1.2 | Correct that line by D-5 |
+| Search P finds a GraphQL line outside ADR-006, ADR-020 and the decisions-page line of ADR-006 | task 1.2 | On a page: the words that call it a backup or read-only become `the second API beside REST (<ADR-020>)`, and the log gets `D-5 <path>: GraphQL wording only`. In a `present` table row: stop; the lead asks the owner |
 
 ## Risks / Trade-offs
 

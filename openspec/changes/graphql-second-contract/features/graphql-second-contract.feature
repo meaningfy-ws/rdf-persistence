@@ -13,6 +13,12 @@ Feature: A reader learns that GraphQL is a full API beside REST
     Then its status paragraph links to ADR-020
     And its Decision section reads as before
 
+  Scenario: no sentence claims what is not built
+    Given the built documentation site
+    When a reader reads ADR-020, the GraphQL building block and the ADR-020 line of the decisions page
+    Then every sentence on writes, subscriptions or a published schema has the contract as its subject
+    And none says that GraphQL or the endpoint already does them
+
   Scenario: the owner's reading is recorded
     Given the owner has read the architecture page
     When the owner applies the prepared patch and records the reading
