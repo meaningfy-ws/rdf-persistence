@@ -221,7 +221,7 @@ The new tooling tests are in `tests/unit/tooling/test_shared_checks.py`.
 
 ## 4. The records say what is present
 
-- [ ] 4.1 Have the owner read the page, then mark the rows present · DEC-3 · D-3 · D-8 · small 0
+- [x] 4.1 Have the owner read the page, then mark the rows present · DEC-3 · D-3 · D-8 · small 0
   Files: the record tables, `openspec/architecture-read-back.txt` (written by `make page-read`)
   Steps: the lead asks the owner to confirm or correct what D-14 assumes (each need's owner, the
   reader's name) and applies the answer before the reading; only the owner's reading is recorded (`make page-read
