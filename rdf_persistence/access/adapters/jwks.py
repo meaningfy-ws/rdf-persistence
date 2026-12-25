@@ -243,6 +243,8 @@ class JwksTokenVerifier(HttpAdapter):
             keys = self._usable_keys(json.loads(await self._fetch(uri)))
         except (ValueError, jwt.PyJWTError, TypeError, AttributeError, KeyError) as error:
             raise IdentityUnavailable("the issuer's key set is unusable") from error
+        except (RecursionError, httpx.InvalidURL) as error:  # nested too deeply, or at no URL
+            raise IdentityUnavailable("the issuer's key set cannot be read") from error
         self._keys = keys
         self._fetched_at = self._clock()
         self._jwks_uri = uri

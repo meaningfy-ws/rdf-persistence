@@ -1,7 +1,7 @@
 = Serve the application
 :description: Serve the generated API with FastAPI: the routes, the representations and the composition root.
 :page-quadrant: how-to
-:page-checked: 2026-12-22
+:page-checked: 2026-12-25
 :page-aliases: user-manual/serve.adoc
 
 _How do I serve it over HTTP?_
@@ -232,6 +232,13 @@ of segments, and differ only where the toolkit's has a parameter; routes moved k
 the check above, it runs when the app starts, so an app that is never started is not changed. To serve your own move on an aggregate's `transitions`, decline the
 generic one with `declined_moves`
 (xref:howto/workflow.adoc#own-move[Keep your own move]).
+
+[#own-models]
+A model of your routes may have the *name of a component* of the toolkit's document (`Problem`,
+`Comment`, or an aggregate class such as `Book`). The OpenAPI document then lists yours under its name
+with its module, so `Problem` of `my_app/routes.py` is `my_app__routes__Problem`, and the types of a
+client generated from the document take that name. A `$ref` you write by hand in `responses` or
+`openapi_extra` is left as it is, so `#/components/schemas/Problem` there means the toolkit's.
 
 [#write-transformers]
 Declare the slots a transformer derives in the model, with the class annotation `rp_derived`

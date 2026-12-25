@@ -125,3 +125,13 @@ async def test_a_media_type_no_header_can_carry_is_refused(media_type: str, take
     else:
         with pytest.raises(InvalidBody, match="media type"):
             await parse_stream(CONTENT_TYPE, chunks_of(body, 64), **LIMITS)
+
+
+@pytest.mark.spec(
+    "rp-service-api", "The router serves a file's content", "a media type that ends in a space"
+)
+async def test_a_space_at_the_end_of_a_media_type_is_dropped() -> None:
+    body = body_of("\r\nContent-Type: text/plain ", b"data")
+    parts = await parse_stream(CONTENT_TYPE, chunks_of(body, 64), **LIMITS)
+    parts.file.close()
+    assert parts.media_type == "text/plain", "the space, which no header can end in, is not kept"

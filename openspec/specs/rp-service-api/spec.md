@@ -2513,7 +2513,7 @@ the aggregate; and `DELETE …/{id}` with a required `If-Match`, removing the ag
 only it names. Each of the three member routes SHALL answer `404`, reading and changing nothing,
 when what is stored at the IRI is not of the route's class or a class derived from it. A file name
 with a control character, or longer than 255 bytes in UTF-8, SHALL be `422`; so SHALL a media type
-of the file with a control character or a character above U+00FF, which no header can carry. A body over `max_file_bytes` for the file (setting, default 33554432) SHALL be
+of the file with a control character or a character above U+00FF, which no header can carry. Spaces at the end of the media type SHALL be dropped. A body over `max_file_bytes` for the file (setting, default 33554432) SHALL be
 `413` with nothing stored; a `document` part naming a slot the service sets SHALL be `422` naming
 it; a body that is not `multipart/form-data` SHALL be `415`. When the aggregate's write is refused,
 the bytes put for it SHALL be deleted, or left for the sweep when the delete fails. Content whose
@@ -2541,6 +2541,10 @@ blob is missing SHALL be `404`.
 #### Scenario: a media type no header can carry
 - **WHEN** a caller posts a `file` part whose media type holds the character U+0100
 - **THEN** the answer is 422 naming the media type, and nothing is stored
+
+#### Scenario: a media type that ends in a space
+- **WHEN** a caller posts a `file` part whose `Content-Type` is `text/plain` followed by a space
+- **THEN** the file's media type is `text/plain`
 
 ### Requirement: The router dumps and restores a tenant
 
@@ -3271,3 +3275,21 @@ whole answer, and `total` and `hidden_count` SHALL stay those of the whole answe
 - **WHEN** the reader reads the author's referrers with `limit=2&offset=2`
 - **THEN** the page holds the third and fourth books of `Collaboration.referrers`, `total` is 6,
   `hidden_count` is 1, and only those two referrers were located
+
+### Requirement: A consumer's own model keeps its schema in the document
+
+When a consumer's own route uses a class with the name of a component the service publishes, and
+the service does not publish that class itself, the OpenAPI document SHALL list the class under its
+module-qualified name and the consumer's route SHALL refer to it so. The service's component, the
+toolkit routes' references to it and those written by hand SHALL be unchanged. The service SHALL NOT
+rename a generated class, a toolkit class or a registered refusal problem for its name.
+
+#### Scenario: a model named like a toolkit component
+- **GIVEN** a consumer's route that answers its own class `Problem` of the module `shop.routes`, with the field `mine`
+- **WHEN** the OpenAPI document is built
+- **THEN** the route refers to the component `shop__routes__Problem`, which has `mine`, and `Problem` is the toolkit's
+
+#### Scenario: a route that answers a generated class
+- **GIVEN** a consumer's route that answers the generated class `Book`
+- **WHEN** the OpenAPI document is built
+- **THEN** the route refers to the component `Book`, and no second component describes it
