@@ -28,7 +28,7 @@ groups:
     title: EPIC candidates to shape (seeds)
     kind: issues
   - id: backlog
-    title: The review's backlog, not started
+    title: The review's backlog
     kind: epics
   - id: pool
     title: Deferred pool
@@ -41,11 +41,11 @@ groups:
     kind: issues
 issues:
   - {id: flaky-parse-test-969, number: 969, group: fixes, title: "Now: the flaky deep-braces parse test, a small fix of its own"}
-  - {id: release-chore-1055, number: 1055, group: fixes, title: "W11-3: remove the test-control shims, merged (PR #1138); the release 0.42.0 is next"}
+  - {id: release-chore-1055, number: 1055, group: fixes, title: "W11-3: remove the test-control shims, closed (PR #1138), released in 0.42.0"}
   - {id: agent-token-cost, number: 1073, group: fixes, title: "Rolling: lower the token cost of agent sessions"}
   - {id: relay-terms-1050, number: 1050, group: fixes, title: "Fold the outbox's relay keyword sets into a term model (split-the-themes is archived)"}
   - {id: event-stream-faults, number: 125, group: to-shape, title: "Shape event-stream-faults: a down bus freezes open streams, shutdown does not end them (owner, 2026-12-22)"}
-  - {id: write-path-cost, number: 1052, group: to-shape, title: "Shape write-path-cost: SHACL validation and JSON-LD framing of a large write, same verdicts (owner, 2026-12-22)"}
+  - {id: write-path-cost, number: 1052, group: to-shape, title: "Shape write-path-cost: SHACL validation and JSON-LD framing of a large write, same verdicts (owner, 2026-12-22); issue closed 2026-12-25, a new one only if a consumer writes bodies that large"}
   - {id: refused-fields-1006, number: 1006, group: triggers, title: "Name each refused field in a 422 problem"}
   - {id: deferred-collaboration-950, number: 950, group: triggers, title: "Routes for the sweep and application data, if a story asks"}
   - {id: membership-operators-489, number: 489, group: triggers, title: "Membership rules beyond equality"}
@@ -69,7 +69,7 @@ initiatives:
         summary: The six modules still over 300 lines split into faces and parts, in four stages, with the Session outbox break; the layers of #818 stay apart.
         starts_after: [model-extension]
       - id: themes-follow-features
-        summary: Discussion, workflow, reference collections and prefixes get themes of their own, moves only, in three stages; planned and gated.
+        summary: Discussion, workflow, reference collections and prefixes get themes of their own, moves only, in three stages.
         starts_after: [listing-query-cost, oversized-modules]
   - id: finishing
     title: Stages left on started EPICs, each finished head to tail, in parallel (owner, 2026-12-20)
@@ -96,7 +96,6 @@ initiatives:
         starts_after: []
       - id: architecture-records-adoption
         summary: Architecture records beside the docs site, and the shared checks of the 5.x setup.
-        # Stages 1 and 2 start now (owner, 2026-12-24); 3 and 4 wait for assurance-retrofit (DEC-4).
         starts_after: []
   - id: consumer
     title: The consumer's asks
@@ -121,6 +120,9 @@ initiatives:
   - id: surfaces
     title: Further surfaces and stores
     group: backlog
+    notes:
+      - "second-store is held by the owner: stage 1 is delivered (#1208), stage 2 waits on the draft PR #1211."
+      - "streamed-dump-restore and graphdb-store are parked since 2026-12-22, until the owner resumes them."
     epics:
       - id: ldes-view
         group: pool
@@ -131,7 +133,7 @@ initiatives:
         summary: OpenFGA as a second source of a caller's roles behind the one access policy; planned; delivery waits for a consumer's request.
         starts_after: []
       - id: second-store
-        summary: Oxigraph, embedded through pyoxigraph, as the second store, one directory per database; MEDIUM, planned and gated (9.2).
+        summary: Oxigraph, embedded through pyoxigraph, as the second store, one directory per database; MEDIUM, stage 1 delivered, stage 2 held by the owner.
         starts_after: []
       - id: streamed-dump-restore
         group: pool
