@@ -301,9 +301,12 @@ def test_a_present_record_naming_a_missing_file_fails(tmp_path: Path) -> None:
     copy_into(tmp_path, "architecture", "openspec/changes")
     table = tmp_path / "architecture/modules/architecture/examples/components.csv"
     text, count = re.subn(
-        r"^(C-1,[^,]*),draft,,", r"\1,present,no/such/file.py,", table.read_text(), flags=re.M
+        r"^(C-1,[^,]*),(?:draft|present),,",
+        r"\1,present,no/such/file.py,",
+        table.read_text(),
+        flags=re.M,
     )
-    assert count == 1, "components.csv has no draft row C-1"
+    assert count == 1, "components.csv has no row C-1 with an empty realised_by"
     table.write_text(text)
 
     result = subprocess.run(
