@@ -10,6 +10,13 @@ What each version asks of you beyond regenerating is in the upgrade notes,
 
 ## [Unreleased]
 
+### Security
+- **An aggregate the caller is banned from no longer shows through its second graph** (#1193).
+  Reads hid a banned graph, not its root, so a root that also had another typed aggregate graph, as
+  an import can bring, was still listed, its second graph was still in the dataset of gated SPARQL,
+  and it still took a place on a lookup or search page. The root's own graph now decides in all
+  four.
+
 ### Added
 - **Five new conformance cases: an adapter of your own that passed before may now fail**
   (`assurance-retrofit` stage 4). They check promises the ports already made.
@@ -138,8 +145,23 @@ What each version asks of you beyond regenerating is in the upgrade notes,
   - `session.is_recorded(activity_iri)` → `session.outbox.is_recorded(activity_iri)`
 - **The `ServiceKit` delegates' docstrings are their first sentence** (`oversized-modules` stage 4);
   the full text is on the part methods; no behaviour changes.
+- **BREAKING: an integer slot is a `BigInt` in the GraphQL schema**, no longer an `Int` (#1252). It
+  is still a plain JSON number, now of any size: a value beyond 32 bits was answered as
+  `Internal error`. Regenerate the types of a GraphQL client. A served class named `BigInt` now stops
+  the start-up. `total`, `limit` and `offset` stay `Int`.
+- **One GraphQL request reads up to 1000 aggregates by default**, no longer 200
+  (`graphql.max_aggregates`, #1250), so a full page of 200 keeps its references. The maximum stays
+  1000; a service that sets the value keeps its own.
+- **GraphQL reads the references of a page together** (#1251), in two queries for up to 200 of them,
+  no longer two for each. The access check of each aggregate is unchanged. New:
+  `Session.get_graphs(iris)`, `get_graph` for many aggregates in one query.
 
 ### Fixed
+- **Gated SPARQL refuses an answer Fuseki cut short at the timeout** (#1198). Fuseki had already
+  sent its 200, so the client got part of the rows as a success. It now gets the same refusal as any
+  query past its time.
+- **Gated SPARQL reads a compressed store answer** (#1199). When the store, or a proxy before it,
+  compressed its answer, the body was decoded twice and every query failed.
 - **An upload whose media type no header can carry is refused with `422`** (#1112, F6): a character
   above U+00FF in the `file` part's media type was stored, and every download then answered 500.
 - **An identity provider that answers without `keys` is unavailable** (#1235, F8): the token

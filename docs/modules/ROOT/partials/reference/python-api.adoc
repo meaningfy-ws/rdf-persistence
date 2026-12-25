@@ -2731,6 +2731,8 @@ now() -> datetime
 assignees(root: str) -> frozenset[str]
 # ``(graph, graph_iri, version)`` of the aggregate: its stored triples with the bookkeeping, the IRI of the named graph that holds them, and its version token.
 get_graph(iri: str) -> tuple[Graph, URIRef, str]
+# As ``get_graph`` for each of ``iris``, in one query.
+get_graphs(iris: Sequence[str]) -> dict[str, tuple[Graph, URIRef, str] | PersistenceError]
 # As ``get_graph``, where the graph holds at most one statement of the predicate ``sample``: a literal one if the store holds any.
 head_graph(iri: str, *, sample: URIRef) -> tuple[Graph, URIRef, str]
 # As ``get_graph``, whatever the caller may not read left in.
@@ -5019,7 +5021,7 @@ class
 * `limits`: `LimitSettings`, LimitSettings(max_messages=100, max_roots=500, max_named_referrers=20, max_document_nodes=10000, max_manifest_bytes=65536)
 * `mcp`: `McpSettings`, McpSettings(path='/mcp', resource=None, authorization_servers=None, agent=None, allow_writes=False, allow_deletes=False, max_page=50)
 * `sparql`: `SparqlSettings`, SparqlSettings(enabled=False, timeout_seconds=10, max_result_bytes=10485760, max_query_bytes=16384, max_graphs=5000, max_concurrent=4)
-* `graphql`: `GraphqlSettings`, GraphqlSettings(enabled=False, max_depth=4, max_aggregates=200, max_root_fields=10, max_query_bytes=16384)
+* `graphql`: `GraphqlSettings`, GraphqlSettings(enabled=False, max_depth=4, max_aggregates=1000, max_root_fields=10, max_query_bytes=16384)
 
 
 ....

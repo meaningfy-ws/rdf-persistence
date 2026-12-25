@@ -1,6 +1,7 @@
 """FusekiStore request building and error mapping, with no network (httpx.MockTransport)."""
 
 import base64
+import gzip
 import logging
 import urllib.parse
 from collections.abc import Callable
@@ -228,6 +229,27 @@ async def test_an_answer_that_cannot_be_decoded_is_unavailable(operation):
     store, _ = store_answering(undecodable)
     with pytest.raises(StoreUnavailable):
         await DATA_PLANE[operation](store)
+
+
+@pytest.mark.spec("rp-sparql-surface", confidence="medium")
+async def test_a_compressed_answer_is_passed_on_decoded():
+    """#1199: the store, or a proxy before it, may compress; the body is decoded once."""
+    body = b'{"head":{"vars":[]},"results":{"bindings":[]}}'
+    compressed = httpx.Response(
+        200,
+        stream=httpx.ByteStream(gzip.compress(body)),
+        headers={"content-type": RESULTS_JSON, "content-encoding": "gzip"},
+    )
+    store, _ = store_answering(compressed)
+    answer = await store.query_within(
+        "books",
+        "SELECT * {}",
+        graphs=[EX],
+        accept=RESULTS_JSON,
+        timeout_seconds=5,
+        max_bytes=1000,
+    )
+    assert answer == (body, RESULTS_JSON), "the decoded body, with its media type"
 
 
 async def test_creating_an_existing_dataset_is_a_conflict():

@@ -14,7 +14,7 @@ import anyio.to_thread
 import mimeparse
 from linkml_runtime.linkml_model.meta import ClassDefinition
 from linkml_runtime.utils.schemaview import SchemaView
-from rdflib import RDF, URIRef
+from rdflib import RDF, Literal, URIRef
 
 from rdf_persistence.access.adapters.generated.callers.rp_access_callers import (
     CallerAccess,
@@ -33,6 +33,7 @@ from rdf_persistence.core.domain.exceptions import (
 from rdf_persistence.core.domain.generated.rp_core import RegistryKind
 from rdf_persistence.core.domain.media import TURTLE
 from rdf_persistence.core.domain.sparql import count, fill_terms, join, term, term_list
+from rdf_persistence.iris.domain.layout import GRAPH_SUFFIX
 from rdf_persistence.iris.services.iris import Iris
 from rdf_persistence.provenance.services.provenance import DELEGATION_PREDICATES
 from rdf_persistence.schema.services import template_terms
@@ -49,11 +50,12 @@ RESULTS_JSON = "application/sparql-results+json"
 _MEDIA = {SELECT: RESULTS_JSON, ASK: RESULTS_JSON, CONSTRUCT: TURTLE}
 # The registered aggregates whose root is of a served class, in the graphs the caller may read: the type
 # join keeps out the roots the toolkit writes (comments, threads), which REST shows only to their audience.
+# A root's own graph decides for every graph it owns: a hidden root's second graph stays out (#1193).
 _DATASET = """
 SELECT DISTINCT ?graph WHERE {
   GRAPH $registry { ?graph $p_kind $aggregate ; $p_owned_by ?root }
   GRAPH ?graph { ?root a ?type . VALUES ?type { $targets } }
-  FILTER (?graph NOT IN ($hidden)) }
+  FILTER (?graph NOT IN ($hidden) && IRI(CONCAT(STR(?root), $suffix)) NOT IN ($hidden)) }
 ORDER BY ?graph LIMIT $cap
 """
 _BUSY = "gated SPARQL is answering its most queries at once; retry"
@@ -180,6 +182,7 @@ class GatedSparql:
             aggregate=term(v.REGISTRY_KIND_IRIS[RegistryKind.AGGREGATE]),
             targets=join(term(URIRef(iri)) for iri in sorted(self.targets)),
             hidden=term_list(map(URIRef, hidden)),
+            suffix=term(Literal(GRAPH_SUFFIX)),
             cap=count(cap + 1),
         )
         store = await self._tenancy.store_of(tenant)

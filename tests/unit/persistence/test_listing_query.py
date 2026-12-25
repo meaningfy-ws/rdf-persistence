@@ -481,7 +481,9 @@ BEFORE_CONTAINS = (
 BEFORE_ABSENT = f"FILTER NOT EXISTS {{ ?root <{PUBLISHED}> ?root_a0 . }}"
 _BEFORE_MATCHING = (
     "\n  GRAPH ?graph { ?root a ?type . VALUES ?type { <http://purl.org/ontology/bibo/Book> } "
-    f"{BEFORE_EQUAL} {BEFORE_CONTAINS} {BEFORE_ABSENT} }}\n"
+    f"{BEFORE_EQUAL} {BEFORE_CONTAINS} {BEFORE_ABSENT} "
+    'FILTER (IRI(CONCAT(STR(?root), "/graph")) NOT IN '  # the root's own graph decides (#1193)
+    "(<https://example.org/t/a/graph>, <https://example.org/t/b/graph>)) }\n"
     "  GRAPH <https://example.org/t/registry> { ?graph "
     "<https://meaningfy.ws/ns/rdf-persistence#kind> "
     "<https://meaningfy.ws/ns/rdf-persistence#Aggregate> ; "
@@ -501,7 +503,7 @@ BEFORE_QUERY_WITH_HIDDEN = (
 
 @pytest.mark.spec("rp-service-api", "Listings are filtered and paged")
 def test_a_path_less_condition_set_renders_exactly_as_before_whatever_is_hidden(view):
-    """E14: the strings captured before `via` existed; hidden graphs change nothing without a path."""
+    """E14: the strings captured before `via` existed; hidden graphs add only the own-graph filter."""
     listings = Listings(view)
     book_class = view.get_class("Book")
     hidden = ["https://example.org/t/a/graph", "https://example.org/t/b/graph"]
@@ -519,7 +521,9 @@ def test_a_path_less_condition_set_renders_exactly_as_before_whatever_is_hidden(
         hidden,
     )
     text = listing_query(URIRef("https://example.org/t/registry"), plan)
-    assert text == BEFORE_QUERY_WITH_HIDDEN, "the whole query with hidden graphs is unchanged"
+    assert text == BEFORE_QUERY_WITH_HIDDEN, (
+        "the whole query filters both the graph and the root's own"
+    )
 
 
 def _hop(subject: str, predicate: str, variable: str, hidden: str, inner: str) -> str:
@@ -930,6 +934,7 @@ def test_the_query_with_a_membership_is_valid_sparql(view):
 JOINED = "A collection filter is joined inside the listing query"
 HAS_PART = f"{DCTERMS}hasPart"
 HIDDEN = "https://example.org/t1/book/h/graph"
+OWN_GRAPH_SHOWN = f'FILTER (IRI(CONCAT(STR(?root), "/graph")) NOT IN (<{HIDDEN}>))'
 
 
 def _join(shelf: str) -> MemberJoin:
@@ -1120,6 +1125,8 @@ def _plain(shelf: str, **source) -> MemberSource:
 )
 def test_several_sources_are_one_join(view, membership, present, absent):
     text = _patterns(view, hidden_graphs=[HIDDEN], **membership)
+    assert text.startswith(OWN_GRAPH_SHOWN), "the root's own graph is tested first (#1193)"
+    text = text.removeprefix(OWN_GRAPH_SHOWN)  # the rest is the join's
     for part in present:
         assert text.count(part) == 1, f"{part} is in the patterns once"
     for part in absent:

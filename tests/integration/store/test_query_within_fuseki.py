@@ -157,6 +157,69 @@ async def test_a_query_past_its_timeout_is_refused_and_stops(store, dataset):
     assert time.monotonic() - raw_started < 3, "Fuseki stops the query itself, at about 1 s"
 
 
+# Rows at once, then a join that finds none and never ends: the timeout comes after the 200.
+ROWS_THEN_NOTHING = (
+    "{ ?s ?p ?v } UNION "
+    "{ ?s ?p ?v . ?b ?q ?x . ?c ?r ?y . ?d ?t ?z FILTER (?v + ?x + ?y + ?z < 0) }"
+)
+
+
+async def test_an_answer_cut_by_the_timeout_is_refused(store, dataset):
+    """#1198: Fuseki has sent its 200 when the time ends, so it cuts the answer and says so at the end.
+
+    Record (Fuseki 5.6.0): the same query as a CONSTRUCT answers 503, as a query with no rows does.
+    """
+    big = Graph()
+    for n in range(12_000):
+        big.add((URIRef(f"urn:rp:test:big{n}"), P, Literal(n)))
+    await store.put_graph(dataset, G3, big)
+    with pytest.raises(QueryRefused, match="2 s"):
+        await store.query_within(
+            dataset,
+            f"SELECT ?s ?p ?v WHERE {{ {ROWS_THEN_NOTHING} }}",
+            graphs=[str(G3)],
+            accept=RESULTS_JSON,
+            timeout_seconds=2,
+            max_bytes=10**8,
+        )
+
+
+CUT = b"##  Query cancelled due to timeout during execution   ##\n##  ****          Incomplete results           ****   ##\n"
+
+
+@pytest.mark.parametrize(
+    ("body", "refused"),
+    [
+        pytest.param(b"<urn:s> <urn:p> 1 .\n" + CUT, True, id="cut"),
+        pytest.param(
+            b'<urn:s> <urn:p> """a\n## Incomplete results""" .\n', False, id="data-says-the-same"
+        ),
+    ],
+)
+async def test_only_the_stores_own_last_line_marks_a_cut_turtle_answer(body, refused):
+    """#1198: to a Turtle parser the marker is a comment, so nobody after this would notice the cut."""
+    transport = httpx.MockTransport(
+        lambda request: httpx.Response(200, content=body, headers={"content-type": TURTLE})
+    )
+
+    async def ask(store: FusekiStore) -> tuple[bytes, str]:
+        return await store.query_within(
+            "ds",
+            ALL_VALUES,
+            graphs=[str(G1)],
+            accept=TURTLE,
+            timeout_seconds=5,
+            max_bytes=10**6,
+        )
+
+    async with FusekiStore("http://store.test", "u", "p", transport=transport) as store:
+        if refused:
+            with pytest.raises(QueryRefused, match="5 s"):
+                await ask(store)
+        else:
+            assert await ask(store) == (body, TURTLE), "a whole answer is passed on as it came"
+
+
 class Broken(httpx.AsyncByteStream):
     async def __aiter__(self):
         yield b'{"head": {"vars": ["v"]}, "results": {"bind'

@@ -329,14 +329,14 @@ async def shelf_naming(session: Session, *members: URIRef | Literal) -> str:
 @pytest.mark.parametrize("projection", PROJECTIONS, ids=lambda p: p.value)
 @pytest.mark.parametrize(
     ("side", "expected"),
-    [("held_join", [3]), ("excluded_join", [2, 4])],
+    [("held_join", [3]), ("excluded_join", [4])],
     ids=["held", "excluded"],
 )
-async def test_the_joined_page_neither_holds_nor_leaves_out_a_member_whose_own_graph_is_hidden(
+async def test_the_joined_page_lists_no_member_whose_own_graph_is_hidden(
     shelf, store, projection, side, expected
 ):
     """Books 1, 2 and 3 are on the shelf; the own graphs of 1 and 2 are hidden, and 2 is also typed
-    in a second graph, so it is listed, but counts as no member (D-1, INV-2)."""
+    in a second graph that is not: neither page shows or counts it (INV-2)."""
     iri = await shelf_naming(shelf, *(URIRef(book(n)) for n in (1, 2, 3)))
     root, extra = URIRef(book(2)), URIRef("https://example.org/second-graph")
     await store.update(

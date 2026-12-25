@@ -4,15 +4,16 @@ import httpx
 import pytest
 from rdflib import RDF, Graph, Literal, URIRef
 
+from rdf_persistence.access.domain.generated.rp_access import Action
 from rdf_persistence.access.services.guard import CallerGuard
-from rdf_persistence.core.domain.exceptions import NotFound
+from rdf_persistence.core.domain.exceptions import Forbidden, NotFound, PersistenceError
 from rdf_persistence.core.domain.generated.rp_core import Principal
 from rdf_persistence.iris.domain.layout import graph_iri
 from rdf_persistence.persistence.adapters.fuseki import FusekiStore
 from rdf_persistence.persistence.services.session_open import open_session
 from rdf_persistence.schema.services.vocabulary import VERSION
 from rdf_persistence.testkit.fake_store import FakeStore
-from tests.toy import DATABASE, book_iri, caller, held, role
+from tests.toy import DATABASE, ban, book_iri, caller, graph_of, held, role
 from tests.toy import TENANT as TOY_TENANT
 from tests.unit.access.slot_fixtures import BOOK, POLICY, PUBLISHED, TITLE
 
@@ -114,3 +115,52 @@ async def test_head_graph_of_an_aggregate_with_no_graph_raises_not_found() -> No
     ) as session:
         with pytest.raises(NotFound, match="no graph"):
             await session.head_graph(B1, sample=PART)
+
+
+@pytest.mark.spec("rp-graphql-surface", "GraphQL reads pass the same access check as the HTTP API")
+async def test_get_graphs_answers_for_each_iri_what_get_graph_does_in_one_query() -> None:
+    fake = FakeStore()
+    await fake.create_dataset(DATABASE)
+    b2, hidden, missing = book_iri(2), book_iri(3), book_iri(4)
+    for iri in (B1, b2, hidden):
+        stored = Graph()
+        stored.add((graph_iri(iri), VERSION, Literal(f"v of {iri}")))
+        stored.add((URIRef(iri), RDF.type, URIRef(BOOK)))
+        stored.add((URIRef(iri), PUBLISHED, Literal("2020-01-01")))
+        await fake.put_graph(DATABASE, graph_iri(iri), stored)
+    # a cataloguer reads the protected slot, here on b1 only
+    access = held(
+        role("reader"),
+        role("cataloguer", graph_of(B1)),
+        bans=[ban(Action.READ, graph_of(hidden))],
+    )
+    asked = [B1, b2, hidden, missing, OUTSIDE]
+    async with open_session(
+        fake,
+        database=DATABASE,
+        tenant_iri=TOY_TENANT,
+        principal=ME,
+        guard=CallerGuard(POLICY, caller(), access),
+    ) as session:
+        one_by_one: dict[str, object] = {}
+        for iri in asked:
+            try:
+                one_by_one[iri] = await session.get_graph(iri)
+            except PersistenceError as error:
+                one_by_one[iri] = error
+        before = len(fake.sent("query"))
+        together = await session.get_graphs(asked)
+        assert len(fake.sent("query")) - before == 1, "one query for all"
+        assert await session.get_graphs([OUTSIDE]), "its error"
+        assert len(fake.sent("query")) - before == 1, "nothing readable asks no store"
+    assert one_by_one.keys() == together.keys(), "each IRI has its answer"
+    for iri, expected in one_by_one.items():
+        found = together[iri]
+        if isinstance(expected, PersistenceError):
+            assert (type(found), str(found)) == (type(expected), str(expected)), iri
+        else:
+            (graph, *rest), (whole, *others) = found, expected
+            assert (set(graph), rest) == (set(whole), others), iri
+    assert [type(together[i]) for i in (hidden, missing)] == [Forbidden, NotFound], "the premise"
+    assert (URIRef(B1), PUBLISHED, None) in together[B1][0], "its cataloguer reads the slot"
+    assert (URIRef(b2), PUBLISHED, None) not in together[b2][0], "a reader does not"
