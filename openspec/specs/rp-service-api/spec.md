@@ -3217,8 +3217,7 @@ collections the walk enters. A collection whose `dct:hasPart` holds a literal MA
 members first. Pages, order, `total` and cursor SHALL be those of the members resolved first,
 except that an imported member whose IRI the policy does not mint, which the member list drops,
 is held by the join. A collection filter SHALL not show or count an aggregate the caller may
-not read, but for the known gap #1193 of every listing: a banned aggregate root that has a
-second, unbanned graph may be listed.
+not read.
 
 #### Scenario: a plain shelf is joined
 - **GIVEN** shelf X naming books a and b, and books a, b and c
