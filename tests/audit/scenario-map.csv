@@ -2354,6 +2354,45 @@ tests/unit/access/test_access_loading.py::test_the_callers_grants_and_prohibitio
 tests/unit/access/test_access_loading.py::test_the_load_is_one_query_against_the_access_graph_of_the_tenant,capability,rp-access,,,medium,marker
 tests/unit/access/test_access_matrix.py::test_each_cell_of_the_matrix,requirement,rp-access,Access is decided per tenant and per aggregate,,high,marker
 tests/unit/access/test_access_matrix.py::test_the_table_has_a_row_for_every_caller_and_a_cell_for_every_column,capability,rp-access,,,medium,marker
+tests/unit/access/test_access_mutants.py::test_a_change_after_a_cascaded_part_is_still_checked,requirement,rp-access,Access is decided per tenant and per aggregate,,high,marker
+tests/unit/access/test_access_mutants.py::test_a_create_is_decided_on_the_tenant_not_on_the_new_root,requirement,rp-access,Access is decided per tenant and per aggregate,,high,marker
+tests/unit/access/test_access_mutants.py::test_a_policy_decides_under_the_iri_policy_of_its_document,requirement,rp-access,Access is decided per tenant and per aggregate,,high,marker
+tests/unit/access/test_access_mutants.py::test_a_relation_role_without_an_assignees_reader_counts_for_nobody,requirement,rp-access,Access is decided per tenant and per aggregate,,high,marker
+tests/unit/access/test_access_mutants.py::test_a_tenant_grants_only_roles_of_tenant_or_aggregate_level,requirement,rp-access,Access is decided per tenant and per aggregate,,high,marker
+tests/unit/access/test_access_mutants.py::test_an_application_guard_decides_an_action_by_global_roles,requirement,rp-access,Access is decided per tenant and per aggregate,,high,marker
+tests/unit/access/test_access_mutants.py::test_another_principals_relation_grant_permits_nothing,requirement,rp-access,Access is decided per tenant and per aggregate,,high,marker
+tests/unit/access/test_access_mutants.py::test_may_read_answers_for_the_aggregate_asked,requirement,rp-access,Access is decided per tenant and per aggregate,,high,marker
+tests/unit/access/test_access_mutants.py::test_the_ceiling_of_an_unnamed_agent_is_empty,requirement,rp-access,Access is decided per tenant and per aggregate,,high,marker
+tests/unit/access/test_access_mutants.py::test_the_guard_hides_the_graphs_banned_from_reading,requirement,rp-access,Access is decided per tenant and per aggregate,,high,marker
+tests/unit/access/test_access_mutants.py::test_the_listed_condition_refuses_an_action_outside_the_ceiling,requirement,rp-access,Access is decided per tenant and per aggregate,,high,marker
+tests/unit/access/test_access_mutants.py::test_the_permit_condition_counts_no_relation_role_without_the_relation,requirement,rp-access,Access is decided per tenant and per aggregate,,high,marker
+tests/unit/access/test_access_mutants.py::test_the_policy_may_counts_the_relations_it_is_given,requirement,rp-access,Access is decided per tenant and per aggregate,,high,marker
+tests/unit/access/test_access_mutants.py::test_the_policy_names_the_agents_it_lists,requirement,rp-access,Access is decided per tenant and per aggregate,,high,marker
+tests/unit/access/test_access_mutants.py::test_the_verb_condition_refuses_a_prohibition_on_the_aggregate,requirement,rp-access,Access is decided per tenant and per aggregate,,high,marker
+tests/unit/access/test_access_mutants.py::test_what_the_assignee_holds_counts_the_relation_role,requirement,rp-access,Access is decided per tenant and per aggregate,,high,marker
+tests/unit/access/test_access_mutants_graphs.py::test_a_part_with_nothing_hidden_may_be_dropped,requirement,rp-access,Protected slots are hidden from callers without access,,high,marker
+tests/unit/access/test_access_mutants_graphs.py::test_only_what_a_hidden_pair_leads_to_is_left_out,requirement,rp-access,Protected slots are hidden from callers without access,,high,marker
+tests/unit/access/test_access_mutants_graphs.py::test_the_completed_body_keeps_its_name_and_prefixes,requirement,rp-access,Protected slots are hidden from callers without access,,high,marker
+tests/unit/access/test_access_mutants_graphs.py::test_the_warning_without_names_says_the_step_and_why,scenario,rp-identity,Accounts are administered through the identity port,display names in one call,high,marker
+tests/unit/access/test_access_mutants_policy_file.py::test_a_refusal_names_the_file_and_what_is_at_fault,requirement,rp-access,One policy file holds the roles and the agents,,high,marker
+tests/unit/access/test_access_mutants_slots.py::test_a_change_without_a_protected_class_breaks_nothing,requirement,rp-access,Protected slots are hidden from callers without access,,high,marker
+tests/unit/access/test_access_mutants_slots.py::test_a_class_named_as_a_value_hides_nothing_of_the_subject,requirement,rp-access,Protected slots are hidden from callers without access,,high,marker
+tests/unit/access/test_access_mutants_slots.py::test_a_class_named_as_a_value_is_not_a_typed_subject,requirement,rp-access,Protected slots are hidden from callers without access,,high,marker
+tests/unit/access/test_access_mutants_slots.py::test_a_default_given_by_a_subclass_refuses_the_rule,requirement,rp-access,Protected slots are hidden from callers without access,,high,marker
+tests/unit/access/test_access_mutants_slots.py::test_a_policy_under_another_iri_policy_keeps_its_slot_rules,requirement,rp-access,Protected slots are hidden from callers without access,,high,marker
+tests/unit/access/test_access_mutants_slots.py::test_a_refused_slot_rule_is_named_by_file_and_number,requirement,rp-access,Protected slots are declared in the policy file,,high,marker
+tests/unit/access/test_access_mutants_slots.py::test_a_relation_role_opens_a_slot_to_the_assignee,requirement,rp-access,Protected slots are hidden from callers without access,,high,marker
+tests/unit/access/test_access_mutants_slots.py::test_a_replace_passes_when_the_roles_on_the_root_allow_it,requirement,rp-access,Protected slots are hidden from callers without access,,high,marker
+tests/unit/access/test_access_mutants_slots.py::test_a_role_on_the_aggregate_leaves_the_replace_body_as_sent,requirement,rp-access,Protected slots are hidden from callers without access,,high,marker
+tests/unit/access/test_access_mutants_slots.py::test_a_subject_on_one_side_only_changes_its_frozen_slots,requirement,rp-access,Protected slots are hidden from callers without access,,high,marker
+tests/unit/access/test_access_mutants_slots.py::test_a_trusted_replace_is_not_completed,requirement,rp-access,Protected slots are hidden from callers without access,,high,marker
+tests/unit/access/test_access_mutants_slots.py::test_an_aggregate_role_reads_every_slot_on_its_aggregate,requirement,rp-access,Protected slots are hidden from callers without access,,high,marker
+tests/unit/access/test_access_mutants_slots.py::test_an_application_guard_checks_no_slot,requirement,rp-access,Protected slots are hidden from callers without access,,high,marker
+tests/unit/access/test_access_mutants_slots.py::test_an_unprotected_slot_has_no_rule_name,requirement,rp-access,Protected slots are hidden from callers without access,,high,marker
+tests/unit/access/test_access_mutants_slots.py::test_only_the_frozen_slots_of_a_subjects_own_class_count_as_written,requirement,rp-access,Protected slots are hidden from callers without access,,high,marker
+tests/unit/access/test_access_mutants_slots.py::test_resolved_rules_know_the_class_iris_of_their_schema,requirement,rp-access,Protected slots are hidden from callers without access,,high,marker
+tests/unit/access/test_access_mutants_slots.py::test_rules_that_differ_only_in_readers_are_refused,requirement,rp-access,Protected slots are hidden from callers without access,,high,marker
+tests/unit/access/test_access_mutants_slots.py::test_the_guard_says_which_predicates_are_protected,requirement,rp-access,Protected slots are hidden from callers without access,,high,marker
 tests/unit/access/test_access_roles.py::test_a_grant_set_with_no_grants_is_valid,capability,rp-access,,,medium,marker
 tests/unit/access/test_access_roles.py::test_a_grant_that_the_check_could_never_honour_is_refused,capability,rp-access,,,medium,marker
 tests/unit/access/test_access_roles.py::test_a_key_given_twice_is_an_invalid_role_definition,scenario,rp-access,The role definitions file is read as UTF-8 and refused whole when it cannot be,a key given twice,high,marker
@@ -6228,6 +6267,135 @@ tests/unit/persistence/test_mapper_values.py::test_two_values_in_one_graph_are_r
 tests/unit/persistence/test_outbox_unit.py::test_an_empty_tenant_has_no_pending_activity,requirement,rp-package-boundaries,A session's concerns live in their own modules behind one face,,high,marker
 tests/unit/persistence/test_page_request.py::test_anything_but_paging_is_refused,requirement,rp-service-api,Listings are filtered and paged,,medium,marker
 tests/unit/persistence/test_page_request.py::test_paging_is_taken,requirement,rp-service-api,Listings are filtered and paged,,medium,marker
+tests/unit/persistence/test_persistence_mutants_read_catalogue.py::test_a_catalogue_query_asks_for_what_it_is_given,requirement,rp-catalogue,Reads that find aggregates go through the Catalogue,,medium,marker
+tests/unit/persistence/test_persistence_mutants_read_catalogue.py::test_a_lookup_is_empty_only_with_neither_iri_nor_slot,requirement,rp-catalogue,Reads that find aggregates go through the Catalogue,,medium,marker
+tests/unit/persistence/test_persistence_mutants_read_catalogue.py::test_a_lookup_puts_the_unlabelled_after_the_labelled,requirement,rp-catalogue,Reads that find aggregates go through the Catalogue,,medium,marker
+tests/unit/persistence/test_persistence_mutants_read_catalogue.py::test_a_lookup_ranks_by_label_with_the_unlabelled_last,requirement,rp-catalogue,Reads that find aggregates go through the Catalogue,,medium,marker
+tests/unit/persistence/test_persistence_mutants_read_catalogue.py::test_a_page_keeps_its_offset_and_order,requirement,rp-catalogue,Reads that find aggregates go through the Catalogue,,medium,marker
+tests/unit/persistence/test_persistence_mutants_read_catalogue.py::test_a_search_orders_by_label,requirement,rp-catalogue,Reads that find aggregates go through the Catalogue,,medium,marker
+tests/unit/persistence/test_persistence_mutants_read_catalogue.py::test_a_search_puts_the_unlabelled_after_the_labelled,requirement,rp-catalogue,Reads that find aggregates go through the Catalogue,,medium,marker
+tests/unit/persistence/test_persistence_mutants_read_catalogue.py::test_a_walk_of_exactly_one_page_is_one_page,requirement,rp-catalogue,Reads that find aggregates go through the Catalogue,,medium,marker
+tests/unit/persistence/test_persistence_mutants_read_catalogue.py::test_an_iri_walk_resumes_after_its_position_and_reads_no_graph,requirement,rp-catalogue,Reads that find aggregates go through the Catalogue,,medium,marker
+tests/unit/persistence/test_persistence_mutants_read_catalogue.py::test_the_members_plan_reads_the_graphs_of_the_heads_by_their_types,requirement,rp-catalogue,Reads that find aggregates go through the Catalogue,,medium,marker
+tests/unit/persistence/test_persistence_mutants_read_cursor.py::test_a_cursor_page_reads_past_the_cursor_and_gives_the_next_one,requirement,rp-service-api,A listing pages by cursor,,high,marker
+tests/unit/persistence/test_persistence_mutants_read_cursor.py::test_a_cursor_text_is_the_compact_json_without_unset_fields,requirement,rp-service-api,A listing pages by cursor,,high,marker
+tests/unit/persistence/test_persistence_mutants_read_cursor.py::test_a_fingerprint_stays_the_same_across_releases,requirement,rp-service-api,A listing pages by cursor,,high,marker
+tests/unit/persistence/test_persistence_mutants_read_cursor.py::test_a_key_that_is_turtle_but_not_n_triples_is_refused,requirement,rp-service-api,A listing pages by cursor,,high,marker
+tests/unit/persistence/test_persistence_mutants_read_cursor.py::test_a_keyset_answer_without_its_count_is_refused,requirement,rp-service-api,A listing pages by cursor,,high,marker
+tests/unit/persistence/test_persistence_mutants_read_cursor.py::test_a_page_with_more_to_follow_positions_by_how_it_is_sorted,requirement,rp-service-api,A listing pages by cursor,,high,marker
+tests/unit/persistence/test_persistence_mutants_read_cursor.py::test_a_position_says_whether_the_root_has_a_key,requirement,rp-service-api,A listing pages by cursor,,high,marker
+tests/unit/persistence/test_persistence_mutants_read_cursor.py::test_an_untyped_condition_comes_before_the_typed_one_of_the_same_value,requirement,rp-service-api,A listing pages by cursor,,high,marker
+tests/unit/persistence/test_persistence_mutants_read_cursor.py::test_conditions_that_differ_in_one_field_fingerprint_in_any_order,requirement,rp-service-api,A listing pages by cursor,,high,marker
+tests/unit/persistence/test_persistence_mutants_read_cursor.py::test_the_last_cursor_page_has_no_next_cursor,requirement,rp-service-api,A listing pages by cursor,,high,marker
+tests/unit/persistence/test_persistence_mutants_read_jsonld.py::test_a_circular_chain_of_causes_ends,requirement,rp-service-api,"Plain JSON by default, RDF serialisations on request",,medium,marker
+tests/unit/persistence/test_persistence_mutants_read_jsonld.py::test_a_compact_id_expands_at_its_first_colon,requirement,rp-service-api,"Plain JSON by default, RDF serialisations on request",,medium,marker
+tests/unit/persistence/test_persistence_mutants_read_jsonld.py::test_a_document_that_is_no_object_is_refused_naming_its_type,requirement,rp-service-api,"Plain JSON by default, RDF serialisations on request",,medium,marker
+tests/unit/persistence/test_persistence_mutants_read_jsonld.py::test_a_property_key_expands_at_its_first_colon,requirement,rp-service-api,"Plain JSON by default, RDF serialisations on request",,medium,marker
+tests/unit/persistence/test_persistence_mutants_read_jsonld.py::test_a_refusal_reached_by_the_cause_alone_is_the_one_raised,requirement,rp-service-api,"Plain JSON by default, RDF serialisations on request",,medium,marker
+tests/unit/persistence/test_persistence_mutants_read_jsonld.py::test_a_refused_iri_is_cut_to_a_hundred_characters,requirement,rp-service-api,"Plain JSON by default, RDF serialisations on request",,medium,marker
+tests/unit/persistence/test_persistence_mutants_read_jsonld.py::test_a_refused_iri_is_named,requirement,rp-service-api,"Plain JSON by default, RDF serialisations on request",,medium,marker
+tests/unit/persistence/test_persistence_mutants_read_jsonld.py::test_a_term_map_fetches_no_remote_context,requirement,rp-service-api,"Plain JSON by default, RDF serialisations on request",,medium,marker
+tests/unit/persistence/test_persistence_mutants_read_jsonld.py::test_a_term_map_tells_what_each_term_is,requirement,rp-service-api,"Plain JSON by default, RDF serialisations on request",,medium,marker
+tests/unit/persistence/test_persistence_mutants_read_jsonld.py::test_each_kind_of_term_goes_to_pyld_as_its_own_kind,requirement,rp-service-api,"Plain JSON by default, RDF serialisations on request",,medium,marker
+tests/unit/persistence/test_persistence_mutants_read_jsonld.py::test_frame_is_given_the_callers_options,requirement,rp-service-api,"Plain JSON by default, RDF serialisations on request",,medium,marker
+tests/unit/persistence/test_persistence_mutants_read_jsonld.py::test_from_rdf_is_given_the_callers_options,requirement,rp-service-api,"Plain JSON by default, RDF serialisations on request",,medium,marker
+tests/unit/persistence/test_persistence_mutants_read_listing.py::test_a_contains_condition_on_a_slot_of_no_text_names_it,requirement,rp-service-api,A route serves its class's subclasses as themselves,,medium,marker
+tests/unit/persistence/test_persistence_mutants_read_listing.py::test_a_refused_listing_names_the_slot,requirement,rp-service-api,A route serves its class's subclasses as themselves,,medium,marker
+tests/unit/persistence/test_persistence_mutants_read_listing.py::test_a_refused_text_match_names_the_parameter,requirement,rp-service-api,A route serves its class's subclasses as themselves,,medium,marker
+tests/unit/persistence/test_persistence_mutants_read_listing.py::test_a_refused_value_is_named,requirement,rp-service-api,A route serves its class's subclasses as themselves,,medium,marker
+tests/unit/persistence/test_persistence_mutants_read_listing.py::test_a_rule_of_a_joined_collection_crosses_no_hidden_graph,requirement,rp-service-api,A route serves its class's subclasses as themselves,,medium,marker
+tests/unit/persistence/test_persistence_mutants_read_listing.py::test_an_any_of_condition_is_in_the_query_and_skips_the_hidden_graphs,requirement,rp-service-api,A route serves its class's subclasses as themselves,,medium,marker
+tests/unit/persistence/test_persistence_mutants_read_listing.py::test_an_item_holds_its_triples_without_the_listing_marks,requirement,rp-service-api,A route serves its class's subclasses as themselves,,medium,marker
+tests/unit/persistence/test_persistence_mutants_read_listing.py::test_equal_sort_values_are_ordered_by_iri_ascending,requirement,rp-service-api,A route serves its class's subclasses as themselves,,medium,marker
+tests/unit/persistence/test_persistence_mutants_read_listing.py::test_items_are_ordered_by_the_sort_values,requirement,rp-service-api,A route serves its class's subclasses as themselves,,medium,marker
+tests/unit/persistence/test_persistence_mutants_read_listing.py::test_past_a_hop_only_the_slots_of_the_class_reached_are_offered,requirement,rp-service-api,A route serves its class's subclasses as themselves,,medium,marker
+tests/unit/persistence/test_persistence_mutants_read_listing.py::test_the_listed_class_is_filtered_with_the_slots_of_its_family,requirement,rp-service-api,A route serves its class's subclasses as themselves,,medium,marker
+tests/unit/persistence/test_persistence_mutants_read_listing.py::test_the_listed_class_is_sorted_and_matched_on_the_slots_of_its_family,requirement,rp-service-api,A route serves its class's subclasses as themselves,,medium,marker
+tests/unit/persistence/test_persistence_mutants_read_listing.py::test_the_plan_keeps_the_iris_asked,requirement,rp-service-api,A route serves its class's subclasses as themselves,,medium,marker
+tests/unit/persistence/test_persistence_mutants_read_listing.py::test_the_text_match_renders_the_conditions_it_is_given,requirement,rp-service-api,A route serves its class's subclasses as themselves,,medium,marker
+tests/unit/persistence/test_persistence_mutants_read_session.py::test_a_graph_that_was_not_loaded_is_named_in_the_refusal,requirement,rp-catalogue,Reads that find aggregates go through the Catalogue,,medium,marker
+tests/unit/persistence/test_persistence_mutants_read_session.py::test_a_key_slot_is_not_the_identifier_of_a_class,requirement,rp-catalogue,Reads that find aggregates go through the Catalogue,,medium,marker
+tests/unit/persistence/test_persistence_mutants_read_session.py::test_a_missing_graph_is_named_in_the_refusal,requirement,rp-catalogue,Reads that find aggregates go through the Catalogue,,medium,marker
+tests/unit/persistence/test_persistence_mutants_read_session.py::test_a_permissible_value_without_a_meaning_has_no_iri,requirement,rp-catalogue,Reads that find aggregates go through the Catalogue,,medium,marker
+tests/unit/persistence/test_persistence_mutants_read_session.py::test_a_predicate_no_class_lets_the_caller_read_states_nothing,requirement,rp-catalogue,Reads that find aggregates go through the Catalogue,,medium,marker
+tests/unit/persistence/test_persistence_mutants_read_session.py::test_a_referrer_is_judged_by_the_class_of_the_statements_subject,requirement,rp-catalogue,Reads that find aggregates go through the Catalogue,,medium,marker
+tests/unit/persistence/test_persistence_mutants_read_session.py::test_a_term_no_permissible_value_means_is_read_as_its_text,requirement,rp-catalogue,Reads that find aggregates go through the Catalogue,,medium,marker
+tests/unit/persistence/test_persistence_mutants_read_session.py::test_a_value_outside_an_enum_is_named_in_the_refusal,requirement,rp-catalogue,Reads that find aggregates go through the Catalogue,,medium,marker
+tests/unit/persistence/test_persistence_mutants_read_session.py::test_find_graphs_yields_each_match_but_the_hidden,requirement,rp-catalogue,Reads that find aggregates go through the Catalogue,,medium,marker
+tests/unit/persistence/test_persistence_mutants_read_session.py::test_generated_models_lists_its_classes_by_name,requirement,rp-catalogue,Reads that find aggregates go through the Catalogue,,medium,marker
+tests/unit/persistence/test_persistence_mutants_read_session.py::test_matches_asks_the_condition_of_the_root_alone,requirement,rp-catalogue,Reads that find aggregates go through the Catalogue,,medium,marker
+tests/unit/persistence/test_persistence_mutants_read_session.py::test_matches_tells_a_condition_that_does_not_hold,requirement,rp-catalogue,Reads that find aggregates go through the Catalogue,,medium,marker
+tests/unit/persistence/test_persistence_mutants_read_session.py::test_no_text_is_read_of_a_predicate_the_caller_may_not_read,requirement,rp-catalogue,Reads that find aggregates go through the Catalogue,,medium,marker
+tests/unit/persistence/test_persistence_mutants_read_session.py::test_only_an_iri_of_no_aggregate_of_the_tenant_is_listed,requirement,rp-catalogue,Reads that find aggregates go through the Catalogue,,medium,marker
+tests/unit/persistence/test_persistence_mutants_read_session.py::test_only_the_keys_a_graph_names_are_named,requirement,rp-catalogue,Reads that find aggregates go through the Catalogue,,medium,marker
+tests/unit/persistence/test_persistence_mutants_read_session.py::test_the_log_text_of_a_validation_error_names_each_field_and_fault,requirement,rp-catalogue,Reads that find aggregates go through the Catalogue,,medium,marker
+tests/unit/persistence/test_persistence_mutants_read_session.py::test_the_log_text_of_another_error_is_its_message,requirement,rp-catalogue,Reads that find aggregates go through the Catalogue,,medium,marker
+tests/unit/persistence/test_persistence_mutants_read_typed.py::test_a_root_of_another_type_is_not_decoded,requirement,rp-catalogue,Reads that find aggregates go through the Catalogue,,medium,marker
+tests/unit/persistence/test_persistence_mutants_read_typed.py::test_a_typed_root_is_read_from_its_own_graph,requirement,rp-catalogue,Reads that find aggregates go through the Catalogue,,medium,marker
+tests/unit/persistence/test_persistence_mutants_read_typed.py::test_triples_the_class_refuses_read_as_nothing,requirement,rp-catalogue,Reads that find aggregates go through the Catalogue,,medium,marker
+tests/unit/persistence/test_persistence_mutants_write_commit.py::test_a_check_deferred_through_the_probe_runs_on_the_whole_commit,requirement,rp-aggregate-store,Several aggregates of one tenant commit atomically,,high,marker
+tests/unit/persistence/test_persistence_mutants_write_commit.py::test_a_guard_context_hands_the_guard_the_transaction,requirement,rp-aggregate-store,Several aggregates of one tenant commit atomically,,high,marker
+tests/unit/persistence/test_persistence_mutants_write_commit.py::test_pending_types_are_the_classes_written_of_the_root_alone,requirement,rp-aggregate-store,Several aggregates of one tenant commit atomically,,high,marker
+tests/unit/persistence/test_persistence_mutants_write_commit.py::test_the_probe_reads_types_as_the_ledger_leaves_them,requirement,rp-aggregate-store,Several aggregates of one tenant commit atomically,,high,marker
+tests/unit/persistence/test_persistence_mutants_write_commit.py::test_the_probe_says_which_change_was_read_stale,requirement,rp-aggregate-store,Several aggregates of one tenant commit atomically,,high,marker
+tests/unit/persistence/test_persistence_mutants_write_commit.py::test_types_as_left_overlays_the_commit_on_the_stored_roots,requirement,rp-aggregate-store,Several aggregates of one tenant commit atomically,,high,marker
+tests/unit/persistence/test_persistence_mutants_write_commit.py::test_types_as_left_reads_nothing_when_the_commit_writes_every_target,requirement,rp-aggregate-store,Several aggregates of one tenant commit atomically,,high,marker
+tests/unit/persistence/test_persistence_mutants_write_mapping.py::test_a_book_is_read_whole_without_a_tracking_graph,requirement,rp-aggregate-store,Several aggregates of one tenant commit atomically,,high,marker
+tests/unit/persistence/test_persistence_mutants_write_mapping.py::test_a_number_in_a_text_slot_is_refused_not_read_as_text,requirement,rp-aggregate-store,Several aggregates of one tenant commit atomically,,high,marker
+tests/unit/persistence/test_persistence_mutants_write_mapping.py::test_a_part_is_minted_without_a_tenant_unless_given_one,requirement,rp-aggregate-store,Several aggregates of one tenant commit atomically,,high,marker
+tests/unit/persistence/test_persistence_mutants_write_mapping.py::test_a_part_stored_as_a_blank_node_is_refused_naming_its_class,requirement,rp-aggregate-store,Several aggregates of one tenant commit atomically,,high,marker
+tests/unit/persistence/test_persistence_mutants_write_mapping.py::test_a_part_two_classes_claim_is_refused_by_name,requirement,rp-aggregate-store,Several aggregates of one tenant commit atomically,,high,marker
+tests/unit/persistence/test_persistence_mutants_write_mapping.py::test_a_part_typed_otherwise_is_refused_by_name,requirement,rp-aggregate-store,Several aggregates of one tenant commit atomically,,high,marker
+tests/unit/persistence/test_persistence_mutants_write_mapping.py::test_a_value_is_written_and_read_back_however_deep_it_nests,requirement,rp-aggregate-store,Several aggregates of one tenant commit atomically,,high,marker
+tests/unit/persistence/test_persistence_mutants_write_mapping.py::test_an_aggregate_holds_no_object_it_does_not_own,requirement,rp-aggregate-store,Several aggregates of one tenant commit atomically,,high,marker
+tests/unit/persistence/test_persistence_mutants_write_mapping.py::test_an_object_with_no_tracking_graph_is_still_read_whole,requirement,rp-aggregate-store,Several aggregates of one tenant commit atomically,,high,marker
+tests/unit/persistence/test_persistence_mutants_write_mapping.py::test_an_untyped_part_over_a_single_class_is_of_that_class,requirement,rp-aggregate-store,Several aggregates of one tenant commit atomically,,high,marker
+tests/unit/persistence/test_persistence_mutants_write_mapping.py::test_compact_iris_are_not_expanded_in_tracking_slots,requirement,rp-aggregate-store,Several aggregates of one tenant commit atomically,,high,marker
+tests/unit/persistence/test_persistence_mutants_write_mapping.py::test_the_values_of_a_value_are_read_sorted_whatever_their_nodes_are_named,requirement,rp-aggregate-store,Several aggregates of one tenant commit atomically,,high,marker
+tests/unit/persistence/test_persistence_mutants_write_mapping.py::test_tracking_lists_every_contributor_and_allows_no_creator,requirement,rp-aggregate-store,Several aggregates of one tenant commit atomically,,high,marker
+tests/unit/persistence/test_persistence_mutants_write_ports.py::test_a_collected_whole_of_no_whole_class_is_refused_whatever_else_is_typed_there,requirement,rp-aggregate-store,Several aggregates of one tenant commit atomically,,high,marker
+tests/unit/persistence/test_persistence_mutants_write_ports.py::test_a_condition_reached_through_references_is_judged_in_every_class,requirement,rp-aggregate-store,Several aggregates of one tenant commit atomically,,high,marker
+tests/unit/persistence/test_persistence_mutants_write_ports.py::test_a_constructed_listing_shows_the_roots_of_the_listed_classes,requirement,rp-aggregate-store,Several aggregates of one tenant commit atomically,,high,marker
+tests/unit/persistence/test_persistence_mutants_write_ports.py::test_a_constructed_listing_takes_no_other_statement_for_a_type,requirement,rp-aggregate-store,Several aggregates of one tenant commit atomically,,high,marker
+tests/unit/persistence/test_persistence_mutants_write_ports.py::test_a_gone_whole_is_named,requirement,rp-aggregate-store,Several aggregates of one tenant commit atomically,,high,marker
+tests/unit/persistence/test_persistence_mutants_write_ports.py::test_a_late_part_refusal_names_the_removed_root,requirement,rp-aggregate-store,Several aggregates of one tenant commit atomically,,high,marker
+tests/unit/persistence/test_persistence_mutants_write_ports.py::test_a_lookup_forwards_the_plan_with_the_hidden_graphs,requirement,rp-aggregate-store,Several aggregates of one tenant commit atomically,,high,marker
+tests/unit/persistence/test_persistence_mutants_write_ports.py::test_a_page_and_a_walk_are_filtered_only_for_a_caller,requirement,rp-aggregate-store,Several aggregates of one tenant commit atomically,,high,marker
+tests/unit/persistence/test_persistence_mutants_write_ports.py::test_a_record_depends_on_what_its_own_link_of_its_own_class_points_at,requirement,rp-reverse-references,A class may refuse deletion while referenced,,high,marker
+tests/unit/persistence/test_persistence_mutants_write_ports.py::test_a_referrer_row_is_read_from_a_solution,requirement,rp-reverse-references,A class may refuse deletion while referenced,,high,marker
+tests/unit/persistence/test_persistence_mutants_write_ports.py::test_a_refused_key_slot_names_the_root,requirement,rp-aggregate-store,Unique keys hold across the aggregates of a tenant,,high,marker
+tests/unit/persistence/test_persistence_mutants_write_ports.py::test_a_served_command_keeps_no_payload_slot,requirement,rp-aggregate-store,Several aggregates of one tenant commit atomically,,high,marker
+tests/unit/persistence/test_persistence_mutants_write_ports.py::test_a_store_wrapper_forwards_every_argument,requirement,rp-aggregate-store,Several aggregates of one tenant commit atomically,,high,marker
+tests/unit/persistence/test_persistence_mutants_write_ports.py::test_a_veiled_in_use_refusal_keeps_the_referrers_and_names_the_removed_root,requirement,rp-reverse-references,A class may refuse deletion while referenced,,high,marker
+tests/unit/persistence/test_persistence_mutants_write_ports.py::test_a_whole_guarded_as_present_does_not_stop_the_check_of_the_next,requirement,rp-aggregate-store,Several aggregates of one tenant commit atomically,,high,marker
+tests/unit/persistence/test_persistence_mutants_write_ports.py::test_an_in_use_refusal_that_names_nothing_hidden_is_the_one_given,requirement,rp-reverse-references,A class may refuse deletion while referenced,,high,marker
+tests/unit/persistence/test_persistence_mutants_write_ports.py::test_only_text_in_an_iri_slot_is_expanded,requirement,rp-aggregate-store,Several aggregates of one tenant commit atomically,,high,marker
+tests/unit/persistence/test_persistence_mutants_write_ports.py::test_the_links_of_a_root_are_its_own_and_its_parts_links_to_other_iris,requirement,rp-reverse-references,A class may refuse deletion while referenced,,high,marker
+tests/unit/persistence/test_persistence_mutants_write_refusals.py::test_a_lost_race_does_not_blame_a_served_activity_that_is_free,requirement,rp-aggregate-store,Several aggregates of one tenant commit atomically,,high,marker
+tests/unit/persistence/test_persistence_mutants_write_refusals.py::test_a_part_with_a_bad_pointer_is_refused_by_name,requirement,rp-aggregate-store,Several aggregates of one tenant commit atomically,,high,marker
+tests/unit/persistence/test_persistence_mutants_write_refusals.py::test_a_required_whole_removed_meanwhile_is_a_conflict_not_a_missing_whole,requirement,rp-aggregate-store,Several aggregates of one tenant commit atomically,,high,marker
+tests/unit/persistence/test_persistence_mutants_write_refusals.py::test_a_served_removal_records_the_command,requirement,rp-aggregate-store,Several aggregates of one tenant commit atomically,,high,marker
+tests/unit/persistence/test_persistence_mutants_write_refusals.py::test_an_absent_key_value_is_the_roots_own_whatever_its_parts_state,requirement,rp-aggregate-store,Unique keys hold across the aggregates of a tenant,,high,marker
+tests/unit/persistence/test_persistence_mutants_write_session.py::test_a_batch_commit_writes_a_read_root_added_again,requirement,rp-aggregate-store,Several aggregates of one tenant commit atomically,,high,marker
+tests/unit/persistence/test_persistence_mutants_write_session.py::test_a_body_is_completed_from_the_stored_graph_the_caller_read,requirement,rp-aggregate-store,Several aggregates of one tenant commit atomically,,high,marker
+tests/unit/persistence/test_persistence_mutants_write_session.py::test_a_failed_batch_says_how_many_went_before_even_with_no_message,requirement,rp-aggregate-store,Several aggregates of one tenant commit atomically,,high,marker
+tests/unit/persistence/test_persistence_mutants_write_session.py::test_a_removed_root_leaves_the_added_ones,requirement,rp-aggregate-store,Several aggregates of one tenant commit atomically,,high,marker
+tests/unit/persistence/test_persistence_mutants_write_session.py::test_a_stale_write_is_named_without_the_required_root_that_is_present,requirement,rp-aggregate-store,Several aggregates of one tenant commit atomically,,high,marker
+tests/unit/persistence/test_persistence_mutants_write_session.py::test_a_transaction_says_what_it_collected_and_removes,requirement,rp-aggregate-store,Several aggregates of one tenant commit atomically,,high,marker
+tests/unit/persistence/test_persistence_mutants_write_session.py::test_a_unit_of_work_commits_for_the_command_it_serves,requirement,rp-aggregate-store,Several aggregates of one tenant commit atomically,,high,marker
+tests/unit/persistence/test_persistence_mutants_write_session.py::test_activities_can_be_narrowed_to_one_entity,requirement,rp-aggregate-store,Several aggregates of one tenant commit atomically,,high,marker
+tests/unit/persistence/test_persistence_mutants_write_session.py::test_discard_forgets_a_new_root_and_keeps_a_read_one,requirement,rp-aggregate-store,Several aggregates of one tenant commit atomically,,high,marker
+tests/unit/persistence/test_persistence_mutants_write_session.py::test_every_earlier_contributor_is_kept_on_a_replace,requirement,rp-aggregate-store,Several aggregates of one tenant commit atomically,,high,marker
+tests/unit/persistence/test_persistence_mutants_write_session.py::test_find_graphs_reads_the_matching_books_the_caller_may_see,requirement,rp-aggregate-store,Several aggregates of one tenant commit atomically,,high,marker
+tests/unit/persistence/test_persistence_mutants_write_session.py::test_only_a_root_is_taken_and_the_refusal_names_the_class,requirement,rp-aggregate-store,Several aggregates of one tenant commit atomically,,high,marker
+tests/unit/persistence/test_persistence_mutants_write_session.py::test_only_the_open_transaction_of_the_session_is_accepted,requirement,rp-aggregate-store,Several aggregates of one tenant commit atomically,,high,marker
+tests/unit/persistence/test_persistence_mutants_write_session.py::test_only_the_referenced_roots_are_named_when_a_removal_is_refused,requirement,rp-aggregate-store,Several aggregates of one tenant commit atomically,,high,marker
+tests/unit/persistence/test_persistence_mutants_write_session.py::test_the_guard_hears_of_each_dependent_record_a_removal_drops,requirement,rp-aggregate-store,Several aggregates of one tenant commit atomically,,high,marker
+tests/unit/persistence/test_persistence_mutants_write_session.py::test_the_session_says_which_iris_it_does_not_mint,requirement,rp-aggregate-store,Several aggregates of one tenant commit atomically,,high,marker
+tests/unit/persistence/test_persistence_mutants_write_toolkit.py::test_a_class_with_no_path_gets_no_iri,requirement,rp-aggregate-store,Several aggregates of one tenant commit atomically,,high,marker
+tests/unit/persistence/test_persistence_mutants_write_toolkit.py::test_a_minted_iri_is_asked_for_the_tenant_type_and_path_of_the_class,requirement,rp-aggregate-store,Several aggregates of one tenant commit atomically,,high,marker
+tests/unit/persistence/test_persistence_mutants_write_toolkit.py::test_a_session_with_no_guard_has_no_trusted_block,requirement,rp-aggregate-store,Several aggregates of one tenant commit atomically,,high,marker
+tests/unit/persistence/test_persistence_mutants_write_toolkit.py::test_the_trusted_block_is_the_guards_own_for_the_verb,requirement,rp-aggregate-store,Several aggregates of one tenant commit atomically,,high,marker
 tests/unit/persistence/test_query_builders_hostile_iri.py::test_a_hostile_cursor_root_stays_one_literal,requirement,rp-aggregate-store,SPARQL is never built by concatenating input,,high,marker
 tests/unit/persistence/test_query_builders_hostile_iri.py::test_a_hostile_iri_is_refused_in_every_slot_of_a_builder,requirement,rp-aggregate-store,SPARQL is never built by concatenating input,,high,marker
 tests/unit/persistence/test_query_within.py::test_a_construct_answers_turtle_that_parses_to_the_graph,capability,rp-sparql-surface,,,medium,marker
@@ -7559,6 +7727,30 @@ tests/unit/tenancy/test_tenancy_bundle.py::test_the_invariants_keys_are_the_sche
 tests/unit/tenancy/test_tenancy_bundle.py::test_the_invariants_keys_are_the_schemas_or_none,scenario,rp-tenancy,Tenancy is built from the session invariants and one options bundle,keys from the mapper,high,marker
 tests/unit/tenancy/test_tenancy_bundle.py::test_the_kits_own_invariants_are_accepted,scenario,rp-tenancy,Tenancy is built from the session invariants and one options bundle,invariants derived from the schema,high,marker
 tests/unit/tenancy/test_tenancy_faces.py::test_a_face_keeps_its_members,scenario,rp-package-boundaries,A theme module's concerns live in parts behind its face,a face keeps its members,high,marker
+tests/unit/tenancy/test_tenancy_mutants.py::test_a_grant_validator_is_given_the_old_prohibitions,capability,rp-tenancy,,,medium,marker
+tests/unit/tenancy/test_tenancy_mutants.py::test_a_member_after_the_end_is_refused_by_name,capability,rp-tenancy,,,medium,marker
+tests/unit/tenancy/test_tenancy_mutants.py::test_a_part_that_cannot_be_given_an_iri,capability,rp-tenancy,,,medium,marker
+tests/unit/tenancy/test_tenancy_mutants.py::test_a_rename_reads_and_writes_the_root_for_the_caller_with_its_read_predicate,capability,rp-tenancy,,,medium,marker
+tests/unit/tenancy/test_tenancy_mutants.py::test_a_replacement_of_the_root_is_validated_for_the_caller,capability,rp-tenancy,,,medium,marker
+tests/unit/tenancy/test_tenancy_mutants.py::test_an_application_iri_is_minted_for_the_type_of_its_class,capability,rp-tenancy,,,medium,marker
+tests/unit/tenancy/test_tenancy_mutants.py::test_every_owned_part_of_a_new_root_that_has_an_identifier_gets_an_iri_nested_ones_too,capability,rp-tenancy,,,medium,marker
+tests/unit/tenancy/test_tenancy_mutants.py::test_more_than_one_record_of_padding_after_the_end_is_refused,capability,rp-tenancy,,,medium,marker
+tests/unit/tenancy/test_tenancy_mutants.py::test_one_record_of_padding_after_the_end_is_read_in_bounded_chunks,capability,rp-tenancy,,,medium,marker
+tests/unit/tenancy/test_tenancy_mutants.py::test_the_access_check_is_told_the_prohibitions_of_the_record,capability,rp-tenancy,,,medium,marker
+tests/unit/tenancy/test_tenancy_mutants.py::test_the_description_of_a_renamed_tenant_drops_only_the_trailing_full_stop,capability,rp-tenancy,,,medium,marker
+tests/unit/tenancy/test_tenancy_mutants.py::test_two_recorded_iri_policies_are_refused_with_their_number,capability,rp-tenancy,,,medium,marker
+tests/unit/tenancy/test_tenancy_mutants_migration.py::test_a_database_is_migrated_without_its_grants_unless_asked,requirement,rp-schema-migrations,"Migrations run once, in order, and leave a tenant usable",,high,marker
+tests/unit/tenancy/test_tenancy_mutants_migration.py::test_a_failed_migration_names_the_database_the_schema_and_the_cause,requirement,rp-schema-migrations,"Migrations run once, in order, and leave a tenant usable",,high,marker
+tests/unit/tenancy/test_tenancy_mutants_migration.py::test_a_shared_database_that_cannot_be_migrated_is_logged_with_its_schema,requirement,rp-schema-migrations,"Migrations run once, in order, and leave a tenant usable",,high,marker
+tests/unit/tenancy/test_tenancy_mutants_migration.py::test_the_migrations_of_every_chain_are_answered,requirement,rp-schema-migrations,"Migrations run once, in order, and leave a tenant usable",,high,marker
+tests/unit/tenancy/test_tenancy_mutants_sweep.py::test_a_blob_the_object_store_refuses_to_delete_is_logged_and_reported,capability,rp-tenancy,,,medium,marker
+tests/unit/tenancy/test_tenancy_mutants_sweep.py::test_a_bucket_dropped_meanwhile_does_not_stop_the_sweep,capability,rp-tenancy,,,medium,marker
+tests/unit/tenancy/test_tenancy_mutants_sweep.py::test_a_finished_deletion_is_logged_with_its_tenant,capability,rp-tenancy,,,medium,marker
+tests/unit/tenancy/test_tenancy_mutants_sweep.py::test_a_misplaced_tenant_is_found_after_one_that_is_where_it_should_be,capability,rp-tenancy,,,medium,marker
+tests/unit/tenancy/test_tenancy_mutants_sweep.py::test_a_skipped_sweep_says_whether_it_created_the_system_database,capability,rp-tenancy,,,medium,marker
+tests/unit/tenancy/test_tenancy_mutants_sweep.py::test_a_tenant_being_deleted_is_not_swept_and_the_refusal_says_so,capability,rp-tenancy,,,medium,marker
+tests/unit/tenancy/test_tenancy_mutants_sweep.py::test_each_orphan_removed_from_a_live_tenant_is_logged_with_its_tenant,capability,rp-tenancy,,,medium,marker
+tests/unit/tenancy/test_tenancy_mutants_sweep.py::test_of_two_load_markers_the_youngest_counts_whatever_their_order,capability,rp-tenancy,,,medium,marker
 tests/unit/tenancy/test_tenancy_stores.py::test_pd12_a_create_cleanup_that_fails_too_is_logged_and_the_original_error_is_raised,requirement,rp-tenancy,Each tenant has its own database,,medium,marker
 tests/unit/tenancy/test_tenancy_stores.py::test_pd12_a_create_that_fails_after_the_database_drops_it_and_the_bucket_it_made,requirement,rp-tenancy,Each tenant has its own database,,high,marker
 tests/unit/tenancy/test_tenancy_stores.py::test_pd14_a_create_that_conflicts_on_the_bucket_keeps_the_other_tenants_bucket_and_files,requirement,rp-tenancy,Each tenant has its own database,,medium,marker

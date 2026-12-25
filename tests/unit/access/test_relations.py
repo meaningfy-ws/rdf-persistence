@@ -80,6 +80,8 @@ async def test_the_relations_are_read_only_for_a_relation_role(
     grants, target, reader, relations, reads
 ):
     access = held(*(role(name) for name in grants))
+    before = reader.calls  # the parametrized fake outlives a run: mutmut repeats it in one process
     held_relations = await relations_to(POLICY, caller(), access, target, reader)
     assert held_relations == relations, "the assignee relation, or none when it cannot be shown"
-    assert reader.calls == reads, "the assignees are read once, and only for a relation role"
+    asked = reader.calls - before
+    assert asked == reads, "the assignees are read once, and only for a relation role"
