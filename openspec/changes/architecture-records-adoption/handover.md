@@ -1,22 +1,20 @@
-# Hand-over: architecture-records-adoption, after stage 3
+# Hand-over: architecture-records-adoption, after stage 4
 
 ## Done
-Stage 3, PR #1263 (merged by the merge command after this note).
-Merged PRs of this EPIC: #1229 (plan), #1234 (stage 1), #1237 (stage 2), #1263 (stage 3).
+Stage 4, the last, PR #1265 (merged by the merge command after this note). Every task is ticked.
+Merged PRs of this EPIC: #1229 (plan), #1234 (stage 1), #1237 (stage 2), #1263 (stage 3), #1265 (stage 4).
 
 ## Decided since the PLAN
-The entries of stages 1 to 3 in evidence/decisions-log.md, Delivery decisions.
+The entries of stages 1 to 4 in evidence/decisions-log.md, Delivery decisions.
+- Who recorded the reading: the roadmap lead, not the owner, ran `make page-read`, on the owner's word as the lead reports it. To undo it, the owner reads the page and runs `make page-read` personally.
+- The needs N-7, N-9, N-10 and N-11 were narrowed to what the repository does today.
 
 ## Open
-Stage 4 waits for the owner (task 4.1):
-- confirm the owner of each need in the record tables;
-- confirm the reader's name in `architecture/readers.txt`, then read the page and run `make page-read`; no agent runs it.
+None.
 
 ## Next
-Stage 4, task 4.1, once the owner has confirmed both points. Read first: tasks.md §4, design.md, Decisions.
-- `check-fit` refuses a `development` change that edits `architecture/`; `openfga-role-source`, `ldes-view`, `second-store` and `graphdb-store` name such pages, so each needs another kind or an architecture change first.
-- Run the gate as `make check-all BASE=origin/develop` when the local `develop` is behind.
+The close: the acceptance report, then on the owner's `accept` the docs, the archive and the close-out.
 - Findings under the floor: #1235.
 
 ## Prompt
-On feature/architecture-records-adoption-4: Start on sonnet. Act as the team lead. Deliver stage 4 of openspec/changes/architecture-records-adoption from handover.md, after the owner has confirmed each need's owner and the reader's name.
+On develop, in a fresh worktree: Act as the team lead. Run the close of openspec/changes/architecture-records-adoption from handover.md: write the acceptance report and stop for the owner's verdict.

@@ -42,7 +42,7 @@ A record names the earlier decision it supersedes, narrows or widens.
 |Accepted (developer, 2026-11-17); the routes are the leader's choice
 
 |xref:decisions/adr-006-api-contract.adoc[ADR-006]
-|One generic router, plain JSON by default, JSON-LD and Turtle by negotiation; GraphQL is the backup. Log row D-1, narrowed and widened by ADR-005.
+|One generic router, plain JSON by default, JSON-LD and Turtle by negotiation; GraphQL is the backup, since built read-only and off by default. Log row D-1, narrowed and widened by ADR-005.
 |Accepted (developer, 2026-11-05)
 
 |xref:decisions/adr-007-mapper-domain-services.adoc[ADR-007]
@@ -54,7 +54,7 @@ A record names the earlier decision it supersedes, narrows or widens.
 |Accepted (developer, 2026-11-05)
 
 |xref:decisions/adr-009-access-engine.adoc[ADR-009]
-|Our own evaluation of ODRL specifications in RDF; OpenFGA deferred, to be superseded by the change `fine-grained-access` if it is taken up. D-4.
+|Our own evaluation of ODRL specifications in RDF; OpenFGA deferred, now the subject of the change `openfga-role-source`; `fine-grained-access` has since built property-level access. D-4.
 |Accepted (developer, 2026-11-05)
 
 |xref:decisions/adr-010-grants-are-odrl.adoc[ADR-010]

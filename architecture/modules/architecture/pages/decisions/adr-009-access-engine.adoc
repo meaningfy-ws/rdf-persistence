@@ -1,13 +1,14 @@
 = ADR-009: Our own access check over ODRL, OpenFGA deferred
 :description: Why fine-grained access is decided by the toolkit's own evaluation of ODRL specifications in RDF, with OpenFGA left for later.
 :page-quadrant: explanation
-:page-checked: 2026-12-05
+:page-checked: 2026-12-25
 :page-aliases: ROOT:adr/adr-009-access-engine.adoc
 
 Status: *Accepted* (developer, 2026-11-05). Recorded from the
-xref:ROOT:architecture/open-decisions.adoc[decision log of 2026-11-05], row D-4. The change
-`fine-grained-access` (property- or triple-level access and OpenFGA) will supersede the "deferred"
-half when the developer raises it.
+xref:ROOT:architecture/open-decisions.adoc[decision log of 2026-11-05], row D-4. Since then, the change
+`fine-grained-access` (archived 2026-12-19) has built property-level access over the same ODRL
+evaluation, and left OpenFGA out. OpenFGA stays deferred and is the subject of the change
+`openfga-role-source`.
 
 == Context
 
@@ -32,7 +33,7 @@ B, our check with OpenFGA::
 Deferred. Constraints map only partly and the prior work publishes no code.
 
 C, our check plus property-level rules::
-Not taken in v1; property-level access is the subject of `fine-grained-access`.
+Not taken in v1; `fine-grained-access` built property-level access later.
 
 D, Fluree's native policies::
 Not taken: Fluree enforces its policies inside its own database, so it cannot be embedded. Its
