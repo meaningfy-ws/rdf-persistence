@@ -124,7 +124,6 @@ from rdf_persistence.provenance.domain.generated.rp_provenance import (
     Remove,
     Replace
 )
-from rdf_persistence.reference_collections.services.generated.rp_reference_collections_services import MemberList
 from rdf_persistence.workflow.domain.generated.rp_workflow import (
     Assignment,
     Transition,

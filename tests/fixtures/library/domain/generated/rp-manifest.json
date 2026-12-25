@@ -91,7 +91,7 @@
     },
     {
       "path": "rdf_persistence/model/technical/collaboration/rp_collaboration_services.yaml",
-      "sha256": "fc0f0fc4d628061f1c77ca7a9163cbc652aeb29eccc59b9cbdb2f081ba48a23c"
+      "sha256": "ede674ba00b5efbd8dc179f8579bc3be310461eaa3ad1b234aab1109119da7e5"
     },
     {
       "path": "rdf_persistence/model/technical/events/rp_events_adapters.yaml",

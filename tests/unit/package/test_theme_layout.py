@@ -399,7 +399,8 @@ def test_a_moved_services_class_has_one_home(theme, name, held):
         f"rdf_persistence.{theme}.services.generated.rp_{theme}_services"
     )
 
-    # an importing module re-binds an imported class, so ask where it is defined
+    # a generated module re-binds what its schema imports, so the old home must not have it at all
     home = getattr(getattr(module, name, None), "__module__", None)
 
-    assert (home == module.__name__) is held, f"{theme}: {name} is defined in {home}"
+    assert hasattr(module, name) is held, f"{theme}: {name} is bound from {home}"
+    assert not held or home == module.__name__, f"{theme}: {name} is defined in {home}"

@@ -55,7 +55,7 @@
     },
     {
       "path": "rdf_persistence/model/technical/collaboration/rp_collaboration_services.yaml",
-      "sha256": "fc0f0fc4d628061f1c77ca7a9163cbc652aeb29eccc59b9cbdb2f081ba48a23c"
+      "sha256": "ede674ba00b5efbd8dc179f8579bc3be310461eaa3ad1b234aab1109119da7e5"
     },
     {
       "path": "rdf_persistence/model/technical/events/rp_events_adapters.yaml",
@@ -905,7 +905,7 @@
     },
     {
       "path": "services/generated/context.jsonld",
-      "sha256": "bc5547fdec28760072d9c98020878a422e4c05a324ff44764be9de0daf9a2b31"
+      "sha256": "304c39d00202012b21d9637926c425723a8a33bcdb13137b15a0d1f1422d2109"
     },
     {
       "path": "services/generated/library_problems.py",
@@ -913,11 +913,11 @@
     },
     {
       "path": "services/generated/loan_checks_response.py",
-      "sha256": "c6ff3ea54fd0fc4e1c63158fe45480c990e77053eeb4252beffbcaf92e5e4605"
+      "sha256": "40cc120d3f5c3bbfe396bb467a06a7b127dda924d035b42ca274d95c3dc0471e"
     },
     {
       "path": "services/generated/shapes.ttl",
-      "sha256": "e62d06db37238d7f1f2856c65cd9b63f827eb05b431810550601292d57edf839"
+      "sha256": "fbb0de8f60d40910a0cd3513a09af9a0ff8d90dbc73fc74caf3d0309e82b86ad"
     },
     {
       "path": "web/src/services/generated/index.ts",

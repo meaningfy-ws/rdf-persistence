@@ -16,7 +16,6 @@ imports:
   - linkml:types
   - rdf_persistence/model/rp_core
   - rdf_persistence/model/rp_provenance
-  - ../reference_collections/rp_reference_collections_services
 annotations:
   module_kind: technical
   python_package: rdf_persistence.collaboration.services.generated
@@ -72,6 +71,14 @@ classes:
         required: true
 
 slots:
+  # also declared, identically, by rp_reference_collections_services: importing it would re-bind
+  # MemberList in this module (D-13)
+  hidden_count:
+    title: Hidden count
+    description: The number of referrers or members the caller may not read, so are not listed.
+    slot_uri: rp:hiddenCount
+    range: integer
+    minimum_value: 0
   referrer:
     title: Referrer
     description: The IRI of the aggregate that holds the reference.

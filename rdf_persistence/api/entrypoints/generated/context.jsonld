@@ -141,11 +141,6 @@
       "by_rule": {
          "@id": "byRule"
       },
-      "by_rule_iris": {
-         "@type": "@id",
-         "@container": "@set",
-         "@id": "byRuleIri"
-      },
       "caller_access": {
          "@type": "@id",
          "@id": "callerAccess"
@@ -585,11 +580,6 @@
       },
       "match_text": {
          "@id": "matchText"
-      },
-      "member_iris": {
-         "@type": "@id",
-         "@container": "@set",
-         "@id": "memberIri"
       },
       "authorization_servers": {
          "@type": "@id",
@@ -1251,9 +1241,6 @@
       },
       "MemberJoin": {
          "@id": "MemberJoin"
-      },
-      "MemberList": {
-         "@id": "MemberList"
       },
       "MemberPage": {
          "@id": "MemberPage"
