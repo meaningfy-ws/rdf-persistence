@@ -716,7 +716,9 @@ miss a holder. A unit of work that replaces book B1's isbn from `v` to `w` and t
 finds no holder for B2, rightly: B1 no longer holds `v`. If the replace had changed B1's title only,
 B1 would still hold `v`, `find` would still answer nothing, and the rule passes B2; the unique key
 of the schema then refuses the commit (409 `key-conflict`, with no holder named). The rule never
-accepts a duplicate; at worst it leaves the refusal to the key, without your problem.
+accepts a duplicate; at worst it leaves the refusal to the key, without your problem. A key that is
+unique in the whole tenant does tell the writer that some aggregate holds the value, even one the
+writer may not read; it never says which one.
 
 `find` takes no part in the version check, and is not cached: each call is one query. A `find` that
 the session cannot answer (a service built without listings) is a bug in the rule: 500, like any
