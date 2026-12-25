@@ -17,7 +17,7 @@ from rdf_persistence.core.domain.sparql import (
     union,
 )
 from rdf_persistence.core.domain.sparql_patterns import order_by
-from rdf_persistence.iris.domain.layout import GRAPH_SUFFIX, graph_iri, root_of_graph
+from rdf_persistence.iris.domain.layout import graph_iri, root_of_graph
 from rdf_persistence.persistence.services.any_of_patterns import any_of_patterns
 from rdf_persistence.persistence.services.generated.rp_persistence_services import (
     ListPlan,
@@ -25,6 +25,7 @@ from rdf_persistence.persistence.services.generated.rp_persistence_services impo
     MemberSource,
 )
 from rdf_persistence.persistence.services.listing import condition_patterns
+from rdf_persistence.persistence.services.listing_conditions import own_graph_shown
 from rdf_persistence.persistence.services.text_match import match_patterns
 from rdf_persistence.schema.services import template_terms
 from rdf_persistence.schema.services import vocabulary as v
@@ -72,8 +73,6 @@ _RULE = (
     "GRAPH $registry { ?%(side)s_rule_graph_%(n)d $p_kind $aggregate ; $p_owned_by ?root } "
     "FILTER (?%(side)s_rule_graph_%(n)d NOT IN ($hidden)) }"
 )
-# A member counts only when its own graph is not hidden, however it is a member.
-_OWN_GRAPH = "$branches FILTER (IRI(CONCAT(STR(?root), $suffix)) NOT IN ($hidden))"
 _HELD = "held"  # the side that keeps its members; the other is "excluded"
 
 
@@ -138,12 +137,7 @@ def _joined_members(
         branches.insert(0, fragment("{ $named }", named=named) if branches else named)
     if not branches:
         return None
-    found = fragment(
-        _OWN_GRAPH,
-        branches=union(branches),
-        suffix=term(Literal(GRAPH_SUFFIX)),
-        hidden=term_list(map(URIRef, hidden)),
-    )
+    found = join([union(branches), own_graph_shown(hidden)])
     if not sources.join_structure:
         return found
     roots = join(term(URIRef(iri)) for iri in sources.join_structure)
@@ -210,13 +204,7 @@ def _condition_parts(plan: ListPlan) -> list[SparqlTerm]:
     hidden = plan.hidden_graphs or []
     parts = [condition_patterns("root", plan.conditions or [], hidden)]
     if hidden:
-        parts.append(
-            fragment(
-                "FILTER (IRI(CONCAT(STR(?root), $suffix)) NOT IN ($hidden))",
-                suffix=term(Literal(GRAPH_SUFFIX)),
-                hidden=term_list(map(URIRef, hidden)),
-            )
-        )
+        parts.append(own_graph_shown(hidden))
     if plan.any_of:
         parts.append(any_of_patterns("root", plan.any_of, hidden))
     if plan.match_any:  # an HTTP text match (search-in-list-screens D-2)

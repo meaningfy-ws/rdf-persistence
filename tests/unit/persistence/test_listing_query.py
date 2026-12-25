@@ -934,6 +934,7 @@ def test_the_query_with_a_membership_is_valid_sparql(view):
 JOINED = "A collection filter is joined inside the listing query"
 HAS_PART = f"{DCTERMS}hasPart"
 HIDDEN = "https://example.org/t1/book/h/graph"
+OWN_GRAPH_SHOWN = f'FILTER (IRI(CONCAT(STR(?root), "/graph")) NOT IN (<{HIDDEN}>))'
 
 
 def _join(shelf: str) -> MemberJoin:
@@ -1124,6 +1125,8 @@ def _plain(shelf: str, **source) -> MemberSource:
 )
 def test_several_sources_are_one_join(view, membership, present, absent):
     text = _patterns(view, hidden_graphs=[HIDDEN], **membership)
+    assert text.startswith(OWN_GRAPH_SHOWN), "the root's own graph is tested first (#1193)"
+    text = text.removeprefix(OWN_GRAPH_SHOWN)  # the rest is the join's
     for part in present:
         assert text.count(part) == 1, f"{part} is in the patterns once"
     for part in absent:

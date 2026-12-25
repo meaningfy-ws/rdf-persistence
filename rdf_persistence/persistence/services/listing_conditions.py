@@ -9,12 +9,13 @@ from collections.abc import Iterable
 
 from rdflib import Literal, URIRef
 
-from rdf_persistence.core.domain.sparql import SparqlTerm, join
+from rdf_persistence.core.domain.sparql import SparqlTerm, fragment, join, term, term_list
 from rdf_persistence.core.domain.sparql_patterns import (
     contains_patterns,
     match_patterns,
     no_value_patterns,
 )
+from rdf_persistence.iris.domain.layout import GRAPH_SUFFIX
 from rdf_persistence.persistence.services.any_of_patterns import nested_hops
 from rdf_persistence.persistence.services.generated.rp_persistence_services import Condition
 
@@ -77,6 +78,15 @@ def condition_patterns(
     return _joined(
         _root_patterns(variable, [c for c in conditions if not c.via]),
         *(_path_patterns(variable, n, c, hidden_graphs) for n, c in enumerate(paths)),
+    )
+
+
+def own_graph_shown(hidden: Iterable[str]) -> SparqlTerm:
+    """The filter that keeps a ``?root`` whose own graph is not hidden, whatever graph it was found in."""
+    return fragment(
+        "FILTER (IRI(CONCAT(STR(?root), $suffix)) NOT IN ($hidden))",
+        suffix=term(Literal(GRAPH_SUFFIX)),
+        hidden=term_list(map(URIRef, hidden)),
     )
 
 

@@ -102,7 +102,6 @@ class World:
         self.made = 0
         self.done: list[str] = []  # the steps taken, for a failure message
         self.deleted: set[str] = set()  # IRIs a replace may no longer name
-        self.two_graphed: set[str] = set()  # banned books a second graph still shows (#1193)
         self.rule: str | None = None  # the genre X's rule asks for, once X is ruled
         self.hidden_slots: set[str] = set()
 
@@ -397,9 +396,8 @@ class World:
     def shows_nothing_banned(self, query: tuple, answers: dict) -> None:
         """INV-2 beyond the oracle: no banned book is shown, and ``total`` counts the items walked."""
         text = json.dumps(answers)
-        held = any(k == "held_by" for k, _ in query)
-        banned = self.banned if held else self.banned - self.two_graphed
-        assert not [n for n in banned if self.iris[n] in text], f"a banned one is shown: {query}"
+        shown = [n for n in self.banned if self.iris[n] in text]
+        assert not shown, f"a banned one is shown: {query}"
         for form in ("json", "summary"):
             pages = answers[form]
             if all(status == 200 for status, _ in pages):
@@ -668,7 +666,6 @@ async def replace_ruled_member(world: World) -> None:  # replace
     await world.add_book(name, Genre.POETRY)
     await world.change("books", name, label=name)
     await world.second_graph(name, other)
-    world.two_graphed.add(name)
     await world.prohibit(*world.banned, name)
 
 
@@ -697,8 +694,6 @@ def join_hides_after(steps) -> None:
             world.done.append(step.__name__)
             await step(world)
             hidden = hidden or step is hide_has_part
-            if step is lift_prohibition:
-                world.two_graphed.clear()
             found = await world.same(*STAGE_4, who=("rita", "ada"))
             if hidden:  # X is ruled, so its rule may still hold a book; its named a is not one
                 assert "a" not in shown(found, "rita", HELD), "a hidden has_part names nothing"
