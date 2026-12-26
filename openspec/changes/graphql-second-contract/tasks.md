@@ -24,7 +24,7 @@ it is not, the delivery stops and the lead asks the owner.
   Reuses: the present DR-9 row, copied.
   Keep: the present DR-9 row; the log's column "Decision".
   Done when: `make check-records`, `make check-docs` and `make check-integrity` pass.
-- [ ] 1.4 The owner reads the page and records it · D-1 · DEC-3
+- [x] 1.4 The owner reads the page and records it · D-1 · DEC-3
   Files: `REC/decisions.csv`, `REC/drivers.csv`, `openspec/architecture-read-back.txt`
   Steps:
   1. The lead has tasks 1.1 to 1.3 reviewed and the findings fixed, then builds the site with
@@ -44,7 +44,7 @@ it is not, the delivery stops and the lead asks the owner.
 
 ## Roadmap
 
-- [x] 1.1 · [x] 1.2 · [x] 1.3 · [ ] 1.4
+- [x] 1.1 · [x] 1.2 · [x] 1.3 · [x] 1.4
 
 ## Verification
 
