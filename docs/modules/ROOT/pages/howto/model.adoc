@@ -1,7 +1,7 @@
 = Write the model
 :description: Write an application's domain as a LinkML schema on the toolkit's metamodel: modules, aggregate roots, owned parts, annotations and unique keys.
 :page-quadrant: how-to
-:page-checked: 2026-12-20
+:page-checked: 2026-12-26
 :page-aliases: user-manual/model.adoc
 
 _How do I model my domain?_
@@ -173,6 +173,24 @@ repository:
   kind`), so the root schema that imports it is a second one, not the domain target's. To generate
   technical models into a package of their own, see
   xref:howto/generate.adoc#technical-target[Keep technical models in a target of their own].
+
+[#graphql-name]
+== Name a class or slot for GraphQL
+
+GraphQL serves a class or slot under its own name, with each hyphen turned into `_`. Set
+`rp_graphql_name` when that name does not suit, or when the service stops at start-up because two
+names clash (xref:howto/graphql.adoc#names[Names]):
+
+[source,yaml]
+----
+  Book:
+    # …
+    annotations:
+      rp_graphql_name: Volume                # the type Volume, the fields volume and volumePage
+----
+
+It takes letters, digits and `_`, and starts with neither a digit nor `__`; `rp-generate` refuses any
+other value. It changes GraphQL only: the JSON, the HTTP API and the IRIs keep the model's name.
 
 [#unique-across-aggregates]
 == A value unique across aggregates

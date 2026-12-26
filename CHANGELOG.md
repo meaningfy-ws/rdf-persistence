@@ -145,6 +145,15 @@ What each version asks of you beyond regenerating is in the upgrade notes,
   - `session.is_recorded(activity_iri)` → `session.outbox.is_recorded(activity_iri)`
 - **The `ServiceKit` delegates' docstrings are their first sentence** (`oversized-modules` stage 4);
   the full text is on the part methods; no behaviour changes.
+- **BREAKING: a GraphQL page takes typed arguments, and `filter` is removed** (`graphql-read-write`
+  stage 1). `where`, `ids`, `held_by`, `not_held_by`, `deep`, `q`, `q_in`, `orderBy` and `cursor` ask
+  what the HTTP listing asks, and a page answers `next_cursor`. The upgrade notes, "Unreleased", show
+  each `filter` entry as its new argument.
+  - A field typed by a class with subclasses returns an interface, so a fragment reads a subclass's
+    own fields, and `__typename` is the aggregate's own class.
+  - A hyphen in a name becomes `_`; the new annotation `rp_graphql_name` states another name.
+  - A caller whose only right is on one aggregate now reads it; the request was refused before.
+  - An item deleted while its page is read is left out of the page.
 - **BREAKING: an integer slot is a `BigInt` in the GraphQL schema**, no longer an `Int` (#1252). It
   is still a plain JSON number, now of any size: a value beyond 32 bits was answered as
   `Internal error`. Regenerate the types of a GraphQL client. A served class named `BigInt` now stops

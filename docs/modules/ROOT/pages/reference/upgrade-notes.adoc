@@ -1,7 +1,7 @@
 = Upgrade notes
 :description: What each toolkit version asks of you beyond regenerating, newest first.
 :page-quadrant: reference
-:page-checked: 2026-12-25
+:page-checked: 2026-12-26
 
 _What must I do beyond regenerating when I upgrade the toolkit?_
 
@@ -109,6 +109,48 @@ the types of every client that generates them from the schema, and map the scala
 client's number type. The value is still a plain JSON number, now of any size; JavaScript's
 `JSON.parse` rounds one beyond 2^53^. A served class of yours named `BigInt` stops the start-up:
 rename it. See xref:howto/graphql.adoc#schema[The schema].
+
+*A GraphQL page has no `filter` argument any more: use `where` and `orderBy`.* A query that still
+sends `filter` is refused with `Unknown argument 'filter'`, and nothing runs. Rewrite each entry:
+
+[cols="1,3,3",options="header"]
+|===
+|Asked |`filter` entry, before |Argument of the page, now
+
+|Equality
+|`{name: "label", value: "Dune"}`
+|`where: {label: {in: ["Dune"]}}`
+
+|Contains
+|`{name: "label~", value: "dune"}`
+|`where: {label: {contains: ["dune"]}}`
+
+|Absent
+|`{name: "absent", value: "published"}`
+|`where: {published: {absent: true}}`
+
+|Through a reference
+|`{name: "written_by.label", value: "Frank Herbert"}`
+|`where: {written_by: {where: {label: {in: ["Frank Herbert"]}}}}`
+
+|Order
+|`{name: "sort", value: "-label"}`
+|`orderBy: label_desc`
+|===
+
+Put all conditions of a page in one `where`, and the values of one slot in one `in`. The entries
+`id`, `q` and `q_in` are now the arguments `ids`, `q` and `q_in`. See
+xref:howto/graphql.adoc#pages[Ask for a page].
+
+*A GraphQL field typed by a class that has subclasses now returns an interface.* For `Magazine`, which
+has the subclass `SpecialIssue`, that is `MagazineInterface`; an abstract class gives the interface its
+own name. The fields you select stay valid, unless a subclass declares one with another type: ask for
+that one in a fragment on each class. Regenerate the types of a client. `__typename` now names the
+aggregate's own class. See xref:howto/graphql.adoc#subclasses[Read a subclass's own fields].
+
+*A caller whose only right is on one aggregate now reads it over GraphQL.* Until now the whole request
+was refused with 404. The caller gets what the HTTP API already gave it, and a page is still refused.
+Such a caller can also read the schema by introspection.
 
 *One GraphQL request reads up to 1000 aggregates by default, no longer 200.* To keep the old limit,
 set `graphql.max_aggregates` to 200.
