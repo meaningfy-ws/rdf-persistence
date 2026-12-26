@@ -66,7 +66,9 @@ async def test_the_events_route_gets_every_slot_of_the_sse_group(
         return
         yield  # an async generator that ends at once
 
-    monkeypatch.setattr("rdf_persistence.api.entrypoints.sse.event_stream", fake_stream)  # X2
+    monkeypatch.setattr(
+        "rdf_persistence.api.entrypoints.activity_feed.event_stream", fake_stream
+    )  # X2
     toy = ToyService(toolkit=ODD)
     async with toy.app.router.lifespan_context(toy.app), toy.client() as http:
         made = await http.post("/libraries", json=TENANT_BODY, headers=toy.bearer("ada"))
