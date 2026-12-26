@@ -4303,7 +4303,11 @@ tests/unit/api/test_surface_reads.py::test_read_in_does_not_find_the_tenant_root
 tests/unit/api/test_surface_reads.py::test_read_in_renders_a_subclass_as_the_served_class,requirement,rp-graphql-surface,GraphQL reads pass the same access check as the HTTP API,,high,marker
 tests/unit/api/test_surface_reads.py::test_read_many_in_renders_a_subclass_without_a_path_as_itself,requirement,rp-graphql-surface,A read-only GraphQL endpoint serves the schema's aggregates,,high,marker
 tests/unit/api/test_surface_writes.py::test_a_shelf_is_not_found_as_a_book_and_stays,requirement,rp-graphql-surface,GraphQL writes aggregates as the HTTP API does,,high,marker
+tests/unit/api/test_surface_writes.py::test_an_update_answers_the_written_document_with_its_new_version,requirement,rp-graphql-surface,GraphQL writes aggregates as the HTTP API does,,high,marker
+tests/unit/api/test_surface_writes.py::test_an_update_is_refused_early_to_a_caller_who_may_not_modify,requirement,rp-graphql-surface,GraphQL writes aggregates as the HTTP API does,,high,marker
+tests/unit/api/test_surface_writes.py::test_an_update_of_a_class_the_service_writes_is_refused,requirement,rp-graphql-surface,GraphQL writes aggregates as the HTTP API does,,high,marker
 tests/unit/api/test_surface_writes.py::test_the_expected_class_judges_the_stored_class,requirement,rp-graphql-surface,GraphQL writes aggregates as the HTTP API does,,high,marker
+tests/unit/api/test_surface_writes.py::test_the_update_call_adds_no_mcp_tool,requirement,rp-graphql-surface,GraphQL writes aggregates as the HTTP API does,,high,marker
 tests/unit/api/test_tenancy_double.py::test_the_tenancy_double_takes_what_tenant_session_takes,capability,rp-developer-checks,,,low,marker
 tests/unit/api/test_tenant_delete_adversarial.py::test_a_system_admin_with_read_only_cannot_delete_a_tenant,requirement,rp-access,Deleting a tenant is an administrative act,,high,marker
 tests/unit/api/test_tenant_delete_adversarial.py::test_a_system_role_with_administer_deletes_a_tenant_without_a_grant,requirement,rp-access,Deleting a tenant is an administrative act,,high,marker

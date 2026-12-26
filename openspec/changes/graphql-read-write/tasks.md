@@ -222,7 +222,7 @@ the release, the stage's entry under "Unreleased" of `CHANGELOG.md`, the PR.
     stays; a list replaced that drops a part with a hidden statement; a part `id` not visible.
   - Done when: the property holds for every slot kind of the fixture; a counterexample is a fix task
     before 2.7 starts.
-- [ ] 2.5b **The shared update call** · D-7 · D-8 · DEC-3 · small 30 · after 2.2, 2.5
+- [x] 2.5b **The shared update call** · D-7 · D-8 · DEC-3 · small 30 · after 2.2, 2.5
   - Files: `E/surface_writes.py` (`update_aggregate`).
   - Steps: unit tests in `U/test_surface_writes.py`: it takes the early check of `replace_aggregate`
     (`gate.check` for `modify`), refuses a service-written class and another class, and answers the

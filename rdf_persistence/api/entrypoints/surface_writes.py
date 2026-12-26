@@ -1,4 +1,4 @@
-"""The writes the query surfaces share (graphql-read-write D-7): create, replace, move and delete.
+"""The writes the query surfaces share (graphql-read-write D-7): create, replace, update, move and delete.
 
 Each takes the early check REST takes for the same route, then writes through the services under it with
 the caller's guard, never through ``DocumentApi`` (it takes a ``Request``). A move's ceiling is decided
@@ -69,6 +69,27 @@ async def _served_class(
     return cls
 
 
+async def _modifiable(
+    kit: ServiceKit,
+    caller: VerifiedCaller,
+    tenant: str,
+    iri: str,
+    expected: ClassDefinition | None,
+) -> tuple[CallerAccess, ClassDefinition]:
+    """The early check of a replace and of an update: the caller's access and the served class.
+
+    Raises:
+        NotFound: The tenant or the aggregate is not visible to the caller, or is no served aggregate.
+        Forbidden: The caller, or its agent, may not modify the aggregate.
+        BadQuery: The service writes the aggregate's class itself.
+    """
+    access = await kit.gate.check(caller, kit.tenant_iri(tenant), iri, Action.MODIFY)
+    async with kit.checked_session(caller, access) as session:
+        cls = await _served_class(kit, session, iri, expected)
+    _refuse_service_written(kit, cls)
+    return access, cls
+
+
 async def create_aggregate(
     kit: ServiceKit, caller: VerifiedCaller, tenant: str, class_name: str, body: dict[str, Any]
 ) -> Written:
@@ -117,10 +138,7 @@ async def replace_aggregate(  # noqa: PLR0913 -- plain arguments (graphql-read-w
         Conflict: The aggregate is no longer at ``version``.
         InvalidBody: The document breaks the class's shapes.
     """
-    access = await kit.gate.check(caller, kit.tenant_iri(tenant), iri, Action.MODIFY)
-    async with kit.checked_session(caller, access) as session:
-        cls = await _served_class(kit, session, iri, expected)
-    _refuse_service_written(kit, cls)
+    access, cls = await _modifiable(kit, caller, tenant, iri, expected)
     stored = await kit.aggregates.replace(
         access.tenant,
         Principal(id=caller.principal),
@@ -130,6 +148,34 @@ async def replace_aggregate(  # noqa: PLR0913 -- plain arguments (graphql-read-w
         JSON,
         version,
         represented_as=JSON,
+        guard=kit.guard(caller, access),
+    )
+    return Written(iri, stored, cls, access)
+
+
+async def update_aggregate(  # noqa: PLR0913 -- plain arguments (graphql-read-write D-7)
+    kit: ServiceKit,
+    caller: VerifiedCaller,
+    tenant: str,
+    iri: str,
+    version: str,
+    body: dict[str, Any],
+    expected: ClassDefinition | None = None,
+) -> Written:
+    """Change the slots ``body`` names of the aggregate at ``iri`` if it is still at ``version`` (D-8).
+
+    Raises:
+        As ``replace_aggregate``; also InvalidBody for a key that is no slot, and Forbidden for a key
+        naming a hidden slot.
+    """
+    access, cls = await _modifiable(kit, caller, tenant, iri, expected)
+    stored = await kit.aggregates.update(
+        access.tenant,
+        Principal(id=caller.principal),
+        cls,
+        iri,
+        body,
+        version,
         guard=kit.guard(caller, access),
     )
     return Written(iri, stored, cls, access)
