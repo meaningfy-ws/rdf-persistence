@@ -113,6 +113,17 @@ class _RequestScope:
         body = await self._kit.documents.render(stored, graph, cls, JSON)
         return {**json.loads(body), VERSION_KEY: version, CLASS_KEY: str(cls.name)}
 
+    def changed(self, change: dict[str, Any]) -> Any:
+        """The aggregate of an ``RpChange``; ``None``, with nothing read, for a removal (no version)
+        and for an entity no served class holds."""
+        name = change["class_name"]
+        if change["version"] is None or name is None:
+            return None
+        family = self._kit.view.class_ancestors(name)
+        served = self._kit.documents.aggregates.values()
+        cls = next((c for c in served if c.name in family), None)
+        return None if cls is None else self._aggregate(cls, change["id"])
+
     def followed(self, cls: ClassDefinition, value: Any) -> Any:
         """A reference's value: the aggregate at an IRI; an embedded object stands as it is."""
         return self._aggregate(cls, value) if isinstance(value, str) else value
@@ -193,7 +204,7 @@ class _RequestScope:
 def _resolve(source: Any, info: GraphQLResolveInfo[Any], **args: Any) -> Any:
     """Every field's resolver: a root field reads or writes, a served class's IRI is followed, the rest is the JSON's."""
     scope: _RequestScope = info.context
-    if info.path.prev is None:
+    if info.path.prev is None and source is None:  # a subscription's root has its event as source
         if info.parent_type is info.schema.mutation_type:
             return scope.write(info.parent_type.fields[info.field_name].extensions[WRITE], args)
         return scope.root(info.field_name, args)

@@ -316,7 +316,7 @@ the release, the stage's entry under "Unreleased" of `CHANGELOG.md`, the PR.
     unknown or missing `entity_class` gives `class_name: null`; two aggregates give two changes.
   - Reuses: `Activity` as `decode_activity` gives it; the interfaces of 1.5.
   - Done when: those pass and `validate_schema` finds nothing.
-- [ ] 3.3 **One message per activity** · D-13 · INV-6 · small 60 · after 3.1, 3.2
+- [x] 3.3 **One message per activity** · D-13 · INV-6 · small 60 · after 3.1, 3.2
   - Files: `E/graphql_subscription.py`, `E/graphql_calls.py`.
   - Steps: unit tests in `U/test_graphql_subscription.py`: a created book arrives with its title and
     its author; a removed one with `aggregate: null` and no error; `max_aggregates` counts again for

@@ -3,6 +3,7 @@
 Imports ``graphql``, so it is imported only when GraphQL is on.
 """
 
+from collections.abc import Mapping
 from typing import Any
 
 from graphql import (
@@ -11,12 +12,11 @@ from graphql import (
     GraphQLList,
     GraphQLNonNull,
     GraphQLObjectType,
+    GraphQLResolveInfo,
     GraphQLString,
 )
-from linkml_runtime.utils.schemaview import SchemaView
 
 from rdf_persistence.api.entrypoints.graphql_types import Types
-from rdf_persistence.collaboration.services.referrer_naming import classes_by_iri
 from rdf_persistence.provenance.domain.generated.rp_provenance import (
     Activity,
     Generation,
@@ -35,7 +35,7 @@ def subscription_type(types: Types) -> GraphQLObjectType:
             "id": iri,
             "class_name": text,
             "version": text,
-            "aggregate": GraphQLField(types.aggregate),
+            "aggregate": GraphQLField(types.aggregate, resolve=_aggregate),
         },
     )
     activity = GraphQLObjectType(
@@ -51,9 +51,16 @@ def subscription_type(types: Types) -> GraphQLObjectType:
     return GraphQLObjectType("Subscription", {"activities": GraphQLField(activity)})
 
 
-def activity_value(view: SchemaView, activity: Activity) -> dict[str, Any]:
-    """The ``RpActivity`` of ``activity``: one change per entity, the removals last."""
-    classes = classes_by_iri(view)
+def _aggregate(change: dict[str, Any], info: GraphQLResolveInfo[Any]) -> Any:
+    """``RpChange.aggregate``, read by the request's scope (``graphql_calls``)."""
+    return info.context.changed(change)
+
+
+def activity_value(classes: Mapping[str, str], activity: Activity) -> dict[str, Any]:
+    """The ``RpActivity`` of ``activity``: one change per entity, the removals last.
+
+    ``classes`` is the name of each class by its IRI (``classes_by_iri``).
+    """
     changed: dict[str, dict[str, str | None]] = {}
     # generations first: an entity both generated and invalidated was replaced, not removed
     parts: list[Generation | Invalidation] = [
