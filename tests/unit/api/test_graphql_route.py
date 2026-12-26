@@ -28,6 +28,7 @@ from rdf_persistence.testkit import FakeStore
 from tests.scene import NIL, Scene, problem_of
 from tests.toy import graph_of
 from tests.toy_service import ADA, DUNE_BODY, OMAR, ToyService, assert_problem, principal_of
+from tests.unit.api.graphql_attacks import stored_text
 
 pytestmark = pytest.mark.spec(
     "rp-graphql-surface", "A GraphQL endpoint serves the schema's aggregates"
@@ -221,6 +222,20 @@ async def test_variables_may_be_large_only_with_a_write_setting_on(
         assert response.json() == {"data": {"book": {"label": "Dune"}}}, response.text
     else:
         assert_problem(response, status, "payload-too-large")
+
+
+@pytest.mark.parametrize("served", [WRITES], indirect=True)
+async def test_a_write_past_the_service_s_body_limit_is_413_and_runs_nothing(
+    served: Served,
+) -> None:
+    before = await stored_text(served.scene)
+    query = 'mutation { createAuthor(input: {label: "lost", description: "d"}) { id } }'
+    variables = {"unused": "x" * served.scene.service.kit.max_body_bytes}
+    response = await served.http.post(
+        served.path, json={"query": query, "variables": variables}, headers=served.headers()
+    )
+    assert_problem(response, 413, "payload-too-large")
+    assert await stored_text(served.scene) == before, "nothing ran"
 
 
 def padded(comment: str) -> str:

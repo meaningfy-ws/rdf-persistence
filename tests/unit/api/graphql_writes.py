@@ -1,6 +1,6 @@
 """The toy service with GraphQL writes on, and what the tests of its mutations ask of it."""
 
-from collections.abc import AsyncIterator, Iterable
+from collections.abc import AsyncIterator, Iterable, Mapping
 from contextlib import asynccontextmanager
 from typing import Any
 
@@ -33,20 +33,27 @@ def settings(*, writes: bool = True, deletes: bool = True, **limits: int) -> Too
 
 
 @asynccontextmanager
-async def library(declined_moves: Iterable[str] = (), **limits: int) -> AsyncIterator[Scene]:
-    """The scene (one book) on a toy with GraphQL writes and deletes on."""
+async def library(
+    declined_moves: Iterable[str] = (), toy_args: Mapping[str, Any] = {}, **limits: int
+) -> AsyncIterator[Scene]:
+    """The scene (one book) on a toy with GraphQL writes and deletes on; ``toy_args`` go to it."""
     toy = ToyService(
-        store=FailingStore(), toolkit=settings(**limits), declined_moves=declined_moves
+        store=FailingStore(),
+        toolkit=settings(**limits),
+        declined_moves=declined_moves,
+        **toy_args,
     )
     async with toy.app.router.lifespan_context(toy.app), toy.client() as http:
         yield await Scene.set_up(toy, http)
 
 
-async def post(scene: Scene, query: str, **variables: Any) -> dict[str, Any]:
+async def post(
+    scene: Scene, query: str, *, headers: dict[str, str] | None = None, **variables: Any
+) -> dict[str, Any]:
     answer = await scene.http.post(
         f"{scene.tenant}/rp-graphql",
         json={"query": query, "variables": variables},
-        headers=scene.headers(ADA),
+        headers=headers or scene.headers(ADA),
     )
     assert answer.status_code == 200, answer.text
     return answer.json()

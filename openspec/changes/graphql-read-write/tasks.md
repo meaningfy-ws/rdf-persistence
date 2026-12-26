@@ -270,7 +270,7 @@ the release, the stage's entry under "Unreleased" of `CHANGELOG.md`, the PR.
     query text over `max_query_bytes` is refused as too large; with writes off, as today.
   - Reuses: `read_model`, `kit.max_body_bytes`; `PayloadTooLarge` for both refusals.
   - Done when: those pass.
-- [ ] 2.11 **Attack the mutations (tester)** · D-9 · D-20 · INV-1 · INV-7 · after 2.9, 2.10
+- [x] 2.11 **Attack the mutations (tester)** · D-9 · D-20 · INV-1 · INV-7 · after 2.9, 2.10
   - Files: `U/test_graphql_mutation_attacks.py` (new).
   - Steps: another tenant's id in update, move, delete; a create is stored in the tenant of the path
     and nowhere else; a caller whose only right is `modify` on one book gets REST's refusal

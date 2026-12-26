@@ -37,6 +37,8 @@ from rdf_persistence.schema.services.schema_roots import is_service_written, sto
 
 # The key of a field's ``extensions`` that holds its write.
 WRITE = "write"
+# The arguments that name a stored aggregate and the version the caller read.
+_STORED: dict[str, Any] = {ID: GraphQLID, VERSION: GraphQLString}
 # A write answers what it left, or the IRI of what it deleted.
 Write = Callable[[ServiceKit, VerifiedCaller, str, dict[str, Any]], Awaitable[Written | str]]
 
@@ -54,21 +56,34 @@ def mutation_type(kit: ServiceKit, types: Types) -> GraphQLObjectType | None:
             {ID: GraphQLField(GraphQLNonNull(GraphQLID))},
         )
     fields: dict[str, GraphQLField] = {}
-    token: dict[str, Any] = {ID: GraphQLID, VERSION: GraphQLString}  # the arguments of a stored one
     for cls, served in _written_classes(kit):
-        name, kind = type_name(cls), str(cls.name)
         if settings.allow_writes:
-            of = types.written_type(cls)
-            fields[f"create{name}"] = _field(of, _create(served, kind), input=inputs.input_of(cls))
-            update = partial(_update, cls)
-            fields[f"update{name}"] = _field(of, update, **token, set=inputs.patch_of(cls))
-            if kit.workflows.for_class(kind) and served not in kit.declined_moves:
-                fields[f"move{name}"] = _field(
-                    of, partial(_move, cls), {"comment": GraphQLString}, **token, to=GraphQLString
-                )
+            fields.update(_writes_of(kit, types.of_class(cls), inputs, cls, served))
         if deleted:
-            fields[f"delete{name}"] = _field(deleted, partial(_delete, cls), **token)
+            delete = partial(_delete, cls)
+            fields[f"delete{type_name(cls)}"] = _field(deleted, delete, **_STORED)
     return GraphQLObjectType("Mutation", fields) if fields else None
+
+
+def _writes_of(
+    kit: ServiceKit,
+    of: GraphQLOutputType,
+    inputs: Inputs,
+    cls: ClassDefinition,
+    served: str,
+) -> Iterator[tuple[str, GraphQLField]]:
+    """The create, update and move of ``cls``, each answering ``of``."""
+    name, kind = type_name(cls), str(cls.name)
+    if inputs.has_fields(cls):  # with nothing to send there is no create and no update
+        yield f"create{name}", _field(of, _create(served, kind), input=inputs.input_of(cls))
+        update = partial(_update, cls)
+        yield f"update{name}", _field(of, update, **_STORED, set=inputs.patch_of(cls))
+    if kit.workflows.for_class(kind) and served not in kit.declined_moves:
+        move = partial(_move, cls)
+        yield (
+            f"move{name}",
+            _field(of, move, {"comment": GraphQLString}, **_STORED, to=GraphQLString),
+        )
 
 
 def _written_classes(kit: ServiceKit) -> Iterator[tuple[ClassDefinition, str]]:
