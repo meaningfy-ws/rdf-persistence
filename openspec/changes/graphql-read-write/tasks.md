@@ -45,14 +45,14 @@ the release, the stage's entry under "Unreleased" of `CHANGELOG.md`, the PR.
 
 ## 1. Stage 1: complete reads. Releases typed reads, and removes `filter` (BREAKING)
 
-- [ ] 1.1 **Re-ground and measure (lead)** · DEC-5 · DEC-6 · RISK-4
+- [x] 1.1 **Re-ground and measure (lead)** · DEC-5 · DEC-6 · RISK-4
   - Steps: index and `impact` on the symbols of design.md's Context; read its rows for stage 1 again;
     on the largest fixture model (`tests/fixtures/library`) and the store-free test client, measure
     `build_schema`'s time and the bytes of the standard introspection answer, three runs, with the
     load average.
   - Done when: each row holds, or its drift is back with the planner; `evidence/figures.md` has the
     before figures.
-- [ ] 1.2 **State a GraphQL name in the model** · D-1 · DEC-11 · small 25 · own worktree
+- [x] 1.2 **State a GraphQL name in the model** · D-1 · DEC-11 · small 25 · own worktree
   - Files: `rdf_persistence/model/rp_core.yaml` (`RpAnnotation`),
     `rdf_persistence_generation/checks/hard/annotations.py` (`PATTERNED_ANNOTATIONS`),
     `rdf_persistence/schema/services/schema_annotations.py` (`graphql_name(element)`).
@@ -62,7 +62,7 @@ the release, the stage's entry under "Unreleased" of `CHANGELOG.md`, the PR.
   - Reuses: `pattern_of`; `json_name` as the form of the reader.
   - Keep: every generated file but those that list the annotations.
   - Done when: a model with the annotation generates, and one with a bad value does not.
-- [ ] 1.3 **Serve mapped names** · D-1 · DEC-11 · small 90
+- [x] 1.3 **Serve mapped names** · D-1 · DEC-11 · small 90
   - Files: `E/graphql_names.py` (new), `E/graphql_schema.py`, `E/graphql_calls.py`.
   - Steps: unit tests in `U/test_graphql_names.py`: slot `page-count` is `page_count` and answers its
     value; an annotated name wins; `a-b` beside `a_b` stops the start-up naming both and
@@ -71,14 +71,14 @@ the release, the stage's entry under "Unreleased" of `CHANGELOG.md`, the PR.
     `_resolve` reads it.
   - Reuses: `_checked`, `_Types.claim`, moved; new, because three modules will share them.
   - Done when: the four cases pass, and `query_fields` uses the mapped class name.
-- [ ] 1.4 **Render by the concrete class** · D-3 · INV-1 · small 20
+- [x] 1.4 **Render by the concrete class** · D-3 · INV-1 · small 20
   - Files: `E/surface_reads.py`, `E/graphql_calls.py`.
   - Steps: unit test in `U/test_surface_reads.py` with a `SpecialIssue` (no path of its own):
     `read_many_in` answers its `theme` and class name `SpecialIssue`; `read_in` (MCP) answers as
     before. Then `rendered_class` in `read_many_in`, and in `_kept` for the class it caches.
   - Reuses: `documents.rendered_class` (`E/responses.py:127`).
   - Done when: both cases pass and `U/test_mcp_calls.py` is untouched and green.
-- [ ] 1.5 **Interfaces for parent classes** · D-2 · small 130 · after 1.3, 1.4
+- [x] 1.5 **Interfaces for parent classes** · D-2 · small 130 · after 1.3, 1.4
   - Files: `E/graphql_types.py` (new: `_Types` moves here), `E/graphql_schema.py`, `E/graphql_calls.py`.
   - Steps: unit tests in `U/test_graphql_schema.py`: `Magazine` is an object that implements
     `MagazineInterface`, as does `SpecialIssue`; `magazinePage.items` is the interface; `Format`
@@ -91,7 +91,7 @@ the release, the stage's entry under "Unreleased" of `CHANGELOG.md`, the PR.
   - Reuses: `concrete_members`, `held_members`, `family_kinds` (`schema_families.py`), not extended.
   - Keep: a query without fragments answers what it answers today.
   - Done when: those pass and the existing schema tests stay green.
-- [ ] 1.6 **One page call with REST's whole request** · D-5 · DEC-6 · small 40
+- [x] 1.6 **One page call with REST's whole request** · D-5 · DEC-6 · small 40
   - Files: `E/surface_reads.py`, `E/mcp_calls.py`, `E/graphql_calls.py`.
   - Steps: unit tests in `U/test_surface_reads.py`: `page_in` with `held=True`, `held_by` and
     `deep` gives the REST page, and without `held` the page MCP gives today; with `cursor` the second
@@ -99,7 +99,7 @@ the release, the stage's entry under "Unreleased" of `CHANGELOG.md`, the PR.
   - Reuses: `held_plan`, `DocumentApi.json_page`.
   - Keep: MCP's answers and refusals (`U/test_mcp_calls.py` untouched).
   - Done when: those pass.
-- [ ] 1.7 **Input types for conditions and order** · D-4 · DEC-5 · small 130 · after 1.5
+- [x] 1.7 **Input types for conditions and order** · D-4 · DEC-5 · small 130 · after 1.5
   - Files: `E/graphql_where.py` (new), `E/graphql_schema.py`.
   - Steps: unit tests in `U/test_graphql_where.py` (new) on the built types only: a text slot has
     `in`, `contains`, `absent`; an integer slot has no `contains`; a language string has `absent` only; a
@@ -107,7 +107,7 @@ the release, the stage's entry under "Unreleased" of `CHANGELOG.md`, the PR.
     has none; `BookOrder` has two values per name of `sort_keys`, named by D-1.
   - Reuses: `family_listable_slots`, `listable_slots`, `sort_keys`, `holds_text`.
   - Done when: those pass; the types are built but no field uses them yet.
-- [ ] 1.8 **Page by `where`** · D-4 · D-5 · DEC-5 · DEC-6 · small 90 · after 1.6, 1.7
+- [x] 1.8 **Page by `where`** · D-4 · D-5 · DEC-5 · DEC-6 · small 90 · after 1.6, 1.7
   - Files: `E/graphql_where.py` (`pairs_of(cls, arguments)`), `E/graphql_schema.py`, `E/graphql_calls.py`.
   - Steps: unit test, table-driven, in `U/test_graphql_where.py`: arguments to pairs, one row per
     row of D-4's table, with `null`, `false`, an empty list, `absent` on a language string and a three-hop path. In
@@ -116,18 +116,18 @@ the release, the stage's entry under "Unreleased" of `CHANGELOG.md`, the PR.
   - Reuses: `http_list_request` for every refusal but the empty list and `absent: false`.
   - Keep: `filter` still answers; it goes in 1.8b.
   - Done when: the table and the three cases pass.
-- [ ] 1.8b **Remove `filter`** · D-4 · DEC-14 · small 0 · after 1.8, before the stage's PR
+- [x] 1.8b **Remove `filter`** · D-4 · DEC-14 · small 0 · after 1.8, before the stage's PR
   - Files: `E/graphql_schema.py`, `E/graphql_calls.py`.
   - Steps: unit test in `U/test_graphql_calls.py`: `filter` is an unknown argument. Then `Filter`,
     `_NOT_IN_FILTER` and the parameter go, and the tests of the "moved" table are rewritten.
   - Done when: that passes, and `filter` is in no GraphQL module or test but this one.
-- [ ] 1.9 **A page survives a vanished item** · D-6 · INV-3 · small 10
+- [x] 1.9 **A page survives a vanished item** · D-6 · INV-3 · small 10
   - Files: `E/graphql_calls.py` (`_kept`).
   - Steps: unit test in `U/test_graphql_calls.py`: a session whose `heads` leaves out one of three
     gives two items and `total` 3. Seen red as a `KeyError`.
   - Reuses: the one `heads` read already there; no second read.
   - Done when: it passes.
-- [ ] 1.9b **Admit a caller whose right is on one aggregate** · D-20 · INV-1 · small 25 · after 1.6
+- [x] 1.9b **Admit a caller whose right is on one aggregate** · D-20 · INV-1 · small 25 · after 1.6
   - Files: `E/auth.py` (`Gate.entry`, new), `E/surface_reads.py` (`page_in`), `E/graphql_calls.py`
     (`execute`).
   - Impact: `Gate` HIGH, 17 direct, 57 in all, so one method is added and none changed; `page_in`
@@ -142,14 +142,14 @@ the release, the stage's entry under "Unreleased" of `CHANGELOG.md`, the PR.
   - Reuses: `load_caller_access`, `AccessPolicy.may` and `decide`, `root_of_graph`; no new query.
   - Keep: `Gate`'s other methods; "a hidden tenant" and `U/test_mcp_calls.py`, untouched and green.
   - Done when: those pass, and no GraphQL module reads a grant or a role.
-- [ ] 1.10 **The missing error-matrix tests** · D-4 · small 0
+- [x] 1.10 **The missing error-matrix tests** · D-4 · small 0
   - Files: `U/test_graphql_route.py`.
   - Steps: tests of what holds already (S-4), so green at once and no red is asked: unknown field,
     unknown order value and a wrong scalar answer errors and no data; an inactive tenant answers what
     REST's listing answers. Each is shown able to fail by turning its expected answer round once.
     One that is red as written is a fault: it goes to the lead.
   - Done when: each "document" and tenant row of stage 1 has a test.
-- [ ] 1.11 **Attack the reads; parity rows (tester)** · INV-1 · INV-7 · D-18 · after 1.8b, 1.9, 1.9b
+- [x] 1.11 **Attack the reads; parity rows (tester)** · INV-1 · INV-7 · D-18 · after 1.8b, 1.9, 1.9b
   - Files, all new: `tests/parity_world.py`, `tests/feature/graphql_parity.feature`,
     `tests/feature/test_graphql_parity.py`, `tests/integration/api/test_graphql_parity_fuseki.py` (the
     same rows). A test task: the file limit is for production files.
@@ -160,7 +160,7 @@ the release, the stage's entry under "Unreleased" of `CHANGELOG.md`, the PR.
     tenant in `book(id:)`, `ids`, `held_by`; a condition value that tries an injection.
   - Reuses: `tests.scene`, `tests.toy_service`, `tests.sparql_world`.
   - Done when: every row passes in memory and on the container; a counterexample is a fix task.
-- [ ] 1.12 **Pages of stage 1; measure again** · D-19 · DEC-14 · RISK-4
+- [x] 1.12 **Pages of stage 1; measure again** · D-19 · DEC-14 · RISK-4
   - Files: `D/howto/graphql.adoc`, `D/reference/upgrade-notes.adoc`, `D/howto/model.adoc`.
   - Steps: the page: conditions, order, cursor, fragments, names; the upgrade note: `filter` to
     `where`, one worked pair for equality, contains, absent and a path, and that parent-class fields
@@ -169,7 +169,7 @@ the release, the stage's entry under "Unreleased" of `CHANGELOG.md`, the PR.
     `make check-docs` asks for the annotation. The lead repeats 1.1's figures.
   - Done when: every query on the page runs in `U/test_graphql_route.py`; `make check-docs` passes;
     the after figures are under RISK-4's limits, or are with the owner.
-- [ ] 1.13 **Close stage 1 (lead)** · DEC-14 · the stage close above; the PR title is `feat!: …` and names `filter`.
+- [x] 1.13 **Close stage 1 (lead)** · DEC-14 · the stage close above; the PR title is `feat!: …` and names `filter`.
 
 ## 2. Stage 2: writes. Releases mutations, off by default
 
