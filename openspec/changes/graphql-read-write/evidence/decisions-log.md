@@ -48,3 +48,4 @@
 2026-12-26 · D-47 · review findings accepted, one fix pass: the two faults of 2.11 (D-45, D-46), the missing proof of the body limit with writes on (correctness 2), the cold reader's 1, 2 and 3 with its 5, 6, 7 and 8, which are single sentences · correctness 1, that no test asks a mutation for a hidden slot, was closed by the tests of 2.11
 2026-12-26 · D-48 · review findings rejected under the floor, for follow-up issue #1285: correctness 3; design 1 to 10, without the part of 10 that D-46 settles; cold reader 4 and 9 · none is Critical
 2026-12-26 · D-49 · the stage notes are kept on the task of the dispatch, not on the bot item · the item takes notes from its bot only
+2026-12-26 · D-50 · replacing a list without a reference the caller may not read removes it, with no refusal; the how-to says so and names the way out · a list is replaced whole (D-8), and the HTTP API shows the IRI · undo: refuse a `set` of a list that holds a hidden item

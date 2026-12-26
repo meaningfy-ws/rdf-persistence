@@ -296,7 +296,7 @@ the release, the stage's entry under "Unreleased" of `CHANGELOG.md`, the PR.
     goes from `questions.adoc`, `D/architecture/api.adoc` and the access page. The lead renames the
     markers of the "moved" table.
   - Done when: every request on the page runs in a test; `make check-docs` passes.
-- [ ] 2.14 **Close stage 2 (lead)** · DEC-13 · the stage close above.
+- [x] 2.14 **Close stage 2 (lead)** · DEC-13 · the stage close above.
 
 ## 3. Stage 3: subscriptions. Releases the change feed over SSE
 
