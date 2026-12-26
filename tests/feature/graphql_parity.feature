@@ -1,7 +1,7 @@
 Feature: GraphQL does what the HTTP API does
   One row per operation the HTTP API serves for aggregates, and one per refusal. Two tenants hold the
   same data; the same act goes over the HTTP API in one and over GraphQL in the other.
-  Run on the store container too, by tests/integration/api/test_graphql_fuseki_parity.py.
+  Run on the store container too, by tests/integration/api/test_graphql_parity_fuseki.py.
   Derives from: EPIC graphql-read-write, success measure; design.md D-4, D-18, D-20, INV-1, INV-7.
 
   Background:

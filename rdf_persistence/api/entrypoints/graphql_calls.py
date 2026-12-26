@@ -34,7 +34,7 @@ from rdf_persistence.api.entrypoints.graphql_schema import query_fields
 from rdf_persistence.api.entrypoints.graphql_where import pairs_of
 from rdf_persistence.api.entrypoints.kit import ServiceKit
 from rdf_persistence.api.entrypoints.surface_reads import GraphsReader, page_in, read_many_in
-from rdf_persistence.core.domain.exceptions import BadQuery, NotFound, QueryRefused
+from rdf_persistence.core.domain.exceptions import NotFound, QueryRefused
 from rdf_persistence.persistence.services.generated.rp_persistence_services import ListRequest
 from rdf_persistence.persistence.services.list_request import PAGE
 from rdf_persistence.schema.services.schema_families import LIMIT
@@ -124,13 +124,12 @@ class _RequestScope:
     ) -> dict[str, Any]:
         pairs = pairs_of(arguments)
         limit = _DEFAULT_LIMIT if limit is None else limit
-        if limit > PAGE:
-            raise BadQuery(f"limit is at most {PAGE}")
         await asyncio.sleep(0)  # as ``_aggregate``: a page counts after the reads asked before it
         async with self._lock:
             if (left := self._max - self._reads) <= 0:
                 raise self._refusal()
-            pairs.append((LIMIT, str(min(limit, left))))
+            # a limit over a page goes on as sent: the listing refuses it
+            pairs.append((LIMIT, str(limit if limit > PAGE else min(limit, left))))
             page = await page_in(self._kit, self._caller, self._access, cls, pairs, held=True)
             items = await self._kept(page.items)
         return {**page.model_dump(exclude={"items"}), "items": items}

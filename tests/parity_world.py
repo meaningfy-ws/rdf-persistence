@@ -5,7 +5,7 @@ GraphQL in the second, and the two outcomes are compared with each IRI, time and
 is written once per surface, by hand, so the comparison does not lean on the translation it tests.
 
 Not a test file: ``tests/feature/test_graphql_parity.py`` runs the steps in memory and
-``tests/integration/api/test_graphql_fuseki_parity.py`` on the container; each registers what this
+``tests/integration/api/test_graphql_parity_fuseki.py`` on the container; each registers what this
 module defines (``pytestbdd_*`` names) and gives a fixture ``parity``.
 """
 
@@ -413,8 +413,6 @@ REFUSED = {
     "a page of no books": books("limit: 0", "limit=0"),
     "a page of fewer than no books": books("limit: -1", "limit=-1"),
     "a page from before the first book": books("offset: -1", "offset=-1"),
-    # COUNTEREXAMPLE of task 1.11, fails until fixed: ``graphql_calls._page`` refuses this limit with a
-    # detail of its own ("limit is at most 200"), not with the listing's (INV-1)
     "a page larger than the listing gives": books(f"limit: {PAGE + 1}", f"limit={PAGE + 1}"),
     # a slot closed to the caller
     "the books by that slot's value": books(
