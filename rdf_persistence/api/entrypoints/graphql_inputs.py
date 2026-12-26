@@ -5,7 +5,7 @@ only a ``@oneOf`` remains to be written out, by ``body_of``. Imports ``graphql``
 only when GraphQL is on.
 """
 
-from collections.abc import Mapping
+from collections.abc import Iterator, Mapping
 from typing import Any
 
 from graphql import (
@@ -77,6 +77,19 @@ class Inputs:
         """``<K>Patch``: the same slots, every one nullable."""
         return self._object(cls, "Patch", part=False)
 
+    def has_fields(self, cls: ClassDefinition) -> bool:
+        """Whether a client has a slot of ``cls`` to send: GraphQL takes no empty input type."""
+        return any(self._client_slots(cls, part=False))
+
+    def _client_slots(
+        self, cls: ClassDefinition, *, part: bool
+    ) -> Iterator[tuple[str, SlotDefinition]]:
+        """The field and slot of each value a client writes on ``cls``."""
+        for field, slot in slot_fields(self._view, cls, aggregate=not part).items():
+            written = is_client_written(slot) and not is_bookkeeping(slot)
+            if written and (part or not slot.identifier):
+                yield field, slot
+
     def _object(self, cls: ClassDefinition, suffix: str, *, part: bool) -> GraphQLInputObjectType:
         name = f"{type_name(cls)}{suffix}"
         owner = f"the {'part ' if part else ''}{suffix.lower()} of {owner_of(cls)}"
@@ -86,10 +99,7 @@ class Inputs:
         made = GraphQLInputObjectType(self._names.claim(name, owner), lambda: fields)
         self._made[name, owner] = made
         required = self._required(cls) if suffix == _INPUT else set()
-        for field, slot in slot_fields(self._view, cls, aggregate=not part).items():
-            written = is_client_written(slot) and not is_bookkeeping(slot)
-            if not written or (slot.identifier and not part):
-                continue
+        for field, slot in self._client_slots(cls, part=part):
             value = self._value(slot)
             of: GraphQLInputType = GraphQLNonNull(value) if slot.name in required else value
             fields[field] = GraphQLInputField(of, out_name=json_name(slot))

@@ -1,8 +1,8 @@
 """The GraphQL types of a model's classes: objects, and the interfaces of parent classes (graphql-read-write D-2).
 
-A concrete class is an object type. A class that is served, or that an owned slot ranges over, and
-has a concrete class below it is an interface too, which every concrete class of its family
-implements. Imports ``graphql``, so it is imported only when GraphQL is on.
+A concrete class is an object type. A class that is served, that an owned slot ranges over, or that
+a write answers, and has a concrete class below it, is an interface too, which every concrete class
+of its family implements. Imports ``graphql``, so it is imported only when GraphQL is on.
 """
 
 from collections.abc import Iterable
@@ -119,10 +119,6 @@ class Types:
             for member in members:
                 self._object(self._view.get_class(member))
         return self._interfaces[name]
-
-    def written_type(self, cls: ClassDefinition) -> _ClassType:
-        """The type a write of ``cls`` answers, among those already made: none is added here."""
-        return self._interfaces.get(str(cls.name)) or self._object(cls)
 
     def _interface(self, cls: ClassDefinition, members: list[str]) -> GraphQLInterfaceType:
         name, mapped = str(cls.name), type_name(cls)

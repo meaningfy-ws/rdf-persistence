@@ -285,13 +285,15 @@ From the environment they are `RP_GRAPHQL__ALLOW_WRITES` and `RP_GRAPHQL__ALLOW_
 |===
 
 Each class a client may write over the HTTP API has its own mutations, subclasses included, such as
-`createSpecialIssue`. A class the service writes itself has none. A class whose move the service
+`createSpecialIssue`. A class the service writes itself has none. A class with no slot a client
+writes has no `create` and no `update`, as there is nothing to send. A class whose move the service
 declined (`declined_moves`) has no move.
 
 Send a mutation as you send a query: the text in `query`, the values in `variables` (<<send>>). In
 the examples, replace each name in capitals. `AUTHOR_IRI` and `BOOK_IRI` are the `id` of an earlier
-answer. `BOOK_VERSION` is the latest `version` of the book you were answered, and `OLD_BOOK_VERSION`
-the one before it. The `version` is what the HTTP API sends as `ETag`.
+answer, and `CHAPTER_ID` that of one of the book's chapters. `BOOK_VERSION` is the latest `version`
+of the book you were answered, and `OLD_BOOK_VERSION` the one before it. The `version` is the HTTP
+API's `ETag` without its quotes.
 
 [#create]
 === Create
@@ -361,17 +363,51 @@ mutation($id: ID!, $version: String!, $set: BookPatch!) {
 
 * A slot you leave out stays as it is. A slot you send as `null` is cleared.
 * A list or an owned part is replaced whole: send every item to keep, each part with its `id`.
+A part you send is taken as written, so a slot you leave out inside it is cleared. A part you leave
+out is removed.
+* A reference you may not read is a `null` item, so you cannot send its IRI back. A list you send
+without it removes it, with no refusal: leave the slot out of `set`, or read the IRIs over the HTTP
+API.
 * A slot you may not read keeps its value. Naming it, even with `null`, is refused (403).
 * The whole aggregate is checked, so one stored before a model change may be refused for a slot you
 did not name; the problem names that slot.
 * For a class with a write transformer (a hook that changes what is written), a language tag on a
 plain text slot is lost, as with a `PUT` of JSON-LD.
 
+To change a book's chapters, first read their `id`:
+
+[source,graphql]
+----
+query($id: ID!) { book(id: $id) { version chapters { id number } } }
+----
+
+.Variables
+[source,json]
+----
+{"id": "BOOK_IRI"}
+----
+
+Then send every chapter to keep, with its `id`, and a new one without:
+
+[source,graphql]
+----
+mutation($id: ID!, $version: String!, $set: BookPatch!) {
+  updateBook(id: $id, version: $version, set: $set) { version chapters { id number } }
+}
+----
+
+.Variables
+[source,json]
+----
+{"id": "BOOK_IRI", "version": "BOOK_VERSION",
+ "set": {"chapters": [{"id": "CHAPTER_ID", "number": 1}, {"number": 2}]}}
+----
+
 [#refusal]
 === A refused mutation
 
 A refused mutation is `null`, changes nothing and carries the problem the HTTP API would answer
-(<<errors>>). Send the update above again, with the version it had then:
+(<<errors>>). Send another update, with an old `version`:
 
 [source,graphql]
 ----
@@ -402,6 +438,9 @@ The mutations of one request run in the order written, and each is committed alo
 does not undo or stop the others. A value the input types refuse, such as a missing required field,
 refuses the whole request, and nothing runs.
 
+A mutation field that is not `null` was stored, whatever errors lie below it, for example at a
+reference you may not read.
+
 [#again]
 === Send again
 
@@ -415,8 +454,8 @@ you retry, as with `POST` on the HTTP API.
 [#move]
 === Move to another state
 
-`to` is the target state of the class's workflow (xref:howto/workflow.adoc[Give a resource a workflow]). Some moves
-require a `comment`:
+`to` is the target state of the class's workflow (xref:howto/workflow.adoc[Give a resource a workflow]). Send a
+book to review:
 
 [source,graphql]
 ----
@@ -430,6 +469,8 @@ mutation($id: ID!, $version: String!) {
 ----
 {"id": "BOOK_IRI", "version": "BOOK_VERSION"}
 ----
+
+Some moves require a `comment`, such as the one back to `draft`:
 
 [source,graphql]
 ----
@@ -599,11 +640,14 @@ problem the HTTP API would answer, with its `status`:
 |The HTTP API's status
 
 |The store is unavailable. For a mutation, whether it was stored is unknown, as on the HTTP API
+(<<again>>)
 |503
 
 |An unexpected error: the `message` is `Internal error`, and the cause is only in the log
-(`rdf_persistence.api.entrypoints.graphql_routes`)
+(`rdf_persistence.api.entrypoints.graphql_routes`). For a mutation, whether it was stored is
+unknown (<<again>>)
 |500
 |===
 
-So a client checks `errors` in every 200 answer.
+So a client checks `errors` in every 200 answer. A mutation field that is not `null` was stored,
+errors below it or not (<<refusal>>).

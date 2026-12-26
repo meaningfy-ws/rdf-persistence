@@ -5,6 +5,7 @@ from graphql import print_schema
 
 from rdf_persistence.api.entrypoints.graphql_schema import build_schema
 from tests.toy_service import ToyService
+from tests.unit.api.graphql_attacks import kit_of
 from tests.unit.api.graphql_writes import mutation_fields, settings
 
 WRITES = "GraphQL writes aggregates as the HTTP API does"
@@ -40,6 +41,13 @@ def test_each_setting_gives_its_own_fields(writes: bool, deletes: bool, verbs: s
 def test_a_class_the_service_writes_has_no_mutation() -> None:
     fields = mutation_fields(settings())
     assert not {f for f in fields if f.endswith("Scan")}, "not even a move"
+
+
+def test_a_class_with_nothing_to_send_has_no_create_and_no_update() -> None:
+    kit = kit_of("classes:\n  P: {attributes: {id: {identifier: true}}}\n", "P", writes=True)
+    made_type = build_schema(kit).mutation_type
+    fields = set(made_type.fields) if made_type else set()
+    assert not {"createP", "updateP"} & fields, "an input type would have no field"
 
 
 @pytest.mark.parametrize(

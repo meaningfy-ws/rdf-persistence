@@ -64,7 +64,7 @@ async def test_every_request_of_the_docs_runs() -> None:
     blocks = BLOCK.findall(page)
     arguments = re.findall(r"`(where: .+?|orderBy: .+?)`", note)
     shown = (len(curls), len(blocks), sum(bool(v) for _, v, _ in blocks), len(arguments))
-    assert shown == (2, 12, 7, 5), "those the pages show"
+    assert shown == (2, 14, 9, 5), "those the pages show"
     assert len(curls) == page.count('"query":'), "every curl body is run"
     assert len(blocks) == page.count("[source,graphql]"), "every graphql block is run"
     assert shown[2] == page.count(".Variables"), "every block of variables is sent"
@@ -109,3 +109,6 @@ async def test_every_request_of_the_docs_runs() -> None:
             else:
                 assert not nulls(data), f"{query}: {data}"
                 cursor = next(iter(data["data"].values())).get("next_cursor") or cursor
+                for chapter in data["data"].get("book", {}).get("chapters", []):
+                    if "id" in chapter:
+                        known["CHAPTER_ID"] = chapter["id"]
