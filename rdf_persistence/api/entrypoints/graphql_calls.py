@@ -19,7 +19,6 @@ from rdf_persistence.access.adapters.generated.callers.rp_access_callers import 
     CallerAccess,
     VerifiedCaller,
 )
-from rdf_persistence.access.domain.generated.rp_access import Action
 from rdf_persistence.api.entrypoints.generated.rp_api_entrypoints import (
     AggregateRead,
     GraphqlRequest,
@@ -32,23 +31,15 @@ from rdf_persistence.api.entrypoints.graphql_names import (
     VERSION_KEY,
 )
 from rdf_persistence.api.entrypoints.graphql_schema import query_fields
+from rdf_persistence.api.entrypoints.graphql_where import pairs_of
 from rdf_persistence.api.entrypoints.kit import ServiceKit
 from rdf_persistence.api.entrypoints.surface_reads import GraphsReader, page_in, read_many_in
 from rdf_persistence.core.domain.exceptions import BadQuery, NotFound, QueryRefused
 from rdf_persistence.persistence.services.generated.rp_persistence_services import ListRequest
-from rdf_persistence.persistence.services.list_parameters import (
-    CURSOR,
-    DEEP,
-    FIELDS,
-    HELD_BY,
-    NOT_HELD_BY,
-)
 from rdf_persistence.persistence.services.list_request import PAGE
-from rdf_persistence.schema.services.schema_families import LIMIT, OFFSET
+from rdf_persistence.schema.services.schema_families import LIMIT
 
 _DEFAULT_LIMIT: int = ListRequest.model_fields["limit"].default
-# REST's parameters a filter may not smuggle in: the page's own, and those no GraphQL page serves.
-_NOT_IN_FILTER = frozenset({FIELDS, CURSOR, LIMIT, OFFSET, HELD_BY, NOT_HELD_BY, DEEP})
 
 
 # an aggregate read once in a request: the document served, with its version and its class's name
@@ -129,15 +120,9 @@ class _RequestScope:
         return found
 
     async def _page(
-        self,
-        cls: ClassDefinition,
-        filter: list[dict[str, str]] | None = None,
-        limit: int | None = None,
-        offset: int | None = None,
+        self, cls: ClassDefinition, limit: int | None = None, **arguments: Any
     ) -> dict[str, Any]:
-        pairs = [(f["name"], f["value"]) for f in filter or []]
-        if smuggled := sorted({name for name, _ in pairs} & _NOT_IN_FILTER):
-            raise BadQuery(f"filter does not take {', '.join(smuggled)}")
+        pairs = pairs_of(arguments)
         limit = _DEFAULT_LIMIT if limit is None else limit
         if limit > PAGE:
             raise BadQuery(f"limit is at most {PAGE}")
@@ -146,11 +131,9 @@ class _RequestScope:
             if (left := self._max - self._reads) <= 0:
                 raise self._refusal()
             pairs.append((LIMIT, str(min(limit, left))))
-            if offset is not None:
-                pairs.append((OFFSET, str(offset)))
             page = await page_in(self._kit, self._caller, self._access, cls, pairs, held=True)
             items = await self._kept(page.items)
-        return {"items": items, "total": page.total, "limit": page.limit, "offset": page.offset}
+        return {**page.model_dump(exclude={"items"}), "items": items}
 
     async def _kept(self, items: list[Any]) -> list[dict[str, Any]]:
         """The page's documents with their versions, counted and kept for references to them."""
@@ -197,9 +180,9 @@ async def execute(
 
     Raises:
         NotFound: The tenant is not visible to the caller.
-        Forbidden: The caller, or its agent, may not read the tenant.
+        Forbidden: The caller, or its agent, may read nothing in the tenant.
     """
-    access = await kit.gate.tenant_access(caller, tenant, Action.READ)
+    access = await kit.gate.entry(caller, tenant)
     async with kit.checked_session(caller, access) as session:
         document, errors = checked_document(schema, request, kit.toolkit.graphql)
         if document is None or errors:

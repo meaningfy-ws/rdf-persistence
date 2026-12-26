@@ -61,9 +61,17 @@ def test_query_reads_each_served_class_and_nothing_writes(
     assert set(fields) == {*served, *(f"{n}Page" for n in served)}, "two fields per served class"
     assert {k: str(a.type) for k, a in fields["book"].args.items()} == {"id": "ID!"}, "by IRI"
     assert {k: str(a.type) for k, a in fields["bookPage"].args.items()} == {
-        "filter": "[Filter!]",
+        "where": "BookWhere",
+        "ids": "[ID!]",
+        "held_by": "ID",
+        "not_held_by": "ID",
+        "deep": "Boolean",
+        "q": "String",
+        "q_in": "[String!]",
+        "orderBy": "BookOrder",
         "limit": "Int",
         "offset": "Int",
+        "cursor": "String",
     }, "the listing's parameters"
     assert (schema.mutation_type, schema.subscription_type) == (None, None), "read only"
     assert validate_schema(schema) == [], "a schema graphql-core accepts"

@@ -75,7 +75,7 @@ async def test_a_filtered_page_is_the_listing_s(scene: Scene) -> None:
         await book_by(scene, label)
     answer = await ask(
         scene,
-        '{ bookPage(filter: [{name: "label~", value: "RDF"}, {name: "sort", value: "label"}],'
+        '{ bookPage(where: {label: {contains: ["RDF"]}}, orderBy: label_asc,'
         " limit: 2, offset: 1) { total items { label } } }",
     )
     assert answer == {
@@ -90,7 +90,7 @@ async def test_a_hidden_author_on_a_page_is_null_alone(scene: Scene) -> None:
     await ban_reading(scene, hidden["id"])
     answer = await ask(
         scene,
-        '{ bookPage(filter: [{name: "label~", value: "rdf"}, {name: "sort", value: "label"}])'
+        '{ bookPage(where: {label: {contains: ["rdf"]}}, orderBy: label_asc)'
         " { items { label written_by { label } } } }",
     )
     assert answer["data"]["bookPage"]["items"] == [

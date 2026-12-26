@@ -11,8 +11,6 @@ from graphql import (
     GraphQLArgument,
     GraphQLField,
     GraphQLID,
-    GraphQLInputField,
-    GraphQLInputObjectType,
     GraphQLInt,
     GraphQLInterfaceType,
     GraphQLList,
@@ -35,9 +33,9 @@ if TYPE_CHECKING:
 def _page_type(name: str, item: GraphQLObjectType | GraphQLInterfaceType) -> GraphQLObjectType:
     count = GraphQLField(GraphQLNonNull(GraphQLInt))
     items = GraphQLField(GraphQLNonNull(GraphQLList(GraphQLNonNull(item))))
-    return GraphQLObjectType(
-        name, {"items": items, "total": count, "limit": count, "offset": count}
-    )
+    cursor = GraphQLField(GraphQLString)
+    counts = {"total": count, "limit": count, "offset": count}
+    return GraphQLObjectType(name, {"items": items, **counts, "next_cursor": cursor})
 
 
 def query_fields(served: list[ClassDefinition]) -> dict[str, tuple[ClassDefinition, bool]]:
@@ -65,30 +63,18 @@ def build_schema(kit: "ServiceKit") -> GraphQLSchema:
     """
     served = list(kit.documents.aggregates.values())
     types = Types(kit.view, served)
-    text = GraphQLNonNull(GraphQLString)
-    pair = {"name": GraphQLInputField(text), "value": GraphQLInputField(text)}
-    filters = GraphQLArgument(GraphQLList(GraphQLNonNull(GraphQLInputObjectType("Filter", pair))))
     by_iri = {"id": GraphQLArgument(GraphQLNonNull(GraphQLID))}
-    listing = {
-        "filter": filters,
-        "limit": GraphQLArgument(GraphQLInt),
-        "offset": GraphQLArgument(GraphQLInt),
-    }
+    conditions = Conditions(kit.view, types.names)
     query: dict[str, GraphQLField] = {}
     for field, (cls, is_page) in query_fields(served).items():
         # nullable: a refused page is null beside the other root fields' answers
         if is_page:
             page = types.names.claim(f"{type_name(cls)}Page", f"the page of {owner_of(cls)}")
+            listing = conditions.arguments_of(cls)
             query[field] = GraphQLField(_page_type(page, types.of_class(cls)), args=listing)
         else:
             query[field] = GraphQLField(types.of_class(cls), args=by_iri)
-    conditions = Conditions(kit.view, types.names)
-    for cls in served:
-        conditions.where_of(cls)
-        conditions.order_of(cls)
-    schema = GraphQLSchema(
-        query=GraphQLObjectType("Query", query), types=[*types.objects, *conditions.types]
-    )
+    schema = GraphQLSchema(query=GraphQLObjectType("Query", query), types=types.objects)
     if faults := validate_schema(schema):
         raise ValueError("GraphQL refuses the schema: " + "; ".join(f.message for f in faults))
     return schema

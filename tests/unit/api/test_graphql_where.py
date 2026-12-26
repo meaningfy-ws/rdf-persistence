@@ -2,22 +2,28 @@
 
 import pytest
 from graphql import (
+    FieldNode,
     GraphQLEnumType,
     GraphQLInputObjectType,
     GraphQLSchema,
+    OperationDefinitionNode,
+    get_argument_values,
     get_named_type,
+    parse,
+    validate,
 )
 
 from rdf_persistence.api import ServiceKit
 from rdf_persistence.api.entrypoints.graphql_schema import build_schema
+from rdf_persistence.api.entrypoints.graphql_where import pairs_of
+from rdf_persistence.core.domain.exceptions import BadQuery
 from rdf_persistence.persistence.services.list_request import sort_keys
 from rdf_persistence.schema.services.schema_families import listable_slots
 from tests.toy_service import ToyService
 from tests.unit.api.graphql_kit import named_kit
 
-pytestmark = pytest.mark.spec(
-    "rp-graphql-surface", "A read-only GraphQL endpoint serves the schema's aggregates"
-)
+SERVES = "A read-only GraphQL endpoint serves the schema's aggregates"
+pytestmark = pytest.mark.spec("rp-graphql-surface", SERVES)
 
 STATED = "{annotations: {rp_graphql_name: edition}}"
 
@@ -106,6 +112,98 @@ def test_an_order_has_two_values_for_each_name_a_listing_sorts_by(
         f"{key.removeprefix('-')}_{'desc' if key.startswith('-') else 'asc'}": key for key in keys
     }
     assert order.values["label_desc"].value == "-label", "what REST's sort takes"
+
+
+def pairs(schema: GraphQLSchema, field: str, arguments: str) -> list[tuple[str, str]]:
+    """What a page's ``arguments``, as a client writes them, ask of REST's listing."""
+    document = parse(f"{{ {field}({arguments}) {{ total }} }}")
+    assert validate(schema, document) == [], arguments
+    operation = document.definitions[0]
+    assert isinstance(operation, OperationDefinitionNode)
+    node = operation.selection_set.selections[0]
+    assert isinstance(node, FieldNode)
+    assert schema.query_type is not None
+    return pairs_of(get_argument_values(schema.query_type.fields[field], node))
+
+
+@pytest.mark.parametrize(
+    ("field", "arguments", "expected"),
+    [
+        ("bookPage", 'where: {isbn: {in: ["1", "2"]}}', [("isbn", "1"), ("isbn", "2")]),
+        ("bookPage", 'where: {isbn: {in: "1"}}', [("isbn", "1")]),
+        ("bookPage", 'where: {isbn: {contains: ["a", "b"]}}', [("isbn~", "a"), ("isbn~", "b")]),
+        ("bookPage", "where: {isbn: {absent: true}}", [("absent", "isbn")]),
+        ("bookPage", "where: {titles: {absent: true}}", [("absent", "titles")]),
+        ("bookPage", 'where: {written_by: {in: "lib:a"}}', [("written_by", "lib:a")]),
+        (
+            "bookPage",
+            'where: {written_by: {where: {label: {in: "Ada", contains: "d"}}}}',
+            [("written_by.label", "Ada"), ("written_by.label~", "d")],
+        ),
+        (
+            "bookPage",
+            'where: {sequel_of: {where: {sequel_of: {where: {written_by: {where: {label: {in: "A"}}}}}}}}',
+            [("sequel_of.sequel_of.written_by.label", "A")],
+        ),
+        (
+            "scanPage",
+            "where: {byte_size: {in: [7, 3000000000]}}",
+            [("byte_size", "7"), ("byte_size", "3000000000")],
+        ),
+        (
+            "shelfPage",
+            "where: {nests: {in: [true, false]}}",
+            [("nests", "true"), ("nests", "false")],
+        ),
+        ("bookPage", 'ids: ["lib:a", "lib:b"]', [("id", "lib:a"), ("id", "lib:b")]),
+        (
+            "bookPage",
+            'held_by: "lib:s", not_held_by: "lib:t", deep: false',
+            [("held_by", "lib:s"), ("not_held_by", "lib:t"), ("deep", "false")],
+        ),
+        (
+            "bookPage",
+            'q: "dune", q_in: ["label", "isbn"]',
+            [("q", "dune"), ("q_in", "label"), ("q_in", "isbn")],
+        ),
+        ("bookPage", "orderBy: label_desc", [("sort", "-label")]),
+        ("bookPage", "orderBy: label_asc", [("sort", "label")]),
+        (
+            "bookPage",
+            'limit: 2, offset: 0, cursor: "c"',
+            [("limit", "2"), ("offset", "0"), ("cursor", "c")],
+        ),
+        ("bookPage", "where: null, ids: null, orderBy: null, offset: null, deep: null", []),
+        ("bookPage", "where: {isbn: null, genre: {in: null, absent: null}, titles: {}}", []),
+    ],
+)
+def test_arguments_are_the_pairs_of_rest_s_query_string(
+    schema: GraphQLSchema, field: str, arguments: str, expected: list[tuple[str, str]]
+) -> None:
+    assert sorted(pairs(schema, field, arguments)) == sorted(expected)
+
+
+@pytest.mark.spec("rp-graphql-surface", SERVES, "an empty list of values")
+@pytest.mark.parametrize(
+    ("arguments", "named"),
+    [
+        ("where: {isbn: {in: []}}", "isbn"),
+        ("where: {isbn: {contains: []}}", "isbn"),
+        ("where: {written_by: {where: {label: {in: []}}}}", "written_by.label"),
+        ("ids: []", "id"),
+        ("q_in: []", "q_in"),
+    ],
+)
+def test_an_empty_list_is_refused_not_dropped(
+    schema: GraphQLSchema, arguments: str, named: str
+) -> None:
+    with pytest.raises(BadQuery, match=f"^{named} takes at least one value"):
+        pairs(schema, "bookPage", arguments)
+
+
+def test_absent_false_is_refused(schema: GraphQLSchema) -> None:
+    with pytest.raises(BadQuery, match="^absent on isbn is true or not given"):
+        pairs(schema, "bookPage", "where: {isbn: {absent: false}}")
 
 
 @pytest.mark.spec(

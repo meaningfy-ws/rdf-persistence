@@ -122,9 +122,10 @@ async def page_in(  # noqa: PLR0913 -- the kit, the caller and its access, the c
 
     Raises:
         BadQuery: REST would refuse the query.
-        NotFound: ``held``, and a collection is not visible to the caller.
-        Forbidden: ``held``, and the caller may not read a collection.
+        NotFound: The tenant, or with ``held`` a collection, is not visible to the caller.
+        Forbidden: The caller may not read the tenant, or with ``held`` a collection.
     """
+    kit.policy.decide(caller, access, access.tenant, Action.READ)
     expand = kit.documents.expand_iri
     asked = http_list_request(pairs, expand)
     hidden = kit.policy.visible_graphs(caller, access).hidden or []

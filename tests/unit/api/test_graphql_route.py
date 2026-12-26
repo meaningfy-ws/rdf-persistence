@@ -12,6 +12,9 @@ from dataclasses import dataclass
 import httpx
 import pytest
 
+from rdf_persistence import GrantSet
+from rdf_persistence.access.domain.generated.rp_access import Action, Grant, Prohibition
+from rdf_persistence.access.domain.generated.rp_tenancy import TenantState
 from rdf_persistence.api.entrypoints.generated.settings.rp_api_settings import (
     GraphqlSettings,
     ToolkitSettings,
@@ -23,7 +26,8 @@ from rdf_persistence.iris.domain.layout import graph_iri
 from rdf_persistence.persistence.services.head_reads import READ_GRAPHS
 from rdf_persistence.testkit import FakeStore
 from tests.scene import NIL, Scene, problem_of
-from tests.toy_service import ADA, OMAR, ToyService, assert_problem
+from tests.toy import graph_of
+from tests.toy_service import ADA, DUNE_BODY, OMAR, ToyService, assert_problem, principal_of
 
 pytestmark = pytest.mark.spec(
     "rp-graphql-surface", "A read-only GraphQL endpoint serves the schema's aggregates"
@@ -101,6 +105,67 @@ async def test_a_tenant_hidden_from_the_caller_is_404_as_an_absent_one(served: S
     assert problem_of(hidden) == problem_of(absent), "nothing tells the two apart"
 
 
+ENTRY = pytest.mark.spec(
+    "rp-graphql-surface", "GraphQL reads pass the same access check as the HTTP API"
+)
+
+
+async def grant_mia(served: Served, *grants: Grant, banned: str | None = None) -> None:
+    """Make ``grants`` all that mia holds, beside ada's; ``banned`` is what she is forbidden to read."""
+    scene, mia = served.scene, principal_of("mia")
+    ada = Grant(assignee=principal_of(ADA), target=scene.tenant_iri, role="librarian")
+    bans = [Prohibition(assignee=mia, target=banned, action=Action.READ)] if banned else None
+    scene.access_etag = await scene.set_grants(GrantSet(grants=[ada, *grants], prohibitions=bans))
+
+
+def on_the_book(served: Served, action: Action) -> Grant:
+    target = graph_of(served.scene.book_iri)
+    return Grant(assignee=principal_of("mia"), target=target, action=action)
+
+
+async def rest_s_refusal(served: Served, path: str) -> tuple[int | None, str, str | None]:
+    answer = await served.http.get(path, headers=served.headers("mia"))
+    problem = problem_of(answer)
+    return problem.status, problem.type, problem.detail
+
+
+@ENTRY
+@pytest.mark.parametrize("action", [Action.READ, Action.MODIFY])
+async def test_a_right_on_one_book_alone_reads_that_book(served: Served, action: Action) -> None:
+    other = await served.http.post(
+        f"{served.scene.tenant}/books", json=DUNE_BODY, headers=served.headers()
+    )
+    await grant_mia(served, on_the_book(served, action))
+    own = await served.post(book_query(served), "mia")
+    assert own.json() == {"data": {"book": {"label": "Dune"}}}, own.text
+    for field, query, path in (
+        ("book", f'{{ book(id: "{other.json()["id"]}") {{ id }} }}', other.headers["location"]),
+        ("bookPage", "{ bookPage { total } }", f"{served.scene.tenant}/books"),
+    ):
+        answer = (await served.post(query, "mia")).json()
+        assert answer["data"] == {field: None}, answer
+        (error,) = answer["errors"]
+        problem = error["extensions"]["problem"]
+        said = problem["status"], problem["type"], problem.get("detail")
+        assert said == await rest_s_refusal(served, path), "REST's own refusal"
+
+
+@ENTRY
+@pytest.mark.parametrize("holds", ["nothing", "a role that permits nothing", "a book, banned"])
+async def test_who_may_read_nothing_gets_the_tenant_s_refusal(served: Served, holds: str) -> None:
+    tenant = served.scene.tenant_iri
+    if holds == "nothing":
+        await grant_mia(served)
+    elif holds == "a book, banned":
+        await grant_mia(served, on_the_book(served, Action.READ), banned=tenant)
+    else:  # reviewer acts only on what is assigned
+        await grant_mia(served, Grant(assignee=principal_of("mia"), target=tenant, role="reviewer"))
+    refusal = await rest_s_refusal(served, f"{served.scene.tenant}/books")
+    for query in (book_query(served), "{ book(", "{ __schema { queryType { name } } }"):
+        problem = problem_of(await served.post(query, "mia"))
+        assert (problem.status, problem.type, problem.detail) == refusal, query
+
+
 async def test_the_surface_off_has_no_route() -> None:  # TC-2.5-3
     toy = ToyService()
     async with toy.app.router.lifespan_context(toy.app), toy.client() as http:
@@ -153,6 +218,50 @@ async def test_a_request_error_keeps_graphql_s_message_and_has_no_data(served: S
     assert response.status_code == 200, response.text
     assert list(response.json()) == ["errors"], "no data member"
     assert response.json()["errors"][0]["message"].startswith("Syntax Error"), response.text
+
+
+@pytest.mark.parametrize(
+    ("query", "said"),
+    [
+        pytest.param("{ bookPage { pages } }", "Cannot query field 'pages'", id="field"),
+        pytest.param(
+            "{ bookPage(orderBy: pages_up) { total } }",
+            "Value 'pages_up' does not exist in 'BookOrder' enum",
+            id="order",
+        ),
+        pytest.param(
+            '{ bookPage(limit: "two") { total } }',
+            'Int cannot represent non-integer value: "two"',
+            id="scalar",
+        ),
+    ],
+)
+async def test_a_document_the_schema_refuses_answers_errors_and_no_data(
+    served: Served, query: str, said: str
+) -> None:
+    answer = (await served.post(query)).json()
+    assert list(answer) == ["errors"], "no data member"
+    (error,) = answer["errors"]
+    assert error["message"].startswith(said), error
+    assert "extensions" not in error, "graphql's own refusal, no problem document"
+
+
+async def test_an_inactive_tenant_answers_as_rest_s_listing(served: Served) -> None:
+    kit, tenant = served.scene.service.kit, served.scene.tenant_iri
+    record, version = await kit.tenancy.records.get(tenant)
+    record.state = TenantState.DELETING
+    await kit.tenancy._sessions.replace_root(
+        kit.tenancy.system_database,
+        tenant,
+        kit.tenancy._toolkit,
+        record,
+        version,
+        store=served.scene.service.store,
+    )
+    rest = await served.http.get(f"{served.scene.tenant}/books", headers=served.headers())
+    answer = await served.post(book_query(served))
+    assert_problem(rest, 404, "not-found")
+    assert problem_of(answer) == problem_of(rest), "the tenant gate's one answer"
 
 
 async def test_the_route_is_not_in_the_openapi_document(served: Served) -> None:

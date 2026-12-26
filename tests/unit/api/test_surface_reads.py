@@ -7,8 +7,12 @@ from typing import Any
 
 import pytest
 
-from rdf_persistence.access.adapters.generated.callers.rp_access_callers import VerifiedCaller
-from rdf_persistence.access.domain.generated.rp_access import Action
+from rdf_persistence.access.adapters.generated.callers.rp_access_callers import (
+    CallerAccess,
+    VerifiedCaller,
+)
+from rdf_persistence.access.domain.generated.rp_access import Action, Grant
+from rdf_persistence.access.domain.generated.rp_tenancy import TenantState
 from rdf_persistence.api.entrypoints.generated.rp_api_entrypoints import (
     AggregateRead,
     ListArguments,
@@ -17,6 +21,7 @@ from rdf_persistence.api.entrypoints.generated.rp_api_entrypoints import (
 from rdf_persistence.api.entrypoints.mcp_calls import list_aggregates, read_aggregate
 from rdf_persistence.api.entrypoints.surface_reads import page_in, read_in, read_many_in
 from rdf_persistence.core.domain.exceptions import NotFound
+from rdf_persistence.iris.domain.layout import graph_iri
 from rdf_persistence.persistence.services.generated.rp_persistence_services import Page
 from tests.scene import Scene
 from tests.toy_mcp import MCP_AGENT, mcp_scene
@@ -99,6 +104,18 @@ async def book_page(scene: Scene, pairs: list[tuple[str, str]], **options: bool)
     )
     cls = kit.documents.aggregates["books"]
     return await page_in(kit, ADAS_ASSISTANT, access, cls, pairs, **options)
+
+
+async def test_page_in_refuses_the_caller_of_one_book() -> None:  # D-20
+    async with mcp_scene() as scene:
+        kit = scene.service.kit
+        mia = VerifiedCaller(principal=principal_of("mia"), agent=None, global_roles=None)
+        book = Grant(
+            assignee=mia.principal, target=str(graph_iri(scene.book_iri)), action=Action.READ
+        )
+        access = CallerAccess(tenant=scene.tenant_iri, state=TenantState.ACTIVE, grants=[book])
+        with pytest.raises(NotFound, match=f"nothing of {scene.tenant_iri} is visible"):
+            await page_in(kit, mia, access, kit.documents.aggregates["books"], [])
 
 
 async def rest_page(scene: Scene, pairs: list[tuple[str, str]]) -> dict[str, Any]:

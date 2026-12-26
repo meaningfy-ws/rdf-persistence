@@ -53,7 +53,7 @@ LANG_STRING = GraphQLScalarType("LangString", description="A JSON-LD value objec
 # GraphQL's own Int has 32 bits; an integer slot has no such bound (#1252).
 BIG_INT = GraphQLScalarType("BigInt", description="An integer of any size, a plain JSON number.")
 _RESERVED = (
-    *("Query", "Mutation", "Subscription", "Filter", "String", "Int", "Float", "Boolean", "ID"),
+    *("Query", "Mutation", "Subscription", "String", "Int", "Float", "Boolean", "ID"),
     LANG_STRING.name,
     BIG_INT.name,
 )

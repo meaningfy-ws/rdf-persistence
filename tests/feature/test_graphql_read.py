@@ -93,7 +93,7 @@ QUERIES = {
     + " ".join(f"p{n}: bookPage {{ total }}" for n in range(11))
     + " }",
     "a page of 2 books with each author": (
-        '{ bookPage(filter: [{name: "label~", value: "rdf"}], limit: 2)'
+        '{ bookPage(where: {label: {contains: ["rdf"]}}, limit: 2)'
         " { items { id written_by { id } } } }"
     ),
     "a page larger than it": f"{{ bookPage(limit: {PAGE + 1}) {{ total }} }}",
@@ -241,7 +241,7 @@ def _filtered(world: World, seen: Seen, word: str) -> None:
     ask(
         world,
         seen,
-        f'{{ bookPage(filter: [{{name: "label~", value: "{word}"}}], limit: 2)'
+        f'{{ bookPage(where: {{label: {{contains: ["{word}"]}}}}, limit: 2)'
         " { total items { id label } } }",
     )
     seen.responses.append(rest(world, "books", **{"label~": word, "limit": "2"}))
@@ -299,8 +299,8 @@ def _injection(world: World, seen: Seen) -> None:
     ask(
         world,
         seen,
-        "query($f: [Filter!]) { bookPage(filter: $f) { total items { id } } }",
-        {"f": [{"name": "label", "value": value}]},
+        "query($v: String!) { bookPage(where: {label: {contains: [$v]}}) { total items { id } } }",
+        {"v": value},
     )
 
 

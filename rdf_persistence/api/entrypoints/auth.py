@@ -18,6 +18,7 @@ from rdf_persistence.access.services.caller_access import load_caller_access
 from rdf_persistence.api.entrypoints.generated.rp_api_entrypoints import Authorised
 from rdf_persistence.api.entrypoints.need import Need, Scope
 from rdf_persistence.core.domain.exceptions import BadQuery, InvalidToken, NotFound
+from rdf_persistence.iris.domain.layout import root_of_graph
 
 if TYPE_CHECKING:  # the kit builds its gate, so it cannot be imported here at run time
     from rdf_persistence.api.entrypoints.kit import ServiceKit
@@ -66,6 +67,24 @@ class Gate:
         """The caller's access to the tenant whose id in the path is ``t``, if it may take ``action`` there."""
         tenant = self._kit.tenant_iri(t)
         return await self.check(caller, tenant, tenant, action)
+
+    async def entry(self, caller: VerifiedCaller, t: str) -> CallerAccess:
+        """The caller's access to the tenant whose id in the path is ``t``, if it may read anything there.
+
+        It gives no right to data: each act is still checked on its own target.
+
+        Raises:
+            NotFound: The tenant is not visible to the caller.
+            Forbidden: The caller may see the tenant, but read neither it nor an aggregate it has a grant on.
+        """
+        kit, tenant = self._kit, self._kit.tenant_iri(t)
+        access = await load_caller_access(
+            kit.store, kit.system_database, tenant, caller.principal, iris=kit.iris
+        )
+        granted = (str(root_of_graph(g.target)) for g in access.grants or [] if g.target != tenant)
+        if not any(kit.policy.may(caller, access, iri, Action.READ) for iri in (tenant, *granted)):
+            kit.policy.decide(caller, access, tenant, Action.READ)
+        return access
 
     async def aggregate_access(
         self, caller: VerifiedCaller, t: str, rp_path: str, aggregate_id: str, action: Action

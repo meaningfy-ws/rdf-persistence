@@ -1,11 +1,15 @@
-"""The input types of a page's conditions and order, from the slots a listing takes (graphql-read-write D-4).
+"""A page's arguments: their types, from the slots a listing takes, and REST's pairs of them (graphql-read-write D-4).
 
-The types only name what REST's query string can ask; every limit and refusal stays REST's. A field's
-``out_name`` and an order's value are the listing's own name of the slot. Imports ``graphql``, so it is
-imported only when GraphQL is on.
+The types only name what REST's query string can ask; every limit and refusal stays REST's. An
+argument's or a field's ``out_name`` and an order's value are the listing's own name. Imports
+``graphql``, so it is imported only when GraphQL is on.
 """
 
+from collections.abc import Mapping
+from typing import Any
+
 from graphql import (
+    GraphQLArgument,
     GraphQLBoolean,
     GraphQLEnumType,
     GraphQLEnumValue,
@@ -13,6 +17,7 @@ from graphql import (
     GraphQLInputField,
     GraphQLInputObjectType,
     GraphQLInputType,
+    GraphQLInt,
     GraphQLList,
     GraphQLNamedType,
     GraphQLNonNull,
@@ -30,20 +35,82 @@ from rdf_persistence.api.entrypoints.graphql_names import (
     type_name,
 )
 from rdf_persistence.api.entrypoints.graphql_types import scalar
-from rdf_persistence.persistence.services.list_parameters import PARAMETERS
-from rdf_persistence.persistence.services.list_request import DESCENDING, sort_keys
+from rdf_persistence.core.domain.exceptions import BadQuery
+from rdf_persistence.persistence.services.list_parameters import (
+    CURSOR,
+    DEEP,
+    HELD_BY,
+    ID,
+    NOT_HELD_BY,
+    PARAMETERS,
+    Q_IN,
+    Q,
+)
+from rdf_persistence.persistence.services.list_request import CONTAINS, DESCENDING, PATH, sort_keys
 from rdf_persistence.schema.services.schema import AGGREGATE_ROOT
 from rdf_persistence.schema.services.schema_annotations import is_tenant_root
 from rdf_persistence.schema.services.schema_families import (
+    ABSENT,
+    LIMIT,
+    OFFSET,
+    SORT,
     family_listable_slots,
     listable_slots,
 )
 from rdf_persistence.schema.services.schema_roots import database_of
 from rdf_persistence.schema.services.schema_slots import holds_lang_string, holds_text
 
+_WHERE = "where"
+_MARKS = {"contains": CONTAINS}  # what REST puts after the name of a slot; `in` puts nothing
+
 
 def _any_of(of: GraphQLScalarType) -> GraphQLInputField:
     return GraphQLInputField(GraphQLList(GraphQLNonNull(of)))
+
+
+def pairs_of(arguments: Mapping[str, Any]) -> list[tuple[str, str]]:
+    """REST's query string for the ``arguments`` of a page, read by the types below: the names are REST's already.
+
+    ``null`` anywhere means not given. Every other refusal is left to the listing.
+
+    Raises:
+        BadQuery: A list is empty, which no query string can say, or ``absent`` is false.
+    """
+    pairs: list[tuple[str, str]] = []
+    for name, value in arguments.items():
+        if value is None:
+            continue
+        if name == _WHERE:
+            pairs += _asked(value)
+        else:
+            pairs += _each(name, value if isinstance(value, list) else [value])
+    return pairs
+
+
+def _asked(where: Mapping[str, Any], path: str = "") -> list[tuple[str, str]]:
+    """The pairs of one ``where``, its slots reached through ``path``."""
+    pairs: list[tuple[str, str]] = []
+    for name, condition in where.items():
+        slot = f"{path}{name}"
+        for operator, value in (condition or {}).items():
+            if value is None:
+                continue
+            if operator == _WHERE:
+                pairs += _asked(value, f"{slot}{PATH}")
+            elif operator == ABSENT:
+                if not value:
+                    raise BadQuery(f"{ABSENT} on {slot} is true or not given")
+                pairs.append((ABSENT, slot))
+            else:
+                pairs += _each(slot + _MARKS.get(operator, ""), value)
+    return pairs
+
+
+def _each(name: str, values: list[Any]) -> list[tuple[str, str]]:
+    """One pair per value, each written as a query string has it."""
+    if not values:
+        raise BadQuery(f"{name.removesuffix(CONTAINS)} takes at least one value, not an empty list")
+    return [(name, str(v).lower() if isinstance(v, bool) else str(v)) for v in values]
 
 
 class Conditions:
@@ -54,17 +121,32 @@ class Conditions:
         # By name and owner: a type found by its name alone may be another class's.
         self._made: dict[tuple[str, str], GraphQLNamedType] = {}
 
-    @property
-    def types(self) -> list[GraphQLNamedType]:
-        return list(self._made.values())
+    def arguments_of(self, cls: ClassDefinition) -> dict[str, GraphQLArgument]:
+        """The arguments of a page of ``cls``; each one's ``out_name`` is REST's parameter, as ``pairs_of`` reads it."""
+        text, count = GraphQLArgument(GraphQLString), GraphQLArgument(GraphQLInt)
+        iri = GraphQLArgument(GraphQLID)
+        where = self._where_of(cls)
+        return {
+            **({_WHERE: GraphQLArgument(where)} if where else {}),
+            "ids": GraphQLArgument(GraphQLList(GraphQLNonNull(GraphQLID)), out_name=ID),
+            HELD_BY: iri,
+            NOT_HELD_BY: iri,
+            DEEP: GraphQLArgument(GraphQLBoolean),
+            Q: text,
+            Q_IN: GraphQLArgument(GraphQLList(GraphQLNonNull(GraphQLString))),
+            "orderBy": GraphQLArgument(self._order_of(cls), out_name=SORT),
+            LIMIT: count,
+            OFFSET: count,
+            CURSOR: text,
+        }
 
-    def where_of(self, cls: ClassDefinition) -> GraphQLInputObjectType | None:
+    def _where_of(self, cls: ClassDefinition) -> GraphQLInputObjectType | None:
         """The ``where`` of a page of ``cls``: one field per slot a listing of its family filters on; None without one."""
         slots = family_listable_slots(self._view, cls)
         reached = {key: slot for key, slot in slots.items() if key not in PARAMETERS}
         return self._where(cls, reached, path=False)
 
-    def order_of(self, cls: ClassDefinition) -> GraphQLEnumType:
+    def _order_of(self, cls: ClassDefinition) -> GraphQLEnumType:
         """The orders of a page of ``cls``: two per name ``sort_keys`` gives, each with REST's ``sort`` as its value."""
         slots = family_listable_slots(self._view, cls)
         names, values = Names(), {}
