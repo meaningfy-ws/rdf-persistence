@@ -95,6 +95,15 @@ class Types:
         self._aggregates = {m for name in self._served for m in concrete_members(view, name)}
         self._aggregates.update(self._served)
         self.names = Names(dict.fromkeys(_RESERVED, "a type of GraphQL or the toolkit"))
+        # what a change of a subscription carries: every aggregate's object implements it (D-12)
+        self.aggregate = GraphQLInterfaceType(
+            self.names.claim("RpAggregate", "a type of the toolkit"),
+            {
+                ID: GraphQLField(GraphQLNonNull(GraphQLID)),
+                VERSION: GraphQLField(GraphQLString),
+            },
+            resolve_type=lambda value, *_: self._objects[value[CLASS_KEY]].name,
+        )
         self._objects: dict[str, GraphQLObjectType] = {}
         self._interfaces: dict[str, GraphQLInterfaceType] = {}
         self._fields: dict[str, dict[str, GraphQLField]] = {}  # of each class with a type
@@ -137,10 +146,11 @@ class Types:
         name = str(cls.name)
         if name not in self._objects:
             fields = self._fields.setdefault(name, {})
+            common = [self.aggregate] if name in self._aggregates else []
             self._objects[name] = GraphQLObjectType(
                 self.names.claim(type_name(cls), owner_of(cls)),
                 lambda: fields,
-                interfaces=lambda: self._above(name),
+                interfaces=lambda: [*self._above(name), *common],
             )
         return self._objects[name]
 

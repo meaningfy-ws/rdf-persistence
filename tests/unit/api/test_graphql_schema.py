@@ -76,7 +76,7 @@ def test_query_reads_each_served_class_and_nothing_writes(
         "offset": "Int",
         "cursor": "String",
     }, "the listing's parameters"
-    assert (schema.mutation_type, schema.subscription_type) == (None, None), "read only"
+    assert schema.mutation_type is None, "read only"
     assert validate_schema(schema) == [], "a schema graphql-core accepts"
 
 
@@ -170,6 +170,7 @@ def test_an_interface_implements_the_interfaces_of_the_families_that_hold_it() -
     assert {str(i) for i in cast(GraphQLObjectType, schema.get_type("C")).interfaces} == {
         "AInterface",
         "BInterface",
+        "RpAggregate",
     }
 
 

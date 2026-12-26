@@ -1,8 +1,8 @@
 """The GraphQL schema of a service, built from its model at start-up (gated-sparql-graphql D-7).
 
 No field has a resolver: the calls module attaches it at execution (``root_value``,
-``field_resolver``). The mutation type is there only when a write setting is on; there is no
-subscription type. Imports ``graphql``, so it is imported only when GraphQL is on.
+``field_resolver``). The mutation type is there only when a write setting is on; the subscription
+type is always there. Imports ``graphql``, so it is imported only when GraphQL is on.
 """
 
 from typing import TYPE_CHECKING
@@ -24,6 +24,7 @@ from linkml_runtime.linkml_model.meta import ClassDefinition
 
 from rdf_persistence.api.entrypoints.graphql_mutations import mutation_type
 from rdf_persistence.api.entrypoints.graphql_names import Names, owner_of, type_name
+from rdf_persistence.api.entrypoints.graphql_subscription import subscription_type
 from rdf_persistence.api.entrypoints.graphql_types import Types
 from rdf_persistence.api.entrypoints.graphql_where import Conditions
 
@@ -77,7 +78,10 @@ def build_schema(kit: "ServiceKit") -> GraphQLSchema:
             query[field] = GraphQLField(types.of_class(cls), args=by_iri)
     mutation = mutation_type(kit, types)
     schema = GraphQLSchema(
-        query=GraphQLObjectType("Query", query), mutation=mutation, types=types.objects
+        query=GraphQLObjectType("Query", query),
+        mutation=mutation,
+        subscription=subscription_type(types),
+        types=types.objects,
     )
     if faults := validate_schema(schema):
         raise ValueError("GraphQL refuses the schema: " + "; ".join(f.message for f in faults))

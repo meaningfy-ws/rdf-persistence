@@ -567,7 +567,7 @@ async def test_pages_share_the_reads_of_one_request() -> None:  # TC-2.4-6b
         (aliases(200), {}, "the query selects more than 200 fields"),
         (introspected(249), {}, "the introspection selects more than 250 fields"),
         ("mutation { x }", {}, "mutation"),  # TC-2.4-12
-        ("subscription { x }", {}, "subscription"),
+        ("subscription { x }", {}, "Subscription"),
         (  # TC-2.4-13
             "{ " + " ".join(f"p{n}: bookPage {{ total }}" for n in range(11)) + " }",
             {},
