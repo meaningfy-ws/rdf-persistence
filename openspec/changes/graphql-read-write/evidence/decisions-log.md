@@ -40,3 +40,6 @@
 2026-12-26 · D-39 · `.importlinter`: `graphql_mutations` joins `graphql_types` in both contracts of D-21 and takes the exception for the generated callers · it names the verified caller, as `graphql_calls` does; no layer rule changed
 2026-12-26 · D-40 · a class whose nearest served class is service-written gets no mutation, and the caller's access record is not read again after a write · REST refuses that write too; a request keeps one access record, as its reads do
 2026-12-26 · D-41 · tasks 2.8 and 2.9 were built by one builder and are one commit · both are the one `Mutation` type and share its scene in the tests
+2026-12-26 · D-42 · the tester's 2.5 found two counterexamples: the bound on a document counted the `@context` the service itself adds, fixed in `plain_body` for REST, MCP and the update; an integer of 10^21 blocks every later update, accepted because REST refuses its own read there too (#1285) · undo: revert the fix commit; it only accepts more documents
+2026-12-26 · D-43 · 2.11 attacks beside the fix of D-42, against D-36 · the fix does not touch what the attacks read
+2026-12-26 · D-44 · the parity row of a caller with a right on one book names every slot that caller may read, not every slot · naming a hidden slot is refused by D-8
