@@ -7,9 +7,9 @@ No HTTP here: the route checks the document, starts the feed and writes the wire
 from collections.abc import AsyncGenerator, AsyncIterator
 from contextlib import aclosing
 from inspect import isawaitable
-from typing import NamedTuple, cast
+from typing import cast
 
-from graphql import DocumentNode, ExecutionResult, GraphQLSchema
+from graphql import ExecutionResult
 from graphql import execute as run_document
 
 from rdf_persistence.access.adapters.generated.callers.rp_access_callers import (
@@ -17,22 +17,13 @@ from rdf_persistence.access.adapters.generated.callers.rp_access_callers import 
     VerifiedCaller,
 )
 from rdf_persistence.access.domain.generated.rp_access import Action
-from rdf_persistence.api.entrypoints.generated.rp_api_entrypoints import GraphqlRequest
-from rdf_persistence.api.entrypoints.graphql_calls import _RequestScope, _resolve
+from rdf_persistence.api.entrypoints.graphql_calls import Operation, _RequestScope, _resolve
 from rdf_persistence.api.entrypoints.graphql_subscription import activity_value
 from rdf_persistence.api.entrypoints.kit import ServiceKit
 from rdf_persistence.collaboration.services.referrer_naming import classes_by_iri
 from rdf_persistence.events.services.event_stream import MayRead, Signal
 from rdf_persistence.provenance.domain.generated.rp_provenance import Activity
 from rdf_persistence.provenance.services.visible_part import visible_part
-
-
-class Operation(NamedTuple):
-    """A subscription to run: its document, already checked against ``schema``, and its request."""
-
-    schema: GraphQLSchema
-    document: DocumentNode
-    request: GraphqlRequest
 
 
 def _readable_by(kit: ServiceKit, caller: VerifiedCaller, access: CallerAccess) -> MayRead:

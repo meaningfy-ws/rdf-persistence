@@ -6,26 +6,30 @@ exception's text leaves. ``graphql`` is an optional extra, imported only when th
 """
 
 import logging
+from collections.abc import Callable
+from datetime import datetime
 from functools import partial
 from http import HTTPMethod
 from typing import TYPE_CHECKING, Any
 
-from fastapi import APIRouter, Depends, Request
+from fastapi import APIRouter, Depends, Request, Response
 from fastapi.responses import JSONResponse
 
 from rdf_persistence.access.adapters.generated.callers.rp_access_callers import VerifiedCaller
 from rdf_persistence.api.entrypoints.generated.rp_api_entrypoints import GraphqlRequest
 from rdf_persistence.api.entrypoints.kit import ServiceKit
+from rdf_persistence.api.entrypoints.negotiation import LAST_EVENT_ID
 from rdf_persistence.api.entrypoints.problem_kinds import INTERNAL_ERROR, kind_of
 from rdf_persistence.api.entrypoints.problems import problem_for, problem_of
 from rdf_persistence.api.entrypoints.router import read_model
 from rdf_persistence.collaboration.services.referrer_naming import located
 from rdf_persistence.core.adapters.generated.rp_core_adapters import LogContext
 from rdf_persistence.core.adapters.telemetry import error_type, log_extra
-from rdf_persistence.core.domain.exceptions import PayloadTooLarge
+from rdf_persistence.core.domain.exceptions import NotAcceptable, PayloadTooLarge
+from rdf_persistence.persistence.services.session_scope import utc_now
 
 if TYPE_CHECKING:  # the library is an extra: its names are read by the type checker only
-    from graphql import GraphQLError
+    from graphql import ExecutionResult, GraphQLError
 
 GRAPHQL_ROUTE = "rp-graphql"  # under the toolkit's reserved prefix, as rp-sparql (D-15)
 MISSING_GRAPHQL = (
@@ -71,8 +75,23 @@ def _answered(kit: ServiceKit, error: "GraphQLError") -> dict[str, Any]:
     }
 
 
-def add_graphql_route(router: APIRouter, kit: ServiceKit) -> None:
+def _body(kit: ServiceKit, result: "ExecutionResult") -> dict[str, Any]:
+    body: dict[str, Any] = {}
+    if result.data is not None:  # every root field is nullable: no data means nothing ran
+        body["data"] = result.data
+    if result.errors:
+        body["errors"] = [_answered(kit, error) for error in result.errors]
+    return body
+
+
+def add_graphql_route(
+    router: APIRouter, kit: ServiceKit, *, clock: Callable[[], datetime] = utc_now
+) -> None:
     """Add the GraphQL route of a tenant to ``router`` when it is enabled; not in the OpenAPI document (D-5).
+
+    A request whose ``Accept`` ranks server-sent events first is answered with them; a subscription
+    only needs to name them. ``clock`` is where a subscription's "now" comes from, and its limits are
+    ``kit.toolkit.sse``.
 
     Raises:
         ImportError: The surface is on and the extra ``rdf-persistence[graphql]`` is not installed.
@@ -84,26 +103,36 @@ def add_graphql_route(router: APIRouter, kit: ServiceKit) -> None:
         import graphql  # noqa: F401 -- imported only to check the extra is installed
     except ImportError as error:
         raise ImportError(MISSING_GRAPHQL) from error
-    from rdf_persistence.api.entrypoints.graphql_calls import execute
+    from rdf_persistence.api.entrypoints.graphql_calls import Operation, execute
     from rdf_persistence.api.entrypoints.graphql_schema import build_schema
+    from rdf_persistence.api.entrypoints.graphql_sse import (
+        SSE,
+        EventWriter,
+        accepts_events,
+        takes_events,
+    )
 
+    events = EventWriter(kit, clock, partial(_body, kit))
     schema, settings = build_schema(kit), kit.toolkit.graphql
     # D-11: a write's document travels in ``variables``, so the body is bounded as REST's is
     writes = settings.allow_writes or settings.allow_deletes
     body_limit = kit.max_body_bytes if writes else settings.max_query_bytes
     as_caller = Depends(kit.gate.caller)
 
-    async def answer(t: str, request: Request, caller: VerifiedCaller = as_caller) -> JSONResponse:
+    async def answer(t: str, request: Request, caller: VerifiedCaller = as_caller) -> Response:
         asked = await read_model(request, GraphqlRequest, body_limit)
         if len(asked.query.encode()) > settings.max_query_bytes:
             raise PayloadTooLarge(f"a query holds at most {settings.max_query_bytes} bytes")
         result = await execute(kit, schema, caller, t, asked)
-        body: dict[str, Any] = {}
-        if result.data is not None:  # every root field is nullable: no data means nothing ran
-            body["data"] = result.data
-        if result.errors:
-            body["errors"] = [_answered(kit, error) for error in result.errors]
-        return JSONResponse(body, headers={"Cache-Control": "no-store"})
+        accept = request.headers.get("Accept")
+        if isinstance(result, Operation):
+            if not takes_events(accept):
+                raise NotAcceptable(f"a subscription is answered as {SSE}")
+            resumed = request.headers.get(LAST_EVENT_ID)
+            return await events.subscription(caller, t, result, resumed)
+        if accepts_events(accept):
+            return events.single(result)
+        return JSONResponse(_body(kit, result), headers={"Cache-Control": "no-store"})
 
     router.add_api_route(
         f"/{kit.settings.tenant_segment}/{{t}}/{GRAPHQL_ROUTE}",

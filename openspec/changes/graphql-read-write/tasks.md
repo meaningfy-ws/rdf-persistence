@@ -326,7 +326,7 @@ the release, the stage's entry under "Unreleased" of `CHANGELOG.md`, the PR.
     selection leaves the next.
   - Reuses: `_RequestScope`, `run_document` with the event as root value.
   - Done when: those pass.
-- [ ] 3.4 **Answer over SSE** · D-14 · DEC-7 · small 80 · after 3.3
+- [x] 3.4 **Answer over SSE** · D-14 · DEC-7 · small 80 · after 3.3
   - Files: `E/graphql_sse.py` (new), `E/graphql_routes.py`.
   - Steps: unit tests in `U/test_graphql_sse.py` (new): a query with the `Accept` is one `next` and
     one `complete`; a subscription without it is 406; a refused document is `next` with errors and
@@ -335,7 +335,7 @@ the release, the stage's entry under "Unreleased" of `CHANGELOG.md`, the PR.
     unchanged.
   - Reuses: `ServerSentEvent`, `EventSourceResponse`, as `E/sse.py`.
   - Done when: those pass.
-- [ ] 3.5 **How a stream ends and resumes** · D-14 · small 40 · after 3.4
+- [x] 3.5 **How a stream ends and resumes** · D-14 · small 40 · after 3.4
   - Files: `E/graphql_sse.py`, `E/graphql_routes.py`.
   - Steps: unit tests in `U/test_graphql_sse.py`, with the clock given
     (`add_graphql_route` gains `clock=utc_now`, as `add_events_route` has; the limits are

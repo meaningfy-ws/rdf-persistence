@@ -414,6 +414,7 @@ LAYOUT: tuple[Move, ...] = (
             "graphql_schema",  # gated-sparql-graphql D-7
             "graphql_calls",  # gated-sparql-graphql D-8
             "graphql_messages",  # graphql-read-write D-13
+            "graphql_sse",  # graphql-read-write D-14
             "graphql_routes",  # gated-sparql-graphql D-9
             "file_commit",  # file-routes-per-class D-8
             "kit_lookup",  # split-the-api-kit D-2
