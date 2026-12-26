@@ -328,7 +328,7 @@ async def test_a_page_item_s_version_is_its_document_s_though_written_since(
         heads = Session.heads
 
         async def written_first(self: Session, iris: Sequence[str]) -> list[AggregateHead]:
-            monkeypatch.setattr(Session, "heads", heads)
+            monkeypatch.setattr(Session, "heads", heads)  # X3: the write itself reads as usual
             answer = await scene.http.put(
                 scene.book,
                 json={**DUNE_BODY, "label": "new"},
