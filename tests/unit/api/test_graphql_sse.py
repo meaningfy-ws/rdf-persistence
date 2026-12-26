@@ -1,7 +1,7 @@
 """The GraphQL route over server-sent events: what it answers, and how a subscription ends (graphql-read-write D-14).
 
-The stream is read with the testkit's ``open_event_stream``, which only sends a ``GET``: ``posting``
-turns that request into the ``POST`` of a GraphQL document.
+The stream is read with the testkit's ``open_event_stream``, which only sends a ``GET``:
+``tests.events_follow.posting`` turns that request into the ``POST`` of a GraphQL document.
 """
 
 import asyncio
@@ -31,6 +31,7 @@ from tests.events_follow import (
     drained,
     events_of,
     listening,
+    posting,
     replace,
     reshape_grants,
 )
@@ -74,28 +75,6 @@ async def streams() -> AsyncIterator[set[asyncio.Task]]:
     for task in opened:
         task.cancel()
     await asyncio.gather(*opened, return_exceptions=True)
-
-
-def posting(app: Any, body: bytes, chunks: list[bytes]) -> Any:
-    """``app``, with the reader's ``GET`` sent on as a ``POST`` of ``body``; ``chunks`` keeps the raw answer."""
-
-    async def asgi(scope: Any, receive: Any, send: Any) -> None:
-        fed = False
-
-        async def received() -> Any:
-            nonlocal fed
-            message = await receive()
-            if not fed:
-                fed, message = True, {**message, "body": body}
-            return message
-
-        async def sending(message: Any) -> None:
-            chunks.append(message.get("body", b""))
-            await send(message)
-
-        await app({**scope, "method": "POST"}, received, sending)
-
-    return asgi
 
 
 def opening(
