@@ -20,7 +20,5 @@ D-5 architecture/modules/architecture/pages/decisions/index.adoc: the lines of A
 D-5 architecture/modules/architecture/pages/index.adoc: the GraphQL building block
 D-1 architecture/modules/architecture/examples/drivers.csv: DR-9, a row beside the present one
 
-D-7 one builder brief carries tasks 1.1 to 1.3: they are consecutive, small, and share the log and the
-decisions page. Undo: none needed.
-D-8 the branch is `feat/graphql-second-contract-1`, the name given with the delivery task, not
-`feature/graphql-second-contract`. Undo: rename the branch.
+2026-12-25 · D-7 · one builder brief carries tasks 1.1 to 1.3: they are consecutive, small, and share the log and the decisions page · undo: none needed
+2026-12-25 · D-8 · the branch is `feat/graphql-second-contract-1`, the name given with the delivery task, not `feature/graphql-second-contract` · undo: rename the branch
