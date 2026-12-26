@@ -7,7 +7,7 @@ from rdf_persistence.core.services.artifacts import COMPONENTS_FILE, SCHEMAS
 from rdf_persistence.schema.services.schema import SERVED_SCHEMAS, load_schema, metamodel_importmap
 from rdf_persistence.schema.services.schema_structure import apply_defaults
 from rdf_persistence_generation.components.forms import retargeted, trimmed, with_write_forms
-from rdf_persistence_generation.components.properties import JsonSchema
+from rdf_persistence_generation.components.properties import JsonSchema, typed_branches
 from rdf_persistence_generation.config import toolkit_roots
 from rdf_persistence_generation.exceptions import SchemaGenerationError
 from rdf_persistence_generation.generated.rp_generation import GeneratedFile
@@ -75,7 +75,7 @@ def render(schema_path: Path) -> list[GeneratedFile]:
     view = load_schema(schema_path)
     left_out = _left_out(schema_path)
     schemas = {
-        name: retargeted(trimmed(view, name, definition))
+        name: retargeted(typed_branches(trimmed(view, name, definition)))
         for name, definition in sorted(_generated(schema_path).items())
         if name not in left_out
     }

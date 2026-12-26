@@ -30,11 +30,9 @@ TIMEOUT = 110  # seconds, one npx or tsc call, under the 120 s test timeout
 KNOWN_DIFFERENCES: dict[str, str] = {}
 
 # Names checked one way, the LinkML type assignable to the component (DD-9, #1058): the model's value
-# is a valid body. An entry that is equal both ways is stale.
-ONE_WAY = {
-    "Grant": "the type bars the other branch's slot; the component's oneOf does not",
-    "GrantSet": "it holds Grant",
-}
+# is a valid body. An entry that is equal both ways is stale. Grant and GrantSet are equal both ways
+# since #1261: each oneOf branch of the component types the slot it names and bars the other.
+ONE_WAY: dict[str, str] = {}
 
 # One field per name left out of the comparison: the served OpenAPI narrows it to the schema's
 # extension component (rp-discussion), which the toolkit's own LinkML type cannot name (Any).
