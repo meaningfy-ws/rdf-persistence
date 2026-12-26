@@ -366,7 +366,7 @@ the release, the stage's entry under "Unreleased" of `CHANGELOG.md`, the PR.
 
 ## 4. Stage 4: a published contract. Releases `rp-graphql-schema` and the client how-to
 
-- [ ] 4.1 **`rp-graphql-schema`** · D-16 · DEC-8 · small 60
+- [x] 4.1 **`rp-graphql-schema`** · D-16 · DEC-8 · small 60
   - Files: `E/graphql_dump.py` (new), `pyproject.toml` (`[project.scripts]`).
   - Steps: unit tests in `U/test_graphql_dump.py` (new), in the form of `U/test_openapi_dump.py`: the
     printed file builds with `build_schema` of graphql-core and equals the served schema's print; with
