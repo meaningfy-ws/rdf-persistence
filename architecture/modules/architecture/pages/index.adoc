@@ -1,7 +1,7 @@
 = Architecture overview
 :description: What rdf-persistence commits to: the needs it serves, its components and building blocks, the decisions that shape them, its public API and its layers.
 :page-quadrant: explanation
-:page-checked: 2026-12-24
+:page-checked: 2026-12-25
 :page-aliases: ROOT:architecture/index.adoc
 
 _What does the toolkit commit to, and where is each part explained?_
@@ -358,9 +358,9 @@ and buckets, and the sweep inside a live tenant is the next building block (belo
 |Off by default; a checked subset over the graphs the caller may read. See xref:ROOT:howto/gated-sparql.adoc[Let an administrator query your data in SPARQL].
 |
 
-|GraphQL, read-only, over the same schema and context
+|GraphQL, the second API beside REST, over the same schema and context
 |built
-|The backup option C of xref:ROOT:architecture/api.adoc[API] (D-1), off by default. See xref:ROOT:howto/graphql.adoc[Read aggregates over GraphQL].
+|The endpoint is built, off by default; xref:ROOT:howto/graphql.adoc[Read aggregates over GraphQL] says what it serves today. xref:decisions/adr-020-graphql-second-contract.adoc[ADR-020] decides the contract: a full API beside REST.
 |N-9
 
 |Server-sent events

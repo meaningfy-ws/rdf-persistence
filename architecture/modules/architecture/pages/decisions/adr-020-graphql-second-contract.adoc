@@ -1,0 +1,63 @@
+= ADR-020: GraphQL is a full API beside REST
+:description: Why GraphQL is a full API for aggregates beside REST, of equal standing, and what that costs a client.
+:page-quadrant: explanation
+:page-checked: 2026-12-25
+
+Status: *Accepted* (owner, 2026-12-25). It narrows xref:decisions/adr-006-api-contract.adoc[ADR-006]: the
+REST half of that record stands. The change `graphql-read-write` builds this contract, and the contract is
+complete when that change is archived. What the endpoint serves today is in
+xref:ROOT:howto/graphql.adoc[Read aggregates over GraphQL].
+
+== Context
+
+xref:decisions/adr-006-api-contract.adoc[ADR-006] kept GraphQL as a backup for deep nested reads. The owner
+now asks for "a serious second" API next to REST. The driver is N-9.
+
+== Decision
+
+GraphQL is a full API for aggregates, of equal standing with REST. The contract covers reads, writes,
+subscriptions and a published schema. A deployment switches it on; it is off by default. REST does not
+change.
+
+== Consequences
+
+[cols="1,1",options="header"]
+|===
+|What the contract decides |Its cost
+
+|The contract lets an update change only the fields the client names
+|It differs from REST, which replaces the whole document
+
+|The contract reports a refused write in the `errors` list, with REST's problem document
+|A generated client gets no typed refusal
+
+|The contract keeps one request inside one tenant
+|A client that needs two tenants sends two requests
+
+|The contract leaves out GraphQL-LD
+|A client that thinks in RDF terms uses the gated SPARQL endpoint
+|===
+
+The contract meets N-9 in three ways:
+
+* it is published as a schema;
+* it reports a refusal as REST's problem document in `errors`;
+* it requires the version the client read for update, delete and move.
+
+== Alternatives weighed
+
+GraphQL stays a read-only backup::
+Not taken: a client would need REST for every write.
+
+GraphQL replaces REST::
+Not taken: it would lose the `ETag`, the status codes and the RDF representations, and nobody asked
+for it.
+
+== Confirmation
+
+The owner's reading confirms the decision. The parity table that `graphql-read-write` names as its success
+measure confirms the contract.
+
+== Sources
+
+`graphql-second-contract` DEC-1; `graphql-read-write` DEC-2, DEC-4 and DEC-10; log row D-1.

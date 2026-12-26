@@ -9,7 +9,9 @@ xref:ROOT:architecture/open-decisions.adoc[decision log of 2026-11-05], row D-1.
 xref:decisions/adr-005-representations.adoc[ADR-005]: the representations grew from three to seven. Since
 then, the change `graphql-read-api` (archived 2026-12-05) has built option C, the backup this record
 names, as a read-only GraphQL surface, off by default. See xref:ROOT:howto/graphql.adoc[Read aggregates
-over GraphQL].
+over GraphQL]. Narrowed again by
+xref:decisions/adr-020-graphql-second-contract.adoc[ADR-020]: GraphQL is no longer the backup but a full API
+beside REST.
 
 == Context
 
