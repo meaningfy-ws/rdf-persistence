@@ -234,6 +234,10 @@ tests/feature/test_graphql_parity.py::test_the_same_reads,scenario,rp-graphql-su
 tests/feature/test_graphql_parity.py::test_the_same_reads,scenario,rp-graphql-surface,GraphQL reads pass the same access check as the HTTP API,the same books as the HTTP API,high,marker
 tests/feature/test_graphql_parity.py::test_the_same_refused_reads,scenario,rp-graphql-surface,A GraphQL endpoint serves the schema's aggregates,a condition the listing refuses,high,marker
 tests/feature/test_graphql_parity.py::test_the_same_refused_reads,scenario,rp-graphql-surface,GraphQL reads pass the same access check as the HTTP API,a prohibited book,high,marker
+tests/feature/test_graphql_parity.py::test_the_same_refused_writes,scenario,rp-graphql-surface,A refused mutation carries the HTTP API's problem,a refusal is the HTTP API's refusal,high,marker
+tests/feature/test_graphql_parity.py::test_the_same_refused_writes,scenario,rp-graphql-surface,GraphQL writes aggregates as the HTTP API does,a caller with a right on one book only,high,marker
+tests/feature/test_graphql_parity.py::test_the_same_writes,scenario,rp-graphql-surface,GraphQL writes aggregates as the HTTP API does,a caller with a right on one book only,high,marker
+tests/feature/test_graphql_parity.py::test_the_same_writes,scenario,rp-graphql-surface,GraphQL writes aggregates as the HTTP API does,a write is the HTTP API's write,high,marker
 tests/feature/test_graphql_read.py::test_a_filter_value_that_tries_an_injection,scenario,rp-graphql-surface,GraphQL bounds what a request costs,a filter value that tries an injection,high,marker
 tests/feature/test_graphql_read.py::test_a_hidden_reference,scenario,rp-graphql-surface,GraphQL reads pass the same access check as the HTTP API,a hidden reference,high,marker
 tests/feature/test_graphql_read.py::test_a_hidden_tenant,scenario,rp-graphql-surface,GraphQL reads pass the same access check as the HTTP API,a hidden tenant,high,marker
@@ -1925,6 +1929,10 @@ tests/integration/api/test_graphql_parity_fuseki.py::test_the_same_reads,scenari
 tests/integration/api/test_graphql_parity_fuseki.py::test_the_same_reads,scenario,rp-graphql-surface,GraphQL reads pass the same access check as the HTTP API,the same books as the HTTP API,high,marker
 tests/integration/api/test_graphql_parity_fuseki.py::test_the_same_refused_reads,scenario,rp-graphql-surface,A GraphQL endpoint serves the schema's aggregates,a condition the listing refuses,high,marker
 tests/integration/api/test_graphql_parity_fuseki.py::test_the_same_refused_reads,scenario,rp-graphql-surface,GraphQL reads pass the same access check as the HTTP API,a prohibited book,high,marker
+tests/integration/api/test_graphql_parity_fuseki.py::test_the_same_refused_writes,scenario,rp-graphql-surface,A refused mutation carries the HTTP API's problem,a refusal is the HTTP API's refusal,high,marker
+tests/integration/api/test_graphql_parity_fuseki.py::test_the_same_refused_writes,scenario,rp-graphql-surface,GraphQL writes aggregates as the HTTP API does,a caller with a right on one book only,high,marker
+tests/integration/api/test_graphql_parity_fuseki.py::test_the_same_writes,scenario,rp-graphql-surface,GraphQL writes aggregates as the HTTP API does,a caller with a right on one book only,high,marker
+tests/integration/api/test_graphql_parity_fuseki.py::test_the_same_writes,scenario,rp-graphql-surface,GraphQL writes aggregates as the HTTP API does,a write is the HTTP API's write,high,marker
 tests/integration/api/test_kit_lookup.py::test_a_book_and_a_term_are_found_with_their_labels_as_a_summary_shows_them,scenario,rp-catalogue,Lookup finds aggregates across types by text,every label value in the item,high,marker
 tests/integration/api/test_listing.py::test_a_book_matching_in_both_slots_is_listed_and_counted_once_against_fuseki,scenario,rp-service-api,A listing matches a text in any of several string slots,a match in both slots counts once,high,marker
 tests/integration/api/test_listing.py::test_a_book_with_two_matching_values_is_listed_once_so_the_page_after_the_matches_is_empty,scenario,rp-service-api,Listings filter by a case-insensitive substring,an item matching on several values is listed once,high,marker
