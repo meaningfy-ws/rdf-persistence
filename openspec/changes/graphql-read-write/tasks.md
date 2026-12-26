@@ -211,7 +211,7 @@ the release, the stage's entry under "Unreleased" of `CHANGELOG.md`, the PR.
   - Reuses: `replace_class`, `transformed`, `replace_triples`, `replacement`, `require_references`.
   - Keep: `replace`, `write_all`; `U/test_aggregates_completed.py` untouched and green; under 300 lines.
   - Done when: those pass.
-- [ ] 2.5 **Attack the update (tester)** · D-8 · INV-4 · INV-5 · RISK-2 · right after 2.4
+- [x] 2.5 **Attack the update (tester)** · D-8 · INV-4 · INV-5 · RISK-2 · right after 2.4
   - Files: `U/test_aggregates_update_attacks.py` (new).
   - Steps: a property over generated library bodies: an update that names nothing leaves the
     statements as they were, but for version and bookkeeping; one that names a subset equals a
