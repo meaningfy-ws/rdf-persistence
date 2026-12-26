@@ -95,6 +95,15 @@ class PlainBodies:
             return dict(self._doubles._double_values(body, cls.name))
         return self._plain_document(body, cls)
 
+    def typed_document(self, body: dict[str, Any], cls: ClassDefinition) -> dict[str, Any]:
+        """A plain JSON ``body``, partial or whole, as the JSON-LD document a JSON request is read as.
+
+        Raises:
+            InvalidBody: A key is no slot of the class or names an ``internal`` one, or a value or
+                type is one a plain JSON body cannot have.
+        """
+        return self._plain_document(body, cls)
+
     def _plain_document(self, body: dict[str, Any], cls: ClassDefinition) -> dict[str, Any]:
         """A plain JSON ``body`` as a JSON-LD document: typed by the schema, read with the generated context."""
         body = {

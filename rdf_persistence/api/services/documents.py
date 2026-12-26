@@ -143,6 +143,10 @@ class Documents:
         """The JSON object ``data`` holds, within the bound on objects and values."""
         return self._plain.plain_body(data)
 
+    def typed_document(self, body: dict[str, Any], cls: ClassDefinition) -> dict[str, Any]:
+        """A plain JSON ``body``, partial or whole, as the JSON-LD document a JSON request is read as."""
+        return self._plain.typed_document(body, cls)
+
     def expand(self, body: dict[str, Any], cls: ClassDefinition) -> Graph:
         """The triples of a plain JSON ``body`` of class ``cls``, as the router reads a JSON request."""
         return self._plain.expand(body, cls)

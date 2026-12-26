@@ -189,7 +189,7 @@ the release, the stage's entry under "Unreleased" of `CHANGELOG.md`, the PR.
     as before.
   - Reuses: `documents.rendered_class` on the stored types.
   - Done when: those pass.
-- [ ] 2.3 **Merge a partial body** · D-8 · DEC-2 · small 60
+- [x] 2.3 **Merge a partial body** · D-8 · DEC-2 · small 60
   - Files: `S/body_merge.py` (new), `S/plain_bodies.py` (a public name for typing a partial body),
     `S/documents.py` (that name on `Documents`, since `_plain` is private).
   - Steps: unit tests in `U/test_body_merge.py` (new): `merged(visible, patch, kind)` sets a named key,

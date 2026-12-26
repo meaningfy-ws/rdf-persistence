@@ -2773,6 +2773,13 @@ tests/unit/api/test_behaviour_routes.py::test_the_body_holds_exactly_the_keys_th
 tests/unit/api/test_behaviour_routes.py::test_the_openapi_document_describes_both_without_security,requirement,rp-service-api,The behaviour data is published,,high,marker
 tests/unit/api/test_behaviour_routes.py::test_the_shapes_are_served_as_turtle_without_a_token,scenario,rp-service-api,The behaviour data is published,the shapes are read,high,marker
 tests/unit/api/test_behaviour_routes.py::test_the_workflows_are_served_with_the_classes_that_follow_them,scenario,rp-service-api,The behaviour data is published,the workflows are read,high,marker
+tests/unit/api/test_body_merge.py::test_a_decimal_not_named_keeps_its_datatype,scenario,rp-graphql-surface,An update changes only what it names,only the title changes,high,marker
+tests/unit/api/test_body_merge.py::test_a_named_key_is_merged,scenario,rp-graphql-surface,An update changes only what it names,only the title changes,high,marker
+tests/unit/api/test_body_merge.py::test_a_part_is_taken_as_named,scenario,rp-graphql-surface,An update changes only what it names,only the title changes,high,marker
+tests/unit/api/test_body_merge.py::test_a_patch_is_refused_as_rest_refuses_it,scenario,rp-graphql-surface,An update changes only what it names,only the title changes,high,marker
+tests/unit/api/test_body_merge.py::test_the_identifier_is_judged_by_the_parse,scenario,rp-graphql-surface,An update changes only what it names,only the title changes,high,marker
+tests/unit/api/test_body_merge.py::test_the_keys_not_named_stay_byte_for_byte,scenario,rp-graphql-surface,An update changes only what it names,only the title changes,high,marker
+tests/unit/api/test_body_merge.py::test_the_merged_document_parses_to_the_edited_aggregate,scenario,rp-graphql-surface,An update changes only what it names,only the title changes,high,marker
 tests/unit/api/test_caller_session.py::test_tc242_a_caller_session_finds_what_the_caller_may_read,requirement,rp-access,Access is checked below every surface,,high,marker
 tests/unit/api/test_caller_session.py::test_tc242_a_caller_session_refuses_the_read_of_the_hidden_book,requirement,rp-access,Access is checked below every surface,,high,marker
 tests/unit/api/test_caller_session.py::test_tc243_an_agent_that_may_only_annotate_comments_but_cannot_replace,requirement,rp-access,Access is checked below every surface,,high,marker
