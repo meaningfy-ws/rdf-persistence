@@ -1018,6 +1018,35 @@ def test_rp_derived_names_slots_a_client_written_root_lets_the_service_fill(
     )
 
 
+@pytest.mark.spec("rp-graphql-surface", "The model can state a GraphQL name")
+@pytest.mark.parametrize(
+    ("old", "tag", "element"),
+    [
+        (BOOK_PATH, "      rp_graphql_name: {}\n", "Book"),
+        (INTERNAL_ISBN, "    annotations:\n      rp_graphql_name: {}\n", "isbn"),
+    ],
+    ids=["class", "slot"],
+)
+@pytest.mark.parametrize(
+    ("value", "refused"),
+    [("myName", False), ("_id2", False), ("my-name", True), ("__type", True), ("2nd", True)],
+)
+def test_the_value_of_rp_graphql_name_is_a_name_graphql_can_carry(
+    break_toy: Breaker, old: str, tag: str, element: str, value: str, refused: bool
+) -> None:
+    """graphql-read-write D-1: a stated name is a GraphQL name, and not one introspection reserves."""
+    problems = _planted(break_toy, "books.yaml", old, old + tag.format(value))
+    if not refused:
+        assert problems == [], f"{value!r} is a GraphQL name: {problems}"
+        return
+    assert len(problems) == 1, f"one problem for {value!r}: {problems}"
+    for part in (
+        f"[{HardRule.ANNOTATION.value}] {element}: ",
+        f"rp_graphql_name: {value!r} does not match (?!__)[_A-Za-z][_0-9A-Za-z]*",
+    ):
+        assert part in problems[0], f"{part!r} missing from {problems[0]!r}"
+
+
 @pytest.mark.spec(
     "rp-metamodel",
     "The metamodel declares the file-class tags",

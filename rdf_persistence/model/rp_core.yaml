@@ -505,6 +505,12 @@ enums:
           Class annotation, the name of a toolkit class: this class is the declared extension of the
           toolkit class named.
         meaning: rp:AnnotationExtends
+      rp_graphql_name:
+        title: GraphQL name
+        description: >-
+          Class annotation, also a slot annotation: the name GraphQL serves the class or the slot
+          under. It is a GraphQL name and does not start with two underscores.
+        meaning: rp:AnnotationGraphqlName
       media_type:
         title: Media type
         description: >-
