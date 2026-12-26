@@ -3,6 +3,8 @@
 TC-2.2-4 (no ``mcp`` import) is held by the ``mcp-only-in-mcp-modules`` import contract.
 """
 
+from typing import Any
+
 import pytest
 
 from rdf_persistence.access.adapters.generated.callers.rp_access_callers import VerifiedCaller
@@ -13,13 +15,21 @@ from rdf_persistence.api.entrypoints.generated.rp_api_entrypoints import (
     ReadArguments,
 )
 from rdf_persistence.api.entrypoints.mcp_calls import list_aggregates, read_aggregate
-from rdf_persistence.api.entrypoints.surface_reads import page_in, read_in
+from rdf_persistence.api.entrypoints.surface_reads import page_in, read_in, read_many_in
 from rdf_persistence.core.domain.exceptions import NotFound
+from rdf_persistence.persistence.services.generated.rp_persistence_services import Page
+from tests.scene import Scene
 from tests.toy_mcp import MCP_AGENT, mcp_scene
-from tests.toy_service import ADA, DUNE_BODY, principal_of
+from tests.toy_service import ADA, DUNE_BODY, body_of, nesting_shelf, principal_of
+from tests.unit.api.subclass_issue import store
 
 pytestmark = pytest.mark.spec(
     "rp-graphql-surface", "GraphQL reads pass the same access check as the HTTP API"
+)
+PAGES = pytest.mark.spec(
+    "rp-graphql-surface",
+    "A read-only GraphQL endpoint serves the schema's aggregates",
+    "a page with filters",
 )
 
 ADAS_ASSISTANT = VerifiedCaller(principal=principal_of(ADA), agent=MCP_AGENT, global_roles=None)
@@ -68,8 +78,88 @@ async def test_page_in_answers_what_list_aggregates_answers() -> None:  # TC-2.2
             }
         )
         expected = await list_aggregates(kit, ADAS_ASSISTANT, arguments)
-        assert page == expected, "one page for both surfaces"
-        assert (len(page.items or []), page.total) == (2, 3), "filtered, then limited"
+        assert page.model_dump(exclude={"next_cursor"}) == expected.model_dump(), (
+            "one page for both surfaces, and MCP's has no cursor"
+        )
+        assert (len(page.items), page.total) == (2, 3), "filtered, then limited"
+
+
+async def made(scene: Scene, path: str, body: dict[str, Any]) -> str:
+    """The IRI of an aggregate ada makes under ``path``."""
+    answer = await scene.http.post(f"{scene.tenant}/{path}", json=body, headers=scene.headers(ADA))
+    assert answer.status_code == 201, answer.text
+    return answer.json()["id"]
+
+
+async def book_page(scene: Scene, pairs: list[tuple[str, str]], **options: bool) -> Page:
+    """``page_in`` of the books for ada, as a query surface calls it."""
+    kit = scene.service.kit
+    access = await kit.gate.tenant_access(
+        ADAS_ASSISTANT, scene.tenant_iri.rsplit("/", 1)[-1], Action.READ
+    )
+    cls = kit.documents.aggregates["books"]
+    return await page_in(kit, ADAS_ASSISTANT, access, cls, pairs, **options)
+
+
+async def rest_page(scene: Scene, pairs: list[tuple[str, str]]) -> dict[str, Any]:
+    answer = await scene.http.get(f"{scene.tenant}/books", params=pairs, headers=scene.headers(ADA))
+    assert answer.status_code == 200, answer.text
+    return answer.json()
+
+
+@PAGES
+async def test_page_in_reads_the_membership_only_when_held_is_asked() -> None:  # D-5
+    async with mcp_scene() as scene:
+        inner = await made(scene, "books", {**DUNE_BODY, "label": "inner"})
+        below = await made(scene, "shelves", body_of(nesting_shelf("below", [inner])))
+        shelf = await made(scene, "shelves", body_of(nesting_shelf("above", [below])))
+        pairs = [("held_by", shelf), ("deep", "true")]
+        page = await book_page(scene, pairs, held=True)
+        assert [item["label"] for item in page.items] == ["inner"], "the sub-shelf's book alone"
+        assert page.model_dump(exclude_none=True) == await rest_page(scene, pairs), "REST's page"
+        unread = await book_page(scene, pairs)
+        assert unread.total == 2, "without held the filter is not read, as MCP answers today"
+
+
+@PAGES
+async def test_page_in_takes_a_cursor_and_answers_the_next() -> None:  # D-5
+    async with mcp_scene() as scene:
+        for label in ("one", "two", "three", "four"):
+            await made(scene, "books", {**DUNE_BODY, "label": label})
+        first = await book_page(scene, [("limit", "2")])
+        assert first.next_cursor is not None, "three books follow"
+        pairs = [("limit", "2"), ("cursor", first.next_cursor)]
+        second = await book_page(scene, pairs)
+        assert second.model_dump(exclude_none=True) == await rest_page(scene, pairs), "REST's page"
+        seen = [item["id"] for item in [*first.items, *second.items]]
+        assert len(set(seen)) == 4, "the second page starts after the first"
+
+
+@pytest.mark.spec(
+    "rp-graphql-surface", "A read-only GraphQL endpoint serves the schema's aggregates"
+)
+async def test_read_many_in_renders_a_subclass_without_a_path_as_itself() -> None:  # INV-1
+    async with mcp_scene() as scene:
+        kit = scene.service.kit
+        body = {"label": "Winter", "description": "Described.", "theme": "snow"}
+        issue = await store(scene, "SpecialIssue", body)
+        access = await kit.gate.check(ADAS_ASSISTANT, scene.tenant_iri, issue.iri, Action.READ)
+        async with kit.checked_session(ADAS_ASSISTANT, access) as session:
+            found = await read_many_in(kit, session, ADAS_ASSISTANT, access, [issue.iri])
+        read = found[issue.iri]
+        assert isinstance(read, AggregateRead), read
+        assert read.class_name == "SpecialIssue", "the class it is stored as, not the one served"
+        assert read.document == (await issue.read()).json(), "REST's document, theme included"
+        assert read.document["theme"] == "snow"
+
+
+async def test_read_in_renders_a_subclass_as_the_served_class() -> None:  # no MCP body changes
+    async with mcp_scene() as scene:
+        body = {"label": "Winter", "description": "Described.", "theme": "snow"}
+        issue = await store(scene, "SpecialIssue", body)
+        read = await read_as_ada(scene, issue.iri)
+        assert read.class_name == "Magazine", "the served class, as MCP names it"
+        assert read.document == (await issue.read()).json(), "the family's frame shows the theme"
 
 
 async def test_read_in_does_not_find_the_tenant_root() -> None:  # TC-2.2-3

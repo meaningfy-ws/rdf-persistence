@@ -2,7 +2,7 @@
 
 import time
 import traceback
-from collections.abc import AsyncIterator, Mapping
+from collections.abc import AsyncIterator, Mapping, Sequence
 from contextlib import asynccontextmanager
 from types import SimpleNamespace
 from typing import Any, cast
@@ -23,7 +23,9 @@ from rdf_persistence.api.entrypoints.graphql_schema import build_schema
 from rdf_persistence.api.entrypoints.problem_kinds import kind_of
 from rdf_persistence.core.domain.exceptions import BadQuery, Forbidden, NotFound, QueryRefused
 from rdf_persistence.iris.domain.layout import graph_iri
+from rdf_persistence.persistence.services.generated.rp_persistence_services import AggregateHead
 from rdf_persistence.persistence.services.list_request import PAGE
+from rdf_persistence.persistence.services.session import Session
 from tests.scene import Scene, ban_reading
 from tests.toy_service import ADA, DUNE_BODY, ToyService, principal_of
 
@@ -219,6 +221,28 @@ async def test_references_of_a_page_are_read_together() -> None:  # 1251
             found = {i["label"]: i["written_by"]["label"] for i in result.data["bookPage"]["items"]}
             assert found == {f"set {count}.{n}": f"author {count}.{n}" for n in range(count)}
         assert sent[0] == sent[1], f"as many queries for 6 references as for 2: {sent}"
+
+
+@pytest.mark.spec(
+    "rp-graphql-surface", "A read-only GraphQL endpoint serves the schema's aggregates"
+)
+async def test_a_page_leaves_out_an_item_deleted_before_its_version_is_read(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:  # INV-3
+    async with library() as scene:
+        gone, kept = await book(scene, "gone"), await book(scene, "kept")
+        heads = Session.heads
+
+        async def without_gone(self: Session, iris: Sequence[str]) -> list[AggregateHead]:
+            return [head for head in await heads(self, iris) if head.head_iri != gone]
+
+        monkeypatch.setattr(Session, "heads", without_gone)
+        result = await ask(scene, "{ bookPage { total items { id } } }")
+        assert result.data is not None, result.errors
+        page = result.data["bookPage"]
+        assert page is not None, result.errors
+        assert {item["id"] for item in page["items"]} == {scene.book_iri, kept}, "the other two"
+        assert (len(page["items"]), page["total"]) == (2, 3), "the listing's total stands"
 
 
 async def test_one_aggregate_that_cannot_be_rendered_fails_alone(

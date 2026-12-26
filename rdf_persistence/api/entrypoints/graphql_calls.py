@@ -140,9 +140,11 @@ class _RequestScope:
         async with self._lock:
             if (left := self._max - self._reads) <= 0:
                 raise self._refusal()
-            pairs += [(LIMIT, str(min(limit, left))), (OFFSET, str(offset or 0))]
-            page = await page_in(self._kit, self._caller, self._access, cls, pairs)
-            items = await self._kept(page.items or [])
+            pairs.append((LIMIT, str(min(limit, left))))
+            if offset is not None:
+                pairs.append((OFFSET, str(offset)))
+            page = await page_in(self._kit, self._caller, self._access, cls, pairs, held=True)
+            items = await self._kept(page.items)
         return {"items": items, "total": page.total, "limit": page.limit, "offset": page.offset}
 
     async def _kept(self, items: list[Any]) -> list[dict[str, Any]]:
@@ -152,10 +154,11 @@ class _RequestScope:
         heads = {head.head_iri: head for head in await self._session.heads(iris)}
         kept = []
         for iri, item in zip(iris, items, strict=True):
-            head = heads[iri]
-            served = self._kit.documents.served_class(head.head_types)
+            if (head := heads.get(iri)) is None:
+                continue  # deleted since the listing read it (INV-3)
+            cls = self._kit.documents.rendered_class(head.head_types)
             document = {**item, "version": head.head_version}
-            self._cache[iri] = str(served.name), document
+            self._cache[iri] = str(cls.name), document
             kept.append(document)
         return kept
 

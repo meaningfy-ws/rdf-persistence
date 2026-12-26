@@ -116,7 +116,8 @@ async def list_aggregates(
     cls = classes[arguments.class_name]
     params = _query_params(kit, arguments)
     access = await kit.gate.tenant_access(caller, arguments.tenant, Action.READ)
-    return await page_in(kit, caller, access, cls, params)
+    page = await page_in(kit, caller, access, cls, params)
+    return AggregatePage(items=page.items, total=page.total, limit=page.limit, offset=page.offset)
 
 
 async def lookup(kit: ServiceKit, caller: VerifiedCaller, arguments: LookupArguments) -> LookupPage:

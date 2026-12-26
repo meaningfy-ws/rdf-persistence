@@ -9,6 +9,7 @@ from collections.abc import Sequence
 from typing import Protocol
 
 from linkml_runtime.linkml_model.meta import ClassDefinition
+from rdflib import RDF, URIRef
 
 from rdf_persistence.access.adapters.generated.callers.rp_access_callers import (
     CallerAccess,
@@ -16,15 +17,14 @@ from rdf_persistence.access.adapters.generated.callers.rp_access_callers import 
 )
 from rdf_persistence.access.domain.generated.rp_access import Action
 from rdf_persistence.api.entrypoints.document_api import DocumentApi
-from rdf_persistence.api.entrypoints.generated.rp_api_entrypoints import (
-    AggregatePage,
-    AggregateRead,
-)
+from rdf_persistence.api.entrypoints.generated.rp_api_entrypoints import AggregateRead
 from rdf_persistence.api.entrypoints.kit import ServiceKit
+from rdf_persistence.api.entrypoints.listing_membership import held_plan
 from rdf_persistence.api.entrypoints.router import HeadReader, class_of_head, served_class_of
 from rdf_persistence.core.domain.exceptions import PersistenceError
 from rdf_persistence.core.domain.media import JSON
 from rdf_persistence.persistence.services.aggregate_reads import Stored
+from rdf_persistence.persistence.services.generated.rp_persistence_services import Page
 from rdf_persistence.persistence.services.list_parameters import http_list_request
 
 
@@ -66,6 +66,9 @@ async def read_many_in(
 ) -> dict[str, AggregateRead | Exception]:
     """What ``read_in`` answers or raises for each of ``iris``, in two queries for all of them.
 
+    Each is rendered and named as the class it is stored as, as REST does; ``read_in`` takes the
+    served class (graphql-read-write D-3).
+
     Raises:
         StoreUnavailable: The store did not answer.
     """
@@ -78,7 +81,9 @@ async def read_many_in(
             found[iri] = stored
             continue
         try:
-            cls = class_of_head(kit, heads.get(iri), iri)
+            served = class_of_head(kit, heads.get(iri), iri)
+            types = map(str, stored[0].objects(URIRef(iri), RDF.type))
+            cls = kit.documents.rendered_class(types, served)
             actions = kit.policy.allowed_actions(caller, access, iri)
             found[iri] = await _read_of(kit, iri, stored, cls, actions)
         except Exception as error:  # noqa: BLE001 -- one bad aggregate does not fail the others
@@ -100,24 +105,30 @@ async def _read_of(
     )
 
 
-async def page_in(
+async def page_in(  # noqa: PLR0913 -- the kit, the caller and its access, the class, what was asked, membership
     kit: ServiceKit,
     caller: VerifiedCaller,
     access: CallerAccess,
     cls: ClassDefinition,
     pairs: list[tuple[str, str]],
-) -> AggregatePage:
+    *,
+    held: bool = False,
+) -> Page:
     """One page of the aggregates of ``cls``, as ``DocumentApi.listing`` pages its JSON body.
 
-    ``pairs`` are REST's query string, ``limit`` and ``offset`` among them (absent: the listing's
-    defaults). The plan leaves out the graphs the policy hides from the caller, before paging.
+    ``pairs`` are REST's query string, ``limit``, ``offset`` and ``cursor`` among them (absent: the
+    listing's defaults). The plan leaves out the graphs the policy hides from the caller, before
+    paging. ``held_by`` and ``not_held_by`` filter only with ``held``; without it they are not read.
 
     Raises:
         BadQuery: REST would refuse the query.
+        NotFound: ``held``, and a collection is not visible to the caller.
+        Forbidden: ``held``, and the caller may not read a collection.
     """
     expand = kit.documents.expand_iri
     asked = http_list_request(pairs, expand)
     hidden = kit.policy.visible_graphs(caller, access).hidden or []
     plan = kit.listings.plan(cls, asked, hidden, expand_iri=expand)
-    page = await DocumentApi(kit, cls).json_page(caller, access, plan, None, JSON)
-    return AggregatePage(items=page.items, total=page.total, limit=page.limit, offset=page.offset)
+    if held:
+        plan = await held_plan(kit, caller, access, plan)
+    return await DocumentApi(kit, cls).json_page(caller, access, plan, asked.cursor, JSON)
