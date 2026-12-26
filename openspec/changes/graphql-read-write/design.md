@@ -195,7 +195,7 @@ written class has no mutation, its move included; that move stays on REST and MC
 `<K>Input` and `<K>Patch` have one field per slot of `K` that is `is_client_written`, not the
 identifier and not `is_bookkeeping`: the properties of the class's REST write form (`BookWrite` in
 the OpenAPI document) that are not `readOnly`, less `type`. They are typed as the read scalar. A reference is `ID`. In `Input` a required slot is non-null, except a derived slot
-(`derived_slots`), which a transformer may fill; in `Patch` every field is nullable. An owned part is
+(`derived_slots`), which a transformer may fill, and the label of an unlabelled class; in `Patch` every field is nullable. An owned part is
 `<P>Input` with an optional `id`, which names a stored part, as in a REST body. A part slot with
 several concrete members is `<Range>OneOf`, an input object with `@oneOf` and one field per member;
 the translation writes the member's `type` into the body. Because: it is typed, standard, and

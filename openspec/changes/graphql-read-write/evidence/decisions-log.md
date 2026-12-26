@@ -34,3 +34,6 @@
 2026-12-26 · D-33 · `.importlinter`: `surface_writes` joins the query surfaces' contract, with the one exception for the access layer's generated models that `surface_reads` has; `tests/unit/api/test_mcp_reach.py` reads `surface_writes` too · the write bodies moved there (D-7); nothing is weakened
 2026-12-26 · D-34 · `merged` takes `documents` as its first argument, unlike task 2.3 · it types the patch through `Documents`, which a free function has to be given
 2026-12-26 · D-35 · the branch of stage 2 is `feat/graphql-read-write-stage-2`, not the EPIC's `feature/graphql-read-write` · the coordinating session named it
+2026-12-26 · D-36 · tasks 2.5b and 2.7 are built beside the tester's 2.5, not after it · neither edits what the tester attacks; a counterexample is still fixed before 2.8 starts
+2026-12-26 · D-37 · `tests/unit/testkit/test_model_guard.py`: `Written` joins `HAND_WRITTEN` · it holds a `ClassDefinition` and an rdflib graph, which LinkML cannot express, as `Planned` does
+2026-12-26 · D-38 · `.importlinter`: `graphql_inputs` joins `graphql_types` in both contracts of D-21; in an input the label of an unlabelled class is optional, as in REST's write form, which D-10 did not say · no layer rule changed
