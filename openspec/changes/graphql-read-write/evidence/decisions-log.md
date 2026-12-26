@@ -49,3 +49,5 @@
 2026-12-26 · D-48 · review findings rejected under the floor, for follow-up issue #1285: correctness 3; design 1 to 10, without the part of 10 that D-46 settles; cold reader 4 and 9 · none is Critical
 2026-12-26 · D-49 · the stage notes are kept on the task of the dispatch, not on the bot item · the item takes notes from its bot only
 2026-12-26 · D-50 · replacing a list without a reference the caller may not read removes it, with no refusal; the how-to says so and names the way out · a list is replaced whole (D-8), and the HTTP API shows the IRI · undo: refuse a `set` of a list that holds a hidden item
+2026-12-26 · D-51 · test moved: `test_every_query_of_the_docs_runs` of `tests/unit/api/test_graphql_route.py` is now `test_every_request_of_the_docs_runs` of `tests/unit/api/test_graphql_page.py` · it runs the page's mutations as well as its queries; nothing is weakened
+2026-12-26 · D-52 · the stage check's three unmet items, fixed once: D-51, and two proofs of task 2.5, the language tag a write transformer loses and the property over a stored multivalued reference and state · tests and records only
