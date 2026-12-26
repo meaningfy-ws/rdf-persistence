@@ -362,7 +362,7 @@ the release, the stage's entry under "Unreleased" of `CHANGELOG.md`, the PR.
   - Steps: follow changes with `curl -N`, the message, the end of a stream, resume and `reset`, the
     six connections, the cost per message.
   - Done when: the page's request runs in a test; `make check-docs` passes.
-- [ ] 3.9 **Close stage 3 (lead)** · DEC-7 · the stage close above.
+- [x] 3.9 **Close stage 3 (lead)** · DEC-7 · the stage close above.
 
 ## 4. Stage 4: a published contract. Releases `rp-graphql-schema` and the client how-to
 
