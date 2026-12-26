@@ -264,7 +264,7 @@ the release, the stage's entry under "Unreleased" of `CHANGELOG.md`, the PR.
     `move`; a delete answers the id; in-use names the readable referrers as REST does.
   - Reuses: `move_aggregate`, `delete_aggregate`.
   - Done when: those pass.
-- [ ] 2.10 **A body as large as REST's** · D-11 · small 12 · after 2.6
+- [x] 2.10 **A body as large as REST's** · D-11 · small 12 · after 2.6
   - Files: `E/graphql_routes.py`, `E/graphql_bounds.py`.
   - Steps: unit tests in `U/test_graphql_route.py`: with writes on, variables of 100 KB pass and a
     query text over `max_query_bytes` is refused as too large; with writes off, as today.

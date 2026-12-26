@@ -69,8 +69,10 @@ class Served:
 
 
 @pytest.fixture
-async def served() -> AsyncIterator[Served]:
-    graphql = GraphqlSettings(enabled=True, max_query_bytes=MAX_QUERY_BYTES)
+async def served(request: pytest.FixtureRequest) -> AsyncIterator[Served]:
+    """The toy service with GraphQL on; a test adds GraphQL settings by indirect parameter."""
+    extra = getattr(request, "param", {})
+    graphql = GraphqlSettings(enabled=True, max_query_bytes=MAX_QUERY_BYTES, **extra)
     toy = ToyService(store=BreakingStore(), toolkit=ToolkitSettings(graphql=graphql))
     async with toy.app.router.lifespan_context(toy.app), toy.client() as http:
         yield Served(await Scene.set_up(toy, http), http)
@@ -197,6 +199,54 @@ async def test_a_body_that_is_no_request_is_refused_as_rest_refuses_it(
         served.path, content=body, headers=served.headers(**{CONTENT_TYPE: content_type})
     )
     assert_problem(response, status, slug)
+
+
+WRITES = pytest.param({"allow_writes": True}, id="writes")
+
+
+@pytest.mark.parametrize(
+    ("served", "status"),
+    [
+        pytest.param({"allow_writes": True}, 200, id="writes"),
+        pytest.param({"allow_deletes": True}, 200, id="deletes-alone"),
+        pytest.param({}, 413, id="read-only"),
+    ],
+    indirect=["served"],
+)
+async def test_variables_may_be_large_only_with_a_write_setting_on(
+    served: Served, status: int
+) -> None:
+    query = "query($i: ID!) { book(id: $i) { label } }"
+    variables = {"i": served.scene.book_iri, "unused": "x" * 100_000}
+    response = await served.http.post(
+        served.path, json={"query": query, "variables": variables}, headers=served.headers()
+    )
+    if status == 200:
+        assert response.json() == {"data": {"book": {"label": "Dune"}}}, response.text
+    else:
+        assert_problem(response, status, "payload-too-large")
+
+
+def padded(comment: str) -> str:
+    return f"{{ __typename }} #{comment}"
+
+
+@pytest.mark.parametrize("served", [WRITES], indirect=True)
+@pytest.mark.parametrize(
+    ("query", "status"),
+    [
+        pytest.param(padded("x" * (MAX_QUERY_BYTES - len(padded("")))), 200, id="at-the-limit"),
+        pytest.param(padded("x" * MAX_QUERY_BYTES), 413, id="over"),
+        pytest.param(padded("é" * (MAX_QUERY_BYTES // 2)), 413, id="over-in-bytes-only"),
+    ],
+)
+async def test_with_writes_on_the_query_text_is_still_bounded_in_bytes(
+    served: Served, query: str, status: int
+) -> None:
+    response = await served.post(query)
+    assert response.status_code == status, response.text
+    if status == 413:
+        assert_problem(response, status, "payload-too-large")
 
 
 async def test_an_unexpected_error_says_nothing_and_is_logged_once(
