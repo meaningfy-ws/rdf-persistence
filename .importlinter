@@ -891,9 +891,12 @@ ignore_imports =
     rdf_persistence.api.entrypoints.graphql_types -> graphql
     rdf_persistence.api.entrypoints.graphql_inputs -> graphql
     rdf_persistence.api.entrypoints.graphql_mutations -> graphql
+    rdf_persistence.api.entrypoints.graphql_subscription -> graphql
     rdf_persistence.api.entrypoints.graphql_where -> graphql
     rdf_persistence.api.entrypoints.graphql_schema -> graphql
     rdf_persistence.api.entrypoints.graphql_calls -> graphql
+    rdf_persistence.api.entrypoints.graphql_messages -> graphql
+    rdf_persistence.api.entrypoints.graphql_sse -> graphql
     rdf_persistence.api.entrypoints.graphql_routes -> graphql
 
 [importlinter:contract:query-surfaces-reach]
@@ -909,9 +912,12 @@ source_modules =
     rdf_persistence.api.entrypoints.graphql_types
     rdf_persistence.api.entrypoints.graphql_inputs
     rdf_persistence.api.entrypoints.graphql_mutations
+    rdf_persistence.api.entrypoints.graphql_subscription
     rdf_persistence.api.entrypoints.graphql_where
     rdf_persistence.api.entrypoints.graphql_schema
     rdf_persistence.api.entrypoints.graphql_calls
+    rdf_persistence.api.entrypoints.graphql_messages
+    rdf_persistence.api.entrypoints.graphql_sse
     rdf_persistence.api.entrypoints.graphql_routes
 forbidden_modules =
     rdf_persistence.*.adapters
@@ -924,6 +930,8 @@ ignore_imports =
     rdf_persistence.api.entrypoints.surface_writes -> rdf_persistence.access.adapters.generated.**
     rdf_persistence.api.entrypoints.graphql_calls -> rdf_persistence.access.adapters.generated.**
     rdf_persistence.api.entrypoints.graphql_mutations -> rdf_persistence.access.adapters.generated.**
+    rdf_persistence.api.entrypoints.graphql_messages -> rdf_persistence.access.adapters.generated.**
+    rdf_persistence.api.entrypoints.graphql_sse -> rdf_persistence.access.adapters.generated.**
     rdf_persistence.api.entrypoints.graphql_routes -> rdf_persistence.access.adapters.generated.**
     rdf_persistence.api.entrypoints.graphql_routes -> rdf_persistence.core.adapters.generated.**
     rdf_persistence.api.entrypoints.graphql_routes -> rdf_persistence.core.adapters.telemetry

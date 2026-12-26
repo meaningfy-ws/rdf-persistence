@@ -7,6 +7,7 @@ the end of a response, and these responses end only when the follower leaves.
 import asyncio
 from collections.abc import Callable
 from datetime import UTC, datetime, timedelta
+from typing import Any
 
 from fastapi import APIRouter
 
@@ -68,6 +69,28 @@ def opening(
     )
     streams.add(task)
     return task
+
+
+def posting(app: Any, body: bytes, chunks: list[bytes]) -> Any:
+    """``app``, with the reader's ``GET`` sent on as a ``POST`` of ``body``; ``chunks`` keeps the raw answer."""
+
+    async def asgi(scope: Any, receive: Any, send: Any) -> None:
+        fed = False
+
+        async def received() -> Any:
+            nonlocal fed
+            message = await receive()
+            if not fed:
+                fed, message = True, {**message, "body": body}
+            return message
+
+        async def sending(message: Any) -> None:
+            chunks.append(message.get("body", b""))
+            await send(message)
+
+        await app({**scope, "method": "POST"}, received, sending)
+
+    return asgi
 
 
 def short_times(**changes) -> SseSettings:

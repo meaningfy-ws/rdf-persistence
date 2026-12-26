@@ -10,10 +10,18 @@ import json
 from inspect import isawaitable
 from itertools import batched
 from types import TracebackType
-from typing import Any
+from typing import Any, NamedTuple
 
-from graphql import ExecutionResult, GraphQLResolveInfo, GraphQLSchema
+from graphql import (
+    DocumentNode,
+    ExecutionResult,
+    GraphQLResolveInfo,
+    GraphQLSchema,
+    OperationType,
+    get_operation_ast,
+)
 from graphql import execute as run_document
+from graphql.execution.values import get_variable_values
 from linkml_runtime.linkml_model.meta import ClassDefinition
 from rdflib import RDF, URIRef
 
@@ -113,6 +121,17 @@ class _RequestScope:
         body = await self._kit.documents.render(stored, graph, cls, JSON)
         return {**json.loads(body), VERSION_KEY: version, CLASS_KEY: str(cls.name)}
 
+    def changed(self, change: dict[str, Any]) -> Any:
+        """The aggregate of an ``RpChange``; ``None``, with nothing read, for a removal (no version)
+        and for an entity no served class holds."""
+        name = change["class_name"]
+        if change["version"] is None or name is None:
+            return None
+        family = self._kit.view.class_ancestors(name)
+        served = self._kit.documents.aggregates.values()
+        cls = next((c for c in served if c.name in family), None)
+        return None if cls is None else self._aggregate(cls, change["id"])
+
     def followed(self, cls: ClassDefinition, value: Any) -> Any:
         """A reference's value: the aggregate at an IRI; an embedded object stands as it is."""
         return self._aggregate(cls, value) if isinstance(value, str) else value
@@ -193,7 +212,7 @@ class _RequestScope:
 def _resolve(source: Any, info: GraphQLResolveInfo[Any], **args: Any) -> Any:
     """Every field's resolver: a root field reads or writes, a served class's IRI is followed, the rest is the JSON's."""
     scope: _RequestScope = info.context
-    if info.path.prev is None:
+    if info.path.prev is None and source is None:  # a subscription's root has its event as source
         if info.parent_type is info.schema.mutation_type:
             return scope.write(info.parent_type.fields[info.field_name].extensions[WRITE], args)
         return scope.root(info.field_name, args)
@@ -207,15 +226,24 @@ def _resolve(source: Any, info: GraphQLResolveInfo[Any], **args: Any) -> Any:
     return scope.followed(target, value)
 
 
+class Operation(NamedTuple):
+    """A subscription to run: its document, already checked against ``schema``, and its request."""
+
+    schema: GraphQLSchema
+    document: DocumentNode
+    request: GraphqlRequest
+
+
 async def execute(
     kit: ServiceKit,
     schema: GraphQLSchema,
     caller: VerifiedCaller,
     tenant: str,
     request: GraphqlRequest,
-) -> ExecutionResult:
+) -> ExecutionResult | Operation:
     """The answer to ``request`` for ``caller`` on the tenant whose id in a path is ``tenant``.
 
+    A subscription is not run: once checked it is returned as an ``Operation``, for its messages.
     A refused document answers ``errors`` and no data. A resolver's error is in ``errors`` with the
     toolkit's (or an unexpected) exception as its ``original_error``; its field is null.
 
@@ -224,10 +252,19 @@ async def execute(
         Forbidden: The caller, or its agent, may read nothing in the tenant.
     """
     access = await kit.gate.entry(caller, tenant)
+    document, errors = checked_document(schema, request, kit.toolkit.graphql)
+    if document is None or errors:
+        return ExecutionResult(None, errors)
+    asked = get_operation_ast(document, request.operationName)
+    if asked is not None and asked.operation is OperationType.SUBSCRIPTION:
+        # graphql-core would refuse them for each message; a query gets its refusal from its one run
+        values = get_variable_values(
+            schema, asked.variable_definitions or (), request.variables or {}, max_errors=50
+        )
+        if isinstance(values, list):
+            return ExecutionResult(None, values)
+        return Operation(schema, document, request)
     async with kit.checked_session(caller, access) as session:
-        document, errors = checked_document(schema, request, kit.toolkit.graphql)
-        if document is None or errors:
-            return ExecutionResult(None, errors)
         result = run_document(
             schema,
             document,

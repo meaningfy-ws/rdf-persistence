@@ -140,6 +140,8 @@ HAND_WRITTEN = (
     # holds a ClassDefinition, a stored rdflib graph and the caller's access, what a shared write
     # leaves for a query surface to answer (graphql-read-write D-32, D-37)
     "rdf_persistence/api/entrypoints/surface_writes.py:Written",
+    # holds a graphql-core GraphQLSchema and DocumentNode, one parsed operation (graphql-read-write D-63)
+    "rdf_persistence/api/entrypoints/graphql_calls.py:Operation",
     # holds a SchemaView, the generated context and shapes and the tables derived from the schema,
     # what every part of Documents reads (split-the-api-kit D-1, D-6)
     "rdf_persistence/api/services/document_scope.py:DocumentScope",

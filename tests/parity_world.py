@@ -40,6 +40,7 @@ from rdf_persistence.api.entrypoints.generated.settings.rp_api_settings import (
     ToolkitSettings,
 )
 from rdf_persistence.persistence.services.list_request import MAX_VALUES, PAGE, sort_keys
+from tests.parity_follow import FOLLOWERS, Followed, followed
 from tests.parity_write_cases import REFUSED_WRITES, WRITTEN, Write
 from tests.parity_writes import Left, left_by, lines
 from tests.scene import Scene, problem_of
@@ -64,8 +65,13 @@ BOUNDS = "GraphQL bounds what a request costs"
 PARENTS = "A parent class is served with each item's own fields"
 WRITES = "GraphQL writes aggregates as the HTTP API does"
 REFUSALS = "A refused mutation carries the HTTP API's problem"
+FOLLOWS = "A client follows a tenant's changes over GraphQL"
 _ONE_BOOK = pytest.mark.spec(CAPABILITY, WRITES, "a caller with a right on one book only")
 SPEC_SCENARIOS = {
+    "the same changes followed": [
+        pytest.mark.spec(CAPABILITY, FOLLOWS, "the same changes as the event stream"),
+        pytest.mark.spec(CAPABILITY, FOLLOWS, "a change arrives with its aggregate"),
+    ],
     "the same writes": [
         pytest.mark.spec(CAPABILITY, WRITES, "a write is the HTTP API's write"),
         _ONE_BOOK,
@@ -943,3 +949,30 @@ def _no_leak(leak: tuple[str, str, str]) -> None:
     assert value in shown, f"the premise: a reader is answered the value: {shown}"
     assert "errors" not in json.loads(hidden), hidden
     assert json.loads(hidden) == json.loads(shown.replace(json.dumps(value), "null"))
+
+
+@when(
+    parsers.re(
+        rf"(?P<caller>{'|'.join(FOLLOWERS)}) follows both surfaces while a librarian writes books$"
+    ),
+    target_fixture="follow",
+)
+def _follows(parity: Parity, caller: str) -> Followed:
+    return parity.run(followed(parity.service, parity.http, FOLLOWERS[caller]))
+
+
+@then("both tell the same activities, in the same order, with the same changes")
+def _same_activities(follow: Followed) -> None:
+    told = [(message.kind, message.changed) for message in follow.events]
+    assert told == follow.expected, "the premise, on rp-events"
+    assert follow.subscription == follow.events
+
+
+@then("the subscription gives the title of each book it names that is still there")
+def _titles(follow: Followed) -> None:
+    assert follow.titles == follow.expected_titles
+
+
+@then(parsers.re(r"the closed book is (?P<named>named|not named) by either surface"))
+def _closed_book(follow: Followed, named: str) -> None:
+    assert (follow.closed_iri in follow.said) == (named == "named")

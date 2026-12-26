@@ -388,6 +388,7 @@ LAYOUT: tuple[Move, ...] = (
         "service",
         "sse",
         created=(
+            "activity_feed",  # graphql-read-write D-15
             "create_body",
             "caller_sessions",  # the last two: 2.4, D-6
             "assignee_release",
@@ -409,8 +410,11 @@ LAYOUT: tuple[Move, ...] = (
             "graphql_where",  # graphql-read-write D-4
             "graphql_inputs",  # graphql-read-write D-10
             "graphql_mutations",  # graphql-read-write D-9
+            "graphql_subscription",  # graphql-read-write D-12
             "graphql_schema",  # gated-sparql-graphql D-7
             "graphql_calls",  # gated-sparql-graphql D-8
+            "graphql_messages",  # graphql-read-write D-13
+            "graphql_sse",  # graphql-read-write D-14
             "graphql_routes",  # gated-sparql-graphql D-9
             "file_commit",  # file-routes-per-class D-8
             "kit_lookup",  # split-the-api-kit D-2

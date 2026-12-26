@@ -300,14 +300,14 @@ the release, the stage's entry under "Unreleased" of `CHANGELOG.md`, the PR.
 
 ## 3. Stage 3: subscriptions. Releases the change feed over SSE
 
-- [ ] 3.1 **One wiring of the event stream** · D-15 · small 40
+- [x] 3.1 **One wiring of the event stream** · D-15 · small 40
   - Files: `E/activity_feed.py` (new), `E/sse.py`.
   - Steps: no new behaviour: `U/test_events_route.py`, `U/test_open_event_stream.py` and
     `tests/feature/test_event_stream_access.py` green before and after, untouched. Then
     `activity_feed(kit, caller, access, last_event_id, sse, clock)` returns the stream.
   - Reuses: the closure of `add_events_route`, moved whole.
   - Done when: those files pass.
-- [ ] 3.2 **Subscription types** · D-12 · DEC-7 · small 80
+- [x] 3.2 **Subscription types** · D-12 · DEC-7 · small 80
   - Files: `E/graphql_subscription.py` (new), `E/graphql_schema.py`, `E/graphql_types.py`.
   - Steps: unit tests in `U/test_graphql_subscription.py` (new): the schema has the types of
     D-12 as printed there; each aggregate object implements `RpAggregate`; an `Add`, a `Replace`, a
@@ -316,7 +316,7 @@ the release, the stage's entry under "Unreleased" of `CHANGELOG.md`, the PR.
     unknown or missing `entity_class` gives `class_name: null`; two aggregates give two changes.
   - Reuses: `Activity` as `decode_activity` gives it; the interfaces of 1.5.
   - Done when: those pass and `validate_schema` finds nothing.
-- [ ] 3.3 **One message per activity** · D-13 · INV-6 · small 60 · after 3.1, 3.2
+- [x] 3.3 **One message per activity** · D-13 · INV-6 · small 60 · after 3.1, 3.2
   - Files: `E/graphql_subscription.py`, `E/graphql_calls.py`.
   - Steps: unit tests in `U/test_graphql_subscription.py`: a created book arrives with its title and
     its author; a removed one with `aggregate: null` and no error; `max_aggregates` counts again for
@@ -326,7 +326,7 @@ the release, the stage's entry under "Unreleased" of `CHANGELOG.md`, the PR.
     selection leaves the next.
   - Reuses: `_RequestScope`, `run_document` with the event as root value.
   - Done when: those pass.
-- [ ] 3.4 **Answer over SSE** · D-14 · DEC-7 · small 80 · after 3.3
+- [x] 3.4 **Answer over SSE** · D-14 · DEC-7 · small 80 · after 3.3
   - Files: `E/graphql_sse.py` (new), `E/graphql_routes.py`.
   - Steps: unit tests in `U/test_graphql_sse.py` (new): a query with the `Accept` is one `next` and
     one `complete`; a subscription without it is 406; a refused document is `next` with errors and
@@ -335,7 +335,7 @@ the release, the stage's entry under "Unreleased" of `CHANGELOG.md`, the PR.
     unchanged.
   - Reuses: `ServerSentEvent`, `EventSourceResponse`, as `E/sse.py`.
   - Done when: those pass.
-- [ ] 3.5 **How a stream ends and resumes** · D-14 · small 40 · after 3.4
+- [x] 3.5 **How a stream ends and resumes** · D-14 · small 40 · after 3.4
   - Files: `E/graphql_sse.py`, `E/graphql_routes.py`.
   - Steps: unit tests in `U/test_graphql_sse.py`, with the clock given
     (`add_graphql_route` gains `clock=utc_now`, as `add_events_route` has; the limits are
@@ -345,24 +345,24 @@ the release, the stage's entry under "Unreleased" of `CHANGELOG.md`, the PR.
     what was missed, once; an unknown one gives `reset`; an unexpected error never shows its text.
   - Reuses: `event_stream`'s ends and `RESET`, through 3.1; `gate.tenant_access`.
   - Done when: those pass.
-- [ ] 3.6 **Parity row "follow changes" (tester)** · D-18 · after 3.5
+- [x] 3.6 **Parity row "follow changes" (tester)** · D-18 · after 3.5
   - Files: the three of 2.12.
   - Steps: the same writes followed on `rp-events` and on the subscription, by an editor and by a
     reader with a Prohibition: same activities, order and visible changes.
   - Done when: the row passes in memory and on the container.
-- [ ] 3.7 **Attack the subscription (tester)** · D-13 · D-14 · INV-1 · INV-6 · INV-7 · after 3.5
+- [x] 3.7 **Attack the subscription (tester)** · D-13 · D-14 · INV-1 · INV-6 · INV-7 · after 3.5
   - Files: `U/test_graphql_subscription_attacks.py` (new).
   - Steps: one case per activity kind on a book the caller may not read; a Prohibition added between
     the activity and its message; a protected slot in the selection; a change in another tenant; a
     client that leaves while a message is made (no session stays open); aliased `activities` twice; a
     slow client.
   - Done when: each answers as its matrix row; a counterexample is a fix task.
-- [ ] 3.8 **Pages of stage 3** · D-19 · RISK-5 · RISK-6
+- [x] 3.8 **Pages of stage 3** · D-19 · RISK-5 · RISK-6
   - Files: `D/howto/graphql.adoc`, `D/architecture/api.adoc`, `D/reference/http-api.adoc`.
   - Steps: follow changes with `curl -N`, the message, the end of a stream, resume and `reset`, the
     six connections, the cost per message.
   - Done when: the page's request runs in a test; `make check-docs` passes.
-- [ ] 3.9 **Close stage 3 (lead)** · DEC-7 · the stage close above.
+- [x] 3.9 **Close stage 3 (lead)** · DEC-7 · the stage close above.
 
 ## 4. Stage 4: a published contract. Releases `rp-graphql-schema` and the client how-to
 

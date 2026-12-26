@@ -25,6 +25,11 @@ What each version asks of you beyond regenerating is in the upgrade notes,
   `null` clears one. With a setting on, the request body may be as large as one of the HTTP API;
   `graphql.max_query_bytes` then bounds the query text alone. With both off, the schema does not
   change. See `howto/graphql.adoc`.
+- **GraphQL can follow changes** (`graphql-read-write`). The schema has one subscription,
+  `activities`, answered as server-sent events on the same route (`Accept: text/event-stream`, 406
+  without it). It needs `read` on the tenant and no new setting. Each message holds what the caller
+  may read at that moment, `Last-Event-ID` resumes and the `sse` settings bound a stream. A query or
+  a mutation is answered as events when `Accept` ranks them above JSON. See `howto/graphql.adoc`.
 - **Five new conformance cases: an adapter of your own that passed before may now fail**
   (`assurance-retrofit` stage 4). They check promises the ports already made.
   - `testkit.store_conformance`, on `Store.query_within`: `a_scoped_read_names_a_graph` (no graph is

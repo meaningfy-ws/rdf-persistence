@@ -600,7 +600,8 @@ route checks access through one dependency. C was kept as the backup, for a clie
 nested reads, and is now built beside A and B as an opt-in endpoint, its writes switched on apart
 (xref:howto/graphql.adoc[Read aggregates over GraphQL]). Its schema is built from the model at
 start-up, and it compiles no SPARQL of its own: each aggregate is read, written and listed as the
-HTTP API does it, with the same access check. A field's failure carries the HTTP API's
+HTTP API does it, with the same access check. A subscription follows the same activities as the
+event stream, over server-sent events on the same route. A field's failure carries the HTTP API's
 problem inside the GraphQL errors, not as a status, and there is no HTTP `ETag`, only a `version`
 field. D was too immature (one small Common Lisp project with no releases) and names resources by
 opaque ids instead of IRIs.

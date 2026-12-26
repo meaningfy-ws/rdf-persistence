@@ -165,6 +165,17 @@ Feature: GraphQL does what the HTTP API does
       | a caller with a right on one book only | a replace of another book |
       | a caller with a right on one book only | a create of a book, by one who may not read the tenant |
 
+  Scenario Outline: the same changes followed
+    When <caller> follows both surfaces while a librarian writes books
+    Then both tell the same activities, in the same order, with the same changes
+    And the subscription gives the title of each book it names that is still there
+    And the closed book is <named> by either surface
+
+    Examples:
+      | caller                      | named     |
+      | an editor                   | named     |
+      | a reader with a Prohibition | not named |
+
   Scenario: the same order for each sort
     When a reader asks for the books in each order the listing takes
     Then both answer the books in the same order each time
