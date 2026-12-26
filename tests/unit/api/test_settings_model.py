@@ -12,6 +12,7 @@ from rdf_persistence.access.adapters.generated.settings.rp_access_settings impor
     DirectorySettings,
     JwksSettings,
 )
+from rdf_persistence.api.entrypoints.environment import settings_from_env
 from rdf_persistence.api.entrypoints.generated.settings.rp_api_settings import (
     SseSettings,
     ToolkitSettings,
@@ -183,6 +184,15 @@ def test_the_leeway_is_within_zero_to_three_hundred(leeway: float, valid: bool) 
     else:
         with pytest.raises(ValidationError):
             JwksSettings(leeway_seconds=leeway)
+
+
+@pytest.mark.spec("rp-graphql-surface", "GraphQL writes aggregates as the HTTP API does")
+@pytest.mark.parametrize("slot", ["allow_writes", "allow_deletes"])
+def test_a_graphql_write_setting_is_off_by_default_and_read_from_the_environment(slot: str) -> None:
+    assert getattr(ToolkitSettings().graphql, slot, None) is False, f"graphql.{slot} is off"
+    environ = {f"RP_GRAPHQL__{slot.upper()}": "true"}
+    read = settings_from_env(ToolkitSettings, environ=environ)
+    assert getattr(read.graphql, slot) is True, f"graphql.{slot} is read from {next(iter(environ))}"
 
 
 def test_the_algorithm_list_may_not_be_empty() -> None:

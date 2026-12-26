@@ -68,6 +68,8 @@ classes:
       - graphql_max_aggregates
       - graphql_max_root_fields
       - graphql_max_query_bytes
+      - graphql_allow_writes
+      - graphql_allow_deletes
   ToolkitSettings:
     title: Toolkit settings
     description: >-
@@ -225,13 +227,27 @@ slots:
     maximum_value: 50
   graphql_max_query_bytes:
     title: GraphQL maximum query bytes
-    description: The largest request body.
+    description: The largest query text; with writes and deletes off, the largest request body.
     alias: max_query_bytes
     range: integer
     required: true
     ifabsent: int(16384)
     minimum_value: 1
     maximum_value: 1048576
+  graphql_allow_writes:
+    title: GraphQL allow writes
+    description: Whether the schema offers the create, update and move mutations.
+    alias: allow_writes
+    range: boolean
+    required: true
+    ifabsent: "false"
+  graphql_allow_deletes:
+    title: GraphQL allow deletes
+    description: Whether the schema offers the delete mutations.
+    alias: allow_deletes
+    range: boolean
+    required: true
+    ifabsent: "false"
   sparql:
     title: SPARQL
     description: The settings of the gated SPARQL surface.

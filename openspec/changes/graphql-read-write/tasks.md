@@ -229,7 +229,7 @@ the release, the stage's entry under "Unreleased" of `CHANGELOG.md`, the PR.
     written document; MCP's catalogue lists no new tool.
   - Reuses: `Aggregates.update`; `replace_aggregate`'s form.
   - Done when: those pass.
-- [ ] 2.6 **Two settings** · D-9 · DEC-13 · small 14 · own worktree
+- [x] 2.6 **Two settings** · D-9 · DEC-13 · small 14 · own worktree
   - Files: `rdf_persistence/model/technical/api/rp_api_settings.yaml`.
   - Steps: unit test in `U/test_settings_model.py`: `graphql.allow_writes` and
     `graphql.allow_deletes` are false by default and read from the environment. Then the slots, and
@@ -264,7 +264,7 @@ the release, the stage's entry under "Unreleased" of `CHANGELOG.md`, the PR.
     `move`; a delete answers the id; in-use names the readable referrers as REST does.
   - Reuses: `move_aggregate`, `delete_aggregate`.
   - Done when: those pass.
-- [ ] 2.10 **A body as large as REST's** · D-11 · small 12 · after 2.6
+- [x] 2.10 **A body as large as REST's** · D-11 · small 12 · after 2.6
   - Files: `E/graphql_routes.py`, `E/graphql_bounds.py`.
   - Steps: unit tests in `U/test_graphql_route.py`: with writes on, variables of 100 KB pass and a
     query text over `max_query_bytes` is refused as too large; with writes off, as today.

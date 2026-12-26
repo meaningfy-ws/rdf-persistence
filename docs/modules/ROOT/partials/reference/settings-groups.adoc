@@ -41,9 +41,11 @@
 |`max_query_bytes` |16384 |The largest query text. (1 to 1048576)
 |`max_graphs` |5000 |The most graphs one dataset names. (at least 1)
 |`max_concurrent` |4 |The gated queries running at once in one process. (1 to 64)
-.5+|`graphql` (`GraphqlSettings`) |`enabled` |false |Whether the app mounts the GraphQL route.
+.7+|`graphql` (`GraphqlSettings`) |`enabled` |false |Whether the app mounts the GraphQL route.
 |`max_depth` |4 |The deepest field nesting a query may have. (1 to 10)
 |`max_aggregates` |1000 |The most aggregates one request reads. (1 to 1000)
 |`max_root_fields` |10 |The most root fields, aliases included, one query asks. (1 to 50)
-|`max_query_bytes` |16384 |The largest request body. (1 to 1048576)
+|`max_query_bytes` |16384 |The largest query text; with writes and deletes off, the largest request body. (1 to 1048576)
+|`allow_writes` |false |Whether the schema offers the create, update and move mutations.
+|`allow_deletes` |false |Whether the schema offers the delete mutations.
 |===

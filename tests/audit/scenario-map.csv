@@ -3222,7 +3222,9 @@ tests/unit/api/test_graphql_route.py::test_every_query_of_the_docs_runs,requirem
 tests/unit/api/test_graphql_route.py::test_no_token_is_401_before_the_body_is_read,requirement,rp-graphql-surface,A read-only GraphQL endpoint serves the schema's aggregates,,high,marker
 tests/unit/api/test_graphql_route.py::test_the_route_is_not_in_the_openapi_document,requirement,rp-graphql-surface,A read-only GraphQL endpoint serves the schema's aggregates,,high,marker
 tests/unit/api/test_graphql_route.py::test_the_surface_off_has_no_route,requirement,rp-graphql-surface,A read-only GraphQL endpoint serves the schema's aggregates,,high,marker
+tests/unit/api/test_graphql_route.py::test_variables_may_be_large_only_with_a_write_setting_on,requirement,rp-graphql-surface,A read-only GraphQL endpoint serves the schema's aggregates,,high,marker
 tests/unit/api/test_graphql_route.py::test_who_may_read_nothing_gets_the_tenant_s_refusal,requirement,rp-graphql-surface,GraphQL reads pass the same access check as the HTTP API,,high,marker
+tests/unit/api/test_graphql_route.py::test_with_writes_on_the_query_text_is_still_bounded_in_bytes,requirement,rp-graphql-surface,A read-only GraphQL endpoint serves the schema's aggregates,,high,marker
 tests/unit/api/test_graphql_schema.py::test_a_class_named_like_an_interface_stops_the_build,scenario,rp-graphql-surface,The model can state a GraphQL name,a clash stops the start-up,high,marker
 tests/unit/api/test_graphql_schema.py::test_a_concrete_parent_class_is_an_object_and_an_interface,requirement,rp-graphql-surface,A parent class is served with each item's own fields,,high,marker
 tests/unit/api/test_graphql_schema.py::test_a_decimal_reads_as_rest_serves_it,requirement,rp-graphql-surface,A read-only GraphQL endpoint serves the schema's aggregates,,high,marker
@@ -4209,6 +4211,7 @@ tests/unit/api/test_settings_howto_adversarial.py::test_a_misspelt_slot_raises_a
 tests/unit/api/test_settings_howto_adversarial.py::test_a_non_finite_duration_is_refused,requirement,rp-settings,Settings can be read from the environment on request,,medium,marker
 tests/unit/api/test_settings_howto_adversarial.py::test_a_non_finite_leeway_is_refused,requirement,rp-settings,Settings can be read from the environment on request,,medium,marker
 tests/unit/api/test_settings_howto_adversarial.py::test_a_single_underscore_after_the_group_is_not_a_group_separator,requirement,rp-settings,Settings can be read from the environment on request,,medium,marker
+tests/unit/api/test_settings_model.py::test_a_graphql_write_setting_is_off_by_default_and_read_from_the_environment,requirement,rp-graphql-surface,GraphQL writes aggregates as the HTTP API does,,high,marker
 tests/unit/api/test_settings_model.py::test_a_group_is_a_default_instance_and_two_settings_share_none,requirement,rp-settings,Deployment values are generated settings with today's defaults,,high,marker
 tests/unit/api/test_settings_model.py::test_a_value_out_of_bounds_or_a_shared_secret_algorithm_is_refused,scenario,rp-settings,Deployment values are generated settings with today's defaults,a shared-secret algorithm in the settings,high,marker
 tests/unit/api/test_settings_model.py::test_an_algorithm_name_the_schema_does_not_know_is_accepted,scenario,rp-settings,Deployment values are generated settings with today's defaults,an asymmetric algorithm the installed library lacks,high,marker
