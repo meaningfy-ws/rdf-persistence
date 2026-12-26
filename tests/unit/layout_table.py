@@ -388,6 +388,7 @@ LAYOUT: tuple[Move, ...] = (
         "service",
         "sse",
         created=(
+            "activity_feed",  # graphql-read-write D-15
             "create_body",
             "caller_sessions",  # the last two: 2.4, D-6
             "assignee_release",

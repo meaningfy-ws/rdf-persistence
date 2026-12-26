@@ -300,7 +300,7 @@ the release, the stage's entry under "Unreleased" of `CHANGELOG.md`, the PR.
 
 ## 3. Stage 3: subscriptions. Releases the change feed over SSE
 
-- [ ] 3.1 **One wiring of the event stream** · D-15 · small 40
+- [x] 3.1 **One wiring of the event stream** · D-15 · small 40
   - Files: `E/activity_feed.py` (new), `E/sse.py`.
   - Steps: no new behaviour: `U/test_events_route.py`, `U/test_open_event_stream.py` and
     `tests/feature/test_event_stream_access.py` green before and after, untouched. Then
