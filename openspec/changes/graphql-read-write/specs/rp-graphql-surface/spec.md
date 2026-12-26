@@ -108,8 +108,8 @@ with one activity.
 
 #### Scenario: a caller with a right on one book only
 - **GIVEN** a caller who may change one book of a library tenant and may not read the tenant
-- **WHEN** the caller updates that book over GraphQL
-- **THEN** the answer is that of a hidden tenant, and nothing changes
+- **WHEN** the caller updates that book over GraphQL, and then another book
+- **THEN** the first is changed as over the HTTP API, and the second is null with the problem the HTTP API answers
 
 #### Scenario: a class the service writes itself
 - **GIVEN** a model with a class only the service writes

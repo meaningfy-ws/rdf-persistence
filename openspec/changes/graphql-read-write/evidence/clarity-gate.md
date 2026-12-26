@@ -21,5 +21,10 @@ Fixed after run 2, and **not scored again**:
 - Not blocking, all ten: the fields of an interface, the type a mutation returns, the claimed names,
   the signatures of the shared calls, the move in INV-1, the setting's description, when
   `Subscription` exists, the clock of task 3.5, the tutorial's path, three sentences.
+- By the lead's decision, no gap of run 2: D-20 re-planned from an exception to parity with REST, with
+  task 1.9b and five rows of the parity table (`decisions-log.md` names every part changed).
+
+Accepted at 8.7 on 2026-12-26 by the owner: "8.7 plan is okay". The acceptance rests on run 2, whose
+reader had seen the 8.7 line, and on the changes above, which no reader has scored.
 
 run 2, 2026-12-26, 8.7/10, pass

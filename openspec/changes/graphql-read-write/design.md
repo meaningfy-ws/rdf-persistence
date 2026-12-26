@@ -18,10 +18,11 @@ reads the rows its stage uses again.
 | Events | `event_stream(...)` yields an `Activity`, `"reset"` or `"keep-alive"`; it filters by what the caller may read, reads access again after `access_ttl`, and ends without a word when access is lost or after `max_lifetime` | `events/services/event_stream.py`; wiring inside `add_events_route`, `E/sse.py` |
 | SDL pattern | `rp-openapi <module>:<attribute> [--out]` | `E/openapi_dump.py` |
 
-`impact` (upstream, 2026-12-26), all LOW: `build_schema` 1 direct caller, `_Types` 2, `query_fields`
+`impact` (upstream, 2026-12-26), LOW: `build_schema` 1 direct caller, `_Types` 2, `query_fields`
 2, `_RequestScope` 1, `execute` 1, `add_graphql_route` 1, `checked_document` 1, `page_in` 2
 (`mcp_calls`, `graphql_calls`), `add_events_route` 1, `replace_triples` 2 (`Aggregates.replace`,
-`write_planning`). UNKNOWN, resolved by text search: `Aggregates.replace` (`document_api.py:240`,
+`write_planning`). Not LOW, and so not changed: `Gate` HIGH (17 direct), which gains one method
+(D-20), and `Gate.tenant_access` MEDIUM (5 direct). UNKNOWN, resolved by text search: `Aggregates.replace` (`document_api.py:240`,
 `mcp_writes.py:122`), `replace_aggregate` (only `WRITE_CALLS`), `_resolve` (only `execute`).
 
 graphql-core 3.3.2, tried on 2026-12-26: `GraphQLInputObjectType(is_one_of=True)` is enforced and
@@ -256,6 +257,8 @@ activity made, so a client can tell. The session closes before the next wait.
 `Accept: text/event-stream` chooses the writer, on the same POST route. An operation that is not a
 subscription is answered as one `next` and one `complete`; a subscription without that `Accept` is
 `NotAcceptable` (406), and a refused document over SSE is one `next` with `errors`, then `complete`.
+Before the answer to a subscription starts, `gate.tenant_access` is asked for `read`; its refusal is
+the HTTP answer `rp-events` gives (D-20).
 Each `next` carries `id:` (the activity's IRI), and `Last-Event-ID` resumes as on `rp-events`; a
 stream that cannot resume sends `next` with `data: null` and `extensions: {"reset": true}`, and goes
 on. Silence sends the keep-alive comment. At `max_lifetime` the connection closes **without**
@@ -303,15 +306,33 @@ runs the same rows on the container. A stage adds its rows; none is removed or `
 pages and two others link by that title, and this EPIC may not edit `architecture/`. The page's
 sections carry the writes and changes.
 
-### D-20 The entry check stays
+### D-20 A right on one aggregate is enough to enter
 
-Every GraphQL request, a write too, needs `read` on the tenant, as today and as the living spec's
-hidden-tenant scenario says. A role that may modify implies `read`, so this differs from REST only
-for a caller whose sole grant is on one aggregate: REST lets them write it, GraphQL answers the
-tenant's refusal. Because: one request has many fields and one entry; dropping the check would show
-the schema to an outsider. It is the one place where GraphQL refuses what REST allows: the exception
-to the EPIC's "Whatever GraphQL refuses, REST refuses", written into INV-1 and the spec. The page says
-so, and the parity table compares callers of the tenant.
+Problem: REST checks each act on its own target, so a caller whose only right is on one aggregate
+reads and writes that one. Today every GraphQL request needs `read` on the tenant first, which shuts
+that caller out. Decision, all of it in the shared access code and none in a GraphQL module:
+
+1. **Entry.** `Gate.entry(caller, t)` (`E/auth.py`, the gate REST's routes use) loads the caller's
+   access with the one query there is. It asks `AccessPolicy.may` for `read` on the tenant, then on
+   the root of each graph the loaded grants name (`root_of_graph`). One yes admits the request. With
+   none it raises what `decide` raises for the tenant, before the document is looked at, so the
+   living spec's hidden tenant stays "not found" for any query. `execute` calls it in place of
+   `tenant_access`.
+2. **Each act keeps REST's own check.** Entry gives no right to data. Create takes
+   `gate.tenant_access` for `modify`; update, move and delete take `gate.check` on their aggregate
+   (D-7); a read by IRI and a followed reference pass the session's guard, which asks the same
+   `decide`. A page relied on the entry, so `page_in` now asks `policy.decide` for `read` on the
+   tenant first, as REST's listing route does; MCP has just asked it, so nothing changes there. A
+   subscription takes `gate.tenant_access` for `read` before its answer starts, as `rp-events` does.
+
+So that caller changes its own book, and gets REST's refusal for another book, a page, a create and a
+subscription. Because: it needs no new role, permission, Prohibition, store query or model concept;
+the existing decision is asked about grants already loaded. An admitted caller can introspect the
+schema, which is no secret: MCP's `describe_class` answers it with no access check. Not: reading the
+targets out of the document before the entry; a refused document would need an answer for a caller
+not yet admitted. One difference is left, in the form of a refusal and never in the right: a caller
+who may read nothing in the tenant gets the tenant's refusal for the whole request, where REST may
+answer 403 for a book that a Prohibition closes to that caller.
 
 D-1 to D-20 are taken by the planner's recommendation, on the owner's standing word
 (`evidence/decisions-log.md`).
@@ -347,7 +368,7 @@ Create is not, as on REST; the page says so.
 
 | Id | Invariant | Kind | Example | Write paths that can break it | Home | Test |
 |---|---|---|---|---|---|---|
-| INV-1 | GraphQL shows a caller only what REST shows that caller, and refuses a caller who may read the tenant with REST's problem (any other caller: D-20) | state | holds: a hidden author is `null` on both; breaks: `... on SpecialIssue { theme }` shows a protected `theme` | create: `createK`'s result; update: `updateK`'s result; replace: none; delete: none; bulk or import: none; internal: `moveK`'s result, `RpChange.aggregate` | service | tester 1.11 (reads), 2.11 (results), 3.7 (messages) |
+| INV-1 | GraphQL shows a caller only what REST shows that caller, and refuses with REST's problem; a caller who may read nothing in the tenant gets the tenant's refusal for the whole request (D-20) | state | holds: a hidden author is `null` on both; breaks: `... on SpecialIssue { theme }` shows a protected `theme` | create: `createK`'s result; update: `updateK`'s result; replace: none; delete: none; bulk or import: none; internal: `moveK`'s result, `RpChange.aggregate` | service | 1.9b (the entry); tester 1.11 (reads), 2.11 (results), 3.7 (messages) |
 | INV-2 | A mutation leaves the graph, version rule and activity that REST's own write leaves | history | holds: one `Replace` after either; breaks: a mutation that publishes no activity | create: `create_aggregate`; update: `Aggregates.update`; replace: `Aggregates.replace`, whose body moves in 2.4; delete: `delete_aggregate`; bulk or import: `write_planning`, not touched; internal: `move_aggregate` | service | parity rows 2.12, per path; `test_aggregates_completed.py` (replace); `test_write_batch.py` (bulk) |
 | INV-3 | A page never fails because one of its items vanished | state | holds: 2 of 3 items; breaks: the page `null` | create: none; update: none; replace: none; delete: `Aggregates.remove` between listing and heads; bulk or import: a batch that deletes; internal: tenant sweep | service | 1.9 (a head missing, whichever path removed it) |
 | INV-4 | A write on a version that is not the stored one changes nothing and publishes nothing | history | holds: `Conflict`, graph as before; breaks: v1's values written over v2 when the caller sends v2 | create: none; update: `Aggregates.update`, step 5; replace: `Aggregates.replace`; delete: `delete_aggregate`; bulk or import: `Aggregates.write_all`; internal: `move_aggregate` | service | 2.4 (update, both orders); parity rows 2.12 (REST's replace, move, delete); `test_a_stale_version_refuses_all` in `U/test_transactions_route.py` (bulk) |
@@ -375,7 +396,9 @@ again.
 | an empty list in a condition | bad query | 1.8 |
 | a page with no read left in the request | bad query, page not read (as today) | 1.6 |
 | item vanished under the page | left out | 1.9 |
-| tenant inactive, absent or hidden | HTTP answer of the tenant gate, as REST | 1.10 |
+| tenant inactive, absent or hidden (the caller may read nothing in it) | HTTP answer of the tenant gate, as REST | 1.9b, 1.10 |
+| a caller whose only right is on one aggregate: another aggregate, a page, a create | REST's problem for the same act | 1.9b, 2.11 |
+| the same caller: a subscription | HTTP answer of the tenant gate, as `rp-events` | 3.4 |
 | mutation while its setting is off | document: no such field | 2.6 |
 | body breaks a shape | invalid body, with REST's `errors` | 2.8 |
 | update names a slot the caller may not read | forbidden | 2.5 |

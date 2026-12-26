@@ -30,6 +30,7 @@ Feature: GraphQL does what the HTTP API does
       | a reader                                  | the books by title, last first                         |
       | a reader                                  | every page of the books, two at a time, by cursor      |
       | an editor with a Prohibition on a book    | the books                                              |
+      | a caller with a right on one book only    | that book                                              |
 
   Scenario Outline: the same refused reads
     When <caller> asks both surfaces for <read>
@@ -45,18 +46,21 @@ Feature: GraphQL does what the HTTP API does
       | a reader                                  | the books by a path of four steps                      |
       | a reader without the right to a slot      | the books by that slot's value                         |
       | a reader without the right to a slot      | the books in the order of that slot                    |
+      | a caller with a right on one book only    | another book                                           |
+      | a caller with a right on one book only    | the books                                              |
 
   Scenario Outline: the same writes
-    When a librarian does <write> on both surfaces
+    When <caller> does <write> on both surfaces
     Then both tenants hold the same aggregates
     And both recorded the same kinds of activity by the same agent
 
     Examples: stage 2
-      | write                                                      |
-      | a create of a book with chapters and two kinds of format   |
-      | a replace of a book, as an update that names every slot    |
-      | a move of a book to its next state, with a comment         |
-      | a delete of a book                                         |
+      | caller                                    | write                                                      |
+      | a librarian                               | a create of a book with chapters and two kinds of format   |
+      | a librarian                               | a replace of a book, as an update that names every slot    |
+      | a librarian                               | a move of a book to its next state, with a comment         |
+      | a librarian                               | a delete of a book                                         |
+      | a caller with a right on one book only    | a replace of that book, as an update that names every slot |
 
   Scenario Outline: the same refused writes
     When <caller> tries <write> on both surfaces
@@ -64,17 +68,19 @@ Feature: GraphQL does what the HTTP API does
     And neither tenant has changed
 
     Examples: stage 2
-      | caller      | write                                                 |
-      | a librarian | a create of a book that breaks a shape                |
-      | a librarian | a replace of a book that breaks a shape               |
-      | a librarian | a replace of a book on an outdated version            |
-      | a librarian | a move of a book on an outdated version               |
-      | a librarian | a move of a book to a state no edge leads to          |
-      | a librarian | a delete of a book on an outdated version             |
-      | a librarian | a delete of an author a book refers to                |
-      | a reader    | a create of a book                                    |
-      | a reader    | a replace of a book                                   |
-      | a reader    | a delete of a book                                    |
+      | caller                                    | write                                                 |
+      | a librarian                               | a create of a book that breaks a shape                |
+      | a librarian                               | a replace of a book that breaks a shape               |
+      | a librarian                               | a replace of a book on an outdated version            |
+      | a librarian                               | a move of a book on an outdated version               |
+      | a librarian                               | a move of a book to a state no edge leads to          |
+      | a librarian                               | a delete of a book on an outdated version             |
+      | a librarian                               | a delete of an author a book refers to                |
+      | a reader                                  | a create of a book                                    |
+      | a reader                                  | a replace of a book                                   |
+      | a reader                                  | a delete of a book                                    |
+      | a caller with a right on one book only    | a replace of another book                             |
+      | a caller with a right on one book only    | a create of a book                                    |
 
   Scenario Outline: the same changes followed
     Given <caller> follows the changes of both tenants, over each surface

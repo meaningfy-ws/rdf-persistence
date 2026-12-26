@@ -127,6 +127,21 @@ the release, the stage's entry under "Unreleased" of `CHANGELOG.md`, the PR.
     gives two items and `total` 3. Seen red as a `KeyError`.
   - Reuses: the one `heads` read already there; no second read.
   - Done when: it passes.
+- [ ] 1.9b **Admit a caller whose right is on one aggregate** · D-20 · INV-1 · small 25 · after 1.6
+  - Files: `E/auth.py` (`Gate.entry`, new), `E/surface_reads.py` (`page_in`), `E/graphql_calls.py`
+    (`execute`).
+  - Impact: `Gate` HIGH, 17 direct, 57 in all, so one method is added and none changed; `page_in`
+    LOW, 2 direct; `execute` LOW, 1 direct.
+  - Steps: unit tests in `U/test_graphql_route.py`: a caller whose only grant is on one book, once of
+    `read` and once of `modify`, reads that book; another book and a page are each `null` with the
+    problem REST answers. A caller with no grant, one whose only grant is of a role that permits
+    nothing by itself, and one with a grant on a book and a Prohibition of `read` on the tenant get
+    the tenant's refusal, alike for a query, a broken document and introspection. In
+    `U/test_surface_reads.py`: `page_in` refuses the caller of one book. Then the method, the check in
+    `page_in`, the call in `execute`.
+  - Reuses: `load_caller_access`, `AccessPolicy.may` and `decide`, `root_of_graph`; no new query.
+  - Keep: `Gate`'s other methods; "a hidden tenant" and `U/test_mcp_calls.py`, untouched and green.
+  - Done when: those pass, and no GraphQL module reads a grant or a role.
 - [ ] 1.10 **The missing error-matrix tests** · D-4 · small 0
   - Files: `U/test_graphql_route.py`.
   - Steps: tests of what holds already (S-4), so green at once and no red is asked: unknown field,
@@ -134,12 +149,13 @@ the release, the stage's entry under "Unreleased" of `CHANGELOG.md`, the PR.
     REST's listing answers. Each is shown able to fail by turning its expected answer round once.
     One that is red as written is a fault: it goes to the lead.
   - Done when: each "document" and tenant row of stage 1 has a test.
-- [ ] 1.11 **Attack the reads; parity rows (tester)** · INV-1 · INV-7 · D-18 · after 1.8b, 1.9
+- [ ] 1.11 **Attack the reads; parity rows (tester)** · INV-1 · INV-7 · D-18 · after 1.8b, 1.9, 1.9b
   - Files, all new: `tests/parity_world.py`, `tests/feature/graphql_parity.feature`,
     `tests/feature/test_graphql_parity.py`, `tests/integration/api/test_graphql_parity_fuseki.py` (the
     same rows). A test task: the file limit is for production files.
   - Steps: rows: read one; read a sub-class; list with each condition of D-4, each alone and two
-    together; each sort; a cursor walk; a refusal of each kind. Attacks: a protected slot in `where`,
+    together; each sort; a cursor walk; a refusal of each kind; for a caller whose only right is on one
+    book (D-20), that book, another book and the page. Attacks: a protected slot in `where`,
     `orderBy`, a nested `where`, a fragment on a sub-class and an interface field; an id of another
     tenant in `book(id:)`, `ids`, `held_by`; a condition value that tries an injection.
   - Reuses: `tests.scene`, `tests.toy_service`, `tests.sparql_world`.
@@ -148,7 +164,8 @@ the release, the stage's entry under "Unreleased" of `CHANGELOG.md`, the PR.
   - Files: `D/howto/graphql.adoc`, `D/reference/upgrade-notes.adoc`, `D/howto/model.adoc`.
   - Steps: the page: conditions, order, cursor, fragments, names; the upgrade note: `filter` to
     `where`, one worked pair for equality, contains, absent and a path, and that parent-class fields
-    now return an interface. `D/reference/uml-conventions.adoc` and `rules-and-checks` only if
+    now return an interface, and that a caller whose only right is on one aggregate, refused until now,
+    reads it (D-20). `D/reference/uml-conventions.adoc` and `rules-and-checks` only if
     `make check-docs` asks for the annotation. The lead repeats 1.1's figures.
   - Done when: every query on the page runs in `U/test_graphql_route.py`; `make check-docs` passes;
     the after figures are under RISK-4's limits, or are with the owner.
@@ -256,7 +273,8 @@ the release, the stage's entry under "Unreleased" of `CHANGELOG.md`, the PR.
 - [ ] 2.11 **Attack the mutations (tester)** · D-9 · D-20 · INV-1 · INV-7 · after 2.9, 2.10
   - Files: `U/test_graphql_mutation_attacks.py` (new).
   - Steps: another tenant's id in update, move, delete; a create is stored in the tenant of the path
-    and nowhere else; a caller with a right on one book only gets the tenant's refusal; an agent under a ceiling; a reader; a result
+    and nowhere else; a caller whose only right is `modify` on one book gets REST's refusal
+    for another book, a create and a delete (D-20); an agent under a ceiling; a reader; a result
     that selects a slot or reference the caller may not read; the same id twice in one request; ten
     aliased mutations and an eleventh; a write through `GET` or an introspection-only client; a store
     failure in the second of two mutations.
@@ -265,13 +283,15 @@ the release, the stage's entry under "Unreleased" of `CHANGELOG.md`, the PR.
   - Files: `tests/feature/graphql_parity.feature`, `tests/feature/test_graphql_parity.py`,
     `tests/parity_world.py`; the container file gains the rows by itself.
   - Steps: create; replace against an update that names every slot; move; delete; each refused for a
-    broken shape, a stale version, no right and, for delete, in use.
+    broken shape, a stale version, no right and, for delete, in use. D-20's rows: a caller whose only
+    right is `modify` on one book, which refers to nothing, replaces it, and is refused another book
+    and a create.
   - Done when: every row passes in memory and on the container.
 - [ ] 2.13 **Pages of stage 2; rename the requirement's markers; measure again** · D-19 · RISK-3 · RISK-4
   - Files: `D/howto/graphql.adoc`, `D/architecture/access-control.adoc`, `D/architecture/api.adoc`,
     `D/questions.adoc`.
   - Steps: turning writes on, the four mutations, a refusal, `null` against left out, sending again,
-    parts and `@oneOf`, language strings as variables, D-20's entry check, RISK-2 and RISK-3 in one
+    parts and `@oneOf`, language strings as variables, what a right on one aggregate allows (D-20), RISK-2 and RISK-3 in one
     sentence each; "read-only"
     goes from `questions.adoc`, `D/architecture/api.adoc` and the access page. The lead renames the
     markers of the "moved" table.
@@ -310,7 +330,8 @@ the release, the stage's entry under "Unreleased" of `CHANGELOG.md`, the PR.
   - Files: `E/graphql_sse.py` (new), `E/graphql_routes.py`.
   - Steps: unit tests in `U/test_graphql_sse.py` (new): a query with the `Accept` is one `next` and
     one `complete`; a subscription without it is 406; a refused document is `next` with errors and
-    `complete`; keep-alive is a comment; the headers are those of `rp-events`; JSON answers are
+    `complete`; a caller whose only right is on one book gets the HTTP answer of `rp-events` (D-20);
+    keep-alive is a comment; the headers are those of `rp-events`; JSON answers are
     unchanged.
   - Reuses: `ServerSentEvent`, `EventSourceResponse`, as `E/sse.py`.
   - Done when: those pass.
@@ -378,7 +399,7 @@ the release, the stage's entry under "Unreleased" of `CHANGELOG.md`, the PR.
 
 | Stage | Tasks | Releases | Waits for |
 |---|---|---|---|
-| 1 | 14 | typed `where`, `orderBy`, cursor, interfaces, mapped names; `filter` gone | the archive of `graphql-second-contract` |
+| 1 | 15 | typed `where`, `orderBy`, cursor, interfaces, mapped names; `filter` gone | the archive of `graphql-second-contract` |
 | 2 | 15 | create, update, move, delete, behind two settings | stage 1 (names, types) |
 | 3 | 9 | `activities` over server-sent events | stage 1 (types); not stage 2 |
 | 4 | 4 | the schema command, the client how-to | stages 2 and 3, for the whole table |
@@ -401,7 +422,7 @@ Each scenario of `specs/rp-graphql-surface/spec.md` and the task whose test carr
 | a mutation is refused; a class the service writes itself; one refused mutation beside one that succeeds | 2.8 |
 | only the title changes; a version newer than the one merged | 2.4 |
 | a hidden value is kept; naming a hidden slot | 2.5 |
-| a caller with a right on one book only | 2.11 |
+| a caller with a right on one book only | 2.12 |
 | a write is the HTTP API's write; a refusal is the HTTP API's refusal | 2.12 |
 | a change arrives with its aggregate | 3.3 |
 | a subscription without server-sent events | 3.4 |
