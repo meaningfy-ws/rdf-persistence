@@ -128,6 +128,10 @@ AGGREGATES_FACE = {
         "async method",
         (SELF, _TENANT, _PRINCIPAL, _CLS, _IRI, *_DATA, ("if_version", P, REQ), _AS, _GUARD),
     ),
+    "update": (
+        "async method",
+        (SELF, _TENANT, _PRINCIPAL, _CLS, _IRI, ("body", P, REQ), ("if_version", P, REQ), _GUARD),
+    ),
     "remove": (
         "async method",
         (
@@ -234,7 +238,7 @@ def test_the_parts_of_aggregates_hold_the_moved_helpers():
     assert found == [
         ["replace_class", "replacement", "require_class", "require_own_parts"],
         ["transformed", "transforms"],
-        ["replace_triples", "require_no_parts", "triples"],
+        ["replace_triples", "require_no_parts", "triples", "update_body"],
         ["plan", "write_all"],
     ], "a helper is not on its part"
 

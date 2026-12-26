@@ -198,7 +198,7 @@ the release, the stage's entry under "Unreleased" of `CHANGELOG.md`, the PR.
     string and a decimal in an unnamed slot keep tag and datatype.
   - Reuses: `Documents.render(…, JSON_LD)`, `_plain_document`.
   - Done when: those pass.
-- [ ] 2.4 **`Aggregates.update`** · D-8 · DEC-2 · INV-2 · INV-4 · small 60 · after 2.3 · the riskiest task
+- [x] 2.4 **`Aggregates.update`** · D-8 · DEC-2 · INV-2 · INV-4 · small 60 · after 2.3 · the riskiest task
   - Files: `S/aggregates.py`, `S/written_triples.py`.
   - Steps: unit tests in `U/test_aggregates_update.py` (new): example 2 for a caller who sees all;
     `null` on a required slot is REST's shape refusal; an empty body makes a new version; a stale

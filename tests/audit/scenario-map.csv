@@ -2703,6 +2703,17 @@ tests/unit/api/test_aggregates_slots.py::test_a_served_read_hides_the_protected_
 tests/unit/api/test_aggregates_slots.py::test_an_internal_read_is_unfiltered_and_a_served_read_is_the_callers_view,requirement,rp-access,Protected slots are hidden from callers without access,,high,marker
 tests/unit/api/test_aggregates_slots.py::test_create_answers_with_the_callers_view,requirement,rp-access,Protected slots are hidden from callers without access,,high,marker
 tests/unit/api/test_aggregates_slots.py::test_the_kit_policy_carries_the_resolved_slot_rules,requirement,rp-access,Protected slots are hidden from callers without access,,high,marker
+tests/unit/api/test_aggregates_update.py::test_a_body_fault_on_a_stale_version_is_told_first,scenario,rp-graphql-surface,An update changes only what it names,only the title changes,medium,marker
+tests/unit/api/test_aggregates_update.py::test_a_newly_named_reference_is_checked,scenario,rp-graphql-surface,An update changes only what it names,only the title changes,medium,marker
+tests/unit/api/test_aggregates_update.py::test_a_reference_a_transformer_adds_is_checked,scenario,rp-graphql-surface,An update changes only what it names,only the title changes,medium,marker
+tests/unit/api/test_aggregates_update.py::test_a_reference_already_there_is_not_checked_again,scenario,rp-graphql-surface,An update changes only what it names,only the title changes,medium,marker
+tests/unit/api/test_aggregates_update.py::test_a_stale_version_changes_nothing,scenario,rp-graphql-surface,An update changes only what it names,a version newer than the one merged,high,marker
+tests/unit/api/test_aggregates_update.py::test_a_transformer_runs_and_its_derived_slot_is_stored,scenario,rp-graphql-surface,An update changes only what it names,only the title changes,medium,marker
+tests/unit/api/test_aggregates_update.py::test_an_empty_update_makes_a_new_version,scenario,rp-graphql-surface,An update changes only what it names,only the title changes,medium,marker
+tests/unit/api/test_aggregates_update.py::test_an_update_through_the_parent_class_keeps_the_subclass_slot,scenario,rp-graphql-surface,An update changes only what it names,only the title changes,medium,marker
+tests/unit/api/test_aggregates_update.py::test_naming_a_hidden_slot_is_forbidden,scenario,rp-graphql-surface,An update changes only what it names,naming a hidden slot,high,marker
+tests/unit/api/test_aggregates_update.py::test_null_on_a_required_slot_is_the_replacements_refusal,scenario,rp-graphql-surface,An update changes only what it names,only the title changes,medium,marker
+tests/unit/api/test_aggregates_update.py::test_only_the_named_slots_change,scenario,rp-graphql-surface,An update changes only what it names,only the title changes,high,marker
 tests/unit/api/test_allowed_actions_adversarial.py::test_a_conditional_read_keeps_the_header_if_the_service_answers_304,requirement,rp-service-api,Reads tell the caller what it may do,,high,marker
 tests/unit/api/test_allowed_actions_adversarial.py::test_a_direct_modify_grant_lists_read_and_modify_and_both_work,requirement,rp-service-api,Reads tell the caller what it may do,,high,marker
 tests/unit/api/test_allowed_actions_adversarial.py::test_a_grant_on_one_book_only_shows_the_book_and_hides_the_tenant,scenario,rp-access,Access is decided per tenant and per aggregate,a permission on one aggregate only,medium,marker
