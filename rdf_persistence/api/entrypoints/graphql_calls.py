@@ -33,7 +33,12 @@ from rdf_persistence.api.entrypoints.graphql_names import (
 from rdf_persistence.api.entrypoints.graphql_schema import query_fields
 from rdf_persistence.api.entrypoints.graphql_where import pairs_of
 from rdf_persistence.api.entrypoints.kit import ServiceKit
-from rdf_persistence.api.entrypoints.surface_reads import GraphsReader, held_page_in, read_many_in
+from rdf_persistence.api.entrypoints.surface_reads import (
+    GraphsReader,
+    VersionedDocumentApi,
+    held_page_in,
+    read_many_in,
+)
 from rdf_persistence.core.domain.exceptions import NotFound, QueryRefused
 from rdf_persistence.persistence.services.generated.rp_persistence_services import ListRequest
 from rdf_persistence.persistence.services.list_request import PAGE
@@ -130,12 +135,14 @@ class _RequestScope:
                 raise self._refusal()
             # a limit over a page goes on as sent: the listing refuses it
             pairs.append((LIMIT, str(limit if limit > PAGE else min(limit, left))))
-            page = await held_page_in(self._kit, self._caller, self._access, cls, pairs)
+            page = await held_page_in(
+                self._kit, self._caller, self._access, cls, pairs, VersionedDocumentApi
+            )
             items = await self._kept(page.items)
         return {**page.model_dump(exclude={"items"}), "items": items}
 
     async def _kept(self, items: list[Any]) -> list[dict[str, Any]]:
-        """The page's documents with their versions, counted and kept for references to them."""
+        """The page's documents, each with its class, counted and kept for references to them."""
         self._reads += len(items)
         iris = [self._kit.documents.expand_iri(item["id"]) for item in items]
         heads = {head.head_iri: head for head in await self._session.heads(iris)}
@@ -144,7 +151,7 @@ class _RequestScope:
             if (head := heads.get(iri)) is None:
                 continue  # deleted since the listing read it (INV-3)
             cls = self._kit.documents.rendered_class(head.head_types)
-            document = {**item, VERSION_KEY: head.head_version, CLASS_KEY: str(cls.name)}
+            document = {**item, CLASS_KEY: str(cls.name)}
             self._cache[iri] = document
             kept.append(document)
         return kept

@@ -6,10 +6,10 @@ that check and call these, so both surfaces answer alike.
 
 import json
 from collections.abc import Sequence
-from typing import Protocol
+from typing import Any, Protocol, cast
 
 from linkml_runtime.linkml_model.meta import ClassDefinition
-from rdflib import RDF, URIRef
+from rdflib import RDF, Graph, URIRef
 
 from rdf_persistence.access.adapters.generated.callers.rp_access_callers import (
     CallerAccess,
@@ -18,14 +18,17 @@ from rdf_persistence.access.adapters.generated.callers.rp_access_callers import 
 from rdf_persistence.access.domain.generated.rp_access import Action
 from rdf_persistence.api.entrypoints.document_api import DocumentApi
 from rdf_persistence.api.entrypoints.generated.rp_api_entrypoints import AggregateRead
+from rdf_persistence.api.entrypoints.graphql_names import VERSION_KEY
 from rdf_persistence.api.entrypoints.kit import ServiceKit
 from rdf_persistence.api.entrypoints.listing_membership import held_plan
 from rdf_persistence.api.entrypoints.router import HeadReader, class_of_head, served_class_of
 from rdf_persistence.core.domain.exceptions import PersistenceError
 from rdf_persistence.core.domain.media import JSON
+from rdf_persistence.iris.domain.layout import graph_iri
 from rdf_persistence.persistence.services.aggregate_reads import Stored
 from rdf_persistence.persistence.services.generated.rp_persistence_services import ListPlan, Page
 from rdf_persistence.persistence.services.list_parameters import http_list_request
+from rdf_persistence.schema.services import vocabulary as v
 
 
 class AggregateReader(HeadReader, Protocol):
@@ -127,14 +130,25 @@ async def page_in(
     return await DocumentApi(kit, cls).json_page(caller, access, plan, cursor, JSON)
 
 
-async def held_page_in(
+class VersionedDocumentApi(DocumentApi):
+    """``DocumentApi`` whose page items say the version of the graph each was rendered from (D-29)."""
+
+    async def _item(self, root: URIRef, graph: Graph, media_type: str) -> object:
+        item = cast(dict[str, Any], await super()._item(root, graph, media_type))
+        return {**item, VERSION_KEY: str(graph.value(graph_iri(root), v.VERSION))}
+
+
+async def held_page_in(  # noqa: PLR0913 -- the kit, the caller and its access, the class, the query, the renderer
     kit: ServiceKit,
     caller: VerifiedCaller,
     access: CallerAccess,
     cls: ClassDefinition,
     pairs: list[tuple[str, str]],
+    api: type[DocumentApi] = DocumentApi,
 ) -> Page:
     """``page_in``, filtered by ``held_by`` and ``not_held_by`` too, as REST's listing is.
+
+    ``api`` renders the items.
 
     Raises:
         BadQuery: REST would refuse the query.
@@ -143,7 +157,7 @@ async def held_page_in(
     """
     plan, cursor = _planned(kit, caller, access, cls, pairs)
     plan = await held_plan(kit, caller, access, plan)
-    return await DocumentApi(kit, cls).json_page(caller, access, plan, cursor, JSON)
+    return await api(kit, cls).json_page(caller, access, plan, cursor, JSON)
 
 
 def _planned(

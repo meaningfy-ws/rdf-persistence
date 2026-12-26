@@ -53,6 +53,11 @@ setting of their own.
 - **WHEN** one of them is deleted before its version is read
 - **THEN** the page answers the other two
 
+#### Scenario: an item written under its page
+- **GIVEN** a page of books being read
+- **WHEN** one of them is written after the page read its document
+- **THEN** the item's version is the version of the document the page answers
+
 ## ADDED Requirements
 
 ### Requirement: A parent class is served with each item's own fields
