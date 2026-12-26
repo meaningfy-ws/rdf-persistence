@@ -443,7 +443,8 @@ again.
   they hold; the answer's size and the start-up time grow. Mitigate: 1.1 and 1.12 measure both on the
   largest fixture model, 2.13 again. More than 2 s of added start-up, or an answer over 5 MB, goes to
   the lead before the stage closes.
-- **RISK-5** A subscription costs one access read, one session and its reads per message and client.
+- **RISK-5** A subscription costs one or two access reads, one session and its reads per message and
+  client: the event stream reads access again when its last read is older than `access_ttl_seconds`.
   Accept: bounded by `max_aggregates` and the lifetime; the page states it.
 - **RISK-6** A browser holds six connections per domain over HTTP/1.1. Accept: the page says to use
   HTTP/2 or one subscription per tab.

@@ -3346,6 +3346,7 @@ tests/unit/api/test_graphql_sse.py::test_a_full_queue_closes_the_stream_without_
 tests/unit/api/test_graphql_sse.py::test_a_hidden_tenant_is_not_found_before_the_document_is_read,requirement,rp-graphql-surface,A client follows a tenant's changes over GraphQL,,high,marker
 tests/unit/api/test_graphql_sse.py::test_a_mutation_is_executed_once_and_answered_as_events,requirement,rp-graphql-surface,A client follows a tenant's changes over GraphQL,,high,marker
 tests/unit/api/test_graphql_sse.py::test_a_query_is_one_next_and_one_complete,requirement,rp-graphql-surface,A client follows a tenant's changes over GraphQL,,high,marker
+tests/unit/api/test_graphql_sse.py::test_a_query_that_accepts_both_is_answered_as_json,requirement,rp-graphql-surface,A client follows a tenant's changes over GraphQL,,high,marker
 tests/unit/api/test_graphql_sse.py::test_a_refused_document_is_a_next_with_errors_and_a_complete,requirement,rp-graphql-surface,A client follows a tenant's changes over GraphQL,,high,marker
 tests/unit/api/test_graphql_sse.py::test_a_right_on_one_book_alone_cannot_subscribe_as_it_cannot_follow_rp_events,requirement,rp-graphql-surface,GraphQL reads pass the same access check as the HTTP API,,high,marker
 tests/unit/api/test_graphql_sse.py::test_a_selection_s_error_is_that_message_s_and_the_stream_goes_on,requirement,rp-graphql-surface,A client follows a tenant's changes over GraphQL,,high,marker

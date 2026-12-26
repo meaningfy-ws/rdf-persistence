@@ -1,8 +1,8 @@
 """The GraphQL schema of a service, built from its model at start-up (gated-sparql-graphql D-7).
 
-No field has a resolver: the calls module attaches it at execution (``root_value``,
-``field_resolver``). The mutation type is there only when a write setting is on; the subscription
-type is always there. Imports ``graphql``, so it is imported only when GraphQL is on.
+No field but ``RpChange.aggregate`` has a resolver: the calls module attaches it at execution
+(``root_value``, ``field_resolver``). The mutation type is there only when a write setting is on;
+the subscription type is always there. Imports ``graphql``, so it is imported only when GraphQL is on.
 """
 
 from typing import TYPE_CHECKING

@@ -633,7 +633,9 @@ You have missed changes: read your data again. A `reset` has no `id:`, so your o
 [#follow-cost]
 === What it costs
 
-For each message and each client, the service reads the caller's access once, opens one session and
+For each message and each client, the service reads the caller's access once, or twice when the
+stream last read it `access_ttl_seconds` (1 second by default) or more ago; a keep-alive can read it
+too. It opens one session and
 reads the aggregates your selection asks for: none without `aggregate`. `max_aggregates` bounds the reads of each message
 (<<limits>>), and the lifetime bounds the stream. If you only need to know what changed, `rp-events`
 is lighter: see xref:howto/event-driven.adoc#sse[Follow a tenant in the browser].

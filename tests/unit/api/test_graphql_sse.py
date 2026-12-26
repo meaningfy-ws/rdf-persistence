@@ -161,6 +161,16 @@ async def test_a_query_is_one_next_and_one_complete(
         assert bodies(opened) == [(await post(scene, query)).json()], "the JSON answer's body"
 
 
+@pytest.mark.parametrize("accept", [f"application/json, {SSE}", f"{SSE};q=0.5, application/json"])
+async def test_a_query_that_accepts_both_is_answered_as_json(accept: str) -> None:
+    async with library() as scene:
+        query = f'{{ book(id: "{scene.book_iri}") {{ label }} }}'
+        response = await post(scene, query, Accept=accept)
+        assert response.status_code == 200, response.text
+        assert response.headers["content-type"].split(";")[0] == "application/json"  # D-57
+        assert response.json() == {"data": {"book": {"label": "Dune"}}}
+
+
 async def test_a_mutation_is_executed_once_and_answered_as_events(
     streams: set[asyncio.Task],
 ) -> None:

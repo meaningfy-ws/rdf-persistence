@@ -34,16 +34,15 @@ def activity_feed(kit: ServiceKit, sse: SseSettings, clock: Callable[[], datetim
     ) -> AsyncIterator[Activity | Signal]:
         tenant = access.tenant
 
-        def readable_by(held: CallerAccess) -> MayRead:
-            return lambda iri: kit.policy.may(caller, held, iri, Action.READ)
-
         async def refresh() -> MayRead:
-            return readable_by(await kit.gate.check(caller, tenant, tenant, Action.READ))
+            return kit.readable_by(
+                caller, await kit.gate.check(caller, tenant, tenant, Action.READ)
+            )
 
         return event_stream(
             kit.hub,
             tenant,
-            may_read=readable_by(access),
+            may_read=kit.readable_by(caller, access),
             refresh=refresh,
             open_session=lambda: kit.checked_session(caller, access),
             decode=lambda iri, graph: decode_activity(kit.view, kit.models, kit.mapper, iri, graph),

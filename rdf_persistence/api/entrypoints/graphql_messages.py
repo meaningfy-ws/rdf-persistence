@@ -12,22 +12,15 @@ from typing import cast
 from graphql import ExecutionResult
 from graphql import execute as run_document
 
-from rdf_persistence.access.adapters.generated.callers.rp_access_callers import (
-    CallerAccess,
-    VerifiedCaller,
-)
+from rdf_persistence.access.adapters.generated.callers.rp_access_callers import VerifiedCaller
 from rdf_persistence.access.domain.generated.rp_access import Action
 from rdf_persistence.api.entrypoints.graphql_calls import Operation, _RequestScope, _resolve
 from rdf_persistence.api.entrypoints.graphql_subscription import activity_value
 from rdf_persistence.api.entrypoints.kit import ServiceKit
 from rdf_persistence.collaboration.services.referrer_naming import classes_by_iri
-from rdf_persistence.events.services.event_stream import MayRead, Signal
+from rdf_persistence.events.services.event_stream import Signal
 from rdf_persistence.provenance.domain.generated.rp_provenance import Activity
 from rdf_persistence.provenance.services.visible_part import visible_part
-
-
-def _readable_by(kit: ServiceKit, caller: VerifiedCaller, access: CallerAccess) -> MayRead:
-    return lambda iri: kit.policy.may(caller, access, iri, Action.READ)
 
 
 async def activity_messages(
@@ -54,7 +47,7 @@ async def activity_messages(
                 yield item
                 continue
             access = await kit.gate.tenant_access(caller, tenant, Action.READ)
-            seen = visible_part(item, _readable_by(kit, caller, access))
+            seen = visible_part(item, kit.readable_by(caller, access))
             if seen is None:
                 continue
             async with kit.checked_session(caller, access) as session:

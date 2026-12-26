@@ -13,7 +13,7 @@ from typing import Any
 from rdf_persistence import GrantSet
 from rdf_persistence.access.domain.generated.rp_access import Action, Grant, Prohibition
 from rdf_persistence.testkit import OpenedStream, open_event_stream, wait_until_async
-from tests.events_follow import FOLLOW_TIMEOUT, TIMEOUT, events_of, listening, posting
+from tests.events_follow import FOLLOW_TIMEOUT, events_of, listening, posting
 from tests.scene import Scene
 from tests.toy import graph_of
 from tests.toy_service import ADA, DUNE_BODY, RITA, ToyService, principal_of
@@ -171,7 +171,7 @@ async def followed(service: ToyService, http: Any, who: str) -> Followed:
             return sum(chunk.count(b"event: next") for chunk in chunks) >= due
 
         await wait_until_async(
-            sent, f"{due} messages of the subscription", timeout=TIMEOUT, poll_seconds=0.001
+            sent, f"{due} messages of the subscription", timeout=FOLLOW_TIMEOUT, poll_seconds=0.001
         )
 
     try:
