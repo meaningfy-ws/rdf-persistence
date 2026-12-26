@@ -138,3 +138,13 @@ None (`skip_specs: true`): no required behaviour changes.
 - Pages and tables under `architecture/`; three files under `docs/`. No code, API or dependency.
 - `graphql-read-write` can be planned once this change is archived. Its own archive makes the planned
   rows present (`make records-flip CHANGE=graphql-read-write`).
+
+## As delivered
+
+| Stage | PR | Delivered | Differs from the shape |
+|---|---|---|---|
+| 1 the decision is recorded and read | #1276 | as shaped; the rows ADR-0020 and DR-9 are planned | the roadmap lead ran the recording on the owner's word, a departure from DEC-3 (D-9) |
+| acceptance | #1282 | accepted by the owner with one exception (D-11) | criterion 6, no recording of the reading in the owner's place, does not pass as written (D-10) |
+
+Not closed here: the rows ADR-0020 and DR-9 become present when `graphql-read-write` is archived
+(DEC-3). Each D-n is in `evidence/decisions-log.md`.
