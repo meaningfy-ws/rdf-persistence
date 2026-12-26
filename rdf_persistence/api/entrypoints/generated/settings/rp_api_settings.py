@@ -83,7 +83,9 @@ class GraphqlSettings(ConfiguredBaseModel):
     max_depth: int = _Field(default=4, title="GraphQL maximum depth", description="The deepest field nesting a query may have.", ge=1, le=10)
     max_aggregates: int = _Field(default=1000, title="GraphQL maximum aggregates", description="The most aggregates one request reads.", ge=1, le=1000)
     max_root_fields: int = _Field(default=10, title="GraphQL maximum root fields", description="The most root fields, aliases included, one query asks.", ge=1, le=50)
-    max_query_bytes: int = _Field(default=16384, title="GraphQL maximum query bytes", description="The largest request body.", ge=1, le=1048576)
+    max_query_bytes: int = _Field(default=16384, title="GraphQL maximum query bytes", description="The largest query text; with writes and deletes off, the largest request body.", ge=1, le=1048576)
+    allow_writes: bool = _Field(default=False, title="GraphQL allow writes", description="Whether the schema offers the create, update and move mutations.")
+    allow_deletes: bool = _Field(default=False, title="GraphQL allow deletes", description="Whether the schema offers the delete mutations.")
 
 
 class ToolkitSettings(ConfiguredBaseModel):

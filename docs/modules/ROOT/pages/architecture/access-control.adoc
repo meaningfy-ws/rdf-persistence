@@ -315,7 +315,10 @@ session serves the request, and each act in it keeps the check the HTTP API make
 Each aggregate asked by IRI or reached by a reference is read through it, and each page is listed by
 the listing's plan, hidden graphs left out before paging. So the endpoint decides nothing of its own:
 a hidden reference is `null` with the problem the HTTP API would answer, and a protected slot is left
-out. It writes nothing: the schema has no mutation type.
+out. With writes or deletes switched on, a mutation goes through the same services as the HTTP API's
+write, with the caller's guard: a create asks `modify` on the tenant, an update `modify` and a delete
+`delete` on the aggregate, and a move is decided by the workflow's transition
+(xref:howto/graphql.adoc#writes[Change aggregates]).
 
 [#slots]
 == Access to a single slot

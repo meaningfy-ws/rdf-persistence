@@ -232,9 +232,7 @@ def test_a_store_that_goes_down_after_the_check_is_a_503_on_each_field(world: Wo
 # --- what a stored value does to serialisation -----------------------------------------------------
 
 
-@pytest.mark.spec(
-    "rp-graphql-surface", "A read-only GraphQL endpoint serves the schema's aggregates"
-)
+@pytest.mark.spec("rp-graphql-surface", "A GraphQL endpoint serves the schema's aggregates")
 def test_language_strings_are_served_as_rest_serves_them(world: World) -> None:
     value = [{"@value": "Wort", "@language": "de"}, {"@value": "word", "@language": "en"}]
     term = world.made(
@@ -246,9 +244,7 @@ def test_language_strings_are_served_as_rest_serves_them(world: World) -> None:
     assert answer == {"data": {"term": {k: rest[k] for k in ("term_labels", "definition")}}}, answer
 
 
-@pytest.mark.spec(
-    "rp-graphql-surface", "A read-only GraphQL endpoint serves the schema's aggregates"
-)
+@pytest.mark.spec("rp-graphql-surface", "A GraphQL endpoint serves the schema's aggregates")
 @pytest.mark.parametrize("number", [2**31 - 1, 2**31, 3_000_000_000, 2**53 + 1, -(2**31) - 1])
 def test_an_integer_of_any_size_is_the_number_rest_serves(world: World, number: int) -> None:
     chapter = {**DUNE_BODY["chapters"][0], "number": number}

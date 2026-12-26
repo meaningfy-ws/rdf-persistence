@@ -4,6 +4,7 @@ import json
 import re
 import shutil
 import threading
+from contextlib import nullcontext
 from copy import deepcopy
 from pathlib import Path
 
@@ -28,6 +29,7 @@ from rdf_persistence.core.domain.media import (
     REPRESENTATIONS,
     TURTLE,
 )
+from rdf_persistence.core.services.artifacts import CONTEXT_FILE, CONTEXT_KEY
 from rdf_persistence.iris.domain.layout import graph_iri
 from rdf_persistence.iris.services.generated.rp_iris_services import (
     IdKind,
@@ -1369,6 +1371,35 @@ def test_a_plain_body_is_a_json_object_within_the_bound(data, error) -> None:
     with pytest.raises(error) as refusal:
         documents.plain_body(data)
     assert type(refusal.value) is error, "422 for a malformed body, 413 for an over-large one"
+
+
+OWN_CONTEXT = json.loads((GENERATED / CONTEXT_FILE).read_text(encoding="utf-8"))[CONTEXT_KEY]
+TAGGED = {"@value": "x", "@language": "en"}
+
+
+@pytest.mark.parametrize(
+    ("body", "refused"),
+    [
+        pytest.param(
+            {"@context": OWN_CONTEXT, "a": {"b": {"@value": 1, "@type": "t"}}, "c": [TAGGED]},
+            False,
+            id="the-generated-context-and-value-objects",
+        ),
+        pytest.param({"@context": {**OWN_CONTEXT, "x": "y"}}, True, id="a-context-of-its-own"),
+        pytest.param({"a": {"@context": OWN_CONTEXT}}, True, id="a-context-further-down"),
+        pytest.param({"a": [TAGGED] * 3}, True, id="too-many-value-objects"),
+        pytest.param({"a": {"@value": [1, 2]}}, True, id="a-value-holding-a-list"),
+        pytest.param({"a": [{"@value": 1, "b": 2}, {}, {}]}, True, id="more-than-a-value"),
+        pytest.param({"a": {"b": {"@type": "t"}}, "c": {}}, True, id="objects-with-no-value"),
+    ],
+)
+def test_the_bound_counts_what_the_service_did_not_add(body: dict, refused: bool) -> None:
+    documents = Documents(
+        load_schema(TOY_SCHEMA), GENERATED, limits=LimitSettings(max_document_nodes=3)
+    )
+
+    with pytest.raises(PayloadTooLarge) if refused else nullcontext():
+        documents.plain_body(encoded(body))
 
 
 @pytest.mark.spec("rp-service-api", "A read body goes back unchanged")

@@ -6,6 +6,7 @@ from typing import cast
 from linkml_runtime.utils.schemaview import SchemaView
 
 from rdf_persistence.api import ServiceKit
+from rdf_persistence.api.entrypoints.generated.settings.rp_api_settings import ToolkitSettings
 
 SCHEMA_TEXT = """
 id: https://example.org/ns/names
@@ -25,4 +26,5 @@ def named_kit(classes: str) -> ServiceKit:
     documents = SimpleNamespace(
         aggregates={name: view.get_class(name) for name in view.all_classes()}
     )
-    return cast(ServiceKit, SimpleNamespace(view=view, documents=documents))
+    stand_in = SimpleNamespace(view=view, documents=documents, toolkit=ToolkitSettings())
+    return cast(ServiceKit, stand_in)

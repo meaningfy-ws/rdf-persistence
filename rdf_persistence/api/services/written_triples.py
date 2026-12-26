@@ -1,12 +1,15 @@
 """The validated triples a create or replace body gives, completed and checked for its caller."""
 
-from typing import cast
+import json
+from typing import Any, cast
 
 from linkml_runtime.linkml_model.meta import ClassDefinition
-from rdflib import Graph, URIRef
+from rdflib import RDF, Graph, Literal, URIRef
 
+from rdf_persistence.api.services.body_merge import merged
 from rdf_persistence.api.services.documents import Documents
 from rdf_persistence.core.domain.exceptions import InvalidBody
+from rdf_persistence.core.domain.media import JSON_LD
 from rdf_persistence.core.domain.sparql import Triple
 from rdf_persistence.persistence.services.aggregate_reads import Stored
 from rdf_persistence.persistence.services.generated.rows.rp_persistence_rows import Reference
@@ -42,6 +45,37 @@ class WrittenTriples:
         )
         triples = await self._validated(graph, completed=False)
         return triples, named, self._documents.references_in(graph)
+
+    async def update_body(
+        self,
+        session: Session,
+        iri: str,
+        kind: ClassDefinition,
+        stored: Stored,
+        patch: dict[str, Any],
+    ) -> tuple[bytes, list[Reference]]:
+        """The JSON-LD body of a partial update, and the references its caller already sees (graphql-read-write D-8).
+
+        The body is what the caller may see of ``stored`` with the keys of ``patch`` set.
+
+        Raises:
+            Forbidden: ``patch`` names a hidden slot, whether or not it holds a value.
+            InvalidBody: See ``merged``.
+        """
+        graph, graph_iri, _ = stored
+        if (guard := session.guard) is not None:
+            # a body stating each named slot, against nothing stored: only hiddenness can refuse it
+            root = URIRef(iri)
+            probe = Graph()
+            for kind_iri in graph.objects(root, RDF.type):
+                probe.add((root, RDF.type, kind_iri))
+            for predicate in self._documents.slot_predicates(kind, patch):
+                probe.add((root, predicate, Literal("")))
+            guard.completed(iri, probe, None)
+            graph = guard.visible(iri, graph)
+        visible = json.loads(await self._documents.render(graph, graph_iri, kind, JSON_LD))
+        body = merged(self._documents, visible, patch, kind)
+        return json.dumps(body).encode(), self._documents.references_in(graph)
 
     async def replace_triples(
         self,

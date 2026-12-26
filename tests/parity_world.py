@@ -22,6 +22,7 @@ from urllib.parse import parse_qsl, quote, urlencode
 import httpx
 import pytest
 from pytest_bdd import given, parsers, then, when
+from rdflib.compare import isomorphic
 
 from rdf_persistence import GrantSet, Store, load_role_definitions
 from rdf_persistence.access.domain.generated.rp_access import (
@@ -39,6 +40,8 @@ from rdf_persistence.api.entrypoints.generated.settings.rp_api_settings import (
     ToolkitSettings,
 )
 from rdf_persistence.persistence.services.list_request import MAX_VALUES, PAGE, sort_keys
+from tests.parity_write_cases import REFUSED_WRITES, WRITTEN, Write
+from tests.parity_writes import Left, left_by, lines
 from tests.scene import Scene, problem_of
 from tests.toy import ROLES, graph_of
 from tests.toy_service import (
@@ -59,7 +62,18 @@ SERVES = "A GraphQL endpoint serves the schema's aggregates"
 CHECKED = "GraphQL reads pass the same access check as the HTTP API"
 BOUNDS = "GraphQL bounds what a request costs"
 PARENTS = "A parent class is served with each item's own fields"
+WRITES = "GraphQL writes aggregates as the HTTP API does"
+REFUSALS = "A refused mutation carries the HTTP API's problem"
+_ONE_BOOK = pytest.mark.spec(CAPABILITY, WRITES, "a caller with a right on one book only")
 SPEC_SCENARIOS = {
+    "the same writes": [
+        pytest.mark.spec(CAPABILITY, WRITES, "a write is the HTTP API's write"),
+        _ONE_BOOK,
+    ],
+    "the same refused writes": [
+        pytest.mark.spec(CAPABILITY, REFUSALS, "a refusal is the HTTP API's refusal"),
+        _ONE_BOOK,
+    ],
     "the same reads": [
         pytest.mark.spec(CAPABILITY, SERVES, "a page with filters"),
         pytest.mark.spec(CAPABILITY, CHECKED, "the same books as the HTTP API"),
@@ -171,17 +185,15 @@ class Library:
             "issue", "magazines", type="SpecialIssue", label="Issue", description=GLOSS, theme=THEME
         )
 
-    async def grant(self) -> None:
-        """Give each of ``CALLERS`` what its name says."""
+    async def grant(self, own: Action = Action.READ) -> None:
+        """Give each of ``CALLERS`` what its name says; ``own`` is the right on the one book."""
         scene, iris = self.scene, self.iris
         roles = {ADA: "librarian", "ed": "librarian", RITA: "reader", "wil": "assistant"}
         grants = [
             Grant(assignee=principal_of(who), target=scene.tenant_iri, role=role)
             for who, role in roles.items()
         ]
-        own = Grant(
-            assignee=principal_of("mia"), target=graph_of(iris["ulysses"]), action=Action.READ
-        )
+        own = Grant(assignee=principal_of("mia"), target=graph_of(iris["ulysses"]), action=own)
         ban = Prohibition(
             assignee=principal_of("ed"), target=graph_of(iris["dune"]), action=Action.READ
         )
@@ -711,7 +723,11 @@ async def _served(
             store,
             prefix=prefix,
             # deep enough for a page of books with the notes of their chapters
-            toolkit=ToolkitSettings(graphql=GraphqlSettings(enabled=True, max_depth=10)),
+            toolkit=ToolkitSettings(
+                graphql=GraphqlSettings(
+                    enabled=True, max_depth=10, allow_writes=True, allow_deletes=True
+                )
+            ),
             rules=_policy(),
             # IRIs that rise as they are minted, so a listing by IRI has one order in both tenants
             id_source=lambda _: f"00000000-0000-4000-8000-{next(ids):011d}0",
@@ -801,6 +817,71 @@ def _same_problem(asked: Asked) -> None:
     assert asked.graphql.problem is not None, f"REST refuses it, GraphQL not: {asked.graphql.items}"
     said = f"REST: {asked.rest.problem}; GraphQL: {asked.graphql.problem}"
     assert asked.graphql.problem == asked.rest.problem, said
+
+
+WRITERS = {
+    "a librarian": ADA,
+    "a reader": RITA,
+    "a caller with a right on one book only": "mia",  # may modify ulysses, and nothing else
+}
+
+
+async def _written(parity: Parity, who: str, write: Write) -> tuple[Left, Left]:
+    """``write`` in two tenants of its own, so no write changes what another row reads."""
+    libraries = []
+    for _ in range(2):
+        scene = await Scene.set_up(parity.service, parity.http)
+        libraries.append(Library(scene, {"dune": scene.book_iri}))
+        await libraries[-1].fill()
+        await libraries[-1].grant(own=Action.MODIFY)
+    world = Parity(parity.service, parity.http, libraries)
+    return await left_by(world, who, write, SELECTED[f"{write.kind.lower()}s"][1])
+
+
+@when(
+    parsers.re(rf"(?P<caller>{'|'.join(WRITERS)}) does (?P<write>.+) on both surfaces$"),
+    target_fixture="written",
+)
+def _does(parity: Parity, caller: str, write: str) -> tuple[Write, Left, Left]:
+    act = WRITTEN[write]
+    return act, *parity.run(_written(parity, WRITERS[caller], act))
+
+
+@when(
+    parsers.re(rf"(?P<caller>{'|'.join(WRITERS)}) tries (?P<write>.+) on both surfaces$"),
+    target_fixture="written",
+)
+def _tries(parity: Parity, caller: str, write: str) -> tuple[Write, Left, Left]:
+    act = REFUSED_WRITES[write]
+    return act, *parity.run(_written(parity, WRITERS[caller], act))
+
+
+@then("both tenants change alike, with one activity of one kind, and both answer alike")
+def _same_write(written: tuple[Write, Left, Left]) -> None:
+    _, rest, graphql = written
+    assert rest.problem is None, f"REST refuses: {rest.problem}"
+    assert graphql.problem is None, f"GraphQL refuses what REST does: {graphql.problem}"
+    assert rest.added, "the premise: the write is stored"
+    assert len(rest.activities) == 1, f"REST publishes one activity: {rest.activities}"
+    assert graphql.activities == rest.activities, "the number and kind of activities"
+    for what in ("added", "removed"):
+        said, expected = getattr(graphql, what), getattr(rest, what)
+        assert isomorphic(said, expected), (
+            f"{what}: only GraphQL {lines(said) - lines(expected)};"
+            f" only REST {lines(expected) - lines(said)}"
+        )
+    shown = [None if left.answer is None else _bare(left.answer) for left in (graphql, rest)]
+    assert shown[0] == shown[1], "the answer"
+
+
+@then("both refuse it with the same problem, and neither tenant changes")
+def _same_refused_write(written: tuple[Write, Left, Left]) -> None:
+    write, rest, graphql = written
+    assert rest.problem is not None, f"REST accepts it: {rest.answer}"
+    assert rest.problem["type"].endswith(f"/{write.problem}"), f"the premise: {rest.problem}"
+    assert graphql.problem == rest.problem, f"REST: {rest.problem}; GraphQL: {graphql.problem}"
+    for left in (rest, graphql):
+        assert (len(left.added), len(left.removed), left.activities) == (0, 0, []), "no change"
 
 
 @when("a reader asks for the books in each order the listing takes", target_fixture="orders")

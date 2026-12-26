@@ -97,6 +97,8 @@ OLD_DEFAULTS = {
         "max_root_fields": 10,
         "max_aggregates": 1000,
         "max_query_bytes": 16384,
+        "allow_writes": False,
+        "allow_deletes": False,
     },
 }
 GROUPS = {

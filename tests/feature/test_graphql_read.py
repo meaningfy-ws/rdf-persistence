@@ -31,7 +31,7 @@ from tests.toy import TOY_SCHEMA
 from tests.toy_service import ADA, DUNE_BODY, OMAR, ToyService
 
 CAPABILITY = "rp-graphql-surface"
-SERVES = "A read-only GraphQL endpoint serves the schema's aggregates"
+SERVES = "A GraphQL endpoint serves the schema's aggregates"
 CHECKED = "GraphQL reads pass the same access check as the HTTP API"
 BOUNDS = "GraphQL bounds what a request costs"
 SPEC_SCENARIOS = {

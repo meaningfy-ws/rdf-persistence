@@ -1,7 +1,7 @@
 = A lightweight API over a triple store
 :description: How the toolkit serves CRUD and access control over a triple store from the schema alone: one generic router, the contract a client meets, one request traced through the code, and why it is built this way.
 :page-quadrant: explanation
-:page-checked: 2026-12-21
+:page-checked: 2026-12-26
 
 An application on this toolkit controls three things: its *model* (LinkML), how the model is
 *served* (an HTTP API), and *who may do what* (access control). Everything else is generic: one
@@ -597,10 +597,10 @@ generated classes with the context linked by a `Link` header (B), GraphQL with t
 (C), and JSON:API from a configuration derived from LinkML (D). *A and B were taken together*:
 they need the fewest generated artefacts, their parts are mature (RDFLib, PyLD, FastAPI), and each
 route checks access through one dependency. C was kept as the backup, for a client that needs deep
-nested reads, and is now built beside A and B as an opt-in, read-only endpoint
+nested reads, and is now built beside A and B as an opt-in endpoint, its writes switched on apart
 (xref:howto/graphql.adoc[Read aggregates over GraphQL]). Its schema is built from the model at
-start-up, and it compiles no SPARQL of its own: each aggregate is read, and each page listed, as the
-HTTP API does it, through the caller's checked session. A field's failure carries the HTTP API's
+start-up, and it compiles no SPARQL of its own: each aggregate is read, written and listed as the
+HTTP API does it, with the same access check. A field's failure carries the HTTP API's
 problem inside the GraphQL errors, not as a status, and there is no HTTP `ETag`, only a `version`
 field. D was too immature (one small Common Lisp project with no releases) and names resources by
 opaque ids instead of IRIs.

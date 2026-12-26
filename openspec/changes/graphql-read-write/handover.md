@@ -1,17 +1,17 @@
-# Hand-over: graphql-read-write, after stage 1
+# Hand-over: graphql-read-write, after stage 2
 
 ## Done
-Stage 1 (tasks 1.1 to 1.12, complete reads, `filter` removed), PR #1286 (merged by the merge command after this note).
-Merged PRs of this EPIC: #1268 (shape), #1284 (plan), #1286 (stage 1).
+Stage 2 (tasks 2.1 to 2.14, GraphQL creates, updates, deletes and moves), PR #1287 (merged by the merge command after this note).
+Merged PRs of this EPIC: #1268 (shape), #1284 (plan), #1286 (stage 1), #1287 (stage 2).
 
 ## Decided since the PLAN
-D-21 to D-30 (evidence/decisions-log.md, Delivery decisions). D-29 is for stage 2: a page reads its documents and then their heads, a lost-update risk to settle before a write takes that version as a precondition (task 2.4 and 2.8). Follow-up issue #1285 holds the findings under the floor.
+D-31 to D-52 (evidence/decisions-log.md, Delivery decisions). For stage 3: writes and deletes are off by default (`allow_writes`, `allow_deletes`), and a GraphQL request keeps one access record (D-40), where task 3.3 reads access again for each message. Follow-up issue #1285 holds the findings under the floor.
 
 ## Open
 none
 
 ## Next
-Stage 2, task 2.1. Read first: tasks.md §2, the write decisions of design.md (shared write calls through request size), D-29 of the log, specs/. Files of 2.3/2.4, 2.6 and 2.1 are disjoint: 2.6 (own worktree, runs `make generate`) and the 2.1 to 2.2 chain can run in parallel task worktrees, as the owner asked on 2026-12-26.
+Stage 3, task 3.1. Read first: tasks.md §3, the subscription decisions of design.md (its types through the one wiring of the event stream), RISK-5 and RISK-6, specs/. Tasks 3.1 and 3.2 have disjoint files and can run in parallel task worktrees. Run `make check-all` and `make test-containers` one after the other, with `QUIET_GATE_TIMEOUT=4800`: beside each other on a loaded machine, the first passed the default 30 minutes and the second lost its identity containers.
 
 ## Prompt
-On feature/graphql-read-write: start on opus (guardrails §5). Act as the roadmap lead. Deliver stage 2 of openspec/changes/graphql-read-write from handover.md.
+On feature/graphql-read-write: start on opus (guardrails §5). Act as the roadmap lead. Deliver stage 3 of openspec/changes/graphql-read-write from handover.md.

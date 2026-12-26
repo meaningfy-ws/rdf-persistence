@@ -22,6 +22,7 @@ from rdf_persistence.api.entrypoints.router import read_model
 from rdf_persistence.collaboration.services.referrer_naming import located
 from rdf_persistence.core.adapters.generated.rp_core_adapters import LogContext
 from rdf_persistence.core.adapters.telemetry import error_type, log_extra
+from rdf_persistence.core.domain.exceptions import PayloadTooLarge
 
 if TYPE_CHECKING:  # the library is an extra: its names are read by the type checker only
     from graphql import GraphQLError
@@ -86,11 +87,16 @@ def add_graphql_route(router: APIRouter, kit: ServiceKit) -> None:
     from rdf_persistence.api.entrypoints.graphql_calls import execute
     from rdf_persistence.api.entrypoints.graphql_schema import build_schema
 
-    schema, limit = build_schema(kit), kit.toolkit.graphql.max_query_bytes
+    schema, settings = build_schema(kit), kit.toolkit.graphql
+    # D-11: a write's document travels in ``variables``, so the body is bounded as REST's is
+    writes = settings.allow_writes or settings.allow_deletes
+    body_limit = kit.max_body_bytes if writes else settings.max_query_bytes
     as_caller = Depends(kit.gate.caller)
 
     async def answer(t: str, request: Request, caller: VerifiedCaller = as_caller) -> JSONResponse:
-        asked = await read_model(request, GraphqlRequest, limit)
+        asked = await read_model(request, GraphqlRequest, body_limit)
+        if len(asked.query.encode()) > settings.max_query_bytes:
+            raise PayloadTooLarge(f"a query holds at most {settings.max_query_bytes} bytes")
         result = await execute(kit, schema, caller, t, asked)
         body: dict[str, Any] = {}
         if result.data is not None:  # every root field is nullable: no data means nothing ran

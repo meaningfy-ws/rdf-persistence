@@ -5,11 +5,9 @@ proves what the route adds to ``graphql_calls.execute``.
 """
 
 import logging
-import re
 import sys
 from collections.abc import AsyncIterator
 from dataclasses import dataclass
-from pathlib import Path
 
 import httpx
 import pytest
@@ -30,14 +28,13 @@ from rdf_persistence.testkit import FakeStore
 from tests.scene import NIL, Scene, problem_of
 from tests.toy import graph_of
 from tests.toy_service import ADA, DUNE_BODY, OMAR, ToyService, assert_problem, principal_of
-from tests.unit.api.subclass_issue import store
+from tests.unit.api.graphql_attacks import stored_text
 
 pytestmark = pytest.mark.spec(
-    "rp-graphql-surface", "A read-only GraphQL endpoint serves the schema's aggregates"
+    "rp-graphql-surface", "A GraphQL endpoint serves the schema's aggregates"
 )
 
 MAX_QUERY_BYTES = 200
-PAGES = Path(__file__).parents[3] / "docs/modules/ROOT/pages"
 LOGGER = "rdf_persistence.api.entrypoints.graphql_routes"
 
 
@@ -69,8 +66,10 @@ class Served:
 
 
 @pytest.fixture
-async def served() -> AsyncIterator[Served]:
-    graphql = GraphqlSettings(enabled=True, max_query_bytes=MAX_QUERY_BYTES)
+async def served(request: pytest.FixtureRequest) -> AsyncIterator[Served]:
+    """The toy service with GraphQL on; a test adds GraphQL settings by indirect parameter."""
+    extra = getattr(request, "param", {})
+    graphql = GraphqlSettings(enabled=True, max_query_bytes=MAX_QUERY_BYTES, **extra)
     toy = ToyService(store=BreakingStore(), toolkit=ToolkitSettings(graphql=graphql))
     async with toy.app.router.lifespan_context(toy.app), toy.client() as http:
         yield Served(await Scene.set_up(toy, http), http)
@@ -199,6 +198,68 @@ async def test_a_body_that_is_no_request_is_refused_as_rest_refuses_it(
     assert_problem(response, status, slug)
 
 
+WRITES = pytest.param({"allow_writes": True}, id="writes")
+
+
+@pytest.mark.parametrize(
+    ("served", "status"),
+    [
+        pytest.param({"allow_writes": True}, 200, id="writes"),
+        pytest.param({"allow_deletes": True}, 200, id="deletes-alone"),
+        pytest.param({}, 413, id="read-only"),
+    ],
+    indirect=["served"],
+)
+async def test_variables_may_be_large_only_with_a_write_setting_on(
+    served: Served, status: int
+) -> None:
+    query = "query($i: ID!) { book(id: $i) { label } }"
+    variables = {"i": served.scene.book_iri, "unused": "x" * 100_000}
+    response = await served.http.post(
+        served.path, json={"query": query, "variables": variables}, headers=served.headers()
+    )
+    if status == 200:
+        assert response.json() == {"data": {"book": {"label": "Dune"}}}, response.text
+    else:
+        assert_problem(response, status, "payload-too-large")
+
+
+@pytest.mark.parametrize("served", [WRITES], indirect=True)
+async def test_a_write_past_the_service_s_body_limit_is_413_and_runs_nothing(
+    served: Served,
+) -> None:
+    before = await stored_text(served.scene)
+    query = 'mutation { createAuthor(input: {label: "lost", description: "d"}) { id } }'
+    variables = {"unused": "x" * served.scene.service.kit.max_body_bytes}
+    response = await served.http.post(
+        served.path, json={"query": query, "variables": variables}, headers=served.headers()
+    )
+    assert_problem(response, 413, "payload-too-large")
+    assert await stored_text(served.scene) == before, "nothing ran"
+
+
+def padded(comment: str) -> str:
+    return f"{{ __typename }} #{comment}"
+
+
+@pytest.mark.parametrize("served", [WRITES], indirect=True)
+@pytest.mark.parametrize(
+    ("query", "status"),
+    [
+        pytest.param(padded("x" * (MAX_QUERY_BYTES - len(padded("")))), 200, id="at-the-limit"),
+        pytest.param(padded("x" * MAX_QUERY_BYTES), 413, id="over"),
+        pytest.param(padded("é" * (MAX_QUERY_BYTES // 2)), 413, id="over-in-bytes-only"),
+    ],
+)
+async def test_with_writes_on_the_query_text_is_still_bounded_in_bytes(
+    served: Served, query: str, status: int
+) -> None:
+    response = await served.post(query)
+    assert response.status_code == status, response.text
+    if status == 413:
+        assert_problem(response, status, "payload-too-large")
+
+
 async def test_an_unexpected_error_says_nothing_and_is_logged_once(
     served: Served, caplog: pytest.LogCaptureFixture
 ) -> None:  # TC-2.5-5
@@ -266,49 +327,6 @@ async def test_an_inactive_tenant_answers_as_rest_s_listing(served: Served) -> N
     answer = await served.post(book_query(served))
     assert_problem(rest, 404, "not-found")
     assert problem_of(answer) == problem_of(rest), "the tenant gate's one answer"
-
-
-def nulls(value: object) -> bool:
-    """Whether an answer has nothing to show somewhere: a ``null`` or an empty list."""
-    if isinstance(value, dict):
-        return any(nulls(v) for k, v in value.items() if k != "next_cursor")
-    return value in (None, []) or (isinstance(value, list) and any(map(nulls, value)))
-
-
-async def test_every_query_of_the_docs_runs() -> None:
-    """The how-to's queries, and the arguments its upgrade note gives for ``filter``, each find something."""
-    page = (PAGES / "howto/graphql.adoc").read_text(encoding="utf-8")
-    note = (PAGES / "reference/upgrade-notes.adoc").read_text(encoding="utf-8")
-    queries = re.findall(r'\{"query": "(.+?)"[,}]', page)
-    queries += re.findall(r"\[source,graphql\]\n----\n(.+?)\n----", page, re.DOTALL)
-    arguments = re.findall(r"`(where: .+?|orderBy: .+?)`", note)
-    assert (len(queries), len(arguments)) == (7, 5), "those the pages show"
-    queries += [f"{{ bookPage({asked}) {{ items {{ label }} }} }}" for asked in arguments]
-
-    toy = ToyService(toolkit=ToolkitSettings(graphql=GraphqlSettings(enabled=True)))
-    async with toy.app.router.lifespan_context(toy.app), toy.client() as http:
-        scene = await Scene.set_up(toy, http)
-        headers = scene.headers(ADA)
-        body = {"label": "Frank Herbert", "description": "Writes."}
-        author = await http.post(f"{scene.tenant}/authors", json=body, headers=headers)
-        written = {"written_by": author.json()["id"], "chapters": [{"number": 1}]}
-        for label in ("Dune Messiah", "Children of Dune"):
-            book = {"label": label, "description": "A sequel.", **written}
-            made = await http.post(f"{scene.tenant}/books", json=book, headers=headers)
-            assert made.status_code == 201, made.text
-        issue = {"label": "Winter", "description": "Described.", "theme": "snow"}
-        await store(scene, "SpecialIssue", issue)
-        cursor = None
-        for query in queries:
-            asked = {
-                "query": query.replace("CURSOR", cursor or ""),
-                "variables": {"i": made.json()["id"]} if "$i" in query else {},
-            }
-            answer = await http.post(f"{scene.tenant}/rp-graphql", json=asked, headers=headers)
-            data = answer.json()
-            assert list(data) == ["data"], f"{query}: {data}"
-            assert not nulls(data), f"{query}: {data}"
-            cursor = next(iter(data["data"].values())).get("next_cursor") or cursor
 
 
 async def test_the_route_is_not_in_the_openapi_document(served: Served) -> None:

@@ -15,6 +15,7 @@ from graphql import (
 )
 
 from rdf_persistence.api import ServiceKit
+from rdf_persistence.api.entrypoints.generated.settings.rp_api_settings import ToolkitSettings
 from rdf_persistence.api.entrypoints.graphql_schema import build_schema
 from rdf_persistence.api.services.documents import Documents
 from rdf_persistence.core.domain.media import JSON
@@ -25,7 +26,7 @@ from tests.toy_service import ToyService
 from tests.unit.api.graphql_kit import named_kit
 
 pytestmark = pytest.mark.spec(
-    "rp-graphql-surface", "A read-only GraphQL endpoint serves the schema's aggregates"
+    "rp-graphql-surface", "A GraphQL endpoint serves the schema's aggregates"
 )
 
 
@@ -44,7 +45,9 @@ def measures(tmp_path_factory: pytest.TempPathFactory) -> tuple[ServiceKit, Docu
     """The measures schema, as a stand-in for the two parts of a kit ``build_schema`` reads."""
     path, folder = generate_measures(tmp_path_factory.mktemp("graphql_measures"))
     documents = Documents(load_schema(path), folder)
-    stand_in = SimpleNamespace(view=load_schema(path), documents=documents)
+    stand_in = SimpleNamespace(
+        view=load_schema(path), documents=documents, toolkit=ToolkitSettings()
+    )
     return cast(ServiceKit, stand_in), documents
 
 

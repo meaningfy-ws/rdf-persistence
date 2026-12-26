@@ -127,6 +127,44 @@ Feature: GraphQL does what the HTTP API does
       | a reader without the right to a slot | the books by a closed slot of the book they follow       |
       | a reader without the right to a slot | the books by a word in a closed slot of their author     |
 
+  Scenario Outline: the same writes
+    When <caller> does <write> on both surfaces
+    Then both tenants change alike, with one activity of one kind, and both answer alike
+
+    Examples:
+      | caller                                 | write                                       |
+      | a librarian                            | a create of a book                          |
+      | a librarian                            | a replace, as an update that names every slot |
+      | a librarian                            | a move of a book to its next state          |
+      | a librarian                            | a delete of a book                          |
+      | a caller with a right on one book only | a replace of that book                      |
+
+  Scenario Outline: the same refused writes
+    When <caller> tries <write> on both surfaces
+    Then both refuse it with the same problem, and neither tenant changes
+
+    Examples: a body that breaks a shape
+      | caller      | write                               |
+      | a librarian | a create that breaks a shape        |
+      | a librarian | an update that breaks a shape       |
+      | a librarian | a move without the comment it needs |
+
+    Examples: a stale version, or a book referred to
+      | caller      | write                                  |
+      | a librarian | an update on an outdated version       |
+      | a librarian | a move on an outdated version          |
+      | a librarian | a delete on an outdated version        |
+      | a librarian | a delete of an author a book refers to |
+
+    Examples: no right
+      | caller                                 | write                     |
+      | a reader                               | a create of a book        |
+      | a reader                               | an update of a book       |
+      | a reader                               | a move of a book          |
+      | a reader                               | a delete of a book        |
+      | a caller with a right on one book only | a replace of another book |
+      | a caller with a right on one book only | a create of a book, by one who may not read the tenant |
+
   Scenario: the same order for each sort
     When a reader asks for the books in each order the listing takes
     Then both answer the books in the same order each time

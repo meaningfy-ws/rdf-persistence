@@ -1,5 +1,5 @@
 = Read aggregates over GraphQL
-:description: Switch on the read-only GraphQL endpoint of a tenant, send a query, and know the schema built from the model, page by conditions, order and cursor, who may read, the limits and where each refusal appears.
+:description: Switch on the GraphQL endpoint of a tenant, send queries and mutations, and know the schema built from the model, page by conditions, order and cursor, who may read and write, the limits and where each refusal appears.
 :page-quadrant: how-to
 :page-checked: 2026-12-26
 
@@ -7,8 +7,9 @@ _How do I read aggregates over GraphQL?_
 
 The toolkit can serve a GraphQL endpoint for each tenant, beside the HTTP API. One request can read
 an aggregate (one stored document, such as a book with its parts) together with the aggregates it
-refers to. The endpoint only reads: it has no mutation and no subscription. Every aggregate it
-answers passes the same access check as the HTTP API. It is off until you switch it on.
+refers to. With writes switched on, it also changes aggregates, by mutations (GraphQL's operations
+that write, <<writes>>). Every read and write passes the same access check as the HTTP API. The
+endpoint is off until you switch it on.
 
 *Before you start:* a composition root that calls `install_service`, as in
 xref:howto/serve.adoc#smallest[The smallest composition root], and a caller's bearer token.
@@ -135,6 +136,8 @@ are taken already:
 `Boolean`, `ID`, `LangString` and `BigInt`;
 * the types made for a class `Book`, each where the schema needs it: `BookPage`, `BookWhere`,
 `BookPathWhere`, `BookCondition`, `BookPathCondition`, `BookOrder` and `BookInterface`;
+* with writes or deletes on, `BookInput`, `BookPatch`, the input of a part (`ChapterInput`), its
+choice (`FormatOneOf`), `RpDeleted` and the mutation names;
 * the shared condition types, `Rp...Condition` and `Rp...PathCondition`, such as `RpTextCondition`;
 * on an aggregate, the fields `id` and `version`: a served slot of yours with the name `version` needs
 an `rp_graphql_name`.
@@ -242,13 +245,275 @@ Send the same conditions and order again with that value for `CURSOR`, and no `o
 On the last page `next_cursor` is `null`. A page may hold fewer items than its `limit` before that,
 when one is deleted while the page is read, so go by `next_cursor`.
 
+[#writes]
+== 5. Change aggregates
+
+[#writes-on]
+=== Switch writes on
+
+Two settings, both off by default and each independent of the other:
+
+[source,python]
+----
+toolkit_settings = ToolkitSettings(
+    graphql={"enabled": True, "allow_writes": True, "allow_deletes": True}
+)
+----
+
+From the environment they are `RP_GRAPHQL__ALLOW_WRITES` and `RP_GRAPHQL__ALLOW_DELETES`
+(<<switch-on>>). For a class `Book`, the schema then has these mutations:
+
+[cols="3,3,2",options="header"]
+|===
+|Mutation |Arguments |Setting
+
+|`createBook`
+|`input: BookInput!`
+|`allow_writes`
+
+|`updateBook`
+|`id: ID!`, `version: String!`, `set: BookPatch!`
+|`allow_writes`
+
+|`moveBook`, for a class under a workflow
+|`id`, `version`, `to: String!`, `comment: String`
+|`allow_writes`
+
+|`deleteBook`
+|`id`, `version`
+|`allow_deletes`
+|===
+
+Each class a client may write over the HTTP API has its own mutations, subclasses included, such as
+`createSpecialIssue`. A class the service writes itself has none. A class with no slot a client
+writes has no `create` and no `update`, as there is nothing to send. A class whose move the service
+declined (`declined_moves`) has no move.
+
+Send a mutation as you send a query: the text in `query`, the values in `variables` (<<send>>). In
+the examples, replace each name in capitals. `AUTHOR_IRI` and `BOOK_IRI` are the `id` of an earlier
+answer, and `CHAPTER_ID` that of one of the book's chapters. `BOOK_VERSION` is the latest `version`
+of the book you were answered, and `OLD_BOOK_VERSION` the one before it. The `version` is the HTTP
+API's `ETag` without its quotes.
+
+[#create]
+=== Create
+
+[source,graphql]
+----
+mutation($author: AuthorInput!) { createAuthor(input: $author) { id version } }
+----
+
+.Variables
+[source,json]
+----
+{"author": {"label": "Brian Herbert", "description": "Writes."}}
+----
+
+`BookInput` has a field for each slot a client writes, and requires what the HTTP API requires.
+A reference is an `ID`, the IRI of its target:
+
+[source,graphql]
+----
+mutation($book: BookInput!) {
+  createBook(input: $book) { id version label written_by { label } }
+}
+----
+
+.Variables
+[source,json]
+----
+{"book": {"label": "Heretics of Dune",
+          "description": "A later sequel.",
+          "written_by": "AUTHOR_IRI",
+          "titles": [{"@value": "Les hérétiques de Dune", "@language": "fr"}],
+          "chapters": [{"number": 1}],
+          "formats": [{"printFormat": {"pages": 480}}]}}
+----
+
+The answer of a mutation is read like a query: select the fields you need, and follow references.
+
+[#parts]
+=== Parts, choices and language strings
+
+* An owned part, such as a chapter, is an object of its own input type, `ChapterInput`. A part you
+send without an `id` is new. An `id` names a part the aggregate already has.
+* Where a part may be of several classes, its input type is a `@oneOf`: give exactly one field, named
+after the class, as `printFormat` above.
+* Send a language string as a variable, as `titles` above: a GraphQL document cannot write the name
+`@value`.
+
+[#update]
+=== Update
+
+Give the `id`, the `version` you read and, in `set`, only the slots to change:
+
+[source,graphql]
+----
+mutation($id: ID!, $version: String!, $set: BookPatch!) {
+  updateBook(id: $id, version: $version, set: $set) { version label isbn }
+}
+----
+
+.Variables
+[source,json]
+----
+{"id": "BOOK_IRI", "version": "BOOK_VERSION",
+ "set": {"label": "Heretics of Dune, revised", "isbn": null}}
+----
+
+* A slot you leave out stays as it is. A slot you send as `null` is cleared.
+* A list or an owned part is replaced whole: send every item to keep, each part with its `id`.
+A part you send is taken as written, so a slot you leave out inside it is cleared. A part you leave
+out is removed.
+* A reference you may not read is a `null` item, so you cannot send its IRI back. A list you send
+without it removes it, with no refusal: leave the slot out of `set`, or read the IRIs over the HTTP
+API.
+* A slot you may not read keeps its value. Naming it, even with `null`, is refused (403).
+* The whole aggregate is checked, so one stored before a model change may be refused for a slot you
+did not name; the problem names that slot.
+* For a class with a write transformer (a hook that changes what is written), a language tag on a
+plain text slot is lost, as with a `PUT` of JSON-LD.
+
+To change a book's chapters, first read their `id`:
+
+[source,graphql]
+----
+query($id: ID!) { book(id: $id) { version chapters { id number } } }
+----
+
+.Variables
+[source,json]
+----
+{"id": "BOOK_IRI"}
+----
+
+Then send every chapter to keep, with its `id`, and a new one without:
+
+[source,graphql]
+----
+mutation($id: ID!, $version: String!, $set: BookPatch!) {
+  updateBook(id: $id, version: $version, set: $set) { version chapters { id number } }
+}
+----
+
+.Variables
+[source,json]
+----
+{"id": "BOOK_IRI", "version": "BOOK_VERSION",
+ "set": {"chapters": [{"id": "CHAPTER_ID", "number": 1}, {"number": 2}]}}
+----
+
+[#refusal]
+=== A refused mutation
+
+A refused mutation is `null`, changes nothing and carries the problem the HTTP API would answer
+(<<errors>>). Send another update, with an old `version`:
+
+[source,graphql]
+----
+mutation($id: ID!, $version: String!, $set: BookPatch!) {
+  updateBook(id: $id, version: $version, set: $set) { version }
+}
+----
+
+.Variables
+[source,json]
+----
+{"id": "BOOK_IRI", "version": "OLD_BOOK_VERSION", "set": {"label": "Heretics of Dune, again"}}
+----
+
+.Answer
+[source,json]
+----
+{"data": {"updateBook": null},
+ "errors": [{"message": "Version conflict", "path": ["updateBook"],
+             "extensions": {"problem": {"type": "https://example.org/problems/conflict",
+                                        "title": "Version conflict", "status": 409}}}]}
+----
+
+The answer above is shortened: the problem has more members, and `type` is under your service's
+address.
+
+The mutations of one request run in the order written, and each is committed alone. A refused one
+does not undo or stop the others. A value the input types refuse, such as a missing required field,
+refuses the whole request, and nothing runs.
+
+A mutation field that is not `null` was stored, whatever errors lie below it, for example at a
+reference you may not read.
+
+[#again]
+=== Send again
+
+* *After a conflict*, another write came first. Read the aggregate again, apply your change to what
+you read, and send it with the new `version`.
+* *After a lost answer*, you may send an update, a move or a delete again: if the first one was
+stored, the second is refused and changes nothing. Read the aggregate to see which happened.
+* *A create is not safe to send again*: it makes a second aggregate. Look for the first one before
+you retry, as with `POST` on the HTTP API.
+
+[#move]
+=== Move to another state
+
+`to` is the target state of the class's workflow (xref:howto/workflow.adoc[Give a resource a workflow]). Send a
+book to review:
+
+[source,graphql]
+----
+mutation($id: ID!, $version: String!) {
+  moveBook(id: $id, version: $version, to: "in_review") { version workflow_status }
+}
+----
+
+.Variables
+[source,json]
+----
+{"id": "BOOK_IRI", "version": "BOOK_VERSION"}
+----
+
+Some moves require a `comment`, such as the one back to `draft`:
+
+[source,graphql]
+----
+mutation($id: ID!, $version: String!) {
+  moveBook(id: $id, version: $version, to: "draft", comment: "Not yet.") { version workflow_status }
+}
+----
+
+.Variables
+[source,json]
+----
+{"id": "BOOK_IRI", "version": "BOOK_VERSION"}
+----
+
+[#delete]
+=== Delete
+
+[source,graphql]
+----
+mutation($id: ID!, $version: String!) { deleteBook(id: $id, version: $version) { id } }
+----
+
+.Variables
+[source,json]
+----
+{"id": "BOOK_IRI", "version": "BOOK_VERSION"}
+----
+
+A delete removes the aggregate and its parts, and nothing it refers to. Where a class refuses
+deletion while something refers to it, the problem is `in-use` and lists the `referrers`, as on the
+HTTP API.
+
 [#who]
-== 5. Who may read
+== 6. Who may read and write
 
 The caller needs `read` on the tenant or on at least one aggregate in it. Then each aggregate, asked
 by `id` or reached by a reference, is read through the caller's checked session. A page needs `read`
 on the tenant, as a listing of the HTTP API does: for a caller granted only some aggregates it is
 `null`, with a 404 problem.
+
+A mutation asks what the same act asks on the HTTP API. A caller whose only right is on one aggregate
+reads it by `id`, and updates, moves or deletes it as far as that right and the workflow allow. For
+another aggregate, a page or a create, that caller gets the HTTP API's refusal.
 
 [cols="3,2",options="header"]
 |===
@@ -280,7 +545,7 @@ target, xref:architecture/access-control.adoc#check[the check]), asked by `id` o
 |===
 
 [#limits]
-== 6. The limits
+== 7. The limits
 
 Each slot of the `graphql` group is set in code or, with `settings_from_env`, from
 `RP_GRAPHQL__<SLOT>` (<<switch-on>>).
@@ -310,18 +575,23 @@ Each slot of the `graphql` group is set in code or, with `settings_from_env`, fr
 |A 400 problem on the field
 
 |`max_query_bytes`
-|The largest request body, `variables` included; 1 to 1048576.
+|The largest query text; with writes and deletes off, the largest request body, `variables`
+included. 1 to 1048576.
 |`16384`
 |HTTP 413
 |===
 
-The example queries above have a depth of at most 3. Introspection has its own depth limit, 15, which is not a
+With `allow_writes` or `allow_deletes` on, the request body may be as large as one of the HTTP API,
+so a document it takes fits in `variables`.
+
+The examples on this page have a depth of at most 3. Introspection has its own depth limit, 15, which is not a
 setting; the standard introspection query is within it.
 
 `max_aggregates` counts each `book(id:)`, each item of a page and each aggregate reached by a
 reference. A reference to an aggregate already read in the request is not counted again. A page is
 cut to the reads that are left, and its `limit` shows the number used; a page asked when none is left
-is refused. A reference field you do not select reads nothing. The references that sibling fields
+is refused. Each mutation counts as one before it writes, so one with no read left does not run.
+A reference field you do not select reads nothing. The references that sibling fields
 follow are read together, so a page with its references takes a few queries, not some for each item.
 
 Two more limits are fixed, not settings. One operation selects at most 200 fields, counted at every
@@ -331,20 +601,20 @@ level, aliases and each use of a fragment included; above it the answer is
 `the introspection selects more than 250 fields`. In both cases nothing runs.
 
 [#errors]
-== 7. Where a refusal appears
+== 8. Where a refusal appears
 
 *As an HTTP status*, with an `application/problem+json` body
 (xref:reference/http-api.adoc#problems[Problem responses]), before the query is looked at:
 
 * 401: no token or a refused one.
 * 415: a `Content-Type` other than `application/json`, or none.
-* 413: a body over `max_query_bytes`.
+* 413: a query text over `max_query_bytes`, or a body over its limit (<<limits>>).
 * 422: a body that is not valid JSON, has no `query`, is an array, or has an unknown member.
 * 404 and 403: the tenant check (<<who>>).
 * 405: a `GET`.
 
 *With status 200, `errors` and no `data`*, when the document is refused and nothing runs: a syntax
-error, an unknown field, argument or order, a value of the wrong type, a mutation or subscription, the depth and root field limits, `variables`
+error, an unknown field, argument or order, a value of the wrong type, a mutation whose setting is off, the depth and root field limits, `variables`
 that are not an object or do not fit the declared types, an `operationName` that picks no operation.
 These carry GraphQL's `message`, with `locations` where it has one.
 
@@ -365,12 +635,19 @@ problem the HTTP API would answer, with its `status`:
 |A page `limit` over 200, a condition or cursor the listing refuses, more than `max_aggregates` reads
 |400
 
-|The store is unavailable
+|A mutation the HTTP API would refuse, such as a stale `version` or a broken shape
+(<<refusal>>)
+|The HTTP API's status
+
+|The store is unavailable. For a mutation, whether it was stored is unknown, as on the HTTP API
+(<<again>>)
 |503
 
 |An unexpected error: the `message` is `Internal error`, and the cause is only in the log
-(`rdf_persistence.api.entrypoints.graphql_routes`)
+(`rdf_persistence.api.entrypoints.graphql_routes`). For a mutation, whether it was stored is
+unknown (<<again>>)
 |500
 |===
 
-So a client checks `errors` in every 200 answer.
+So a client checks `errors` in every 200 answer. A mutation field that is not `null` was stored,
+errors below it or not (<<refusal>>).

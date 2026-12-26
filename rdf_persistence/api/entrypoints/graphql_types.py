@@ -1,8 +1,8 @@
 """The GraphQL types of a model's classes: objects, and the interfaces of parent classes (graphql-read-write D-2).
 
-A concrete class is an object type. A class that is served, or that an owned slot ranges over, and
-has a concrete class below it is an interface too, which every concrete class of its family
-implements. Imports ``graphql``, so it is imported only when GraphQL is on.
+A concrete class is an object type. A class that is served, that an owned slot ranges over, or that
+a write answers, and has a concrete class below it, is an interface too, which every concrete class
+of its family implements. Imports ``graphql``, so it is imported only when GraphQL is on.
 """
 
 from collections.abc import Iterable

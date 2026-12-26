@@ -6,6 +6,7 @@ Imports ``graphql``, so it is imported only when GraphQL is on.
 """
 
 import asyncio
+import json
 from inspect import isawaitable
 from itertools import batched
 from types import TracebackType
@@ -14,6 +15,7 @@ from typing import Any
 from graphql import ExecutionResult, GraphQLResolveInfo, GraphQLSchema
 from graphql import execute as run_document
 from linkml_runtime.linkml_model.meta import ClassDefinition
+from rdflib import RDF, URIRef
 
 from rdf_persistence.access.adapters.generated.callers.rp_access_callers import (
     CallerAccess,
@@ -24,17 +26,26 @@ from rdf_persistence.api.entrypoints.generated.rp_api_entrypoints import (
     GraphqlRequest,
 )
 from rdf_persistence.api.entrypoints.graphql_bounds import checked_document
+from rdf_persistence.api.entrypoints.graphql_mutations import WRITE, Write
 from rdf_persistence.api.entrypoints.graphql_names import (
     CLASS_KEY,
     FOLLOWS,
+    ID,
     JSON_KEY,
     VERSION_KEY,
 )
 from rdf_persistence.api.entrypoints.graphql_schema import query_fields
 from rdf_persistence.api.entrypoints.graphql_where import pairs_of
 from rdf_persistence.api.entrypoints.kit import ServiceKit
-from rdf_persistence.api.entrypoints.surface_reads import GraphsReader, held_page_in, read_many_in
+from rdf_persistence.api.entrypoints.surface_reads import (
+    GraphsReader,
+    VersionedDocumentApi,
+    held_page_in,
+    read_many_in,
+)
+from rdf_persistence.api.entrypoints.surface_writes import Written
 from rdf_persistence.core.domain.exceptions import NotFound, QueryRefused
+from rdf_persistence.core.domain.media import JSON
 from rdf_persistence.persistence.services.generated.rp_persistence_services import ListRequest
 from rdf_persistence.persistence.services.list_request import PAGE
 from rdf_persistence.schema.services.schema_families import LIMIT
@@ -61,8 +72,10 @@ class _RequestScope:
         caller: VerifiedCaller,
         access: CallerAccess,
         session: GraphsReader,
+        tenant: str = "",  # its id in a path, for the writes
     ) -> None:
         self._kit, self._caller, self._access, self._session = kit, caller, access, session
+        self._tenant = tenant
         self._max = kit.toolkit.graphql.max_aggregates
         self._reads = 0
         self._wanted: dict[str, None] = {}  # the IRIs fields wait for, in the order asked
@@ -74,6 +87,31 @@ class _RequestScope:
     def root(self, field: str, args: dict[str, Any]) -> Any:
         cls, is_page = self._roots[field]
         return self._page(cls, **args) if is_page else self._aggregate(cls, args["id"])
+
+    async def write(self, write: Write, args: dict[str, Any]) -> dict[str, Any]:
+        """One mutation, counted as a read before it writes; what it left is rendered, not read again.
+
+        Under the lock, so no read runs beside it; what was read before is forgotten, also when the
+        write fails, since a failed commit may be stored.
+        """
+        async with self._lock:
+            if self._reads >= self._max:
+                raise self._refusal()
+            self._reads += 1
+            try:
+                written = await write(self._kit, self._caller, self._tenant, args)
+            finally:
+                self._cache.clear()
+                self._origins.clear()
+            return {ID: written} if isinstance(written, str) else await self._rendered(written)
+
+    async def _rendered(self, written: Written) -> _Found:
+        """What a write left stored, as a read of it answers: by its stored class (D-3)."""
+        stored, graph, version = written.stored
+        types = map(str, stored.objects(URIRef(written.iri), RDF.type))
+        cls = self._kit.documents.rendered_class(types, written.cls)
+        body = await self._kit.documents.render(stored, graph, cls, JSON)
+        return {**json.loads(body), VERSION_KEY: version, CLASS_KEY: str(cls.name)}
 
     def followed(self, cls: ClassDefinition, value: Any) -> Any:
         """A reference's value: the aggregate at an IRI; an embedded object stands as it is."""
@@ -130,12 +168,14 @@ class _RequestScope:
                 raise self._refusal()
             # a limit over a page goes on as sent: the listing refuses it
             pairs.append((LIMIT, str(limit if limit > PAGE else min(limit, left))))
-            page = await held_page_in(self._kit, self._caller, self._access, cls, pairs)
+            page = await held_page_in(
+                self._kit, self._caller, self._access, cls, pairs, VersionedDocumentApi
+            )
             items = await self._kept(page.items)
         return {**page.model_dump(exclude={"items"}), "items": items}
 
     async def _kept(self, items: list[Any]) -> list[dict[str, Any]]:
-        """The page's documents with their versions, counted and kept for references to them."""
+        """The page's documents, each with its class, counted and kept for references to them."""
         self._reads += len(items)
         iris = [self._kit.documents.expand_iri(item["id"]) for item in items]
         heads = {head.head_iri: head for head in await self._session.heads(iris)}
@@ -144,16 +184,18 @@ class _RequestScope:
             if (head := heads.get(iri)) is None:
                 continue  # deleted since the listing read it (INV-3)
             cls = self._kit.documents.rendered_class(head.head_types)
-            document = {**item, VERSION_KEY: head.head_version, CLASS_KEY: str(cls.name)}
+            document = {**item, CLASS_KEY: str(cls.name)}
             self._cache[iri] = document
             kept.append(document)
         return kept
 
 
 def _resolve(source: Any, info: GraphQLResolveInfo[Any], **args: Any) -> Any:
-    """Every field's resolver: a root field reads, a served class's IRI is followed, the rest is the JSON's."""
+    """Every field's resolver: a root field reads or writes, a served class's IRI is followed, the rest is the JSON's."""
     scope: _RequestScope = info.context
     if info.path.prev is None:
+        if info.parent_type is info.schema.mutation_type:
+            return scope.write(info.parent_type.fields[info.field_name].extensions[WRITE], args)
         return scope.root(info.field_name, args)
     extensions = info.parent_type.fields[info.field_name].extensions
     value = source.get(extensions.get(JSON_KEY, info.field_name))
@@ -189,7 +231,7 @@ async def execute(
         result = run_document(
             schema,
             document,
-            context_value=_RequestScope(kit, caller, access, session),
+            context_value=_RequestScope(kit, caller, access, session, tenant),
             variable_values=request.variables,
             operation_name=request.operationName,
             field_resolver=_resolve,

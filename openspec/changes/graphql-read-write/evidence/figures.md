@@ -33,3 +33,17 @@ machine as above.
 Under both limits of RISK-4: the build takes at most 8.7 ms, where the limit is 2 s of added start-up,
 and the answer is 0.18 MB, where the limit is 5 MB. The answer about doubled (1.98 times). The load was
 lower than in the runs before, so the two sets of times do not compare exactly.
+
+## Stage 2, with writes and deletes on
+
+Commit `bc7cc6437`, 2026-12-26, tasks 2.1 to 2.10 in; RISK-4, task 2.13. Same model, method and machine
+as above, with `allow_writes` and `allow_deletes` on; with both off the schema is that of stage 1.
+
+| Run | `build_schema` (ms) | Introspection answer (bytes) | Types in the schema | Load average |
+|---|---|---|---|---|
+| 1 | 11.8 | 235,060 | 176 | 8.13, 7.87, 7.48 |
+| 2 | 11.7 | 235,060 | 176 | 8.20, 7.89, 7.49 |
+| 3 | 12.0 | 235,060 | 176 | 8.20, 7.89, 7.49 |
+
+Under both limits of RISK-4: at most 12.0 ms of 2 s, and 0.24 MB of 5 MB, 1.32 times the answer of a
+schema without the mutations.
