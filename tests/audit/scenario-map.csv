@@ -3183,6 +3183,7 @@ tests/unit/api/test_graphql_calls.py::test_a_hidden_reference_is_null_at_its_pat
 tests/unit/api/test_graphql_calls.py::test_a_hostile_document_is_refused_before_any_read,requirement,rp-graphql-surface,GraphQL bounds what a request costs,,high,marker
 tests/unit/api/test_graphql_calls.py::test_a_page_answers_each_item_as_its_own_class,scenario,rp-graphql-surface,A parent class is served with each item's own fields,a page of mixed classes,high,marker
 tests/unit/api/test_graphql_calls.py::test_a_page_filters_by_a_bound_term_and_pages_as_rest_s_listing,requirement,rp-graphql-surface,A read-only GraphQL endpoint serves the schema's aggregates,,high,marker
+tests/unit/api/test_graphql_calls.py::test_a_page_item_s_version_is_its_document_s_though_written_since,scenario,rp-graphql-surface,A GraphQL endpoint serves the schema's aggregates,an item written under its page,high,marker
 tests/unit/api/test_graphql_calls.py::test_a_page_leaves_out_an_item_deleted_before_its_version_is_read,requirement,rp-graphql-surface,A read-only GraphQL endpoint serves the schema's aggregates,,high,marker
 tests/unit/api/test_graphql_calls.py::test_a_page_rest_refuses_is_null_with_rest_s_problem,scenario,rp-graphql-surface,A GraphQL endpoint serves the schema's aggregates,a condition the listing refuses,high,marker
 tests/unit/api/test_graphql_calls.py::test_a_page_the_listing_would_not_give_is_a_bad_query,requirement,rp-graphql-surface,GraphQL bounds what a request costs,,high,marker

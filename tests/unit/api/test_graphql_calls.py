@@ -328,6 +328,31 @@ async def test_a_page_leaves_out_an_item_deleted_before_its_version_is_read(
         assert (len(page["items"]), page["total"]) == (2, 3), "the listing's total stands"
 
 
+@pytest.mark.spec("rp-graphql-surface", SERVES, "an item written under its page")
+async def test_a_page_item_s_version_is_its_document_s_though_written_since(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:  # D-29
+    async with library() as scene:
+        heads = Session.heads
+
+        async def written_first(self: Session, iris: Sequence[str]) -> list[AggregateHead]:
+            monkeypatch.setattr(Session, "heads", heads)
+            answer = await scene.http.put(
+                scene.book,
+                json={**DUNE_BODY, "label": "new"},
+                headers={**scene.headers(ADA), "If-Match": scene.book_etag},
+            )
+            assert answer.status_code == 200, answer.text
+            return await heads(self, iris)
+
+        monkeypatch.setattr(Session, "heads", written_first)  # X3: written since the listing
+        result = await ask(scene, "{ bookPage { items { label version } } }")
+        assert result.data is not None, result.errors
+        assert result.data["bookPage"]["items"] == [
+            {"label": DUNE_BODY["label"], "version": scene.book_etag.strip('"')}
+        ], "the old document keeps its old version"
+
+
 @pytest.mark.spec("rp-graphql-surface", SERVES, "a page with filters")
 async def test_a_typed_page_is_rest_s_page_of_the_same_conditions() -> None:  # design's example 1
     async with library() as scene:
