@@ -33,7 +33,7 @@ from tests.unit.api.subclass_issue import store
 
 pytestmark = pytest.mark.spec("rp-graphql-surface", "GraphQL bounds what a request costs")
 
-SERVES = "A read-only GraphQL endpoint serves the schema's aggregates"
+SERVES = "A GraphQL endpoint serves the schema's aggregates"
 ADA_CALLER = VerifiedCaller(principal=principal_of(ADA), agent=None, global_roles=None)
 
 

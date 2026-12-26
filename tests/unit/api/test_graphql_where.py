@@ -22,7 +22,7 @@ from rdf_persistence.schema.services.schema_families import listable_slots
 from tests.toy_service import ToyService
 from tests.unit.api.graphql_kit import named_kit
 
-SERVES = "A read-only GraphQL endpoint serves the schema's aggregates"
+SERVES = "A GraphQL endpoint serves the schema's aggregates"
 pytestmark = pytest.mark.spec("rp-graphql-surface", SERVES)
 
 STATED = "{annotations: {rp_graphql_name: edition}}"

@@ -11,7 +11,7 @@ from pytest_bdd import scenarios
 from tests import parity_world
 
 CAPABILITY = "rp-graphql-surface"
-SERVES = "A read-only GraphQL endpoint serves the schema's aggregates"
+SERVES = "A GraphQL endpoint serves the schema's aggregates"
 CHECKED = "GraphQL reads pass the same access check as the HTTP API"
 BOUNDS = "GraphQL bounds what a request costs"
 PARENTS = "A parent class is served with each item's own fields"
