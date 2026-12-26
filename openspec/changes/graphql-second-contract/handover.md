@@ -1,26 +1,21 @@
-# Hand-over: graphql-second-contract, stage 1 waiting for the owner's reading
+# Hand-over: graphql-second-contract, after stage 1
 
 ## Done
-Stage 1, tasks 1.1 to 1.3, PR #1276 (draft, not merged). `make check-all` and `make build-docs` pass on
-`99c189a64`. The review (correctness and design) has no findings, and the first three scenarios of the
-feature file hold on the built site.
-Merged PRs of this EPIC: none in delivery.
+Stage 1, the only stage, tasks 1.1 to 1.4, PR #1276 (merged by the merge command after this note).
+`make check-all` passes on `3aae72bad`. The review (correctness and design) has no findings.
+Merged PRs of this EPIC: #1276.
 
 ## Decided since the PLAN
-D-7, D-8 (evidence/decisions-log.md, Delivery decisions).
+D-7, D-8, D-9 (evidence/decisions-log.md, Delivery decisions). D-9 says who read and who recorded.
 
 ## Open
-Task 1.4, step 2: the owner reads ADR-020, ADR-006 and the architecture page, then runs step 4 in the
-worktree `graphql-second-contract-1`: `git apply temp/reading.patch`, then
-`make page-read READER="Eugeniu Costetchi"`. The patch carries the date 2026-12-26; on a later day the
-lead corrects `read_on` first. The rows are `draft` until then, and the design holds the merge
-while they are ("The rows wait for the owner as drafts").
+none
 
 ## Next
-Stage 1, task 1.4, step 5: commit the three files, run `make check-all` once, set Open to `none`, merge
-PR #1276. Then the close. Read first: tasks.md 1.4.
+The close: the acceptance report, `evidence/acceptance-report.md`. Read first: proposal.md, tasks.md §1,
+features/graphql-second-contract.feature, evidence/decisions-log.md D-9.
 
 ## Prompt
-On `feat/graphql-second-contract-1`: Start on sonnet. Act as the team lead. The owner has recorded the
-reading of ADR-020. Finish task 1.4, step 5, of openspec/changes/graphql-second-contract from handover.md
-and merge PR #1276.
+On `feature/graphql-second-contract`, new off `origin/develop`: Start on sonnet. Act as the team lead.
+Run the close of openspec/changes/graphql-second-contract from handover.md: write the acceptance report
+and open the close PR.
