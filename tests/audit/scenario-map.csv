@@ -2722,6 +2722,21 @@ tests/unit/api/test_aggregates_update.py::test_an_update_through_the_parent_clas
 tests/unit/api/test_aggregates_update.py::test_naming_a_hidden_slot_is_forbidden,scenario,rp-graphql-surface,An update changes only what it names,naming a hidden slot,high,marker
 tests/unit/api/test_aggregates_update.py::test_null_on_a_required_slot_is_the_replacements_refusal,scenario,rp-graphql-surface,An update changes only what it names,only the title changes,medium,marker
 tests/unit/api/test_aggregates_update.py::test_only_the_named_slots_change,scenario,rp-graphql-surface,An update changes only what it names,only the title changes,high,marker
+tests/unit/api/test_aggregates_update_attacks.py::test_a_dead_reference_moved_to_another_slot_is_checked,scenario,rp-graphql-surface,An update changes only what it names,only the title changes,medium,marker
+tests/unit/api/test_aggregates_update_attacks.py::test_a_dead_reference_named_again_in_its_slot_is_kept,scenario,rp-graphql-surface,An update changes only what it names,only the title changes,medium,marker
+tests/unit/api/test_aggregates_update_attacks.py::test_a_document_rest_accepts_can_be_updated,scenario,rp-graphql-surface,An update changes only what it names,only the title changes,medium,marker
+tests/unit/api/test_aggregates_update_attacks.py::test_a_hidden_part_id_cannot_be_taken,scenario,rp-graphql-surface,An update changes only what it names,only the title changes,medium,marker
+tests/unit/api/test_aggregates_update_attacks.py::test_a_hidden_slot_named_inside_a_part_tells_nothing,scenario,rp-graphql-surface,An update changes only what it names,naming a hidden slot,high,marker
+tests/unit/api/test_aggregates_update_attacks.py::test_a_null_identifier_is_refused_as_rest_refuses_it,scenario,rp-graphql-surface,An update changes only what it names,only the title changes,medium,marker
+tests/unit/api/test_aggregates_update_attacks.py::test_a_part_holding_a_hidden_statement_is_not_dropped,scenario,rp-graphql-surface,An update changes only what it names,only the title changes,medium,marker
+tests/unit/api/test_aggregates_update_attacks.py::test_a_part_kept_by_its_id_keeps_its_hidden_statements,scenario,rp-graphql-surface,An update changes only what it names,a hidden value is kept,high,marker
+tests/unit/api/test_aggregates_update_attacks.py::test_a_write_between_the_read_and_the_commit_wins,scenario,rp-graphql-surface,An update changes only what it names,a version newer than the one merged,high,marker
+tests/unit/api/test_aggregates_update_attacks.py::test_an_update_is_the_replace_of_the_edited_read,scenario,rp-graphql-surface,An update changes only what it names,only the title changes,medium,marker
+tests/unit/api/test_aggregates_update_attacks.py::test_another_classes_iri_is_not_found,scenario,rp-graphql-surface,An update changes only what it names,only the title changes,medium,marker
+tests/unit/api/test_aggregates_update_attacks.py::test_every_naming_of_a_hidden_slot_is_refused_with_one_message,scenario,rp-graphql-surface,An update changes only what it names,naming a hidden slot,high,marker
+tests/unit/api/test_aggregates_update_attacks.py::test_language_strings_of_every_language_stay,scenario,rp-graphql-surface,An update changes only what it names,only the title changes,medium,marker
+tests/unit/api/test_aggregates_update_attacks.py::test_numbers_not_named_stay,scenario,rp-graphql-surface,An update changes only what it names,only the title changes,medium,marker
+tests/unit/api/test_aggregates_update_attacks.py::test_the_tenant_root_is_updated_in_its_meta_graph,scenario,rp-graphql-surface,An update changes only what it names,only the title changes,medium,marker
 tests/unit/api/test_allowed_actions_adversarial.py::test_a_conditional_read_keeps_the_header_if_the_service_answers_304,requirement,rp-service-api,Reads tell the caller what it may do,,high,marker
 tests/unit/api/test_allowed_actions_adversarial.py::test_a_direct_modify_grant_lists_read_and_modify_and_both_work,requirement,rp-service-api,Reads tell the caller what it may do,,high,marker
 tests/unit/api/test_allowed_actions_adversarial.py::test_a_grant_on_one_book_only_shows_the_book_and_hides_the_tenant,scenario,rp-access,Access is decided per tenant and per aggregate,a permission on one aggregate only,medium,marker
@@ -2999,6 +3014,7 @@ tests/unit/api/test_documents.py::test_stored_class_is_the_most_specific_class_o
 tests/unit/api/test_documents.py::test_the_aggregate_types_are_the_roots_with_a_path_in_the_tenant_database,requirement,rp-service-api,One generic router serves every aggregate type,,medium,marker
 tests/unit/api/test_documents.py::test_the_bookkeeping_a_client_sends_is_dropped,capability,rp-service-api,,,medium,marker
 tests/unit/api/test_documents.py::test_the_bookkeeping_of_the_stored_graph_is_not_shown,requirement,rp-service-api,"Plain JSON by default, RDF serialisations on request",,medium,marker
+tests/unit/api/test_documents.py::test_the_bound_counts_what_the_service_did_not_add,requirement,rp-service-api,"Plain JSON by default, RDF serialisations on request",,high,marker
 tests/unit/api/test_documents.py::test_the_class_of_a_body_is_the_route_class_or_the_subclass_it_names,requirement,rp-service-api,A read body goes back unchanged,,high,marker
 tests/unit/api/test_documents.py::test_the_class_of_a_body_typed_as_an_unrelated_class_is_refused,scenario,rp-service-api,A read body goes back unchanged,a type of another class,high,marker
 tests/unit/api/test_documents.py::test_the_context_of_a_type_derived_from_double_has_no_datatype_tag,requirement,rp-generation,A decimal number has one form in JSON and TypeScript,,medium,marker

@@ -78,7 +78,8 @@ class PlainBodies:
 
         Raises:
             InvalidBody: ``data`` is not valid JSON, or not an object.
-            PayloadTooLarge: The body holds more objects and list values than the limit.
+            PayloadTooLarge: The body holds more objects and list values than the limit; the
+                generated context, which a read carries, is not counted.
         """
         try:
             body = json.loads(data)
@@ -86,7 +87,10 @@ class PlainBodies:
             raise InvalidBody(f"the body is not valid JSON: {str(error)[:200]}") from error
         if not isinstance(body, dict):
             raise InvalidBody("the body must be a JSON object")
-        _bound(body, self._scope.max_nodes)
+        counted = body
+        if body.get(CONTEXT_KEY) == self._scope.context:
+            counted = {key: value for key, value in body.items() if key != CONTEXT_KEY}
+        _bound(counted, self._scope.max_nodes)
         return body
 
     def _document(self, data: bytes, media_type: str, cls: ClassDefinition) -> dict[str, Any]:

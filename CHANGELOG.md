@@ -18,6 +18,13 @@ What each version asks of you beyond regenerating is in the upgrade notes,
   four.
 
 ### Added
+- **GraphQL can change aggregates** (`graphql-read-write`). Two settings, both off by default:
+  `graphql.allow_writes` adds `create`, `update` and `move` mutations for each class a client may
+  write, `graphql.allow_deletes` adds `delete`. A mutation is the HTTP API's write: the same access
+  check, version rule, shapes, activity and problem. An update names only the slots to change, and
+  `null` clears one. With a setting on, the request body may be as large as one of the HTTP API;
+  `graphql.max_query_bytes` then bounds the query text alone. With both off, the schema does not
+  change. See `howto/graphql.adoc`.
 - **Five new conformance cases: an adapter of your own that passed before may now fail**
   (`assurance-retrofit` stage 4). They check promises the ports already made.
   - `testkit.store_conformance`, on `Store.query_within`: `a_scoped_read_names_a_graph` (no graph is
@@ -188,6 +195,13 @@ What each version asks of you beyond regenerating is in the upgrade notes,
   (`graphql-read-write`). On Fuseki, `written_by.label~=herb` also listed books by other authors as
   soon as one author's label held the text, and for a caller with a hidden aggregate it could leave
   out books that match. The in-memory store answered correctly.
+- **A GraphQL page item carries the version of the document beside it** (`graphql-read-write`). An
+  item written while the page was read could carry the newer version, so a client that sent it back
+  would have overwritten that write.
+- **A JSON-LD document the service itself wrote fits the limit it was accepted under**
+  (`graphql-read-write`). Its generated `@context` and its typed literals counted towards
+  `limits.max_document_nodes`, so a `PUT` of an aggregate's own JSON-LD could be refused near the
+  limit. A `@context` of the client's own still counts.
 
 ## [0.42.1] - 2026-12-22
 
