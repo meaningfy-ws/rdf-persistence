@@ -307,7 +307,7 @@ the release, the stage's entry under "Unreleased" of `CHANGELOG.md`, the PR.
     `activity_feed(kit, caller, access, last_event_id, sse, clock)` returns the stream.
   - Reuses: the closure of `add_events_route`, moved whole.
   - Done when: those files pass.
-- [ ] 3.2 **Subscription types** · D-12 · DEC-7 · small 80
+- [x] 3.2 **Subscription types** · D-12 · DEC-7 · small 80
   - Files: `E/graphql_subscription.py` (new), `E/graphql_schema.py`, `E/graphql_types.py`.
   - Steps: unit tests in `U/test_graphql_subscription.py` (new): the schema has the types of
     D-12 as printed there; each aggregate object implements `RpAggregate`; an `Add`, a `Replace`, a

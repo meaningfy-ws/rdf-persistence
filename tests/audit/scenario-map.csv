@@ -3335,6 +3335,12 @@ tests/unit/api/test_graphql_schema.py::test_an_abstract_part_class_is_the_interf
 tests/unit/api/test_graphql_schema.py::test_an_interface_implements_the_interfaces_of_the_families_that_hold_it,requirement,rp-graphql-surface,A parent class is served with each item's own fields,,high,marker
 tests/unit/api/test_graphql_schema.py::test_an_internal_slot_has_no_field,requirement,rp-graphql-surface,A GraphQL endpoint serves the schema's aggregates,,high,marker
 tests/unit/api/test_graphql_schema.py::test_query_reads_each_served_class_and_nothing_writes,requirement,rp-graphql-surface,A GraphQL endpoint serves the schema's aggregates,,high,marker
+tests/unit/api/test_graphql_subscription.py::test_a_class_named_like_a_subscription_type_stops_the_build,scenario,rp-graphql-surface,A client follows a tenant's changes over GraphQL,a change arrives with its aggregate,high,marker
+tests/unit/api/test_graphql_subscription.py::test_an_activity_gives_its_kind_and_its_changes,scenario,rp-graphql-surface,A client follows a tenant's changes over GraphQL,a change arrives with its aggregate,high,marker
+tests/unit/api/test_graphql_subscription.py::test_an_activity_says_when_and_who,scenario,rp-graphql-surface,A client follows a tenant's changes over GraphQL,a change arrives with its aggregate,high,marker
+tests/unit/api/test_graphql_subscription.py::test_an_aggregate_is_the_object_of_its_class,scenario,rp-graphql-surface,A client follows a tenant's changes over GraphQL,a change arrives with its aggregate,high,marker
+tests/unit/api/test_graphql_subscription.py::test_the_aggregates_and_no_owned_part_implement_rp_aggregate,scenario,rp-graphql-surface,A client follows a tenant's changes over GraphQL,a change arrives with its aggregate,high,marker
+tests/unit/api/test_graphql_subscription.py::test_the_schema_has_the_subscription_types,scenario,rp-graphql-surface,A client follows a tenant's changes over GraphQL,a change arrives with its aggregate,high,marker
 tests/unit/api/test_graphql_where.py::test_a_class_named_like_an_input_type_stops_the_build,scenario,rp-graphql-surface,The model can state a GraphQL name,a clash stops the start-up,high,marker
 tests/unit/api/test_graphql_where.py::test_a_class_with_no_condition_has_no_where,requirement,rp-graphql-surface,A GraphQL endpoint serves the schema's aggregates,,high,marker
 tests/unit/api/test_graphql_where.py::test_a_condition_and_an_order_keep_the_listing_s_name_of_a_slot,requirement,rp-graphql-surface,A GraphQL endpoint serves the schema's aggregates,,high,marker
