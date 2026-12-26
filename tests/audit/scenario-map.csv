@@ -3220,6 +3220,16 @@ tests/unit/api/test_graphql_calls.py::test_pages_share_the_reads_of_one_request,
 tests/unit/api/test_graphql_calls.py::test_references_of_a_page_are_read_together,requirement,rp-graphql-surface,GraphQL bounds what a request costs,,high,marker
 tests/unit/api/test_graphql_calls.py::test_references_that_fit_are_read_beside_the_refused_ones,requirement,rp-graphql-surface,GraphQL bounds what a request costs,,high,marker
 tests/unit/api/test_graphql_calls.py::test_the_default_limit_leaves_a_full_page_its_references,requirement,rp-graphql-surface,GraphQL bounds what a request costs,,high,marker
+tests/unit/api/test_graphql_inputs.py::test_a_choice_takes_exactly_one_member,requirement,rp-graphql-surface,A refused mutation carries the HTTP API's problem,,high,marker
+tests/unit/api/test_graphql_inputs.py::test_a_class_that_has_an_input_s_name_is_refused,requirement,rp-graphql-surface,A refused mutation carries the HTTP API's problem,,high,marker
+tests/unit/api/test_graphql_inputs.py::test_a_derived_slot_is_not_required_and_a_filled_one_is_no_field,requirement,rp-graphql-surface,A refused mutation carries the HTTP API's problem,,high,marker
+tests/unit/api/test_graphql_inputs.py::test_a_document_takes_the_slots_of_its_rest_write_form,requirement,rp-graphql-surface,A refused mutation carries the HTTP API's problem,,high,marker
+tests/unit/api/test_graphql_inputs.py::test_a_field_is_typed_by_what_it_holds,requirement,rp-graphql-surface,A refused mutation carries the HTTP API's problem,,high,marker
+tests/unit/api/test_graphql_inputs.py::test_a_mapped_name_comes_out_as_the_json_name,requirement,rp-graphql-surface,A refused mutation carries the HTTP API's problem,,high,marker
+tests/unit/api/test_graphql_inputs.py::test_a_part_of_several_classes_is_one_of_them,requirement,rp-graphql-surface,A refused mutation carries the HTTP API's problem,,high,marker
+tests/unit/api/test_graphql_inputs.py::test_a_part_takes_the_slots_of_its_write_form_and_an_id,requirement,rp-graphql-surface,A refused mutation carries the HTTP API's problem,,high,marker
+tests/unit/api/test_graphql_inputs.py::test_null_is_kept_apart_from_left_out,requirement,rp-graphql-surface,A refused mutation carries the HTTP API's problem,,high,marker
+tests/unit/api/test_graphql_inputs.py::test_the_body_of_a_full_input_is_rest_s_body_of_the_book,requirement,rp-graphql-surface,A refused mutation carries the HTTP API's problem,,high,marker
 tests/unit/api/test_graphql_names.py::test_a_class_gives_its_graphql_name_to_its_type_and_query_fields,requirement,rp-graphql-surface,The model can state a GraphQL name,,high,marker
 tests/unit/api/test_graphql_names.py::test_a_slot_is_served_by_its_graphql_name,scenario,rp-graphql-surface,The model can state a GraphQL name,a name with a hyphen,high,marker
 tests/unit/api/test_graphql_names.py::test_a_version_slot_with_a_stated_name_stands_beside_the_version_token,requirement,rp-graphql-surface,The model can state a GraphQL name,,high,marker
