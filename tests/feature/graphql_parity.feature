@@ -1,0 +1,163 @@
+Feature: GraphQL does what the HTTP API does
+  One row per operation the HTTP API serves for aggregates, and one per refusal. Two tenants hold the
+  same data; the same act goes over the HTTP API in one and over GraphQL in the other.
+  Run on the store container too, by tests/integration/api/test_graphql_fuseki_parity.py.
+  Derives from: EPIC graphql-read-write, success measure; design.md D-4, D-18, D-20, INV-1, INV-7.
+
+  Background:
+    Given two library tenants with the same shelves, books, authors and magazines
+    And GraphQL switched on
+
+  Scenario Outline: the same reads
+    When <caller> asks both surfaces for <read>
+    Then both answer the same aggregates, in the same order, with the same total
+
+    Examples: one aggregate
+      | caller                                 | read                                  |
+      | a reader                               | one book                              |
+      | a reader                               | a shelf                               |
+      | a reader                               | a special issue, by its parent class  |
+      | a reader without the right to a slot   | one book                              |
+      | a reader without the right to a slot   | a special issue, by its parent class  |
+      | an editor with a Prohibition on a book | one book                              |
+      | a caller with a right on one book only | that book                             |
+
+    Examples: each condition alone
+      | caller   | read                                                      |
+      | a reader | the books of one title                                    |
+      | a reader | the books of either of two titles                         |
+      | a reader | the books whose title contains a word                     |
+      | a reader | the books whose title contains two words                  |
+      | a reader | the books with no ISBN                                    |
+      | a reader | the books with no title in a language                     |
+      | a reader | the books with no author                                  |
+      | a reader | the books published on a day                              |
+      | a reader | the books of a genre                                      |
+      | a reader | the books of an author                                    |
+      | a reader | the books by the name of their author                     |
+      | a reader | the books by a word in the name of their author           |
+      | a reader | the books by a path of two steps                          |
+      | a reader | the shelves that nest                                     |
+      | a reader | the special issues by their theme                         |
+      | a reader | the books of two given IRIs                               |
+      | a reader | the books a shelf holds                                   |
+      | a reader | the books a shelf and the shelves in it hold              |
+      | a reader | the books a shelf does not hold                           |
+      | a reader | the books neither a shelf nor the shelves in it hold      |
+      | a reader | the books with a text in one of two slots                 |
+
+    Examples: two conditions together
+      | caller   | read                                                      |
+      | a reader | the books of a word and no ISBN                           |
+      | a reader | the books of two titles and an author's name              |
+      | a reader | the books of three IRIs that a shelf does not hold        |
+      | a reader | the books with a text, of a day                           |
+      | a reader | the books a shelf holds deep, by title, last first        |
+
+    Examples: order and pages
+      | caller                                 | read                                                    |
+      | a reader                               | the books                                               |
+      | a reader                               | the authors                                             |
+      | a reader                               | the magazines                                           |
+      | a reader                               | the books by title, last first                          |
+      | a reader                               | the second and third of the books by title              |
+      | a reader                               | every page of the books, two at a time, by cursor       |
+      | a reader                               | every page of the books by title, last first, by cursor |
+
+    Examples: what the caller may not read is left out
+      | caller                                 | read                                                       |
+      | a reader without the right to a slot   | the books                                                  |
+      | a reader without the right to a slot   | the authors                                                |
+      | a reader without the right to a slot   | the magazines                                              |
+      | an editor with a Prohibition on a book | the books they may read                                    |
+      | an editor with a Prohibition on a book | the books of the IRIs of the closed book and another       |
+      | an editor with a Prohibition on a book | the books of a shelf that holds the closed book            |
+      | an editor with a Prohibition on a book | the books that follow the closed book, by its title        |
+      | a reader                               | the books of an IRI of the other tenant and one of its own |
+      | a reader                               | the books of an author of the other tenant                 |
+
+  Scenario Outline: the same refused reads
+    When <caller> asks both surfaces for <read>
+    Then both answer the same problem
+
+    Examples: an aggregate the caller may not read, or that is not there
+      | caller                                 | read                                                |
+      | an editor with a Prohibition on a book | that book                                           |
+      | a caller with a right on one book only | another book                                        |
+      | a caller with a right on one book only | the books                                           |
+      | a reader                               | a book of the other tenant                          |
+      | a reader                               | a book that was never stored                        |
+      | a reader                               | an author as a book                                 |
+      | a reader                               | the books a shelf of the other tenant holds         |
+      | a reader                               | the books a shelf of the other tenant does not hold |
+      | a reader                               | the books a shelf that was never stored holds       |
+      | a reader                               | the books a book holds                              |
+
+    Examples: a request the listing does not take
+      | caller   | read                                             |
+      | a reader | the books after a cursor, from an offset         |
+      | a reader | the books after a cursor of another listing      |
+      | a reader | the books after a cursor no listing gave         |
+      | a reader | the books published on "not a date"              |
+      | a reader | the books of a genre there is not                |
+      | a reader | the books of an author who is no IRI             |
+      | a reader | the books of an IRI that is none                 |
+      | a reader | the books by a path of four steps                |
+      | a reader | the books of too many IRIs                       |
+      | a reader | the books of too many titles                     |
+      | a reader | the books deep in no shelf                       |
+      | a reader | the books with a text in no slot                 |
+      | a reader | the books with a text in a slot that holds none  |
+      | a reader | the books whose title contains nothing           |
+      | a reader | a page of no books                               |
+      | a reader | a page of fewer than no books                    |
+      | a reader | a page from before the first book                |
+      | a reader | a page larger than the listing gives             |
+
+    Examples: a slot closed to the caller
+      | caller                               | read                                                     |
+      | a reader without the right to a slot | the books by that slot's value                           |
+      | a reader without the right to a slot | the books by that slot's absence                         |
+      | a reader without the right to a slot | the books in the order of that slot                      |
+      | a reader without the right to a slot | the books in the reverse order of that slot              |
+      | a reader without the right to a slot | the magazines by a sub-class's closed slot               |
+      | a reader without the right to a slot | the magazines by a word in a closed slot                 |
+      | a reader without the right to a slot | the magazines in the order of a sub-class's closed slot  |
+      | a reader without the right to a slot | the magazines with a text in a closed slot               |
+      | a reader without the right to a slot | the books by a closed slot of the book they follow       |
+      | a reader without the right to a slot | the books by a word in a closed slot of their author     |
+
+  Scenario: the same order for each sort
+    When a reader asks for the books in each order the listing takes
+    Then both answer the books in the same order each time
+
+  Scenario Outline: a value that tries an injection
+    When a reader asks both surfaces for books by <place> that closes a string and adds an update
+    Then both answer alike, no book among them, and no book has changed
+
+    Examples:
+      | place               |
+      | a title             |
+      | a word of a title   |
+      | a day               |
+      | a reference         |
+      | a path              |
+      | an IRI              |
+      | a shelf             |
+      | a text              |
+      | the slots of a text |
+      | a cursor            |
+
+  Scenario Outline: a closed slot has no other way in
+    When a reader without the right to a slot asks GraphQL for its value through <way>
+    Then the answer has no value there, and a reader with the right gets it
+
+    Examples:
+      | way                                    |
+      | a fragment on a sub-class              |
+      | a sub-class's fragment on one magazine |
+      | a field of the interface               |
+      | a fragment on the interface            |
+      | a parent's slot through a sub-class    |
+      | a followed reference                   |
+      | a followed reference of a part         |
