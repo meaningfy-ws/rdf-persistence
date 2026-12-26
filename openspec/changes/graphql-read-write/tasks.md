@@ -246,7 +246,7 @@ the release, the stage's entry under "Unreleased" of `CHANGELOG.md`, the PR.
     comes out as the JSON name.
   - Reuses: `is_client_written`, `derived_slots`, `held_members`, the names of 1.3.
   - Done when: those pass, and `body_of` of a full input equals the REST body of the same book.
-- [ ] 2.8 **Create and update** · D-9 · DEC-2 · DEC-4 · DEC-13 · small 130 · after 2.5b, 2.6, 2.7
+- [x] 2.8 **Create and update** · D-9 · DEC-2 · DEC-4 · DEC-13 · small 130 · after 2.5b, 2.6, 2.7
   - Files: `E/graphql_mutations.py` (new), `E/graphql_schema.py`, `E/graphql_calls.py`.
   - Steps: unit tests in `U/test_graphql_mutations.py` (new): with the setting off there is no
     `Mutation` type; create answers the stored book with a followed author; example 3; the store is
@@ -257,7 +257,7 @@ the release, the stage's entry under "Unreleased" of `CHANGELOG.md`, the PR.
     service-written class has no field.
   - Reuses: `create_aggregate`, `update_aggregate`, `_answered` for every refusal.
   - Done when: those pass, and no GraphQL module names a shape, role or version rule.
-- [ ] 2.9 **Move and delete** · D-9 · DEC-12 · DEC-13 · small 50 · after 2.8
+- [x] 2.9 **Move and delete** · D-9 · DEC-12 · DEC-13 · small 50 · after 2.8
   - Files: `E/graphql_mutations.py`.
   - Steps: unit tests in `U/test_graphql_mutations.py`: each setting alone gives its fields only; a
     move with a comment; no such edge; a class in `declined_moves` or without a workflow has no

@@ -3230,6 +3230,24 @@ tests/unit/api/test_graphql_inputs.py::test_a_part_of_several_classes_is_one_of_
 tests/unit/api/test_graphql_inputs.py::test_a_part_takes_the_slots_of_its_write_form_and_an_id,requirement,rp-graphql-surface,A refused mutation carries the HTTP API's problem,,high,marker
 tests/unit/api/test_graphql_inputs.py::test_null_is_kept_apart_from_left_out,requirement,rp-graphql-surface,A refused mutation carries the HTTP API's problem,,high,marker
 tests/unit/api/test_graphql_inputs.py::test_the_body_of_a_full_input_is_rest_s_body_of_the_book,requirement,rp-graphql-surface,A refused mutation carries the HTTP API's problem,,high,marker
+tests/unit/api/test_graphql_mutation_fields.py::test_a_class_the_service_writes_has_no_mutation,scenario,rp-graphql-surface,GraphQL writes aggregates as the HTTP API does,a class the service writes itself,high,marker
+tests/unit/api/test_graphql_mutation_fields.py::test_a_move_is_offered_for_a_class_that_moves,requirement,rp-graphql-surface,GraphQL writes aggregates as the HTTP API does,,high,marker
+tests/unit/api/test_graphql_mutation_fields.py::test_each_setting_gives_its_own_fields,requirement,rp-graphql-surface,GraphQL writes aggregates as the HTTP API does,,high,marker
+tests/unit/api/test_graphql_mutation_fields.py::test_with_both_settings_off_the_schema_has_nothing_of_the_writes,requirement,rp-graphql-surface,GraphQL writes aggregates as the HTTP API does,,high,marker
+tests/unit/api/test_graphql_mutations.py::test_a_body_that_breaks_a_shape_is_refused_as_rest_does,scenario,rp-graphql-surface,A refused mutation carries the HTTP API's problem,a refusal is the HTTP API's refusal,high,marker
+tests/unit/api/test_graphql_mutations.py::test_a_commit_that_fails_is_the_field_s_problem,requirement,rp-graphql-surface,GraphQL writes aggregates as the HTTP API does,,high,marker
+tests/unit/api/test_graphql_mutations.py::test_a_compact_iri_updates,requirement,rp-graphql-surface,GraphQL writes aggregates as the HTTP API does,,high,marker
+tests/unit/api/test_graphql_mutations.py::test_a_create_answers_the_stored_book_with_its_author_followed,scenario,rp-graphql-surface,GraphQL writes aggregates as the HTTP API does,a write is the HTTP API's write,high,marker
+tests/unit/api/test_graphql_mutations.py::test_a_delete_answers_the_id,requirement,rp-graphql-surface,GraphQL writes aggregates as the HTTP API does,,high,marker
+tests/unit/api/test_graphql_mutations.py::test_a_delete_of_what_is_referred_to_names_the_referrers_as_rest_does,scenario,rp-graphql-surface,A refused mutation carries the HTTP API's problem,a refusal is the HTTP API's refusal,high,marker
+tests/unit/api/test_graphql_mutations.py::test_a_failed_nested_read_leaves_the_write,requirement,rp-graphql-surface,GraphQL writes aggregates as the HTTP API does,,high,marker
+tests/unit/api/test_graphql_mutations.py::test_a_later_mutation_reads_the_state_an_earlier_one_wrote,requirement,rp-graphql-surface,GraphQL writes aggregates as the HTTP API does,,high,marker
+tests/unit/api/test_graphql_mutations.py::test_a_move_rest_refuses_is_refused_with_its_problem,scenario,rp-graphql-surface,A refused mutation carries the HTTP API's problem,a refusal is the HTTP API's refusal,high,marker
+tests/unit/api/test_graphql_mutations.py::test_a_move_with_a_comment_answers_the_new_state,requirement,rp-graphql-surface,GraphQL writes aggregates as the HTTP API does,,high,marker
+tests/unit/api/test_graphql_mutations.py::test_a_mutation_over_the_request_s_reads_asks_the_store_nothing,requirement,rp-graphql-surface,GraphQL writes aggregates as the HTTP API does,,high,marker
+tests/unit/api/test_graphql_mutations.py::test_a_stale_update_does_not_stop_the_create_beside_it,scenario,rp-graphql-surface,A refused mutation carries the HTTP API's problem,one refused mutation beside one that succeeds,high,marker
+tests/unit/api/test_graphql_mutations.py::test_a_sub_class_is_created_and_updated_with_its_own_fields,scenario,rp-graphql-surface,GraphQL writes aggregates as the HTTP API does,a write is the HTTP API's write,high,marker
+tests/unit/api/test_graphql_mutations.py::test_an_id_of_another_class_is_not_found,requirement,rp-graphql-surface,GraphQL writes aggregates as the HTTP API does,,high,marker
 tests/unit/api/test_graphql_names.py::test_a_class_gives_its_graphql_name_to_its_type_and_query_fields,requirement,rp-graphql-surface,The model can state a GraphQL name,,high,marker
 tests/unit/api/test_graphql_names.py::test_a_slot_is_served_by_its_graphql_name,scenario,rp-graphql-surface,The model can state a GraphQL name,a name with a hyphen,high,marker
 tests/unit/api/test_graphql_names.py::test_a_version_slot_with_a_stated_name_stands_beside_the_version_token,requirement,rp-graphql-surface,The model can state a GraphQL name,,high,marker

@@ -890,6 +890,7 @@ ignore_imports =
     rdf_persistence.api.entrypoints.graphql_bounds -> graphql
     rdf_persistence.api.entrypoints.graphql_types -> graphql
     rdf_persistence.api.entrypoints.graphql_inputs -> graphql
+    rdf_persistence.api.entrypoints.graphql_mutations -> graphql
     rdf_persistence.api.entrypoints.graphql_where -> graphql
     rdf_persistence.api.entrypoints.graphql_schema -> graphql
     rdf_persistence.api.entrypoints.graphql_calls -> graphql
@@ -907,6 +908,7 @@ source_modules =
     rdf_persistence.api.entrypoints.graphql_names
     rdf_persistence.api.entrypoints.graphql_types
     rdf_persistence.api.entrypoints.graphql_inputs
+    rdf_persistence.api.entrypoints.graphql_mutations
     rdf_persistence.api.entrypoints.graphql_where
     rdf_persistence.api.entrypoints.graphql_schema
     rdf_persistence.api.entrypoints.graphql_calls
@@ -921,6 +923,7 @@ ignore_imports =
     rdf_persistence.api.entrypoints.surface_reads -> rdf_persistence.access.adapters.generated.**
     rdf_persistence.api.entrypoints.surface_writes -> rdf_persistence.access.adapters.generated.**
     rdf_persistence.api.entrypoints.graphql_calls -> rdf_persistence.access.adapters.generated.**
+    rdf_persistence.api.entrypoints.graphql_mutations -> rdf_persistence.access.adapters.generated.**
     rdf_persistence.api.entrypoints.graphql_routes -> rdf_persistence.access.adapters.generated.**
     rdf_persistence.api.entrypoints.graphql_routes -> rdf_persistence.core.adapters.generated.**
     rdf_persistence.api.entrypoints.graphql_routes -> rdf_persistence.core.adapters.telemetry

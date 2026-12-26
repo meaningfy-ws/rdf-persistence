@@ -37,3 +37,6 @@
 2026-12-26 · D-36 · tasks 2.5b, 2.7 and 2.8 are built beside the tester's 2.5 and its fix, not after them · none edits what the tester attacks, and its two counterexamples leave the contract of `Aggregates.update` as it is; the fix is in before 2.11 attacks the mutations
 2026-12-26 · D-37 · `tests/unit/testkit/test_model_guard.py`: `Written` joins `HAND_WRITTEN` · it holds a `ClassDefinition` and an rdflib graph, which LinkML cannot express, as `Planned` does
 2026-12-26 · D-38 · `.importlinter`: `graphql_inputs` joins `graphql_types` in both contracts of D-21; in an input the label of an unlabelled class is optional, as in REST's write form, which D-10 did not say · no layer rule changed
+2026-12-26 · D-39 · `.importlinter`: `graphql_mutations` joins `graphql_types` in both contracts of D-21 and takes the exception for the generated callers · it names the verified caller, as `graphql_calls` does; no layer rule changed
+2026-12-26 · D-40 · a class whose nearest served class is service-written gets no mutation, and the caller's access record is not read again after a write · REST refuses that write too; a request keeps one access record, as its reads do
+2026-12-26 · D-41 · tasks 2.8 and 2.9 were built by one builder and are one commit · both are the one `Mutation` type and share its scene in the tests

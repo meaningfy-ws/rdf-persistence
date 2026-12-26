@@ -120,6 +120,10 @@ class Types:
                 self._object(self._view.get_class(member))
         return self._interfaces[name]
 
+    def written_type(self, cls: ClassDefinition) -> _ClassType:
+        """The type a write of ``cls`` answers, among those already made: none is added here."""
+        return self._interfaces.get(str(cls.name)) or self._object(cls)
+
     def _interface(self, cls: ClassDefinition, members: list[str]) -> GraphQLInterfaceType:
         name, mapped = str(cls.name), type_name(cls)
         claimed = self.names.claim(
