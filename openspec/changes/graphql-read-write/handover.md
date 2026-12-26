@@ -11,7 +11,7 @@ D-21 to D-30 (evidence/decisions-log.md, Delivery decisions). D-29 is for stage 
 none
 
 ## Next
-Stage 2, task 2.1. Read first: tasks.md §2, design.md D-7 to D-11 and D-29 of the log, specs/. Files of 2.3/2.4, 2.6 and 2.1 are disjoint: 2.6 (own worktree, runs `make generate`) and the 2.1 to 2.2 chain can run in parallel task worktrees, as the owner asked on 2026-12-26.
+Stage 2, task 2.1. Read first: tasks.md §2, the write decisions of design.md (shared write calls through request size), D-29 of the log, specs/. Files of 2.3/2.4, 2.6 and 2.1 are disjoint: 2.6 (own worktree, runs `make generate`) and the 2.1 to 2.2 chain can run in parallel task worktrees, as the owner asked on 2026-12-26.
 
 ## Prompt
 On feature/graphql-read-write: start on opus (guardrails §5). Act as the roadmap lead. Deliver stage 2 of openspec/changes/graphql-read-write from handover.md.
