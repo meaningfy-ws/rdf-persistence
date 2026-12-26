@@ -1,0 +1,257 @@
+= Generate a typed GraphQL client
+:description: Print the GraphQL schema of a service, generate a TypeScript client from it with GraphQL Code Generator, compile it with tsc and call the service with typed values.
+:page-quadrant: how-to
+:page-checked: 2026-12-27
+
+_How do I call the GraphQL endpoint from TypeScript with typed operations?_
+
+The toolkit can print the GraphQL _schema_ of your service: the file that lists its types, fields
+and _operations_ (queries, mutations, which write, and subscriptions, which stay open).
+https://the-guild.dev/graphql/codegen[GraphQL Code Generator] turns that file and your operations
+into TypeScript types, so the compiler checks what you send and what you read.
+
+*Before you start:*
+
+. The `toy-library/` folder of xref:tutorials/toy-service.adoc[the toy library tutorial], finished:
+the service, `sign_token.py` and the generated code.
+. Node 24, with `npm`. This page was run with Node 24.24.0.
+
+[#switch-on]
+== 1. Switch GraphQL on
+
+In `toy-library/`, add the `graphql` extra to the project's dependency:
+
+[source,shell]
+----
+uv add 'rdf-persistence[graphql]'
+----
+
+In `app.py`, import `ToolkitSettings` and add one argument at the end of the `install_service` call:
+
+[source,python]
+----
+from rdf_persistence.api import ToolkitSettings, install_service
+
+kit = install_service(
+    app,
+    # ... the arguments you have ...
+    toolkit=ToolkitSettings(graphql={"enabled": True, "allow_writes": True}),
+)
+----
+
+`enabled` mounts the endpoint and `allow_writes` adds the mutations. The command of the next step
+prints what these settings give: without `allow_writes`, the file has no mutations
+(xref:howto/graphql.adoc#writes-on[Switch writes on]).
+
+[#print]
+== 2. Print the schema
+
+`web/` is the folder of the client. The command does not make folders, so make it first:
+
+[source,shell]
+----
+mkdir web
+uv run rp-graphql-schema app:kit --out web/schema.graphql
+----
+
+`app:kit` names the module `app.py` and, in it, `kit`, what `install_service` returned (not the
+FastAPI `app`). The command imports the module and serves nothing. It exits 0 on success, 2 on a
+usage error, and 1 with one line on stderr otherwise, such as
+`rp-graphql-schema: app:app is not a service kit (what install_service returns)`. Without `--out`
+it prints to standard output.
+
+[#tools]
+== 3. Set up the generator
+
+[source,shell]
+----
+cd web
+npm init -y
+npm pkg set type=module
+npm install --save-dev --save-exact @graphql-codegen/cli@8.0.0 @graphql-codegen/client-preset@7.0.1 \
+  @graphql-typed-document-node/core@3.3.0 graphql@17.1.0 typescript@7.1.2 @types/node@24.19.5
+----
+
+Write `web/codegen.ts`:
+
+[source,typescript]
+----
+import type { CodegenConfig } from "@graphql-codegen/cli";
+
+const config: CodegenConfig = {
+  schema: "schema.graphql",
+  documents: "operations.graphql",
+  generates: {
+    "src/gql/": {
+      preset: "client",
+      config: {
+        documentMode: "string",
+        useTypeImports: true,
+        importExtension: ".ts",
+        strictScalars: true,
+        scalars: {
+          BigInt: { input: "number", output: "number" },
+          LangString: {
+            input: '{ "@value": string; "@language": string }',
+            output: '{ "@value": string; "@language": string }',
+          },
+        },
+      },
+    },
+  },
+};
+
+export default config;
+----
+
+A _scalar_ is a GraphQL value without fields. The toolkit has two of its own: `BigInt`, a whole
+number sent as a plain JSON number, and `LangString`, a text with its language
+(xref:howto/graphql.adoc#schema[The schema]). The toy model uses neither; they are mapped here for
+the day yours does. `strictScalars` makes the generator stop at a scalar that has no type, and
+`documentMode: "string"` gives each operation as text that `fetch` can send.
+
+Write `web/operations.graphql`, the operations your front end sends:
+
+[source,graphql]
+----
+query Books($where: BookWhere) {
+  bookPage(where: $where, limit: 10) {
+    total
+    items { id version label author }
+  }
+}
+
+mutation UpdateBook($id: ID!, $version: String!, $set: BookPatch!) {
+  updateBook(id: $id, version: $version, set: $set) { id version label }
+}
+
+subscription Changes {
+  activities {
+    id
+    kind
+    changed { id version aggregate { id ... on Book { label } } }
+  }
+}
+----
+
+Write `web/tsconfig.json`:
+
+[source,json]
+----
+{
+  "compilerOptions": {
+    "strict": true,
+    "target": "es2024",
+    "module": "nodenext",
+    "noEmit": true,
+    "allowImportingTsExtensions": true,
+    "types": ["node"]
+  },
+  "include": ["src/**/*.ts"]
+}
+----
+
+Write `web/src/call.ts`, one typed call:
+
+[source,typescript]
+----
+import { BooksDocument, type TypedDocumentString } from "./gql/graphql.ts";
+
+const url = process.env.GRAPHQL_URL!;
+const token = process.env.TOKEN!;
+
+async function send<TResult, TVariables>(
+  document: TypedDocumentString<TResult, TVariables>,
+  variables: TVariables,
+): Promise<TResult> {
+  const response = await fetch(url, {
+    method: "POST",
+    headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
+    body: JSON.stringify({ query: document.toString(), variables }),
+  });
+  if (!response.ok) throw new Error(`HTTP ${response.status}: ${await response.text()}`);
+  const { data, errors } = (await response.json()) as {
+    data?: TResult;
+    errors?: { message: string }[];
+  };
+  if (errors || !data) throw new Error(errors?.map((error) => error.message).join("; "));
+  return data;
+}
+
+const { bookPage } = await send(BooksDocument, { where: { label: { contains: ["dune"] } } });
+console.log(`total: ${bookPage?.total}`);
+for (const book of bookPage?.items ?? []) console.log(book.label, book.author);
+----
+
+A refused field still answers 200, with `errors` beside `data`, so the function checks both
+(xref:howto/graphql.adoc#errors[Where a refusal appears]).
+
+[#generate]
+== 4. Generate and compile
+
+In `web/`:
+
+[source,shell]
+----
+npx graphql-codegen --config codegen.ts
+npx tsc --noEmit
+----
+
+The first writes `src/gql/`; never edit it. The second prints nothing and exits 0.
+
+A misspelt field stops you. With `lable` for `label` in `operations.graphql`, the generator exits 1,
+writes nothing and says:
+
+----
+Cannot query field "lable" on type "Book". Did you mean "label"?
+----
+
+With `book.lable` in `call.ts`, `tsc` exits 2:
+
+----
+src/call.ts(26,60): error TS2551: Property 'lable' does not exist on type '{ id: string; version: string; label: string | null; author: string[] | null; }'. Did you mean 'label'?
+----
+
+[#call]
+== 5. Call the service
+
+Start the service from `toy-library/` and leave it running:
+
+[source,shell]
+----
+uv run python app.py
+----
+
+In a second terminal, from `toy-library/`, make a library and a book, then run the call. Node runs
+a `.ts` file by removing its types, without checking them: that is what `tsc` is for.
+
+[source,shell]
+----
+ADA=$(uv run python sign_token.py ada)
+LIB=$(curl -s -o /dev/null -w '%header{location}' -X POST http://127.0.0.1:8000/libraries \
+  -H "Authorization: Bearer $ADA" -H 'Content-Type: application/json' \
+  -d '{"label": "Ghent", "root": {"description": "Books for all."}}')
+curl -s -o /dev/null -X POST "http://127.0.0.1:8000$LIB/books" \
+  -H "Authorization: Bearer $ADA" -H 'Content-Type: application/json' \
+  -d '{"label": "Dune", "description": "A novel.", "author": ["Frank Herbert"]}'
+cd web
+GRAPHQL_URL="http://127.0.0.1:8000$LIB/rp-graphql" TOKEN=$ADA node src/call.ts
+----
+
+It prints:
+
+----
+total: 1
+Dune [ 'Frank Herbert' ]
+----
+
+The generator also typed `UpdateBookDocument`, which takes the `id` and `version` you read and, in
+`set`, the fields to change, and `ChangesDocument`. A subscription needs a client that reads
+server-sent events (xref:howto/graphql.adoc#follow[Follow changes]).
+
+[#change]
+== When the model changes
+
+Print the schema again, then run the two commands of step 4: the compiler shows each place that no
+longer fits. Commit `web/schema.graphql`, and have CI print it again and run
+`git diff --exit-code web/schema.graphql`, which fails when the committed file is out of date.

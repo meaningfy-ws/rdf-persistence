@@ -300,6 +300,11 @@ are off by default. See xref:howto/graphql.adoc#writes[Change aggregates].
 Send a subscription to `rp-graphql` with `Accept: text/event-stream`; each change you may read
 arrives as one server-sent event. See xref:howto/graphql.adoc#follow[Follow changes].
 
+*How do I call the GraphQL endpoint from TypeScript with typed operations?*::
+Print the schema with `rp-graphql-schema`, then run GraphQL Code Generator on it and your
+operations, and compile with `tsc`. See xref:howto/graphql-client.adoc[Generate a typed GraphQL
+client].
+
 *I write the front end: how do I call the service?*::
 With a bearer token from the identity provider, plain JSON bodies, the `ETag` echoed in `If-Match`
 on every write, and problem responses to read on failure. See xref:reference/http-api.adoc[The

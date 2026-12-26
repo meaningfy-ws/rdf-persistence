@@ -107,7 +107,9 @@ refused document.
 == 3. The schema
 
 The schema is built from your model when the service starts; you write no GraphQL types. Ask the
-endpoint for it with a standard introspection query, as GraphQL tools do.
+endpoint for it with a standard introspection query, as GraphQL tools do, or print it to a file with
+`uv run rp-graphql-schema <module>:<kit>` (xref:howto/graphql-client.adoc[Generate a typed GraphQL
+client]).
 
 * Each served class `Book` gives two query fields, its name with the first letter lowered:
 `book(id: ID!)`, which takes a full or a compact IRI, and `bookPage`, whose arguments are in <<pages>>.
