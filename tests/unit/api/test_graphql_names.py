@@ -15,7 +15,7 @@ from rdf_persistence.api.entrypoints.graphql_schema import build_schema, query_f
 from tests.unit.api.graphql_kit import named_kit
 
 pytestmark = pytest.mark.spec(
-    "rp-graphql-surface", "A read-only GraphQL endpoint serves the schema's aggregates"
+    "rp-graphql-surface", "A GraphQL endpoint serves the schema's aggregates"
 )
 
 STATED_NAMES = "The model can state a GraphQL name"

@@ -10,7 +10,7 @@ from rdf_persistence.api.entrypoints.generated.settings.rp_api_settings import G
 from tests.scene import Scene, ban_reading
 from tests.toy_service import ADA, DUNE_BODY, ToyService
 
-SERVES = "A read-only GraphQL endpoint serves the schema's aggregates"
+SERVES = "A GraphQL endpoint serves the schema's aggregates"
 CHECKED = "GraphQL reads pass the same access check as the HTTP API"
 
 

@@ -38,7 +38,7 @@ pytestmark = pytest.mark.spec(
 )
 PAGES = pytest.mark.spec(
     "rp-graphql-surface",
-    "A read-only GraphQL endpoint serves the schema's aggregates",
+    "A GraphQL endpoint serves the schema's aggregates",
     "a page with filters",
 )
 
@@ -158,7 +158,7 @@ async def test_page_in_takes_a_cursor_and_answers_the_next() -> None:  # D-5
 
 
 @pytest.mark.spec(
-    "rp-graphql-surface", "A read-only GraphQL endpoint serves the schema's aggregates"
+    "rp-graphql-surface", "A GraphQL endpoint serves the schema's aggregates"
 )
 async def test_read_many_in_renders_a_subclass_without_a_path_as_itself() -> None:  # INV-1
     async with mcp_scene() as scene:

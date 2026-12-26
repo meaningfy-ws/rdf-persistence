@@ -26,7 +26,7 @@ from tests.toy_service import ToyService
 from tests.unit.api.graphql_kit import named_kit
 
 pytestmark = pytest.mark.spec(
-    "rp-graphql-surface", "A read-only GraphQL endpoint serves the schema's aggregates"
+    "rp-graphql-surface", "A GraphQL endpoint serves the schema's aggregates"
 )
 
 

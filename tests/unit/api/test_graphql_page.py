@@ -17,7 +17,7 @@ from tests.unit.api.graphql_writes import settings
 from tests.unit.api.subclass_issue import store
 
 pytestmark = pytest.mark.spec(
-    "rp-graphql-surface", "A read-only GraphQL endpoint serves the schema's aggregates"
+    "rp-graphql-surface", "A GraphQL endpoint serves the schema's aggregates"
 )
 
 PAGES = Path(__file__).parents[3] / "docs/modules/ROOT/pages"

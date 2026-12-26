@@ -287,7 +287,7 @@ the release, the stage's entry under "Unreleased" of `CHANGELOG.md`, the PR.
     right is `modify` on one book, which refers to nothing, replaces it, and is refused another book
     and a create.
   - Done when: every row passes in memory and on the container.
-- [ ] 2.13 **Pages of stage 2; rename the requirement's markers; measure again** · D-19 · RISK-3 · RISK-4
+- [x] 2.13 **Pages of stage 2; rename the requirement's markers; measure again** · D-19 · RISK-3 · RISK-4
   - Files: `D/howto/graphql.adoc`, `D/architecture/access-control.adoc`, `D/architecture/api.adoc`,
     `D/questions.adoc`.
   - Steps: turning writes on, the four mutations, a refusal, `null` against left out, sending again,

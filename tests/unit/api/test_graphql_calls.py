@@ -116,7 +116,7 @@ def introspected(count: int) -> str:
 
 
 @pytest.mark.spec(
-    "rp-graphql-surface", "A read-only GraphQL endpoint serves the schema's aggregates"
+    "rp-graphql-surface", "A GraphQL endpoint serves the schema's aggregates"
 )
 async def test_a_class_named_like_a_page_is_read_by_iri(monkeypatch: pytest.MonkeyPatch) -> None:
     cls = ClassDefinition("WebPage")
@@ -131,7 +131,7 @@ async def test_a_class_named_like_a_page_is_read_by_iri(monkeypatch: pytest.Monk
 
 
 @pytest.mark.spec(
-    "rp-graphql-surface", "A read-only GraphQL endpoint serves the schema's aggregates"
+    "rp-graphql-surface", "A GraphQL endpoint serves the schema's aggregates"
 )
 async def test_a_book_by_iri_is_rest_s_json() -> None:  # TC-2.4-1
     async with library() as scene:
@@ -231,7 +231,7 @@ async def test_a_reference_to_a_class_with_a_stated_name_is_followed(
 
 
 @pytest.mark.spec(
-    "rp-graphql-surface", "A read-only GraphQL endpoint serves the schema's aggregates"
+    "rp-graphql-surface", "A GraphQL endpoint serves the schema's aggregates"
 )
 async def test_a_compact_iri_is_read_as_its_full_form() -> None:  # TC-2.4-2
     async with library() as scene:
@@ -307,7 +307,7 @@ async def test_references_of_a_page_are_read_together() -> None:  # 1251
 
 
 @pytest.mark.spec(
-    "rp-graphql-surface", "A read-only GraphQL endpoint serves the schema's aggregates"
+    "rp-graphql-surface", "A GraphQL endpoint serves the schema's aggregates"
 )
 async def test_a_page_leaves_out_an_item_deleted_before_its_version_is_read(
     monkeypatch: pytest.MonkeyPatch,
@@ -663,7 +663,7 @@ async def test_a_page_the_listing_would_not_give_is_a_bad_query() -> None:
 
 
 @pytest.mark.spec(
-    "rp-graphql-surface", "A read-only GraphQL endpoint serves the schema's aggregates"
+    "rp-graphql-surface", "A GraphQL endpoint serves the schema's aggregates"
 )
 async def test_a_page_filters_by_a_bound_term_and_pages_as_rest_s_listing() -> None:
     async with library() as scene:  # TC-2.4-11, -15

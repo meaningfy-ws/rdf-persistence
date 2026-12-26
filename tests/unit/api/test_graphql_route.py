@@ -30,7 +30,7 @@ from tests.toy import graph_of
 from tests.toy_service import ADA, DUNE_BODY, OMAR, ToyService, assert_problem, principal_of
 
 pytestmark = pytest.mark.spec(
-    "rp-graphql-surface", "A read-only GraphQL endpoint serves the schema's aggregates"
+    "rp-graphql-surface", "A GraphQL endpoint serves the schema's aggregates"
 )
 
 MAX_QUERY_BYTES = 200
