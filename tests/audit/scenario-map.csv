@@ -2730,6 +2730,7 @@ tests/unit/api/test_aggregates_update_attacks.py::test_a_hidden_slot_named_insid
 tests/unit/api/test_aggregates_update_attacks.py::test_a_null_identifier_is_refused_as_rest_refuses_it,scenario,rp-graphql-surface,An update changes only what it names,only the title changes,medium,marker
 tests/unit/api/test_aggregates_update_attacks.py::test_a_part_holding_a_hidden_statement_is_not_dropped,scenario,rp-graphql-surface,An update changes only what it names,only the title changes,medium,marker
 tests/unit/api/test_aggregates_update_attacks.py::test_a_part_kept_by_its_id_keeps_its_hidden_statements,scenario,rp-graphql-surface,An update changes only what it names,a hidden value is kept,high,marker
+tests/unit/api/test_aggregates_update_attacks.py::test_a_tag_on_a_plain_text_slot_is_lost_only_with_a_transformer,scenario,rp-graphql-surface,An update changes only what it names,only the title changes,medium,marker
 tests/unit/api/test_aggregates_update_attacks.py::test_a_write_between_the_read_and_the_commit_wins,scenario,rp-graphql-surface,An update changes only what it names,a version newer than the one merged,high,marker
 tests/unit/api/test_aggregates_update_attacks.py::test_an_update_is_the_replace_of_the_edited_read,scenario,rp-graphql-surface,An update changes only what it names,only the title changes,medium,marker
 tests/unit/api/test_aggregates_update_attacks.py::test_another_classes_iri_is_not_found,scenario,rp-graphql-surface,An update changes only what it names,only the title changes,medium,marker

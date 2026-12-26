@@ -6,7 +6,7 @@ from uuid import UUID
 
 import pytest
 from hypothesis import given, settings
-from rdflib import Graph, URIRef
+from rdflib import Graph, Literal, URIRef
 
 from rdf_persistence.api.services.documents import Documents
 from rdf_persistence.core.domain.exceptions import Conflict, Forbidden, InvalidBody, NotFound
@@ -94,6 +94,24 @@ async def test_language_strings_of_every_language_stay() -> None:
     world = World(cls=DOCS.aggregates["terms"], iri=f"{TENANT}/terms/{UUID(int=1)}")
 
     await assert_all_stays(world, {**NAMED, "term_labels": both, "definition": both[0]})
+
+
+@pytest.mark.parametrize("transformed", [False, True], ids=["no transformer", "transformer"])
+async def test_a_tag_on_a_plain_text_slot_is_lost_only_with_a_transformer(
+    transformed: bool,
+) -> None:
+    """RISK-2: the plain JSON path drops the tag; without it the shape refuses the unnamed slot."""
+    world = World(transformers=transformers() if transformed else None)
+    graph = await world.graph_of(NAMED)
+    [(subject, predicate, _)] = graph.triples((None, None, Literal("d")))
+    graph.set((subject, predicate, Literal("d", lang="fr")))  # no shape lets REST store it
+    version = await world.seed(graph)
+
+    refused = await refusal(world, {"label": "new"}, version)
+
+    assert (refused or (None,))[0] is (None if transformed else InvalidBody), refused
+    kept = (await world.stored())[0].value(URIRef(B1), predicate)
+    assert kept == Literal("d", lang=None if transformed else "fr"), "the text, and its tag"
 
 
 @SPEC("naming a hidden slot")

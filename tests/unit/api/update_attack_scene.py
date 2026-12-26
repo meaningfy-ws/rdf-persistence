@@ -271,6 +271,8 @@ OPTIONAL: dict[str, st.SearchStrategy] = {
     "written_by": st.just(AUTHOR),
     "sequel_of": st.just(book_iri(2)),
     "shelf": st.just(SHELF),
+    "assigned_to": few(st.sampled_from([ADA.id, "https://example.org/people/mia"]), unique=True),
+    "workflow_status": st.sampled_from(["review:draft", "review:in_review"]),
 }
 books = record("label", "description", **OPTIONAL)
 names = st.sets(st.sampled_from(["label", "description", *OPTIONAL]))
