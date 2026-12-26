@@ -184,6 +184,10 @@ What each version asks of you beyond regenerating is in the upgrade notes,
   model named `Problem`, `Comment` or like an aggregate class was replaced by the toolkit's schema.
   It is now listed under its name with its module (`my_app__routes__Problem`). The type name changes
   on the affected routes, so regenerate a client generated from the document.
+- **A contains filter through a reference matches the referenced aggregate only**
+  (`graphql-read-write`). On Fuseki, `written_by.label~=herb` also listed books by other authors as
+  soon as one author's label held the text, and for a caller with a hidden aggregate it could leave
+  out books that match. The in-memory store answered correctly.
 
 ## [0.42.1] - 2026-12-22
 

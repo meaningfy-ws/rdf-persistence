@@ -51,8 +51,12 @@ def _path_patterns(variable: str, n: int, condition: Condition, hidden: list[URI
     via = [URIRef(predicate) for predicate in condition.via or []]
     last = f"{variable}_p{n}_{len(via)}"
     if condition.contains:
-        patterns = contains_patterns(
-            last, [(URIRef(condition.predicate), Literal(condition.value))]
+        # not ``contains_patterns``: alone in a hop's GRAPH, Fuseki matches its EXISTS on any aggregate
+        patterns = fragment(
+            f"?{last} $predicate ?{last}_c0 . "
+            f"FILTER (CONTAINS(LCASE(STR(?{last}_c0)), LCASE($text)))",
+            predicate=term(URIRef(condition.predicate)),
+            text=term(Literal(condition.value)),
         )
     else:
         patterns = match_patterns(last, condition_pairs([condition]))
