@@ -30,6 +30,10 @@ What each version asks of you beyond regenerating is in the upgrade notes,
   without it). It needs `read` on the tenant and no new setting. Each message holds what the caller
   may read at that moment, `Last-Event-ID` resumes and the `sse` settings bound a stream. A query or
   a mutation is answered as events when `Accept` ranks them above JSON. See `howto/graphql.adoc`.
+- **New command `rp-graphql-schema <module>:<kit> [--out <file>]`** (`graphql-read-write`). It prints
+  the GraphQL schema a service serves, without serving it, so a client can be generated from the
+  file; it needs the `graphql` extra. See `howto/graphql-client.adoc`, which generates and compiles a
+  TypeScript client.
 - **Five new conformance cases: an adapter of your own that passed before may now fail**
   (`assurance-retrofit` stage 4). They check promises the ports already made.
   - `testkit.store_conformance`, on `Store.query_within`: `a_scoped_read_names_a_graph` (no graph is

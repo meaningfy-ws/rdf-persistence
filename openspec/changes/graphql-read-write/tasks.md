@@ -374,7 +374,7 @@ the release, the stage's entry under "Unreleased" of `CHANGELOG.md`, the PR.
     and a bad target exits 2.
   - Reuses: `_target` and the shape of `E/openapi_dump.py`.
   - Done when: those pass.
-- [ ] 4.2 **Generate a typed client, the how-to** · D-17 · DEC-8
+- [x] 4.2 **Generate a typed client, the how-to** · D-17 · DEC-8
   - Files: `D/howto/graphql-client.adoc` (new), `docs/modules/ROOT/nav.adoc`, `D/questions.adoc`;
     `docs/pages-owed.toml` if `make check-docs` asks for it.
   - Steps: print the schema of the tutorial's service (`examples/toy-library/app.py`, page
