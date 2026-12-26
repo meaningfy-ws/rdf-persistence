@@ -279,7 +279,7 @@ the release, the stage's entry under "Unreleased" of `CHANGELOG.md`, the PR.
     aliased mutations and an eleventh; a write through `GET` or an introspection-only client; a store
     failure in the second of two mutations.
   - Done when: each answers as its matrix row; a counterexample is a fix task.
-- [ ] 2.12 **Parity rows for writes (tester)** · INV-2 · INV-4 · D-18 · after 2.9
+- [x] 2.12 **Parity rows for writes (tester)** · INV-2 · INV-4 · D-18 · after 2.9
   - Files: `tests/feature/graphql_parity.feature`, `tests/feature/test_graphql_parity.py`,
     `tests/parity_world.py`; the container file gains the rows by itself.
   - Steps: create; replace against an update that names every slot; move; delete; each refused for a
