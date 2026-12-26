@@ -236,7 +236,7 @@ the release, the stage's entry under "Unreleased" of `CHANGELOG.md`, the PR.
     D-11's new description of `graphql_max_query_bytes`.
   - Reuses: `mcp_allow_writes`, `mcp_allow_deletes` as the form.
   - Done when: it passes, and the generated diff holds only the two fields and that text.
-- [ ] 2.7 **Input types for documents** · D-10 · DEC-12 · small 120 · after 2.5
+- [x] 2.7 **Input types for documents** · D-10 · DEC-12 · small 120 · after 2.5
   - Files: `E/graphql_inputs.py` (new), `E/graphql_types.py`.
   - Steps: unit tests in `U/test_graphql_inputs.py` (new): the fields of `BookInput` are the properties
     of `BookWrite` in the served OpenAPI document that are not `readOnly`, less `type`; a required one
