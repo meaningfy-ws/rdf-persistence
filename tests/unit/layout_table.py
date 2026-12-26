@@ -401,6 +401,7 @@ LAYOUT: tuple[Move, ...] = (
             "problem_kinds",  # oversized-modules D-2
             "sparql_routes",  # gated-sparql-graphql D-5
             "surface_reads",  # gated-sparql-graphql D-8
+            "surface_writes",  # graphql-read-write D-7
             "graphql_bounds",  # gated-sparql-graphql D-24
             "graphql_names",  # graphql-read-write D-1
             "graphql_types",  # graphql-read-write D-2

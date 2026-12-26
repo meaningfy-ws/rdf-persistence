@@ -901,6 +901,7 @@ allow_indirect_imports = True
 source_modules =
     rdf_persistence.api.entrypoints.sparql_routes
     rdf_persistence.api.entrypoints.surface_reads
+    rdf_persistence.api.entrypoints.surface_writes
     rdf_persistence.api.entrypoints.graphql_bounds
     rdf_persistence.api.entrypoints.graphql_names
     rdf_persistence.api.entrypoints.graphql_types
@@ -916,6 +917,7 @@ forbidden_modules =
 ignore_imports =
     rdf_persistence.api.entrypoints.sparql_routes -> rdf_persistence.access.adapters.generated.**
     rdf_persistence.api.entrypoints.surface_reads -> rdf_persistence.access.adapters.generated.**
+    rdf_persistence.api.entrypoints.surface_writes -> rdf_persistence.access.adapters.generated.**
     rdf_persistence.api.entrypoints.graphql_calls -> rdf_persistence.access.adapters.generated.**
     rdf_persistence.api.entrypoints.graphql_routes -> rdf_persistence.access.adapters.generated.**
     rdf_persistence.api.entrypoints.graphql_routes -> rdf_persistence.core.adapters.generated.**

@@ -173,7 +173,7 @@ the release, the stage's entry under "Unreleased" of `CHANGELOG.md`, the PR.
 
 ## 2. Stage 2: writes. Releases mutations, off by default
 
-- [ ] 2.1 **Move the write calls to a shared module** · D-7 · DEC-3 · small 30
+- [x] 2.1 **Move the write calls to a shared module** · D-7 · DEC-3 · small 30
   - Files: `E/surface_writes.py` (new), `E/mcp_writes.py`.
   - Steps: no new behaviour, so MCP's tests are the net: green before, green after. Each call has
     D-7's signature, `expected` aside (2.2); a move reads its `Stored` in the caller's session.
@@ -181,7 +181,7 @@ the release, the stage's entry under "Unreleased" of `CHANGELOG.md`, the PR.
   - Reuses: the four bodies, moved whole.
   - Keep: the early check of each call, in its order; `U/test_mcp_reach.py`'s list, extended.
   - Done when: MCP's test files pass with no assertion changed; the module imports no `mcp`.
-- [ ] 2.2 **An expected class on the shared calls** · D-7 · small 15 · after 2.1
+- [x] 2.2 **An expected class on the shared calls** · D-7 · small 15 · after 2.1
   - Files: `E/surface_writes.py`.
   - Steps: unit tests in `U/test_surface_writes.py` (new): delete, move and replace of a shelf with
     expected class `Book` are `NotFound` and change nothing; `Magazine` takes a `SpecialIssue`;

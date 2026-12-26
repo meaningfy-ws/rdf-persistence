@@ -1,6 +1,6 @@
 """The MCP modules open no unguarded session (mcp-surface D-1, DEC-11).
 
-Each of the four ``mcp_*`` modules is read with ``ast`` and fails, naming module and line, on a call of
+Each of the ``mcp_*`` modules, and ``surface_writes`` under them, is read with ``ast`` and fails, naming module and line, on a call of
 ``kit.session(``, ``.tenant_session(``, ``require_principal(`` or ``aggregates.read(``, whatever the
 receiver is called. The planted cases are strings, so no fixture module is scanned by lint, type checks
 or pytest.
@@ -17,7 +17,7 @@ pytestmark = pytest.mark.spec(
 
 ROOT = Path(__file__).resolve().parents[3]
 ENTRYPOINTS = ROOT / "rdf_persistence" / "api" / "entrypoints"
-MODULES = ("mcp_edge", "mcp_catalogue", "mcp_calls", "mcp_writes", "mcp_server")
+MODULES = ("mcp_edge", "mcp_catalogue", "mcp_calls", "mcp_writes", "mcp_server", "surface_writes")
 
 # Each call is a method name, or a method name with the attribute that must be its receiver.
 FORBIDDEN = {
