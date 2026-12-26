@@ -18,6 +18,7 @@ from rdflib.term import Node
 from rdf_persistence.api.services.document_scope import (
     LANGUAGE_KEY,
     TYPE_KEYS,
+    VALUE_KEY,
     DocumentScope,
     class_iri,
     part_predicates,
@@ -30,7 +31,7 @@ from rdf_persistence.core.domain.exceptions import (
 )
 from rdf_persistence.core.domain.generated.rp_core import RpAnnotation
 from rdf_persistence.core.domain.lang_string import LANGUAGE_TAG
-from rdf_persistence.core.services.artifacts import FRAME_SUFFIX
+from rdf_persistence.core.services.artifacts import FRAME_SUFFIX, TYPE_KEY
 from rdf_persistence.persistence.services import jsonld
 from rdf_persistence.schema.services.schema_annotations import annotation_text
 from rdf_persistence.schema.services.schema_roots import served_roots
@@ -198,11 +199,14 @@ def _tagged(value: Any, term: str) -> Any:
 
 
 def _bound(body: dict[str, Any], limit: int) -> None:
-    """Raise unless the body holds at most ``limit`` objects and list values; counted without recursion."""
+    """Raise unless the body holds at most ``limit`` objects and list values; counted without recursion.
+
+    A value object counts as the scalar it holds.
+    """
     pending: list[Any] = [body]
     count = 0
     while pending:
-        value = pending.pop()
+        value = _held(pending.pop())
         if isinstance(value, dict):
             count += 1
             if count > limit:
@@ -210,8 +214,20 @@ def _bound(body: dict[str, Any], limit: int) -> None:
             pending.extend(value.values())
         elif isinstance(value, list):
             count += sum(
-                not isinstance(item, dict | list) for item in value
+                not isinstance(_held(item), dict | list) for item in value
             )  # a list of strings costs as much as one of objects
             if count > limit:
                 raise PayloadTooLarge(f"a body holds at most {limit} objects and values in lists")
             pending.extend(value)
+
+
+def _held(value: Any) -> Any:
+    """The scalar a value object holds; any other ``value`` as it is."""
+    if (
+        isinstance(value, dict)
+        and VALUE_KEY in value
+        and value.keys() <= {VALUE_KEY, TYPE_KEY, LANGUAGE_KEY}
+        and not any(isinstance(item, dict | list) for item in value.values())
+    ):
+        return value[VALUE_KEY]
+    return value
