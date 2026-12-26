@@ -348,6 +348,7 @@ LAYOUT: tuple[Move, ...] = (
             "part_types",
             "create_guard",
             "stored_parts",
+            "body_merge",  # graphql-read-write D-8
             "body_parsing",  # split-the-api-kit D-1
             "document_classes",  # split-the-api-kit D-1
             "document_render",  # split-the-api-kit D-1

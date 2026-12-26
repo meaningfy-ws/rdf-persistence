@@ -22,7 +22,7 @@ from rdflib import Graph, URIRef
 from rdf_persistence.api.services.body_parsing import BodyParser
 from rdf_persistence.api.services.document_classes import DocumentClasses
 from rdf_persistence.api.services.document_render import Renderer
-from rdf_persistence.api.services.document_scope import DocumentScope
+from rdf_persistence.api.services.document_scope import DocumentScope, slot_iri
 from rdf_persistence.api.services.part_settling import PartSettler
 from rdf_persistence.api.services.plain_bodies import PlainBodies
 from rdf_persistence.core.domain.sparql import Triple
@@ -142,6 +142,15 @@ class Documents:
     def plain_body(self, data: bytes) -> dict[str, Any]:
         """The JSON object ``data`` holds, within the bound on objects and values."""
         return self._plain.plain_body(data)
+
+    def typed_document(self, body: dict[str, Any], cls: ClassDefinition) -> dict[str, Any]:
+        """A plain JSON ``body``, partial or whole, as the JSON-LD document a JSON request is read as."""
+        return self._plain.typed_document(body, cls)
+
+    def slot_predicates(self, cls: ClassDefinition, names: Iterable[str]) -> list[URIRef]:
+        """The predicates of the slots of ``cls`` among the JSON names ``names``; other names give none."""
+        slots = self._scope.slots[cls.name]
+        return [slot_iri(self._scope.view, slots[name]) for name in names if name in slots]
 
     def expand(self, body: dict[str, Any], cls: ClassDefinition) -> Graph:
         """The triples of a plain JSON ``body`` of class ``cls``, as the router reads a JSON request."""

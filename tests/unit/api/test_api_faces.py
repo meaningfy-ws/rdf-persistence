@@ -81,6 +81,7 @@ DOCUMENTS_FACE = {
     "require_frames": ("method", (SELF,)),
     "served_class": ("method", (SELF, ("types", P, REQ))),
     "serves": ("method", (SELF, ("cls", P, REQ), ("types", P, REQ))),
+    "slot_predicates": ("method", (SELF, ("cls", P, REQ), ("names", P, REQ))),
     "stored_class": ("method", (SELF, ("cls", P, REQ), ("types", P, REQ))),
     "summaries": (
         "async method",
@@ -91,6 +92,7 @@ DOCUMENTS_FACE = {
         (SELF, ("cls", P, REQ), ("fields", P, "None"), ("readable", P, "None")),
     ),
     "tenant_root": ("attribute", ()),
+    "typed_document": ("method", (SELF, ("body", P, REQ), ("cls", P, REQ))),
     "validate": ("async method", (SELF, ("graph", P, REQ))),
 }
 

@@ -6,6 +6,7 @@ for itself is HTTP: negotiation, headers and status.
 """
 
 from collections.abc import Callable
+from typing import Any
 
 from linkml_runtime.linkml_model.meta import ClassDefinition
 
@@ -16,13 +17,17 @@ from rdf_persistence.api.services.write_planning import WritePlanning
 from rdf_persistence.api.services.write_transforms import WriteTransforms
 from rdf_persistence.api.services.written_triples import WrittenTriples
 from rdf_persistence.collaboration.services.write_transformers import WriteTransformers
+from rdf_persistence.core.domain.exceptions import Conflict
 from rdf_persistence.core.domain.generated.rp_core import Principal
-from rdf_persistence.core.domain.media import JSON
+from rdf_persistence.core.domain.media import JSON, JSON_LD
 from rdf_persistence.iris.services.iris import DEFAULT_IRIS, Iris
 from rdf_persistence.persistence.services.aggregate_reads import Stored
+from rdf_persistence.persistence.services.generated.rows.rp_persistence_rows import Reference
 from rdf_persistence.persistence.services.generated.rp_persistence_services import PlannedWrite
 from rdf_persistence.persistence.services.referrers import Readable
 from rdf_persistence.persistence.services.scope_guard import ScopeGuard
+from rdf_persistence.persistence.services.session import Session
+from rdf_persistence.persistence.services.write_request import changed_text
 from rdf_persistence.schema.services.schema_roots import iri_type_of
 from rdf_persistence.tenancy.services.tenancy import Tenancy
 
@@ -158,24 +163,76 @@ class Aggregates:
         """
         async with self._tenancy.tenant_session(tenant, principal, guard=guard) as session:
             found = await session.stored_graph(iri)
+            return await self._replaced(
+                session, cls, iri, found, data, media_type, if_version, represented_as, []
+            )
+
+    async def update(
+        self,
+        tenant: str,
+        principal: Principal,
+        cls: ClassDefinition,
+        iri: str,
+        body: dict[str, Any],
+        if_version: str,
+        *,
+        guard: ScopeGuard | None,
+    ) -> Stored:
+        """``replace`` of what the caller may see, with the slots ``body`` names changed (graphql-read-write D-8).
+
+        A ``null`` drops its slot. A reference already there is not checked again.
+
+        Raises:
+            As ``replace``; also InvalidBody for a key that is no slot, and Forbidden for a key
+            naming a hidden slot, with a value or not.
+        """
+        async with self._tenancy.tenant_session(tenant, principal, guard=guard) as session:
+            found = await session.stored_graph(iri)
+            self._stored_classes.require_class(found, iri, cls)
             kind = self._stored_classes.replace_class(found, iri, cls)
-            data, media_type = await self._transforms.transformed(
-                session, kind, iri, data, media_type, creating=False, stored=found
+            data, already = await self._written.update_body(session, iri, kind, found, body)
+            held = found[2]  # the version merged: a newer ``if_version`` must not write it back
+            moved = Conflict(changed_text(iri, held), iris=(iri,)) if held != if_version else None
+            return await self._replaced(
+                session, cls, iri, found, data, JSON_LD, if_version, JSON, already, moved
             )
-            triples, named, references = await self._written.replace_triples(
-                session, data, media_type, kind, iri, found
-            )
-            self._documents.require_form(triples, represented_as)
-            if iri == tenant:
-                await self._tenancy.vet_root(tenant, triples, principal)
-            replacement = self._stored_classes.replacement(found, cls, named, iri, triples)
-            async with session.transaction() as t:  # the check and the write are one transaction
-                await t.replace_graph(iri, replacement, if_version)
-                if not t.probe.is_stale(
-                    iri
-                ):  # a stale version is the commit's Conflict, first (#708)
-                    await require_references(t, tenant, references)
-            return await session.get_graph(iri)
+
+    async def _replaced(
+        self,
+        session: Session,
+        cls: ClassDefinition,
+        iri: str,
+        found: Stored,
+        data: bytes,
+        media_type: str,
+        if_version: str,
+        represented_as: str,
+        already: list[Reference],
+        outdated: Conflict | None = None,
+    ) -> Stored:
+        """``replace`` from the stored graph ``found`` on; ``already`` are the references not checked again.
+
+        ``outdated`` is raised in place of the write, once the body has passed.
+        """
+        tenant = session.tenant
+        kind = self._stored_classes.replace_class(found, iri, cls)
+        data, media_type = await self._transforms.transformed(
+            session, kind, iri, data, media_type, creating=False, stored=found
+        )
+        triples, named, references = await self._written.replace_triples(
+            session, data, media_type, kind, iri, found
+        )
+        self._documents.require_form(triples, represented_as)
+        if iri == tenant:
+            await self._tenancy.vet_root(tenant, triples, session.principal)
+        replacement = self._stored_classes.replacement(found, cls, named, iri, triples)
+        async with session.transaction() as t:  # the check and the write are one transaction
+            if outdated:
+                raise outdated
+            await t.replace_graph(iri, replacement, if_version)
+            if not t.probe.is_stale(iri):  # a stale version is the commit's Conflict, first (#708)
+                await require_references(t, tenant, [r for r in references if r not in already])
+        return await session.get_graph(iri)
 
     async def remove(
         self,
