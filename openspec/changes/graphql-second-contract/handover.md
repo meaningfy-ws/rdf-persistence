@@ -1,21 +1,24 @@
-# Hand-over: graphql-second-contract, after stage 1
+# Hand-over: graphql-second-contract, after the acceptance report
 
 ## Done
-Stage 1, the only stage, tasks 1.1 to 1.4, PR #1276 (merged by the merge command after this note).
-`make check-all` passes on `3aae72bad`. The review (correctness and design) has no findings.
+Stage 1, the only stage, PR #1276 (merged). The acceptance report, evidence/acceptance-report.md, in the
+close PR `docs: accept graphql-second-contract`: eight of nine criteria pass.
 Merged PRs of this EPIC: #1276.
 
 ## Decided since the PLAN
-D-7, D-8, D-9 (evidence/decisions-log.md, Delivery decisions). D-9 says who read and who recorded.
+D-7 to D-10 (evidence/decisions-log.md, Delivery decisions).
 
 ## Open
-none
+The owner's verdict on the close PR. Criterion 6 does not pass as written: the roadmap lead, not the owner,
+recorded the reading (D-9), so the standing acceptance does not apply (D-10). Recommended:
+`accept graphql-second-contract`, with criterion 6 as an exception. Otherwise
+`reject graphql-second-contract: <what is wrong>`.
 
 ## Next
-The close: the acceptance report, `evidence/acceptance-report.md`. Read first: proposal.md, tasks.md §1,
-features/graphql-second-contract.feature, evidence/decisions-log.md D-9.
+The accept, on the owner's answer only: evidence/acceptance.md, Open set to none, `make check-all` (not run
+for the report), then merge the close PR. After it, one step per session: evidence/docs-owed.md and the docs
+stage if a page is owed, the archive, the close-out.
 
 ## Prompt
-On `feature/graphql-second-contract`, new off `origin/develop`: Start on sonnet. Act as the team lead.
-Run the close of openspec/changes/graphql-second-contract from handover.md: write the acceptance report
-and open the close PR.
+On `feature/graphql-second-contract`, after the owner's answer: Act as the team lead. Take the accept step of
+openspec/changes/graphql-second-contract from handover.md.
