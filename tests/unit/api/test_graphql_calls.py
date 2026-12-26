@@ -115,9 +115,7 @@ def introspected(count: int) -> str:
     return f"{{ __schema {{ types {{ {' '.join(f'a{n}: name' for n in range(count))} }} }} }}"
 
 
-@pytest.mark.spec(
-    "rp-graphql-surface", "A GraphQL endpoint serves the schema's aggregates"
-)
+@pytest.mark.spec("rp-graphql-surface", "A GraphQL endpoint serves the schema's aggregates")
 async def test_a_class_named_like_a_page_is_read_by_iri(monkeypatch: pytest.MonkeyPatch) -> None:
     cls = ClassDefinition("WebPage")
     kit = SimpleNamespace(
@@ -130,9 +128,7 @@ async def test_a_class_named_like_a_page_is_read_by_iri(monkeypatch: pytest.Monk
     assert scope.root("webPagePage", {}) == ("page", "WebPage")
 
 
-@pytest.mark.spec(
-    "rp-graphql-surface", "A GraphQL endpoint serves the schema's aggregates"
-)
+@pytest.mark.spec("rp-graphql-surface", "A GraphQL endpoint serves the schema's aggregates")
 async def test_a_book_by_iri_is_rest_s_json() -> None:  # TC-2.4-1
     async with library() as scene:
         rest = (await scene.http.get(scene.book, headers=scene.headers(ADA))).json()
@@ -230,9 +226,7 @@ async def test_a_reference_to_a_class_with_a_stated_name_is_followed(
         }, result.errors
 
 
-@pytest.mark.spec(
-    "rp-graphql-surface", "A GraphQL endpoint serves the schema's aggregates"
-)
+@pytest.mark.spec("rp-graphql-surface", "A GraphQL endpoint serves the schema's aggregates")
 async def test_a_compact_iri_is_read_as_its_full_form() -> None:  # TC-2.4-2
     async with library() as scene:
         result = await ask(scene, '{ book(id: "lib:x") { id } }')
@@ -306,9 +300,7 @@ async def test_references_of_a_page_are_read_together() -> None:  # 1251
         assert sent[0] == sent[1], f"as many queries for 6 references as for 2: {sent}"
 
 
-@pytest.mark.spec(
-    "rp-graphql-surface", "A GraphQL endpoint serves the schema's aggregates"
-)
+@pytest.mark.spec("rp-graphql-surface", "A GraphQL endpoint serves the schema's aggregates")
 async def test_a_page_leaves_out_an_item_deleted_before_its_version_is_read(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:  # INV-3
@@ -662,9 +654,7 @@ async def test_a_page_the_listing_would_not_give_is_a_bad_query() -> None:
         assert kind_of(error.original_error) is not None, "the route answers its problem"
 
 
-@pytest.mark.spec(
-    "rp-graphql-surface", "A GraphQL endpoint serves the schema's aggregates"
-)
+@pytest.mark.spec("rp-graphql-surface", "A GraphQL endpoint serves the schema's aggregates")
 async def test_a_page_filters_by_a_bound_term_and_pages_as_rest_s_listing() -> None:
     async with library() as scene:  # TC-2.4-11, -15
         result = await ask(

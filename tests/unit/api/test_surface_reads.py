@@ -157,9 +157,7 @@ async def test_page_in_takes_a_cursor_and_answers_the_next() -> None:  # D-5
         assert len(set(seen)) == 4, "the second page starts after the first"
 
 
-@pytest.mark.spec(
-    "rp-graphql-surface", "A GraphQL endpoint serves the schema's aggregates"
-)
+@pytest.mark.spec("rp-graphql-surface", "A GraphQL endpoint serves the schema's aggregates")
 async def test_read_many_in_renders_a_subclass_without_a_path_as_itself() -> None:  # INV-1
     async with mcp_scene() as scene:
         kit = scene.service.kit
