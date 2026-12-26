@@ -229,7 +229,7 @@ the release, the stage's entry under "Unreleased" of `CHANGELOG.md`, the PR.
     written document; MCP's catalogue lists no new tool.
   - Reuses: `Aggregates.update`; `replace_aggregate`'s form.
   - Done when: those pass.
-- [ ] 2.6 **Two settings** · D-9 · DEC-13 · small 14 · own worktree
+- [x] 2.6 **Two settings** · D-9 · DEC-13 · small 14 · own worktree
   - Files: `rdf_persistence/model/technical/api/rp_api_settings.yaml`.
   - Steps: unit test in `U/test_settings_model.py`: `graphql.allow_writes` and
     `graphql.allow_deletes` are false by default and read from the environment. Then the slots, and

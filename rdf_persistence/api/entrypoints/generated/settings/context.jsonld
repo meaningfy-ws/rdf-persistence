@@ -76,6 +76,12 @@
          "@type": "@id",
          "@id": "graphql"
       },
+      "allow_deletes": {
+         "@id": "allow_deletes"
+      },
+      "allow_writes": {
+         "@id": "allow_writes"
+      },
       "enabled": {
          "@id": "enabled"
       },
@@ -146,12 +152,6 @@
       "agent": {
          "@type": "@id",
          "@id": "agent"
-      },
-      "allow_deletes": {
-         "@id": "allow_deletes"
-      },
-      "allow_writes": {
-         "@id": "allow_writes"
       },
       "authorization_servers": {
          "@type": "@id",

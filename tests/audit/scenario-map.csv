@@ -4209,6 +4209,7 @@ tests/unit/api/test_settings_howto_adversarial.py::test_a_misspelt_slot_raises_a
 tests/unit/api/test_settings_howto_adversarial.py::test_a_non_finite_duration_is_refused,requirement,rp-settings,Settings can be read from the environment on request,,medium,marker
 tests/unit/api/test_settings_howto_adversarial.py::test_a_non_finite_leeway_is_refused,requirement,rp-settings,Settings can be read from the environment on request,,medium,marker
 tests/unit/api/test_settings_howto_adversarial.py::test_a_single_underscore_after_the_group_is_not_a_group_separator,requirement,rp-settings,Settings can be read from the environment on request,,medium,marker
+tests/unit/api/test_settings_model.py::test_a_graphql_write_setting_is_off_by_default_and_read_from_the_environment,requirement,rp-graphql-surface,GraphQL writes aggregates as the HTTP API does,,high,marker
 tests/unit/api/test_settings_model.py::test_a_group_is_a_default_instance_and_two_settings_share_none,requirement,rp-settings,Deployment values are generated settings with today's defaults,,high,marker
 tests/unit/api/test_settings_model.py::test_a_value_out_of_bounds_or_a_shared_secret_algorithm_is_refused,scenario,rp-settings,Deployment values are generated settings with today's defaults,a shared-secret algorithm in the settings,high,marker
 tests/unit/api/test_settings_model.py::test_an_algorithm_name_the_schema_does_not_know_is_accepted,scenario,rp-settings,Deployment values are generated settings with today's defaults,an asymmetric algorithm the installed library lacks,high,marker
