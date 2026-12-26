@@ -9,7 +9,7 @@ from typing import Any, cast
 
 import pytest
 from graphql import ExecutionResult, get_introspection_query
-from linkml_runtime.linkml_model.meta import ClassDefinition
+from linkml_runtime.linkml_model.meta import Annotation, ClassDefinition
 
 from rdf_persistence.access.adapters.generated.callers.rp_access_callers import VerifiedCaller
 from rdf_persistence.api import ServiceKit
@@ -28,6 +28,8 @@ from rdf_persistence.persistence.services.list_request import PAGE
 from rdf_persistence.persistence.services.session import Session
 from tests.scene import Scene, ban_reading
 from tests.toy_service import ADA, DUNE_BODY, ToyService, principal_of
+from tests.unit.api.cascade_shelves import SHELF_BODY
+from tests.unit.api.subclass_issue import store
 
 pytestmark = pytest.mark.spec("rp-graphql-surface", "GraphQL bounds what a request costs")
 
@@ -144,6 +146,86 @@ async def test_a_book_by_iri_is_rest_s_json() -> None:  # TC-2.4-1
                 "version": scene.book_etag.strip('"'),
                 "chapters": [{"number": 1}],
             }
+        }, result.errors
+
+
+PARENTS = "A parent class is served with each item's own fields"
+
+
+@pytest.mark.spec("rp-graphql-surface", PARENTS, "a page of mixed classes")
+async def test_a_page_answers_each_item_as_its_own_class() -> None:
+    async with library() as scene:
+        text = {"label": "one", "description": "An issue."}
+        plain = await made(scene, "magazines", text)
+        issue = await store(
+            scene, "SpecialIssue", {"type": "SpecialIssue", **text, "theme": "Trees"}
+        )
+        result = await ask(
+            scene,
+            "query($i: ID!) { magazine(id: $i) { __typename label }"
+            " magazinePage { items { __typename id ... on SpecialIssue { theme } } } }",
+            {"i": issue.iri},
+        )
+        assert result.data is not None, result.errors
+        assert result.data["magazine"] == {"__typename": "SpecialIssue", "label": "one"}
+        assert sorted(result.data["magazinePage"]["items"], key=len) == [
+            {"__typename": "Magazine", "id": plain},
+            {"__typename": "SpecialIssue", "id": issue.iri, "theme": "Trees"},
+        ], result.errors
+
+
+@pytest.mark.spec("rp-graphql-surface", PARENTS, "owned parts of two classes")
+async def test_a_part_answers_as_its_own_class() -> None:
+    async with library() as scene:
+        formats = [{"type": "PrintFormat", "pages": 3}, {"type": "DigitalFormat", "file_size": 4}]
+        notes = [
+            {"label": "n", "text": "a"},
+            {"type": "MarginNote", "label": "m", "margin_side": "left"},
+        ]
+        made_book = await book(
+            scene, "f", formats=formats, chapters=[{"number": 1, "notes": notes}]
+        )
+        result = await ask(
+            scene,
+            f'{{ book(id: "{made_book}") {{'
+            " formats { ... on PrintFormat { pages } ... on DigitalFormat { file_size } }"
+            " chapters { notes { __typename text ... on MarginNote { margin_side } } } } }",
+        )
+        assert result.data is not None, result.errors
+        found = result.data["book"]
+        assert sorted(found["formats"], key=str) == [{"file_size": 4}, {"pages": 3}]
+        assert sorted(found["chapters"][0]["notes"], key=len) == [
+            {"__typename": "Note", "text": "a"},
+            {"__typename": "MarginNote", "text": None, "margin_side": "left"},
+        ], result.errors
+
+
+@pytest.mark.spec("rp-graphql-surface", PARENTS)
+async def test_a_reference_to_a_class_served_as_an_interface_is_followed() -> None:
+    async with library() as scene:
+        shelf = await made(scene, "shelves", {**SHELF_BODY, "label": "Top"})
+        placed = await book(scene, "placed", shelf=shelf)
+        result = await ask(scene, f'{{ book(id: "{placed}") {{ shelf {{ __typename label }} }} }}')
+        assert result.data == {"book": {"shelf": {"__typename": "Shelf", "label": "Top"}}}, (
+            result.errors
+        )
+
+
+@pytest.mark.spec("rp-graphql-surface", "The model can state a GraphQL name")
+async def test_a_reference_to_a_class_with_a_stated_name_is_followed(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    async with library() as scene:
+        by = await author(scene, "Herbert")
+        written = await book(scene, "written", written_by=by)
+        named = scene.service.kit.view.get_class("Author")
+        stated = Annotation(tag="rp_graphql_name", value="Writer")
+        monkeypatch.setitem(named.annotations, "rp_graphql_name", stated)
+        result = await ask(
+            scene, f'{{ book(id: "{written}") {{ written_by {{ __typename label }} }} }}'
+        )
+        assert result.data == {
+            "book": {"written_by": {"__typename": "Writer", "label": "Herbert"}}
         }, result.errors
 
 

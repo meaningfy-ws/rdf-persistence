@@ -11,7 +11,7 @@ from itertools import batched
 from types import TracebackType
 from typing import Any
 
-from graphql import ExecutionResult, GraphQLResolveInfo, GraphQLSchema, get_named_type
+from graphql import ExecutionResult, GraphQLResolveInfo, GraphQLSchema
 from graphql import execute as run_document
 from linkml_runtime.linkml_model.meta import ClassDefinition
 
@@ -25,6 +25,12 @@ from rdf_persistence.api.entrypoints.generated.rp_api_entrypoints import (
     GraphqlRequest,
 )
 from rdf_persistence.api.entrypoints.graphql_bounds import checked_document
+from rdf_persistence.api.entrypoints.graphql_names import (
+    CLASS_KEY,
+    FOLLOWS,
+    JSON_KEY,
+    VERSION_KEY,
+)
 from rdf_persistence.api.entrypoints.graphql_schema import query_fields
 from rdf_persistence.api.entrypoints.kit import ServiceKit
 from rdf_persistence.api.entrypoints.surface_reads import GraphsReader, page_in, read_many_in
@@ -45,8 +51,8 @@ _DEFAULT_LIMIT: int = ListRequest.model_fields["limit"].default
 _NOT_IN_FILTER = frozenset({FIELDS, CURSOR, LIMIT, OFFSET, HELD_BY, NOT_HELD_BY, DEEP})
 
 
-# an aggregate read once in a request: its class's name and the document served
-_Found = tuple[str, dict[str, Any]]
+# an aggregate read once in a request: the document served, with its version and its class's name
+_Found = dict[str, Any]
 
 
 class _RequestScope:
@@ -72,8 +78,7 @@ class _RequestScope:
         self._cache: dict[str, _Found | Exception] = {}
         self._origins: dict[str, TracebackType | None] = {}  # where each error was raised first
         self._lock = asyncio.Lock()
-        self.served = {str(cls.name): cls for cls in kit.documents.aggregates.values()}
-        self._roots = query_fields(list(self.served.values()))
+        self._roots = query_fields(list(kit.documents.aggregates.values()))
 
     def root(self, field: str, args: dict[str, Any]) -> Any:
         cls, is_page = self._roots[field]
@@ -105,7 +110,8 @@ class _RequestScope:
                 if isinstance(read, Exception):
                     self._cache[iri], self._origins[iri] = read, read.__traceback__
                 else:
-                    self._cache[iri] = read.class_name, {**read.document, "version": read.version}
+                    added = {VERSION_KEY: read.version, CLASS_KEY: read.class_name}
+                    self._cache[iri] = {**read.document, **added}
 
     async def _aggregate(self, cls: ClassDefinition, text: str) -> dict[str, Any]:
         iri = self._kit.documents.expand_iri(text)
@@ -118,10 +124,9 @@ class _RequestScope:
         if isinstance(found, Exception):
             # many fields raise one error: from its origin, or its traceback grows with each of them
             raise found.with_traceback(self._origins.get(iri))
-        class_name, document = found
-        if cls.name not in self._kit.view.class_ancestors(class_name):
+        if cls.name not in self._kit.view.class_ancestors(found[CLASS_KEY]):
             raise NotFound(f"no {cls.name} {text}")
-        return document
+        return found
 
     async def _page(
         self,
@@ -157,8 +162,8 @@ class _RequestScope:
             if (head := heads.get(iri)) is None:
                 continue  # deleted since the listing read it (INV-3)
             cls = self._kit.documents.rendered_class(head.head_types)
-            document = {**item, "version": head.head_version}
-            self._cache[iri] = str(cls.name), document
+            document = {**item, VERSION_KEY: head.head_version, CLASS_KEY: str(cls.name)}
+            self._cache[iri] = document
             kept.append(document)
         return kept
 
@@ -168,8 +173,9 @@ def _resolve(source: Any, info: GraphQLResolveInfo[Any], **args: Any) -> Any:
     scope: _RequestScope = info.context
     if info.path.prev is None:
         return scope.root(info.field_name, args)
-    value = source.get(info.field_name)
-    target = scope.served.get(get_named_type(info.return_type).name)
+    extensions = info.parent_type.fields[info.field_name].extensions
+    value = source.get(extensions.get(JSON_KEY, info.field_name))
+    target = extensions.get(FOLLOWS)
     if target is None or value is None:
         return value
     if isinstance(value, list):

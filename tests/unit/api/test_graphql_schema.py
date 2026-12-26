@@ -6,8 +6,13 @@ from types import SimpleNamespace
 from typing import cast
 
 import pytest
-from graphql import GraphQLSchema, graphql_sync, validate_schema
-from linkml_runtime.utils.schemaview import SchemaView
+from graphql import (
+    GraphQLInterfaceType,
+    GraphQLObjectType,
+    GraphQLSchema,
+    graphql_sync,
+    validate_schema,
+)
 
 from rdf_persistence.api import ServiceKit
 from rdf_persistence.api.entrypoints.graphql_schema import build_schema
@@ -17,21 +22,11 @@ from rdf_persistence.iris.domain.layout import graph_iri
 from rdf_persistence.schema.services.schema import load_schema
 from tests.measures import MEASURE, generate_measures
 from tests.toy_service import ToyService
+from tests.unit.api.graphql_kit import named_kit
 
 pytestmark = pytest.mark.spec(
     "rp-graphql-surface", "A read-only GraphQL endpoint serves the schema's aggregates"
 )
-
-SCHEMA_TEXT = """
-id: https://example.org/ns/names
-name: names
-prefixes:
-  n: https://example.org/ns/names#
-default_prefix: n
-default_range: string
-types:
-  string: {uri: "http://www.w3.org/2001/XMLSchema#string", base: str}
-"""
 
 
 @pytest.fixture(scope="module")
@@ -99,6 +94,89 @@ def test_a_slot_has_the_type_of_its_json(
     assert field_type(schema, type_name, field) == expected, f"{type_name}.{field}"
 
 
+PARENTS = "A parent class is served with each item's own fields"
+STATED_NAMES = "The model can state a GraphQL name"
+
+
+@pytest.mark.spec("rp-graphql-surface", PARENTS)
+def test_a_concrete_parent_class_is_an_object_and_an_interface(schema: GraphQLSchema) -> None:
+    interface = schema.get_type("MagazineInterface")
+    assert isinstance(interface, GraphQLInterfaceType), "the family of the served class"
+    for name in ("Magazine", "SpecialIssue"):
+        kind = schema.get_type(name)
+        assert isinstance(kind, GraphQLObjectType), name
+        assert interface in kind.interfaces, name
+    assert field_type(schema, "SpecialIssue", "version") == "String!", "an aggregate too"
+    assert "theme" not in interface.fields, "the special issue's own"
+    assert field_type(schema, "MagazinePage", "items") == "[MagazineInterface!]!"
+    assert field_type(schema, "Query", "magazine") == "MagazineInterface"
+    assert field_type(schema, "Book", "shelf") == "ShelfInterface", "a reference too"
+
+
+@pytest.mark.spec("rp-graphql-surface", PARENTS)
+def test_an_abstract_part_class_is_the_interface_of_its_kinds(schema: GraphQLSchema) -> None:
+    interface = schema.get_type("Format")
+    assert isinstance(interface, GraphQLInterfaceType), "abstract: the name goes to the interface"
+    kinds = {str(kind) for kind in schema.get_possible_types(interface)}
+    assert kinds == {"PrintFormat", "DigitalFormat"}
+    assert field_type(schema, "Book", "formats") == "[Format!]"
+
+
+@pytest.mark.spec("rp-graphql-surface", PARENTS)
+def test_a_reference_to_an_abstract_class_that_is_not_served_is_its_iri(
+    schema: GraphQLSchema,
+) -> None:
+    assert field_type(schema, "Loan", "lends") == "String"
+    assert "LendingItem" not in schema.type_map, "no type of its own"
+
+
+@pytest.mark.spec("rp-graphql-surface", PARENTS)
+def test_a_slot_a_member_retypes_is_left_off_the_interface() -> None:
+    schema = build_schema(
+        named_kit(
+            "classes: {Other: {},"
+            " Thing: {attributes: {kept: {}, retyped: {}, narrowed: {range: Thing}}},"
+            " Kind: {is_a: Thing, slot_usage: {retyped: {range: Other}, narrowed: {range: Kind}}}}"
+        )
+    )
+    interface = cast(GraphQLInterfaceType, schema.get_type("ThingInterface"))
+    assert set(interface.fields) == {"id", "version", "kept", "narrowed"}
+    assert field_type(schema, "Thing", "retyped") == "String", "it stays on the objects"
+    assert field_type(schema, "Kind", "retyped") == "Other"
+    assert field_type(schema, "Kind", "narrowed") == "Kind", "an object of the interface fits"
+
+
+@pytest.mark.spec("rp-graphql-surface", PARENTS)
+def test_an_interface_implements_the_interfaces_of_the_families_that_hold_it() -> None:
+    schema = build_schema(
+        named_kit(
+            "classes: {A: {attributes: {x: {}}}, B: {is_a: A}, C: {is_a: B, slot_usage: {x: {range: B}}}}"
+        )
+    )
+    assert validate_schema(schema) == []
+    below = cast(GraphQLInterfaceType, schema.get_type("BInterface"))
+    assert [str(i) for i in below.interfaces] == ["AInterface"]
+    assert {str(i) for i in cast(GraphQLObjectType, schema.get_type("C")).interfaces} == {
+        "AInterface",
+        "BInterface",
+    }
+
+
+@pytest.mark.spec("rp-graphql-surface", STATED_NAMES, "a clash stops the start-up")
+def test_a_class_named_like_an_interface_stops_the_build() -> None:
+    with pytest.raises(ValueError, match="set `rp_graphql_name` on it"):
+        build_schema(named_kit("classes: {A: {}, B: {is_a: A}, AInterface: {}}"))
+
+
+@pytest.mark.spec("rp-graphql-surface", PARENTS)
+def test_a_schema_graphql_refuses_stops_the_build() -> None:
+    parts = "Part: {}, Thing: {attributes: {part: {range: Part, annotations: {owned: true}}}}"
+    kit = named_kit(f"classes: {{{parts}}}")
+    del kit.documents.aggregates["Part"]
+    with pytest.raises(ValueError, match="Type Part must define one or more fields"):
+        build_schema(kit)
+
+
 def test_an_internal_slot_has_no_field(schema: GraphQLSchema) -> None:
     assert "file_key" not in schema.get_type("Scan").fields, "never served"  # type: ignore[union-attr]
 
@@ -127,15 +205,6 @@ def test_a_decimal_reads_as_rest_serves_it(measures: tuple[ServiceKit, Documents
     assert result.data == {"measure": {"dec": rest["dec"]}}, result.errors
 
 
-def named_kit(classes: str) -> ServiceKit:
-    """A stand-in kit whose served classes are all those of ``classes``."""
-    view = SchemaView(SCHEMA_TEXT + classes)
-    documents = SimpleNamespace(
-        aggregates={name: view.get_class(name) for name in view.all_classes()}
-    )
-    return cast(ServiceKit, SimpleNamespace(view=view, documents=documents))
-
-
 @pytest.mark.parametrize(
     ("classes", "named"),
     [
@@ -150,4 +219,5 @@ def named_kit(classes: str) -> ServiceKit:
 def test_a_name_graphql_cannot_carry_stops_the_build(classes: str, named: tuple[str, ...]) -> None:
     with pytest.raises(ValueError) as refused:
         build_schema(named_kit(classes))
-    assert all(n in str(refused.value) for n in named), f"names {named}: {refused.value}"
+    said = (*named, "set `rp_graphql_name` on it")
+    assert all(n in str(refused.value) for n in said), f"says {said}: {refused.value}"
