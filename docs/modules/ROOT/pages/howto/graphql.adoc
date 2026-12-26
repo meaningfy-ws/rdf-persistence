@@ -8,8 +8,8 @@ _How do I read aggregates over GraphQL?_
 The toolkit can serve a GraphQL endpoint for each tenant, beside the HTTP API. One request can read
 an aggregate (one stored document, such as a book with its parts) together with the aggregates it
 refers to. With writes switched on, it also changes aggregates, by mutations (GraphQL's operations
-that write, <<writes>>). Every read and write passes the same access check as the HTTP API. The
-endpoint is off until you switch it on.
+that write, <<writes>>). A client can also follow the changes of a tenant (<<follow>>). Every read
+and write passes the same access check as the HTTP API. The endpoint is off until you switch it on.
 
 *Before you start:* a composition root that calls `install_service`, as in
 xref:howto/serve.adoc#smallest[The smallest composition root], and a caller's bearer token.
@@ -91,7 +91,10 @@ curl "https://example.org/libraries/3f2a.../rp-graphql" \
        "variables": {"i": "BOOK_IRI"}}'
 ----
 
-The answer is `application/json` with `Cache-Control: no-store`:
+The answer is `application/json` with `Cache-Control: no-store`. If your `Accept` ranks
+`text/event-stream` above `application/json` (JSON wins a tie, and `*/*`), a query or a mutation is
+answered as server-sent events instead: one `next` with the same body, then `complete`. So is a
+refused document.
 
 [source,json]
 ----
@@ -133,7 +136,7 @@ a type would share, stops the start-up with a `ValueError` that names the class 
 are taken already:
 
 * the types of GraphQL and the toolkit: `Query`, `Mutation`, `Subscription`, `String`, `Int`, `Float`,
-`Boolean`, `ID`, `LangString` and `BigInt`;
+`Boolean`, `ID`, `LangString`, `BigInt`, `RpActivity`, `RpChange` and `RpAggregate`;
 * the types made for a class `Book`, each where the schema needs it: `BookPage`, `BookWhere`,
 `BookPathWhere`, `BookCondition`, `BookPathCondition`, `BookOrder` and `BookInterface`;
 * with writes or deletes on, `BookInput`, `BookPatch`, the input of a part (`ChapterInput`), its
@@ -503,8 +506,140 @@ A delete removes the aggregate and its parts, and nothing it refers to. Where a 
 deletion while something refers to it, the problem is `in-use` and lists the `referrers`, as on the
 HTTP API.
 
+[#follow]
+== 6. Follow changes
+
+A subscription (GraphQL's operation that stays open) sends a message for each change in the tenant,
+as server-sent events. It needs no setting of its own. It reads the same activities (an activity is
+the record of one commit) as `rp-events`, the event stream of the HTTP API, and the caller needs
+`read` on the tenant.
+
+[#follow-request]
+=== Send the subscription
+
+Send it as a query (<<send>>), the document in the `query` member, with `Accept: text/event-stream`. `-N` makes `curl` print each
+message as it arrives:
+
+[source,shell]
+----
+curl -N "https://example.org/libraries/3f2a.../rp-graphql" \
+  -H "Authorization: Bearer $TOKEN" \
+  -H "Content-Type: application/json" \
+  -H "Accept: text/event-stream" \
+  -d '{"query": "subscription { activities { id kind at who changed { id class_name version aggregate { id version ... on Book { label } } } } }"}'
+----
+
+Without that `Accept` the answer is 406. `*/*` does not count.
+
+[#follow-message]
+=== Read a message
+
+The answer is `text/event-stream`. Each change you may read is one message. Here a book was added
+(the values are shortened):
+
+[source]
+----
+event: next
+data: {"data":{"activities":{"id":"urn:uuid:d9a1e19e-...","kind":"Add","at":"2026-12-26T21:03:59.284005Z","who":["https://idp.test/users/ada"],"changed":[{"id":"https://example.org/library/libraries/f047a8c5-.../books/a03b76e3-...","class_name":"Book","version":"251e9d46-...","aggregate":{"id":"https://example.org/library/libraries/f047a8c5-.../books/a03b76e3-...","version":"251e9d46-...","label":"Heretics of Dune"}}]}}}
+id: urn:uuid:d9a1e19e-...
+----
+
+* `id:` and the field `id` are the activity's IRI.
+  `kind` is the name of its class, such as `Add`, `Replace`, `Remove` or `Transition`. `at` is when
+  it ended and `who` lists the agents.
+* `changed` has one entry for each aggregate the commit changed. `version` is the version the change
+  made. A `null` `version` is the test for a removal, whatever `kind` says.
+* `aggregate` is read when the message is sent, so it may be newer than the change. Compare its
+  `version` with that of the entry.
+* `aggregate` is `null` for a removal, and for a class that no collection serves. If the aggregate
+  has gone since, it is `null` with a 404 problem in `errors`, and the stream goes on. The same holds
+  for any other refusal inside your selection (<<errors>>).
+* Each message holds only what you may read at that moment. A change with nothing you may read sends
+  no message.
+* The depth limit counts `activities` as 1 (<<limits>>). With the default of 4, you can ask for the
+  fields of `aggregate`, but not for the fields of what it refers to.
+
+During silence the service sends a comment line, `: keep-alive`.
+
+[#follow-end]
+=== How a stream ends
+
+[cols="2,3",options="header"]
+|===
+|Cause |What you receive, and what to do
+
+|The stream is older than `sse.max_lifetime_seconds`
+|It closes without `complete`, at the next message or keep-alive. Connect again with a fresh token.
+
+|You read too slowly: more than `events.hub_queue_size` activities wait for you
+|It closes without `complete`. Connect again with a fresh token.
+
+|You may no longer read the tenant
+|One `next` with the problem in `errors` (403 or 404), then `complete`. A new subscription is refused.
+
+|The service fails while it follows or makes a message
+|One `next` with the problem in `errors` (`Internal error` for an unexpected one), then it closes
+without `complete`. Connect again.
+|===
+
+The defaults are 300 seconds and 1000 activities
+(xref:reference/settings.adoc#groups[The groups and their defaults]).
+
+`complete` alone tells you to stop:
+
+[source]
+----
+event: complete
+data:
+----
+
+A `next` with `errors` and no `complete` after it does not end the subscription by itself, as with a
+refusal inside your selection.
+
+When you connect again, a refusal is an HTTP status, before any stream starts: 401 for an expired
+token, 403 or 404 for a lost right.
+
+[#follow-resume]
+=== Resume
+
+Send the last `id:` you handled in the `Last-Event-ID` header. You then get what you missed, and after
+it the live changes. Within one connection an activity read from history is not sent again. After a
+reconnect an `id` can repeat, so drop one you have already handled.
+
+Before your first `id:`, you have nothing to resume from. Open the subscription, wait for the response
+headers, then read your data. After a reconnect without an `id`, read the data again.
+
+If the service cannot resume from that `id`, because it is unknown or older than
+`sse.resume_window_seconds` (seven days by default), it sends a `reset` and goes on:
+
+[source]
+----
+event: next
+data: {"data":null,"extensions":{"reset":true}}
+----
+
+You have missed changes: read your data again. A `reset` has no `id:`, so your old one gives a
+`reset` again until a message with an `id:` arrives. Keep that next `id:`.
+
+[#follow-browser]
+=== In a browser
+
+* The browser's `EventSource` cannot send a `POST` or the `Authorization` header: use a fetch-based
+  client.
+* Over HTTP/1.1 a browser holds six connections to one domain, shared by all its tabs, and each open
+  stream takes one. Further requests to the domain then wait. Serve over HTTP/2, or over HTTP/1.1
+  keep fewer than six streams open in all.
+
+[#follow-cost]
+=== What it costs
+
+For each message and each client, the service reads the caller's access once, opens one session and
+reads the aggregates your selection asks for: none without `aggregate`. `max_aggregates` bounds the reads of each message
+(<<limits>>), and the lifetime bounds the stream. If you only need to know what changed, `rp-events`
+is lighter: see xref:howto/event-driven.adoc#sse[Follow a tenant in the browser].
+
 [#who]
-== 6. Who may read and write
+== 7. Who may read and write
 
 The caller needs `read` on the tenant or on at least one aggregate in it. Then each aggregate, asked
 by `id` or reached by a reference, is read through the caller's checked session. A page needs `read`
@@ -513,7 +648,7 @@ on the tenant, as a listing of the HTTP API does: for a caller granted only some
 
 A mutation asks what the same act asks on the HTTP API. A caller whose only right is on one aggregate
 reads it by `id`, and updates, moves or deletes it as far as that right and the workflow allow. For
-another aggregate, a page or a create, that caller gets the HTTP API's refusal.
+another aggregate, a page, a create or a subscription, that caller gets the HTTP API's refusal.
 
 [cols="3,2",options="header"]
 |===
@@ -545,7 +680,7 @@ target, xref:architecture/access-control.adoc#check[the check]), asked by `id` o
 |===
 
 [#limits]
-== 7. The limits
+== 8. The limits
 
 Each slot of the `graphql` group is set in code or, with `settings_from_env`, from
 `RP_GRAPHQL__<SLOT>` (<<switch-on>>).
@@ -570,7 +705,7 @@ Each slot of the `graphql` group is set in code or, with `settings_from_env`, fr
 |`the query asks more than 10 root fields`, nothing runs
 
 |`max_aggregates`
-|The most aggregates one request reads; 1 to 1000.
+|The most aggregates one request reads, or one message of a subscription; 1 to 1000.
 |`1000`
 |A 400 problem on the field
 
@@ -584,7 +719,7 @@ included. 1 to 1048576.
 With `allow_writes` or `allow_deletes` on, the request body may be as large as one of the HTTP API,
 so a document it takes fits in `variables`.
 
-The examples on this page have a depth of at most 3. Introspection has its own depth limit, 15, which is not a
+The examples on this page have a depth of at most 4. Introspection has its own depth limit, 15, which is not a
 setting; the standard introspection query is within it.
 
 `max_aggregates` counts each `book(id:)`, each item of a page and each aggregate reached by a
@@ -601,7 +736,7 @@ level, aliases and each use of a fragment included; above it the answer is
 `the introspection selects more than 250 fields`. In both cases nothing runs.
 
 [#errors]
-== 8. Where a refusal appears
+== 9. Where a refusal appears
 
 *As an HTTP status*, with an `application/problem+json` body
 (xref:reference/http-api.adoc#problems[Problem responses]), before the query is looked at:
@@ -612,6 +747,11 @@ level, aliases and each use of a fragment included; above it the answer is
 * 422: a body that is not valid JSON, has no `query`, is an array, or has an unknown member.
 * 404 and 403: the tenant check (<<who>>).
 * 405: a `GET`.
+
+A subscription that passes these checks, but whose `Accept` does not name `text/event-stream`, is
+also an HTTP status: 406.
+
+Over server-sent events the answers below come as the body of a `next` message (<<follow>>).
 
 *With status 200, `errors` and no `data`*, when the document is refused and nothing runs: a syntax
 error, an unknown field, argument or order, a value of the wrong type, a mutation whose setting is off, the depth and root field limits, `variables`

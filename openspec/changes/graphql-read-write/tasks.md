@@ -345,19 +345,19 @@ the release, the stage's entry under "Unreleased" of `CHANGELOG.md`, the PR.
     what was missed, once; an unknown one gives `reset`; an unexpected error never shows its text.
   - Reuses: `event_stream`'s ends and `RESET`, through 3.1; `gate.tenant_access`.
   - Done when: those pass.
-- [ ] 3.6 **Parity row "follow changes" (tester)** · D-18 · after 3.5
+- [x] 3.6 **Parity row "follow changes" (tester)** · D-18 · after 3.5
   - Files: the three of 2.12.
   - Steps: the same writes followed on `rp-events` and on the subscription, by an editor and by a
     reader with a Prohibition: same activities, order and visible changes.
   - Done when: the row passes in memory and on the container.
-- [ ] 3.7 **Attack the subscription (tester)** · D-13 · D-14 · INV-1 · INV-6 · INV-7 · after 3.5
+- [x] 3.7 **Attack the subscription (tester)** · D-13 · D-14 · INV-1 · INV-6 · INV-7 · after 3.5
   - Files: `U/test_graphql_subscription_attacks.py` (new).
   - Steps: one case per activity kind on a book the caller may not read; a Prohibition added between
     the activity and its message; a protected slot in the selection; a change in another tenant; a
     client that leaves while a message is made (no session stays open); aliased `activities` twice; a
     slow client.
   - Done when: each answers as its matrix row; a counterexample is a fix task.
-- [ ] 3.8 **Pages of stage 3** · D-19 · RISK-5 · RISK-6
+- [x] 3.8 **Pages of stage 3** · D-19 · RISK-5 · RISK-6
   - Files: `D/howto/graphql.adoc`, `D/architecture/api.adoc`, `D/reference/http-api.adoc`.
   - Steps: follow changes with `curl -N`, the message, the end of a stream, resume and `reset`, the
     six connections, the cost per message.

@@ -2,8 +2,10 @@
 
 A request is a ``curl`` body or a ``graphql`` block, with its ``.Variables`` and, for a refusal, its
 ``.Answer``. A later mutation takes an IRI or a version from an earlier answer by a placeholder.
+The page's subscription runs apart, over server-sent events.
 """
 
+import asyncio
 import json
 import re
 from pathlib import Path
@@ -11,8 +13,10 @@ from typing import Any
 
 import pytest
 
+from rdf_persistence.testkit import open_event_stream
+from tests.events_follow import FOLLOW_TIMEOUT, listening, posting
 from tests.scene import Scene
-from tests.toy_service import ADA, ToyService
+from tests.toy_service import ADA, DUNE_BODY, ToyService
 from tests.unit.api.graphql_writes import settings
 from tests.unit.api.subclass_issue import store
 
@@ -29,6 +33,17 @@ BLOCK = re.compile(
     re.DOTALL,
 )
 WRITTEN = re.compile(r"(?:create|update|move|delete)([A-Z]\w*)")
+CURL = re.compile(r'\{"query": "(.+?)"[,}]')
+MESSAGE = re.compile(r"^event: next\ndata: (.+)\nid: .+$", re.MULTILINE)
+
+
+def shape(value: object) -> object:
+    """The member names of an answer, without its values."""
+    if isinstance(value, dict):
+        return {key: shape(member) for key, member in value.items()}
+    if isinstance(value, list):
+        return [shape(member) for member in value]
+    return None
 
 
 def nulls(value: object) -> bool:
@@ -60,12 +75,13 @@ async def test_every_request_of_the_docs_runs() -> None:
     """The how-to's queries and mutations, and its upgrade note's arguments for ``filter``."""
     page = (PAGES / "howto/graphql.adoc").read_text(encoding="utf-8")
     note = (PAGES / "reference/upgrade-notes.adoc").read_text(encoding="utf-8")
-    curls = re.findall(r'\{"query": "(.+?)"[,}]', page)
+    found = CURL.findall(page)
+    curls = [query for query in found if not query.startswith("subscription")]
     blocks = BLOCK.findall(page)
     arguments = re.findall(r"`(where: .+?|orderBy: .+?)`", note)
     shown = (len(curls), len(blocks), sum(bool(v) for _, v, _ in blocks), len(arguments))
     assert shown == (2, 14, 9, 5), "those the pages show"
-    assert len(curls) == page.count('"query":'), "every curl body is run"
+    assert len(found) == page.count('"query":'), "every curl body is run"
     assert len(blocks) == page.count("[source,graphql]"), "every graphql block is run"
     assert shown[2] == page.count(".Variables"), "every block of variables is sent"
     requests = [(query, "", "") for query in curls] + blocks
@@ -112,3 +128,42 @@ async def test_every_request_of_the_docs_runs() -> None:
                 for chapter in data["data"].get("book", {}).get("chapters", []):
                     if "id" in chapter:
                         known["CHAPTER_ID"] = chapter["id"]
+
+
+@pytest.mark.spec("rp-graphql-surface", "A client follows a tenant's changes over GraphQL")
+async def test_the_subscription_of_the_docs_runs() -> None:
+    """One change, followed with the page's own request, gives a message shaped as the page shows."""
+    page = (PAGES / "howto/graphql.adoc").read_text(encoding="utf-8")
+    (query,) = [found for found in CURL.findall(page) if found.startswith("subscription")]
+    (example,) = MESSAGE.findall(page)
+
+    toy = ToyService(toolkit=settings())
+    async with toy.app.router.lifespan_context(toy.app), toy.client() as http:
+        scene = await Scene.set_up(toy, http)
+        await toy.kit.relay.run_once()
+        headers = scene.headers(ADA, Accept="text/event-stream")
+        headers["Content-Type"] = "application/json"
+        stream = asyncio.ensure_future(
+            open_event_stream(
+                posting(toy.app, json.dumps({"query": query}).encode(), []),
+                f"{scene.tenant}/rp-graphql",
+                headers=headers,
+                events=1,
+                timeout=FOLLOW_TIMEOUT,
+            )
+        )
+        try:
+            await listening(toy.kit.hub, scene.tenant_iri)
+            book = {**DUNE_BODY, "label": "Heretics of Dune", "chapters": [{"number": 1}]}
+            made = await http.post(f"{scene.tenant}/books", json=book, headers=scene.headers(ADA))
+            assert made.status_code == 201, made.text
+            await toy.kit.relay.run_once()
+            opened = await stream
+        finally:
+            stream.cancel()
+        (event,) = opened.events
+        body = json.loads(event.data or "")
+        assert (event.event, list(body)) == ("next", ["data"]), body
+        (change,) = body["data"]["activities"]["changed"]
+        assert change["aggregate"]["label"] == "Heretics of Dune", body
+        assert shape(body) == shape(json.loads(example)), body

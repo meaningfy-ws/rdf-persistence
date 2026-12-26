@@ -296,6 +296,10 @@ access check of the HTTP API. See xref:howto/graphql.adoc[Read aggregates over G
 Set `graphql.allow_writes` for create, update and move, and `graphql.allow_deletes` for delete; both
 are off by default. See xref:howto/graphql.adoc#writes[Change aggregates].
 
+*How do I follow changes over GraphQL?*::
+Send a subscription to `rp-graphql` with `Accept: text/event-stream`; each change you may read
+arrives as one server-sent event. See xref:howto/graphql.adoc#follow[Follow changes].
+
 *I write the front end: how do I call the service?*::
 With a bearer token from the identity provider, plain JSON bodies, the `ETag` echoed in `If-Match`
 on every write, and problem responses to read on failure. See xref:reference/http-api.adoc[The
