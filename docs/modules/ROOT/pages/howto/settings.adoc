@@ -1,7 +1,7 @@
 = Configure the toolkit's deployment values
 :description: The toolkit's timeouts, caches, limits and event settings as generated groups with defaults, how to pass them from the composition root, how to read them from environment variables, and the replacement of each removed keyword.
 :page-quadrant: how-to
-:page-checked: 2026-12-25
+:page-checked: 2026-12-26
 
 _Which values of the toolkit can I tune: the HTTP timeouts, the key cache of the token verifier, the
 size limits, the event stream? Where do I set them, and can I read them from the environment?_
@@ -150,10 +150,11 @@ example `RP_SPARQL__ENABLED=true`.
 [#graphql]
 === The GraphQL group
 
-The `graphql` group switches on and bounds the read-only GraphQL route of each tenant: `enabled` (off
+The `graphql` group switches on and bounds the GraphQL route of each tenant: `enabled` (off
 by default), `max_depth` (4), `max_aggregates` (1000), `max_root_fields` (10), `max_query_bytes`
-(16384), `allow_writes` and `allow_deletes` (both off). Each slot, its range and the extra to install are in
-xref:howto/graphql.adoc#limits[Read aggregates over GraphQL]; the group is not repeated here. As with
+(16384), `allow_writes` and `allow_deletes` (both off). The limits, their ranges and the extra to
+install are in xref:howto/graphql.adoc#limits[Read aggregates over GraphQL], and the two write
+settings in xref:howto/graphql.adoc#writes-on[Switch writes on]; the group is not repeated here. As with
 the others, it reads from `RP_GRAPHQL__<SLOT>`, for example `RP_GRAPHQL__ENABLED=true`.
 
 [#environment]

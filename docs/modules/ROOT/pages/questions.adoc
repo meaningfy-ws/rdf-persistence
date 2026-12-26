@@ -1,7 +1,7 @@
 = Common questions
 :description: Short answers to the questions people ask about rdf-persistence, each with a link to the page that goes deeper.
 :page-quadrant: reference
-:page-checked: 2026-12-25
+:page-checked: 2026-12-26
 
 Each answer is one or two sentences and links to the page with the details. The questions follow
 the sections of the site: the tutorial, the how-to guides (including Build an application), the architecture,
@@ -289,9 +289,12 @@ xref:howto/gated-sparql.adoc[Let an administrator query your data in SPARQL].
 
 *How do I read aggregates over GraphQL?*::
 Install the extra `rdf-persistence[graphql]` and set `graphql.enabled` (`RP_GRAPHQL__ENABLED=true`);
-`install_service` then serves `rp-graphql` on each tenant, read-only, with a schema built from the
-model and the access check of the HTTP API. See xref:howto/graphql.adoc[Read aggregates over
-GraphQL].
+`install_service` then serves `rp-graphql` on each tenant, with a schema built from the model and the
+access check of the HTTP API. See xref:howto/graphql.adoc[Read aggregates over GraphQL].
+
+*How do I change aggregates over GraphQL?*::
+Set `graphql.allow_writes` for create, update and move, and `graphql.allow_deletes` for delete; both
+are off by default. See xref:howto/graphql.adoc#writes[Change aggregates].
 
 *I write the front end: how do I call the service?*::
 With a bearer token from the identity provider, plain JSON bodies, the `ETag` echoed in `If-Match`
