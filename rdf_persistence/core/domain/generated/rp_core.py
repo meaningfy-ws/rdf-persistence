@@ -101,6 +101,8 @@ class RpAnnotation(str, _Enum):
     "Class annotation, `true` on a toolkit class: the toolkit builds a declared extension of this class where it would the class."
     RP_EXTENDS = "rp_extends"
     "Class annotation, the name of a toolkit class: this class is the declared extension of the toolkit class named."
+    RP_GRAPHQL_NAME = "rp_graphql_name"
+    "Class annotation, also a slot annotation: the name GraphQL serves the class or the slot under. It is a GraphQL name and does not start with two underscores."
     MEDIA_TYPE = "media_type"
     "Permissible value annotation: the IANA media type of a serialisation."
 

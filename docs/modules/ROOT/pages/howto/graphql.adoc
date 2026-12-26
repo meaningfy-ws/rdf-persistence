@@ -1,7 +1,7 @@
 = Read aggregates over GraphQL
-:description: Switch on the read-only GraphQL endpoint of a tenant, send a query, and know the schema built from the model, who may read, the limits and where each refusal appears.
+:description: Switch on the read-only GraphQL endpoint of a tenant, send a query, and know the schema built from the model, page by conditions, order and cursor, who may read, the limits and where each refusal appears.
 :page-quadrant: how-to
-:page-checked: 2026-12-25
+:page-checked: 2026-12-26
 
 _How do I read aggregates over GraphQL?_
 
@@ -106,9 +106,9 @@ The schema is built from your model when the service starts; you write no GraphQ
 endpoint for it with a standard introspection query, as GraphQL tools do.
 
 * Each served class `Book` gives two query fields, its name with the first letter lowered:
-`book(id: ID!)`, which takes a full or a compact IRI, and
-`bookPage(filter: [Filter!], limit: Int, offset: Int)`. A page holds `items`, `total`, `limit` and
-`offset`. The page field itself is nullable: a refused page is `null` beside the other answers.
+`book(id: ID!)`, which takes a full or a compact IRI, and `bookPage`, whose arguments are in <<pages>>.
+A page holds `items`, `total`, `limit`, `offset` and `next_cursor`. The page field itself is nullable:
+a refused page is `null` beside the other answers.
 * A type has `id: ID!`, `version: String!` (the version the HTTP API sends as `ETag`) and one field for
 each slot that is not internal, named as in the plain JSON (`written_by`).
 * A part the aggregate owns is a nested type. A reference to a served class has that class's type, and
@@ -119,24 +119,136 @@ booleans are `Boolean`. A language string is the scalar `LangString`, its JSON-L
 enums included, is a `String`, as the plain JSON holds it.
 * Slot fields are nullable. A multivalued slot is `[T!]`, except a list of references to a served class,
 `[T]`: a reference you may not read is a `null` item.
-* A page of a class shows that class's fields for every item, items of a subclass included.
+* A class with subclasses is served as an interface, so that a subclass's own fields can be asked
+(<<subclasses>>).
 
-A model name GraphQL cannot carry (a hyphen, a leading `__`, a class named `Query`, `Filter` or `BigInt`, a
-class `X` beside `XPage`) stops the start-up with a `ValueError` that names it.
+[#names]
+=== Names
 
-A `filter` entry is one parameter of the HTTP listing, `name` and `value` both strings:
-`{name: "label~", value: "dune"}` is `?label~=dune`
-(xref:reference/http-api.adoc#listings[Listings and paging] has the forms, `sort` among them). The
-entries `limit`, `offset`, `fields` and `cursor` are refused; use the arguments `limit` and `offset`.
-The entries `held_by`, `not_held_by` and `deep` are refused too.
+A hyphen in a class or slot name becomes `_`. To choose another name, set `rp_graphql_name` on the
+class or the slot (xref:howto/model.adoc#graphql-name[Name a class or slot for GraphQL]). A name
+GraphQL still cannot carry, such as one with a leading `__`, or one that two types or two fields of
+a type would share, stops the start-up with a `ValueError` that names the class or slot. These names
+are taken already:
+
+* the types of GraphQL and the toolkit: `Query`, `Mutation`, `Subscription`, `String`, `Int`, `Float`,
+`Boolean`, `ID`, `LangString` and `BigInt`;
+* the types made for a class `Book`, each where the schema needs it: `BookPage`, `BookWhere`,
+`BookPathWhere`, `BookCondition`, `BookPathCondition`, `BookOrder` and `BookInterface`;
+* the shared condition types, `Rp...Condition` and `Rp...PathCondition`, such as `RpTextCondition`;
+* on an aggregate, the fields `id` and `version`: a served slot of yours with the name `version` needs
+an `rp_graphql_name`.
+
+[#subclasses]
+=== Read a subclass's own fields
+
+`SpecialIssue` is a `Magazine` with a `theme`. A magazine is typed by the interface
+`MagazineInterface`, which holds the fields every magazine has; an abstract class gives the
+interface its own name. Ask for the rest in a fragment on the subclass:
+
+[source,graphql]
+----
+{ magazinePage { items { __typename label ... on SpecialIssue { theme } } } }
+----
+
+A field that a subclass declares with another type is not on the interface: ask for it in a fragment
+on each class.
+
+[#pages]
+== 4. Ask for a page: conditions, order and cursor
+
+A page is a listing of the HTTP API with typed arguments. Every argument means what its parameter
+means in xref:reference/http-api.adoc#listings[Listings and paging], with the same limits and
+refusals.
+
+[cols="2,3,2",options="header"]
+|===
+|Argument |Value |HTTP parameter
+
+|`where`
+|One condition per slot, below
+|`<slot>=`, `<slot>~=`, `absent=`
+
+|`ids`
+|A list of IRIs
+|`id`
+
+|`held_by`, `not_held_by`, `deep`
+|An IRI, an IRI, a boolean
+|the same names
+
+|`q`, `q_in`
+|A text, and a list of slot names
+|the same names
+
+|`orderBy`
+|A slot name, `created` or `modified`, followed by `_asc` or `_desc`
+|`sort`
+
+|`limit`, `offset`, `cursor`
+|An integer, an integer, the `next_cursor` of the page before
+|the same names
+|===
+
 Without `limit` a page holds up to 50 items; `limit` is at most 200.
 
-[#who]
-== 4. Who may read
+In `where`, each slot takes one or more operators. All conditions must hold.
 
-The caller first needs `read` on the tenant, the check of a listing of the HTTP API. Then each
-aggregate, whether asked by `id`, listed on a page or reached by a reference, is read through the
-caller's checked session.
+[cols="1,4",options="header"]
+|===
+|Operator |Holds when
+
+|`in`
+|The slot has one of the values listed. One value may stand without the brackets.
+
+|`contains`
+|The text slot contains the text, ignoring case; with several texts, all of them.
+
+|`absent: true`
+|The slot has no value. `absent: false` is refused.
+
+|`where`
+|The aggregate that a reference slot points at meets these conditions; `absent` is not taken there.
+|===
+
+[source,graphql]
+----
+{ bookPage(where: {label: {contains: "dune"}, published: {absent: true}}) { total items { label } } }
+----
+
+Books by an author whose name contains "herbert":
+
+[source,graphql]
+----
+{ bookPage(where: {written_by: {where: {label: {contains: "herbert"}}}}) { items { label } } }
+----
+
+A language string takes `absent` only. An empty list is refused, and `null` means "not given".
+
+To walk a long listing, ask for `next_cursor` with each page:
+
+[source,graphql]
+----
+{ bookPage(orderBy: label_asc, limit: 2) { next_cursor items { label } } }
+----
+
+Send the same conditions and order again with that value for `CURSOR`, and no `offset`:
+
+[source,graphql]
+----
+{ bookPage(orderBy: label_asc, limit: 2, cursor: "CURSOR") { next_cursor items { label } } }
+----
+
+On the last page `next_cursor` is `null`. A page may hold fewer items than its `limit` before that,
+when one is deleted while the page is read, so go by `next_cursor`.
+
+[#who]
+== 5. Who may read
+
+The caller needs `read` on the tenant or on at least one aggregate in it. Then each aggregate, asked
+by `id` or reached by a reference, is read through the caller's checked session. A page needs `read`
+on the tenant, as a listing of the HTTP API does: for a caller granted only some aggregates it is
+`null`, with a 404 problem.
 
 [cols="3,2",options="header"]
 |===
@@ -145,9 +257,11 @@ caller's checked session.
 |No token, or a refused one
 |HTTP 401
 
-|A tenant that does not exist, or that the caller may not see (a caller granted only some aggregates
-is in this case)
+|A tenant that does not exist, or in which the caller may see nothing
 |HTTP 404
+
+|A tenant the caller is prohibited from reading, whatever it was granted there
+|HTTP 403
 
 |An agent the policy file (xref:howto/access.adoc[the access policy] `rp-generate` writes) does not
 name
@@ -166,7 +280,7 @@ target, xref:architecture/access-control.adoc#check[the check]), asked by `id` o
 |===
 
 [#limits]
-== 5. The limits
+== 6. The limits
 
 Each slot of the `graphql` group is set in code or, with `settings_from_env`, from
 `RP_GRAPHQL__<SLOT>` (<<switch-on>>).
@@ -201,7 +315,7 @@ Each slot of the `graphql` group is set in code or, with `settings_from_env`, fr
 |HTTP 413
 |===
 
-The example query above has depth 3. Introspection has its own depth limit, 15, which is not a
+The example queries above have a depth of at most 3. Introspection has its own depth limit, 15, which is not a
 setting; the standard introspection query is within it.
 
 `max_aggregates` counts each `book(id:)`, each item of a page and each aggregate reached by a
@@ -217,7 +331,7 @@ level, aliases and each use of a fragment included; above it the answer is
 `the introspection selects more than 250 fields`. In both cases nothing runs.
 
 [#errors]
-== 6. Where a refusal appears
+== 7. Where a refusal appears
 
 *As an HTTP status*, with an `application/problem+json` body
 (xref:reference/http-api.adoc#problems[Problem responses]), before the query is looked at:
@@ -230,7 +344,7 @@ level, aliases and each use of a fragment included; above it the answer is
 * 405: a `GET`.
 
 *With status 200, `errors` and no `data`*, when the document is refused and nothing runs: a syntax
-error, an unknown field, a mutation or subscription, the depth and root field limits, `variables`
+error, an unknown field, argument or order, a value of the wrong type, a mutation or subscription, the depth and root field limits, `variables`
 that are not an object or do not fit the declared types, an `operationName` that picks no operation.
 These carry GraphQL's `message`, with `locations` where it has one.
 
@@ -248,7 +362,7 @@ problem the HTTP API would answer, with its `status`:
 |A hidden aggregate
 |403 or 404
 
-|A page `limit` over 200, a filter the listing refuses, more than `max_aggregates` reads
+|A page `limit` over 200, a condition or cursor the listing refuses, more than `max_aggregates` reads
 |400
 
 |The store is unavailable

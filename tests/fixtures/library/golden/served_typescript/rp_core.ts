@@ -63,6 +63,8 @@ export type RpAnnotation =
   | "rp_extensible"
   /** Class annotation, the name of a toolkit class: this class is the declared extension of the toolkit class named. */
   | "rp_extends"
+  /** Class annotation, also a slot annotation: the name GraphQL serves the class or the slot under. It is a GraphQL name and does not start with two underscores. */
+  | "rp_graphql_name"
   /** Permissible value annotation: the IANA media type of a serialisation. */
   | "media_type";
 

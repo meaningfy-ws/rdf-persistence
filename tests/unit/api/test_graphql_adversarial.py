@@ -151,7 +151,7 @@ def test_a_protected_slot_shows_by_no_graphql_path(slot: str) -> None:
         assert served["label"] == "guarded", served
         assert slot not in served, "REST hides it: the premise"
         selection = PROTECTED[slot][1]
-        filtered = 'bookPage(filter: [{name: "label", value: "guarded"}])'
+        filtered = 'bookPage(where: {label: {in: ["guarded"]}})'
         answer = world.ask(
             f'{{ book(id: "{book}") {{ {selection} }} {filtered} {{ items {{ {selection} }} }} }}'
         )
@@ -176,9 +176,7 @@ def test_a_filter_on_a_protected_slot_tells_no_more_than_rest_s(slot: str) -> No
         world.made("books", {**DUNE_BODY, "label": "guarded", slot: value})
         rest = world.rest("books", **{slot: value})
         answer = world.ask(
-            f'query($v: String!) {{ bookPage(filter: [{{name: "{slot}", value: $v}}])'
-            " { total items { label } } }",
-            {"v": value},
+            f'{{ bookPage(where: {{{slot}: {{in: ["{value}"]}}}}) {{ total items {{ label }} }} }}'
         )
         if rest.status_code == 200:
             assert answer["data"]["bookPage"]["total"] == rest.json()["total"], answer
@@ -194,7 +192,7 @@ def test_a_prohibited_book_leaks_through_no_total_reference_or_error(world: Worl
     follower = world.made("books", {**DUNE_BODY, "label": "next", "sequel_of": hidden})
     world.run(ban_reading(world.scene, hidden))
     answer = world.ask(
-        f'{{ probe: bookPage(filter: [{{name: "label", value: "Forbidden Title"}}])'
+        f'{{ probe: bookPage(where: {{label: {{in: ["Forbidden Title"]}}}})'
         " { total items { label } }"
         f' all: bookPage {{ total }} book(id: "{follower}") {{ sequel_of {{ label version }} }}'
         f' direct: book(id: "{hidden}") {{ label }} }}'
@@ -291,14 +289,18 @@ def test_a_hostile_body_is_never_a_500(world: World, body: bytes) -> None:
         client_errors_only(response.json())
 
 
-@given(iri=TEXT, name=TEXT, value=TEXT)
-def test_any_id_and_filter_text_is_answered_without_an_internal_error(
-    shared: World, iri: str, name: str, value: str
+@given(iri=TEXT, value=TEXT)
+def test_any_id_and_condition_text_is_answered_without_an_internal_error(
+    shared: World, iri: str, value: str
 ) -> None:
     answer = shared.ask(
-        "query($i: ID!, $n: String!, $v: String!)"
-        " { book(id: $i) { id } bookPage(filter: [{name: $n, value: $v}]) { total } }",
-        {"i": iri, "n": name, "v": value},
+        "query($i: ID!, $v: String!) { book(id: $i) { id }"
+        " equal: bookPage(where: {label: {in: [$v]}}) { total }"
+        " part: bookPage(where: {label: {contains: [$v]}}) { total }"
+        " reference: bookPage(where: {written_by: {in: [$i]}}) { total }"
+        " ids: bookPage(ids: [$i]) { total } held: bookPage(held_by: $i) { total }"
+        " q: bookPage(q: $v, q_in: [$v]) { total } cursor: bookPage(cursor: $v) { total } }",
+        {"i": iri, "v": value},
     )
     client_errors_only(answer)
 

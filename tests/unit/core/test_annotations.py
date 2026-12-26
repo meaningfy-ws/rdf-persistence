@@ -4,12 +4,12 @@ from pathlib import Path
 
 import pytest
 from linkml_runtime.linkml_model.annotations import Annotation
-from linkml_runtime.linkml_model.meta import ClassDefinition
+from linkml_runtime.linkml_model.meta import ClassDefinition, SlotDefinition
 from linkml_runtime.utils.schemaview import SchemaView
 
 from rdf_persistence.core.domain.generated.rp_core import RpAnnotation
 from rdf_persistence.schema.services.schema import metamodel_importmap
-from rdf_persistence.schema.services.schema_annotations import annotation
+from rdf_persistence.schema.services.schema_annotations import annotation, graphql_name
 
 MODEL = Path(__file__).parents[3] / "rdf_persistence" / "model"
 
@@ -64,3 +64,14 @@ def test_only_comment_is_extensible() -> None:
         if "rp_extensible" in cls.annotations and cls.annotations["rp_extensible"].value
     }
     assert extensible == {"Comment"}, "the extensible classes are Comment alone"
+
+
+@pytest.mark.spec("rp-graphql-surface", "The model can state a GraphQL name")
+@pytest.mark.parametrize("definition", [ClassDefinition, SlotDefinition])
+def test_the_graphql_name_the_model_states_reads_as_written(
+    definition: type[ClassDefinition | SlotDefinition],
+) -> None:
+    element = definition(name="page-count")
+    assert graphql_name(element) is None, "the model states no name"
+    element.annotations["rp_graphql_name"] = Annotation(tag="rp_graphql_name", value="pageCount")
+    assert graphql_name(element) == "pageCount", "the stated name keeps its case"

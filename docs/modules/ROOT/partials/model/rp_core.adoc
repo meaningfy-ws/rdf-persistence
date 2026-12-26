@@ -247,6 +247,7 @@ IRI:: `rp:RpAnnotation`
 |`rp_load_as_graph` |`rp:AnnotationLoadAsGraph` |Class annotation, `true` or `false`, on a class that is or derives from `StoredFile`: an upload is also loaded as an RDF graph. The service reads it at start-up.
 |`rp_extensible` |`rp:AnnotationExtensible` |Class annotation, `true` on a toolkit class: the toolkit builds a declared extension of this class where it would the class.
 |`rp_extends` |`rp:AnnotationExtends` |Class annotation, the name of a toolkit class: this class is the declared extension of the toolkit class named.
+|`rp_graphql_name` |`rp:AnnotationGraphqlName` |Class annotation, also a slot annotation: the name GraphQL serves the class or the slot under. It is a GraphQL name and does not start with two underscores.
 |`media_type` |`rp:AnnotationMediaType` |Permissible value annotation: the IANA media type of a serialisation.
 |===
 

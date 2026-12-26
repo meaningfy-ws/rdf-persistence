@@ -11,7 +11,7 @@ from itertools import batched
 from types import TracebackType
 from typing import Any
 
-from graphql import ExecutionResult, GraphQLResolveInfo, GraphQLSchema, get_named_type
+from graphql import ExecutionResult, GraphQLResolveInfo, GraphQLSchema
 from graphql import execute as run_document
 from linkml_runtime.linkml_model.meta import ClassDefinition
 
@@ -19,34 +19,31 @@ from rdf_persistence.access.adapters.generated.callers.rp_access_callers import 
     CallerAccess,
     VerifiedCaller,
 )
-from rdf_persistence.access.domain.generated.rp_access import Action
 from rdf_persistence.api.entrypoints.generated.rp_api_entrypoints import (
     AggregateRead,
     GraphqlRequest,
 )
 from rdf_persistence.api.entrypoints.graphql_bounds import checked_document
-from rdf_persistence.api.entrypoints.graphql_schema import query_fields
-from rdf_persistence.api.entrypoints.kit import ServiceKit
-from rdf_persistence.api.entrypoints.surface_reads import GraphsReader, page_in, read_many_in
-from rdf_persistence.core.domain.exceptions import BadQuery, NotFound, QueryRefused
-from rdf_persistence.persistence.services.generated.rp_persistence_services import ListRequest
-from rdf_persistence.persistence.services.list_parameters import (
-    CURSOR,
-    DEEP,
-    FIELDS,
-    HELD_BY,
-    NOT_HELD_BY,
+from rdf_persistence.api.entrypoints.graphql_names import (
+    CLASS_KEY,
+    FOLLOWS,
+    JSON_KEY,
+    VERSION_KEY,
 )
+from rdf_persistence.api.entrypoints.graphql_schema import query_fields
+from rdf_persistence.api.entrypoints.graphql_where import pairs_of
+from rdf_persistence.api.entrypoints.kit import ServiceKit
+from rdf_persistence.api.entrypoints.surface_reads import GraphsReader, held_page_in, read_many_in
+from rdf_persistence.core.domain.exceptions import NotFound, QueryRefused
+from rdf_persistence.persistence.services.generated.rp_persistence_services import ListRequest
 from rdf_persistence.persistence.services.list_request import PAGE
-from rdf_persistence.schema.services.schema_families import LIMIT, OFFSET
+from rdf_persistence.schema.services.schema_families import LIMIT
 
 _DEFAULT_LIMIT: int = ListRequest.model_fields["limit"].default
-# REST's parameters a filter may not smuggle in: the page's own, and those no GraphQL page serves.
-_NOT_IN_FILTER = frozenset({FIELDS, CURSOR, LIMIT, OFFSET, HELD_BY, NOT_HELD_BY, DEEP})
 
 
-# an aggregate read once in a request: its class's name and the document served
-_Found = tuple[str, dict[str, Any]]
+# an aggregate read once in a request: the document served, with its version and its class's name
+_Found = dict[str, Any]
 
 
 class _RequestScope:
@@ -72,8 +69,7 @@ class _RequestScope:
         self._cache: dict[str, _Found | Exception] = {}
         self._origins: dict[str, TracebackType | None] = {}  # where each error was raised first
         self._lock = asyncio.Lock()
-        self.served = {str(cls.name): cls for cls in kit.documents.aggregates.values()}
-        self._roots = query_fields(list(self.served.values()))
+        self._roots = query_fields(list(kit.documents.aggregates.values()))
 
     def root(self, field: str, args: dict[str, Any]) -> Any:
         cls, is_page = self._roots[field]
@@ -105,7 +101,8 @@ class _RequestScope:
                 if isinstance(read, Exception):
                     self._cache[iri], self._origins[iri] = read, read.__traceback__
                 else:
-                    self._cache[iri] = read.class_name, {**read.document, "version": read.version}
+                    added = {VERSION_KEY: read.version, CLASS_KEY: read.class_name}
+                    self._cache[iri] = {**read.document, **added}
 
     async def _aggregate(self, cls: ClassDefinition, text: str) -> dict[str, Any]:
         iri = self._kit.documents.expand_iri(text)
@@ -118,32 +115,24 @@ class _RequestScope:
         if isinstance(found, Exception):
             # many fields raise one error: from its origin, or its traceback grows with each of them
             raise found.with_traceback(self._origins.get(iri))
-        class_name, document = found
-        if cls.name not in self._kit.view.class_ancestors(class_name):
+        if cls.name not in self._kit.view.class_ancestors(found[CLASS_KEY]):
             raise NotFound(f"no {cls.name} {text}")
-        return document
+        return found
 
     async def _page(
-        self,
-        cls: ClassDefinition,
-        filter: list[dict[str, str]] | None = None,
-        limit: int | None = None,
-        offset: int | None = None,
+        self, cls: ClassDefinition, limit: int | None = None, **arguments: Any
     ) -> dict[str, Any]:
-        pairs = [(f["name"], f["value"]) for f in filter or []]
-        if smuggled := sorted({name for name, _ in pairs} & _NOT_IN_FILTER):
-            raise BadQuery(f"filter does not take {', '.join(smuggled)}")
+        pairs = pairs_of(arguments)
         limit = _DEFAULT_LIMIT if limit is None else limit
-        if limit > PAGE:
-            raise BadQuery(f"limit is at most {PAGE}")
         await asyncio.sleep(0)  # as ``_aggregate``: a page counts after the reads asked before it
         async with self._lock:
             if (left := self._max - self._reads) <= 0:
                 raise self._refusal()
-            pairs += [(LIMIT, str(min(limit, left))), (OFFSET, str(offset or 0))]
-            page = await page_in(self._kit, self._caller, self._access, cls, pairs)
-            items = await self._kept(page.items or [])
-        return {"items": items, "total": page.total, "limit": page.limit, "offset": page.offset}
+            # a limit over a page goes on as sent: the listing refuses it
+            pairs.append((LIMIT, str(limit if limit > PAGE else min(limit, left))))
+            page = await held_page_in(self._kit, self._caller, self._access, cls, pairs)
+            items = await self._kept(page.items)
+        return {**page.model_dump(exclude={"items"}), "items": items}
 
     async def _kept(self, items: list[Any]) -> list[dict[str, Any]]:
         """The page's documents with their versions, counted and kept for references to them."""
@@ -152,10 +141,11 @@ class _RequestScope:
         heads = {head.head_iri: head for head in await self._session.heads(iris)}
         kept = []
         for iri, item in zip(iris, items, strict=True):
-            head = heads[iri]
-            served = self._kit.documents.served_class(head.head_types)
-            document = {**item, "version": head.head_version}
-            self._cache[iri] = str(served.name), document
+            if (head := heads.get(iri)) is None:
+                continue  # deleted since the listing read it (INV-3)
+            cls = self._kit.documents.rendered_class(head.head_types)
+            document = {**item, VERSION_KEY: head.head_version, CLASS_KEY: str(cls.name)}
+            self._cache[iri] = document
             kept.append(document)
         return kept
 
@@ -165,8 +155,9 @@ def _resolve(source: Any, info: GraphQLResolveInfo[Any], **args: Any) -> Any:
     scope: _RequestScope = info.context
     if info.path.prev is None:
         return scope.root(info.field_name, args)
-    value = source.get(info.field_name)
-    target = scope.served.get(get_named_type(info.return_type).name)
+    extensions = info.parent_type.fields[info.field_name].extensions
+    value = source.get(extensions.get(JSON_KEY, info.field_name))
+    target = extensions.get(FOLLOWS)
     if target is None or value is None:
         return value
     if isinstance(value, list):
@@ -188,9 +179,9 @@ async def execute(
 
     Raises:
         NotFound: The tenant is not visible to the caller.
-        Forbidden: The caller, or its agent, may not read the tenant.
+        Forbidden: The caller, or its agent, may read nothing in the tenant.
     """
-    access = await kit.gate.tenant_access(caller, tenant, Action.READ)
+    access = await kit.gate.entry(caller, tenant)
     async with kit.checked_session(caller, access) as session:
         document, errors = checked_document(schema, request, kit.toolkit.graphql)
         if document is None or errors:

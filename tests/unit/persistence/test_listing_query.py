@@ -540,8 +540,8 @@ def test_a_path_condition_renders_nested_hops_in_a_filter_exists_with_hidden_on_
     first, second, hidden = "http://x/first", "http://x/second", "http://x/h/graph"
     condition = Condition(predicate=SKOS_LABEL, value="herbert", contains=True, via=[first, second])
     inner = (
-        f"FILTER EXISTS {{ ?root_p0_2 <{SKOS_LABEL}> ?root_p0_2_c0 . "
-        'FILTER (CONTAINS(LCASE(STR(?root_p0_2_c0)), LCASE("herbert"))) }'
+        f"?root_p0_2 <{SKOS_LABEL}> ?root_p0_2_c0 . "
+        'FILTER (CONTAINS(LCASE(STR(?root_p0_2_c0)), LCASE("herbert")))'
     )
     second_hop = _hop("root_p0_1", second, "root_p0_2", hidden, inner)
     first_hop = _hop("root", first, "root_p0_1", hidden, second_hop)

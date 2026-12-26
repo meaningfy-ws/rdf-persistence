@@ -1,7 +1,7 @@
 = Access control and identity
 :description: How the toolkit decides who may do what, at which granularity, with which policy model, how users and API clients sign in, and why it is built this way.
 :page-quadrant: explanation
-:page-checked: 2026-12-22
+:page-checked: 2026-12-26
 
 The toolkit decides access itself, in process. What is allowed is data: each tenant's access record
 holds its grants and prohibitions, stored as RDF in a minimal subset of ODRL, the W3C policy
@@ -308,7 +308,10 @@ stream already tells the same reader.
 _How does one request that follows references stay inside what a caller may read?_
 
 The GraphQL endpoint (xref:howto/graphql.adoc[Read aggregates over GraphQL]) does go through a
-session. The gate checks `read` on the tenant, then one checked session serves the whole request.
+session. The gate (`Gate.entry`) admits a caller who may read the tenant or at least one aggregate in
+it, and refuses any other caller for the whole request. That gives no right to data: one checked
+session serves the request, and each act in it keeps the check the HTTP API makes. A page still needs
+`read` on the tenant, so a caller with a right on one aggregate only reads that aggregate and no page.
 Each aggregate asked by IRI or reached by a reference is read through it, and each page is listed by
 the listing's plan, hidden graphs left out before paging. So the endpoint decides nothing of its own:
 a hidden reference is `null` with the problem the HTTP API would answer, and a protected slot is left

@@ -1,15 +1,24 @@
-"""The GraphQL names the toolkit relies on exist in the pinned release (gated-sparql-graphql D-6)."""
+"""The names of graphql-core the toolkit relies on (gated-sparql-graphql D-6), and those it serves (graphql-read-write D-1)."""
 
 import importlib
 import inspect
 import subprocess
 import sys
+from types import SimpleNamespace
 
 import pytest
+from graphql import graphql_sync
+
+from rdf_persistence.api.entrypoints.graphql_calls import _resolve
+from rdf_persistence.api.entrypoints.graphql_names import VERSION_KEY
+from rdf_persistence.api.entrypoints.graphql_schema import build_schema, query_fields
+from tests.unit.api.graphql_kit import named_kit
 
 pytestmark = pytest.mark.spec(
     "rp-graphql-surface", "A read-only GraphQL endpoint serves the schema's aggregates"
 )
+
+STATED_NAMES = "The model can state a GraphQL name"
 
 NAMES = [
     "parse",
@@ -65,3 +74,65 @@ def test_importing_the_toolkit_does_not_import_graphql() -> None:
     )
     run = subprocess.run([sys.executable, "-c", code], capture_output=True, text=True, check=False)
     assert run.returncode == 0, f"import rdf_persistence imported graphql or failed: {run.stderr}"
+
+
+def stated(name: str) -> str:
+    """The YAML of an element that states its GraphQL name."""
+    return f"{{annotations: {{rp_graphql_name: {name}}}}}"
+
+
+@pytest.mark.spec("rp-graphql-surface", STATED_NAMES, "a name with a hyphen")
+@pytest.mark.parametrize(
+    ("slot", "field"),
+    [("{}", "page_count"), (stated("pageCount"), "pageCount")],
+    ids=["a hyphen", "a stated name"],
+)
+def test_a_slot_is_served_by_its_graphql_name(slot: str, field: str) -> None:
+    kit = named_kit(f"classes: {{Thing: {{attributes: {{page-count: {slot}}}}}}}")
+    scope = SimpleNamespace(root=lambda _field, _args: {"page_count": "7"})
+    result = graphql_sync(
+        build_schema(kit),
+        f'{{ thing(id: "x") {{ {field} }} }}',
+        context_value=scope,
+        field_resolver=_resolve,
+    )
+    assert result.data == {"thing": {field: "7"}}, result.errors
+
+
+@pytest.mark.spec("rp-graphql-surface", STATED_NAMES)
+def test_a_version_slot_with_a_stated_name_stands_beside_the_version_token() -> None:
+    kit = named_kit(f"classes: {{Thing: {{attributes: {{version: {stated('edition')}}}}}}}")
+    served = {"version": "second", VERSION_KEY: "token"}
+    result = graphql_sync(
+        build_schema(kit),
+        '{ thing(id: "x") { version edition } }',
+        context_value=SimpleNamespace(root=lambda _field, _args: served),
+        field_resolver=_resolve,
+    )
+    assert result.data == {"thing": {"version": "token", "edition": "second"}}, result.errors
+
+
+@pytest.mark.spec("rp-graphql-surface", STATED_NAMES)
+@pytest.mark.parametrize(("cls", "name"), [("{}", "Web_Site"), (stated("Site"), "Site")])
+def test_a_class_gives_its_graphql_name_to_its_type_and_query_fields(cls: str, name: str) -> None:
+    kit = named_kit(f"classes: {{Web-Site: {cls}}}")
+    field = name[0].lower() + name[1:]
+    assert set(query_fields(list(kit.documents.aggregates.values()))) == {field, f"{field}Page"}
+    assert {name, f"{name}Page"} <= set(build_schema(kit).type_map), "its type and its page's"
+
+
+@pytest.mark.spec("rp-graphql-surface", STATED_NAMES, "a clash stops the start-up")
+@pytest.mark.parametrize(
+    ("classes", "both"),
+    [
+        ("{Thing: {attributes: {a-b: {}, a_b: {}}}}", ("Thing.a-b", "Thing.a_b")),
+        ("{Thing: {attributes: {version: {}}}}", ("Thing.version", "version token")),
+        ("{Book: {}, BookPage: {}}", ("class Book", "class BookPage")),
+        ("{Web-Site: {}, Web_Site: {}}", ("Web-Site", "Web_Site")),
+    ],
+)
+def test_two_that_would_share_a_name_stop_the_build(classes: str, both: tuple[str, str]) -> None:
+    with pytest.raises(ValueError) as refused:
+        build_schema(named_kit(f"classes: {classes}"))
+    said = (*both, "set `rp_graphql_name` on it")
+    assert all(text in str(refused.value) for text in said), refused.value

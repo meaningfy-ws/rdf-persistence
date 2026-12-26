@@ -31,7 +31,7 @@ from rdf_persistence.persistence.services.session import Session
 from rdf_persistence.schema.services import vocabulary as v
 from rdf_persistence.schema.services.schema import load_schema
 from rdf_persistence.schema.services.vocabulary import CREATED, MODIFIED
-from tests.fixtures.library.domain.generated.books import Genre
+from tests.fixtures.library.domain.generated.books import Author, Genre
 from tests.integration.store.sessions import BOOK, TENANT, book, session_for, title
 from tests.scene import Scene
 from tests.toy import AUTHOR, TITLE, TOY_SCHEMA, WRITTEN_BY, author_iri, graph_of, poetry, shelf_iri
@@ -49,6 +49,7 @@ from tests.toy_service import (
 
 ANY_OF = ("rp-service-api", "A listing filter takes any of several values of one slot")
 HELD_BY = ("rp-service-api", "A listing filters by the collections that hold its aggregates")
+THROUGH = ("rp-service-api", "A listing filters through references")
 STAMP_SORT = ("rp-service-api", "A listing sorts by an aggregate's creation and modification times")
 
 GENRE = URIRef("http://schema.org/genre")
@@ -409,6 +410,40 @@ async def listed(scene: Scene, who: str, **query: str) -> list[str]:
     iris = [str(item["id"]) for item in body["items"]]
     assert body["total"] == len(iris), "the total counts the books listed"
     return sorted(iris)
+
+
+async def two_authors(scene: Scene) -> tuple[str, str, str, str]:
+    """Herbert, his book, a book of Austen's and the sequel of hers, which has no author."""
+    authors = [
+        await created(scene, "authors", Author.model_construct(label=name, description="d"))
+        for name in ("Frank Herbert", "Jane Austen")
+    ]
+    his, hers = [
+        await created(scene, "books", dune_book(label).model_copy(update={"written_by": author}))
+        for label, author in zip(("Messiah", "Emma"), authors, strict=True)
+    ]
+    sequel = await created(
+        scene, "books", dune_book("Emma 2").model_copy(update={"sequel_of": hers})
+    )
+    return authors[0], his, hers, sequel
+
+
+@pytest.mark.spec(*THROUGH, "one reference")
+async def test_a_text_of_one_author_lists_no_book_of_another(scene):
+    _, his, hers, sequel = await two_authors(scene)
+    assert await listed(scene, ADA, **{"written_by.label~": "HERB"}) == [his]
+    assert await listed(scene, ADA, **{"written_by.label~": "aust"}) == [hers]
+    assert await listed(scene, ADA, **{"sequel_of.written_by.label~": "herb"}) == []
+    assert await listed(scene, ADA, **{"sequel_of.written_by.label~": "aust"}) == [sequel]
+
+
+@pytest.mark.spec(*THROUGH, "a hidden referenced aggregate")
+async def test_a_text_of_a_hidden_author_lists_no_book(scene):
+    """Else a caller could test, text by text, what an author they may not read holds."""
+    herbert, _, hers, _ = await two_authors(scene)
+    await hide_from_rita(scene, herbert)
+    assert await listed(scene, RITA, **{"written_by.label~": "herb"}) == []
+    assert await listed(scene, RITA, **{"written_by.label~": "aust"}) == [hers]
 
 
 @pytest.mark.spec(*HELD_BY)
