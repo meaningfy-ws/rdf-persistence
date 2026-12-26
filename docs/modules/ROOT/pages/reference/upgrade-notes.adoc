@@ -111,13 +111,17 @@ client's number type. The value is still a plain JSON number, now of any size; J
 
 *More names of your model stop the start-up of a service with GraphQL on.* The error names the class
 or slot. Set `rp_graphql_name` on it (xref:howto/model.adoc#graphql-name[Name a class or slot for
-GraphQL]); do not rename it in the model. The names are:
+GraphQL]); do not rename it in the model.
 
-* a served slot named `version` on an aggregate: every aggregate now has a `version` field of its own;
-* a class whose name is that of a type the toolkit makes: `Query`, `Mutation`, `Subscription`,
-`BigInt`, `LangString`, a shared `Rp...Condition` or `Rp...PathCondition`, or, for another class
-`Book`, `BookPage`, `BookWhere`, `BookPathWhere`, `BookCondition`, `BookPathCondition`, `BookOrder`
+* *Hidden before, stops the start-up now:* a served slot of an aggregate named as a field every
+aggregate has, `version`, or `id` when the slot is not the identifier; and two slots of a class that
+share one name. The schema left the slot out and said nothing.
+* *Accepted before, stops the start-up now:* a class named as a type the toolkit did not make before:
+`Mutation`, `Subscription`, `BigInt`, a shared `Rp...Condition` or `Rp...PathCondition`, or, for
+another class `Book`, `BookWhere`, `BookPathWhere`, `BookCondition`, `BookPathCondition`, `BookOrder`
 or `BookInterface`.
+* *Stopped the start-up already:* a class named `Query`, `String`, `Int`, `Float`, `Boolean`, `ID`,
+`LangString` or, for another class `Book`, `BookPage`. `rp_graphql_name` now cures these too.
 
 See xref:howto/graphql.adoc#names[Names] for the whole rule.
 
