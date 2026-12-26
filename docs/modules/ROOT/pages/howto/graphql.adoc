@@ -128,9 +128,16 @@ enums included, is a `String`, as the plain JSON holds it.
 A hyphen in a class or slot name becomes `_`. To choose another name, set `rp_graphql_name` on the
 class or the slot (xref:howto/model.adoc#graphql-name[Name a class or slot for GraphQL]). A name
 GraphQL still cannot carry, such as one with a leading `__`, or one that two types or two fields of
-a type would share, stops the start-up with a `ValueError` that names the class or slot. The types
-the toolkit makes count too: `Query`, `BigInt`, and for a class `Book` the names `BookPage`,
-`BookWhere`, `BookPathWhere` and `BookOrder`.
+a type would share, stops the start-up with a `ValueError` that names the class or slot. These names
+are taken already:
+
+* the types of GraphQL and the toolkit: `Query`, `Mutation`, `Subscription`, `String`, `Int`, `Float`,
+`Boolean`, `ID`, `LangString` and `BigInt`;
+* the types made for a class `Book`, each where the schema needs it: `BookPage`, `BookWhere`,
+`BookPathWhere`, `BookCondition`, `BookPathCondition`, `BookOrder` and `BookInterface`;
+* the shared condition types, `Rp...Condition` and `Rp...PathCondition`, such as `RpTextCondition`;
+* on an aggregate, the fields `id` and `version`: a served slot of yours with the name `version` needs
+an `rp_graphql_name`.
 
 [#subclasses]
 === Read a subclass's own fields

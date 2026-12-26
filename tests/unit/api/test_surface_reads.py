@@ -19,7 +19,12 @@ from rdf_persistence.api.entrypoints.generated.rp_api_entrypoints import (
     ReadArguments,
 )
 from rdf_persistence.api.entrypoints.mcp_calls import list_aggregates, read_aggregate
-from rdf_persistence.api.entrypoints.surface_reads import page_in, read_in, read_many_in
+from rdf_persistence.api.entrypoints.surface_reads import (
+    held_page_in,
+    page_in,
+    read_in,
+    read_many_in,
+)
 from rdf_persistence.core.domain.exceptions import NotFound
 from rdf_persistence.iris.domain.layout import graph_iri
 from rdf_persistence.persistence.services.generated.rp_persistence_services import Page
@@ -96,14 +101,14 @@ async def made(scene: Scene, path: str, body: dict[str, Any]) -> str:
     return answer.json()["id"]
 
 
-async def book_page(scene: Scene, pairs: list[tuple[str, str]], **options: bool) -> Page:
-    """``page_in`` of the books for ada, as a query surface calls it."""
+async def book_page(scene: Scene, pairs: list[tuple[str, str]], page_of: Any = page_in) -> Page:
+    """``page_of`` the books for ada, as a query surface calls it."""
     kit = scene.service.kit
     access = await kit.gate.tenant_access(
         ADAS_ASSISTANT, scene.tenant_iri.rsplit("/", 1)[-1], Action.READ
     )
     cls = kit.documents.aggregates["books"]
-    return await page_in(kit, ADAS_ASSISTANT, access, cls, pairs, **options)
+    return await page_of(kit, ADAS_ASSISTANT, access, cls, pairs)
 
 
 async def test_page_in_refuses_the_caller_of_one_book() -> None:  # D-20
@@ -131,11 +136,11 @@ async def test_page_in_reads_the_membership_only_when_held_is_asked() -> None:  
         below = await made(scene, "shelves", body_of(nesting_shelf("below", [inner])))
         shelf = await made(scene, "shelves", body_of(nesting_shelf("above", [below])))
         pairs = [("held_by", shelf), ("deep", "true")]
-        page = await book_page(scene, pairs, held=True)
+        page = await book_page(scene, pairs, held_page_in)
         assert [item["label"] for item in page.items] == ["inner"], "the sub-shelf's book alone"
         assert page.model_dump(exclude_none=True) == await rest_page(scene, pairs), "REST's page"
         unread = await book_page(scene, pairs)
-        assert unread.total == 2, "without held the filter is not read, as MCP answers today"
+        assert unread.total == 2, "page_in does not read the filter, as MCP answers today"
 
 
 @PAGES

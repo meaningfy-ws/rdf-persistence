@@ -10,29 +10,7 @@ from pytest_bdd import scenarios
 
 from tests import parity_world
 
-CAPABILITY = "rp-graphql-surface"
-SERVES = "A GraphQL endpoint serves the schema's aggregates"
-CHECKED = "GraphQL reads pass the same access check as the HTTP API"
-BOUNDS = "GraphQL bounds what a request costs"
-PARENTS = "A parent class is served with each item's own fields"
-SPEC_SCENARIOS = {
-    "the same reads": [
-        pytest.mark.spec(CAPABILITY, SERVES, "a page with filters"),
-        pytest.mark.spec(CAPABILITY, CHECKED, "the same books as the HTTP API"),
-        pytest.mark.spec(CAPABILITY, PARENTS, "a page of mixed classes"),
-    ],
-    "the same refused reads": [
-        pytest.mark.spec(CAPABILITY, SERVES, "a condition the listing refuses"),
-        pytest.mark.spec(CAPABILITY, CHECKED, "a prohibited book"),
-    ],
-    "the same order for each sort": pytest.mark.spec(CAPABILITY, SERVES, "a page with filters"),
-    "a value that tries an injection": pytest.mark.spec(
-        CAPABILITY, BOUNDS, "a filter value that tries an injection"
-    ),
-    "a closed slot has no other way in": pytest.mark.spec(
-        CAPABILITY, CHECKED, "the same books as the HTTP API"
-    ),
-}
+SPEC_SCENARIOS = parity_world.SPEC_SCENARIOS
 
 scenarios("graphql_parity.feature")
 

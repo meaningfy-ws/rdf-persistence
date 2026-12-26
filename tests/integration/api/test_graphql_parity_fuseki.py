@@ -9,8 +9,9 @@ from pytest_bdd import scenarios
 from rdf_persistence.api.entrypoints.generated.settings.rp_api_settings import ToolkitSettings
 from rdf_persistence.persistence.adapters.fuseki import FusekiStore
 from tests import parity_world
-from tests.feature.test_graphql_parity import SPEC_SCENARIOS  # noqa: F401  (read by spec_markers)
 from tests.toy_service import unique_prefix
+
+SPEC_SCENARIOS = parity_world.SPEC_SCENARIOS
 
 scenarios(str(Path(__file__).parents[2] / "feature" / "graphql_parity.feature"))
 

@@ -319,7 +319,7 @@ async def test_a_page_leaves_out_an_item_deleted_before_its_version_is_read(
         async def without_gone(self: Session, iris: Sequence[str]) -> list[AggregateHead]:
             return [head for head in await heads(self, iris) if head.head_iri != gone]
 
-        monkeypatch.setattr(Session, "heads", without_gone)
+        monkeypatch.setattr(Session, "heads", without_gone)  # X3: deleted since the listing
         result = await ask(scene, "{ bookPage { total items { id } } }")
         assert result.data is not None, result.errors
         page = result.data["bookPage"]

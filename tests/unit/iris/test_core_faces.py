@@ -134,6 +134,7 @@ SCHEMA_STRUCTURE_FUNCTIONS = _functions(
     flag=_ELEMENT_TAG,
     is_owned=_ONLY_SLOT,
     json_name=_ONLY_SLOT,
+    graphql_name=_req("element"),
     field_name=_req("name"),
     is_python_name=_req("alias"),
     slot_field=_ONLY_SLOT,

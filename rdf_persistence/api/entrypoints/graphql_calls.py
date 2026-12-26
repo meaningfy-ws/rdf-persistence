@@ -33,7 +33,7 @@ from rdf_persistence.api.entrypoints.graphql_names import (
 from rdf_persistence.api.entrypoints.graphql_schema import query_fields
 from rdf_persistence.api.entrypoints.graphql_where import pairs_of
 from rdf_persistence.api.entrypoints.kit import ServiceKit
-from rdf_persistence.api.entrypoints.surface_reads import GraphsReader, page_in, read_many_in
+from rdf_persistence.api.entrypoints.surface_reads import GraphsReader, held_page_in, read_many_in
 from rdf_persistence.core.domain.exceptions import NotFound, QueryRefused
 from rdf_persistence.persistence.services.generated.rp_persistence_services import ListRequest
 from rdf_persistence.persistence.services.list_request import PAGE
@@ -130,7 +130,7 @@ class _RequestScope:
                 raise self._refusal()
             # a limit over a page goes on as sent: the listing refuses it
             pairs.append((LIMIT, str(limit if limit > PAGE else min(limit, left))))
-            page = await page_in(self._kit, self._caller, self._access, cls, pairs, held=True)
+            page = await held_page_in(self._kit, self._caller, self._access, cls, pairs)
             items = await self._kept(page.items)
         return {**page.model_dump(exclude={"items"}), "items": items}
 

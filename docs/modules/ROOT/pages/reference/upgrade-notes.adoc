@@ -107,8 +107,19 @@ names the old one, or it stops matching.
 *An integer slot is a `BigInt` over GraphQL, no longer an `Int`.* If you serve GraphQL, regenerate
 the types of every client that generates them from the schema, and map the scalar `BigInt` to the
 client's number type. The value is still a plain JSON number, now of any size; JavaScript's
-`JSON.parse` rounds one beyond 2^53^. A served class of yours named `BigInt` stops the start-up:
-rename it. See xref:howto/graphql.adoc#schema[The schema].
+`JSON.parse` rounds one beyond 2^53^. See xref:howto/graphql.adoc#schema[The schema].
+
+*More names of your model stop the start-up of a service with GraphQL on.* The error names the class
+or slot. Set `rp_graphql_name` on it (xref:howto/model.adoc#graphql-name[Name a class or slot for
+GraphQL]); do not rename it in the model. The names are:
+
+* a served slot named `version` on an aggregate: every aggregate now has a `version` field of its own;
+* a class whose name is that of a type the toolkit makes: `Query`, `Mutation`, `Subscription`,
+`BigInt`, `LangString`, a shared `Rp...Condition` or `Rp...PathCondition`, or, for another class
+`Book`, `BookPage`, `BookWhere`, `BookPathWhere`, `BookCondition`, `BookPathCondition`, `BookOrder`
+or `BookInterface`.
+
+See xref:howto/graphql.adoc#names[Names] for the whole rule.
 
 *A GraphQL page has no `filter` argument any more: use `where` and `orderBy`.* A query that still
 sends `filter` is refused with `Unknown argument 'filter'`, and nothing runs. Rewrite each entry:

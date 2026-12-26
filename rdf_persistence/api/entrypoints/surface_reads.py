@@ -24,7 +24,7 @@ from rdf_persistence.api.entrypoints.router import HeadReader, class_of_head, se
 from rdf_persistence.core.domain.exceptions import PersistenceError
 from rdf_persistence.core.domain.media import JSON
 from rdf_persistence.persistence.services.aggregate_reads import Stored
-from rdf_persistence.persistence.services.generated.rp_persistence_services import Page
+from rdf_persistence.persistence.services.generated.rp_persistence_services import ListPlan, Page
 from rdf_persistence.persistence.services.list_parameters import http_list_request
 
 
@@ -105,31 +105,57 @@ async def _read_of(
     )
 
 
-async def page_in(  # noqa: PLR0913 -- the kit, the caller and its access, the class, what was asked, membership
+async def page_in(
     kit: ServiceKit,
     caller: VerifiedCaller,
     access: CallerAccess,
     cls: ClassDefinition,
     pairs: list[tuple[str, str]],
-    *,
-    held: bool = False,
 ) -> Page:
     """One page of the aggregates of ``cls``, as ``DocumentApi.listing`` pages its JSON body.
 
     ``pairs`` are REST's query string, ``limit``, ``offset`` and ``cursor`` among them (absent: the
     listing's defaults). The plan leaves out the graphs the policy hides from the caller, before
-    paging. ``held_by`` and ``not_held_by`` filter only with ``held``; without it they are not read.
+    paging. ``held_by`` and ``not_held_by`` are not read: ``held_page_in`` filters by them.
 
     Raises:
         BadQuery: REST would refuse the query.
-        NotFound: The tenant, or with ``held`` a collection, is not visible to the caller.
-        Forbidden: The caller may not read the tenant, or with ``held`` a collection.
+        NotFound: The tenant is not visible to the caller.
+        Forbidden: The caller may not read the tenant.
     """
+    plan, cursor = _planned(kit, caller, access, cls, pairs)
+    return await DocumentApi(kit, cls).json_page(caller, access, plan, cursor, JSON)
+
+
+async def held_page_in(
+    kit: ServiceKit,
+    caller: VerifiedCaller,
+    access: CallerAccess,
+    cls: ClassDefinition,
+    pairs: list[tuple[str, str]],
+) -> Page:
+    """``page_in``, filtered by ``held_by`` and ``not_held_by`` too, as REST's listing is.
+
+    Raises:
+        BadQuery: REST would refuse the query.
+        NotFound: The tenant or a collection is not visible to the caller.
+        Forbidden: The caller may not read the tenant or a collection.
+    """
+    plan, cursor = _planned(kit, caller, access, cls, pairs)
+    plan = await held_plan(kit, caller, access, plan)
+    return await DocumentApi(kit, cls).json_page(caller, access, plan, cursor, JSON)
+
+
+def _planned(
+    kit: ServiceKit,
+    caller: VerifiedCaller,
+    access: CallerAccess,
+    cls: ClassDefinition,
+    pairs: list[tuple[str, str]],
+) -> tuple[ListPlan, str | None]:
+    """The plan of the page ``pairs`` ask for, once the caller may read the tenant, and its cursor."""
     kit.policy.decide(caller, access, access.tenant, Action.READ)
     expand = kit.documents.expand_iri
     asked = http_list_request(pairs, expand)
     hidden = kit.policy.visible_graphs(caller, access).hidden or []
-    plan = kit.listings.plan(cls, asked, hidden, expand_iri=expand)
-    if held:
-        plan = await held_plan(kit, caller, access, plan)
-    return await DocumentApi(kit, cls).json_page(caller, access, plan, asked.cursor, JSON)
+    return kit.listings.plan(cls, asked, hidden, expand_iri=expand), asked.cursor
