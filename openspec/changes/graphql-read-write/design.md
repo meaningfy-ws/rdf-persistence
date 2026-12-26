@@ -124,16 +124,17 @@ answered them.
 
 `E/surface_writes.py` takes over the four bodies of `mcp_writes.py`, with plain arguments and no MCP
 import; `mcp_writes.py` keeps the translation of its argument models and its rendering by the served
-class. Each call but delete answers the IRI and what was stored, as the caller may see it; GraphQL
-renders that by `rendered_class` (D-3), so a result has its sub-class's fields and is the state that
-write made. After `kit` and `caller`, the arguments are:
+class. Each call but delete answers `Written`: the IRI, what was stored as the caller may see it, the
+served class and the access of its early check (D-32). GraphQL renders what was stored by
+`rendered_class` (D-3), so a result has its sub-class's fields and is the state that write made.
+After `kit` and `caller`, the arguments are:
 
 | Call | Arguments | Answers |
 |---|---|---|
-| `create_aggregate` | `tenant, class_name, body: dict`; `class_name` has a path, `body["type"]` may name a class below it | `tuple[str, Stored]` |
-| `replace_aggregate` | `tenant, iri, version, body: dict, expected=None` | `tuple[str, Stored]` |
-| `update_aggregate` | `tenant, iri, version, body: dict, expected=None`; `Aggregates.update` takes this `dict` and answers `Stored` | `tuple[str, Stored]` |
-| `move_aggregate` | `tenant, iri, version, to, comment=None, expected=None` | `tuple[str, Stored]` |
+| `create_aggregate` | `tenant, class_name, body: dict`; `class_name` has a path, `body["type"]` may name a class below it | `Written` |
+| `replace_aggregate` | `tenant, iri, version, body: dict, expected=None` | `Written` |
+| `update_aggregate` | `tenant, iri, version, body: dict, expected=None`; `Aggregates.update` takes this `dict` and answers `Stored` | `Written` |
+| `move_aggregate` | `tenant, iri, version, to, comment=None, expected=None` | `Written` |
 | `delete_aggregate` | `tenant, iri, version, expected=None` | the IRI |
 
 `expected` is the optional expected class `K`: an aggregate whose stored class
