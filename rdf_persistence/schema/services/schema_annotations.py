@@ -77,6 +77,11 @@ def json_name(slot: SlotDefinition) -> str:
     return str(underscore(slot.alias or slot.name))
 
 
+def graphql_name(element: ClassDefinition | SlotDefinition) -> str | None:
+    """The name the model states for the class or slot in GraphQL, as written; None when it states none."""
+    return annotation_text(element, RpAnnotation.RP_GRAPHQL_NAME)
+
+
 def field_name(name: str) -> str:
     """The generated field of the slot ``name``: snake case, with ``_`` after a Python keyword (D-1)."""
     text = str(underscore(name))

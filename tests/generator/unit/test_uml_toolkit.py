@@ -40,6 +40,7 @@ CLASS_ANNOTATIONS = {
     "rp_load_as_graph",
     "rp_extensible",
     "rp_extends",
+    "rp_graphql_name",
 }
 
 

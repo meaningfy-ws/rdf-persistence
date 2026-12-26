@@ -47,8 +47,12 @@ SLOT_NAMES_PATTERN = (
 )
 POSITIVE_INTEGER_PATTERN = "^[1-9][0-9]*$"  # rp_max_file_bytes
 CLASS_NAME_PATTERN = "^[A-Z][A-Za-z0-9]*$"  # a CamelCase LinkML class name, the value of rp_extends
+GRAPHQL_NAME_PATTERN = (
+    "(?!__)[_A-Za-z][_0-9A-Za-z]*"  # rp_graphql_name; GraphQL keeps the names that start with __
+)
 PATTERNED_ANNOTATIONS = (
     RpAnnotation.RP_EXTENDS,
+    RpAnnotation.RP_GRAPHQL_NAME,
     *SEGMENT_ANNOTATIONS,
     RpAnnotation.WORKFLOW,
     RpAnnotation.RP_DEPENDENT_ON,
@@ -113,6 +117,8 @@ def pattern_of(tag: Enum) -> str:
         return POSITIVE_INTEGER_PATTERN
     if tag == RpAnnotation.RP_EXTENDS:
         return CLASS_NAME_PATTERN
+    if tag == RpAnnotation.RP_GRAPHQL_NAME:
+        return GRAPHQL_NAME_PATTERN
     return SLOT_NAME_PATTERN if tag == RpAnnotation.RP_DEPENDENT_ON else segment_pattern()
 
 
