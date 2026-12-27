@@ -128,6 +128,6 @@ Limits of the plan (RISK-4), on the largest test model with writes on; details i
 
 Reply `accept graphql-read-write` or `reject graphql-read-write: <what is wrong>`.
 
-The coordinating session reports that you gave a standing acceptance for a close whose every
-criterion passes. This report records no acceptance on that ground: the decisions log has no such line
-in your own words for this change.
+Added after the merge of the last build stage, 2026-12-27: the team lead accepted in your place, on
+your standing words, which [the acceptance record](acceptance.md) quotes (D-74). You did not type the
+answer here; a `reject` still counts.
