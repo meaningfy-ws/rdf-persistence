@@ -45,7 +45,7 @@ and of [the design](../design.md).
 | D-42: a document with a whole number of about 22 digits or more cannot be updated over GraphQL. REST refuses its own read of it too. | Keep; repair with REST's |
 | D-57: when a client accepts both JSON and an event stream equally, it gets JSON. | Keep |
 | D-58: when a stream breaks on an unexpected error it closes without an end mark, so that the client comes back. | Keep |
-| D-69: only a write may send a large request; a read keeps the smaller limit it had before. Found in the last review, where a large read kept the service busy for 18 seconds. | Keep |
+| D-69: with writes on, only a write may send large variables (the values beside the query text). For a read, the query text and the variables are each held to the smaller limit. Found in the last review, where a large read kept the service busy for 18 seconds. | Keep |
 | The plan was accepted at 8.7 of 10, where the house gate asks 9. You said "8.7 plan is okay". | Already yours |
 
 ## 5. Demo and assessment
