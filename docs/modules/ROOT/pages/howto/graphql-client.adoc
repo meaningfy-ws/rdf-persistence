@@ -199,7 +199,7 @@ npx tsc --noEmit
 
 The first writes `src/gql/`; never edit it. The second prints nothing and exits 0.
 
-A misspelt field stops you. With `lable` for `label` in `operations.graphql`, the generator exits 1,
+A misspelt field stops you. With `lable` for the `label` of the `Books` query in `operations.graphql`, the generator exits 1,
 writes nothing and says:
 
 ----
@@ -252,6 +252,12 @@ server-sent events (xref:howto/graphql.adoc#follow[Follow changes]).
 [#change]
 == When the model changes
 
-Print the schema again, then run the two commands of step 4: the compiler shows each place that no
-longer fits. Commit `web/schema.graphql`, and have CI print it again and run
-`git diff --exit-code web/schema.graphql`, which fails when the committed file is out of date.
+Print the schema again, then run the two commands of step 4. The generator refuses each operation of
+`operations.graphql` that no longer fits. Correct those before you run `tsc`: a refused run writes
+nothing, so `tsc` would check your code against the old types. The compiler then shows each place in
+your code that no longer fits.
+
+Commit `web/schema.graphql`, and keep `web/node_modules/` out of git. In CI, install the project and
+generate its code first (the tutorial's `.gitignore` leaves generated code out of git), print the
+schema again and run `git diff --exit-code web/schema.graphql`, which fails when the committed file
+is out of date.

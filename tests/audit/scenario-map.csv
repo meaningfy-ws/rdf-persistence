@@ -234,6 +234,7 @@ tests/feature/test_graphql_parity.py::test_the_same_order_for_each_sort,scenario
 tests/feature/test_graphql_parity.py::test_the_same_reads,scenario,rp-graphql-surface,A GraphQL endpoint serves the schema's aggregates,a page with filters,high,marker
 tests/feature/test_graphql_parity.py::test_the_same_reads,scenario,rp-graphql-surface,A parent class is served with each item's own fields,a page of mixed classes,high,marker
 tests/feature/test_graphql_parity.py::test_the_same_reads,scenario,rp-graphql-surface,GraphQL reads pass the same access check as the HTTP API,the same books as the HTTP API,high,marker
+tests/feature/test_graphql_parity.py::test_the_same_refused_follow,scenario,rp-graphql-surface,GraphQL writes aggregates as the HTTP API does,a caller with a right on one book only,high,marker
 tests/feature/test_graphql_parity.py::test_the_same_refused_reads,scenario,rp-graphql-surface,A GraphQL endpoint serves the schema's aggregates,a condition the listing refuses,high,marker
 tests/feature/test_graphql_parity.py::test_the_same_refused_reads,scenario,rp-graphql-surface,GraphQL reads pass the same access check as the HTTP API,a prohibited book,high,marker
 tests/feature/test_graphql_parity.py::test_the_same_refused_writes,scenario,rp-graphql-surface,A refused mutation carries the HTTP API's problem,a refusal is the HTTP API's refusal,high,marker
@@ -577,6 +578,7 @@ tests/generator/integration/test_generated_code_imports.py::test_a_root_subclass
 tests/generator/integration/test_generated_code_imports.py::test_a_subclass_narrowing_a_list_slot_to_one_value_generates_a_package_mypy_accepts,scenario,rp-generation,A subclass that narrows an inherited slot generates code that type-checks,an inherited list narrowed to one value,high,marker
 tests/generator/integration/test_generated_code_imports.py::test_classes_named_after_the_names_a_generated_module_imports_import_validate_and_type_check,requirement,rp-generation,LinkML is the single source of every model artefact,,medium,marker
 tests/generator/integration/test_generated_code_imports.py::test_the_check_type_checks_the_generated_package_and_names_the_module_and_the_error,requirement,rp-generation,Stale or edited generated output is detected,,medium,marker
+tests/generator/integration/test_graphql_client_page.py::test_the_pages_operations_are_valid_against_the_printed_schema,requirement,rp-graphql-surface,A command prints the GraphQL schema,,high,marker
 tests/generator/integration/test_module_import_cycle.py::test_a_parent_in_one_module_and_a_reference_back_load_in_any_order,requirement,rp-generation,Modules of one target that import each other generate Python that loads,,high,marker
 tests/generator/integration/test_module_import_cycle.py::test_two_domain_modules_that_import_each_other_generate_and_import,scenario,rp-generation,Modules of one target that import each other generate Python that loads,two domain modules that refer to each other,high,marker
 tests/generator/integration/test_module_import_cycle.py::test_two_modules_whose_classes_inherit_from_each_other_are_refused,scenario,rp-generation,Modules of one target that import each other generate Python that loads,a cycle that Python cannot load,high,marker
@@ -1931,6 +1933,7 @@ tests/integration/api/test_graphql_parity_fuseki.py::test_the_same_order_for_eac
 tests/integration/api/test_graphql_parity_fuseki.py::test_the_same_reads,scenario,rp-graphql-surface,A GraphQL endpoint serves the schema's aggregates,a page with filters,high,marker
 tests/integration/api/test_graphql_parity_fuseki.py::test_the_same_reads,scenario,rp-graphql-surface,A parent class is served with each item's own fields,a page of mixed classes,high,marker
 tests/integration/api/test_graphql_parity_fuseki.py::test_the_same_reads,scenario,rp-graphql-surface,GraphQL reads pass the same access check as the HTTP API,the same books as the HTTP API,high,marker
+tests/integration/api/test_graphql_parity_fuseki.py::test_the_same_refused_follow,scenario,rp-graphql-surface,GraphQL writes aggregates as the HTTP API does,a caller with a right on one book only,high,marker
 tests/integration/api/test_graphql_parity_fuseki.py::test_the_same_refused_reads,scenario,rp-graphql-surface,A GraphQL endpoint serves the schema's aggregates,a condition the listing refuses,high,marker
 tests/integration/api/test_graphql_parity_fuseki.py::test_the_same_refused_reads,scenario,rp-graphql-surface,GraphQL reads pass the same access check as the HTTP API,a prohibited book,high,marker
 tests/integration/api/test_graphql_parity_fuseki.py::test_the_same_refused_writes,scenario,rp-graphql-surface,A refused mutation carries the HTTP API's problem,a refusal is the HTTP API's refusal,high,marker
@@ -3249,6 +3252,11 @@ tests/unit/api/test_graphql_calls.py::test_pages_share_the_reads_of_one_request,
 tests/unit/api/test_graphql_calls.py::test_references_of_a_page_are_read_together,requirement,rp-graphql-surface,GraphQL bounds what a request costs,,high,marker
 tests/unit/api/test_graphql_calls.py::test_references_that_fit_are_read_beside_the_refused_ones,requirement,rp-graphql-surface,GraphQL bounds what a request costs,,high,marker
 tests/unit/api/test_graphql_calls.py::test_the_default_limit_leaves_a_full_page_its_references,requirement,rp-graphql-surface,GraphQL bounds what a request costs,,high,marker
+tests/unit/api/test_graphql_dump.py::test_a_failure_exits_1_with_one_line_and_writes_no_file,scenario,rp-graphql-surface,A command prints the GraphQL schema,a service that does not import,high,marker
+tests/unit/api/test_graphql_dump.py::test_a_usage_error_exits_2,requirement,rp-graphql-surface,A command prints the GraphQL schema,,high,marker
+tests/unit/api/test_graphql_dump.py::test_mutations_are_printed_only_with_writes_on,scenario,rp-graphql-surface,A command prints the GraphQL schema,the printed schema is the served one,high,marker
+tests/unit/api/test_graphql_dump.py::test_the_out_file_holds_the_same_bytes_as_stdout,requirement,rp-graphql-surface,A command prints the GraphQL schema,,high,marker
+tests/unit/api/test_graphql_dump.py::test_the_printed_text_is_the_schema_the_endpoint_answers_to_introspection,scenario,rp-graphql-surface,A command prints the GraphQL schema,the printed schema is the served one,high,marker
 tests/unit/api/test_graphql_inputs.py::test_a_choice_takes_exactly_one_member,requirement,rp-graphql-surface,A refused mutation carries the HTTP API's problem,,high,marker
 tests/unit/api/test_graphql_inputs.py::test_a_class_that_has_an_input_s_name_is_refused,requirement,rp-graphql-surface,A refused mutation carries the HTTP API's problem,,high,marker
 tests/unit/api/test_graphql_inputs.py::test_a_derived_slot_is_not_required_and_a_filled_one_is_no_field,requirement,rp-graphql-surface,A refused mutation carries the HTTP API's problem,,high,marker
