@@ -73,6 +73,7 @@ OLD_DEFAULTS = {
         "max_named_referrers": 20,
         "max_document_nodes": 10_000,
         "max_manifest_bytes": 64 * 1024,
+        "max_contains": 50,  # no replaced code: nothing bounded them (graphql-request-limits)
     },
     "mcp": {  # no replaced code: mcp-surface's own defaults, the surface off until set (D-7)
         "path": "/mcp",
@@ -97,6 +98,7 @@ OLD_DEFAULTS = {
         "max_root_fields": 10,
         "max_aggregates": 1000,
         "max_query_bytes": 16384,
+        "max_result_bytes": 10 * 1024 * 1024,
         "allow_writes": False,
         "allow_deletes": False,
     },

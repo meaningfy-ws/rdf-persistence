@@ -57,6 +57,7 @@ Feature: GraphQL reads what the HTTP API reads, within its bounds
       | a depth of 4               | a query nested 5 deep               | an error and no data                  |
       | a depth of 4               | the standard introspection query    | the schema                            |
       | at most 10 root fields     | 11 aliased pages of books           | an error and no data, nothing read    |
+      | at most 50 contains texts  | 2 pages with 26 texts each          | an error and no data, nothing read    |
       | at most 2 aggregates       | a page of 2 books with each author  | the third aggregate null, a bad query |
       | the listing's largest page | a page larger than it               | the page null, a bad query            |
 

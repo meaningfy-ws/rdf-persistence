@@ -17,12 +17,10 @@ from graphql import (
     ExecutionResult,
     GraphQLResolveInfo,
     GraphQLSchema,
-    OperationDefinitionNode,
     OperationType,
     get_operation_ast,
 )
 from graphql import execute as run_document
-from graphql.execution.values import get_variable_values
 from linkml_runtime.linkml_model.meta import ClassDefinition
 from rdflib import RDF, URIRef
 
@@ -34,14 +32,19 @@ from rdf_persistence.api.entrypoints.generated.rp_api_entrypoints import (
     AggregateRead,
     GraphqlRequest,
 )
-from rdf_persistence.api.entrypoints.generated.settings.rp_api_settings import GraphqlSettings
-from rdf_persistence.api.entrypoints.graphql_bounds import checked_document
+from rdf_persistence.api.entrypoints.graphql_bounds import (
+    Mutated,
+    bound_variables,
+    checked_document,
+    refusals,
+)
 from rdf_persistence.api.entrypoints.graphql_mutations import WRITE, Write
 from rdf_persistence.api.entrypoints.graphql_names import (
     CLASS_KEY,
     FOLLOWS,
     ID,
     JSON_KEY,
+    VERSION,
     VERSION_KEY,
 )
 from rdf_persistence.api.entrypoints.graphql_schema import query_fields
@@ -54,7 +57,7 @@ from rdf_persistence.api.entrypoints.surface_reads import (
     read_many_in,
 )
 from rdf_persistence.api.entrypoints.surface_writes import Written
-from rdf_persistence.core.domain.exceptions import NotFound, PayloadTooLarge, QueryRefused
+from rdf_persistence.core.domain.exceptions import NotFound, QueryRefused
 from rdf_persistence.core.domain.media import JSON
 from rdf_persistence.persistence.services.generated.rp_persistence_services import ListRequest
 from rdf_persistence.persistence.services.list_request import PAGE
@@ -92,14 +95,15 @@ class _RequestScope:
         self._cache: dict[str, _Found | Exception] = {}
         self._origins: dict[str, TracebackType | None] = {}  # where each error was raised first
         self._lock = asyncio.Lock()
+        self.applied: dict[str | int, dict[str, str]] = {}  # what each mutation left, by its key
         self._roots = query_fields(list(kit.documents.aggregates.values()))
 
     def root(self, field: str, args: dict[str, Any]) -> Any:
         cls, is_page = self._roots[field]
         return self._page(cls, **args) if is_page else self._aggregate(cls, args["id"])
 
-    async def write(self, write: Write, args: dict[str, Any]) -> dict[str, Any]:
-        """One mutation, counted as a read before it writes; what it left is rendered, not read again.
+    async def write(self, write: Write, args: dict[str, Any], key: str | int) -> dict[str, Any]:
+        """The mutation at ``key``, counted as a read before it writes; what it left is rendered, not read again.
 
         Under the lock, so no read runs beside it; what was read before is forgotten, also when the
         write fails, since a failed commit may be stored.
@@ -113,7 +117,12 @@ class _RequestScope:
             finally:
                 self._cache.clear()
                 self._origins.clear()
-            return {ID: written} if isinstance(written, str) else await self._rendered(written)
+            if isinstance(written, str):
+                self.applied[key] = {ID: written}
+                return {ID: written}
+            found = await self._rendered(written)
+            self.applied[key] = {ID: found[ID], VERSION: found[VERSION_KEY]}
+            return found
 
     async def _rendered(self, written: Written) -> _Found:
         """What a write left stored, as a read of it answers: by its stored class (D-3)."""
@@ -216,7 +225,8 @@ def _resolve(source: Any, info: GraphQLResolveInfo[Any], **args: Any) -> Any:
     scope: _RequestScope = info.context
     if info.path.prev is None and source is None:  # a subscription's root has its event as source
         if info.parent_type is info.schema.mutation_type:
-            return scope.write(info.parent_type.fields[info.field_name].extensions[WRITE], args)
+            write = info.parent_type.fields[info.field_name].extensions[WRITE]
+            return scope.write(write, args, info.path.key)
         return scope.root(info.field_name, args)
     extensions = info.parent_type.fields[info.field_name].extensions
     value = source.get(extensions.get(JSON_KEY, info.field_name))
@@ -234,21 +244,6 @@ class Operation(NamedTuple):
     schema: GraphQLSchema
     document: DocumentNode
     request: GraphqlRequest
-
-
-def _bound_variables(
-    asked: OperationDefinitionNode | None, request: GraphqlRequest, settings: GraphqlSettings
-) -> None:
-    """A write setting lets the body be large for a mutation's document only (D-69)."""
-    if asked is None or asked.operation is OperationType.MUTATION:
-        return  # no operation found: graphql-core refuses it and reads nothing
-    if not (settings.allow_writes or settings.allow_deletes):
-        return  # the body is already bounded by ``max_query_bytes``
-    sent = json.dumps(request.variables, ensure_ascii=False, separators=(",", ":"))
-    if request.variables and len(sent.encode()) > settings.max_query_bytes:
-        raise PayloadTooLarge(
-            f"the variables of a query or subscription hold at most {settings.max_query_bytes} bytes"
-        )
 
 
 async def execute(
@@ -276,22 +271,21 @@ async def execute(
     if document is None or errors:
         return ExecutionResult(None, errors)
     asked = get_operation_ast(document, request.operationName)
-    _bound_variables(asked, request, settings)
-    if asked is not None and asked.operation is OperationType.SUBSCRIPTION:
-        # graphql-core would refuse them for each message; a query gets its refusal from its one run
-        values = get_variable_values(
-            schema, asked.variable_definitions or (), request.variables or {}, max_errors=50
-        )
-        if isinstance(values, list):
-            return ExecutionResult(None, values)
+    bound_variables(asked, request, settings)
+    kind = asked and asked.operation
+    if asked and (errors := refusals(schema, document, asked, request, kit.toolkit.limits)):
+        return ExecutionResult(None, errors)
+    if kind is OperationType.SUBSCRIPTION:
         return Operation(schema, document, request)
     async with kit.checked_session(caller, access) as session:
+        scope = _RequestScope(kit, caller, access, session, tenant)
         result = run_document(
             schema,
             document,
-            context_value=_RequestScope(kit, caller, access, session, tenant),
+            context_value=scope,
             variable_values=request.variables,
             operation_name=request.operationName,
             field_resolver=_resolve,
         )
-        return await result if isawaitable(result) else result
+        answer = await result if isawaitable(result) else result
+    return Mutated(answer, scope.applied) if kind is OperationType.MUTATION else answer

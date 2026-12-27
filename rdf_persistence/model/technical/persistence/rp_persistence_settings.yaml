@@ -3,8 +3,8 @@ name: rp_persistence_settings
 title: RDF persistence persistence settings module
 description: >-
   The size and count limits of the `persistence` theme: the most the toolkit takes in one message bus
-  run, one commit, one body and one restore manifest. Every slot defaults to the value the toolkit used
-  before it had settings. They are a package of their own, beside the served `persistence` services,
+  run, one commit, one body, one restore manifest and one listing. Every slot but `max_contains`, which
+  bounded nothing before, defaults to the value the toolkit used before it had settings. They are a package of their own, beside the served `persistence` services,
   so the HTTP service does not serve them (technical-models PD-6, DEC-5; thematic-structure PD-2).
 prefixes:
   rp: https://meaningfy.ws/ns/rdf-persistence#
@@ -20,13 +20,14 @@ annotations:
 classes:
   LimitSettings:
     title: Limit settings
-    description: The most the toolkit takes in one message bus run, one commit, one body and one restore manifest.
+    description: The most the toolkit takes in one message bus run, one commit, one body, one restore manifest and one listing.
     slots:
       - max_messages
       - max_roots
       - max_named_referrers
       - max_document_nodes
       - max_manifest_bytes
+      - max_contains
 
 slots:
   max_messages:
@@ -65,4 +66,11 @@ slots:
     range: integer
     required: true
     ifabsent: int(65536)
+    minimum_value: 1
+  max_contains:
+    title: Maximum contains texts
+    description: The most contains texts one listing takes, and one GraphQL query over all its pages (400 above it over HTTP).
+    range: integer
+    required: true
+    ifabsent: int(50)
     minimum_value: 1

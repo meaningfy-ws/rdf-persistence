@@ -4,11 +4,11 @@
 @prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
 @prefix sh: <http://www.w3.org/ns/shacl#> .
 rp:LimitSettings a sh:NodeShape ;
-	rdfs:comment "The most the toolkit takes in one message bus run, one commit, one body and one restore manifest." ;
+	rdfs:comment "The most the toolkit takes in one message bus run, one commit, one body, one restore manifest and one listing." ;
 	rdfs:label "Limit settings" ;
 	sh:closed true ;
 	sh:ignoredProperties _:c14n1 ;
-	sh:property _:c14n0 , _:c14n2 , _:c14n3 , _:c14n4 , _:c14n5 ;
+	sh:property _:c14n0 , _:c14n2 , _:c14n3 , _:c14n4 , _:c14n5 , _:c14n6 ;
 	sh:targetClass rp:LimitSettings .
 _:c14n0 sh:datatype xsd:integer ;
 	sh:defaultValue 10000 ;
@@ -33,6 +33,16 @@ _:c14n2 sh:datatype xsd:integer ;
 	sh:order 2 ;
 	sh:path rp:max_named_referrers .
 _:c14n3 sh:datatype xsd:integer ;
+	sh:defaultValue 50 ;
+	sh:description "The most contains texts one listing takes, and one GraphQL query over all its pages (400 above it over HTTP)." ;
+	sh:maxCount 1 ;
+	sh:minCount 1 ;
+	sh:minInclusive 1 ;
+	sh:name "Maximum contains texts" ;
+	sh:nodeKind sh:Literal ;
+	sh:order 5 ;
+	sh:path rp:max_contains .
+_:c14n4 sh:datatype xsd:integer ;
 	sh:defaultValue 500 ;
 	sh:description "The most aggregate roots one commit transaction holds (`CommitTooLarge` above it)." ;
 	sh:maxCount 1 ;
@@ -42,7 +52,7 @@ _:c14n3 sh:datatype xsd:integer ;
 	sh:nodeKind sh:Literal ;
 	sh:order 1 ;
 	sh:path rp:max_roots .
-_:c14n4 sh:datatype xsd:integer ;
+_:c14n5 sh:datatype xsd:integer ;
 	sh:defaultValue 100 ;
 	sh:description "The most commands one `handle` call of the message bus runs." ;
 	sh:maxCount 1 ;
@@ -52,7 +62,7 @@ _:c14n4 sh:datatype xsd:integer ;
 	sh:nodeKind sh:Literal ;
 	sh:order 0 ;
 	sh:path rp:max_messages .
-_:c14n5 sh:datatype xsd:integer ;
+_:c14n6 sh:datatype xsd:integer ;
 	sh:defaultValue 65536 ;
 	sh:description "The most bytes the manifest of a tenant dump may hold." ;
 	sh:maxCount 1 ;

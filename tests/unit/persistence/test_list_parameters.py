@@ -232,6 +232,14 @@ def test_more_than_fifty_distinct_values_of_one_parameter_is_a_bad_query_naming_
         http_list_request(params, expand)
 
 
+@pytest.mark.spec("rp-service-api", "A listing bounds its contains texts", "too many texts")
+def test_a_listing_takes_fifty_contains_texts_by_default_over_all_its_slots() -> None:
+    params = [*sent("label~", *["a"] * 25), *sent("isbn~", *["b"] * 25)]
+    assert len(http_list_request(params, expand).filters or []) == 50
+    with pytest.raises(BadQuery, match="at most 50 contains texts"):
+        http_list_request([*params, ("label~", "c")], expand)
+
+
 HELD = "A listing filters by the collections that hold its aggregates"
 SHELF = f"{BASE}shelf"
 

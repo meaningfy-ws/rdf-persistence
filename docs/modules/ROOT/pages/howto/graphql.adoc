@@ -718,7 +718,16 @@ Each slot of the `graphql` group is set in code or, with `settings_from_env`, fr
 included. 1 to 1048576.
 |`16384`
 |HTTP 413
+
+|`max_result_bytes`
+|The largest answer, or message of a subscription, in bytes; at least 1.
+|`10485760`
+|<<too-large>>
 |===
+
+One limit is in the `limits` group, because every listing has it: a query carries at most
+`limits.max_contains` `contains` texts (50 by default), counted over all its pages, repeats included.
+Past it the answer is `the query carries more than 50 contains texts`, and nothing is read.
 
 With `allow_writes` or `allow_deletes` on, the request body may be as large as one of the HTTP API,
 so a document it takes fits in the `variables` of a mutation. A query or a subscription may still
@@ -740,6 +749,36 @@ level, aliases and each use of a fragment included; above it the answer is
 `__typename`) are counted apart, at most 250; above it the answer is
 `the introspection selects more than 250 fields`. In both cases nothing runs.
 
+[#too-large]
+=== An answer that is too large
+
+An answer over `max_result_bytes` depends on what was asked:
+
+* *A query* is refused: HTTP 400 with a problem whose `detail` is `the answer passed 10485760 bytes`,
+  also over server-sent events. Ask for fewer fields or a smaller page.
+* *A mutation* cannot be refused any more, since it has been applied. The status is 200, and each
+  applied field keeps its object, with only the `id`, `version` and `__typename` you selected; every
+  other field is `null`. An error at that field has no `problem`. Its `extensions.applied` gives the
+  `id` and, but for a delete, the `version`, whether you selected them or not. Do not send the
+  mutation again: read the aggregate by its `id`. A refused mutation beside it is `null` with its
+  problem, as always.
+* *A message of a subscription* comes with its `id:`, `activities` as `null` and a 400 problem in
+  `errors`. The stream goes on. Read again what you follow, or select less.
+
+[source,json]
+----
+{
+  "data": {"createBook": {"id": "https://example.org/library/libraries/f047a8c5-.../books/a03b76e3-...", "label": null}},
+  "errors": [
+    {
+      "message": "the mutation is applied, but the answer passed 10485760 bytes: read the rest",
+      "path": ["createBook"],
+      "extensions": {"applied": {"id": "https://example.org/library/libraries/f047a8c5-.../books/a03b76e3-...", "version": "251e9d46-..."}}
+    }
+  ]
+}
+----
+
 [#errors]
 == 9. Where a refusal appears
 
@@ -756,18 +795,20 @@ after the query is checked.
 * 405: a `GET`.
 
 A subscription that passes these checks, but whose `Accept` does not name `text/event-stream`, is
-also an HTTP status: 406.
+also an HTTP status: 406. So is a query whose answer is too large, after it has run: 400
+(<<too-large>>).
 
 Over server-sent events the answers below come as the body of a `next` message (<<follow>>).
 
 *With status 200, `errors` and no `data`*, when the document is refused and nothing runs: a syntax
-error, an unknown field, argument or order, a value of the wrong type, a mutation whose setting is off, the depth and root field limits, `variables`
-that are not an object or do not fit the declared types, an `operationName` that picks no operation.
+error, an unknown field, argument or order, a value of the wrong type, a mutation whose setting is off, the depth, root field and
+`contains` limits, `variables` that are not an object or do not fit the declared types, an `operationName` that picks no operation.
 These carry GraphQL's `message`, with `locations` where it has one.
 
 *With status 200, `errors` beside `data`*, when one field fails. The field is `null` and the rest of
 the answer stays. The error has `path`, `message` (the problem's title) and `extensions.problem`, the
-problem the HTTP API would answer, with its `status`:
+problem the HTTP API would answer, with its `status` (but for a mutation that was applied,
+<<too-large>>):
 
 [cols="3,1",options="header"]
 |===

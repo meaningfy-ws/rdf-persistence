@@ -13,7 +13,6 @@ from http import HTTPMethod
 from typing import TYPE_CHECKING, Any
 
 from fastapi import APIRouter, Depends, Request, Response
-from fastapi.responses import JSONResponse
 
 from rdf_persistence.access.adapters.generated.callers.rp_access_callers import VerifiedCaller
 from rdf_persistence.api.entrypoints.generated.rp_api_entrypoints import GraphqlRequest
@@ -26,6 +25,7 @@ from rdf_persistence.collaboration.services.referrer_naming import located
 from rdf_persistence.core.adapters.generated.rp_core_adapters import LogContext
 from rdf_persistence.core.adapters.telemetry import error_type, log_extra
 from rdf_persistence.core.domain.exceptions import NotAcceptable, PayloadTooLarge
+from rdf_persistence.core.domain.media import JSON
 from rdf_persistence.persistence.services.session_scope import utc_now
 
 if TYPE_CHECKING:  # the library is an extra: its names are read by the type checker only
@@ -103,6 +103,7 @@ def add_graphql_route(
         import graphql  # noqa: F401 -- imported only to check the extra is installed
     except ImportError as error:
         raise ImportError(MISSING_GRAPHQL) from error
+    from rdf_persistence.api.entrypoints.graphql_bounds import written
     from rdf_persistence.api.entrypoints.graphql_calls import Operation, execute
     from rdf_persistence.api.entrypoints.graphql_schema import build_schema
     from rdf_persistence.api.entrypoints.graphql_sse import (
@@ -130,9 +131,11 @@ def add_graphql_route(
                 raise NotAcceptable(f"a subscription is answered as {SSE}")
             resumed = request.headers.get(LAST_EVENT_ID)
             return await events.subscription(caller, t, result, resumed)
+        # before a stream starts, so that too large an answer is refused with the same status
+        text = written(result, _body(kit, result), schema.type_map, settings.max_result_bytes)
         if accepts_events(accept):
-            return events.single(result)
-        return JSONResponse(_body(kit, result), headers={"Cache-Control": "no-store"})
+            return events.single(text)
+        return Response(text, media_type=JSON, headers={"Cache-Control": "no-store"})
 
     router.add_api_route(
         f"/{kit.settings.tenant_segment}/{{t}}/{GRAPHQL_ROUTE}",

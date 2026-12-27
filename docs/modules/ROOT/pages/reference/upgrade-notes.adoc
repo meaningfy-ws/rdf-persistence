@@ -171,6 +171,16 @@ Such a caller can also read the schema by introspection.
 *One GraphQL request reads up to 1000 aggregates by default, no longer 200.* To keep the old limit,
 set `graphql.max_aggregates` to 200.
 
+*A listing takes at most 50 contains texts.* An HTTP listing with more `<slot>~=` parameters, counted
+over all its slots and with repeats, now answers 400 `bad-query`; until now any number was taken. The
+MCP tool `list_aggregates` refuses the same. A GraphQL query is refused when all its pages together
+carry more than 50 `contains` texts. If a client of yours sends more, set `limits.max_contains`
+(`RP_LIMITS__MAX_CONTAINS`) to what it needs.
+
+*A GraphQL answer holds at most 10 MiB.* A larger one is refused with 400; a mutation that was applied
+is still answered as applied (xref:howto/graphql.adoc#too-large[An answer that is too large]). To
+allow more, set `graphql.max_result_bytes`.
+
 *The conformance suites ask more of an adapter of your own.* If you run `store_conformance` or
 `file_store_conformance` on your adapter, five new cases check `query_within`, `write_from` and
 `read_into`. A case that fails shows a promise of the port your adapter does not keep: fix the

@@ -229,6 +229,7 @@ def pair(name: str, value: str) -> dict[str, str]:
         {"query": [pair("nope", "x")]},
         {"limit": 51},
         {"class_name": "Nope"},
+        {"query": [pair("label~", "u")] * 51},
     ],
     ids=[
         "fields",
@@ -238,6 +239,7 @@ def pair(name: str, value: str) -> dict[str, str]:
         "unknown slot",
         "over max_page",
         "unserved class",
+        "over max_contains",
     ],
 )
 async def test_a_listing_the_tool_does_not_take_is_a_bad_query_tool_error(

@@ -94,6 +94,9 @@
       "max_query_bytes": {
          "@id": "max_query_bytes"
       },
+      "max_result_bytes": {
+         "@id": "max_result_bytes"
+      },
       "max_root_fields": {
          "@id": "max_root_fields"
       },
@@ -125,6 +128,9 @@
       },
       "max_attempts": {
          "@id": "max_attempts"
+      },
+      "max_contains": {
+         "@id": "max_contains"
       },
       "max_document_nodes": {
          "@id": "max_document_nodes"
@@ -238,9 +244,6 @@
       },
       "max_graphs": {
          "@id": "max_graphs"
-      },
-      "max_result_bytes": {
-         "@id": "max_result_bytes"
       },
       "timeout_seconds": {
          "@id": "timeout_seconds"
