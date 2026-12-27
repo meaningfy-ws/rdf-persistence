@@ -35,10 +35,10 @@ def main(argv: Sequence[str] | None = None) -> int:
         )
     try:
         from graphql import print_schema
-
-        from rdf_persistence.api.entrypoints.graphql_schema import build_schema
     except ImportError:
         return _fail(MISSING_GRAPHQL)
+    from rdf_persistence.api.entrypoints.graphql_schema import build_schema
+
     try:
         schema = build_schema(kit)
     except ValueError as error:

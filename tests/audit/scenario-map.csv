@@ -3234,7 +3234,7 @@ tests/unit/api/test_graphql_calls.py::test_a_hostile_document_is_refused_before_
 tests/unit/api/test_graphql_calls.py::test_a_page_answers_each_item_as_its_own_class,scenario,rp-graphql-surface,A parent class is served with each item's own fields,a page of mixed classes,high,marker
 tests/unit/api/test_graphql_calls.py::test_a_page_filters_by_a_bound_term_and_pages_as_rest_s_listing,requirement,rp-graphql-surface,A GraphQL endpoint serves the schema's aggregates,,high,marker
 tests/unit/api/test_graphql_calls.py::test_a_page_item_s_version_is_its_document_s_though_written_since,scenario,rp-graphql-surface,A GraphQL endpoint serves the schema's aggregates,an item written under its page,high,marker
-tests/unit/api/test_graphql_calls.py::test_a_page_leaves_out_an_item_deleted_before_its_version_is_read,requirement,rp-graphql-surface,A GraphQL endpoint serves the schema's aggregates,,high,marker
+tests/unit/api/test_graphql_calls.py::test_a_page_leaves_out_an_item_deleted_before_its_version_is_read,scenario,rp-graphql-surface,A GraphQL endpoint serves the schema's aggregates,an item deleted under its page,high,marker
 tests/unit/api/test_graphql_calls.py::test_a_page_rest_refuses_is_null_with_rest_s_problem,scenario,rp-graphql-surface,A GraphQL endpoint serves the schema's aggregates,a condition the listing refuses,high,marker
 tests/unit/api/test_graphql_calls.py::test_a_page_the_listing_would_not_give_is_a_bad_query,requirement,rp-graphql-surface,GraphQL bounds what a request costs,,high,marker
 tests/unit/api/test_graphql_calls.py::test_a_part_answers_as_its_own_class,scenario,rp-graphql-surface,A parent class is served with each item's own fields,owned parts of two classes,high,marker
@@ -3334,6 +3334,7 @@ tests/unit/api/test_graphql_route.py::test_the_route_is_not_in_the_openapi_docum
 tests/unit/api/test_graphql_route.py::test_the_surface_off_has_no_route,requirement,rp-graphql-surface,A GraphQL endpoint serves the schema's aggregates,,high,marker
 tests/unit/api/test_graphql_route.py::test_variables_may_be_large_only_with_a_write_setting_on,requirement,rp-graphql-surface,A GraphQL endpoint serves the schema's aggregates,,high,marker
 tests/unit/api/test_graphql_route.py::test_who_may_read_nothing_gets_the_tenant_s_refusal,requirement,rp-graphql-surface,GraphQL reads pass the same access check as the HTTP API,,high,marker
+tests/unit/api/test_graphql_route.py::test_with_writes_on_only_a_mutation_may_have_large_variables,requirement,rp-graphql-surface,A GraphQL endpoint serves the schema's aggregates,,high,marker
 tests/unit/api/test_graphql_route.py::test_with_writes_on_the_query_text_is_still_bounded_in_bytes,requirement,rp-graphql-surface,A GraphQL endpoint serves the schema's aggregates,,high,marker
 tests/unit/api/test_graphql_schema.py::test_a_class_named_like_an_interface_stops_the_build,scenario,rp-graphql-surface,The model can state a GraphQL name,a clash stops the start-up,high,marker
 tests/unit/api/test_graphql_schema.py::test_a_concrete_parent_class_is_an_object_and_an_interface,requirement,rp-graphql-surface,A parent class is served with each item's own fields,,high,marker

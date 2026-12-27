@@ -213,15 +213,43 @@ WRITES = pytest.param({"allow_writes": True}, id="writes")
 async def test_variables_may_be_large_only_with_a_write_setting_on(
     served: Served, status: int
 ) -> None:
-    query = "query($i: ID!) { book(id: $i) { label } }"
-    variables = {"i": served.scene.book_iri, "unused": "x" * 100_000}
+    variables: dict[str, str] = {"unused": "x" * 100_000}
+    if served.scene.service.kit.toolkit.graphql.allow_deletes:
+        book = served.scene.book_iri
+        url = f"{served.scene.tenant}/books/{book.rsplit('/', 1)[1]}"
+        etag = (await served.http.get(url, headers=served.headers())).headers["etag"]
+        query = "mutation($i: ID!, $v: String!) { deleteBook(id: $i, version: $v) { id } }"
+        variables |= {"i": book, "v": etag.strip('"')}
+        data = {"deleteBook": {"id": book}}
+    else:
+        query = 'mutation { createAuthor(input: {label: "A", description: "d"}) { label } }'
+        data = {"createAuthor": {"label": "A"}}
     response = await served.http.post(
         served.path, json={"query": query, "variables": variables}, headers=served.headers()
     )
     if status == 200:
-        assert response.json() == {"data": {"book": {"label": "Dune"}}}, response.text
+        assert response.json() == {"data": data}, response.text
     else:
         assert_problem(response, status, "payload-too-large")
+
+
+@pytest.mark.parametrize("served", [WRITES], indirect=True)
+@pytest.mark.parametrize(
+    ("query", "accept"),
+    [
+        pytest.param("{ __typename }", JSON, id="query"),
+        pytest.param("subscription { activities { id } }", "text/event-stream", id="subscription"),
+    ],
+)
+async def test_with_writes_on_only_a_mutation_may_have_large_variables(
+    served: Served, query: str, accept: str
+) -> None:
+    response = await served.http.post(
+        served.path,
+        json={"query": query, "variables": {"unused": "x" * 100_000}},
+        headers=served.headers(Accept=accept),
+    )
+    assert_problem(response, 413, "payload-too-large")
 
 
 @pytest.mark.parametrize("served", [WRITES], indirect=True)

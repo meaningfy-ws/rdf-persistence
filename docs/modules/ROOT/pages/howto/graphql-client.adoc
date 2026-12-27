@@ -260,4 +260,4 @@ your code that no longer fits.
 Commit `web/schema.graphql`, and keep `web/node_modules/` out of git. In CI, install the project and
 generate its code first (the tutorial's `.gitignore` leaves generated code out of git), print the
 schema again and run `git diff --exit-code web/schema.graphql`, which fails when the committed file
-is out of date.
+is out of date. Commit `web/package-lock.json` too, and install with `npm ci` in CI.
