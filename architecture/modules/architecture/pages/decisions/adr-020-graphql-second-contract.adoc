@@ -8,7 +8,7 @@ REST half of that record stands. The change `graphql-read-write` builds this con
 complete when that change is archived. What the endpoint serves today is in
 xref:ROOT:howto/graphql.adoc[Read aggregates over GraphQL]. Widened by
 xref:decisions/adr-021-graphql-contract-scope.adoc[ADR-021]: the contract also covers what hangs on an
-aggregate, and nine things stay on REST alone.
+aggregate, and nine things stay on REST, not GraphQL.
 
 == Context
 

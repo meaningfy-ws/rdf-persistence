@@ -102,7 +102,7 @@ A record names the earlier decision it supersedes, narrows or widens.
 |Accepted (owner, 2026-12-25)
 
 |xref:decisions/adr-021-graphql-contract-scope.adoc[ADR-021]
-|The GraphQL contract covers aggregates and what hangs on them; nine things stay on REST alone; one JSON-LD context, no GraphQL-LD. Widens ADR-020.
+|The GraphQL contract covers aggregates and what hangs on them; nine things stay on REST, not GraphQL; one JSON-LD context, no GraphQL-LD. Widens ADR-020.
 |Accepted (owner, 2026-12-27)
 |===
 

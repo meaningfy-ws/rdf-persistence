@@ -172,9 +172,9 @@ edits a file adds its line, full path and all, to `evidence/decisions-log.md` un
 
 | Place | New text |
 |---|---|
-| ADR-020, a new last sentence of the status paragraph (after `…[Read aggregates over GraphQL].`) | `Widened by <ADR-021>: the contract also covers what hangs on an aggregate, and nine things stay on REST alone.` |
+| ADR-020, a new last sentence of the status paragraph (after `…[Read aggregates over GraphQL].`) | `Widened by <ADR-021>: the contract also covers what hangs on an aggregate, and nine things stay on REST, not GraphQL.` |
 | `PAG/decisions/index.adoc`, the ADR-020 row, second cell | `GraphQL is a full API for aggregates beside REST, of equal standing, off by default. Narrows ADR-006 and D-1; widened by <ADR-021>.` |
-| `PAG/decisions/index.adoc`, new last row | `<ADR-021>`; `The GraphQL contract covers aggregates and what hangs on them; nine things stay on REST alone; one JSON-LD context, no GraphQL-LD. Widens ADR-020.`; `Accepted (owner, 2026-12-27)` |
+| `PAG/decisions/index.adoc`, new last row | `<ADR-021>`; `The GraphQL contract covers aggregates and what hangs on them; nine things stay on REST, not GraphQL; one JSON-LD context, no GraphQL-LD. Widens ADR-020.`; `Accepted (owner, 2026-12-27)` |
 | `DOC/nav.adoc`, after the ADR-020 line | `** xref:architecture:decisions/adr-021-graphql-contract-scope.adoc[ADR-021: The GraphQL contract covers aggregates and what hangs on them]` |
 | `DOC/pages/questions.adoc`, a new question after "Is GraphQL a backup of the REST API?" | `*What does GraphQL leave to REST?*::` `By decision, nine things: file bytes, the dump and the restore of a tenant, the RDF representations, the streamed listing, the public model documents, listing and creating tenants, the whole replace of a document, tenant administration and the atomic batch. See <ADR-021>; what the endpoint serves today is in <Read aggregates over GraphQL>.` |
 
