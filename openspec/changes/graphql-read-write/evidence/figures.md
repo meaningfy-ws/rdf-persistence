@@ -47,3 +47,16 @@ as above, with `allow_writes` and `allow_deletes` on; with both off the schema i
 
 Under both limits of RISK-4: at most 12.0 ms of 2 s, and 0.24 MB of 5 MB, 1.32 times the answer of a
 schema without the mutations.
+
+## Stage 4, the final schema
+
+Commit `b11b494f7`, 2026-12-27, all four stages in; RISK-4. Same model and machine. The introspection
+query was run on the built schema and its answer written as compact JSON, not posted to the route.
+Three runs each; the load average was about 7.
+
+| Writes and deletes | `build_schema` (ms) | Introspection answer (bytes) | Types in the schema |
+|---|---|---|---|
+| off | 8.0 to 8.1 | 183,175 | 134 |
+| on | 11.8 to 12.2 | 239,833 | 180 |
+
+Under both limits of RISK-4: at most 12.2 ms of 2 s, and 0.24 MB of 5 MB.
