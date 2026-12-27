@@ -627,6 +627,8 @@ check-layout: quality-tools ## Check banned file names (ls-lint) and required fi
 check-makefile: quality-tools ## Check Makefile hygiene and required targets (checkmake)
 	@ echo -e "$(BUILD_PRINT)$(ICON_PROGRESS) Checking the Makefile$(END_BUILD_PRINT)"
 	@ $(CHECKMAKE) --config "$(QUALITY_DIR)/checkmake/python-project.ini" Makefile
+	@ twice=$$(LC_ALL=C $(MAKE) -n help 2>&1 >/dev/null | { grep "overriding" || true; }); \
+	    [ -z "$$twice" ] || { echo "$(ICON_ERROR) a target is defined twice:"; echo "$$twice"; exit 1; }
 	@ echo -e "$(BUILD_PRINT)$(ICON_DONE) Makefile checks passed$(END_BUILD_PRINT)"
 
 #-----------------------------------------------------------------------------

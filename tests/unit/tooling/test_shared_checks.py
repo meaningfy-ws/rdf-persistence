@@ -131,6 +131,37 @@ def test_an_enforced_check_removed_from_the_gate(
     assert named in result.stdout, f"the finding does not name {removed}"
 
 
+@pytest.mark.spec(none="tooling")
+@pytest.mark.parametrize(
+    ("added", "code"),
+    [
+        ("", 0),
+        ("\ncheck-makefile: export SOME_SETTING = 1\n", 0),
+        ("\nlint:\n\t@ true\n", 2),
+    ],
+    ids=["as-written", "a-target-specific-variable", "a-target-defined-twice"],
+)
+def test_a_makefile_that_defines_a_target_twice_fails(
+    tmp_path: Path, added: str, code: int
+) -> None:
+    shutil.copy(ROOT / "test-targets.mk", tmp_path)
+    (tmp_path / "Makefile").write_text((ROOT / "Makefile").read_text() + added)
+    env = {k: v for k, v in os.environ.items() if not k.startswith("MAKE")}
+    env |= {"UV_NO_SYNC": "1", "UV_OFFLINE": "1"}
+
+    # checkmake is a download, so it is left out: only the repository's own step is under test.
+    result = subprocess.run(
+        ["make", "-o", "quality-tools", "CHECKMAKE=true", "check-makefile"],
+        cwd=tmp_path,
+        env=env,
+        capture_output=True,
+        text=True,
+    )
+
+    assert result.returncode == code, result.stdout + result.stderr
+    assert ("for target 'lint'" in result.stdout) == bool(code), "the finding names the target"
+
+
 @pytest.mark.spec("rp-developer-checks", "CI runs the record checks", "the artefacts job")
 def test_the_artefacts_job_checks_against_the_base_branch_with_the_full_history() -> None:
     workflow = yaml.safe_load((ROOT / ".github/workflows/ci.yaml").read_text(encoding="utf-8"))

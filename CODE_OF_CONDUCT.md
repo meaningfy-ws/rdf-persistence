@@ -37,7 +37,7 @@ representing the project or its community.
 ## Enforcement
 
 Instances of abusive, harassing, or otherwise unacceptable behaviour may be reported to the project
-team at **<conduct@meaningfy-ws>**. All complaints will be reviewed and investigated promptly and
+team at **<hi@meaningfy.ws>**. All complaints will be reviewed and investigated promptly and
 fairly. Maintainers are obligated to respect the privacy and security of the reporter.
 
 ## Attribution
