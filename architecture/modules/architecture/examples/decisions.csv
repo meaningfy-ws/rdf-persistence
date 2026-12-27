@@ -19,4 +19,4 @@ ADR-0017,LinkML is the single source of specification,present,,Eugeniu Costetchi
 ADR-0018,The metamodel revision of 2026-11-05,present,,Eugeniu Costetchi,2026-12-25,reviewed,Read by the owner on the architecture page,L2,decisions/adr-018-metamodel-revision.adoc,
 ADR-0019,"What is, or can be, RDF is stored as data",present,,Eugeniu Costetchi,2026-12-25,reviewed,Read by the owner on the architecture page,L1,decisions/adr-019-rdf-is-data.adoc,
 ADR-0020,GraphQL is a full API beside REST,present,graphql-read-write,Eugeniu Costetchi,2026-12-26,reviewed,Read by the owner on the architecture page,L2,decisions/adr-020-graphql-second-contract.adoc,
-ADR-0021,The GraphQL contract covers aggregates and what hangs on them,draft,graphql-rest-coverage,,,reviewed,Read by the owner on the architecture page,L2,decisions/adr-021-graphql-contract-scope.adoc,
+ADR-0021,The GraphQL contract covers aggregates and what hangs on them,planned,graphql-rest-coverage,Eugeniu Costetchi,2026-12-27,reviewed,Read by the owner on the architecture page,L2,decisions/adr-021-graphql-contract-scope.adoc,
