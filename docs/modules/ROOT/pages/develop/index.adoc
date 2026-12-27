@@ -1,7 +1,7 @@
 = Working on the library
 :description: How to change rdf-persistence itself: the package layout, the Make targets, hand-written types, container tests, how long the checks take, releases and what to run before a PR.
 :page-quadrant: reference
-:page-checked: 2026-12-25
+:page-checked: 2026-12-27
 
 This page is for developers changing rdf-persistence itself. To set up a machine (uv, pre-commit,
 Docker), follow `INSTALL.md` at the repository root. Changing the generator or the toolkit's own
@@ -126,7 +126,7 @@ xref:develop/testing.adoc#slow[the testing checklist].
 |`make check-all` |Run it before every PR. First its prerequisites, and make stops at the first that fails: `check-map`, `check-example`, `test-client`, `test-ui`, `check-version`, `check-guards`, `check-style`, `check-spec-docs`, `check-freshness`, `typecheck-generated`, `typecheck-ts`, `typecheck-openapi-ts`, `typecheck-client` and `typecheck-web`. Then the `CHECKS` list of the `Makefile` runs with `-k`, so every failing check is reported: `lint`, `check-bindings`, `check-profile`, `check-architecture`, `check-specs`, `check-records`, `check-integrity`, `check-fit`, `check-models`, `check-layout`, `check-makefile`, `check-features`, `validate-spine`, `typecheck`, `check-semgrep` and `test` (the generator, feature and unit lanes, shortest first). `check-port-contracts` is not in it (switched off in `quality-profile.toml`). Each of those three lanes stops after 5 failed tests (`MAXFAIL=<n>` changes it; a lane run alone has no limit). The shared rules are fetched into the git-ignored `.quality/` at the pin `QUALITY_VERSION`, so the first run needs the network
 |`make check-records` |Check the record tables and the read-back of the architecture page
 |`make check-semgrep` |Run the shared Semgrep rules: they fail on the packages and the test control tools, and only report on the tests
-|`make check-integrity` |Compare with `BASE` (default `develop`): a weakened test, scenario, contract or gate, or a changed `architecture/` file, needs a line with a decision id and the full path, in a commit message or an open change's `design.md` or `evidence/decisions-log.md`
+|`make check-integrity` |Compare with `BASE` (default `origin/develop`, or `develop` where there is no remote one): a weakened test, scenario, contract or gate, or a changed `architecture/` file, needs a line with a decision id and the full path, in a commit message or an open change's `design.md` or `evidence/decisions-log.md`
 |`make check-profile` |Check that the checks `quality-profile.toml` enforces are in `CHECKS` and that the minimum settings hold
 |`make check-artefacts` |Run the checks of `CHECKS` that the artefact registry (`artefacts.csv`) cites
 |`make check-setup` |Report, on demand, where the repository drifts from the current skillery scaffold; never a gate
