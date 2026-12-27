@@ -26,7 +26,7 @@ the delivery stops and the lead asks the owner.
   Keep: everything else on ADR-020 (INV-2); the present DR-9 row; the building-block table.
   Done when: `make check-records`, `make check-docs` and `make check-integrity` pass; INV-1, INV-2
   and INV-3 hold.
-- [ ] 1.3 The owner reads the page and records it · D-1 · D-6 · DEC-4
+- [x] 1.3 The owner reads the page and records it · D-1 · D-6 · DEC-4
   Files: `REC/decisions.csv`, `REC/drivers.csv`, `openspec/architecture-read-back.txt`
   Steps:
   1. The lead has tasks 1.1 and 1.2 reviewed and the findings fixed, then builds the site with
@@ -47,7 +47,7 @@ the delivery stops and the lead asks the owner.
 
 ## Roadmap
 
-- [x] 1.1 · [x] 1.2 · [ ] 1.3
+- [x] 1.1 · [x] 1.2 · [x] 1.3
 
 ## Verification
 
