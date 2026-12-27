@@ -17,6 +17,7 @@ from graphql import (
     ExecutionResult,
     GraphQLResolveInfo,
     GraphQLSchema,
+    OperationDefinitionNode,
     OperationType,
     get_operation_ast,
 )
@@ -33,6 +34,7 @@ from rdf_persistence.api.entrypoints.generated.rp_api_entrypoints import (
     AggregateRead,
     GraphqlRequest,
 )
+from rdf_persistence.api.entrypoints.generated.settings.rp_api_settings import GraphqlSettings
 from rdf_persistence.api.entrypoints.graphql_bounds import checked_document
 from rdf_persistence.api.entrypoints.graphql_mutations import WRITE, Write
 from rdf_persistence.api.entrypoints.graphql_names import (
@@ -52,7 +54,7 @@ from rdf_persistence.api.entrypoints.surface_reads import (
     read_many_in,
 )
 from rdf_persistence.api.entrypoints.surface_writes import Written
-from rdf_persistence.core.domain.exceptions import NotFound, QueryRefused
+from rdf_persistence.core.domain.exceptions import NotFound, PayloadTooLarge, QueryRefused
 from rdf_persistence.core.domain.media import JSON
 from rdf_persistence.persistence.services.generated.rp_persistence_services import ListRequest
 from rdf_persistence.persistence.services.list_request import PAGE
@@ -234,6 +236,21 @@ class Operation(NamedTuple):
     request: GraphqlRequest
 
 
+def _bound_variables(
+    asked: OperationDefinitionNode | None, request: GraphqlRequest, settings: GraphqlSettings
+) -> None:
+    """A write setting lets the body be large for a mutation's document only (D-69)."""
+    if asked is None or asked.operation is OperationType.MUTATION:
+        return  # no operation found: graphql-core refuses it and reads nothing
+    if not (settings.allow_writes or settings.allow_deletes):
+        return  # the body is already bounded by ``max_query_bytes``
+    sent = json.dumps(request.variables, ensure_ascii=False, separators=(",", ":"))
+    if request.variables and len(sent.encode()) > settings.max_query_bytes:
+        raise PayloadTooLarge(
+            f"the variables of a query or subscription hold at most {settings.max_query_bytes} bytes"
+        )
+
+
 async def execute(
     kit: ServiceKit,
     schema: GraphQLSchema,
@@ -250,12 +267,16 @@ async def execute(
     Raises:
         NotFound: The tenant is not visible to the caller.
         Forbidden: The caller, or its agent, may read nothing in the tenant.
+        PayloadTooLarge: With a write setting on, a query or a subscription has more than
+            ``max_query_bytes`` of ``variables``.
     """
     access = await kit.gate.entry(caller, tenant)
-    document, errors = checked_document(schema, request, kit.toolkit.graphql)
+    settings = kit.toolkit.graphql
+    document, errors = checked_document(schema, request, settings)
     if document is None or errors:
         return ExecutionResult(None, errors)
     asked = get_operation_ast(document, request.operationName)
+    _bound_variables(asked, request, settings)
     if asked is not None and asked.operation is OperationType.SUBSCRIPTION:
         # graphql-core would refuse them for each message; a query gets its refusal from its one run
         values = get_variable_values(

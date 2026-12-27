@@ -25,6 +25,8 @@ class Write:
     problem: str = ""
     setup: str = ""
     closed: tuple[str, ...] = ()
+    comment: str = ""  # of a move
+    served: str = ""  # the parent class through whose path REST takes a class without one
 
     @property
     def verb(self) -> str:
@@ -33,6 +35,10 @@ class Write:
     @property
     def kind(self) -> str:
         return self.field.removeprefix(self.verb)
+
+    @property
+    def collection(self) -> str:
+        return f"{(self.served or self.kind).lower()}s"
 
 
 def text_of(label: str, **more: Any) -> dict[str, Any]:
@@ -80,6 +86,12 @@ WRITTEN = {
     "a move of a book to its next state": _MOVE,
     "a delete of a book": _DELETE,
     "a replace of that book": Write("updateBook", "ulysses", _SMALL, closed=_CLOSED),
+    "a create of a special issue, through its parent class": Write(
+        "createSpecialIssue", body=text_of("Second issue", theme="Moss"), served="Magazine"
+    ),
+    "a move of a book back, with its comment": replace(
+        _MOVE, to="draft", setup="in_review", comment="Not yet."
+    ),
 }
 REFUSED_WRITES = {
     "a create that breaks a shape": replace(_CREATE, problem="invalid-body", body=_BROKEN),
@@ -100,5 +112,27 @@ REFUSED_WRITES = {
     ),
     "a create of a book, by one who may not read the tenant": replace(
         _CREATE, problem="not-found", body=_SMALL
+    ),
+    "a create of a book with the ISBN of another": replace(
+        _CREATE, problem="key-conflict", body=text_of("Twin", isbn="2")
+    ),
+    "a move to a state no edge leads to": replace(_MOVE, problem="conflict", to="accepted"),
+    "a replace that changes the workflow state": replace(
+        _REPLACE, problem="forbidden", body=text_of("Moved", workflow_status="review:accepted")
+    ),
+    "a replace that names an assignee": replace(
+        _REPLACE, problem="forbidden", body=text_of("Given", assigned_to="urn:x:someone")
+    ),
+    "a replace that names a part that is not stored": replace(
+        _REPLACE,
+        problem="invalid-body",
+        body=text_of("Parted", chapters=[{"id": "urn:x:no-part", "number": 3}]),
+    ),
+    "a delete of another book": replace(
+        _DELETE, target="emma", problem="not-found", closed=_CLOSED
+    ),
+    "a move of another book": replace(_MOVE, target="emma", problem="not-found"),
+    "a replace that names a closed slot": Write(
+        "updateBook", "ulysses", {**_SMALL, "published": "2000-01-01"}, problem="forbidden"
     ),
 }

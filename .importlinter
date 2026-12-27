@@ -888,6 +888,7 @@ forbidden_modules =
     graphql
 ignore_imports =
     rdf_persistence.api.entrypoints.graphql_bounds -> graphql
+    rdf_persistence.api.entrypoints.graphql_dump -> graphql
     rdf_persistence.api.entrypoints.graphql_types -> graphql
     rdf_persistence.api.entrypoints.graphql_inputs -> graphql
     rdf_persistence.api.entrypoints.graphql_mutations -> graphql
@@ -908,6 +909,7 @@ source_modules =
     rdf_persistence.api.entrypoints.surface_reads
     rdf_persistence.api.entrypoints.surface_writes
     rdf_persistence.api.entrypoints.graphql_bounds
+    rdf_persistence.api.entrypoints.graphql_dump
     rdf_persistence.api.entrypoints.graphql_names
     rdf_persistence.api.entrypoints.graphql_types
     rdf_persistence.api.entrypoints.graphql_inputs

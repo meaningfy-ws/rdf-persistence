@@ -300,7 +300,11 @@ async def test_references_of_a_page_are_read_together() -> None:  # 1251
         assert sent[0] == sent[1], f"as many queries for 6 references as for 2: {sent}"
 
 
-@pytest.mark.spec("rp-graphql-surface", "A GraphQL endpoint serves the schema's aggregates")
+@pytest.mark.spec(
+    "rp-graphql-surface",
+    "A GraphQL endpoint serves the schema's aggregates",
+    "an item deleted under its page",
+)
 async def test_a_page_leaves_out_an_item_deleted_before_its_version_is_read(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:  # INV-3

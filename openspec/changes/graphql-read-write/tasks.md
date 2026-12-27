@@ -366,7 +366,7 @@ the release, the stage's entry under "Unreleased" of `CHANGELOG.md`, the PR.
 
 ## 4. Stage 4: a published contract. Releases `rp-graphql-schema` and the client how-to
 
-- [ ] 4.1 **`rp-graphql-schema`** · D-16 · DEC-8 · small 60
+- [x] 4.1 **`rp-graphql-schema`** · D-16 · DEC-8 · small 60
   - Files: `E/graphql_dump.py` (new), `pyproject.toml` (`[project.scripts]`).
   - Steps: unit tests in `U/test_graphql_dump.py` (new), in the form of `U/test_openapi_dump.py`: the
     printed file builds with `build_schema` of graphql-core and equals the served schema's print; with
@@ -374,7 +374,7 @@ the release, the stage's entry under "Unreleased" of `CHANGELOG.md`, the PR.
     and a bad target exits 2.
   - Reuses: `_target` and the shape of `E/openapi_dump.py`.
   - Done when: those pass.
-- [ ] 4.2 **Generate a typed client, the how-to** · D-17 · DEC-8
+- [x] 4.2 **Generate a typed client, the how-to** · D-17 · DEC-8
   - Files: `D/howto/graphql-client.adoc` (new), `docs/modules/ROOT/nav.adoc`, `D/questions.adoc`;
     `docs/pages-owed.toml` if `make check-docs` asks for it.
   - Steps: print the schema of the tutorial's service (`examples/toy-library/app.py`, page
@@ -382,7 +382,7 @@ the release, the stage's entry under "Unreleased" of `CHANGELOG.md`, the PR.
     versions and a scalar map for `BigInt` and `LangString`, three operations, `tsc --noEmit`.
     Unit test: each operation of the page is valid against the printed schema. A cold reader runs it.
   - Done when: the page works as written, by the reader's transcript in `evidence/`.
-- [ ] 4.3 **The table whole (tester)** · D-18 · after 4.1
+- [x] 4.3 **The table whole (tester)** · D-18 · after 4.1
   - Files: `tests/feature/graphql_parity.feature`.
   - Steps: compare its rows with the success measure of `proposal.md`: read one; each condition, sort
     and cursor; create; replace; delete; move; follow changes. Add what is missing.

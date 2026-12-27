@@ -63,6 +63,7 @@ Feature: GraphQL does what the HTTP API does
       | a reader                               | the second and third of the books by title              |
       | a reader                               | every page of the books, two at a time, by cursor       |
       | a reader                               | every page of the books by title, last first, by cursor |
+      | a reader                               | the magazines by their theme, last first                |
 
     Examples: what the caller may not read is left out
       | caller                                 | read                                                       |
@@ -138,6 +139,8 @@ Feature: GraphQL does what the HTTP API does
       | a librarian                            | a move of a book to its next state          |
       | a librarian                            | a delete of a book                          |
       | a caller with a right on one book only | a replace of that book                      |
+      | a librarian                            | a create of a special issue, through its parent class |
+      | a librarian                            | a move of a book back, with its comment     |
 
   Scenario Outline: the same refused writes
     When <caller> tries <write> on both surfaces
@@ -164,6 +167,21 @@ Feature: GraphQL does what the HTTP API does
       | a reader                               | a delete of a book        |
       | a caller with a right on one book only | a replace of another book |
       | a caller with a right on one book only | a create of a book, by one who may not read the tenant |
+      | a caller with a right on one book only | a delete of another book  |
+      | a caller with a right on one book only | a move of another book    |
+      | a caller with a right on one book only | a replace that names a closed slot |
+
+    Examples: a value or an act the model does not take
+      | caller      | write                                          |
+      | a librarian | a create of a book with the ISBN of another    |
+      | a librarian | a move to a state no edge leads to             |
+      | a librarian | a replace that changes the workflow state      |
+      | a librarian | a replace that names an assignee               |
+      | a librarian | a replace that names a part that is not stored |
+
+  Scenario: the same refused follow
+    When a caller with a right on one book only tries to follow both surfaces
+    Then both refuse to open the stream with the same problem
 
   Scenario Outline: the same changes followed
     When <caller> follows both surfaces while a librarian writes books

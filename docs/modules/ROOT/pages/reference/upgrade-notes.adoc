@@ -1,7 +1,7 @@
 = Upgrade notes
 :description: What each toolkit version asks of you beyond regenerating, newest first.
 :page-quadrant: reference
-:page-checked: 2026-12-26
+:page-checked: 2026-12-27
 
 _What must I do beyond regenerating when I upgrade the toolkit?_
 
@@ -117,9 +117,10 @@ GraphQL]); do not rename it in the model.
 aggregate has, `version`, or `id` when the slot is not the identifier; and two slots of a class that
 share one name. The schema left the slot out and said nothing.
 * *Accepted before, stops the start-up now:* a class named as a type the toolkit did not make before:
-`Mutation`, `Subscription`, `BigInt`, a shared `Rp...Condition` or `Rp...PathCondition`, or, for
-another class `Book`, `BookWhere`, `BookPathWhere`, `BookCondition`, `BookPathCondition`, `BookOrder`
-or `BookInterface`.
+`Mutation`, `Subscription`, `BigInt`, `RpActivity`, `RpChange`, `RpAggregate`, a shared
+`Rp...Condition` or `Rp...PathCondition`, or, for another class `Book`, `BookWhere`, `BookPathWhere`,
+`BookCondition`, `BookPathCondition`, `BookOrder` or `BookInterface`. With writes or deletes on, more
+names are taken (xref:howto/graphql.adoc#names[the list]).
 * *Stopped the start-up already:* a class named `Query`, `String`, `Int`, `Float`, `Boolean`, `ID`,
 `LangString` or, for another class `Book`, `BookPage`. `rp_graphql_name` now cures these too.
 

@@ -24,10 +24,9 @@ def _target(value: str) -> tuple[str, str]:
     return module, attribute
 
 
-def _parser() -> argparse.ArgumentParser:
-    parser = argparse.ArgumentParser(
-        prog=PROG, description="Write an application's OpenAPI document."
-    )
+def target_parser(prog: str, description: str) -> argparse.ArgumentParser:
+    """The command line ``<module>:<attribute> [--out <file>]``, which ``rp-graphql-schema`` shares."""
+    parser = argparse.ArgumentParser(prog=prog, description=description)
     parser.add_argument("target", type=_target, metavar="<module>:<attribute>")
     parser.add_argument(
         "--out", type=Path, default=None, help="the file to write; standard output when absent"
@@ -40,25 +39,42 @@ def _fail(message: str) -> int:
     return 1
 
 
-def main(argv: Sequence[str] | None = None) -> int:
-    args = _parser().parse_args(argv)
-    module_name, attribute = args.target
+def load_target(module_name: str, attribute: str) -> object:
+    """``attribute`` of the module, imported with the working folder first on ``sys.path``.
+
+    Raises:
+        LookupError: The module does not import or has no such attribute; the message says which.
+    """
     sys.path.insert(0, str(Path.cwd()))
     importlib.invalidate_caches()
     try:
         module = importlib.import_module(module_name)
-    except Exception as error:  # noqa: BLE001 -- a module body may fail on anything (a store unreachable)
-        return _fail(f"cannot import {module_name}: {error}")
+    except Exception as error:  # a module body may fail on anything (a store unreachable)
+        raise LookupError(f"cannot import {module_name}: {error}") from error
     if not hasattr(module, attribute):
-        return _fail(f"{module_name} has no attribute {attribute}")
-    openapi = getattr(getattr(module, attribute), "openapi", None)
-    if not callable(openapi):
-        return _fail(f"{module_name}:{attribute} has no openapi()")
-    text = json.dumps(openapi(), indent=2) + "\n"
-    if args.out is None:
+        raise LookupError(f"{module_name} has no attribute {attribute}")
+    return getattr(module, attribute)
+
+
+def write_text(text: str, out: Path | None) -> None:
+    """Write ``text`` to ``out``, or to standard output when absent."""
+    if out is None:
         sys.stdout.write(text)
     else:
-        args.out.write_text(text)
+        out.write_text(text)
+
+
+def main(argv: Sequence[str] | None = None) -> int:
+    args = target_parser(PROG, "Write an application's OpenAPI document.").parse_args(argv)
+    module_name, attribute = args.target
+    try:
+        target = load_target(module_name, attribute)
+    except LookupError as error:
+        return _fail(str(error))
+    openapi = getattr(target, "openapi", None)
+    if not callable(openapi):
+        return _fail(f"{module_name}:{attribute} has no openapi()")
+    write_text(json.dumps(openapi(), indent=2) + "\n", args.out)
     return 0
 
 

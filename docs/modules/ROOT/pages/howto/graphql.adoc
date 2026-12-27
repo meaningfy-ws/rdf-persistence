@@ -1,7 +1,7 @@
 = Read aggregates over GraphQL
 :description: Switch on the GraphQL endpoint of a tenant, send queries and mutations, and know the schema built from the model, page by conditions, order and cursor, who may read and write, the limits and where each refusal appears.
 :page-quadrant: how-to
-:page-checked: 2026-12-26
+:page-checked: 2026-12-27
 
 _How do I read aggregates over GraphQL?_
 
@@ -107,7 +107,9 @@ refused document.
 == 3. The schema
 
 The schema is built from your model when the service starts; you write no GraphQL types. Ask the
-endpoint for it with a standard introspection query, as GraphQL tools do.
+endpoint for it with a standard introspection query, as GraphQL tools do, or print it to a file with
+`uv run rp-graphql-schema <module>:<kit>` (xref:howto/graphql-client.adoc[Generate a typed GraphQL
+client]).
 
 * Each served class `Book` gives two query fields, its name with the first letter lowered:
 `book(id: ID!)`, which takes a full or a compact IRI, and `bookPage`, whose arguments are in <<pages>>.
@@ -719,7 +721,8 @@ included. 1 to 1048576.
 |===
 
 With `allow_writes` or `allow_deletes` on, the request body may be as large as one of the HTTP API,
-so a document it takes fits in `variables`.
+so a document it takes fits in the `variables` of a mutation. A query or a subscription may still
+send at most `max_query_bytes` of `variables`, counted as compact JSON.
 
 The examples on this page have a depth of at most 4. Introspection has its own depth limit, 15, which is not a
 setting; the standard introspection query is within it.
@@ -745,7 +748,9 @@ level, aliases and each use of a fragment included; above it the answer is
 
 * 401: no token or a refused one.
 * 415: a `Content-Type` other than `application/json`, or none.
-* 413: a query text over `max_query_bytes`, or a body over its limit (<<limits>>).
+* 413: a query text over `max_query_bytes`, or a body over its limit (<<limits>>). With a write
+setting on, also `variables` over `max_query_bytes` on a query or a subscription; this one comes
+after the query is checked.
 * 422: a body that is not valid JSON, has no `query`, is an array, or has an unknown member.
 * 404 and 403: the tenant check (<<who>>).
 * 405: a `GET`.
