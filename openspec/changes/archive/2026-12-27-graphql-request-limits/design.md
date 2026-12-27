@@ -29,6 +29,7 @@
 
 ## Test plan
 
-`tests/unit/api/test_graphql_request_limits.py`, one test per row and per way round the count; the MCP
-row in `tests/unit/api/test_mcp_calls.py`; the row of the scenario "a limit" in
+`tests/unit/api/test_graphql_request_limits.py`, one test per row and per way round the count; the
+server-sent events in `tests/unit/api/test_graphql_sse.py`; the MCP row in
+`tests/unit/api/test_mcp_calls.py`; the row of the scenario "a limit" in
 `tests/feature/graphql_read.feature`.

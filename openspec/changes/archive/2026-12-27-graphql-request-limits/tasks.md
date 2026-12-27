@@ -8,4 +8,4 @@ EPIC: graphql-request-limits (proposal.md). Decisions: DEC-1 to DEC-5, design.md
   first.
 - [x] 1.4 Refuse an HTTP or MCP listing with too many `contains` texts (PD-1), red first.
 - [x] 1.5 The pages that list the settings and the limits, the upgrade notes and the changelog.
-- [ ] 1.6 Review and archive; `make check-all` before the merge, with its result in the pull request.
+- [x] 1.6 Review and archive; `make check-all` before the merge, with its result in the pull request.
