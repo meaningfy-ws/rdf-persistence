@@ -130,6 +130,12 @@ initiatives:
       - id: graphql-read-write
         summary: GraphQL writes, typed reads, subscriptions and a published schema, in four stages.
         starts_after: [graphql-second-contract]
+      - id: graphql-contract-scope
+        summary: The architecture record that widens the GraphQL contract to aggregates and what hangs on them, and says what stays on REST; SMALL.
+        starts_after: []
+      - id: graphql-rest-coverage
+        summary: GraphQL covers most of the REST API - history, comments, assignments, search and a JSON-LD context - in five stages; LARGE.
+        starts_after: [graphql-contract-scope]
       - id: ldes-view
         group: pool
         summary: A Linked Data Event Stream view of a tenant's history.

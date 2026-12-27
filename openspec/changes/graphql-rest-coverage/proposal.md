@@ -33,7 +33,7 @@ The owner wants GraphQL to be a serious second API and plans to try it on a firs
 
 ## Appetite
 
-**LARGE**, four stages, and a fifth if the owner says yes to OQ-1. Each stage is of use when merged
+**LARGE**, four stages and a small fifth. Each stage is of use when merged
 alone. It widens one surface with fixed families of fields over service calls that exist. It adds no
 store query, no access rule, no setting and no write path.
 
@@ -53,7 +53,7 @@ it writes is stored as REST stores it. The owner chose this scope, *balanced* (D
 | 2 Reads around an aggregate | Show the context of a document: history, moves made, assignments made, what refers to it, the collections that hold it, its members of any class, its comments | 10 to 15, 19 |
 | 3 Collaboration writes | Discuss and hand over work: comment, reply, assign, take, drop, with the list of who can be assigned | 16, 17, 18, 20 |
 | 4 Lookup and search | A search box: hits across classes, each a typed aggregate whose fields the client selects | 38, 39 |
-| 5 A JSON-LD context for the field names (OQ-1) | Read an aggregate of an answer as RDF | part of X1 |
+| 5 A JSON-LD context for the field names | Read an aggregate of an answer as RDF | part of X1 |
 
 **The order, and what it rests on.** The only client this repository shows is its own generated React
 layer (`rdf_persistence_generation/templates/typescript/rp_react/`), which calls REST; its calls are
@@ -64,7 +64,7 @@ has. So a client that moves from that layer to GraphQL needs stage 1 first, then
 comments and moves of stage 2, then the comments of stage 3. Nothing in the repository shows a need
 for stage 4, so it is last; assignments ride with stage 3 because they share its switch and its
 service. This is an inference from the toolkit's layer, not a consumer's stated need (DEC-2). To
-confirm the order, the owner would name the client and supply the REST calls it makes today (OQ-3).
+confirm the order, the owner would name the client and supply the REST calls it makes today.
 
 **Success measure.** Input: the parity table `tests/feature/graphql_parity.feature`, one row per
 capability, run over REST and over GraphQL on the same model and data, in memory and against the
@@ -74,8 +74,8 @@ Target: 22 covered and 3 partly, of 46, and X8 covered. The three that stay part
 decision: the summary listing (row 3), the whole replace (6), the file content, given as an address
 (22). Each capability added has a row with the same refusal and the same problem document on both
 sides, and the same result: the same stored graph and activity for a write, the same items in the
-same order with the same hidden count for a read whose items GraphQL types (DEC-8). If stage 5 is
-built, one more row: invariant I-14 of `inputs/qa.md`. Not allowed as a way to reach it: a
+same order with the same hidden count for a read whose items GraphQL types (DEC-8). Stage 5
+adds one more row: invariant I-14 of `inputs/qa.md`. Not allowed as a way to reach it: a
 GraphQL-only path that skips a check REST makes; an access, validation or version decision in a
 GraphQL module; removing a row; marking a row `xfail`; counting a capability whose row runs in
 memory only.
@@ -98,9 +98,9 @@ Rows and sections cited are those of `inputs/assessment.md`.
   are no-gos.
 - **DEC-2** No consumer has stated which gap it needs first. The stages follow what the toolkit's
   own React layer calls over REST. Because: the owner names two possible first clients and no list
-  of needs, and this repository reads no consumer's code. So: the order may change when the owner
-  names the client and its REST calls (OQ-3); a change of order before a stage is planned is no
-  re-shape, since each stage stands alone.
+  of needs, and this repository reads no consumer's code. So: the order stays until a client is
+  named (the lead, 2026-12-27); a change of order before a stage is planned is no re-shape, since
+  each stage stands alone.
 - **DEC-3** ADR-020 decides "a full API for aggregates"; comments, history and search go beyond
   that wording. A SMALL architecture change, `graphql-contract-scope`, goes first: it records that
   the contract covers aggregates and what hangs on them, and what stays on REST (DEC-4). Because:
@@ -153,12 +153,12 @@ Rows and sections cited are those of `inputs/assessment.md`.
   on `develop` before stage 1 is planned. Because: comments and history add free text to answers.
   So: this EPIC adds no limit; each new list argument takes an existing one, and each extra read
   counts in the existing budget of aggregates.
-- **DEC-12** (if OQ-1 is yes) An answer is plain JSON with no way to read it as RDF. The service
+- **DEC-12** An answer is plain JSON with no way to read it as RDF. The service
   publishes one JSON-LD context for the GraphQL names of the aggregate types, as a public document
   beside `/context.jsonld`. With it, an aggregate object of an answer that selects `id` is JSON-LD.
-  Because: the owner asked to have it weighed, the names already equal the terms of the REST
-  context but for mapped names, and it is model-derived data in a W3C form (`AGENTS.md`,
-  principle 2). No client is recorded for it. So: it is
+  Because: the owner decided it on 2026-12-27, "as its small last stage" (`inputs/qa.md`); the
+  names already equal the terms of the REST context but for mapped names, and it is model-derived
+  data in a W3C form (`AGENTS.md`, principle 2). No client is recorded for it. So: it is
   derived at start-up from the name mapping the schema uses; `graphql-contract-scope` states it
   beside "no GraphQL-LD". Not: `@context` inside the answer; a GraphQL answer has a fixed form.
 
@@ -212,14 +212,8 @@ GraphQL", which this EPIC lifts. Added or restated:
 
 ## Open questions
 
-Each is in `inputs/qa.md` with its options.
-
-| Id | Question | Recommendation | What depends on it |
-|---|---|---|---|
-| OQ-1 | Publish a JSON-LD context for the GraphQL names, in this EPIC? | Yes, as stage 5, for aggregate types only | Stage 5, DEC-12, one sentence of `graphql-contract-scope` |
-| OQ-2 | May `graphql-contract-scope` go first, with the owner's reading of the changed record? | Yes | The planning of every stage; without it only stage 1 fits ADR-020 as written |
-| OQ-3 | Which client moves first, and which REST calls does it make? | Keep the order until a client says otherwise | The order of stages 2 to 4 (DEC-2) |
-| OQ-4 | What else must stay true, be proved, or could go wrong? | Take the lists of `inputs/qa.md` as they are | The PLAN's invariants, scenarios and risks |
+None. The four questions of the shaping (OQ-1 to OQ-4) were answered on 2026-12-27; each answer
+and who gave it is in `inputs/qa.md`.
 
 ---
 
@@ -232,7 +226,7 @@ Each is in `inputs/qa.md` with its options.
   collections of, members, comments and assignable people.
 - `rp-graphql-surface`: mutations to comment, assign, take and drop, behind `allow_writes`.
 - `rp-graphql-surface`: root query fields for lookup and search, with typed hits.
-- `rp-graphql-surface` (OQ-1): a public JSON-LD context for the GraphQL names.
+- `rp-graphql-surface`: a public JSON-LD context for the GraphQL names.
 - Faults of issue 1285 named in DEC-10.
 
 No change is **BREAKING**: every one adds fields.

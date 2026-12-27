@@ -96,7 +96,7 @@ Relayed by the coordinating session; the quoted words are the owner's.
 - Asked because: no consumer need is recorded for any gap.
 - Answer: "We will try to rewire mwb2 to graph ql or another project, rodix soon." (owner,
   2026-12-27). Either MWBv2 or Rodix; not decided which. An intention, not a list of needs.
-- → the `need:` line; the order of the stages (DEC-2); OQ-3
+- → the `need:` line; the order of the stages (DEC-2)
 
 ## Q: May the maximum on "contains" texts also apply to REST?
 
@@ -104,10 +104,12 @@ Relayed by the coordinating session; the quoted words are the owner's.
 - Answer: "Yes, with an upgrade note" (owner, 2026-12-27)
 - → outside this EPIC (S-4, S-8)
 
-## Open, for the owner
+## Round 1, answered on 2026-12-27
 
-No round was sent from this session: it cannot reach the owner. The four questions go to the
-coordinating session with the report. None blocks the shaping; OQ-2 blocks the planning.
+The shaping session cannot reach the owner, so the four questions went to the coordinating session
+with the report. The owner answered OQ-1 and OQ-2; the quoted words are the owner's, relayed by
+the coordinating session. The lead decided OQ-3 and OQ-4 by taking the recommendation; those two
+answers are the lead's, not the owner's.
 
 ## Q: OQ-1 Should a JSON-LD context for the GraphQL field names be published, in this EPIC?
 
@@ -118,7 +120,7 @@ coordinating session with the report. None blocks the shaping; OQ-2 blocks the p
   cross-cutting gap that is left, X1; and the architecture change that goes first can record it in
   the same reading); (b) yes, as a change of its own after this EPIC: the same work, with a second
   architecture change for one sentence; (c) no, until a client asks.
-- Answer: open
+- Answer: (a). "Yes, as its small last stage" (owner, 2026-12-27)
 - → DEC-12, stage 5
 
 ## Q: OQ-2 May a small architecture change go first, to widen ADR-020 and record what stays on REST?
@@ -129,7 +131,8 @@ coordinating session with the report. None blocks the shaping; OQ-2 blocks the p
   planned (recommended: the only order the fit check accepts; the decision is already taken, so it
   is one record and one reading); (b) no record: then this EPIC shrinks to its stage 1, which stays
   inside ADR-020 as written.
-- Answer: open
+- Answer: (a). "Yes, merge and go ahead" (owner, 2026-12-27). The reading of the new record is
+  still the owner's to give, when `graphql-contract-scope` is delivered.
 - → DEC-3. Not asked again: what is recorded (S-5), the switch (S-6) and the batch (S-7), which the
   assessment listed as owner questions and the lead decided on its recommendations.
 
@@ -141,14 +144,16 @@ coordinating session with the report. None blocks the shaping; OQ-2 blocks the p
 - Options: (a) keep the order 1 to 4 of the proposal until a client says otherwise (recommended);
   (b) name the client and supply the list of REST calls it makes (from its client code or a request
   log), and the order is checked against it before stage 2 is planned.
-- Answer: open
+- Answer: (a), decided by the lead on the shaper's recommendation (2026-12-27): the order stays
+  until a client is named. Not the owner's words.
 - → DEC-2
 
 ## Q: OQ-4 What else must stay true, be proved, or could go wrong, that the lists below do not hold?
 
 - Asked because: the lists come from the code and the assessment, not from how a client will use it.
 - Options: (a) take the lists as they are (recommended); (b) add to them.
-- Answer: open
+- Answer: (a), decided by the lead on the shaper's recommendation (2026-12-27): the lists below
+  stand as they are. Not the owner's words.
 
 ## Taken as known, with no question
 
@@ -180,7 +185,7 @@ problem document for a caller without the right; the schema of a deployment with
 | Id | Risk | Likelihood, harm | Answer |
 |---|---|---|---|
 | RISK-1 | A new family opens a second way to something REST guards (a comment, a principal's roles, a hidden aggregate) | medium, high | Mitigate: DEC-6 and DEC-7; I-7 and I-8 as attack tests per family |
-| RISK-2 | The first client turns out to need what is out of scope (batch, administration) | medium, medium | Accept: it uses REST for those, as the docs say; each is a later change (OQ-3) |
+| RISK-2 | The first client turns out to need what is out of scope (batch, administration) | medium, medium | Accept: it uses REST for those, as the docs say; each is a later change |
 | RISK-3 | The parity table and its world grow past what a stage can review | high, low | Mitigate: DEC-10 splits the world before rows are added |
 | RISK-4 | The architecture change waits for the owner's reading and holds all four stages | medium, medium | Mitigate: it is SMALL and the decision is taken; stage 1 fits ADR-020 as written and can be planned first if the reading is late (a re-shape) |
 | RISK-5 | The schema grows past the introspection or SDL limits of a large model | low, medium | Mitigate: the new families are fixed types, not per class; measure in stage 1 |
