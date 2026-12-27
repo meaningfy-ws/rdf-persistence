@@ -77,6 +77,16 @@ relies on (xref:reference/capabilities.adoc[Capabilities]).
 |xref:howto/prefix-registry.adoc[Keep a tenant's prefixes] |rp-prefix-registry
 |===
 
+=== Clients and surfaces
+
+[cols="3,2",options="header"]
+|===
+|Guide |Capability
+
+|xref:howto/graphql.adoc[Read, change and follow aggregates over GraphQL] |rp-graphql-surface
+|xref:howto/graphql-client.adoc[Generate a typed GraphQL client] |rp-graphql-surface
+|===
+
 === Operations
 
 [cols="3,2",options="header"]

@@ -196,11 +196,11 @@ The toolkit's deployment values are generated settings models, one group per con
 ## [Running it · limits]{.eyebrow} What it does not do yet
 
 ::: notes
-Some limits are by design today. A running service serves one model; a platform with several models runs one service per model. Generation happens at build time, so a model change means regenerate, write the migration it needs, and redeploy. A deployment runs as one process, because the events relay assumes it is the only one. And there are no down-migrations. Other things are candidates, not planned, each built when an application needs it: another triple-store product such as Oxigraph or Virtuoso, a read-only GraphQL API, and access per property or per triple, with OpenFGA as the decision engine; today access is per tenant and per record. A typed TypeScript client, once on this list, is now built.
+Some limits are by design today. A running service serves one model; a platform with several models runs one service per model. Generation happens at build time, so a model change means regenerate, write the migration it needs, and redeploy. A deployment runs as one process, because the events relay assumes it is the only one. And there are no down-migrations. Other things are candidates, not planned, each built when an application needs it: another triple-store product such as Oxigraph or Virtuoso, and access per property or per triple, with OpenFGA as the decision engine; today access is per tenant and per record. A typed TypeScript client and a GraphQL API, once on this list, are now built. The GraphQL API reads, writes and follows changes, and is off until a deployment switches it on.
 :::
 
 ```{=html}
-<svg class="dgm" viewBox="0 0 1500 470" role="img" aria-label="Limits by design today, candidates not yet built, and a client now built">
+<svg class="dgm" viewBox="0 0 1500 470" role="img" aria-label="Limits by design today, candidates not yet built, and a client and an API now built">
   <rect class="box" x="20" y="20" width="700" height="430" rx="20"/>
   <text class="xs m" x="48" y="54">BY DESIGN, TODAY</text>
   <g>
@@ -215,12 +215,11 @@ Some limits are by design today. A running service serves one model; a platform 
   <text class="xs m" x="808" y="54">CANDIDATES, BUILT WHEN AN APP NEEDS THEM</text>
   <g>
     <circle class="yel" cx="826" cy="110" r="10"/><text class="s" x="854" y="110">Another triple store: Oxigraph, Virtuoso</text>
-    <circle class="yel" cx="826" cy="180" r="10"/><text class="s" x="854" y="180">A read-only GraphQL API</text>
-    <circle class="yel" cx="826" cy="250" r="10"/><text class="s" x="854" y="250">Access per property or triple; OpenFGA</text>
+    <circle class="yel" cx="826" cy="180" r="10"/><text class="s" x="854" y="180">Access per property or triple; OpenFGA</text>
   </g>
 
   <rect class="yel" x="780" y="350" width="700" height="100" rx="20"/>
   <text class="xs" x="808" y="382">ALREADY BUILT</text>
-  <text class="b" x="808" y="420">A typed TypeScript client</text>
+  <text class="b" x="808" y="420">A typed TypeScript client, a GraphQL API</text>
 </svg>
 ```
