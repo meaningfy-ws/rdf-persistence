@@ -382,7 +382,7 @@ the release, the stage's entry under "Unreleased" of `CHANGELOG.md`, the PR.
     versions and a scalar map for `BigInt` and `LangString`, three operations, `tsc --noEmit`.
     Unit test: each operation of the page is valid against the printed schema. A cold reader runs it.
   - Done when: the page works as written, by the reader's transcript in `evidence/`.
-- [ ] 4.3 **The table whole (tester)** · D-18 · after 4.1
+- [x] 4.3 **The table whole (tester)** · D-18 · after 4.1
   - Files: `tests/feature/graphql_parity.feature`.
   - Steps: compare its rows with the success measure of `proposal.md`: read one; each condition, sort
     and cursor; create; replace; delete; move; follow changes. Add what is missing.

@@ -40,7 +40,7 @@ from rdf_persistence.api.entrypoints.generated.settings.rp_api_settings import (
     ToolkitSettings,
 )
 from rdf_persistence.persistence.services.list_request import MAX_VALUES, PAGE, sort_keys
-from tests.parity_follow import FOLLOWERS, Followed, followed
+from tests.parity_follow import FOLLOWERS, Followed, followed, refused_follow
 from tests.parity_write_cases import REFUSED_WRITES, WRITTEN, Write
 from tests.parity_writes import Left, left_by, lines
 from tests.scene import Scene, problem_of
@@ -96,6 +96,7 @@ SPEC_SCENARIOS = {
     "a closed slot has no other way in": pytest.mark.spec(
         CAPABILITY, CHECKED, "the same books as the HTTP API"
     ),
+    "the same refused follow": _ONE_BOOK,
 }
 
 # --- the data, the same in both tenants ------------------------------------------------------------
@@ -273,6 +274,9 @@ READS = {
     "a shelf": one("shelves", "top"),
     "a special issue, by its parent class": one("magazines", "issue"),
     "the magazines": Act("magazines", "limit: 5", "limit=5", ("plain", "issue")),
+    "the magazines by their theme, last first": Act(
+        "magazines", "orderBy: theme_desc", "sort=-theme", ("issue", "plain")
+    ),
     "the authors": Act("authors", "limit: 5", "limit=5", ("frank", "jane")),
     "the books": books("limit: 9", "limit=9", "dune", "messiah", "emma", "ulysses"),
     "the books they may read": books("limit: 9", "limit=9", "messiah", "emma", "ulysses"),
@@ -841,7 +845,7 @@ async def _written(parity: Parity, who: str, write: Write) -> tuple[Left, Left]:
         await libraries[-1].fill()
         await libraries[-1].grant(own=Action.MODIFY)
     world = Parity(parity.service, parity.http, libraries)
-    return await left_by(world, who, write, SELECTED[f"{write.kind.lower()}s"][1])
+    return await left_by(world, who, write, SELECTED[write.collection][1])
 
 
 @when(
@@ -959,6 +963,21 @@ def _no_leak(leak: tuple[str, str, str]) -> None:
 )
 def _follows(parity: Parity, caller: str) -> Followed:
     return parity.run(followed(parity.service, parity.http, FOLLOWERS[caller]))
+
+
+@when(
+    "a caller with a right on one book only tries to follow both surfaces",
+    target_fixture="follow_refusals",
+)
+def _follows_without_right(parity: Parity) -> list[tuple[int, dict[str, Any]]]:
+    return parity.run(refused_follow(parity, CALLERS["a caller with a right on one book only"]))
+
+
+@then("both refuse to open the stream with the same problem")
+def _same_refused_follow(follow_refusals: list[tuple[int, dict[str, Any]]]) -> None:
+    events, subscription = follow_refusals
+    assert events[0] == 404, f"the premise: rp-events hides the tenant: {events}"
+    assert subscription == events
 
 
 @then("both tell the same activities, in the same order, with the same changes")

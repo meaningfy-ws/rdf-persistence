@@ -208,6 +208,27 @@ async def followed(service: ToyService, http: Any, who: str) -> Followed:
     )
 
 
+async def refused_follow(world: Any, who: str) -> list[tuple[int, dict[str, Any]]]:
+    """The status and problem, without ``instance``, of ``rp-events`` and of the subscription."""
+    first, second = world.first.scene, world.second.scene
+    stream = {"Accept": "text/event-stream"}
+    requests = (
+        world.http.get(events_of(first, ""), headers=first.headers(who, **stream)),
+        world.http.post(
+            f"{second.tenant}/rp-graphql",
+            json={"query": SUBSCRIPTION},
+            headers=second.headers(who, **stream),
+        ),
+    )
+    said = []
+    for request in requests:  # a stream opened by mistake would never end
+        answer = await asyncio.wait_for(request, FOLLOW_TIMEOUT)
+        problem = answer.json()
+        problem.pop("instance", None)
+        said.append((answer.status_code, problem))
+    return said
+
+
 def _of_event(event: Any) -> Message:
     """The message of one event of ``rp-events``: what it generated, then what it only invalidated."""
     data = json.loads(event.data or "")

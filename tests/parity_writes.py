@@ -97,7 +97,7 @@ def _answered(world: Any, value: dict[str, Any]) -> dict[str, Any]:
 
 
 def _url(library: Any, write: Write, iri: str) -> str:
-    base = f"{library.scene.tenant}/{write.kind.lower()}s"
+    base = f"{library.scene.tenant}/{write.collection}"
     return f"{base}/{iri.rsplit('/', 1)[1]}" if iri else base
 
 
@@ -135,10 +135,11 @@ async def _rest(
     url = _url(library, write, iri)
     headers = scene.headers(who, **({"If-Match": f'"{version}"'} if version else {}))
     body = None if write.body is None else json.loads(world.filled(library, json.dumps(write.body)))
+    if body is not None and write.served:
+        body["type"] = write.kind
     if write.verb == "move":
-        answer = await world.http.post(
-            f"{url}/transitions", json={"target_state": write.to}, headers=headers
-        )
+        move = {"target_state": write.to} | ({"comment": write.comment} if write.comment else {})
+        answer = await world.http.post(f"{url}/transitions", json=move, headers=headers)
     else:
         method = {"create": "POST", "update": "PUT", "delete": "DELETE"}[write.verb]
         answer = await world.http.request(method, url, json=body, headers=headers)
@@ -182,6 +183,9 @@ def _mutation(world: Any, write: Write, iri: str, version: str, selection: str) 
     elif write.verb == "move":
         declared.append("$to: String!")
         variables["to"] = write.to
+        if write.comment:
+            declared.append("$comment: String")
+            variables["comment"] = write.comment
     args = ", ".join(f"{name}: ${name}" for name in variables)
     selected = "id" if write.verb == "delete" else f"{selection} version"
     query = f"mutation({', '.join(declared)}) {{ {write.field}({args}) {{ {selected} }} }}"
