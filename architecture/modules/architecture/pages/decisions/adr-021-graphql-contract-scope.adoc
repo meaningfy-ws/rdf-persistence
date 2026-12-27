@@ -1,0 +1,91 @@
+= ADR-021: The GraphQL contract covers aggregates and what hangs on them
+:description: What the GraphQL contract covers beyond one aggregate, how an answer is read as RDF, and what stays on REST, not GraphQL.
+:page-quadrant: explanation
+:page-checked: 2026-12-27
+
+Status: *Accepted* (owner, 2026-12-27). It widens
+xref:decisions/adr-020-graphql-second-contract.adoc[ADR-020]: everything that record decides stands. The
+change `graphql-rest-coverage` builds what this record adds, and the contract is complete when that change
+is archived. What the endpoint serves today is in
+xref:ROOT:howto/graphql.adoc[Read aggregates over GraphQL].
+
+== Context
+
+xref:decisions/adr-020-graphql-second-contract.adoc[ADR-020] made GraphQL a full API "for aggregates". A
+user also works with what hangs on an aggregate: its history, its comments, who holds it, what refers to
+it, and the search that finds it. Under ADR-020 alone a client goes to REST for these, so it needs two
+APIs for one screen. Before this record, nothing said what the contract leaves to REST, so a client could
+not tell a gap from a decision. The driver is N-9.
+
+== Decision
+
+The contract covers aggregates and what hangs on them:
+
+* the aggregate itself, as ADR-020 decides, with the move of every class under a workflow and the delete
+  of a collection with its members;
+* what a caller may do with an aggregate: the actions the server allows and the roles the caller holds;
+* the context of an aggregate: its history, the moves and the assignments made, what refers to it, the
+  collections that hold it, its members and its comments;
+* the work on an aggregate: comment, reply, assign, take and drop, and the list of who can be assigned;
+* finding an aggregate: lookup by label and search across classes;
+* the document of a file and the address of its content, without the bytes.
+
+Under the contract, nine things stay on REST, not GraphQL:
+
+. file bytes, up and down;
+. the dump and the restore of a tenant;
+. the RDF representations and JSON-LD bodies;
+. the streamed listing;
+. the public model documents;
+. listing and creating tenants;
+. the whole replace of a document, and the write that ignores the version;
+. tenant administration and grants;
+. the atomic batch.
+
+To offer one of the nine in the contract takes a new decision. What is on neither list, as the prefix
+registry and an upload handshake, is not decided here.
+
+The contract has no GraphQL-LD: no query written with a JSON-LD context and no RDF wire format. Beside
+that, the contract includes one published JSON-LD context for the field names of the aggregate types.
+Under the contract, an aggregate object that selects `id` can be read as JSON-LD with that context; the
+answer itself does not change.
+
+== Consequences
+
+[cols="1,1",options="header"]
+|===
+|What the contract decides |Its cost
+
+|The contract gives what hangs on an aggregate through the calls REST uses, and refuses what REST refuses
+|Each family of fields is one more thing to keep equal to REST
+
+|Nine things stay on REST, not GraphQL
+|A client that needs one of them keeps a REST call
+
+|The contract includes a JSON-LD context and leaves the answer plain JSON
+|The contract covers the aggregate object, not the whole answer; a client that wants RDF applies the context itself
+
+|The contract still leaves out GraphQL-LD
+|A client that needs a query in RDF terms uses the gated SPARQL endpoint
+|===
+
+== Alternatives weighed
+
+The contract stays at aggregates::
+Not taken: a client would need REST on every screen that shows history, comments or search.
+
+The contract covers everything REST does::
+Not taken: bytes and streams do not fit one JSON answer, tenant administration carries the highest
+access risk, and nobody asked for it.
+
+`@context` inside the answer::
+Not taken: a GraphQL answer has a fixed form.
+
+== Confirmation
+
+The owner's reading confirms the decision. The parity table that `graphql-rest-coverage` names as its
+success measure confirms the contract.
+
+== Sources
+
+`graphql-contract-scope` DEC-1 to DEC-3; `graphql-rest-coverage` DEC-1, DEC-4 and DEC-12.

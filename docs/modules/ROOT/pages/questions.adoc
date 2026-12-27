@@ -569,6 +569,13 @@ No: by decision it is a full API beside REST, of equal standing. See
 xref:architecture:decisions/adr-020-graphql-second-contract.adoc[ADR-020]; what it serves today is in
 xref:howto/graphql.adoc[Read aggregates over GraphQL].
 
+*What does GraphQL leave to REST?*::
+By decision, nine things: file bytes, the dump and the restore of a tenant, the RDF representations,
+the streamed listing, the public model documents, listing and creating tenants, the whole replace of a
+document, tenant administration and the atomic batch. See
+xref:architecture:decisions/adr-021-graphql-contract-scope.adoc[ADR-021]; what the endpoint serves today
+is in xref:howto/graphql.adoc[Read aggregates over GraphQL].
+
 *Where do the generated classes and the mapper fit, if the API does not use them?*::
 Generate the classes and use the mapper only for domain services; the API path uses the context and
 the shapes. See xref:adr/adr-007-mapper-domain-services.adoc[ADR-007].

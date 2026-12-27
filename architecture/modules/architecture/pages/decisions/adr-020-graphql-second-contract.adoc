@@ -1,12 +1,14 @@
 = ADR-020: GraphQL is a full API beside REST
 :description: Why GraphQL is a full API for aggregates beside REST, of equal standing, and what that costs a client.
 :page-quadrant: explanation
-:page-checked: 2026-12-25
+:page-checked: 2026-12-27
 
 Status: *Accepted* (owner, 2026-12-25). It narrows xref:decisions/adr-006-api-contract.adoc[ADR-006]: the
 REST half of that record stands. The change `graphql-read-write` builds this contract, and the contract is
 complete when that change is archived. What the endpoint serves today is in
-xref:ROOT:howto/graphql.adoc[Read aggregates over GraphQL].
+xref:ROOT:howto/graphql.adoc[Read aggregates over GraphQL]. Widened by
+xref:decisions/adr-021-graphql-contract-scope.adoc[ADR-021]: the contract also covers what hangs on an
+aggregate, and nine things stay on REST, not GraphQL.
 
 == Context
 
