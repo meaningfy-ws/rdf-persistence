@@ -221,3 +221,22 @@ None.
   "read-only", the HTTP and settings reference, the upgrade notes.
 - Not here: ADR-006, ADR-020 and the building-block table, which `graphql-second-contract`
   changes.
+
+## As delivered
+
+| Stage | PR | Delivered | Differs from the shape |
+|---|---|---|---|
+| 1 complete reads | #1286 | as shaped | a page item's version is read with its document (D-31); a fault of the Fuseki store in `contains` over a path is fixed, over REST too (D-26) |
+| 2 writes | #1287 | as shaped | a class with no slot a client writes has no create or update (D-45); a document that holds an integer of about 22 digits or more cannot be updated, as REST refuses its read (D-42) |
+| 3 subscriptions | #1288 | as shaped | none |
+| 4 a published contract | #1289 | as shaped | with writes on, only a mutation may send large variables (D-69) |
+| acceptance | #1290 | taken by the lead on the owner's standing words (D-74) | the owner did not type the verdict |
+| docs | #1291 | three index pages and one slide (D-75) | none |
+
+Of the success measure: the parity table is a file of its own, `tests/feature/graphql_parity.feature`,
+beside the one the measure says it extends (D-18). A caller whose only right is on one aggregate uses
+GraphQL for it, as over REST (D-20).
+
+Left to the owner, unchanged here: section 7 of `evidence/acceptance-report.md`. The findings under
+the floor are in issue #1285. Each D-n from D-21 on is in `evidence/decisions-log.md`, the earlier
+ones in `design.md`.
