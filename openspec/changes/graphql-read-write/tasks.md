@@ -387,7 +387,7 @@ the release, the stage's entry under "Unreleased" of `CHANGELOG.md`, the PR.
   - Steps: compare its rows with the success measure of `proposal.md`: read one; each condition, sort
     and cursor; create; replace; delete; move; follow changes. Add what is missing.
   - Done when: each is there, passes in memory and on the container, none `xfail`.
-- [ ] 4.4 **Acceptance and close (lead)** · D-16 to D-18 · RISK-8
+- [x] 4.4 **Acceptance and close (lead)** · D-16 to D-18 · RISK-8
   - Steps: the demo of `proposal.md` by its steps, the manual scenario of
     `features/graphql_contract_manual.feature`, both in `evidence/acceptance.md`; the full review;
     `make check-map CHANGE=graphql-read-write`; the stage close; name to the owner the new `api`
