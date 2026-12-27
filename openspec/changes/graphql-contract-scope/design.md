@@ -61,7 +61,7 @@ corrects the date here and in D-5 before task 1.1. The page, complete:
 
 ```asciidoc
 = ADR-021: The GraphQL contract covers aggregates and what hangs on them
-:description: What the GraphQL contract covers beyond one aggregate, what stays on REST alone, and how an answer is read as RDF.
+:description: What the GraphQL contract covers beyond one aggregate, how an answer is read as RDF, and what stays on REST, not GraphQL.
 :page-quadrant: explanation
 :page-checked: <today>
 
@@ -92,7 +92,7 @@ The contract covers aggregates and what hangs on them:
 * finding an aggregate: lookup by label and search across classes;
 * the document of a file and the address of its content, without the bytes.
 
-The contract leaves nine things to REST alone:
+Under the contract, nine things stay on REST, not GraphQL:
 
 . file bytes, up and down;
 . the dump and the restore of a tenant;
@@ -121,7 +121,7 @@ answer itself does not change.
 |The contract gives what hangs on an aggregate through the calls REST uses, and refuses what REST refuses
 |Each family of fields is one more thing to keep equal to REST
 
-|The contract leaves nine things to REST alone
+|Nine things stay on REST, not GraphQL
 |A client that needs one of them keeps a REST call
 
 |The contract includes a JSON-LD context and leaves the answer plain JSON
