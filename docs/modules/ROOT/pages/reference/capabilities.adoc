@@ -136,6 +136,11 @@ The xref:requirements/use-cases.adoc[use cases] say which capabilities serve whi
 |`api`
 |xref:howto/serve.adoc[Serve the application], xref:architecture/api.adoc[A lightweight API], xref:adr/adr-005-representations.adoc[ADR-005]
 
+|{specs}/rp-graphql-surface/spec.md[rp-graphql-surface]
+|The optional GraphQL endpoint of each tenant, off by default, its schema built from the model: typed reads, writes behind two settings, a tenant's changes as they happen, a command that prints the schema; the access checks and refusals of the HTTP API.
+|`api`
+|xref:howto/graphql.adoc[Read aggregates over GraphQL], xref:howto/graphql-client.adoc[Generate a typed GraphQL client], xref:architecture/access-control.adoc#graphql[The GraphQL surface]
+
 |{specs}/rp-settings/spec.md[rp-settings]
 |The deployment values as generated, bounded settings groups passed from the composition root.
 |`api`
