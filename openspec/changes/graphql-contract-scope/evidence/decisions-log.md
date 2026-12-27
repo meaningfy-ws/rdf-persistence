@@ -17,3 +17,9 @@
 
 D-1 architecture/modules/architecture/examples/decisions.csv: ADR-0021 added
 D-3 architecture/modules/architecture/pages/decisions/adr-021-graphql-contract-scope.adoc: new page
+D-5 architecture/modules/architecture/pages/decisions/adr-020-graphql-second-contract.adoc: ADR-0020 wording only
+D-5 architecture/modules/architecture/pages/decisions/index.adoc: the lines of ADR-020 and ADR-021
+D-1 architecture/modules/architecture/examples/drivers.csv: DR-9, a row beside the present one
+
+2026-12-27 · D-7 · one worker carries tasks 1.1 to 1.3, as the lead's delivery task says; the review goes to one fresh `code-reviewer` subagent, the review set of `SMALL` · undo: none needed
+2026-12-27 · D-8 · the branch is `feat/graphql-contract-scope-1`, the name given with the delivery task, not `feature/graphql-contract-scope` · undo: rename the branch

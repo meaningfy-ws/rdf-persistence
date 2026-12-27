@@ -1,7 +1,7 @@
 = Architecture decision records
 :description: The settled architecture decisions of rdf-persistence that outlive the change that took them, one record each.
 :page-quadrant: explanation
-:page-checked: 2026-12-25
+:page-checked: 2026-12-27
 :page-aliases: ROOT:adr/index.adoc
 
 A record here is a decision that outlives its change. Each says the context, the decision, its
@@ -98,8 +98,12 @@ A record names the earlier decision it supersedes, narrows or widens.
 |Accepted (developer, 2026-11-28)
 
 |xref:decisions/adr-020-graphql-second-contract.adoc[ADR-020]
-|GraphQL is a full API for aggregates beside REST, of equal standing, off by default. Narrows ADR-006 and D-1.
+|GraphQL is a full API for aggregates beside REST, of equal standing, off by default. Narrows ADR-006 and D-1; widened by xref:decisions/adr-021-graphql-contract-scope.adoc[ADR-021].
 |Accepted (owner, 2026-12-25)
+
+|xref:decisions/adr-021-graphql-contract-scope.adoc[ADR-021]
+|The GraphQL contract covers aggregates and what hangs on them; nine things stay on REST alone; one JSON-LD context, no GraphQL-LD. Widens ADR-020.
+|Accepted (owner, 2026-12-27)
 |===
 
 ADR-006 to ADR-018 were recorded from the decision log of 2026-11-05. Their date is the day the
