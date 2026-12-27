@@ -2,7 +2,7 @@ run 1, 2026-12-27, 8.7/10, fail
 run 2, 2026-12-27, 8.8/10, fail
 
 Both runs are below the skill's line of 9, so each reader's verdict is "fail". The lead gives 8.7 as
-the line the owner accepts; no acceptance by the owner of this PLAN is recorded here. The planner
+the line the owner accepts; the acceptance at 8.8 is recorded in `../inputs/qa.md`. The planner
 made two rounds of fixes, the most the lead allowed. The fixes of round 2 are not re-scored: 8.8 is
 the score of the PLAN before them.
 

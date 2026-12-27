@@ -10,4 +10,5 @@
 2026-12-27 · D-5 · plan attack, inline: the building-block row and the decision log row D-1 stay true as they are · they are left out, two files fewer than the precedent
 2026-12-27 · design, Context · no trial of the record checks: the planning worktree has no environment and `uv sync` is not allowed on the shared machine · the plan rests on the precedent's trial and names the two untried points, with an error-matrix row
 2026-12-27 · D-3, tasks · gate runs 1 and 2 (8.7, then 8.8): the owner's answer on the text is a precondition of task 1.1, and the scope list names the aggregate itself and who can be assigned · `evidence/clarity-gate.md` lists every gap and its fix
+2026-12-27 · D-6 · `openspec/changes/graphql-contract-scope/features/graphql-contract-scope.feature` holds the demo, two invariants and the owner's reading as manual scenarios · the gate asks for manual checks in that form
 2026-12-27 · size · proposal, design and tasks are over the 14 KB advised for `SMALL` · the texts are given word for word, because the owner reads them before delivery and a later edit needs a new reading

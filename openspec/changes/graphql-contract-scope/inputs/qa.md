@@ -34,7 +34,7 @@ need: no · needed by `graphql-rest-coverage` DEC-3, which starts after this cha
 
 ## Questions
 
-### Q: Do you accept the text of ADR-021 as the record? (open, for the owner)
+### Q: Do you accept the text of ADR-021 as the record? (answered by the owner, 2026-12-27)
 
 **Asked in plain words.** GraphQL will be recorded as covering one document and everything around
 it: its history, its comments, who holds it, what refers to it, and search. Nine things will be
@@ -52,8 +52,14 @@ that list first. One point to weigh: the list is closed, so to offer one of the 
 later takes a new decision; the prefix registry and an upload handshake are on neither list, so a
 later change may add them without one.
 
-**Answer.** None yet. A "yes" here accepts the wording; the reading of the delivered page and
-tables is recorded later, by the owner, with `make page-read` (task 1.3).
+**Answer.** The owner, 2026-12-27, as the lead relays it. Asked: "Do you accept this text as the
+architecture record for what GraphQL covers and what stays on REST?" Answered: "Yes, as drafted".
+So 2026-12-27 is the date in D-3 and D-5 of the design. The yes accepts the wording only; the
+reading of the delivered page and tables is recorded later, by the owner, with `make page-read`
+(task 1.3).
+
+**The plan.** Accepted at gate score 8.8: the owner accepts 8.7 or more
+(`seeds/owner-answers-2026-12-27.md`, `../evidence/clarity-gate.md`).
 
 ## Taken as known, with no question
 
