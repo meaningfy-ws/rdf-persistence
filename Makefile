@@ -43,12 +43,14 @@ GENERATOR_COV_FLAGS = --cov=$(GENERATOR_NAME) \
                       --cov-report=xml:$(REPO_ROOT)/coverage-generator.xml \
                       --cov-fail-under=80
 
-# The git ref `test-changed`, `check-integrity` and `check-fit` read the changed files against.
-BASE ?= develop
+# The git ref `check-integrity` and `check-fit` read the changed files against: the remote develop
+# where it exists, as a worktree's local one falls behind. `test-changed` takes only a BASE you pass
+# (its own default is develop).
+BASE ?= $(if $(shell git rev-parse --verify --quiet refs/remotes/origin/develop 2>/dev/null),origin/develop,develop)
 
 # Shared checks (Semgrep rules, ls-lint, checkmake) fetched from skillery at one pin.
 # Raise the pin by hand; the tool versions move together with scripts/quality/tools.sha256.
-QUALITY_VERSION   = v5.3.0
+QUALITY_VERSION   = v5.5.0
 # scripts/quality/external_sources.py assumes QUALITY_DIR is .quality.
 QUALITY_DIR       = .quality
 SEMGREP_VERSION   = 1.185.0
@@ -66,16 +68,17 @@ CHECKMAKE    = "$(QUALITY_DIR)/bin/checkmake-$(CHECKMAKE_VERSION)-$(QUALITY_OS)-
 SEMGREP_GATED        = $(PACKAGE_NAME) $(GENERATOR_NAME) $(TEST_CONTROL_DIR)
 SEMGREP_TESTS_REPORT = temp/semgrep-tests.txt
 
-# get-tool(name, version, url): save the binary under tool-version-os-arch, verified against
-# scripts/quality/tools.sha256; no line for this platform, or a wrong sum, fails naming the cause.
+# get-tool(name, version, url): save the binary under tool-version-os-arch unless it is there, and
+# verify it on every run against scripts/quality/tools.sha256; no line for this platform, a failed
+# download or a wrong sum fails naming the cause, and the last two leave no file.
 define get-tool
 f="$(QUALITY_DIR)/bin/$(1)-$(2)-$(QUALITY_OS)-$(QUALITY_ARCH)"; n=$$(basename "$$f"); \
-if [ ! -x "$$f" ]; then \
-  grep -q "  $$n$$" scripts/quality/tools.sha256 || { echo "$(ICON_ERROR) no checksum for $(1) $(2) on $(QUALITY_OS)-$(QUALITY_ARCH)"; exit 1; }; \
-  curl -fsSL -o "$$f" $(3) && \
-  { grep "  $$n$$" scripts/quality/tools.sha256 | (cd "$(QUALITY_DIR)/bin" && shasum -a 256 -c - >/dev/null) \
-    || { rm -f "$$f"; echo "$(ICON_ERROR) $(1) $(2) checksum mismatch on $(QUALITY_OS)-$(QUALITY_ARCH)"; exit 1; }; } && chmod +x "$$f"; \
-fi
+grep -q "  $$n$$" scripts/quality/tools.sha256 || { echo "$(ICON_ERROR) no checksum for $(1) $(2) on $(QUALITY_OS)-$(QUALITY_ARCH)"; exit 1; }; \
+[ -x "$$f" ] || curl -fsSL -o "$$f" $(3) \
+  || { rm -f "$$f"; echo "$(ICON_ERROR) cannot download $(1) $(2) for $(QUALITY_OS)-$(QUALITY_ARCH)"; exit 1; }; \
+grep "  $$n$$" scripts/quality/tools.sha256 | (cd "$(QUALITY_DIR)/bin" && shasum -a 256 -c - >/dev/null) \
+  || { rm -f "$$f"; echo "$(ICON_ERROR) $(1) $(2) checksum mismatch on $(QUALITY_OS)-$(QUALITY_ARCH)"; exit 1; }; \
+chmod +x "$$f"
 endef
 
 # Where the LinkML model of the shared model targets lives (ours are in the packages: make generate).
@@ -262,7 +265,7 @@ refresh-term-models-golden: ## Rewrite the term-models query-text golden (tests/
 	@ RP_REFRESH_GOLDEN=1 uv run pytest tests/unit/migrations/test_term_models.py -k test_the_query_text_is_what_it_was_before_the_term_models -q
 
 roadmap: ## Regenerate docs/development/roadmap.html from openspec/roadmap.yaml and the change folders (skillery-roadmap; needs network the first time)
-	@ uvx --from "git+https://github.com/meaningfy-ws/skillery.git@v5.2.0#egg=skillery-roadmap" skillery-roadmap
+	@ uvx --from "git+https://github.com/meaningfy-ws/skillery.git@v5.5.0#egg=skillery-roadmap" skillery-roadmap
 
 build: generate ## Build the package distribution (generates first)
 	@ echo -e "$(BUILD_PRINT)$(ICON_PROGRESS) Building package$(END_BUILD_PRINT)"
@@ -573,15 +576,21 @@ reindex-graph: ## Re-index the GitNexus graph only (the lead, at stage start and
 #-----------------------------------------------------------------------------
 .PHONY: quality-fetch quality-tools check-semgrep check-layout check-makefile
 
+# Only a folder with a .version file is replaced: this recipe made it. The file says `incomplete` until
+# the copy is whole, so the next run repairs an interrupted one.
 quality-fetch: ## Fetch the shared checks at the pinned skillery release
 	@ if [ "$$(cat "$(QUALITY_DIR)/.version" 2>/dev/null)" != "$(QUALITY_VERSION)" ]; then \
+	    [ -f "$(QUALITY_DIR)/.version" ] || [ -z "$$(ls -A "$(QUALITY_DIR)" 2>/dev/null)" ] \
+	      || { echo "$(ICON_ERROR) $(QUALITY_DIR) is not empty and has no .version file: not replaced; move it away or delete it"; exit 1; }; \
 	    tmp=$$(mktemp -d) || exit 1; \
 	    { curl -fsSL "https://github.com/meaningfy-ws/skillery/archive/$(QUALITY_VERSION).tar.gz" \
 	      | tar -xz -C "$$tmp" --strip-components=1; } \
 	      || { echo "$(ICON_ERROR) cannot download skillery at $(QUALITY_VERSION)"; rm -rf "$$tmp"; exit 1; }; \
 	    test -d "$$tmp/quality" || { echo "$(ICON_ERROR) no quality/ at $(QUALITY_VERSION)"; rm -rf "$$tmp"; exit 1; }; \
-	    rm -rf "$(QUALITY_DIR)" && mv "$$tmp/quality" "$(QUALITY_DIR)" && rm -rf "$$tmp" && \
-	    echo "$(QUALITY_VERSION)" > "$(QUALITY_DIR)/.version"; fi
+	    { rm -rf "$(QUALITY_DIR)" && mkdir -p "$(QUALITY_DIR)" && echo incomplete > "$(QUALITY_DIR)/.version" && \
+	      cp -R "$$tmp/quality/." "$(QUALITY_DIR)/" && echo "$(QUALITY_VERSION)" > "$(QUALITY_DIR)/.version"; } \
+	      || { echo "$(ICON_ERROR) cannot write $(QUALITY_DIR)"; rm -rf "$(QUALITY_DIR)" "$$tmp"; exit 1; }; \
+	    rm -rf "$$tmp"; fi
 
 quality-tools: quality-fetch ## Install Semgrep, ls-lint and checkmake into .quality/ (checksum-verified)
 	@ echo -e "$(BUILD_PRINT)$(ICON_PROGRESS) Installing the shared check tools$(END_BUILD_PRINT)"
@@ -695,8 +704,9 @@ check-profile: ## Check that the enforced checks are in CHECKS and the config fl
 # On demand, never in CHECKS or ADVISORY: it needs the network and reports drift, it does not gate.
 # FAN=1 adds the component fan figures, RUBRIC=1 the gap rubric.
 check-setup: ## Report drift from the current scaffold (FAN=1 fan figures, RUBRIC=1 gap rubric); not a gate
-	@ tmp=$$(mktemp) && trap 'rm -f "$$tmp"' EXIT; \
-	curl -fsSL "$(SETUP_MANIFEST_URL)" -o "$$tmp" || { echo "$(ICON_ERROR) cannot download $(SETUP_MANIFEST_URL)"; exit 2; }; \
+	@ url='$(subst ','\'',$(SETUP_MANIFEST_URL))'; tmp=$$(mktemp) && trap 'rm -f "$$tmp"' EXIT; \
+	curl -fsSL --connect-timeout 10 --max-time 60 "$$url" -o "$$tmp" \
+	  || { echo "$(ICON_ERROR) cannot download $$url"; exit 2; }; \
 	python3 scripts/quality/check_setup.py "$$tmp" . $(if $(FAN),--fan) $(if $(RUBRIC),--rubric)
 
 # The list is made first, so a list that cannot be made fails the recipe instead of running nothing.
