@@ -23,3 +23,4 @@ D-1 architecture/modules/architecture/examples/drivers.csv: DR-9, a row beside t
 
 2026-12-27 · D-7 · one worker carries tasks 1.1 to 1.3, as the lead's delivery task says; the review goes to one fresh `code-reviewer` subagent, the review set of `SMALL` · undo: none needed
 2026-12-27 · D-8 · the branch is `feat/graphql-contract-scope-1`, the name given with the delivery task, not `feature/graphql-contract-scope` · undo: rename the branch
+2026-12-27 · D-9 · the review found nothing Critical, and the accepted text stays as it is. Two remarks on it go to the owner before the reading. One: "stay on REST alone" means "not over GraphQL", but the MCP surface also lists tenants (`docs/modules/ROOT/pages/howto/mcp.adoc`), so a reader could take "alone" too literally. Two: the JSON-LD sentence does not say that a field renamed by the client falls outside the context · undo: the owner asks for another wording, which changes D-3, D-5 and the pages before the reading
