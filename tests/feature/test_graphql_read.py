@@ -83,6 +83,7 @@ migrations = "migrations"
 SETTINGS = {
     "a depth of 4": {"max_depth": 4},
     "at most 10 root fields": {"max_root_fields": 10},
+    "at most 50 contains texts": {},  # the default of the listings' own setting
     "at most 2 aggregates": {"max_aggregates": 2},
     "the listing's largest page": {},
 }
@@ -92,6 +93,11 @@ QUERIES = {
     "11 aliased pages of books": "{ "
     + " ".join(f"p{n}: bookPage {{ total }}" for n in range(11))
     + " }",
+    "2 pages with 26 texts each": (
+        "query($t: [String!] = [" + '"r" ' * 26 + "])"
+        " { a: bookPage(where: {label: {contains: $t}}) { total }"
+        " b: bookPage(where: {label: {contains: $t}}) { total } }"
+    ),
     "a page of 2 books with each author": (
         '{ bookPage(where: {label: {contains: ["rdf"]}}, limit: 2)'
         " { items { id written_by { id } } } }"

@@ -170,6 +170,6 @@ def _planned(
     """The plan of the page ``pairs`` ask for, once the caller may read the tenant, and its cursor."""
     kit.policy.decide(caller, access, access.tenant, Action.READ)
     expand = kit.documents.expand_iri
-    asked = http_list_request(pairs, expand)
+    asked = http_list_request(pairs, expand, kit.toolkit.limits.max_contains)
     hidden = kit.policy.visible_graphs(caller, access).hidden or []
     return kit.listings.plan(cls, asked, hidden, expand_iri=expand), asked.cursor

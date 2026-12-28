@@ -4,7 +4,6 @@ The route chooses this writer by ``Accept`` and gives it how a result is written
 ``graphql``, so it is imported only when GraphQL is on.
 """
 
-import json
 from collections.abc import AsyncGenerator, Callable
 from contextlib import aclosing
 from datetime import datetime
@@ -17,12 +16,18 @@ from starlette.types import Receive, Scope, Send
 from rdf_persistence.access.adapters.generated.callers.rp_access_callers import VerifiedCaller
 from rdf_persistence.access.domain.generated.rp_access import Action
 from rdf_persistence.api.entrypoints.activity_feed import activity_feed
+from rdf_persistence.api.entrypoints.graphql_bounds import encoded
 from rdf_persistence.api.entrypoints.graphql_calls import Operation
 from rdf_persistence.api.entrypoints.graphql_messages import activity_messages
 from rdf_persistence.api.entrypoints.kit import ServiceKit
 from rdf_persistence.api.entrypoints.negotiation import LINK, accepted_among
 from rdf_persistence.api.entrypoints.responses import CONTEXT_REL
-from rdf_persistence.core.domain.exceptions import Forbidden, NotAcceptable, NotFound
+from rdf_persistence.core.domain.exceptions import (
+    Forbidden,
+    NotAcceptable,
+    NotFound,
+    QueryRefused,
+)
 from rdf_persistence.core.domain.media import JSON
 from rdf_persistence.events.services.event_stream import KEEP_ALIVE, RESET, Signal
 
@@ -54,9 +59,8 @@ def takes_events(accept: str | None) -> bool:
     return True
 
 
-def _next(body: dict[str, Any], activity: str | None = None) -> bytes:
-    data = json.dumps(body, ensure_ascii=False, separators=(",", ":"))
-    return format_sse_event(event="next", data_str=data, id=activity)
+def _next(text: str, activity: str | None = None) -> bytes:
+    return format_sse_event(event="next", data_str=text, id=activity)
 
 
 # an empty data line: an EventSource dispatches no event that has no data field at all
@@ -74,7 +78,7 @@ class EventWriter:
     """The server-sent answers of one service's GraphQL route; ``clock`` says when a stream is over."""
 
     def __init__(self, kit: ServiceKit, clock: Callable[[], datetime], body: Body) -> None:
-        self._kit, self._body = kit, body
+        self._kit, self._body, self._most = kit, body, kit.toolkit.graphql.max_result_bytes
         self._feed = activity_feed(kit, kit.toolkit.sse, clock)
 
     def _response(self, events: AsyncGenerator[bytes]) -> EventSourceResponse:
@@ -86,11 +90,11 @@ class EventWriter:
         }
         return _Stream(events, headers=headers)
 
-    def single(self, result: ExecutionResult) -> EventSourceResponse:
-        """A query's, a mutation's or a refused document's ``result``: one ``next``, then ``complete``."""
+    def single(self, text: str) -> EventSourceResponse:
+        """``text``, the answer to a query, a mutation or a refused document: one ``next``, then ``complete``."""
 
         async def events() -> AsyncGenerator[bytes]:
-            yield _next(self._body(result))
+            yield _next(text)
             yield _COMPLETE
 
         return self._response(events())
@@ -133,10 +137,21 @@ class EventWriter:
         if message == KEEP_ALIVE:
             return format_sse_event(comment=KEEP_ALIVE)
         if message == RESET:
-            return _next({"data": None, "extensions": {"reset": True}})
+            return _next(encoded({"data": None, "extensions": {"reset": True}}))
         activity, result = message
-        return _next(self._body(result), activity)
+        try:
+            return _next(encoded(self._body(result), self._most), activity)
+        except QueryRefused as refused:
+            # the stream goes on: a client that came back would only meet this message again
+            (root,) = result.data or (_SUBSCRIPTION_FIELD,)
+            return self._failed(refused, root, {root: None}, activity)
 
-    def _failed(self, error: Exception) -> bytes:
-        raised = GraphQLError(str(error), path=[_SUBSCRIPTION_FIELD], original_error=error)
-        return _next(self._body(ExecutionResult(None, [raised])))
+    def _failed(
+        self,
+        error: Exception,
+        root: str = _SUBSCRIPTION_FIELD,
+        data: dict[str, Any] | None = None,
+        activity: str | None = None,
+    ) -> bytes:
+        raised = GraphQLError(str(error), path=[root], original_error=error)
+        return _next(encoded(self._body(ExecutionResult(data, [raised]))), activity)

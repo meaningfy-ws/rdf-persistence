@@ -42,6 +42,10 @@ from tests.toy_service import ADA, DUNE_BODY, OMAR, RITA, ToyService, principal_
 FOLLOWS = "A client follows a tenant's changes over GraphQL"
 pytestmark = pytest.mark.spec("rp-graphql-surface", FOLLOWS)
 
+SIZE = "GraphQL bounds the size of an answer"
+MAX = 1000
+LONG = "x" * 2 * MAX
+
 SSE = "text/event-stream"
 FOLLOW = "subscription { activities { changed { id aggregate { ... on Book { label } } } } }"
 NEVER_STORED = "urn:uuid:00000000-0000-0000-0000-000000000000"
@@ -185,6 +189,24 @@ async def test_a_mutation_is_executed_once_and_answered_as_events(
         assert bodies(opened) == [{"data": {"createBook": {"label": "Emma"}}}]
         page = await post(scene, "{ bookPage { total } }")
         assert page.json()["data"]["bookPage"]["total"] == 2, "the scene's book and one more"
+
+
+@pytest.mark.spec("rp-graphql-surface", SIZE)
+async def test_a_mutation_with_too_large_an_answer_is_answered_as_applied(
+    streams: set[asyncio.Task],
+) -> None:
+    async with library(graphql={"allow_writes": True, "max_result_bytes": MAX}) as scene:
+        opened = await opening(
+            streams,
+            scene,
+            "mutation($i: BookInput!) { createBook(input: $i) { id label } }",
+            variables={"i": {**DUNE_BODY, "label": LONG, "chapters": [{"number": 1}]}},
+        )
+        assert named(opened) == ["next", "complete"], opened
+        (body,) = bodies(opened)
+        (error,) = body["errors"]
+        left = error["extensions"]["applied"]
+        assert body["data"] == {"createBook": {"id": left["id"], "label": None}}
 
 
 @pytest.mark.spec("rp-graphql-surface", FOLLOWS, "a subscription without server-sent events")
@@ -417,6 +439,30 @@ async def test_a_selection_s_error_is_that_message_s_and_the_stream_goes_on(
         refused, served = bodies(await stream)
         assert refused["errors"][0]["extensions"]["problem"]["status"] == 404, refused
         assert (labels(served), "errors" in served) == (["Dune"], False)
+
+
+@pytest.mark.spec("rp-graphql-surface", SIZE, "a change too large for a message")
+async def test_a_message_over_the_size_carries_the_problem_and_the_stream_goes_on(
+    streams: set[asyncio.Task],
+) -> None:
+    async with library(graphql={"max_result_bytes": MAX}) as scene:
+        query = "subscription { a: activities { changed { aggregate { ... on Book { label } } } } }"
+        stream = opening(streams, scene, query, events=2)
+        await following(scene)
+        etag = await replace(scene, scene.book, scene.book_etag, LONG)
+        await replace(scene, scene.book, etag, "Short")
+        opened = await stream
+        assert named(opened) == ["next", "next"], opened
+        large, short = bodies(opened)
+        assert large["data"] == {"a": None}
+        (error,) = large["errors"]
+        problem = error["extensions"]["problem"]
+        assert (error["path"], problem["type"].rsplit("/", 1)[1]) == (["a"], "bad-query")
+        assert problem["detail"] == f"the answer passed {MAX} bytes"
+        first = opened.events[0].id or ""
+        assert scene.service.kit.iris.is_activity(scene.tenant_iri, first), "to resume after it"
+        assert "errors" not in short, short
+        assert short["data"]["a"]["changed"][0]["aggregate"] == {"label": "Short"}
 
 
 async def test_a_client_that_leaves_while_a_message_is_made_leaves_nothing_open(

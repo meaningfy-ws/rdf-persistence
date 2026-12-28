@@ -23,11 +23,12 @@
 |`access_ttl_seconds` |1.0 |The seconds the caller's access is trusted before an open connection reads it again. (0.001 to 31536000)
 |`keep_alive_seconds` |15.0 |The seconds of silence after which the events route sends a comment line. (0.001 to 31536000)
 |`resume_window_seconds` |604800 |The seconds back from now a client may resume from with its `Last-Event-ID`. (0.001 to 31536000)
-.5+|`limits` (`LimitSettings`) |`max_messages` |100 |The most commands one `handle` call of the message bus runs. (at least 1)
+.6+|`limits` (`LimitSettings`) |`max_messages` |100 |The most commands one `handle` call of the message bus runs. (at least 1)
 |`max_roots` |500 |The most aggregate roots one commit transaction holds (`CommitTooLarge` above it). (at least 1)
 |`max_named_referrers` |20 |The most referrer aggregates an `in-use` refusal names (`InUse`, 409); the rest are counted in `more_count`. 0 names none and counts all of them. (at least 0)
 |`max_document_nodes` |10000 |The most objects and list values one request body, plain JSON or JSON-LD, may hold (413 above it). (at least 1)
 |`max_manifest_bytes` |65536 |The most bytes the manifest of a tenant dump may hold. (at least 1)
+|`max_contains` |50 |The most contains texts one listing takes, and one GraphQL query over all its pages (400 above it over HTTP). (at least 1)
 .7+|`mcp` (`McpSettings`) |`path` |`/mcp` |Where the MCP endpoint is mounted on the app.
 |`resource` |none |The canonical URI of the endpoint, the audience of its tokens (RFC 8707) and the `resource` of its metadata.
 |`authorization_servers` |none |The issuers a client gets tokens from (RFC 9728).
@@ -41,11 +42,12 @@
 |`max_query_bytes` |16384 |The largest query text. (1 to 1048576)
 |`max_graphs` |5000 |The most graphs one dataset names. (at least 1)
 |`max_concurrent` |4 |The gated queries running at once in one process. (1 to 64)
-.7+|`graphql` (`GraphqlSettings`) |`enabled` |false |Whether the app mounts the GraphQL route.
+.8+|`graphql` (`GraphqlSettings`) |`enabled` |false |Whether the app mounts the GraphQL route.
 |`max_depth` |4 |The deepest field nesting a query may have. (1 to 10)
 |`max_aggregates` |1000 |The most aggregates one request reads. (1 to 1000)
 |`max_root_fields` |10 |The most root fields, aliases included, one query asks. (1 to 50)
 |`max_query_bytes` |16384 |The largest query text; with writes and deletes off, the largest request body. (1 to 1048576)
+|`max_result_bytes` |10485760 |The largest answer, or message of a subscription. (at least 1)
 |`allow_writes` |false |Whether the schema offers the create, update and move mutations.
 |`allow_deletes` |false |Whether the schema offers the delete mutations.
 |===
