@@ -44,7 +44,7 @@ Write = Callable[[ServiceKit, VerifiedCaller, str, dict[str, Any]], Awaitable[Wr
 
 
 def mutation_type(kit: ServiceKit, types: Types) -> GraphQLObjectType | None:
-    """The mutations the settings switch on, for each class a client writes; none: no type."""
+    """The mutations the settings switch on, a class the service writes having its move only; none: no type."""
     settings = kit.toolkit.graphql
     if not (settings.allow_writes or settings.allow_deletes):
         return None
@@ -56,10 +56,11 @@ def mutation_type(kit: ServiceKit, types: Types) -> GraphQLObjectType | None:
             {ID: GraphQLField(GraphQLNonNull(GraphQLID))},
         )
     fields: dict[str, GraphQLField] = {}
-    for cls, served in _written_classes(kit):
+    for cls, served, by_service in _written_classes(kit):
         if settings.allow_writes:
-            fields.update(_writes_of(kit, types.of_class(cls), inputs, cls, served))
-        if deleted:
+            sent = None if by_service else inputs
+            fields.update(_writes_of(kit, types.of_class(cls), sent, cls, served))
+        if deleted and not by_service:
             delete = partial(_delete, cls)
             fields[f"delete{type_name(cls)}"] = _field(deleted, delete, **_STORED)
     return GraphQLObjectType("Mutation", fields) if fields else None
@@ -68,13 +69,13 @@ def mutation_type(kit: ServiceKit, types: Types) -> GraphQLObjectType | None:
 def _writes_of(
     kit: ServiceKit,
     of: GraphQLOutputType,
-    inputs: Inputs,
+    inputs: Inputs | None,
     cls: ClassDefinition,
     served: str,
 ) -> Iterator[tuple[str, GraphQLField]]:
-    """The create, update and move of ``cls``, each answering ``of``."""
+    """The create, update and move of ``cls``, each answering ``of``; no ``inputs``: the move only."""
     name, kind = type_name(cls), str(cls.name)
-    if inputs.has_fields(cls):  # with nothing to send there is no create and no update
+    if inputs and inputs.has_fields(cls):  # with nothing to send there is no create and no update
         yield f"create{name}", _field(of, _create(served, kind), input=inputs.input_of(cls))
         update = partial(_update, cls)
         yield f"update{name}", _field(of, update, **_STORED, set=inputs.patch_of(cls))
@@ -86,16 +87,16 @@ def _writes_of(
         )
 
 
-def _written_classes(kit: ServiceKit) -> Iterator[tuple[ClassDefinition, str]]:
-    """Each class a client writes, with the served class a read names it by, which it is written through."""
+def _written_classes(kit: ServiceKit) -> Iterator[tuple[ClassDefinition, str, bool]]:
+    """Each concrete class, the served class a read names it by and writes it through, and whether the service writes it."""
     view, stored_file = kit.view, stored_file_class(kit.view)
     served = [str(cls.name) for cls in kit.documents.aggregates.values()]
     members = dict.fromkeys(m for name in served for m in concrete_members(view, name))
     for member in members:
         above = kit.documents.served_class([view.get_uri(member, expand=True)])
         classes = [view.get_class(member), above]
-        if not any(is_service_written(view, cls, stored_file=stored_file) for cls in classes):
-            yield classes[0], str(above.name)
+        by_service = any(is_service_written(view, c, stored_file=stored_file) for c in classes)
+        yield classes[0], str(above.name), by_service
 
 
 def _field(

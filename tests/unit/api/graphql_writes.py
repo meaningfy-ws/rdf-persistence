@@ -14,6 +14,10 @@ from rdf_persistence.api.entrypoints.graphql_schema import build_schema
 from rdf_persistence.testkit import FakeStore
 from tests.scene import Scene
 from tests.toy_service import ADA, ToyService
+from tests.unit.api.transition_scene import BOOK_TAG
+
+# the edit of ``library_with`` by which the service writes ``Book`` itself
+SERVICE_BOOK = (BOOK_TAG, f"{BOOK_TAG}      rp_writes: service\n")
 
 
 class FailingStore(FakeStore):
