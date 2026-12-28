@@ -1,6 +1,6 @@
 """The assembly of the service's router: the context route, then the tenant, prefix, events, lookup and aggregate routes.
 
-Only ``service.py`` and ``service_startup.py`` import this module, so ``router.py`` imports no route
+Only ``service.py``, ``service_startup.py`` and ``graphql_dump.py`` import this module, so ``router.py`` imports no route
 module and the old cycle between the router and the routes cannot return (split-the-api-kit D-3).
 """
 
@@ -210,7 +210,7 @@ def build_router(
     # before the aggregates; ``rp-events`` is under the reserved prefix (D-15)
     add_events_route(router, kit, sse=kit.toolkit.sse)
     add_sparql_route(router, kit)  # mounts nothing unless enabled
-    add_graphql_route(router, kit)  # likewise
+    add_graphql_route(router, kit, declined=(declined_routes, declined_files))  # likewise
     add_assignable_route(router, kit, gate, declined=declined_routes)
     add_catalogue_routes(router, kit)
     stored_file = stored_file_class(kit.view)

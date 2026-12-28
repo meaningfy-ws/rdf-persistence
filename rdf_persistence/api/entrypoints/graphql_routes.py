@@ -31,6 +31,8 @@ from rdf_persistence.persistence.services.session_scope import utc_now
 if TYPE_CHECKING:  # the library is an extra: its names are read by the type checker only
     from graphql import ExecutionResult, GraphQLError
 
+    from rdf_persistence.api.entrypoints.graphql_types import Declined
+
 GRAPHQL_ROUTE = "rp-graphql"  # under the toolkit's reserved prefix, as rp-sparql (D-15)
 MISSING_GRAPHQL = (
     "the GraphQL surface needs graphql-core; install the extra: "
@@ -85,13 +87,17 @@ def _body(kit: ServiceKit, result: "ExecutionResult") -> dict[str, Any]:
 
 
 def add_graphql_route(
-    router: APIRouter, kit: ServiceKit, *, clock: Callable[[], datetime] = utc_now
+    router: APIRouter,
+    kit: ServiceKit,
+    *,
+    clock: Callable[[], datetime] = utc_now,
+    declined: "Declined | None" = None,
 ) -> None:
     """Add the GraphQL route of a tenant to ``router`` when it is enabled; not in the OpenAPI document (D-5).
 
     A request whose ``Accept`` ranks server-sent events first is answered with them; a subscription
     only needs to name them. ``clock`` is where a subscription's "now" comes from, and its limits are
-    ``kit.toolkit.sse``.
+    ``kit.toolkit.sse``. ``declined`` is what REST does not mount (``build_schema``).
 
     Raises:
         ImportError: The surface is on and the extra ``rdf-persistence[graphql]`` is not installed.
@@ -112,9 +118,11 @@ def add_graphql_route(
         accepts_events,
         takes_events,
     )
+    from rdf_persistence.api.entrypoints.graphql_types import NOTHING_DECLINED
 
     events = EventWriter(kit, clock, partial(_body, kit))
-    schema, settings = build_schema(kit), kit.toolkit.graphql
+    schema = build_schema(kit, declined=declined or NOTHING_DECLINED)
+    settings = kit.toolkit.graphql
     # D-11: a write's document travels in ``variables``, so the body is bounded as REST's is
     writes = settings.allow_writes or settings.allow_deletes
     body_limit = kit.max_body_bytes if writes else settings.max_query_bytes

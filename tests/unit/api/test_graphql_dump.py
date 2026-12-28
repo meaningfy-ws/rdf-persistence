@@ -6,9 +6,18 @@ from collections.abc import Iterator
 from pathlib import Path
 
 import pytest
-from graphql import build_client_schema, build_schema, get_introspection_query, print_schema
+from graphql import (
+    GraphQLSchema,
+    build_client_schema,
+    build_schema,
+    get_introspection_query,
+    print_schema,
+)
 
+from rdf_persistence.api import ServiceKit
+from rdf_persistence.api.entrypoints import graphql_schema
 from rdf_persistence.api.entrypoints.graphql_dump import main
+from rdf_persistence.api.entrypoints.graphql_schema import build_schema as build_kit_schema
 from tests.scene import Scene
 from tests.toy_service import ADA
 
@@ -143,6 +152,62 @@ def test_a_failure_exits_1_with_one_line_and_writes_no_file(
     assert line_part in captured.err, "the line names the cause"
     assert len(captured.err.splitlines()) == 1, "one line"
     assert not out.exists(), "no file is written"
+
+
+DECLINED = ("GraphQL reads what hangs on an aggregate", "a family the consumer declined")
+
+
+@pytest.mark.spec("rp-graphql-surface", *DECLINED)
+@pytest.mark.parametrize(
+    ("options", "handed"),
+    [
+        ([], (frozenset(), frozenset())),
+        (["--declined-route", "comments"], (frozenset({"comments"}), frozenset())),
+        (["--declined-file-class", "Scan"], (frozenset(), frozenset({"Scan"}))),
+    ],
+    ids=["neither", "a family", "a file class"],
+)
+def test_the_command_hands_the_schema_what_it_is_told_is_declined(
+    module_in_cwd: Path, monkeypatch: pytest.MonkeyPatch, options: list[str], handed: object
+) -> None:
+    seen: list[object] = []
+
+    def spy(kit: ServiceKit, **keywords: object) -> GraphQLSchema:
+        seen.append(keywords.get("declined"))
+        return build_kit_schema(kit)
+
+    monkeypatch.setattr(graphql_schema, "build_schema", spy)  # X2
+    assert main([f"{MODULE}:writing", *options]) == 0, "a kit exits 0"
+    # the target's own router builds a schema at import: the command's call is the last
+    assert seen[-1] == handed, "the pair, as build_router hands it over"
+
+
+@pytest.mark.spec("rp-graphql-surface", *DECLINED)
+@pytest.mark.parametrize(
+    ("options", "message"),
+    [
+        (
+            ["--declined-route", "threads"],
+            "declined_routes names threads, which is none of assignees, comments, files, tenant-dump",
+        ),
+        (
+            ["--declined-file-class", "Book"],
+            "declined_file_classes names Book, which is no served root class with the StoredFile mixin",
+        ),
+    ],
+    ids=["no family", "no file class"],
+)
+def test_a_name_build_router_refuses_exits_1_with_its_message(
+    module_in_cwd: Path, capsys: pytest.CaptureFixture[str], options: list[str], message: str
+) -> None:
+    capsys.readouterr()
+
+    code = main([f"{MODULE}:writing", *options])
+
+    captured = capsys.readouterr()
+    assert code == 1, "a failure exits 1"
+    assert captured.err == f"rp-graphql-schema: {message}\n", "build_router's message, on one line"
+    assert captured.out == "", "nothing is written to stdout"
 
 
 @pytest.mark.spec("rp-graphql-surface", COMMAND)
