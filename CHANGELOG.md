@@ -37,7 +37,8 @@ What each version asks of you beyond regenerating is in the upgrade notes,
 - **A file's document nested past the JSON parser is refused with 422** (#1280), at an upload, a
   replacement of the content and a change of the document. It was answered 500.
 - **An events stream ends at its lifetime while it sends what a follower missed, and hidden
-  activities no longer hold back its keep-alives** (#1285). The follower resumes with its last id.
+  activities no longer hold back its keep-alives** (#1285). It sends one missed activity at least,
+  if the follower may see any, and the follower resumes with its last id.
 - **`rp-openapi` and `rp-graphql-schema` say in one line that the `--out` file cannot be written**
   (#1285) and exit 1. They stopped with a traceback.
 

@@ -362,6 +362,70 @@ async def test_a_resume_ends_at_the_lifetime_and_the_next_one_misses_nothing(): 
     await again.aclose()
 
 
+@pytest.mark.spec("rp-events")
+@pytest.mark.parametrize(
+    ("read_takes", "each_takes"),
+    [(timedelta(0), timedelta(minutes=2)), (timedelta(minutes=5), timedelta(0))],
+    ids=["hidden-ones-take-the-lifetime", "the-read-takes-the-lifetime"],
+)
+async def test_reconnects_reach_the_last_visible_activity_however_slow_the_history(
+    read_takes: timedelta, each_takes: timedelta
+):  # D-20
+    clock = Clock()
+    hidden = [activity(n, DUNE) for n in range(2, 6)]
+    visible = [activity(n, EMMA) for n in range(6, 9)]
+    missed = hidden + visible
+    known = decoding(*missed)
+
+    def takes(duration: timedelta) -> None:
+        clock.now += duration
+
+    def decode(iri: str, graph: Graph) -> Activity:
+        takes(each_takes)
+        return known(iri, graph)
+
+    got: list[str] = []
+    for _ in visible:  # each connection sends one at least, so this many are enough
+        last = got[-1] if got else activity(1).id
+        after = [a for a in missed if a.id > last]
+        stream = streaming(
+            EventHub(),
+            may_read=all_but(DUNE),
+            refresh=Refreshes(all_but(DUNE)),
+            open_session=opener(FakeSession(after, during=lambda: takes(read_takes))),
+            decode=decode,
+            last_event_id=last,
+            max_lifetime=timedelta(minutes=5),
+            clock=clock,
+        )
+        while len(got) < len(visible):
+            try:
+                got.append((await next_of(stream)).id)
+            except StopAsyncIteration:
+                break
+        await stream.aclose()
+    assert got == [a.id for a in visible], "every visible activity once, over the reconnects"
+
+
+@pytest.mark.spec("rp-events")
+async def test_a_resume_that_ended_at_the_lifetime_stays_ended_when_the_clock_steps_back():  # D-20
+    hub, readings = EventHub(), []
+    missed = [activity(2), activity(3)]
+    stream = streaming(
+        hub,
+        open_session=opener(FakeSession(missed)),
+        decode=decoding(*missed),
+        last_event_id=activity(1).id,
+        max_lifetime=timedelta(minutes=5),
+        clock=lambda: readings.pop() if readings else AT,
+    )
+    assert (await next_of(stream)).id == missed[0].id, "the first missed activity is sent"
+    hub.offer(TENANT, activity(4))
+    readings.append(AT + timedelta(minutes=5))  # one reading past the lifetime, then back
+    with pytest.raises(StopAsyncIteration):  # sending the live one would skip the second missed
+        await next_of(stream)
+
+
 async def test_hidden_activities_do_not_put_off_the_keep_alive():
     hub = EventHub()
     stream = streaming(hub, may_read=all_but(DUNE), keep_alive=0.1)

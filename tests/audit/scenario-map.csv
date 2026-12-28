@@ -5395,6 +5395,7 @@ tests/unit/events/test_event_stream.py::test_a_re_read_that_fails_otherwise_is_n
 tests/unit/events/test_event_stream.py::test_a_resume_ends_at_the_lifetime_and_the_next_one_misses_nothing,capability,rp-events,,,high,marker
 tests/unit/events/test_event_stream.py::test_a_resume_filters_what_it_sends_and_does_not_send_it_live_either,requirement,rp-events,Server-sent events respect access,,high,marker
 tests/unit/events/test_event_stream.py::test_a_resume_sends_what_was_relayed_since_then_the_live_events_none_twice,scenario,rp-events,Server-sent events respect access,resuming a stream,high,marker
+tests/unit/events/test_event_stream.py::test_a_resume_that_ended_at_the_lifetime_stays_ended_when_the_clock_steps_back,capability,rp-events,,,high,marker
 tests/unit/events/test_event_stream.py::test_a_stream_ends_after_its_lifetime_at_the_next_wake,capability,rp-events,,,high,marker
 tests/unit/events/test_event_stream.py::test_access_is_re_read_when_the_last_read_is_older_than_the_ttl_and_not_before,requirement,rp-events,Server-sent events respect access,,high,marker
 tests/unit/events/test_event_stream.py::test_an_activity_after_the_lifetime_is_not_sent,capability,rp-events,,,high,marker
@@ -5404,6 +5405,7 @@ tests/unit/events/test_event_stream.py::test_an_id_that_is_not_an_activity_id_se
 tests/unit/events/test_event_stream.py::test_an_idle_stream_sends_a_keep_alive,capability,rp-events,,,high,marker
 tests/unit/events/test_event_stream.py::test_an_unknown_or_expired_id_sends_a_reset_then_the_live_events,requirement,rp-events,Server-sent events respect access,,high,marker
 tests/unit/events/test_event_stream.py::test_hidden_activities_do_not_put_off_the_keep_alive,requirement,rp-events,Server-sent events respect access,,high,marker
+tests/unit/events/test_event_stream.py::test_reconnects_reach_the_last_visible_activity_however_slow_the_history,capability,rp-events,,,high,marker
 tests/unit/events/test_event_stream.py::test_the_events_of_another_tenant_are_not_heard,requirement,rp-events,Server-sent events respect access,,high,marker
 tests/unit/events/test_event_stream.py::test_the_resume_id_is_checked_with_the_given_is_activity,requirement,rp-iri-policy,Activities follow the activity template,,high,marker
 tests/unit/events/test_event_stream.py::test_the_stream_without_a_last_event_id_opens_no_session,capability,rp-events,,,high,marker
