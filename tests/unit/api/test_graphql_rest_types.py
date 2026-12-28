@@ -8,6 +8,7 @@ from graphql import (
     GraphQLArgument,
     GraphQLField,
     GraphQLInputObjectType,
+    GraphQLInt,
     GraphQLNonNull,
     GraphQLObjectType,
     GraphQLSchema,
@@ -120,6 +121,24 @@ def test_each_row_of_the_table_gives_its_type() -> None:
 def test_each_row_of_the_table_gives_its_input() -> None:
     nested = {key: kind.replace("RpNested", "RpNestedInput") for key, kind in ROWS.items()}
     assert shown(RestTypes(Names()).input_of(EveryRow)) == nested, "as an input"
+
+
+def test_a_type_takes_fields_in_place_of_its_own_and_beside_them() -> None:
+    types = RestTypes(Names())
+    given = {"text": GraphQLField(GraphQLInt), "beside": GraphQLField(GraphQLInt)}
+    nested = types.object_of(Nested, given)
+    assert shown(nested) == {"text": "Int", "beside": "Int"}, "one replaced, one added"
+    assert types.object_of(EveryRow).fields["several"].type.of_type.of_type.of_type is nested, (
+        "a model that holds it has the same type"
+    )
+    with pytest.raises(ValueError, match="'RpNested'"):
+        types.object_of(Nested, given)
+
+
+def test_a_model_given_a_type_answers_that_type() -> None:
+    given = GraphQLObjectType("RpGiven", {"text": GraphQLField(GraphQLInt)})
+    types = RestTypes(Names(), {Nested: given})
+    assert types.object_of(Nested) is given, "not a second type of the model"
 
 
 @pytest.mark.parametrize(
