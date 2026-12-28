@@ -51,6 +51,14 @@ What each version asks of you beyond regenerating is in the upgrade notes,
   what the policy lists for it, and a tenant restored under a new id holds only its own graphs. A
   correct call behaves as before. A broken rule is a defect in the toolkit: it raises
   `icontract.ViolationError` (an `AssertionError`), which a service answers 500.
+- **BREAKING: a listing takes at most 50 contains texts** (`graphql-request-limits`). An HTTP listing
+  with more `<slot>~=` parameters, over all its slots, answers 400 `bad-query`, and the MCP tool
+  `list_aggregates` refuses the same. A GraphQL query is refused when its pages together carry more.
+  The new setting `limits.max_contains` raises the number.
+- **BREAKING: a GraphQL answer holds at most 10 MiB** (`graphql-request-limits`), the new setting
+  `graphql.max_result_bytes`. A query over it answers 400. A mutation that was applied is answered
+  with its `id` and `version` and an error that says so. A subscription's message over it carries the
+  problem, and the stream goes on.
 - **BREAKING: the prefix registry has a theme of its own** (`themes-follow-features` stage 1), with
   no alias at the old path; no behaviour changes. Regenerate once.
   - `rdf_persistence.collaboration.services.toolkit_writes` →

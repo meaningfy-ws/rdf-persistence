@@ -66,6 +66,7 @@ DEFAULTS = [
     ("limits", "max_named_referrers", 20),
     ("limits", "max_document_nodes", 10000),
     ("limits", "max_manifest_bytes", 65536),
+    ("limits", "max_contains", 50),
 ]
 GROUPS = {
     "http": HttpSettings,

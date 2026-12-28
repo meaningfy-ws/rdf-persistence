@@ -84,7 +84,7 @@
 |<<api-KeyConflict,`KeyConflict`>> |core |class |A commit claims a value of a unique key that another aggregate of the tenant holds.
 |<<api-KeyDuplicate,`KeyDuplicate`>> |core |class |A set of aggregate roots of one class that hold the same values for a key across aggregates, found in a tenant's database by the duplicates report.
 |<<api-LangString,`LangString`>> |core |type alias |
-|<<api-LimitSettings,`LimitSettings`>> |persistence |class |The most the toolkit takes in one message bus run, one commit, one body and one restore manifest.
+|<<api-LimitSettings,`LimitSettings`>> |persistence |class |The most the toolkit takes in one message bus run, one commit, one body, one restore manifest and one listing.
 |<<api-Listings,`Listings`>> |persistence |class |Turns a ``ListRequest`` into a ``ListPlan`` against the classes of one schema.
 |<<api-load_caller_access,`load_caller_access`>> |access |function |The tenant's state and the grants and prohibitions that name ``principal``, in one query.
 |<<api-load_role_definitions,`load_role_definitions`>> |access |function |The role definitions in the YAML file ``path``, validated against ``rp_access``.

@@ -68,6 +68,7 @@ classes:
       - graphql_max_aggregates
       - graphql_max_root_fields
       - graphql_max_query_bytes
+      - graphql_max_result_bytes
       - graphql_allow_writes
       - graphql_allow_deletes
   ToolkitSettings:
@@ -234,6 +235,14 @@ slots:
     ifabsent: int(16384)
     minimum_value: 1
     maximum_value: 1048576
+  graphql_max_result_bytes:
+    title: GraphQL maximum result bytes
+    description: The largest answer, or message of a subscription.
+    alias: max_result_bytes
+    range: integer
+    required: true
+    ifabsent: int(10485760)
+    minimum_value: 1
   graphql_allow_writes:
     title: GraphQL allow writes
     description: Whether the schema offers the create, update and move mutations.

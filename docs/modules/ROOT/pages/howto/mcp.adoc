@@ -1,7 +1,7 @@
 = Let a user's assistant use your service over MCP
 :description: Serve your schema over the Model Context Protocol with install_mcp: the extra, the settings, the verifier for the MCP audience, the agent's ceiling, the install call, the identity provider's part, the read, write and delete tools, prompt injection and the audit.
 :page-quadrant: how-to
-:page-checked: 2026-12-21
+:page-checked: 2026-12-27
 
 _How do I let a user's assistant use my service over MCP?_
 
@@ -192,7 +192,8 @@ see is not found. A class name in an argument is limited to the classes the serv
 |===
 
 A page is never larger than `max_page`: a `limit` over it on `list_tenants` or `list_aggregates` is
-refused as a bad query. On `lookup`, `limit` defaults to `max_page` and is capped at it, not refused.
+refused as a bad query. So is a `query` on `list_aggregates` with more than `limits.max_contains`
+contains texts (50 by default), as on the REST list. On `lookup`, `limit` defaults to `max_page` and is capped at it, not refused.
 
 [#errors]
 == 8. What a failure looks like

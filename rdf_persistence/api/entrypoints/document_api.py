@@ -120,7 +120,8 @@ class DocumentApi:
         )
         hidden = self._kit.policy.visible_graphs(caller, access).hidden or []
         expand = self._kit.documents.expand_iri
-        asked = http_list_request(request.query_params.multi_items(), expand)
+        most = self._kit.toolkit.limits.max_contains
+        asked = http_list_request(request.query_params.multi_items(), expand, most)
         plan = self._kit.listings.plan(self._cls, asked, hidden, expand_iri=expand)
         plan = await held_plan(self._kit, caller, access, plan)
         if media_type == NDJSON:

@@ -1,7 +1,7 @@
 = The HTTP API
 :description: The contract a client of the generated service meets: the token, the routes (a table that says what each route does and what the caller needs), the headers, the bodies, listings, problem responses and the event stream.
 :page-quadrant: reference
-:page-checked: 2026-12-26
+:page-checked: 2026-12-27
 
 _How does a front end or another system call the service?_
 
@@ -240,7 +240,9 @@ all hold. `created` and `modified` are not filters. The value is read by the
 slot's range: a reference takes an IRI. A reference or IRI slot takes a full IRI or a compact IRI with
 one of the schema's prefixes, as `review:draft`; any other value is matched as written.
 |`<slot>~=<text>` |A contains filter on a string slot: the value holds the text, ignoring case, as in
-`label~=dune`. Several filters must all hold. An empty text, or a slot that is not a string, answers 400.
+`label~=dune`. Several filters must all hold. One listing takes at most 50 contains texts over all its
+slots, repeats included (`limits.max_contains`). More, an empty text, or a slot that is not a string,
+answers 400.
 |`q=<text>` with `q_in=<slot>,…` |A text match: the aggregates where any string slot named in `q_in` holds
 the text, ignoring case. `q_in` is comma separated or repeated; both are required, `q` once and not empty.
 A name that is unknown, not a string, a language string or a path, or a `q` or `q_in` alone, answers 400.

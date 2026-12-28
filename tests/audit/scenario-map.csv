@@ -3318,6 +3318,15 @@ tests/unit/api/test_graphql_names.py::test_importing_the_toolkit_does_not_import
 tests/unit/api/test_graphql_names.py::test_two_that_would_share_a_name_stop_the_build,scenario,rp-graphql-surface,The model can state a GraphQL name,a clash stops the start-up,high,marker
 tests/unit/api/test_graphql_page.py::test_every_request_of_the_docs_runs,requirement,rp-graphql-surface,A GraphQL endpoint serves the schema's aggregates,,high,marker
 tests/unit/api/test_graphql_page.py::test_the_subscription_of_the_docs_runs,requirement,rp-graphql-surface,A client follows a tenant's changes over GraphQL,,high,marker
+tests/unit/api/test_graphql_request_limits.py::test_a_large_answer_tells_the_applied_mutations_from_the_refused_one,requirement,rp-graphql-surface,GraphQL bounds the size of an answer,,high,marker
+tests/unit/api/test_graphql_request_limits.py::test_a_mutation_that_never_ran_is_refused_when_its_errors_are_too_large,requirement,rp-graphql-surface,GraphQL bounds the size of an answer,,high,marker
+tests/unit/api/test_graphql_request_limits.py::test_a_query_over_the_most_contains_texts_is_refused_and_nothing_is_read,scenario,rp-graphql-surface,GraphQL bounds what a request costs,a limit,high,marker
+tests/unit/api/test_graphql_request_limits.py::test_a_query_with_too_large_an_answer_is_a_bad_query,scenario,rp-graphql-surface,GraphQL bounds the size of an answer,a query with too large an answer,high,marker
+tests/unit/api/test_graphql_request_limits.py::test_a_query_within_the_most_contains_texts_is_answered,requirement,rp-graphql-surface,GraphQL bounds what a request costs,,high,marker
+tests/unit/api/test_graphql_request_limits.py::test_a_rest_listing_takes_the_same_most_contains_texts,scenario,rp-service-api,A listing bounds its contains texts,too many texts,high,marker
+tests/unit/api/test_graphql_request_limits.py::test_an_applied_mutation_with_too_large_an_answer_is_answered_as_applied,scenario,rp-graphql-surface,GraphQL bounds the size of an answer,an applied mutation with too large an answer,high,marker
+tests/unit/api/test_graphql_request_limits.py::test_an_error_below_an_applied_mutation_goes_with_what_is_cut,requirement,rp-graphql-surface,GraphQL bounds the size of an answer,,high,marker
+tests/unit/api/test_graphql_request_limits.py::test_the_size_of_an_answer_is_its_bytes,requirement,rp-graphql-surface,GraphQL bounds the size of an answer,,high,marker
 tests/unit/api/test_graphql_route.py::test_a_body_that_is_no_request_is_refused_as_rest_refuses_it,requirement,rp-graphql-surface,A GraphQL endpoint serves the schema's aggregates,,high,marker
 tests/unit/api/test_graphql_route.py::test_a_document_the_schema_refuses_answers_errors_and_no_data,requirement,rp-graphql-surface,A GraphQL endpoint serves the schema's aggregates,,high,marker
 tests/unit/api/test_graphql_route.py::test_a_get_is_405,requirement,rp-graphql-surface,A GraphQL endpoint serves the schema's aggregates,,high,marker
@@ -3353,7 +3362,9 @@ tests/unit/api/test_graphql_sse.py::test_a_client_that_leaves_while_a_message_is
 tests/unit/api/test_graphql_sse.py::test_a_faulty_variable_refuses_a_subscription_before_it_follows,requirement,rp-graphql-surface,A client follows a tenant's changes over GraphQL,,high,marker
 tests/unit/api/test_graphql_sse.py::test_a_full_queue_closes_the_stream_without_complete,requirement,rp-graphql-surface,A client follows a tenant's changes over GraphQL,,high,marker
 tests/unit/api/test_graphql_sse.py::test_a_hidden_tenant_is_not_found_before_the_document_is_read,requirement,rp-graphql-surface,A client follows a tenant's changes over GraphQL,,high,marker
+tests/unit/api/test_graphql_sse.py::test_a_message_over_the_size_carries_the_problem_and_the_stream_goes_on,scenario,rp-graphql-surface,GraphQL bounds the size of an answer,a change too large for a message,high,marker
 tests/unit/api/test_graphql_sse.py::test_a_mutation_is_executed_once_and_answered_as_events,requirement,rp-graphql-surface,A client follows a tenant's changes over GraphQL,,high,marker
+tests/unit/api/test_graphql_sse.py::test_a_mutation_with_too_large_an_answer_is_answered_as_applied,requirement,rp-graphql-surface,GraphQL bounds the size of an answer,,high,marker
 tests/unit/api/test_graphql_sse.py::test_a_query_is_one_next_and_one_complete,requirement,rp-graphql-surface,A client follows a tenant's changes over GraphQL,,high,marker
 tests/unit/api/test_graphql_sse.py::test_a_query_that_accepts_both_is_answered_as_json,requirement,rp-graphql-surface,A client follows a tenant's changes over GraphQL,,high,marker
 tests/unit/api/test_graphql_sse.py::test_a_refused_document_is_a_next_with_errors_and_a_complete,requirement,rp-graphql-surface,A client follows a tenant's changes over GraphQL,,high,marker
@@ -6249,6 +6260,7 @@ tests/unit/persistence/test_jsonld_threads.py::test_the_request_path_makes_no_py
 tests/unit/persistence/test_jsonld_threads.py::test_triples_of_makes_locked_calls_only,requirement,rp-service-api,Concurrent requests never fail on the JSON-LD processor,,high,marker
 tests/unit/persistence/test_list_parameters.py::test_a_condition_dumps_any_of_only_when_set,requirement,rp-service-api,A listing filter takes any of several values of one slot,,high,marker
 tests/unit/persistence/test_list_parameters.py::test_a_cursor_is_read_on_any_listing,requirement,rp-service-api,A listing pages by cursor,,high,marker
+tests/unit/persistence/test_list_parameters.py::test_a_listing_takes_fifty_contains_texts_by_default_over_all_its_slots,scenario,rp-service-api,A listing bounds its contains texts,too many texts,high,marker
 tests/unit/persistence/test_list_parameters.py::test_a_plan_dumps_any_of_only_when_set,requirement,rp-service-api,A listing filter takes any of several values of one slot,,high,marker
 tests/unit/persistence/test_list_parameters.py::test_a_q_or_q_in_that_cannot_be_read_is_refused,scenario,rp-service-api,A listing matches a text in any of several string slots,a q or q_in that cannot be read,high,marker
 tests/unit/persistence/test_list_parameters.py::test_a_slot_named_cursor_is_still_filtered_by_a_find,scenario,rp-service-api,Reserved listing parameters bind HTTP listings only,a slot named cursor,high,marker

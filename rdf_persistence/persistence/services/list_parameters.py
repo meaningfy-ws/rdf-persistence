@@ -17,6 +17,9 @@ from rdf_persistence.persistence.services.generated.rp_persistence_services impo
     Filter,
     ListRequest,
 )
+from rdf_persistence.persistence.services.generated.settings.rp_persistence_settings import (
+    LimitSettings,
+)
 from rdf_persistence.persistence.services.list_request import CONTAINS, MAX_VALUES, list_request
 from rdf_persistence.schema.services.schema_families import ABSENT, OFFSET
 
@@ -197,8 +200,20 @@ def _equal_to_any(slot: str, values: set[str]) -> Filter:
     return Filter(slot=slot, value=distinct[0], any_of=distinct if len(distinct) > 1 else None)
 
 
+def _bounded(filters: list[Filter] | None, most: int) -> None:
+    """Refuse more than ``most`` contains texts, over all slots and repeats included: each is a text filter in the store.
+
+    Raises:
+        BadQuery: There are more.
+    """
+    if sum(bool(f.contains) for f in filters or ()) > most:
+        raise BadQuery(f"a listing takes at most {most} contains texts")
+
+
 def http_list_request(
-    params: Iterable[tuple[str, str]], expand_iri: Callable[[str], str]
+    params: Iterable[tuple[str, str]],
+    expand_iri: Callable[[str], str],
+    max_contains: int = LimitSettings.model_fields["max_contains"].default,
 ) -> ListRequest:
     """The listing an HTTP query string asks for: ``list_request`` of the rest, with the ``id`` IRIs, the ``fields``
     and the membership parameters (``held_by``, ``not_held_by``, ``deep``).
@@ -211,13 +226,15 @@ def http_list_request(
         BadQuery: ``id`` is not an IRI, is more than ``MAX_IRIS`` distinct, is named in ``id~`` or
             ``absent``; ``fields`` is given twice; ``cursor`` is as ``_cursor`` refuses; the
             membership parameters are as ``_membership`` refuses; a filter name has more than
-            ``MAX_VALUES`` distinct values (``_grouped``); or as ``list_request``.
+            ``MAX_VALUES`` distinct values (``_grouped``); there are more than ``max_contains``
+            contains texts; or as ``list_request``.
 
     An equality parameter sent with several distinct values is one any-of filter (D-6).
     """
     reserved, rest = _split(params)
     asked = _fields(reserved[FIELDS])
     request = list_request(rest)
+    _bounded(request.filters, max_contains)
     held_by, not_held_by, held_deep = _membership(reserved, expand_iri)
     match_text, match_slots = _match(reserved)
     return request.replaced(

@@ -29,6 +29,7 @@ def test_the_default_settings_leave_both_surfaces_off() -> None:
     assert graphql.max_aggregates == 1000, "a request reads 1000 aggregates at most"
     assert graphql.max_root_fields == 10, "a query asks 10 root fields at most"
     assert graphql.max_query_bytes == 16384, "a request body is 16 KiB at most"
+    assert graphql.max_result_bytes == 10485760, "an answer is 10 MiB at most"
 
 
 @pytest.mark.parametrize(
