@@ -11,6 +11,7 @@ from mcp import MCPError
 from mcp.types import INVALID_PARAMS
 
 from rdf_persistence.api.entrypoints.generated.rp_api_entrypoints import AggregateRead
+from rdf_persistence.core.domain.exceptions import InvalidBody, StoreUnavailable
 from tests.scene import Scene
 from tests.toy_mcp import (
     EDITING,
@@ -25,6 +26,7 @@ from tests.toy_mcp import (
     version_of,
 )
 from tests.toy_service import DUNE_BODY, principal_of, store_scan
+from tests.unit.api.transition_scene import unread_after_write
 
 CHECKED = "Every MCP call is checked as REST checks it"
 pytestmark = pytest.mark.spec("rp-mcp-surface", CHECKED, confidence="medium")
@@ -145,3 +147,36 @@ async def test_an_editor_creates_a_book_under_its_tenant() -> None:  # TC-3.2-7
         assert read.iri.startswith(scene.tenant_iri), "a new IRI under the tenant"
         assert read.iri != scene.book_iri, "a new aggregate"
         assert read.class_name == "Book"
+
+
+@pytest.mark.parametrize(
+    ("error", "slug", "own_detail"),
+    [
+        (StoreUnavailable("secret"), "unavailable", ""),
+        (InvalidBody("what to fix"), "invalid-body", ": what to fix"),
+        (RuntimeError("secret"), "internal-error", ""),
+    ],
+    ids=["a detail REST hides", "a detail REST gives", "no toolkit error"],
+)
+async def test_a_stored_move_whose_read_fails_is_a_tool_error_that_says_applied(
+    error: Exception, slug: str, own_detail: str
+) -> None:
+    async with mcp_scene(EDITING, settings=WRITES) as scene:
+        before = await version_of(scene, scene.book_iri)
+        arguments = {
+            "tenant": tenant_of(scene),
+            "iri": scene.book_iri,
+            "version": before,
+            "target_state": "in_review",
+        }
+        async with unread_after_write(scene, error):
+            problem = problem_of(await call_tool(scene, "move_aggregate", arguments))
+        now = await scene.http.get(scene.book, headers=scene.headers("ada"))
+        assert now.json()["workflow_status"] == "review:in_review", "REST shows the new state"
+        assert problem["type"].endswith(f"problems/{slug}"), "the problem of the read's error"
+        stored = "the move is stored, but the read after it failed"
+        assert problem.get("detail") == stored + own_detail, problem
+        assert "secret" not in str(problem), "never the text of an error REST hides"
+        version = now.headers["etag"].strip('"')
+        assert version != before, "a new version"
+        assert problem["applied"] == {"id": scene.book_iri, "version": version}

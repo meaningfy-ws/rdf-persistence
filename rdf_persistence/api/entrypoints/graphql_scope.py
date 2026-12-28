@@ -30,7 +30,7 @@ from rdf_persistence.api.entrypoints.surface_reads import (
     held_page_in,
     read_many_in,
 )
-from rdf_persistence.api.entrypoints.surface_writes import Written
+from rdf_persistence.api.entrypoints.surface_writes import AppliedUnread, Written
 from rdf_persistence.core.domain.exceptions import NotFound, QueryRefused
 from rdf_persistence.core.domain.media import JSON
 from rdf_persistence.persistence.services.generated.rp_persistence_services import ListRequest
@@ -88,6 +88,10 @@ class RequestScope:
             self._reads += 1
             try:
                 written = await write(self._kit, self._caller, self._tenant, args)
+            except AppliedUnread as unread:  # of no kind, so logged as internal with its cause
+                left = {ID: unread.iri, VERSION_KEY: unread.version}
+                self.applied[key] = {**left, CLASS_KEY: str(unread.cls.name)}
+                raise
             finally:
                 self._cache.clear()
                 self._origins.clear()
