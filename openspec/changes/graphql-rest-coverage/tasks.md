@@ -255,7 +255,7 @@ keeps the stages not yet built open to a client named later (OQ-3).
   - Reuses: `Types`, which every builder of a field already receives.
   - Keep: `E/kit.py` untouched; the signature of `mutation_type`.
   - Done when: those pass.
-- [ ] 1.11 **Hand the pair over from the router and from the dump** · D-1 · small 30 · after 1.10
+- [x] 1.11 **Hand the pair over from the router and from the dump** · D-1 · small 30 · after 1.10
   - Files: `E/graphql_routes.py` (`add_graphql_route`), `E/route_assembly.py` (the one line that
     calls it, and its docstring's line 3), `E/graphql_dump.py`.
   - Steps: unit tests in `U/test_graphql_schema.py`: a router built with `comments` declined
