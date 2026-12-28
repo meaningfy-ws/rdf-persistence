@@ -353,7 +353,7 @@ keeps the stages not yet built open to a client named later (OQ-3).
     a plain comment answers `fields: null`. Then `RpJson`, `object_of`, `input_of`.
   - Reuses: the name table (`Names.claim`); new, because no type is built from a model today.
   - Done when: those pass; no field uses the types yet.
-- [ ] 2.4 **Count a toolkit read in the scope** · D-1 · INV-7 · RISK-14 · small 30
+- [x] 2.4 **Count a toolkit read in the scope** · D-1 · INV-7 · RISK-14 · small 30
   - Files: `E/graphql_scope.py` (`run`, `aggregate_at`).
   - Steps: unit tests in `U/test_graphql_scope.py` (new), on the scope alone with a fake call:
     `run` answers the call's value and counts 1; past the budget it raises the budget's refusal
