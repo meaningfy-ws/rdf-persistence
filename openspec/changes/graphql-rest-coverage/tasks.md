@@ -227,7 +227,7 @@ keeps the stages not yet built open to a client named later (OQ-3).
     `U/cascade_shelves.py` for the data.
   - Keep: MCP's delete (`U/test_mcp_deletes.py` untouched and green).
   - Done when: those pass.
-- [ ] 1.9 **Answer what the caller may do** · D-5 · INV-5 · RISK-13 · small 50 · after 1.3
+- [x] 1.9 **Answer what the caller may do** · D-5 · INV-5 · RISK-13 · small 50 · after 1.3
   - Files: `E/graphql_types.py`, `E/graphql_scope.py` (`held`, `write`), `E/graphql_names.py`
     (`_AGGREGATE_FIELDS`).
   - Steps: unit tests in `U/test_graphql_calls.py`: a book answers the `allowed_actions` and
