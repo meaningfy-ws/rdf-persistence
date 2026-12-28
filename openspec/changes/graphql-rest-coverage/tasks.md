@@ -273,7 +273,7 @@ keeps the stages not yet built open to a client named later (OQ-3).
   - Keep: `E/route_assembly.py` at 304 lines; `build_router`'s parameters; no import cycle
     (`make lint` runs the import contracts).
   - Done when: those pass.
-- [ ] 1.12 **Change and delete a file's document** · D-6 · INV-4 · RISK-12 · small 70 · after 1.7, 1.10
+- [x] 1.12 **Change and delete a file's document** · D-6 · INV-4 · RISK-12 · small 70 · after 1.7, 1.10
   - Files: `E/surface_files.py` (new), `E/graphql_mutations.py`.
   - Steps: unit tests in `U/test_graphql_files.py` (new): `updateScan` changes the title and keeps
     the bytes and the six values the service set; `set` with a `null` removes a slot; the patch
