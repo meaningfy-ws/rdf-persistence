@@ -134,7 +134,8 @@ initiatives:
         summary: The architecture record that widens the GraphQL contract to aggregates and what hangs on them, and says what stays on REST; SMALL.
         starts_after: []
       - id: graphql-rest-coverage
-        summary: GraphQL covers most of the REST API - history, comments, assignments, search and a JSON-LD context - in five stages; LARGE.
+        group: deferred-epics
+        summary: GraphQL covers most of the REST API - history, comments, assignments, search and a JSON-LD context - in five stages; LARGE; planned; delivery waits for the owner's word, once the first client is confirmed.
         starts_after: [graphql-contract-scope]
       - id: ldes-view
         group: pool
