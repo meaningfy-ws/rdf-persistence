@@ -5,6 +5,8 @@ Every aggregate in the answer is read through the caller's checked session and c
 
 import asyncio
 import json
+from collections.abc import Awaitable, Callable
+from functools import cached_property
 from itertools import batched
 from types import TracebackType
 from typing import Any
@@ -40,7 +42,7 @@ from rdf_persistence.api.entrypoints.surface_reads import (
     read_many_in,
 )
 from rdf_persistence.api.entrypoints.surface_writes import Written
-from rdf_persistence.collaboration.services.referrer_naming import located
+from rdf_persistence.collaboration.services.referrer_naming import classes_by_iri, located
 from rdf_persistence.core.domain.exceptions import NotFound, QueryRefused
 from rdf_persistence.core.domain.media import JSON
 from rdf_persistence.core.services.artifacts import CONTEXT_FILE
@@ -151,10 +153,36 @@ class RequestScope:
         name = change["class_name"]
         if change["version"] is None or name is None:
             return None
-        family = self._kit.view.class_ancestors(name)
+        return self.aggregate_at(change["id"], name)
+
+    async def run[T](self, call: Callable[[], Awaitable[T]]) -> T:
+        """What ``call``, one toolkit read, answers: counted as a read, and not called past the budget.
+
+        ``call`` awaits no method of this scope: each takes the lock ``run`` holds, and would wait forever.
+        """
+        async with self._lock:
+            self._count_one()
+            return await call()
+
+    async def aggregate_at(self, iri: str, class_name: str) -> _Found | None:
+        """The aggregate ``iri`` of the class an item names, by name or class IRI; counted as a read.
+
+        ``None``, with nothing read, for a class the model does not have or no served class holds.
+        Never awaited inside a ``run`` call: both take the one lock.
+        """
+        view = self._kit.view
+        name = class_name if class_name in view.all_classes() else self._names.get(class_name)
+        if name is None:
+            return None
+        family = view.class_ancestors(name)
         served = self._kit.documents.aggregates.values()
         cls = next((c for c in served if c.name in family), None)
-        return None if cls is None else self._aggregate(cls, change["id"])
+        return None if cls is None else await self._aggregate(cls, iri)
+
+    @cached_property
+    def _names(self) -> dict[str, str]:
+        """The name of each class by its IRI, built once: a page's items each ask."""
+        return classes_by_iri(self._kit.view)
 
     def followed(self, cls: ClassDefinition, value: Any) -> Any:
         """A reference's value: the aggregate at an IRI; an embedded object stands as it is."""
