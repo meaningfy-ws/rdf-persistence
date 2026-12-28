@@ -22,6 +22,7 @@ from rdf_persistence.api.entrypoints.graphql_mutations import Write
 from rdf_persistence.api.entrypoints.graphql_names import (
     ALLOWED_ACTIONS,
     CLASS_KEY,
+    CONTENT_KEY,
     HELD_ROLES,
     ID,
     VERSION_KEY,
@@ -37,8 +38,10 @@ from rdf_persistence.api.entrypoints.surface_reads import (
     read_many_in,
 )
 from rdf_persistence.api.entrypoints.surface_writes import AppliedUnread, Written
+from rdf_persistence.collaboration.services.referrer_naming import located
 from rdf_persistence.core.domain.exceptions import NotFound, QueryRefused
 from rdf_persistence.core.domain.media import JSON
+from rdf_persistence.core.services.artifacts import CONTEXT_FILE
 from rdf_persistence.persistence.services.generated.rp_persistence_services import ListRequest
 from rdf_persistence.persistence.services.list_request import PAGE
 from rdf_persistence.schema.services.schema_families import LIMIT
@@ -65,7 +68,7 @@ class RequestScope:
         caller: VerifiedCaller,
         access: CallerAccess,
         session: GraphsReader,
-        tenant: str = "",  # its id in a path, for the writes
+        tenant: str = "",  # its id in a path, for the writes and a file's address
     ) -> None:
         self._kit, self._caller, self._access, self._session = kit, caller, access, session
         self._tenant = tenant
@@ -94,8 +97,8 @@ class RequestScope:
             try:
                 written = await write(self._kit, self._caller, self._tenant, args)
             except AppliedUnread as unread:  # of no kind, so logged as internal with its cause
-                left = {ID: unread.iri, VERSION_KEY: unread.version}
-                self.applied[key] = {**left, CLASS_KEY: str(unread.cls.name)}
+                left = self.applied[key] = {ID: unread.iri, VERSION_KEY: unread.version}
+                self._note_class(left, unread.cls)
                 raise
             finally:
                 self._cache.clear()
@@ -116,10 +119,23 @@ class RequestScope:
         stored, graph, _ = written.stored
         types = map(str, stored.objects(URIRef(written.iri), RDF.type))
         cls = self._kit.documents.rendered_class(types, written.cls)
-        left[CLASS_KEY] = str(cls.name)
+        self._note_class(left, cls)
         found = json.loads(await self._kit.documents.render(stored, graph, cls, JSON))
         left[ID] = found[ID]  # as the answer writes it
         return {**found, **left}
+
+    def _note_class(self, left: dict[str, str], cls: ClassDefinition) -> None:
+        """Note in ``left`` the class, and the address of a file's content: a cut answer cannot build it."""
+        left[CLASS_KEY] = str(cls.name)
+        left[CONTENT_KEY] = self.content_url(left)
+
+    def content_url(self, found: _Found) -> str:
+        """Where REST serves the content of the file ``found`` (D-6); the address gives no access by itself."""
+        kit, iri = self._kit, self._kit.documents.expand_iri(found[ID])
+        address = located(kit.view, kit.iris, found[CLASS_KEY], iri)
+        assert address is not None, "a session holds only aggregates, and each is of a served class"
+        root = kit.context_url.removesuffix(CONTEXT_FILE)
+        return f"{root}{'/'.join((kit.settings.tenant_segment, self._tenant, *address))}/content"
 
     def changed(self, change: dict[str, Any]) -> Any:
         """The aggregate of an ``RpChange``; ``None``, with nothing read, for a removal (no version)

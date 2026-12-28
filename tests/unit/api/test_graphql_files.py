@@ -1,29 +1,37 @@
 """A stored file's document over GraphQL: changed and deleted as REST's file routes do (graphql-rest-coverage D-6)."""
 
+import json
 from collections.abc import AsyncIterator
+from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
 import httpx
 import pytest
-from graphql import GraphQLInputObjectType
+from graphql import ExecutionResult, GraphQLInputObjectType, parse
 from rdflib import Graph, URIRef
 
 from rdf_persistence.access.adapters.generated.callers.rp_access_callers import VerifiedCaller
 from rdf_persistence.access.services.policy import AccessPolicy
 from rdf_persistence.access.services.policy_file import load_policy, load_role_definitions
+from rdf_persistence.api.entrypoints.generated.rp_api_entrypoints import GraphqlRequest
+from rdf_persistence.api.entrypoints.graphql_answers import written
+from rdf_persistence.api.entrypoints.graphql_calls import execute
+from rdf_persistence.api.entrypoints.graphql_messages import Operation, activity_messages
 from rdf_persistence.api.entrypoints.graphql_mutations import WRITE, Write
 from rdf_persistence.api.entrypoints.graphql_schema import build_schema
 from rdf_persistence.api.entrypoints.graphql_types import NOTHING_DECLINED, Declined
+from rdf_persistence.api.entrypoints.surface_writes import AppliedUnread
 from rdf_persistence.api.services.multipart_upload import SERVICE_SLOTS
 from rdf_persistence.core.domain.exceptions import BadQuery
+from rdf_persistence.provenance.domain.generated.rp_provenance import Activity, Add, Generation
 from rdf_persistence.schema.services import vocabulary as v
 from rdf_persistence.testkit import FakeStore, assert_isomorphic
 from tests.feature.protected_slots_steps import SLOTS_POLICY
 from tests.scene import Scene, ban_reading, grant_role
-from tests.toy import ROLES
+from tests.toy import ROLES, SETTINGS
 from tests.toy_mcp import tenant_of
-from tests.toy_service import ADA, RITA, ToyService, principal_of
+from tests.toy_service import ADA, OMAR, RITA, TENANT_BODY, ToyService, principal_of
 from tests.unit.api.file_scene import blobs, document, uploaded
 from tests.unit.api.graphql_writes import (
     library,
@@ -39,6 +47,7 @@ from tests.unit.api.transition_scene import library_with
 
 FILES = "GraphQL serves a file's document"
 CHANGED = "a file's document is changed and deleted"
+NO_GRANT = "the address needs the caller's own right"
 REFUSALS = "A refused mutation carries the HTTP API's problem"
 REFUSED = "a refusal is the HTTP API's refusal"
 UPDATES = "An update changes only what it names"
@@ -53,6 +62,7 @@ RESCANNED = {"label": "Dune, rescanned"}
 BOTH = pytest.mark.parametrize(
     ("query", "given"), [(UPDATE, {"set": RESCANNED}), (DELETE, {})], ids=["update", "delete"]
 )
+NOW = datetime(2026, 1, 2, tzinfo=UTC)
 SCAN_OF = URIRef("http://schema.org/exampleOfWork")
 
 
@@ -281,6 +291,7 @@ def scans_with(tmp_path: Path, old: str, new: str) -> Path:
 
 
 SCAN_TAG = "      rp_path: scans\n"
+SCAN_OWN = "    slots: [scan_of]\n    annotations:\n"
 
 
 @pytest.mark.spec("rp-graphql-surface", REFUSALS, REFUSED)
@@ -303,11 +314,164 @@ async def test_a_scan_in_use_is_refused_naming_the_referrers_the_caller_may_read
         assert (await content(scene, iri)).status_code == 200, "the scan and its bytes stay"
 
 
+# the address of the content
+
+ADDRESS = "query($id: ID!) { scan(id: $id) { content_url } }"
+
+
+async def address_of(scene: Scene, iri: str) -> str:
+    """The ``content_url`` GraphQL answers ada for the scan ``iri``."""
+    answer = await post(scene, ADDRESS, id=iri)
+    assert "errors" not in answer, answer
+    return answer["data"]["scan"]["content_url"]
+
+
+def path_in(address: str) -> str:
+    """The path of ``address`` on the test's server, which answers at the service's base."""
+    assert address.startswith(SETTINGS.base), "from the service's own base"
+    return f"/{address.removeprefix(SETTINGS.base)}"
+
+
+@pytest.mark.spec("rp-graphql-surface", FILES, NO_GRANT)
+@pytest.mark.parametrize("mount", ["", "/v1"], ids=["no prefix", "a prefix"])
+async def test_the_address_is_where_rest_serves_the_content(mount: str) -> None:
+    toy = ToyService(toolkit=settings(), mount=mount)
+    async with toy.app.router.lifespan_context(toy.app), toy.client() as http:
+        scene = Scene(toy, http)
+        url = f"{mount}/libraries"
+        tenant = await http.post(url, json=TENANT_BODY, headers=scene.headers(ADA))
+        scene.tenant = tenant.headers["location"]
+        created = await uploaded(scene, doc={"label": "Dune", "description": "A scan."})
+        path = path_in(await address_of(scene, created.json()["id"]))
+        assert path == f"{created.headers['location']}/content", "REST's address"
+        served = await http.get(path, headers=scene.headers(ADA))
+        assert served.content == b"%PDF-1.7 a scan", "the bytes"
+        assert (await http.get(path)).status_code == 401, "nothing without a token"
+
+
+@pytest.mark.spec("rp-graphql-surface", FILES, NO_GRANT)
+@pytest.mark.parametrize(("who", "status"), [(RITA, 200), (OMAR, 404), (ADA, 403)])
+async def test_the_address_asks_for_the_caller_s_own_right(
+    scene: Scene, who: str, status: int
+) -> None:
+    iri, _ = await scan(scene)
+    path = path_in(await address_of(scene, iri))
+    await ban_reading(scene, iri)  # ada, from here on
+    answer = await scene.http.get(path, headers=scene.headers(who))
+    assert answer.status_code == status, "a reader, an outsider, and one banned from the scan"
+
+
+@pytest.mark.spec("rp-graphql-surface", FILES)
+async def test_a_message_answers_the_address_a_query_does(scene: Scene) -> None:
+    iri, version = await scan(scene)
+    kit = scene.service.kit
+    scan_class = kit.view.get_uri("Scan", expand=True)
+    generation = Generation(
+        activity="urn:a", at_time=NOW, entity=iri, entity_version=version, entity_class=scan_class
+    )
+
+    async def feed() -> AsyncIterator[Activity]:
+        yield Add(id="urn:a", generations=[generation])
+
+    query = "subscription { activities { changed { aggregate { ... on Scan { content_url } } } } }"
+    operation = Operation(build_schema(kit), parse(query), GraphqlRequest(query=query))
+    caller = VerifiedCaller(principal=principal_of(ADA), agent=None, global_roles=None)
+    ((_, result),) = [
+        message
+        async for message in activity_messages(kit, caller, tenant_of(scene), operation, feed())
+    ]
+    assert result.errors is None, result.errors
+    (change,) = result.data["activities"]["changed"]
+    assert change["aggregate"] == {"content_url": await address_of(scene, iri)}
+
+
+CHANGE = (
+    "mutation($id: ID!, $v: String!, $set: ScanPatch!) {"
+    " updateScan(id: $id, version: $v, set: $set) { id label content_url } }"
+)
+
+
+@pytest.mark.spec(
+    "rp-graphql-surface",
+    "An applied mutation is answered as applied",
+    "an applied mutation whose answer fails",
+)
+@pytest.mark.parametrize("why", ["too large", "not rendered", "not read again"])
+async def test_an_applied_mutation_cut_short_keeps_the_address(
+    monkeypatch: pytest.MonkeyPatch, why: str
+) -> None:
+    async with library(max_result_bytes=1000) as scene:
+        iri, version = await scan(scene)
+        address = await address_of(scene, iri)
+        label = "x" * 2000 if why == "too large" else "Two"
+        given = {"id": iri, "v": version, "set": {"label": label}}
+        if why == "not read again":
+            answer = await changed_but_unread(scene, given)
+        else:
+            if why == "not rendered":
+                fail_the_answer(monkeypatch, scene)
+            answer = await post(scene, CHANGE, **given)
+        (error,) = answer["errors"]
+        assert error["extensions"]["applied"]["id"] == iri, "said as applied, not refused"
+        left = {"id": iri, "label": None, "content_url": address}
+        assert answer["data"]["updateScan"] == left, answer
+
+
+async def changed_but_unread(scene: Scene, given: dict[str, Any]) -> dict[str, Any]:
+    """The answer to ``CHANGE`` when the read after the stored write fails, as a move's may."""
+    kit = scene.service.kit
+    schema = build_schema(kit)
+    assert schema.mutation_type is not None
+
+    async def unread(*_: Any) -> Any:
+        raise AppliedUnread(given["id"], "2", kit.view.get_class("Scan"))
+
+    schema.mutation_type.fields["updateScan"].extensions[WRITE] = unread
+    caller = VerifiedCaller(principal=principal_of(ADA), agent=None, global_roles=None)
+    request = GraphqlRequest(query=CHANGE, variables=given)
+    result = await execute(kit, schema, caller, tenant_of(scene), request)
+    assert isinstance(result, ExecutionResult)
+    return json.loads(written(result, {"data": result.data}, 1000))
+
+
+def fail_the_answer(monkeypatch: pytest.MonkeyPatch, scene: Scene) -> None:
+    """The second render as JSON fails: the first is of the document an update merges into."""
+    documents, asked = scene.service.kit.documents, []
+    render = documents.render
+
+    async def failing(*args: Any) -> Any:
+        asked.append(args)
+        if len(asked) > 1:
+            raise RuntimeError("secret")
+        return await render(*args)
+
+    monkeypatch.setattr(documents, "render", failing)
+
+
 # which fields there are
 
 
 def declining(*families: str, classes: tuple[str, ...] = ()) -> Declined:
     return frozenset(families), frozenset(classes)
+
+
+@pytest.mark.parametrize(
+    ("declined", "found"),
+    [
+        (NOTHING_DECLINED, {"Scan", "CatalogueFile", "CatalogueFileInterface"}),
+        (declining(classes=("Scan",)), {"CatalogueFile"}),
+        (declining("files"), set()),
+    ],
+    ids=["none declined", "a class declined", "the family declined"],
+)
+def test_only_a_class_whose_content_rest_serves_has_the_address(
+    tmp_path: Path, declined: Declined, found: set[str]
+) -> None:
+    schema = scans_with(tmp_path, SCAN_OWN, f"    is_a: CatalogueFile\n{SCAN_OWN}")
+    kit = ToyService(schema=schema, toolkit=settings()).kit
+    types = build_schema(kit, declined).type_map
+    having = {name for name, of in types.items() if "content_url" in getattr(of, "fields", {})}
+    assert having == found, "no book, no interface a declined class implements"
 
 
 @pytest.mark.parametrize(
@@ -344,9 +508,8 @@ def test_the_patch_of_a_file_class_has_no_slot_the_service_sets() -> None:
 async def test_the_mutation_of_a_parent_does_not_reach_a_declined_class(
     tmp_path: Path, field: str, given: dict[str, Any]
 ) -> None:
-    own = "    slots: [scan_of]\n    annotations:\n"
-    child = f"    is_a: CatalogueFile\n{own}      rp_load_as_graph: false\n"
-    schema = scans_with(tmp_path, own, child)
+    child = f"    is_a: CatalogueFile\n{SCAN_OWN}      rp_load_as_graph: false\n"
+    schema = scans_with(tmp_path, SCAN_OWN, child)
     async with library(toy_args={"schema": schema}) as scene:
         kit = scene.service.kit
         iri, version = await scan(scene)
