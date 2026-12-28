@@ -601,8 +601,10 @@ nested reads, and is now built beside A and B as an opt-in endpoint, its writes 
 (xref:howto/graphql.adoc[Read aggregates over GraphQL]). Its schema is built from the model at
 start-up, and it compiles no SPARQL of its own: each aggregate is read, written and listed as the
 HTTP API does it, with the same access check. That includes the delete of a collection with its
-members, the change and delete of a file's document (the bytes stay on REST) and the caller's rights
-on an aggregate; a route family or file class that the consumer declined has no field
+members, the change and delete of a file's document (the bytes stay on REST), the caller's rights
+on an aggregate, and the lists that hang on one (its moves, assignments, history, referrers,
+collections, members and comments), which each make the call their HTTP route makes; a route family
+or file class that the consumer declined has no field
 (xref:howto/graphql.adoc#writes[Change aggregates]). A subscription follows the same activities as the
 event stream, over server-sent events on the same route. A field's failure carries the HTTP API's
 problem inside the GraphQL errors, not as a status, and there is no HTTP `ETag`, only a `version`
