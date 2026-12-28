@@ -65,9 +65,9 @@ def schema(kit: ServiceKit) -> GraphQLSchema:
     [
         "type Subscription {\n  activities: RpActivity\n}",
         "type RpActivity {\n  id: ID!\n  kind: String!\n  at: String\n  who: [ID!]!\n"
-        "  changed: [RpChange!]!\n}",
+        "  changed: [RpChange!]!\n  started_at: String\n  service_agent: ID\n}",
         "type RpChange {\n  id: ID!\n  class_name: String\n  version: String\n"
-        "  aggregate: RpAggregate\n}",
+        "  aggregate: RpAggregate\n  at: String\n  ended_version: String\n}",
         "interface RpAggregate {\n  id: ID!\n  version: String\n  allowed_actions: [String!]\n"
         "  held_roles: [String!]\n}",
     ],
@@ -115,8 +115,19 @@ def ended(entity: str, version: str, class_iri: str | None = None) -> Invalidati
     )
 
 
-def change(entity: str, class_name: str | None, version: str | None) -> dict[str, str | None]:
-    return {"id": entity, "class_name": class_name, "version": version}
+WHEN_TEXT = "2026-01-02T03:04:05Z"  # ``WHEN``, as ``rp-events`` writes it
+
+
+def change(
+    entity: str, class_name: str | None, version: str | None, ended_version: str | None = None
+) -> dict[str, str | None]:
+    return {
+        "id": entity,
+        "class_name": class_name,
+        "version": version,
+        "at": WHEN_TEXT,
+        "ended_version": ended_version,
+    }
 
 
 def activities(book: str) -> list[tuple[Activity, list[dict[str, str | None]]]]:
@@ -129,20 +140,20 @@ def activities(book: str) -> list[tuple[Activity, list[dict[str, str | None]]]]:
                 generations=[made(ONE, "2", book)],
                 invalidations=[ended(ONE, "1", book)],
             ),
-            [change(ONE, "Book", "2")],
+            [change(ONE, "Book", "2", "1")],
         ),
         (
             Transition(id=ACT, used_resource=ONE, generations=[made(ONE, "2", "urn:no-class")]),
             [change(ONE, None, "2")],
         ),
-        (Remove(id=ACT, invalidations=[ended(ONE, "1")]), [change(ONE, None, None)]),
+        (Remove(id=ACT, invalidations=[ended(ONE, "1")]), [change(ONE, None, None, "1")]),
         (
             Replace(
                 id=ACT,
                 generations=[made(TWO, "2", book)],
                 invalidations=[ended(ONE, "1", book), ended(TWO, "1", book)],
             ),
-            [change(TWO, "Book", "2"), change(ONE, "Book", None)],
+            [change(TWO, "Book", "2", "1"), change(ONE, "Book", None, "1")],
         ),
     ]
 
@@ -170,6 +181,26 @@ def test_an_activity_says_when_and_who(
 ) -> None:
     value = activity_value(classes_by_iri(kit.view), activity)
     assert (value["at"], value["who"]) == (at, who), "as REST writes them"
+
+
+@pytest.mark.spec(
+    "rp-graphql-surface",
+    "GraphQL reads what hangs on an aggregate",
+    "the same lists as the HTTP API",
+)
+@pytest.mark.parametrize(
+    ("activity", "started_at", "agent"),
+    [
+        (Add(id=ACT, started_at_time=WHEN, service_agent=ANN), WHEN_TEXT, ANN),
+        (Add(id=ACT), None, None),
+    ],
+    ids=["stated", "unstated"],
+)
+def test_an_activity_says_when_it_started_and_through_which_agent(
+    kit: ServiceKit, activity: Activity, started_at: str | None, agent: str | None
+) -> None:
+    value = activity_value(classes_by_iri(kit.view), activity)
+    assert (value["started_at"], value["service_agent"]) == (started_at, agent), "as REST's"
 
 
 FOLLOW = (
@@ -221,6 +252,39 @@ async def test_a_created_book_arrives_with_its_title_and_its_author() -> None:
         (message,) = [m async for m in follow(scene, sent(adds(scene, scene.book_iri)))]
         assert message[0] == ACT, "the activity's IRI, the message's id"
         assert aggregates(message) == [DUNE], "read at delivery"
+
+
+@pytest.mark.parametrize(
+    ("of_activity", "of_change"),
+    [
+        ({}, {}),
+        (
+            {"started_at": WHEN_TEXT, "service_agent": ANN},
+            {"at": WHEN_TEXT, "ended_version": "1"},
+        ),
+    ],
+    ids=["none-selected", "all-selected"],
+)
+async def test_a_message_carries_only_what_is_selected_of_the_history_fields(
+    of_activity: dict[str, str], of_change: dict[str, str]
+) -> None:
+    query = (
+        f"subscription {{ activities {{ id {' '.join(of_activity)}"
+        f" changed {{ id version {' '.join(of_change)} }} }} }}"
+    )
+    async with library() as scene:
+        book = scene.service.kit.view.get_uri("Book", expand=True)
+        activity = Replace(
+            id=ACT,
+            started_at_time=WHEN,
+            service_agent=ANN,
+            generations=[made(scene.book_iri, "2", book)],
+            invalidations=[ended(scene.book_iri, "1", book)],
+        )
+        ((_, result),) = [m async for m in follow(scene, sent(activity), query)]
+        changed = {"id": scene.book_iri, "version": "2", **of_change}
+        expected = {"id": ACT, **of_activity, "changed": [changed]}
+        assert result.data == {"activities": expected}, result.errors
 
 
 async def test_a_change_of_a_class_below_a_served_one_is_read() -> None:
