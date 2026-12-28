@@ -5,9 +5,10 @@
 
 > [!WARNING]
 > **This project is under heavy development.** It is pre-1.0 (see [VERSION](VERSION)): the API,
-> the generated artefacts and the storage layout change often and without notice, and no release
-> is published to PyPI yet. Use it to explore or to build alongside us, not in production, and
-> pin the exact commit you depend on.
+> the generated artefacts and the storage layout change often, and no release is published to PyPI
+> yet. Use it to explore or to build alongside us, not in production, and pin the release tag or
+> the exact commit you depend on. The [upgrade notes](docs/modules/ROOT/pages/reference/upgrade-notes.adoc)
+> say what each version asks of you.
 
 > Describe your data once, as a model; get the code, the validation, the storage and the API
 > for it.
@@ -19,19 +20,20 @@ and runs the middleware an RDF application otherwise writes by hand.
 
 ```mermaid
 flowchart LR
-  M[LinkML model<br/>single source] -->|LinkML generators, extended| P[Python and TypeScript<br/>classes, React layer]
-  M --> SH[SHACL shapes<br/>validate every write]
+  M[LinkML model<br/>single source] -->|LinkML generators, extended| P[Python classes,<br/>TypeScript types]
+  M --> SH[SHACL shapes<br/>validate every write over HTTP]
   M --> JL[JSON-LD context and frames<br/>JSON, JSON-LD or RDF out]
   P --> A[Aggregate: an object and its parts<br/>= one named graph, all-or-nothing commit]
   I[IRI policy<br/>mints every IRI] --> A
   O[ODRL<br/>access grants] --> A
-  A --> F[(SPARQL triple store<br/>Fuseki today, files on S3)]
+  A --> F[(SPARQL triple store<br/>Fuseki today)]
+  A --> S3[(S3 object store<br/>files)]
   A --> PR[PROV-O<br/>audit of every commit]
   A --> S[Service kit<br/>FastAPI web API]
 ```
 
-**Middleware included:** versioned, all-or-nothing commits · one database per tenant · access
-control · audit trail and events · comments and review workflows · file storage · schema
+**Middleware included:** all-or-nothing commits with a version check · one database per tenant ·
+access control · audit trail and events · comments and review workflows · file storage · schema
 migrations · a generic REST API · OpenTelemetry · a test kit.
 
 What one write goes through at run time:
@@ -46,8 +48,7 @@ sequenceDiagram
   C->>S: PUT an object (token, If-Match version)
   S->>S: check token, access, SHACL shape
   S->>L: save
-  L->>T: commit one named graph, all or nothing
-  L->>T: record audit trail (PROV) and outbox entry
+  L->>T: one update, all or nothing: the object's named graph,<br/>its audit record (PROV), marked for publishing
   L-->>S: new version (or conflict)
   S-->>C: 200 / 409
   L-)B: publish change event
@@ -62,7 +63,7 @@ rdf-persistence builds on the standards you already use (LinkML, SHACL, JSON-LD,
 SPARQL; see the diagram above) and adds the application layer around them. How it relates to
 what you know: LinkML gives you the schema and the generated artefacts; rdflib
 gives you graphs in memory. rdf-persistence is what sits between them and a running application:
-transactions, tenancy, access, events and a web API, all derived from the model.
+transactions, tenancy, access, events and a web API, all driven by the model and a few settings.
 
 ## Quick start
 
@@ -76,7 +77,7 @@ classes:
     mixins: [AggregateRoot, Described, Tracked]   # IRI, label, who changed it and when
     slots: [authors]
     annotations:
-      rp_path: books        # served at /books
+      rp_path: books        # its segment of the API path, after the tenant's
       database: tenant      # kept in the tenant's own database
 slots:
   authors:
@@ -87,7 +88,9 @@ slots:
     multivalued: true
 ```
 
-Point the generator at it in `pyproject.toml` and run it:
+That is an extract: the complete model, with its header and tenant classes, is in
+[`examples/first-api/`](examples/first-api/). Point the generator at the model in `pyproject.toml`
+and run it (it needs the `generate` extra of `rdf-persistence`):
 
 ```toml
 [tool.rp-generate]
@@ -97,18 +100,20 @@ migrations = "migrations"
 ```
 
 ```bash
-uv run rp-generate   # Python classes, SHACL, JSON-LD context and frames, OpenAPI, schema lock
+uv run rp-generate   # Python classes, SHACL, JSON-LD context and frames, OpenAPI components, schema lock
 ```
 
-The full model (with its header and tenant classes), serving it over HTTP and calling it with
-`curl` are in the tutorial [Your first API](docs/modules/ROOT/pages/tutorials/first-api.adoc).
+The tutorial [Your first API](docs/modules/ROOT/pages/tutorials/first-api.adoc) goes through it step
+by step, then serves the model over HTTP and calls it with `curl`.
 
 Coding agents: start from [`llms.txt`](llms.txt) and
 [For coding agents](docs/modules/ROOT/pages/for-agents.adoc).
 
 ## Installation
 
-An application adds `rdf-persistence` to its dependencies from the `develop` branch; see
+An application adds `rdf-persistence` to its dependencies from this git repository: a release tag
+(`vX.Y.Z`), as in [Your first API](docs/modules/ROOT/pages/tutorials/first-api.adoc#install), or the
+`develop` branch, as in
 [Install and lay out the application](docs/modules/ROOT/pages/howto/install.adoc).
 
 To work on the toolkit itself you need Python 3.12 or later, [uv](https://docs.astral.sh/uv/) and
@@ -126,8 +131,9 @@ toolchain).
 ## Documentation
 
 The documentation is not published online yet. It lives in this repository as AsciiDoc pages
-under `docs/modules/ROOT/pages/`, which GitHub renders, so the links below work as they are. To
-read it as a website, build the [Antora](https://antora.org) site locally:
+under `docs/modules/ROOT/pages/` and `architecture/modules/architecture/pages/`. The links below open
+them on GitHub, which does not show the code a page includes from `examples/` and breaks many links
+between pages. To read it whole, build the [Antora](https://antora.org) site locally:
 
 ```bash
 make install-antora # first time only (needs Node.js)
