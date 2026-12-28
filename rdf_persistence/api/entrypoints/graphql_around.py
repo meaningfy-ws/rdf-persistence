@@ -27,23 +27,26 @@ from rdf_persistence.api.entrypoints.generated.rp_api_entrypoints import (
     CollectionPage,
     CollectionRef,
     HistoryPage,
+    MemberPage,
     ReferrerPage,
     TransitionPage,
 )
-from rdf_persistence.api.entrypoints.graphql_names import ID
+from rdf_persistence.api.entrypoints.graphql_names import CLASS_KEY, ID
 from rdf_persistence.api.entrypoints.graphql_rest_types import RestTypes
 from rdf_persistence.api.entrypoints.graphql_subscription import activity_value
 from rdf_persistence.api.entrypoints.graphql_types import Types
 from rdf_persistence.api.entrypoints.graphql_where import pairs_of
 from rdf_persistence.api.entrypoints.kit import ServiceKit
 from rdf_persistence.api.entrypoints.route_checks import ASSIGNEES
-from rdf_persistence.api.entrypoints.route_doc_constants import WITH, WITH_LABEL
+from rdf_persistence.api.entrypoints.route_doc_constants import DEEP, WITH, WITH_LABEL
 from rdf_persistence.api.entrypoints.surface_around import (
     assignments_of,
     collections_of,
     has_assignments,
+    has_members,
     has_transitions,
     history_of,
+    members_of,
     referrers_of,
     transitions_of,
 )
@@ -51,7 +54,6 @@ from rdf_persistence.collaboration.services.generated.rp_collaboration_services 
 from rdf_persistence.collaboration.services.referrer_naming import classes_by_iri
 from rdf_persistence.core.domain.base import RpModel
 from rdf_persistence.provenance.domain.generated.rp_provenance import Activity
-from rdf_persistence.reference_collections.services.collection_shape import collection_classes
 from rdf_persistence.schema.services.schema_families import LIMIT, OFFSET
 
 # The key of a field's ``extensions`` that holds its call.
@@ -135,8 +137,7 @@ def _referrers(_kit: ServiceKit, types: Types, rest: RestTypes) -> GraphQLField:
 
 def _collections(kit: ServiceKit, types: Types, rest: RestTypes) -> GraphQLField | None:
     """``rpCollections``: the collections that hold an aggregate, when a served class is a collection."""
-    collections = set(collection_classes(kit.view).values())
-    if not any(cls.name in collections for cls in kit.documents.aggregates.values()):
+    if not any(has_members(kit, cls) for cls in kit.documents.aggregates.values()):
         return None
 
     async def read(
@@ -148,6 +149,30 @@ def _collections(kit: ServiceKit, types: Types, rest: RestTypes) -> GraphQLField
     return page_field(rest, CollectionPage, read, _PAGE_OF_ONE)
 
 
+def _members(kit: ServiceKit, types: Types, rest: RestTypes) -> GraphQLField | None:
+    """``rpMembers``: the members of a collection, each read as a followed reference is (D-11)."""
+    if not any(has_members(kit, cls) for cls in kit.documents.aggregates.values()):
+        return None
+
+    async def read(
+        kit: ServiceKit, caller: VerifiedCaller, tenant: str, args: dict[str, Any]
+    ) -> MemberPage:
+        deep = pairs_of({DEEP: args.get(DEEP)})
+        page = await members_of(kit, caller, tenant, args[ID], [*deep, *_paging(args)])
+        named = kit.documents.rendered_class  # refuses, as REST does, a member of no served class
+        items = [{ID: h.head_iri, CLASS_KEY: str(named(h.head_types).name)} for h in page.items]
+        return page.model_copy(update={"items": items})
+
+    def aggregates(page: dict[str, Any], info: GraphQLResolveInfo[Any]) -> list[Any]:
+        return [info.context.aggregate_at(item[ID], item[CLASS_KEY]) for item in page["items"]]
+
+    # an item is null when it is past the budget, so the list holds nullable ones
+    items = GraphQLField(GraphQLNonNull(GraphQLList(types.aggregate)), resolve=aggregates)
+    rest.object_of(MemberPage, {"items": items})
+    args = {**_PAGE_OF_ONE, DEEP: GraphQLArgument(GraphQLBoolean)}
+    return page_field(rest, MemberPage, read, args)
+
+
 # Each toolkit field by its name.
 FIELDS: Mapping[str, Row] = {
     "rpTransitions": _transitions,
@@ -155,6 +180,7 @@ FIELDS: Mapping[str, Row] = {
     "rpHistory": _history,
     "rpReferrers": _referrers,
     "rpCollections": _collections,
+    "rpMembers": _members,
 }
 
 
