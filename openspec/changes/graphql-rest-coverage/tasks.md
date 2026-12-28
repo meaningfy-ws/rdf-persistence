@@ -451,10 +451,18 @@ keeps the stages not yet built open to a client named later (OQ-3).
     calls, with the class check `Gate.target` makes, and the field.
   - Reuses: `ThreadApi.thread`, `ThreadPage`, `served_class_of` (`E/thread_routes.py:234-268`).
   - Done when: those pass.
-- [ ] 2.14 **Attack stage 2; parity rows (tester)** · INV-1 · INV-2 · INV-7 · D-16 · after 2.6 to 2.13
+- [ ] 2.17 **Offer a move only where REST offers it** · D-55 · small 5
+  - Files: `E/graphql_mutations.py`, `U/test_graphql_mutation_fields.py`.
+  - Steps: unit test, on a patched model: a class with a workflow of its own, under a served class
+    with none, has no move over GraphQL, as REST mounts none; a sub-class of a served class with a
+    workflow keeps the move it has today. Then the mutation asks the served class for its workflow,
+    as `E/workflow_routes.py` does.
+  - Done when: those pass, and the printed schema of the fixture model is unchanged.
+- [ ] 2.14 **Attack stage 2; parity rows (tester)** · INV-1 · INV-2 · INV-7 · D-16 · after 2.6 to 2.13, 2.17
   - Files: `tests/feature/graphql_parity.feature`, `tests/parity_around.py` (new),
     `tests/parity_world.py` (`STEP_MODULES`).
-  - Steps: rows for 10 to 15 and 19, each for a reader and for a caller refused. Attacks: every
+  - Steps: rows for 10 to 15 and 19, each for a reader and for a caller refused; the missing row for
+    `in` on a double slot (#1285, D-57). Attacks: every
     `aggregate` field and `changed.aggregate` asked for a comment hidden from the caller, for a
     prohibited aggregate and for a protected slot; each `rp…` field asked with the IRI of a
     comment, and with the IRI of an aggregate of a class its REST route is not mounted for; an id
@@ -466,8 +474,10 @@ keeps the stages not yet built open to a client named later (OQ-3).
   - Done when: every row passes in memory; the lead runs them on the container at the close; a
     counterexample is a fix task.
 - [ ] 2.15 **Pages of stage 2** · D-8 · D-11 · D-12 · small 0
-  - Files: `D/howto/graphql.adoc`, `D/architecture/api.adoc`.
-  - Steps: the seven fields, what an `aggregate` field and a page of members cost, the four new
+  - Files: `D/howto/graphql.adoc`, `D/howto/graphql-client.adoc`, `D/architecture/api.adoc`.
+  - Steps: the points of the cold read in #1324, first the sample `send` of the client page, which
+    drops `data` and `extensions` so that a stored create may be sent twice, and the printing
+    without the declined options (D-57); the seven fields, what an `aggregate` field and a page of members cost, the four new
     fields of an activity, and that the aggregate of a change in a history needs `max_depth` 5;
     the sentence that sends a client to REST for history and for reading comments goes.
   - Reuses: the pages as they are; `U/test_graphql_page.py:76,136`, which runs every query of
@@ -527,7 +537,17 @@ keeps the stages not yet built open to a client named later (OQ-3).
     `drop` and the fields.
   - Reuses: `Collaboration.take`, `Collaboration.drop`; `AppliedUnread` (1.6); `stored_for`.
   - Done when: those pass.
-- [ ] 3.6 **List who can be assigned** · D-8 · D-9 · small 30 · after 3.3
+- [ ] 3.10 **Say who asks, and whether the names were read** · D-56 · #1273 · #1274 · small 40 · after 3.2
+  - Files: `E/assignable_routes.py`, `E/thread_routes.py`, the two page models, the service's
+    `named_principals` (`rdf_persistence/access/services/identity.py`), and the spec delta of the
+    REST pages (`rp-service-api`).
+  - Steps: unit tests of the REST pages: `caller` is the principal of who asks, on every page, and
+    for a caller who is not in `principals`; `names_read` is `false` when the identity adapter
+    raises `IdentityUnavailable` and when none is wired, and the answer is 200; it is `true` when
+    the adapter does not name one of the principals, and when no id on the page needs a name. Then
+    the fields. The lead runs `make generate`; no field is changed or removed.
+  - Done when: those pass, on `rp-assignable` and on a thread, and `rpComments` answers `names_read`.
+- [ ] 3.6 **List who can be assigned** · D-8 · D-9 · small 30 · after 3.3, 3.10
   - Files: `E/surface_around.py`, `E/assignable_routes.py`, `E/graphql_around.py`.
   - Steps: unit tests in `U/test_graphql_around.py`: `rpAssignable` answers REST's page, key by
     key; a caller without `read` on the tenant gets REST's problem, from the shared call and not
