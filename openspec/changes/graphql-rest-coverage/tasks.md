@@ -393,7 +393,7 @@ keeps the stages not yet built open to a client named later (OQ-3).
     declined there is no such field.
   - Reuses: `Collaboration.assignments`, `AssignmentPage`, `stored_for`.
   - Done when: those pass.
-- [ ] 2.8 **Give `RpActivity` what history needs** · D-12 · small 25
+- [x] 2.8 **Give `RpActivity` what history needs** · D-12 · small 25
   - Files: `E/graphql_subscription.py`.
   - Steps: unit tests in `U/test_graphql_subscription.py`: an activity answers `started_at` and
     `service_agent`; a replaced entity's change answers `at` and `ended_version`; a removal's
