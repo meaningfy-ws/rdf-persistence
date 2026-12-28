@@ -405,6 +405,7 @@ LAYOUT: tuple[Move, ...] = (
             "surface_reads",  # gated-sparql-graphql D-8
             "surface_writes",  # graphql-read-write D-7
             "surface_files",  # graphql-rest-coverage D-6
+            "surface_around",  # graphql-rest-coverage D-9
             "exceptions",  # graphql-rest-coverage D-44
             "graphql_answers",  # graphql-applied-answer PD-1
             "graphql_bounds",  # gated-sparql-graphql D-24

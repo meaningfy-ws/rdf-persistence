@@ -21,6 +21,7 @@ from rdf_persistence.api.entrypoints.generated.settings.rp_api_settings import (
     GraphqlSettings,
     ToolkitSettings,
 )
+from rdf_persistence.api.entrypoints.graphql_around import FIELDS
 from rdf_persistence.api.entrypoints.graphql_mutations import mutation_type
 from rdf_persistence.api.entrypoints.graphql_schema import build_schema
 from rdf_persistence.api.entrypoints.graphql_types import Types
@@ -31,7 +32,7 @@ from rdf_persistence.iris.domain.layout import graph_iri
 from rdf_persistence.schema.services.schema import load_schema
 from tests.measures import MEASURE, generate_measures
 from tests.toy_service import ToyService
-from tests.unit.api.graphql_kit import named_kit
+from tests.unit.api.graphql_kit import NO_WORKFLOWS, named_kit
 
 pytestmark = pytest.mark.spec(
     "rp-graphql-surface", "A GraphQL endpoint serves the schema's aggregates"
@@ -50,11 +51,14 @@ def schema(kit: ServiceKit) -> GraphQLSchema:
 
 @pytest.fixture(scope="module")
 def measures(tmp_path_factory: pytest.TempPathFactory) -> tuple[ServiceKit, Documents]:
-    """The measures schema, as a stand-in for the two parts of a kit ``build_schema`` reads."""
+    """The measures schema, as a stand-in for the parts of a kit ``build_schema`` reads."""
     path, folder = generate_measures(tmp_path_factory.mktemp("graphql_measures"))
     documents = Documents(load_schema(path), folder)
     stand_in = SimpleNamespace(
-        view=load_schema(path), documents=documents, toolkit=ToolkitSettings()
+        view=load_schema(path),
+        documents=documents,
+        toolkit=ToolkitSettings(),
+        workflows=NO_WORKFLOWS,
     )
     return cast(ServiceKit, stand_in), documents
 
@@ -69,7 +73,8 @@ def test_query_reads_each_served_class_and_nothing_writes(
     assert schema.query_type is not None
     fields = schema.query_type.fields
     served = [c.name[0].lower() + c.name[1:] for c in kit.documents.aggregates.values()]
-    assert set(fields) == {*served, *(f"{n}Page" for n in served)}, "two fields per served class"
+    of_classes = set(fields) - set(FIELDS)
+    assert of_classes == {*served, *(f"{n}Page" for n in served)}, "two fields per served class"
     assert {k: str(a.type) for k, a in fields["book"].args.items()} == {"id": "ID!"}, "by IRI"
     assert {k: str(a.type) for k, a in fields["bookPage"].args.items()} == {
         "where": "BookWhere",

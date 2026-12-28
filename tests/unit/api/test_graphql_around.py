@@ -1,9 +1,18 @@
 """The toolkit's own root fields of ``Query``: one resolver, one budget (graphql-rest-coverage D-8)."""
 
+from pathlib import Path
 from typing import Any
 
+import httpx
 import pytest
-from graphql import ExecutionResult, GraphQLArgument, GraphQLID, GraphQLNonNull
+from graphql import (
+    ExecutionResult,
+    GraphQLArgument,
+    GraphQLID,
+    GraphQLNonNull,
+    GraphQLObjectType,
+    get_named_type,
+)
 
 from rdf_persistence.access.adapters.generated.callers.rp_access_callers import VerifiedCaller
 from rdf_persistence.api import ServiceKit
@@ -14,10 +23,12 @@ from rdf_persistence.api.entrypoints.graphql_schema import build_schema
 from rdf_persistence.core.domain.exceptions import QueryRefused
 from rdf_persistence.discussion.domain.generated.rp_discussion import Motivation
 from tests.fixtures.library.domain.generated.library import ReviewComment, Severity
-from tests.scene import Scene
-from tests.toy_service import ADA, principal_of
+from tests.parity_runner import bare
+from tests.scene import Scene, ban_reading
+from tests.toy_service import ADA, ToyService, body_of, nesting_shelf, principal_of
 from tests.unit.api.graphql_kit import named_kit
-from tests.unit.api.graphql_writes import library
+from tests.unit.api.graphql_writes import library, made, post, problems, same_problem
+from tests.unit.api.transition_scene import BOOK_TAG, library_with, move
 
 HANGS = "GraphQL reads what hangs on an aggregate"
 ADA_CALLER = VerifiedCaller(principal=principal_of(ADA), agent=None, global_roles=None)
@@ -127,3 +138,90 @@ def test_a_row_that_answers_no_field_adds_none() -> None:
     query = build_schema(kit, table=table).query_type
     assert query is not None
     assert set(query.fields) == {"thing", "thingPage", "rpNotes"}, "what REST does not mount is out"
+
+
+def moves_query(keys: str) -> str:
+    return (
+        "query($id: ID!, $limit: Int, $offset: Int)"
+        f" {{ rpTransitions(id: $id, limit: $limit, offset: $offset) {keys} }}"
+    )
+
+
+def every_key(kind: Any) -> str:
+    """The selection of every key of ``kind``, at every level."""
+    named = get_named_type(kind)
+    if not isinstance(named, GraphQLObjectType):
+        return ""
+    return f"{{ {' '.join(f'{k} {every_key(f.type)}' for k, f in named.fields.items())} }}"
+
+
+async def moves_by_rest(scene: Scene, **paging: int) -> httpx.Response:
+    url = f"{scene.book}/transitions"
+    return await scene.http.get(url, params=paging, headers=scene.headers(ADA))
+
+
+async def moved_twice(scene: Scene) -> str:
+    """ada sends the scene's book to review and back with a comment, whose IRI this answers."""
+    sent = await move(scene, ADA, {"target_state": "in_review"}, scene.book_etag)
+    back = {"target_state": "draft", "comment": "chapter 3 is missing"}
+    returned = await move(scene, ADA, back, sent.headers["etag"])
+    assert returned.status_code == 200, returned.text
+    return (await moves_by_rest(scene)).json()["transitions"][1]["transition_comment"]
+
+
+@pytest.mark.spec("rp-graphql-surface", HANGS, "the same lists as the HTTP API")
+async def test_the_moves_of_a_book_are_rest_s_page_key_by_key() -> None:
+    async with library() as scene:
+        await moved_twice(scene)
+        page = build_schema(scene.service.kit).get_type("RpTransitionPage")
+        for paging in ({"limit": 1}, {"limit": 1, "offset": 1}):
+            answer = await post(scene, moves_query(every_key(page)), id=scene.book_iri, **paging)
+            assert "errors" not in answer, answer
+            expected = (await moves_by_rest(scene, **paging)).json()
+            assert len(expected["transitions"]) == 1, "the page holds a move to compare"
+            assert bare(answer["data"]["rpTransitions"]) == expected, f"the page of {paging}"
+
+
+@pytest.mark.spec("rp-graphql-surface", HANGS, "a caller without the right")
+@pytest.mark.parametrize(
+    ("banned", "limit", "slug"),
+    [(True, 1, "forbidden"), (True, 0, "forbidden"), (False, 0, "bad-query")],
+    ids=["unreadable", "unreadable-before-a-wrong-limit", "wrong-limit"],
+)
+async def test_refused_moves_are_rest_s_problem(banned: bool, limit: int, slug: str) -> None:
+    async with library() as scene:
+        if banned:
+            await ban_reading(scene, scene.book_iri)
+        answer = await post(scene, moves_query("{ total }"), id=scene.book_iri, limit=limit)
+        assert answer["data"] == {"rpTransitions": None}, "the field is null"
+        assert problems(answer) == [(["rpTransitions"], slug)], "the refusal is on the field"
+        same_problem(answer, await moves_by_rest(scene, limit=limit))
+
+
+@pytest.mark.spec("rp-graphql-surface", HANGS, "an aggregate the HTTP API has no such list for")
+async def test_what_rest_has_no_moves_of_is_not_found() -> None:
+    async with library() as scene:
+        shelf = await made(scene, "shelves", body_of(nesting_shelf("Poetry")))
+        for iri in (shelf, await moved_twice(scene)):
+            answer = await post(scene, moves_query("{ total }"), id=iri)
+            assert answer["data"] == {"rpTransitions": None}, f"no moves of {iri}"
+            assert problems(answer) == [(["rpTransitions"], "not-found")], f"not found: {iri}"
+
+
+@pytest.mark.spec("rp-graphql-surface", HANGS)
+def test_only_a_model_with_a_workflow_has_the_field_of_moves(tmp_path: Path) -> None:
+    unmoved = library_with(tmp_path, (BOOK_TAG, BOOK_TAG.replace("      workflow: review\n", "")))
+    for toy, has in ((ToyService(), True), (ToyService(schema=unmoved), False)):
+        query = build_schema(toy.kit).query_type
+        assert query is not None
+        assert ("rpTransitions" in query.fields) is has, "there when REST mounts its route"
+
+
+@pytest.mark.spec("rp-graphql-surface", HANGS)
+async def test_rest_s_moves_load_the_caller_s_access_once() -> None:
+    async with library() as scene:
+        store, record = scene.service.store, str(scene.service.kit.iris.access(scene.tenant_iri))
+        before = len(store.sent("query"))
+        assert (await moves_by_rest(scene)).status_code == 200, "the page is answered"
+        loads = [q for q in store.sent("query")[before:] if record in q]
+        assert len(loads) == 1, "the shared read takes the access of the route's dependency"
