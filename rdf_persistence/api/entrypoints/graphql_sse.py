@@ -16,7 +16,7 @@ from starlette.types import Receive, Scope, Send
 from rdf_persistence.access.adapters.generated.callers.rp_access_callers import VerifiedCaller
 from rdf_persistence.access.domain.generated.rp_access import Action
 from rdf_persistence.api.entrypoints.activity_feed import activity_feed
-from rdf_persistence.api.entrypoints.graphql_bounds import encoded
+from rdf_persistence.api.entrypoints.graphql_answers import encoded
 from rdf_persistence.api.entrypoints.graphql_calls import Operation
 from rdf_persistence.api.entrypoints.graphql_messages import activity_messages
 from rdf_persistence.api.entrypoints.kit import ServiceKit
