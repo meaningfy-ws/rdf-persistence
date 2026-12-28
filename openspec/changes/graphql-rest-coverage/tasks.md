@@ -6,9 +6,10 @@ production files; its tests and a new module's layout row are beside that. Appet
 `feature/graphql-rest-coverage`, cut anew from `develop`. After each stage `develop` can be
 released; the release is cut outside this EPIC. Starts after `graphql-contract-scope`, archived.
 
-**Held (D-17).** No stage starts before the owner says so. `openspec/roadmap.yaml` lists the EPIC
-under `group: deferred-epics`; the session that starts stage 1 first removes that line in a PR of
-its own, on the owner's word.
+**Started (D-17).** The owner lifted the hold on 2026-12-28: "go ahead start the implementation".
+No client is named, and no stage waits for one or for a further word of the owner. The line
+`group: deferred-epics` is gone from `openspec/roadmap.yaml`, in a PR of its own: step 1 of task
+1.1 is done by it, and the lead of stage 1 starts at step 2.
 
 **Paths.** `E/` is `rdf_persistence/api/entrypoints/`, `U/` is `tests/unit/api/`, `D/` is
 `docs/modules/ROOT/pages/`.
@@ -83,6 +84,63 @@ pages touched, the stage's entry under "Unreleased" of `CHANGELOG.md`, the PR.
 | tests that patch or import `graphql_calls._RequestScope` | 1.3 | unchanged but for the module they name |
 | the scenario "a class the service writes itself" (`U/test_graphql_mutation_fields.py:40`) | 1.7 | such a class has no create, update or delete; under a workflow it now has its move |
 | tests of `RpActivity` in `U/test_graphql_subscription.py` | 2.8 | the same fields, and four more that may be null |
+
+**Parallel order (for the lead of each stage).** The owner, 2026-12-28: "do it in parallel workers
+if possible". A *wave* is a set of tasks built at the same time, each by its own builder in its own
+worktree, on a task branch with its PR into the EPIC's branch (`epic-delivery`, the stage loop).
+Two tasks share a wave only when neither is after the other and they write no common file; the
+test files a task names count, and so do `tests/unit/layout_table.py` and `.importlinter`, which
+every task with a new module writes. A wave starts when the wave before it is integrated on the
+EPIC's branch, so a builder sees the lines a shared module has left under its ceiling. The lead's
+task n.1 comes before wave 1 and the close after the last wave.
+
+- At most three workers at the same time, the tester counted: the machine is shared, and timing
+  tests have failed under load.
+- Unchanged: every task is built test-first, with its narrow checks and its task gate; the tester,
+  the review pass, the fix pass and the verifier run as planned. The full gate of the stage close
+  runs once per stage, on the integrated head, and never while another full gate runs.
+- No task's content, number, `after` or done-line changes. Where the waves below and a task's
+  `after` seem to differ, the task wins and the lead puts the task one wave later.
+- Tasks that follow one another as waves of one task may go to one builder as a bundle, where the
+  stage loop allows a bundle.
+
+| Stage | Wave | Tasks | Why it is no wider |
+|---|---|---|---|
+| 1 | 1 | 1.3, 1.4, 1.5 | 1.2, 1.8 and 1.10 depend on nothing either, but three is the limit, and 1.8 writes `E/graphql_mutations.py` as 1.4 does |
+| 1 | 2 | 1.6, 1.7, 1.10 | 1.9 waits: it writes `E/graphql_scope.py` as 1.6 does and `E/graphql_types.py` as 1.10 does |
+| 1 | 3 | 1.9, 1.11, 1.12 | 1.8 waits: `E/graphql_mutations.py` is with 1.12 |
+| 1 | 4 | 1.2, 1.8, 1.13 | 1.8 comes this late because it shares `E/graphql_mutations.py` with 1.4, 1.7 and 1.12, and `E/surface_writes.py` (249 lines of 300) with 1.6; 1.2 only has to come before 1.14 |
+| 1 | 5 | 1.14, 1.15 | both need every field of the stage |
+| 2 | 1 | 2.3, 2.4, 2.8 | 2.2 writes `E/graphql_scope.py` as 2.4 does |
+| 2 | 2 | 2.2, 2.5 | 2.5 is after 2.4, and writes `tests/unit/layout_table.py` and `.importlinter` as 2.3 does |
+| 2 | 3 | 2.6 | after 2.3 and 2.5; every later builder task is after it |
+| 2 | 4 to 9 | 2.7, 2.9, 2.10, 2.11, 2.12, 2.13: one task each, in this order | each writes `E/surface_around.py`, `E/graphql_around.py` and `U/test_graphql_around.py` |
+| 2 | 10 | 2.14, 2.15 | both need every field of the stage |
+| 3 | 1 | 3.2 | 3.3 is after it |
+| 3 | 2 | 3.3 | 3.4 and 3.6 are after it |
+| 3 | 3 | 3.4, 3.6 | 3.5 is after 3.4 and writes its two modules |
+| 3 | 4 | 3.5 | |
+| 3 | 5 | 3.7, 3.8 | both need every field of the stage |
+| 4 | 1 | 4.2 | 4.3 is after it and writes its two modules |
+| 4 | 2 | 4.3 | |
+| 4 | 3 | 4.4, 4.5 | both need both fields |
+| 5 | 1 | 5.2 | 5.3 is after it |
+| 5 | 2 | 5.3 | 5.4 is after it |
+| 5 | 3 | 5.4, and the page of 5.5 | the manual run of 5.5 comes after 5.4 |
+
+What the plan allows, plainly: stage 1 builds its 14 tasks in five waves and stage 3 its seven in
+five; stages 4 and 5 gain only the tester beside the pages. Stage 2 allows little: seven of its tasks
+write the same two modules and the same test file, so they are built one after another, and its
+14 tasks take ten waves.
+
+**Stages do not overlap.** Stages 3, 4 and 5 are not built at the same time, also once stage 2 is
+merged. Because: the EPIC has one branch, one claim and one lead session, and the roadmap lead
+gives it one stage at a time; stages 3 and 4 both write `E/graphql_around.py` (3.6, 4.2, 4.3);
+every stage writes `tests/feature/graphql_parity.feature`,
+`STEP_MODULES` of `tests/parity_world.py`, `D/howto/graphql.adoc` and `CHANGELOG.md`; the count of
+capabilities at each close (D-16) builds on the stage before; and two stages at once would need
+two full gates. The gain would be small: stages 4 and 5 have two builder tasks each. It also
+keeps the stages not yet built open to a client named later (OQ-3).
 
 ## 1. Stage 1: aggregates complete. Releases everything REST allows on one document, bytes aside
 
