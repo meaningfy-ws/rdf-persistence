@@ -179,6 +179,50 @@ Feature: GraphQL does what the HTTP API does
       | a librarian | a replace that names an assignee               |
       | a librarian | a replace that names a part that is not stored |
 
+  @row-9 @row-8 @row-24 @row-25
+  Scenario Outline: the same writes on one document
+    When <caller> does <write> over both surfaces
+    Then both tenants change alike, with one activity of one kind, and both answer alike
+
+    Examples:
+      | caller      | write                                   |
+      | a librarian | a move of a pamphlet the service writes |
+      | a librarian | a delete of a shelf with its members    |
+      | a librarian | a change of a scan's document           |
+      | a librarian | a delete of a scan                      |
+
+  @row-8 @row-24 @row-25
+  Scenario Outline: the same refusals of those writes
+    When <caller> tries <write> over both surfaces
+    Then both refuse it with the same problem, and neither tenant changes
+
+    Examples:
+      | caller                                 | write                                  |
+      | an editor with a Prohibition on a book | a delete of a shelf with its members   |
+      | a caller with a right on the shelf only | a delete of a shelf with its members  |
+      | a librarian                            | a change of a scan with an old version |
+      | a librarian                            | a delete of a scan with an old version |
+      | a reader                               | a change of a scan's document          |
+      | a reader                               | a delete of a scan                     |
+
+  @row-x8
+  Scenario Outline: what the caller may do
+    When <caller> reads <aggregate> over both surfaces
+    Then the allowed actions and held roles of GraphQL are those of the HTTP API's two headers
+
+    Examples:
+      | caller                                 | aggregate |
+      | a reader                               | one book  |
+      | an editor                              | one book  |
+      | an assignee of a book                  | that book |
+      | a caller with a right on one book only | that book |
+
+  @row-22
+  Scenario: the address of a file's content
+    When a reader reads a scan over GraphQL with its content address
+    Then the address is the one the HTTP API serves the content at
+    And fetched without a token it is refused
+
   Scenario: the same refused follow
     When a caller with a right on one book only tries to follow both surfaces
     Then both refuse to open the stream with the same problem
