@@ -103,7 +103,7 @@ def add_graphql_route(
         import graphql  # noqa: F401 -- imported only to check the extra is installed
     except ImportError as error:
         raise ImportError(MISSING_GRAPHQL) from error
-    from rdf_persistence.api.entrypoints.graphql_bounds import written
+    from rdf_persistence.api.entrypoints.graphql_answers import written
     from rdf_persistence.api.entrypoints.graphql_calls import Operation, execute
     from rdf_persistence.api.entrypoints.graphql_schema import build_schema
     from rdf_persistence.api.entrypoints.graphql_sse import (
@@ -132,7 +132,7 @@ def add_graphql_route(
             resumed = request.headers.get(LAST_EVENT_ID)
             return await events.subscription(caller, t, result, resumed)
         # before a stream starts, so that too large an answer is refused with the same status
-        text = written(result, _body(kit, result), schema.type_map, settings.max_result_bytes)
+        text = written(result, _body(kit, result), settings.max_result_bytes)
         if accepts_events(accept):
             return events.single(text)
         return Response(text, media_type=JSON, headers={"Cache-Control": "no-store"})

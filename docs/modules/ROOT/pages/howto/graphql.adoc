@@ -1,7 +1,7 @@
 = Read aggregates over GraphQL
 :description: Switch on the GraphQL endpoint of a tenant, send queries and mutations, and know the schema built from the model, page by conditions, order and cursor, who may read and write, the limits and where each refusal appears.
 :page-quadrant: how-to
-:page-checked: 2026-12-27
+:page-checked: 2026-12-28
 
 _How do I read aggregates over GraphQL?_
 
@@ -779,6 +779,18 @@ An answer over `max_result_bytes` depends on what was asked:
 }
 ----
 
+[#applied]
+=== A mutation whose answer fails
+
+A mutation can be stored and its answer then fail for another reason, a fault in the service. It is
+answered in the same way: status 200, the object with the `id`, `version` and `__typename` you
+selected, and an error with `extensions.applied` whose message is
+`the mutation is applied, but its answer failed: read the rest`. Do not send it again. The cause is
+only in the log, as for any internal error.
+
+If the store itself fails during the mutation, the field is `null` with a 500 or 503 problem, and the
+change may be stored or not. Check before you send it again (<<again>>).
+
 [#errors]
 == 9. Where a refusal appears
 
@@ -808,7 +820,7 @@ These carry GraphQL's `message`, with `locations` where it has one.
 *With status 200, `errors` beside `data`*, when one field fails. The field is `null` and the rest of
 the answer stays. The error has `path`, `message` (the problem's title) and `extensions.problem`, the
 problem the HTTP API would answer, with its `status` (but for a mutation that was applied,
-<<too-large>>):
+<<too-large>> and <<applied>>):
 
 [cols="3,1",options="header"]
 |===

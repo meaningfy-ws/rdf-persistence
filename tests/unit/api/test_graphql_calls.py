@@ -1,5 +1,6 @@
 """GraphQL resolution and limits (gated-sparql-graphql D-8, TC-2.4-1 to -15)."""
 
+import cProfile
 import time
 import traceback
 from collections.abc import AsyncIterator, Mapping, Sequence
@@ -606,11 +607,13 @@ async def test_a_hostile_document_is_refused_before_any_read(
         before = calls(scene)
         await ask(scene, "{ __typename }")
         gate = calls(scene) - before
-        started = time.monotonic()
         before = calls(scene)
-        refused(await ask(scene, query), said)
-        assert time.monotonic() - started < 1, "answered at once"
+        with cProfile.Profile() as profile:  # counts calls: a busy machine makes no more of them
+            result = await ask(scene, query)
+        refused(result, said)
         assert calls(scene) - before == gate, "the gate's reads only: nothing queried or written"
+        work = sum(entry.callcount for entry in profile.getstats())
+        assert work < 1_000_000, "answered at once: building the schema is 230,000 of them"
 
 
 async def test_a_fragment_fan_out_is_refused_within_a_second() -> None:
