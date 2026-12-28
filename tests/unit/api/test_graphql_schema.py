@@ -226,7 +226,8 @@ def test_a_slot_a_member_retypes_is_left_off_the_interface() -> None:
         )
     )
     interface = cast(GraphQLInterfaceType, schema.get_type("ThingInterface"))
-    assert set(interface.fields) == {"id", "version", "kept", "narrowed"}
+    every = {"id", "version", "allowed_actions", "held_roles"}  # what each aggregate has
+    assert set(interface.fields) == {*every, "kept", "narrowed"}
     assert field_type(schema, "Thing", "retyped") == "String", "it stays on the objects"
     assert field_type(schema, "Kind", "retyped") == "Other"
     assert field_type(schema, "Kind", "narrowed") == "Kind", "an object of the interface fits"

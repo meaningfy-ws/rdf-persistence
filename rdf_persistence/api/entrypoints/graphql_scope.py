@@ -19,7 +19,13 @@ from rdf_persistence.access.adapters.generated.callers.rp_access_callers import 
 from rdf_persistence.api.entrypoints.generated.rp_api_entrypoints import AggregateRead
 from rdf_persistence.api.entrypoints.graphql_answers import Applied
 from rdf_persistence.api.entrypoints.graphql_mutations import Write
-from rdf_persistence.api.entrypoints.graphql_names import CLASS_KEY, ID, VERSION_KEY
+from rdf_persistence.api.entrypoints.graphql_names import (
+    ALLOWED_ACTIONS,
+    CLASS_KEY,
+    HELD_ROLES,
+    ID,
+    VERSION_KEY,
+)
 from rdf_persistence.api.entrypoints.graphql_schema import query_fields
 from rdf_persistence.api.entrypoints.graphql_where import pairs_of
 from rdf_persistence.api.entrypoints.kit import ServiceKit
@@ -68,6 +74,7 @@ class RequestScope:
         self._wanted: dict[str, None] = {}  # the IRIs fields wait for, in the order asked
         self._cache: dict[str, _Found | Exception] = {}
         self._origins: dict[str, TracebackType | None] = {}  # where each error was raised first
+        self._held: dict[str, dict[str, list[str]]] = {}  # the caller's rights, by IRI
         self._lock = asyncio.Lock()
         self.applied: Applied = {}  # what each mutation left, by its key
         self._roots = query_fields(list(kit.documents.aggregates.values()))
@@ -83,9 +90,7 @@ class RequestScope:
         write fails, since a failed commit may be stored. It is applied from then on, rendered or not.
         """
         async with self._lock:
-            if self._reads >= self._max:
-                raise self._refusal()
-            self._reads += 1
+            self._count_one()
             try:
                 written = await write(self._kit, self._caller, self._tenant, args)
             except AppliedUnread as unread:  # of no kind, so logged as internal with its cause
@@ -95,6 +100,7 @@ class RequestScope:
             finally:
                 self._cache.clear()
                 self._origins.clear()
+                self._held.clear()
             if isinstance(written, str):
                 return self.applied.setdefault(key, {ID: written})
             left = self.applied[key] = {ID: written.iri, VERSION_KEY: written.stored[2]}
@@ -129,6 +135,25 @@ class RequestScope:
     def followed(self, cls: ClassDefinition, value: Any) -> Any:
         """A reference's value: the aggregate at an IRI; an embedded object stands as it is."""
         return self._aggregate(cls, value) if isinstance(value, str) else value
+
+    async def held(self, found: _Found) -> dict[str, list[str]]:
+        """What the caller may do on the aggregate ``found``, by field, as REST's two headers say it (D-5).
+
+        Asked once per aggregate and counted as a read: a role held as an assignee reads the store.
+        """
+        iri = self._kit.documents.expand_iri(found[ID])
+        async with self._lock:
+            if iri not in self._held:
+                self._count_one()
+                actions, roles = await self._kit.guard(self._caller, self._access).held(iri)
+                names = [action.value for action in actions]
+                self._held[iri] = {ALLOWED_ACTIONS: names, HELD_ROLES: sorted(roles)}
+            return self._held[iri]
+
+    def _count_one(self) -> None:
+        if self._reads >= self._max:
+            raise self._refusal()
+        self._reads += 1
 
     def _refusal(self) -> QueryRefused:
         return QueryRefused(f"the request reads more than {self._max} aggregates")

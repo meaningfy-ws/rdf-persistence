@@ -5,9 +5,11 @@ from typing import Any
 
 import pytest
 
+from rdf_persistence.api.entrypoints.graphql_schema import build_schema
 from rdf_persistence.core.domain.exceptions import StoreUnavailable
 from tests.scene import Scene
 from tests.toy_service import ADA, DUNE_BODY, TENANT_BODY, ToyService
+from tests.unit.api.cascade_shelves import Shelves, same
 from tests.unit.api.graphql_writes import (
     SERVICE_BOOK,
     FailingStore,
@@ -332,3 +334,58 @@ async def test_a_delete_of_what_is_referred_to_names_the_referrers_as_rest_does(
         assert answer["data"] == {"deleteAuthor": None}, answer
         same_problem(answer, refused)
         assert answer["errors"][0]["extensions"]["problem"]["referrers"], "they are named"
+
+
+CASCADES = "GraphQL deletes a collection with its members"
+DELETE_SHELF = (
+    "mutation($id: ID!, $v: String!, $c: Boolean) {"
+    " deleteShelf(id: $id, version: $v, cascade: $c) { id } }"
+)
+
+
+@pytest.mark.spec("rp-graphql-surface", CASCADES, "a shelf deleted with its books")
+@pytest.mark.parametrize(
+    ("cascade", "books_left"), [(True, 0), (False, 2), (None, 2)], ids=["with", "without", "null"]
+)
+async def test_a_shelf_is_deleted_with_its_books_only_on_request(
+    cascade: bool | None, books_left: int
+) -> None:
+    async with library() as scene:
+        shelves = Shelves(scene)
+        books = [await shelves.book(), await shelves.book()]
+        shelf = await shelves.shelf(*books)
+        version = await version_of(scene, "shelves", shelf)
+        answer = await post(scene, DELETE_SHELF, id=shelf, v=version, c=cascade)
+        assert answer == {"data": {"deleteShelf": {"id": shelf}}}
+        assert await shelves.stored(shelf) == {}, "the shelf is gone"
+        assert len(await shelves.stored(*books)) == books_left, "the books"
+
+
+@pytest.mark.spec("rp-graphql-surface", CASCADES, "a member the caller may not delete")
+async def test_a_member_the_caller_may_not_delete_refuses_the_cascade_as_rest_does() -> None:
+    async with library() as scene:
+        shelves = Shelves(scene)
+        first, second = await shelves.book(), await shelves.book()
+        shelf = await shelves.shelf(first, second)
+        await shelves.grant_delete("bob", shelf, first)
+        before = await shelves.stored(shelf, first, second)
+        version = await version_of(scene, "shelves", shelf)
+        answer = await post(
+            scene, DELETE_SHELF, headers=scene.headers("bob"), id=shelf, v=version, c=True
+        )
+        refused = await shelves.cascade(shelf, who="bob")
+        assert answer["data"] == {"deleteShelf": None}, answer
+        same_problem(answer, refused)
+        same(before, await shelves.stored(shelf, first, second), "the refused cascade")
+
+
+@pytest.mark.spec("rp-graphql-surface", CASCADES)
+@pytest.mark.parametrize(
+    ("field", "takes_it"),
+    [("deleteShelf", True), ("deleteBook", False)],
+    ids=["a collection", "no collection"],
+)
+def test_only_the_delete_of_a_collection_takes_cascade(field: str, takes_it: bool) -> None:
+    mutation = build_schema(ToyService(toolkit=settings()).kit).mutation_type
+    assert mutation is not None, "writes are on"
+    assert ("cascade" in mutation.fields[field].args) is takes_it, field

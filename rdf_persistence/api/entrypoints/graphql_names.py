@@ -28,9 +28,17 @@ CLASS_KEY, TYPE_KEY = "@class", "type"
 # a class may have a ``version`` slot of its own, served under another GraphQL name.
 ID, VERSION = "id", "version"
 VERSION_KEY = "@version"
+# What the caller may do there, as REST's two headers say it (graphql-rest-coverage D-5).
+ALLOWED_ACTIONS, HELD_ROLES = "allowed_actions", "held_roles"
 
 _NAME = re.compile(r"(?!__)[_A-Za-z][_0-9A-Za-z]*")
-_AGGREGATE_FIELDS = {ID: "the aggregate's IRI", VERSION: "the aggregate's version token"}
+_AGGREGATE_FIELDS = {
+    ID: "the aggregate's IRI",
+    VERSION: "the aggregate's version token",
+    ALLOWED_ACTIONS: "the actions the caller may take",
+    HELD_ROLES: "the roles the caller holds",
+    "content_url": "the address of a file's content",
+}
 
 
 class Names:

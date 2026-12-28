@@ -235,13 +235,18 @@ async def delete_aggregate(  # noqa: PLR0913 -- plain arguments (graphql-read-wr
     iri: str,
     version: str,
     expected: ClassDefinition | None = None,
+    *,
+    cascade: bool = False,
 ) -> str:
-    """Delete the aggregate at ``iri`` if it is still at ``version``, as ``DELETE`` does; no cascade.
+    """Delete the aggregate at ``iri`` if it is still at ``version``, as ``DELETE`` does.
+
+    ``cascade`` deletes a collection's members too, as ``?cascade=members`` does; the caller of this
+    offers it for a collection class only.
 
     Raises:
         NotFound: The tenant or the aggregate is not visible to the caller, or is no served aggregate.
         Forbidden: The caller, or its agent, may not delete the aggregate.
-        BadQuery: The service writes the aggregate's class itself.
+        BadQuery: The service writes the aggregate's class itself, or, with ``cascade``, a member's.
         Conflict: The aggregate is no longer at ``version``.
         InUse: The class refuses deletion while referred to; the referrers the caller may not read are counted.
     """
@@ -250,13 +255,16 @@ async def delete_aggregate(  # noqa: PLR0913 -- plain arguments (graphql-read-wr
         cls = await _served_class(kit, session, iri, expected)
     _refuse_service_written(kit, cls)
     async with kit.collaboration(Gate.authorised(caller, access, iri)) as collaboration:
-        await kit.aggregates.remove(
-            access.tenant,
-            Principal(id=caller.principal),
-            iri,
-            version,
-            cls,
-            readable=collaboration.readable_referrers,
-            guard=kit.guard(caller, access),
-        )
+        if cascade:  # each member's delete right is checked inside
+            await collaboration.delete_cascade(iri, version)
+        else:
+            await kit.aggregates.remove(
+                access.tenant,
+                Principal(id=caller.principal),
+                iri,
+                version,
+                cls,
+                readable=collaboration.readable_referrers,
+                guard=kit.guard(caller, access),
+            )
     return iri

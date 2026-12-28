@@ -58,6 +58,27 @@ async def main() -> None:
 asyncio.run(main())
 ```
 
+## Store reads of `allowed_actions` on a page of 50 (RISK-7)
+
+Task 1.9, 2026-12-28, on `4ea9d35a5` with the change of the task. A count, not a time, so the
+machine load does not matter.
+
+| Caller | `id` | `id allowed_actions` | `id allowed_actions held_roles` |
+|---|---|---|---|
+| Ada, `librarian`: no role by assignment | 4 | 4 | 4 |
+| Pat, `reader` and `reviewer`, a role held as an assignee only | 4 | **54** | 54 |
+
+- One read more for each aggregate, only for a caller who holds a role by assignment; `held_roles`
+  beside `allowed_actions` adds none.
+- In the budget the page counts 100 aggregates with either field and 50 with neither, for every
+  caller.
+
+**Method.** The toy service of the unit tests with 50 books, none assigned (`library`, `made` and
+`post` of `tests/unit/api/graphql_writes.py`; Pat's roles by `grant_role` of `tests/scene.py`), the
+relay paused. Each cell is one request `{ bookPage(limit: 50) { items { <fields> } } }`: the
+queries the fake store recorded (`len(store.sent("query"))`) after it less those before it, so the
+reads that let the caller in count too.
+
 ## Assumptions, at `740b4f29e`
 
 | Assumption | State | Evidence |

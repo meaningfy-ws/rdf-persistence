@@ -10,6 +10,7 @@ from typing import Any
 
 from graphql import (
     GraphQLArgument,
+    GraphQLBoolean,
     GraphQLField,
     GraphQLID,
     GraphQLInputObjectType,
@@ -36,6 +37,7 @@ from rdf_persistence.api.entrypoints.surface_writes import (
     update_aggregate,
 )
 from rdf_persistence.api.services.multipart_upload import SERVICE_SLOTS
+from rdf_persistence.reference_collections.services.collection_shape import collection_classes
 from rdf_persistence.schema.services.schema_families import concrete_members
 from rdf_persistence.schema.services.schema_roots import (
     is_service_written,
@@ -87,7 +89,11 @@ def _fields_of(
     if by_service and _has_file_routes(kit, types.declined, served):
         yield from _file_writes_of(types, inputs, deleted, cls)
     elif deleted and not by_service:
-        yield f"delete{type_name(cls)}", _field(deleted, partial(_delete, cls), **_STORED)
+        # as REST: the served class says whether the delete takes the members (D-4)
+        collection = served in collection_classes(kit.view).values()
+        members: dict[str, GraphQLInputType] = {"cascade": GraphQLBoolean} if collection else {}
+        delete = partial(_delete, cls)
+        yield f"delete{type_name(cls)}", _field(deleted, delete, members, **_STORED)
 
 
 def _file_writes_of(
@@ -208,7 +214,9 @@ async def _delete(
     args: dict[str, Any],
 ) -> str:
     iri = kit.documents.expand_iri(args[ID])
-    return await delete_aggregate(kit, caller, tenant, iri, args[VERSION], expected=cls)
+    return await delete_aggregate(
+        kit, caller, tenant, iri, args[VERSION], expected=cls, cascade=bool(args.get("cascade"))
+    )
 
 
 async def _change_file(  # noqa: PLR0913 -- the class and the declined ones, bound before a write's four
