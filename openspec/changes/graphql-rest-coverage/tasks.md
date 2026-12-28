@@ -473,7 +473,7 @@ keeps the stages not yet built open to a client named later (OQ-3).
   - Reuses: `Parity.both`; the callers of `tests/parity_data.py`.
   - Done when: every row passes in memory; the lead runs them on the container at the close; a
     counterexample is a fix task.
-- [ ] 2.15 **Pages of stage 2** · D-8 · D-11 · D-12 · small 0
+- [x] 2.15 **Pages of stage 2** · D-8 · D-11 · D-12 · small 0
   - Files: `D/howto/graphql.adoc`, `D/howto/graphql-client.adoc`, `D/architecture/api.adoc`.
   - Steps: the points of the cold read in #1324, first the sample `send` of the client page, which
     drops `data` and `extensions` so that a stored create may be sent twice, and the printing
