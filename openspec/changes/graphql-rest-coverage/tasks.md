@@ -477,7 +477,8 @@ keeps the stages not yet built open to a client named later (OQ-3).
   - Files: `D/howto/graphql.adoc`, `D/howto/graphql-client.adoc`, `D/architecture/api.adoc`.
   - Steps: the points of the cold read in #1324, first the sample `send` of the client page, which
     drops `data` and `extensions` so that a stored create may be sent twice, and the printing
-    without the declined options (D-57); the seven fields, what an `aggregate` field and a page of members cost, the four new
+    without the declined options (D-57); the two cold reads of `howto/graphql.adoc` in #1285, stage 1
+    findings 4 to 11 and stage 2 the status of a move or delete sent again (D-60); the seven fields, what an `aggregate` field and a page of members cost, the four new
     fields of an activity, and that the aggregate of a change in a history needs `max_depth` 5;
     the sentence that sends a client to REST for history and for reading comments goes.
   - Reuses: the pages as they are; `U/test_graphql_page.py:76,136`, which runs every query of
