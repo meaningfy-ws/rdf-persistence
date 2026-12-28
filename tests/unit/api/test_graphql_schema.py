@@ -11,12 +11,16 @@ from graphql import (
     GraphQLObjectType,
     GraphQLSchema,
     graphql_sync,
+    print_schema,
     validate_schema,
 )
 
 from rdf_persistence.api import ServiceKit
+from rdf_persistence.api.entrypoints import graphql_schema
 from rdf_persistence.api.entrypoints.generated.settings.rp_api_settings import ToolkitSettings
+from rdf_persistence.api.entrypoints.graphql_mutations import mutation_type
 from rdf_persistence.api.entrypoints.graphql_schema import build_schema
+from rdf_persistence.api.entrypoints.graphql_types import Types
 from rdf_persistence.api.services.documents import Documents
 from rdf_persistence.core.domain.media import JSON
 from rdf_persistence.iris.domain.layout import graph_iri
@@ -78,6 +82,46 @@ def test_query_reads_each_served_class_and_nothing_writes(
     }, "the listing's parameters"
     assert schema.mutation_type is None, "read only"
     assert validate_schema(schema) == [], "a schema graphql-core accepts"
+
+
+NOTHING: tuple[frozenset[str], frozenset[str]] = (frozenset(), frozenset())
+SOME = (frozenset({"comments"}), frozenset({"Scan"}))
+
+
+@pytest.mark.spec(
+    "rp-graphql-surface",
+    "GraphQL reads what hangs on an aggregate",
+    "a family the consumer declined",
+)
+@pytest.mark.parametrize(
+    ("given", "kept"),
+    [
+        ({}, NOTHING),
+        ({"declined": SOME}, SOME),
+    ],
+    ids=["none given", "given"],
+)
+def test_what_the_consumer_declined_reaches_the_builders_of_fields(
+    kit: ServiceKit,
+    monkeypatch: pytest.MonkeyPatch,
+    given: dict,
+    kept: object,
+) -> None:
+    seen: list[Types] = []
+
+    def spy(kit: ServiceKit, types: Types) -> GraphQLObjectType | None:
+        seen.append(types)
+        return mutation_type(kit, types)
+
+    monkeypatch.setattr(graphql_schema, "mutation_type", spy)  # X2
+    build_schema(kit, **given)
+    assert seen[0].declined == kept, "the pair, on the Types the builders receive"
+
+
+def test_a_schema_with_nothing_declined_is_the_default_one(
+    kit: ServiceKit, schema: GraphQLSchema
+) -> None:
+    assert print_schema(build_schema(kit, declined=NOTHING)) == print_schema(schema)
 
 
 @pytest.mark.parametrize(

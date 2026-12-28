@@ -86,10 +86,20 @@ def _fits(kind: Any, of: Any) -> bool:
     return kind is of or of in getattr(kind, "interfaces", ())
 
 
+Declined = tuple[frozenset[str], frozenset[str]]  # the route families, the file classes
+NOTHING_DECLINED: Declined = (frozenset(), frozenset())
+
+
 class Types:
     """The types of the classes of one schema, and the names its types take."""
 
-    def __init__(self, view: SchemaView, served: Iterable[ClassDefinition]) -> None:
+    def __init__(
+        self,
+        view: SchemaView,
+        served: Iterable[ClassDefinition],
+        declined: Declined = NOTHING_DECLINED,
+    ) -> None:
+        self.declined = declined  # what REST does not mount (graphql-rest-coverage D-1)
         self._view = view
         self._served = {str(cls.name): cls for cls in served}
         self._aggregates = {m for name in self._served for m in concrete_members(view, name)}
