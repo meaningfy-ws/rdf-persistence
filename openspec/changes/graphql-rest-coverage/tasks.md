@@ -330,7 +330,7 @@ keeps the stages not yet built open to a client named later (OQ-3).
 
 ## 2. Stage 2: reads around an aggregate. Releases the context of a document
 
-- [ ] 2.1 **Re-ground (lead)** · D-7 to D-12 · RISK-11
+- [x] 2.1 **Re-ground (lead)** · D-7 to D-12 · RISK-11
   - Steps: index and `impact` on `read_many_in`, `activity_value`, `ThreadApi` and the handlers of
     `E/reach_api.py`, `E/history_routes.py`, `E/workflow_routes.py`, `E/assignee_routes.py`; read
     the Context rows of stage 2; confirm that no comment class is a served class.
