@@ -71,6 +71,11 @@ def _media_type_of(operation: WriteOperation) -> str | None:
     return None if operation.content_type is None else str(operation.content_type)
 
 
+def body_too_large(limit: int) -> PayloadTooLarge:
+    """The refusal of a body of more than ``limit`` bytes."""
+    return PayloadTooLarge(f"a body holds at most {limit} bytes")
+
+
 async def limited_stream(request: Request, limit: int) -> AsyncIterator[bytes]:
     """The chunks of the request's body, if it is at most ``limit`` bytes.
 
@@ -80,7 +85,7 @@ async def limited_stream(request: Request, limit: int) -> AsyncIterator[bytes]:
     Raises:
         PayloadTooLarge: The body is larger than ``limit``.
     """
-    refusal = PayloadTooLarge(f"a body holds at most {limit} bytes")
+    refusal = body_too_large(limit)
     declared = request.headers.get(CONTENT_LENGTH, "")
     if declared.isdigit() and int(declared) > limit:
         raise refusal

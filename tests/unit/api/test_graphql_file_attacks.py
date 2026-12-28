@@ -300,20 +300,38 @@ async def test_a_served_schema_gives_no_way_to_a_declined_class(tmp_path: Path) 
 
 
 @AS_REST
-async def test_a_document_too_large_for_rest_is_not_stored() -> None:
-    """Two updates, each under ``max_body_bytes``, whose merged document is over it."""
+@pytest.mark.parametrize(
+    ("text", "status", "refusals"),
+    [
+        ("l" * 3000, 413, [(["updateScan"], "payload-too-large")]),
+        ("é" * 800, 200, []),  # 3200 bytes of text as UTF-8, 9600 if escaped
+    ],
+    ids=["too large", "not ASCII, and small enough"],
+)
+async def test_a_document_too_large_for_rest_is_not_stored(
+    text: str, status: int, refusals: list[tuple[list[str], str]]
+) -> None:
+    """Two updates, each under ``max_body_bytes``: their merged document is bounded as REST's body is."""
+    async with library(toy_args={"max_body_bytes": 4000}) as scene:
+        (iri, version), (other, its_version) = await scan(scene), await scan(scene)
+        sent = document(scene, label=text, description=text)
+        over = await over_rest(scene, other, its_version, sent)
+        assert over.status_code == status, over.text
+        first = await post(scene, UPDATE, id=iri, v=version, set={"label": text})
+        version = first["data"]["updateScan"]["version"]
+        answer = await post(scene, UPDATE, id=iri, v=version, set={"description": text})
+        assert problems(answer) == refusals, "GraphQL answers as REST does"
+
+
+@AS_REST
+async def test_a_stale_update_of_a_document_grown_too_large_is_a_conflict() -> None:
     async with library(toy_args={"max_body_bytes": 4000}) as scene:
         iri, version = await scan(scene)
-        large = {"label": "l" * 3000, "description": "d" * 3000}
-        refused = await over_rest(scene, iri, version, document(scene, **large))
-        assert refused.status_code == 413, refused.text
-        first = await post(scene, UPDATE, id=iri, v=version, set={"label": large["label"]})
-        version = first["data"]["updateScan"]["version"]
-        second = {"description": large["description"]}
-        answer = await post(scene, UPDATE, id=iri, v=version, set=second)
-        assert problems(answer) == [(["updateScan"], "payload-too-large")], (
-            "GraphQL stored a document REST refuses"
-        )
+        await post(scene, UPDATE, id=iri, v=version, set={"label": "l" * 3000})
+        late = {"description": "d" * 3000}  # too large only with the label it has not seen
+        refused = await over_rest(scene, iri, version, document(scene, **late))
+        assert refused.status_code == 409, refused.text
+        same_problem(await post(scene, UPDATE, id=iri, v=version, set=late), refused)
 
 
 # -- 9: a referrer the caller may not read ----------------------------------------------------------
