@@ -1,4 +1,4 @@
-"""What a GraphQL request may ask, checked before anything runs, and how large its answer may be (gated-sparql-graphql D-8, D-24).
+"""What a GraphQL request may ask, checked before anything runs (gated-sparql-graphql D-8, D-24).
 
 The client's document is untrusted: its depth, root fields and selected fields are bounded before
 the schema's rules walk it, its variables and ``contains`` texts before anything is read. Imports
@@ -6,7 +6,7 @@ the schema's rules walk it, its variables and ``contains`` texts before anything
 """
 
 import json
-from collections.abc import Container
+from collections.abc import Callable
 from functools import partial
 from typing import Any, cast
 
@@ -34,7 +34,7 @@ from graphql.execution.values import get_variable_values
 from rdf_persistence.api.entrypoints.generated.rp_api_entrypoints import GraphqlRequest
 from rdf_persistence.api.entrypoints.generated.settings.rp_api_settings import GraphqlSettings
 from rdf_persistence.api.entrypoints.graphql_where import pairs_of
-from rdf_persistence.core.domain.exceptions import PayloadTooLarge, QueryRefused
+from rdf_persistence.core.domain.exceptions import PayloadTooLarge
 from rdf_persistence.persistence.services.generated.settings.rp_persistence_settings import (
     LimitSettings,
 )
@@ -198,6 +198,22 @@ def refusals(
     return []
 
 
+def dry_run(
+    schema: GraphQLSchema,
+    document: DocumentNode,
+    request: GraphqlRequest,
+    resolver: Callable[..., Any],
+) -> ExecutionResult:
+    """``document`` run with a ``resolver`` that reads and writes nothing."""
+    return execute_sync(
+        schema,
+        document,
+        variable_values=request.variables,
+        operation_name=request.operationName,
+        field_resolver=resolver,
+    )
+
+
 def _contains_refusal(
     schema: GraphQLSchema, document: DocumentNode, request: GraphqlRequest, most: int
 ) -> list[GraphQLError]:
@@ -215,75 +231,6 @@ def _contains_refusal(
         found += sum(name.endswith(CONTAINS) for name, _ in pairs_of(arguments))
 
     # what is wrong with a page or a variable is answered by the real run
-    execute_sync(
-        schema,
-        document,
-        variable_values=request.variables,
-        operation_name=request.operationName,
-        field_resolver=count,
-    )
+    dry_run(schema, document, request, count)
     passed = found > most
     return [GraphQLError(f"the query carries more than {most} contains texts")] if passed else []
-
-
-def encoded(body: dict[str, Any], most: int | None = None) -> str:
-    """``body`` as JSON text, given up at the first piece past ``most`` bytes: it is never built in full.
-
-    Raises:
-        QueryRefused: The text is over ``most`` bytes.
-    """
-    pieces, size = [], 0
-    encoder = json.JSONEncoder(ensure_ascii=False, allow_nan=False, separators=(",", ":"))
-    for piece in encoder.iterencode(body):
-        size += len(piece.encode())
-        if most is not None and size > most:
-            raise QueryRefused(f"the answer passed {most} bytes")
-        pieces.append(piece)
-    return "".join(pieces)
-
-
-class Mutated(ExecutionResult):
-    """A mutation's result, and the ``id`` and ``version`` each applied field left, by its response key."""
-
-    __slots__ = ("applied",)
-
-    def __init__(self, result: ExecutionResult, applied: dict[str | int, dict[str, str]]) -> None:
-        super().__init__(result.data, result.errors)
-        self.applied = applied
-
-    def cut(self, body: dict[str, Any], types: Container[str], most: int) -> dict[str, Any]:
-        """``body`` with each applied field cut to its id, version and type name, and an error that says it is applied.
-
-        A field that is ``null`` was refused, so an applied one keeps its object; and its error
-        carries no problem. ``types`` are the schema's type names.
-        """
-        data = dict(body["data"])
-        # an error below a field goes with what is cut
-        errors = [error for error in body.get("errors", ()) if not error.get("path", ())[1:]]
-        for key, left in self.applied.items():
-            kept = left.values()
-            data[key] = {
-                name: value
-                if isinstance(value, str) and (value in kept or value in types)
-                else None
-                for name, value in (data[key] or {}).items()
-            }
-            said = f"the mutation is applied, but the answer passed {most} bytes: read the rest"
-            errors.append({"message": said, "path": [key], "extensions": {"applied": left}})
-        return {"data": data, "errors": errors}
-
-
-def written(result: ExecutionResult, body: dict[str, Any], types: Container[str], most: int) -> str:
-    """``result``, whose response is ``body``, as JSON text of at most ``most`` bytes.
-
-    What a mutation applied is answered whatever its size, cut short (``Mutated.cut``).
-
-    Raises:
-        QueryRefused: The answer is over ``most`` bytes, and no mutation was run.
-    """
-    try:
-        return encoded(body, most)
-    except QueryRefused:
-        if not isinstance(result, Mutated) or result.data is None:
-            raise
-        return encoded(result.cut(body, types, most))

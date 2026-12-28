@@ -7,6 +7,7 @@ Imports ``graphql``, so it is imported only when GraphQL is on.
 
 import asyncio
 import json
+from functools import partial
 from inspect import isawaitable
 from itertools import batched
 from types import TracebackType
@@ -32,10 +33,11 @@ from rdf_persistence.api.entrypoints.generated.rp_api_entrypoints import (
     AggregateRead,
     GraphqlRequest,
 )
+from rdf_persistence.api.entrypoints.graphql_answers import Applied, Mutated
 from rdf_persistence.api.entrypoints.graphql_bounds import (
-    Mutated,
     bound_variables,
     checked_document,
+    dry_run,
     refusals,
 )
 from rdf_persistence.api.entrypoints.graphql_mutations import WRITE, Write
@@ -44,12 +46,12 @@ from rdf_persistence.api.entrypoints.graphql_names import (
     FOLLOWS,
     ID,
     JSON_KEY,
-    VERSION,
     VERSION_KEY,
 )
 from rdf_persistence.api.entrypoints.graphql_schema import query_fields
 from rdf_persistence.api.entrypoints.graphql_where import pairs_of
 from rdf_persistence.api.entrypoints.kit import ServiceKit
+from rdf_persistence.api.entrypoints.problem_kinds import kind_of
 from rdf_persistence.api.entrypoints.surface_reads import (
     GraphsReader,
     VersionedDocumentApi,
@@ -95,18 +97,18 @@ class _RequestScope:
         self._cache: dict[str, _Found | Exception] = {}
         self._origins: dict[str, TracebackType | None] = {}  # where each error was raised first
         self._lock = asyncio.Lock()
-        self.applied: dict[str | int, dict[str, str]] = {}  # what each mutation left, by its key
+        self.applied: Applied = {}  # what each mutation left, by its key
         self._roots = query_fields(list(kit.documents.aggregates.values()))
 
     def root(self, field: str, args: dict[str, Any]) -> Any:
         cls, is_page = self._roots[field]
         return self._page(cls, **args) if is_page else self._aggregate(cls, args["id"])
 
-    async def write(self, write: Write, args: dict[str, Any], key: str | int) -> dict[str, Any]:
+    async def write(self, write: Write, args: dict[str, Any], key: str) -> dict[str, Any]:
         """The mutation at ``key``, counted as a read before it writes; what it left is rendered, not read again.
 
         Under the lock, so no read runs beside it; what was read before is forgotten, also when the
-        write fails, since a failed commit may be stored.
+        write fails, since a failed commit may be stored. It is applied from then on, rendered or not.
         """
         async with self._lock:
             if self._reads >= self._max:
@@ -118,19 +120,24 @@ class _RequestScope:
                 self._cache.clear()
                 self._origins.clear()
             if isinstance(written, str):
-                self.applied[key] = {ID: written}
-                return {ID: written}
-            found = await self._rendered(written)
-            self.applied[key] = {ID: found[ID], VERSION: found[VERSION_KEY]}
-            return found
+                return self.applied.setdefault(key, {ID: written})
+            left = self.applied[key] = {ID: written.iri, VERSION_KEY: written.stored[2]}
+            try:
+                return await self._rendered(written, left)
+            except Exception as error:
+                if kind_of(error) is None:
+                    raise  # answered and logged as internal already; a refusal's kind is not
+                raise RuntimeError("the answer of an applied mutation failed") from error
 
-    async def _rendered(self, written: Written) -> _Found:
-        """What a write left stored, as a read of it answers: by its stored class (D-3)."""
-        stored, graph, version = written.stored
+    async def _rendered(self, written: Written, left: dict[str, str]) -> _Found:
+        """What a write left stored, as a read of it answers: by its stored class (D-3), noted in ``left``."""
+        stored, graph, _ = written.stored
         types = map(str, stored.objects(URIRef(written.iri), RDF.type))
         cls = self._kit.documents.rendered_class(types, written.cls)
-        body = await self._kit.documents.render(stored, graph, cls, JSON)
-        return {**json.loads(body), VERSION_KEY: version, CLASS_KEY: str(cls.name)}
+        left[CLASS_KEY] = str(cls.name)
+        found = json.loads(await self._kit.documents.render(stored, graph, cls, JSON))
+        left[ID] = found[ID]  # as the answer writes it
+        return {**found, **left}
 
     def changed(self, change: dict[str, Any]) -> Any:
         """The aggregate of an ``RpChange``; ``None``, with nothing read, for a removal (no version)
@@ -226,7 +233,7 @@ def _resolve(source: Any, info: GraphQLResolveInfo[Any], **args: Any) -> Any:
     if info.path.prev is None and source is None:  # a subscription's root has its event as source
         if info.parent_type is info.schema.mutation_type:
             write = info.parent_type.fields[info.field_name].extensions[WRITE]
-            return scope.write(write, args, info.path.key)
+            return scope.write(write, args, str(info.path.key))
         return scope.root(info.field_name, args)
     extensions = info.parent_type.fields[info.field_name].extensions
     value = source.get(extensions.get(JSON_KEY, info.field_name))
@@ -288,4 +295,6 @@ async def execute(
             field_resolver=_resolve,
         )
         answer = await result if isawaitable(result) else result
-    return Mutated(answer, scope.applied) if kind is OperationType.MUTATION else answer
+    if kind is not OperationType.MUTATION:
+        return answer
+    return Mutated(answer, scope.applied, partial(dry_run, schema, document, request))
