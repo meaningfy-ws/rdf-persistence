@@ -56,7 +56,7 @@ async def activity_messages(
                     operation.schema,
                     operation.document,
                     root_value={"activities": activity_value(classes, seen)},
-                    context_value=RequestScope(kit, caller, access, session),
+                    context_value=RequestScope(kit, caller, access, session, tenant),
                     variable_values=operation.request.variables,
                     operation_name=operation.request.operationName,
                     field_resolver=_resolve,

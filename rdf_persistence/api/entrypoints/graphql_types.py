@@ -29,6 +29,8 @@ from rdflib import XSD
 from rdf_persistence.api.entrypoints.graphql_names import (
     ALLOWED_ACTIONS,
     CLASS_KEY,
+    CONTENT_KEY,
+    CONTENT_URL,
     FOLLOWS,
     HELD_ROLES,
     ID,
@@ -41,14 +43,16 @@ from rdf_persistence.api.entrypoints.graphql_names import (
     slot_fields,
     type_name,
 )
+from rdf_persistence.api.entrypoints.route_checks import FILES
 from rdf_persistence.schema.services.schema_annotations import json_name
 from rdf_persistence.schema.services.schema_families import concrete_members, family
+from rdf_persistence.schema.services.schema_roots import is_stored_file
 from rdf_persistence.schema.services.schema_slots import (
     datatype_of,
     holds_owned_part,
     is_lang_range,
 )
-from rdf_persistence.schema.services.specificity import most_specific
+from rdf_persistence.schema.services.specificity import family_root, most_specific
 
 # A language string is served as a value object, ``@value`` and ``@language``, which are no
 # GraphQL names: a scalar carries it as it stands.
@@ -204,10 +208,21 @@ class Types:
                 fields[ID] = _field(GraphQLNonNull(GraphQLID), ID)
                 fields[VERSION] = _field(GraphQLNonNull(GraphQLString), VERSION_KEY)
                 fields.update(_rights())
+                fields.update(self._content(name))
             cls = self._view.get_class(name)
             for field, slot in slot_fields(self._view, cls, aggregate=aggregate).items():
                 fields[field] = self._slot_field(slot)
             pending.extend(found for found in self._fields if found not in pending)
+
+    def _content(self, name: str) -> dict[str, GraphQLField]:
+        """The address of the content of the class ``name``, when REST mounts its file routes (D-6)."""
+        families, classes = self.declined
+        root = family_root(self._view, name)  # the class whose routes serve it
+        if root is None or FILES in families or root.name in classes:
+            return {}
+        if not is_stored_file(self._view, root):
+            return {}
+        return {CONTENT_URL: GraphQLField(GraphQLNonNull(GraphQLString), resolve=_content_url)}
 
     def _slot_field(self, slot: SlotDefinition) -> GraphQLField:
         view, range_ = self._view, str(slot.range)
@@ -241,6 +256,12 @@ def _held(found: dict[str, Any], info: GraphQLResolveInfo[Any]) -> Awaitable[lis
 async def _held_by(scope: Any, found: dict[str, Any], field: str) -> list[str]:
     held: dict[str, list[str]] = await scope.held(found)
     return held[field]
+
+
+def _content_url(found: dict[str, Any], info: GraphQLResolveInfo[Any]) -> str:
+    """The address the request's scope builds; in a dry run, which has no scope, the one the mutation left."""
+    url: str = found[CONTENT_KEY] if info.context is None else info.context.content_url(found)
+    return url
 
 
 def _field(of: GraphQLOutputType, key: str, follows: ClassDefinition | None = None) -> GraphQLField:

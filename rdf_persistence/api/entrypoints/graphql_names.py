@@ -30,6 +30,8 @@ ID, VERSION = "id", "version"
 VERSION_KEY = "@version"
 # What the caller may do there, as REST's two headers say it (graphql-rest-coverage D-5).
 ALLOWED_ACTIONS, HELD_ROLES = "allowed_actions", "held_roles"
+# Where REST serves a file's content (D-6), and where what a mutation left holds it.
+CONTENT_URL, CONTENT_KEY = "content_url", "@content_url"
 
 _NAME = re.compile(r"(?!__)[_A-Za-z][_0-9A-Za-z]*")
 _AGGREGATE_FIELDS = {
@@ -37,7 +39,7 @@ _AGGREGATE_FIELDS = {
     VERSION: "the aggregate's version token",
     ALLOWED_ACTIONS: "the actions the caller may take",
     HELD_ROLES: "the roles the caller holds",
-    "content_url": "the address of a file's content",
+    CONTENT_URL: "the address of a file's content",
 }
 
 
