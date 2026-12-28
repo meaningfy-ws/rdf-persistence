@@ -128,6 +128,25 @@ async def test_tc_1_5d_a_body_that_is_not_json_is_415(scene: Scene) -> None:
 
 
 @pytest.mark.spec("rp-service-api", REQUIREMENT)
+async def test_a_document_nested_past_the_parser_is_422_and_changes_nothing(
+    scene: Scene,
+) -> None:  # 1280
+    created, url = await stored(scene)
+    keys = await blobs(scene)
+    refused = await scene.http.put(
+        url,
+        content=b"[" * 200_000 + b"]" * 200_000,
+        headers=scene.headers(
+            "ada", **{"Content-Type": "application/json", "If-Match": created.headers["etag"]}
+        ),
+    )
+    assert_problem(refused, 422, "invalid-body")
+    after = await scene.http.get(url, headers=scene.headers("ada"))
+    assert after.headers["etag"] == created.headers["etag"], "nothing changed"
+    assert await blobs(scene) == keys, "no blob was put or deleted"
+
+
+@pytest.mark.spec("rp-service-api", REQUIREMENT)
 async def test_tc_1_5e_an_aggregate_of_another_class_is_404_and_unchanged(scene: Scene) -> None:
     await uploaded(scene)
     before = await scene.http.get(scene.book, headers=scene.headers("ada"))

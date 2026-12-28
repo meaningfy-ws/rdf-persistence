@@ -163,7 +163,11 @@ def test_tc_5_2b_a_document_naming_a_slot_the_service_sets_is_refused_by_name(sl
         refuse_service_slots(b'{"label": "Dune", "%s": "x"}' % slot.encode())
 
 
-@pytest.mark.parametrize("document", [b'{"label": "Dune"}', b"[1]", b"not json"])
+@pytest.mark.parametrize(
+    "document",
+    [b'{"label": "Dune"}', b"[1]", b"not json", b"[" * 200_000 + b"]" * 200_000],
+    ids=["an-object", "a-list", "not-json", "nested-past-the-parser"],
+)
 def test_a_document_without_such_a_slot_is_left_to_the_parser(document: bytes) -> None:
     refuse_service_slots(document)
 
