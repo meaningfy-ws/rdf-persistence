@@ -402,7 +402,7 @@ keeps the stages not yet built open to a client named later (OQ-3).
     `activity_value`.
   - Reuses: `activity_value`.
   - Done when: those pass.
-- [ ] 2.9 **Read the history** · D-8 · D-12 · small 35 · after 2.6, 2.8
+- [x] 2.9 **Read the history** · D-8 · D-12 · small 35 · after 2.6, 2.8
   - Files: `E/surface_around.py`, `E/history_routes.py`, `E/graphql_around.py`.
   - Steps: unit tests in `U/test_graphql_around.py`: `rpHistory` of a book created, replaced and
     moved answers REST's activities in REST's order, with `next_offset` and no total; each carries
