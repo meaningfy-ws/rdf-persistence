@@ -30,7 +30,7 @@ fails", already tells a client that after a 500 or 503 the change "may be stored
 | C | Read again, then name it: two readings, `CommitUnconfirmed` only when both fault | the answer of a commit with no fault | B plus one loop | **chosen** (DEC-1) |
 | D | Answer "stored" once the update returned | "stored" | less code than today | wrong: a refused request returns the same way (S-2) |
 | E | A key that makes a create safe to repeat | a store error; the repeat is then harmless | a new header or argument on three surfaces, a stored key | a different change; it removes the harm, not the false answer (No-gos) |
-| F | A problem type `unconfirmed` on top of C | as C, and a type an HTTP client can read | a new value of the generated `ProblemSlug`: model, OpenAPI, TypeScript | not planned; the owner's question (DEC-2) |
+| F | A problem type `unconfirmed` on top of C | as C, and a type an HTTP client can read | a new value of the generated `ProblemSlug`: model, OpenAPI, TypeScript | not planned; declined by the owner (DEC-2) |
 
 ## Decisions
 
@@ -162,9 +162,7 @@ nothing; the relay sends the stored `Replace` on its next round.
 | INV-1 | Once the store accepted a commit's update request, a store fault of its confirmation reaches the caller only as `CommitUnconfirmed`, never as a plain `StoreUnavailable` | history | holds: two faulting readings raise `CommitUnconfirmed`; breaks: today, one faulting reading raises `StoreUnavailable` for a stored write | create, update, replace, delete, bulk (each batch of a batched commit) and internal (the toolkit's own commits through a session): all by `Transaction.commit` → `CommitRequest.send`, the one path (S-3). A write that reaches the store without a commit has no confirmation and is not under this invariant | service, `P/commit_request.py` | task 1.2: case b) over add (create), replace (update, replace) and remove (delete) on a session, which is also how the toolkit's own commits are made (internal); case f) for a batched commit (bulk) |
 | INV-2 | The hook receives the activity of one commit at most once, and never of a commit that raised | history | holds: one fault, the hook's list has one activity; breaks: a second reading that published after the first had, or a publication before `CommitUnconfirmed` | create, update, replace, delete, bulk and internal: each publishes only in `CommitRequest.send`, after its reading returns true; no kind publishes elsewhere | service, `P/commit_request.py` | task 1.2, on a session, which is also how the toolkit's own commits are made (internal): case a) (once, over add, replace and remove), cases b) and c) (never after a raise); case f) for a batched commit (bulk) |
 
-Both rows are proposed by the planner (`inputs/qa.md`); the planner could not ask the owner. The
-owner's yes to building, the precondition of `tasks.md`, is asked together with these two rows and
-confirms them; a change to a row is a revision of this PLAN before task 1.1.
+Both rows were confirmed by the owner on 2026-12-29, as worded (`inputs/qa.md`).
 
 ## Error matrix
 
@@ -203,7 +201,7 @@ run only costs its reads.
   attempts (`max_attempts`, 3 by default). Accepted; no pause and no setting is added (No-gos).
 - **RISK-2** A caller that takes any `StoreUnavailable` for "nothing was sent" is wrong today and
   stays wrong unless it reads the class or the page. Likely for HTTP clients, which cannot see the
-  class. Mitigation: the page of D-5; the problem type is the owner's question (DEC-2).
+  class. Mitigation: the page of D-5; a problem type of its own was declined by the owner (DEC-2).
 - **RISK-3** Scope trap: handling a fault of the update request "while here". It needs a different
   answer (the store may still be applying the request) and is a no-go. Do not add it.
 - **RISK-4** `rdf_persistence/core/domain/exceptions.py` is an input of the generated manifests
@@ -224,10 +222,6 @@ run only costs its reads.
 
 ## Open Questions
 
-For the owner; the plan stands on the recommendation until answered (`inputs/qa.md`).
-
-1. A problem type of its own for "sent, outcome unknown" over the HTTP API, GraphQL and MCP?
-   Recommended: no (DEC-2, option F).
-2. Is a fault of the update request itself part of this change? Recommended: no (No-gos, RISK-3).
-3. Are INV-1 and INV-2 the facts that must stay true, as worded? Recommended: yes. The gate leaves
-   this gap open until the owner answers (`evidence/clarity-gate.md`).
+None. The owner answered the three on 2026-12-29 (`inputs/qa.md`): no problem type of its own
+(DEC-2, option F); a fault of the update request itself is left out (No-gos, RISK-3); INV-1 and
+INV-2 stand as worded.

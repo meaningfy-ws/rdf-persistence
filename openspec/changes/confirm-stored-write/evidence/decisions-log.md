@@ -8,5 +8,10 @@
 2026-12-28 · INV-1, INV-2 · proposed by the planner, not confirmed by the owner · no invariants answer was available
 2026-12-28 · RISK-6 · a wider window for the false conflict of an overtaken commit is accepted on the planner's recommendation · found by the plan attack; the diagnosis is a no-go
 2026-12-29 · gate · gap check of run 1: the revised PLAN reads 9.2/10, one gap open (the invariants await the owner) · the owner accepts 8.7 or more; no further reading
+2026-12-29 · DEC-2 · confirmed by the owner: "No, keep today's answer" · no problem type of its own on REST, GraphQL and MCP
+2026-12-29 · No-gos · confirmed by the owner: "Leave it out" · a fault of the update request itself
+2026-12-29 · INV-1, INV-2 · confirmed by the owner as worded: "Yes" · closes gap 1 of gate run 1
+2026-12-29 · build · the owner: "Build it"; the stage starts only when the coordinating session releases it, after five small fixes it has queued · `handover.md`
+2026-12-29 · closing round · answered
 
 ## Delivery decisions

@@ -73,8 +73,8 @@ answer is 503, and a `GET` shows the new value.
   fault of the update request leaves the same doubt (No-gos). So: the builder adds the class and
   its row to the test's table, and no surface code. Not: a problem type `unconfirmed`; it is a new
   value of the generated `ProblemSlug`, so a change of the model, the OpenAPI document and the
-  TypeScript types, and it would cover one of the two doubtful cases only. Open with the owner
-  (`inputs/qa.md`).
+  TypeScript types, and it would cover one of the two doubtful cases only. The owner, 2026-12-29: "No, keep
+  today's answer" (`inputs/qa.md`).
 - **DEC-3** Other errors must not be hidden by the second reading. Only `StoreUnavailable` starts
   it; a conflict, a missing database or a defect of the toolkit is raised as today, after one
   reading. Because: `StoreUnavailable` is what the store port raises for a fault (S-4), and a
@@ -91,7 +91,8 @@ answer is 503, and a `GET` shows the new value.
   aggregate; a repeated replace or move is still refused by its version, and a repeated delete
   finds the root gone (S-8).
 - A fault of the update request itself keeps its answer of today, a plain `StoreUnavailable`: the
-  store may still be applying the request, so no read settles it. Open with the owner (`inputs/qa.md`).
+  store may still be applying the request, so no read settles it. The owner, 2026-12-29: "Leave it out"
+  (`inputs/qa.md`).
 - A write that is stored, confirmed, and then cannot be read back by the surface is not touched: it
   is `graphql-applied-answer` and `graphql-rest-coverage` D-2 (S-11).
 - No pause, no count setting and no back-off between the two readings.

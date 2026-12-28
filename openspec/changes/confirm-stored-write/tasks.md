@@ -4,9 +4,9 @@
 is a fact of `inputs/qa.md`. One stage, one pull request into `develop`. Tasks 1.1 to 1.4 are one
 builder's, in this order; task 1.2 is the riskiest (it adds INV-1 and INV-2).
 
-**Precondition, checked by the lead before task 1.1:** the owner has said yes to building this
-change and, with it, to INV-1 and INV-2 as `design.md` words them. Planning was approved on
-2026-12-28; building was not.
+**Precondition, checked by the lead before task 1.1:** the coordinating session has released
+this stage (`handover.md`, Next). The owner said "Build it" on 2026-12-29 and confirmed INV-1 and
+INV-2 as `design.md` words them; five small fixes queued by the coordinating session go first.
 
 **The builder's worktree.** Task 1.1 edits `rdf_persistence/core/domain/exceptions.py`, an input
 of the generated manifests (RISK-4). The builder works in a worktree of its own, branched from

@@ -41,6 +41,9 @@ run 1, 2026-12-29, gap check of 8.5/10: 7 of 8 gaps closed; the reader scored th
 open: gap 1. The planner may not ask the owner, so it goes to the owner as Open Question 3 of
 `design.md`, with the recommendation to confirm both rows; the precondition of `tasks.md` keeps a
 builder from starting before the answer.
+closed, 2026-12-29: the owner confirmed INV-1 and INV-2 as worded ("Yes", `inputs/qa.md`); the
+"proposed" wording is removed from `design.md`. No gap is open and no further reading was run:
+9.2 is above the 8.7 the owner accepts. pass
 found by the gap check and fixed without a further reading: INV-2 names its test for the
 internal path; `proposal.md` no longer says a repeated delete is refused by its version; row 6
 and D-3 cover an error that is not a store fault in reading 2.

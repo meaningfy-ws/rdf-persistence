@@ -45,19 +45,29 @@ need: no consumer change names it · needed by issue 1324, the entry on `graphql
 
 The planner could not ask the owner (the brief). Each question below goes to the owner in the
 planner's report with its options; the plan stands on the recommendation until the owner answers.
+The owner answered on 2026-12-29, through the coordinating session; the questions as the owner
+read them and the answers are quoted below.
+
+## Q: "Should I build this plan, after the fixes already queued?"
+- Answer (owner, 2026-12-29): "Build it".
+- → `tasks.md`, Precondition; `handover.md`
 
 ## Q: Does an HTTP, GraphQL or MCP client get a problem type of its own for "sent, outcome unknown"?
 - Asked because: a 503 problem carries no `detail` (S-5), so without a type of its own a client
   cannot tell this case from an outage that sent nothing. A new type is a new value of the generated
   `ProblemSlug`: a change of the model, the OpenAPI document and the TypeScript types.
-- Answer: not answered. Recommended and planned: no new type; the error is a `StoreUnavailable`,
-  answered 503 `unavailable`.
+- Recommended and planned: no new type; the error is a `StoreUnavailable`, answered 503
+  `unavailable`.
+- Answer (owner, 2026-12-29), to "Should REST, GraphQL and MCP clients get their own "may be
+  stored" error too?": "No, keep today's answer".
 - → DEC-2
 
 ## Q: Is a fault of the update request itself part of this change?
 - Asked because: when the update request fails or times out, the store may still have applied it,
   or may still be applying it, so the caller is in the same doubt.
-- Answer: not answered. Recommended and planned: no; it keeps its answer of today.
+- Recommended and planned: no; it keeps its answer of today.
+- Answer (owner, 2026-12-29), to "Leave out the case where the write request itself fails, as no
+  check can settle it?": "Leave it out".
 - → No-gos
 
 ## Test scenarios (taken, no question on them)
@@ -68,7 +78,12 @@ planner's report with its options; the plan stands on the recommendation until t
 4. The hook of the session receives the activity once in case 1 and not at all in case 2; in case 2 the stored activity still leaves through the relay.
 5. An error that is not a store fault is raised as today, after one reading.
 
-## Invariants (proposed by the planner, not confirmed by the owner)
+## Invariants (proposed by the planner, confirmed by the owner on 2026-12-29)
+
+The owner read them in plain words: a write the store accepted, but whose check failed, always
+raises the new "may be stored" error in Python, never the plain "unavailable" one; and the
+in-process hook runs at most once per write, and never for a write that ended in an error. Asked
+"Are the two rules in the comment above right as worded?", the owner answered "Yes".
 
 1. Once the store has accepted a commit's update request, no store fault reaches the caller as a plain `StoreUnavailable`: it is a `CommitUnconfirmed` or it is answered by the second reading. Holds: the second case of the scenarios. Breaks: today, S-1.
 2. The hook receives the activity of one commit at most once, and never of a commit that raised. Holds: scenario 4. Breaks: a second reading that called the hook after the first had.
