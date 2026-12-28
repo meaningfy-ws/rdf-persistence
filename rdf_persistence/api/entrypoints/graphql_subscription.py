@@ -52,7 +52,7 @@ def subscription_type(types: Types) -> GraphQLObjectType:
 
 
 def _aggregate(change: dict[str, Any], info: GraphQLResolveInfo[Any]) -> Any:
-    """``RpChange.aggregate``, read by the request's scope (``graphql_calls``)."""
+    """``RpChange.aggregate``, read by the request's scope (``graphql_scope``)."""
     return info.context.changed(change)
 
 

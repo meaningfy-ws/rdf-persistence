@@ -37,6 +37,15 @@ class Written(NamedTuple):
     access: CallerAccess  # as the write's early check answered it
 
 
+class AppliedUnread(Exception):  # noqa: N818 -- it reports a stored write (graphql-rest-coverage D-2)
+    """A write is stored, but the read after it failed: raised from the read's error."""
+
+    def __init__(self, iri: str, version: str, cls: ClassDefinition) -> None:
+        super().__init__(f"{iri} is stored at {version}, but the read after it failed")
+        self.iri, self.version = iri, version
+        self.cls = cls  # the served class: the stored one is unread
+
+
 def _refuse_service_written(kit: ServiceKit, cls: ClassDefinition) -> None:
     """Refuse a class the service writes itself: REST mounts no generic write for it (mcp-surface D-5).
 
@@ -202,6 +211,7 @@ async def move_aggregate(  # noqa: PLR0913 -- plain arguments (graphql-read-writ
         BadQuery: The consumer declined the class's move.
         Conflict: The aggregate is no longer at ``version``, or no edge leads to the state.
         InvalidBody: The edge needs a comment, or the aggregate is under no workflow.
+        AppliedUnread: The move is stored, but the read after it failed.
     """
     access = await kit.gate.check(caller, kit.tenant_iri(tenant), iri, Action.READ)
     async with kit.checked_session(caller, access) as session:
@@ -209,9 +219,12 @@ async def move_aggregate(  # noqa: PLR0913 -- plain arguments (graphql-read-writ
     if cls.name in kit.declined_moves:
         raise BadQuery(f"the service moves {cls.name} by its own route")
     async with kit.collaboration(Gate.authorised(caller, access, iri)) as collaboration:
-        await collaboration.transition(iri, to, if_version=version, comment=comment)
-    async with kit.checked_session(caller, access) as session:
-        stored = await session.get_graph(iri)
+        moved = await collaboration.transition(iri, to, if_version=version, comment=comment)
+    try:
+        async with kit.checked_session(caller, access) as session:
+            stored = await session.get_graph(iri)
+    except Exception as error:
+        raise AppliedUnread(iri, moved, cls) from error
     return Written(iri, stored, cls, access)
 
 
