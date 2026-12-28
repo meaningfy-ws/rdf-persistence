@@ -17,6 +17,8 @@ from rdf_persistence.testkit import open_event_stream
 from tests.events_follow import FOLLOW_TIMEOUT, listening, posting
 from tests.scene import Scene
 from tests.toy_service import ADA, DUNE_BODY, ToyService
+from tests.unit.api.cascade_shelves import Shelves
+from tests.unit.api.file_scene import uploaded
 from tests.unit.api.graphql_writes import settings
 from tests.unit.api.subclass_issue import store
 
@@ -71,6 +73,19 @@ def remember(known: dict[str, str], data: dict[str, Any]) -> None:
                 known[f"{kind}_VERSION"] = result["version"]
 
 
+async def shelf_and_scan(scene: Scene) -> dict[str, str]:
+    """The placeholders of what the page does not create itself: a shelf of one book, and a scan."""
+    shelves = Shelves(scene)
+    shelf = await shelves.shelf(await shelves.book(label="Shelved"))
+    scanned = await uploaded(scene)
+    return {
+        "SHELF_IRI": shelf,
+        "SHELF_VERSION": (await shelves.version(shelf)).strip('"'),
+        "SCAN_IRI": scanned.json()["id"],
+        "SCAN_VERSION": scanned.headers["etag"].strip('"'),
+    }
+
+
 async def test_every_request_of_the_docs_runs() -> None:
     """The how-to's queries and mutations, and its upgrade note's arguments for ``filter``."""
     page = (PAGES / "howto/graphql.adoc").read_text(encoding="utf-8")
@@ -80,7 +95,7 @@ async def test_every_request_of_the_docs_runs() -> None:
     blocks = BLOCK.findall(page)
     arguments = re.findall(r"`(where: .+?|orderBy: .+?)`", note)
     shown = (len(curls), len(blocks), sum(bool(v) for _, v, _ in blocks), len(arguments))
-    assert shown == (2, 14, 9, 5), "those the pages show"
+    assert shown == (2, 19, 13, 5), "those the pages show"
     assert len(found) == page.count('"query":'), "every curl body is run"
     assert len(blocks) == page.count("[source,graphql]"), "every graphql block is run"
     assert shown[2] == page.count(".Variables"), "every block of variables is sent"
@@ -102,7 +117,7 @@ async def test_every_request_of_the_docs_runs() -> None:
             assert made.status_code == 201, made.text
         issue = {"label": "Winter", "description": "Described.", "theme": "snow"}
         await store(scene, "SpecialIssue", issue)
-        known: dict[str, str] = {}
+        known = await shelf_and_scan(scene)
         cursor = ""
         for query, variables, expected in requests:
             for name, value in known.items():
