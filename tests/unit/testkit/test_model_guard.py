@@ -142,6 +142,9 @@ HAND_WRITTEN = (
     "rdf_persistence/api/entrypoints/surface_writes.py:Written",
     # holds a graphql-core GraphQLSchema and DocumentNode, one parsed operation (graphql-read-write D-63)
     "rdf_persistence/api/entrypoints/graphql_calls.py:Operation",
+    # holds two sets of names, the keyword arguments of ``install_service`` once checked, passed on
+    # inside the entrypoints: neither stored nor served (graphql-rest-coverage D-1)
+    "rdf_persistence/api/entrypoints/route_checks.py:Declined",
     # holds a SchemaView, the generated context and shapes and the tables derived from the schema,
     # what every part of Documents reads (split-the-api-kit D-1, D-6)
     "rdf_persistence/api/services/document_scope.py:DocumentScope",

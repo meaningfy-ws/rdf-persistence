@@ -32,6 +32,7 @@ from rdf_persistence.api.entrypoints.graphql_schema import query_fields
 from rdf_persistence.api.entrypoints.graphql_where import pairs_of
 from rdf_persistence.api.entrypoints.kit import ServiceKit
 from rdf_persistence.api.entrypoints.problem_kinds import kind_of
+from rdf_persistence.api.entrypoints.route_checks import NOTHING_DECLINED, mounts_file_routes
 from rdf_persistence.api.entrypoints.surface_reads import (
     GraphsReader,
     VersionedDocumentApi,
@@ -46,6 +47,8 @@ from rdf_persistence.core.services.artifacts import CONTEXT_FILE
 from rdf_persistence.persistence.services.generated.rp_persistence_services import ListRequest
 from rdf_persistence.persistence.services.list_request import PAGE
 from rdf_persistence.schema.services.schema_families import LIMIT
+from rdf_persistence.schema.services.schema_roots import stored_file_class
+from rdf_persistence.schema.services.specificity import family_root
 
 _DEFAULT_LIMIT: int = ListRequest.model_fields["limit"].default
 
@@ -128,7 +131,11 @@ class RequestScope:
     def _note_class(self, left: dict[str, str], cls: ClassDefinition) -> None:
         """Note in ``left`` the class, and the address of a file's content: a cut answer cannot build it."""
         left[CLASS_KEY] = str(cls.name)
-        left[CONTENT_KEY] = self.content_url(left)
+        view = self._kit.view
+        root = family_root(view, cls.name)  # the class whose routes serve it
+        # the scope is not told what is declined: a declined class has no field that reads the address
+        if root and mounts_file_routes(view, root, NOTHING_DECLINED, stored_file_class(view)):
+            left[CONTENT_KEY] = self.content_url(left)
 
     def content_url(self, found: _Found) -> str:
         """Where REST serves the content of the file ``found`` (D-6); the address gives no access by itself."""

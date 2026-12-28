@@ -24,6 +24,7 @@ from rdf_persistence.api.entrypoints.generated.settings.rp_api_settings import (
 from rdf_persistence.api.entrypoints.graphql_mutations import mutation_type
 from rdf_persistence.api.entrypoints.graphql_schema import build_schema
 from rdf_persistence.api.entrypoints.graphql_types import Types
+from rdf_persistence.api.entrypoints.route_checks import Declined
 from rdf_persistence.api.services.documents import Documents
 from rdf_persistence.core.domain.media import JSON
 from rdf_persistence.iris.domain.layout import graph_iri
@@ -87,8 +88,8 @@ def test_query_reads_each_served_class_and_nothing_writes(
     assert validate_schema(schema) == [], "a schema graphql-core accepts"
 
 
-NOTHING: tuple[frozenset[str], frozenset[str]] = (frozenset(), frozenset())
-SOME = (frozenset({"comments"}), frozenset({"Scan"}))
+NOTHING = Declined(frozenset(), frozenset())
+SOME = Declined(frozenset({"comments"}), frozenset({"Scan"}))
 
 
 @pytest.mark.spec(

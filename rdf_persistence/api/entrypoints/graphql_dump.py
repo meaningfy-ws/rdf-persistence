@@ -17,7 +17,7 @@ from rdf_persistence.api.entrypoints.graphql_routes import MISSING_GRAPHQL
 from rdf_persistence.api.entrypoints.kit import ServiceKit
 from rdf_persistence.api.entrypoints.openapi_dump import load_target, target_parser, write_text
 from rdf_persistence.api.entrypoints.route_assembly import checked_families
-from rdf_persistence.api.entrypoints.route_checks import checked_file_classes
+from rdf_persistence.api.entrypoints.route_checks import Declined, checked_file_classes
 
 PROG = "rp-graphql-schema"
 
@@ -50,7 +50,7 @@ def main(argv: Sequence[str] | None = None) -> int:
     try:
         families = checked_families(args.declined_route)
         file_classes = checked_file_classes(kit, args.declined_file_class, families)
-        schema = build_schema(kit, declined=(families, file_classes))
+        schema = build_schema(kit, declined=Declined(families, file_classes))
     except ValueError as error:
         return _fail(str(error))
     write_text(print_schema(schema) + "\n", args.out)

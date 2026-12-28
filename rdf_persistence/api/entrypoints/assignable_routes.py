@@ -16,6 +16,7 @@ from rdf_persistence.api.entrypoints.kit import ServiceKit
 from rdf_persistence.api.entrypoints.need import READ_TENANT
 from rdf_persistence.api.entrypoints.openapi_components import has_assignable_workflow
 from rdf_persistence.api.entrypoints.responses import model_response
+from rdf_persistence.api.entrypoints.route_checks import ASSIGNEES
 from rdf_persistence.api.entrypoints.route_doc_constants import AUTHENTICATED, IN_A_TENANT
 from rdf_persistence.api.entrypoints.route_docs import (
     PAGING,
@@ -29,7 +30,6 @@ from rdf_persistence.api.entrypoints.tenant_openapi import TenantOpenApi
 from rdf_persistence.api.services.paging import page_request
 from rdf_persistence.core.domain.media import JSON
 
-FAMILY = "assignees"  # the name ``declined_routes`` takes for these routes, as the assignee routes'
 ASSIGNABLE_ROUTE = (
     "rp-assignable"  # under the reserved prefix, so no class's rp_path can clash (D-7)
 )
@@ -61,10 +61,10 @@ def add_assignable_route(
 ) -> None:
     """``GET …/{t}/rp-assignable`` when a served class follows an assignable workflow, for a caller who may read the tenant.
 
-    Not mounted when ``declined`` (the consumer's ``declined_routes``) holds ``FAMILY`` (D-6), or when
+    Not mounted when ``declined`` (the consumer's ``declined_routes``) holds ``ASSIGNEES`` (D-6), or when
     no served class follows an assignable workflow, so the assignees are never put.
     """
-    if FAMILY in declined or not has_assignable_workflow(kit):
+    if ASSIGNEES in declined or not has_assignable_workflow(kit):
         return
 
     may_read = Depends(gate.need(READ_TENANT))

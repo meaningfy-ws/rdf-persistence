@@ -34,7 +34,11 @@ from rdf_persistence.api.entrypoints.need import (
     READ_IT,
     READ_TENANT,
 )
-from rdf_persistence.api.entrypoints.route_checks import FILES
+from rdf_persistence.api.entrypoints.route_checks import (
+    NOTHING_DECLINED,
+    Declined,
+    mounts_file_routes,
+)
 from rdf_persistence.api.entrypoints.workflow_routes import add_workflow_routes
 from rdf_persistence.reference_collections.services.collection_shape import collection_classes
 from rdf_persistence.schema.services.schema_roots import is_service_written
@@ -79,15 +83,14 @@ def add_aggregate_routes(  # noqa: PLR0913 -- the router, the kit, the gate, the
     stored_file: str | None,
     has_collections: bool,
     declined_moves: frozenset[str] = frozenset(),
-    declined_routes: frozenset[str] = frozenset(),
-    declined_file_classes: frozenset[str] = frozenset(),
+    declined: Declined = NOTHING_DECLINED,
 ) -> list[tuple[str, str]]:
     """``/{tenant_segment}/{t}/{rp_path}`` and ``…/{aggregate_id}`` for one aggregate type (PD-13).
 
     ``stored_file`` is the schema's stored-file class, found once for all the aggregates (PD-6).
     ``declined_moves`` names the classes whose move ``POST`` is left to the consumer;
-    ``declined_routes`` the families of toolkit routes it serves itself (D-11);
-    ``declined_file_classes`` the classes whose file routes it serves itself (file-routes-per-class D-3).
+    ``declined`` the families of toolkit routes (D-11) and the classes whose file routes
+    (file-routes-per-class D-3) it serves itself.
     ``has_collections`` is true when some served class is a collection, found once too: every
     aggregate type then has ``…/{aggregate_id}/collections``.
 
@@ -173,7 +176,7 @@ def add_aggregate_routes(  # noqa: PLR0913 -- the router, the kit, the gate, the
         router, kit, gate, cls, api, docs, member, rp_path, declined=cls.name in declined_moves
     )
     # the assignees and their history, under a workflow, unless the consumer serves them (D-7, D-11)
-    add_assignee_routes(router, kit, gate, cls, api, member, rp_path, declined=declined_routes)
+    add_assignee_routes(router, kit, gate, cls, api, member, rp_path, declined=declined.families)
     # a stored-file class has no generic create, replace or delete: the file routes take their place (D-7)
     file_routes = add_file_routes(
         router,
@@ -184,7 +187,7 @@ def add_aggregate_routes(  # noqa: PLR0913 -- the router, the kit, the gate, the
         collection,
         rp_path,
         stored_file=stored_file,
-        declined=FILES in declined_routes or cls.name in declined_file_classes,
+        declined=not mounts_file_routes(kit.view, cls, declined, stored_file),
     )
     # the consumer writes it through a session (PD-3)
     if is_service_written(kit.view, cls, stored_file=stored_file):

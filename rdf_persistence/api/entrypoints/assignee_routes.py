@@ -30,6 +30,7 @@ from rdf_persistence.api.entrypoints.negotiation import (
     matched_version,
 )
 from rdf_persistence.api.entrypoints.responses import model_response
+from rdf_persistence.api.entrypoints.route_checks import ASSIGNEES
 from rdf_persistence.api.entrypoints.route_doc_constants import (
     ASSIGNMENTS_DESCRIPTION,
     AUTHENTICATED,
@@ -56,7 +57,6 @@ from rdf_persistence.schema.services.schema_families import family_kinds
 if TYPE_CHECKING:
     from rdf_persistence.api.entrypoints.document_api import DocumentApi
 
-FAMILY = "assignees"  # the name ``declined_routes`` takes for these routes
 ASSIGNMENTS_REFUSAL = (
     "the changes of the assignees are listed oldest first; only limit and offset are taken"
 )
@@ -217,10 +217,10 @@ def add_assignee_routes(  # noqa: PLR0913 -- the router, the kit, the gate, the 
     """``GET …/{aggregate_id}/assignments`` for a class under a workflow, and ``PUT …/assignees`` when that workflow is assignable.
 
     The gate is ``read`` for both: ``Collaboration.assign`` decides who may change the set (D-3).
-    Neither is mounted when ``declined`` (the consumer's ``declined_routes``) holds ``FAMILY`` (D-11).
+    Neither is mounted when ``declined`` (the consumer's ``declined_routes``) holds ``ASSIGNEES`` (D-11).
     """
     workflow = kit.workflows.for_class(cls.name)
-    if workflow is None or FAMILY in declined:
+    if workflow is None or ASSIGNEES in declined:
         return
     assignees = AssigneeApi(api)
     may_assign = Depends(gate.need(ASSIGN, rp_path))
