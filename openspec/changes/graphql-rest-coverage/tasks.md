@@ -171,7 +171,7 @@ keeps the stages not yet built open to a client named later (OQ-3).
   - Keep: every method's body; `U/test_graphql_calls.py` green with only its imports changed.
   - Done when: `E/graphql_calls.py` holds `_resolve`, `Operation` and `execute` only, and the
     GraphQL unit files pass.
-- [ ] 1.4 **Write a class through the served class a read names** · D-2 · DEC-10 · small 15
+- [x] 1.4 **Write a class through the served class a read names** · D-2 · DEC-10 · small 15
   - Files: `E/graphql_mutations.py` (`_written_classes`).
   - Steps: unit test in `U/test_graphql_mutations.py`, on a patched model with a class below two
     unrelated served classes: its `create` and its `update` go through the same served class, the
