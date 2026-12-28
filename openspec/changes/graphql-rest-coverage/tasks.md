@@ -289,7 +289,7 @@ keeps the stages not yet built open to a client named later (OQ-3).
     (`rdf_persistence/api/services/multipart_upload.py:19`); `documents.render` as JSON;
     `_served_class`.
   - Done when: those pass.
-- [ ] 1.13 **Give the address of a file's content** · D-6 · INV-6 · small 30 · after 1.9, 1.12
+- [x] 1.13 **Give the address of a file's content** · D-6 · INV-6 · small 30 · after 1.9, 1.12
   - Files: `E/graphql_types.py`, `E/graphql_scope.py`, `E/graphql_messages.py` (the tenant
     handed to a message's scope).
   - Steps: unit tests in `U/test_graphql_files.py`: `content_url` of a scan is the address REST
