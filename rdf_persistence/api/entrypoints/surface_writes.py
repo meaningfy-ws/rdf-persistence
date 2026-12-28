@@ -19,6 +19,7 @@ from rdf_persistence.access.adapters.generated.callers.rp_access_callers import 
 )
 from rdf_persistence.access.domain.generated.rp_access import Action
 from rdf_persistence.api.entrypoints.auth import Gate
+from rdf_persistence.api.entrypoints.exceptions import AppliedUnread
 from rdf_persistence.api.entrypoints.kit import ServiceKit
 from rdf_persistence.api.entrypoints.router import HeadReader, class_of_head
 from rdf_persistence.core.domain.exceptions import BadQuery, NotFound
@@ -35,15 +36,6 @@ class Written(NamedTuple):
     stored: Stored
     cls: ClassDefinition  # the served class
     access: CallerAccess  # as the write's early check answered it
-
-
-class AppliedUnread(Exception):  # noqa: N818 -- it reports a stored write (graphql-rest-coverage D-2)
-    """A write is stored, but the read after it failed: raised from the read's error."""
-
-    def __init__(self, iri: str, version: str, cls: ClassDefinition) -> None:
-        super().__init__(f"{iri} is stored at {version}, but the read after it failed")
-        self.iri, self.version = iri, version
-        self.cls = cls  # the served class: the stored one is unread
 
 
 def _refuse_service_written(kit: ServiceKit, cls: ClassDefinition) -> None:

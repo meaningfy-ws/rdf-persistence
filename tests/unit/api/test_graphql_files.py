@@ -6,7 +6,6 @@ from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
-import httpx
 import pytest
 from graphql import ExecutionResult, GraphQLInputObjectType, parse
 from rdflib import Graph, URIRef
@@ -14,6 +13,7 @@ from rdflib import Graph, URIRef
 from rdf_persistence.access.adapters.generated.callers.rp_access_callers import VerifiedCaller
 from rdf_persistence.access.services.policy import AccessPolicy
 from rdf_persistence.access.services.policy_file import load_policy, load_role_definitions
+from rdf_persistence.api.entrypoints.exceptions import AppliedUnread
 from rdf_persistence.api.entrypoints.generated.rp_api_entrypoints import GraphqlRequest
 from rdf_persistence.api.entrypoints.graphql_answers import written
 from rdf_persistence.api.entrypoints.graphql_calls import execute
@@ -21,7 +21,6 @@ from rdf_persistence.api.entrypoints.graphql_messages import Operation, activity
 from rdf_persistence.api.entrypoints.graphql_mutations import WRITE, Write
 from rdf_persistence.api.entrypoints.graphql_schema import build_schema
 from rdf_persistence.api.entrypoints.graphql_types import NOTHING_DECLINED, Declined
-from rdf_persistence.api.entrypoints.surface_writes import AppliedUnread
 from rdf_persistence.api.services.multipart_upload import SERVICE_SLOTS
 from rdf_persistence.core.domain.exceptions import BadQuery
 from rdf_persistence.provenance.domain.generated.rp_provenance import Activity, Add, Generation
@@ -33,6 +32,20 @@ from tests.toy import ROLES, SETTINGS
 from tests.toy_mcp import tenant_of
 from tests.toy_service import ADA, OMAR, RITA, TENANT_BODY, ToyService, principal_of
 from tests.unit.api.file_scene import blobs, document, uploaded
+from tests.unit.api.graphql_files import (
+    BOTH,
+    DELETE,
+    FILES,
+    REFUSALS,
+    REFUSED,
+    RESCANNED,
+    SCAN_TAG,
+    UPDATE,
+    content,
+    over_rest,
+    scan,
+    scans_with,
+)
 from tests.unit.api.graphql_writes import (
     library,
     made,
@@ -43,25 +56,12 @@ from tests.unit.api.graphql_writes import (
     settings,
     version_of,
 )
-from tests.unit.api.transition_scene import library_with
 
-FILES = "GraphQL serves a file's document"
 CHANGED = "a file's document is changed and deleted"
 NO_GRANT = "the address needs the caller's own right"
-REFUSALS = "A refused mutation carries the HTTP API's problem"
-REFUSED = "a refusal is the HTTP API's refusal"
 UPDATES = "An update changes only what it names"
 pytestmark = pytest.mark.spec("rp-graphql-surface", FILES)
 
-UPDATE = (
-    "mutation($id: ID!, $v: String!, $set: ScanPatch!) {"
-    " updateScan(id: $id, version: $v, set: $set) { id version label scan_of { id } sha256 } }"
-)
-DELETE = "mutation($id: ID!, $v: String!) { deleteScan(id: $id, version: $v) { id } }"
-RESCANNED = {"label": "Dune, rescanned"}
-BOTH = pytest.mark.parametrize(
-    ("query", "given"), [(UPDATE, {"set": RESCANNED}), (DELETE, {})], ids=["update", "delete"]
-)
 NOW = datetime(2026, 1, 2, tzinfo=UTC)
 SCAN_OF = URIRef("http://schema.org/exampleOfWork")
 
@@ -70,29 +70,6 @@ SCAN_OF = URIRef("http://schema.org/exampleOfWork")
 async def scene() -> AsyncIterator[Scene]:
     async with library() as made_scene:
         yield made_scene
-
-
-async def scan(scene: Scene) -> tuple[str, str]:
-    """A stored scan of the scene's book: its IRI and its version."""
-    created = await uploaded(scene)
-    return created.json()["id"], created.headers["etag"].strip('"')
-
-
-def url_of(scene: Scene, iri: str) -> str:
-    return f"{scene.tenant}/scans/{iri.rsplit('/', 1)[1]}"
-
-
-async def over_rest(
-    scene: Scene, iri: str, version: str, doc: dict[str, Any] | None, who: str = ADA
-) -> httpx.Response:
-    """REST's change of the document of the scan ``iri`` to ``doc``; none: its delete."""
-    headers = scene.headers(who, **{"If-Match": f'"{version}"'})
-    method = "DELETE" if doc is None else "PUT"
-    return await scene.http.request(method, url_of(scene, iri), json=doc, headers=headers)
-
-
-async def content(scene: Scene, iri: str) -> httpx.Response:
-    return await scene.http.get(f"{url_of(scene, iri)}/content", headers=scene.headers(ADA))
 
 
 async def stored(scene: Scene, iri: str) -> Graph:
@@ -280,17 +257,6 @@ async def test_a_delete_removes_the_document_and_the_bytes(scene: Scene) -> None
     assert await blobs(scene) == [], "and no bytes"
 
 
-def scans_with(tmp_path: Path, old: str, new: str) -> Path:
-    """A copy of the toy library whose ``scans.yaml`` has the edit made."""
-    schema = library_with(tmp_path)
-    scans = schema.parent / "scans.yaml"
-    text = scans.read_text()
-    assert old in text, f"the fixture still has {old!r}"
-    scans.write_text(text.replace(old, new))
-    return schema
-
-
-SCAN_TAG = "      rp_path: scans\n"
 SCAN_OWN = "    slots: [scan_of]\n    annotations:\n"
 
 

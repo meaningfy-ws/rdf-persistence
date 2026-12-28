@@ -17,6 +17,7 @@ from pydantic import ValidationError
 
 from rdf_persistence.access.adapters.generated.callers.rp_access_callers import VerifiedCaller
 from rdf_persistence.access.domain.generated.rp_access import Action
+from rdf_persistence.api.entrypoints.exceptions import AppliedUnread
 from rdf_persistence.api.entrypoints.generated.rp_api_entrypoints import (
     AggregatePage,
     AggregateRead,
@@ -41,7 +42,6 @@ from rdf_persistence.api.entrypoints.mcp_catalogue import (
 from rdf_persistence.api.entrypoints.problem_kinds import BAD_QUERY, INTERNAL_ERROR, kind_of
 from rdf_persistence.api.entrypoints.problems import problem_for, problem_of, validation_detail
 from rdf_persistence.api.entrypoints.surface_reads import page_in, read_in
-from rdf_persistence.api.entrypoints.surface_writes import AppliedUnread
 from rdf_persistence.collaboration.services.referrer_naming import located
 from rdf_persistence.core.adapters.generated.rp_core_adapters import LogContext
 from rdf_persistence.core.adapters.telemetry import error_type, log_extra

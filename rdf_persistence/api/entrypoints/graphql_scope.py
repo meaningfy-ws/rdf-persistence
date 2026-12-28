@@ -16,6 +16,7 @@ from rdf_persistence.access.adapters.generated.callers.rp_access_callers import 
     CallerAccess,
     VerifiedCaller,
 )
+from rdf_persistence.api.entrypoints.exceptions import AppliedUnread
 from rdf_persistence.api.entrypoints.generated.rp_api_entrypoints import AggregateRead
 from rdf_persistence.api.entrypoints.graphql_answers import Applied
 from rdf_persistence.api.entrypoints.graphql_mutations import Write
@@ -37,7 +38,7 @@ from rdf_persistence.api.entrypoints.surface_reads import (
     held_page_in,
     read_many_in,
 )
-from rdf_persistence.api.entrypoints.surface_writes import AppliedUnread, Written
+from rdf_persistence.api.entrypoints.surface_writes import Written
 from rdf_persistence.collaboration.services.referrer_naming import located
 from rdf_persistence.core.domain.exceptions import NotFound, QueryRefused
 from rdf_persistence.core.domain.media import JSON

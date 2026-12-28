@@ -3,7 +3,6 @@
 Each asks ``updateScan`` or ``deleteScan`` for what REST's file routes refuse, keep or hide.
 """
 
-import shutil
 import sys
 import uuid
 from collections.abc import Iterator
@@ -25,23 +24,13 @@ from rdf_persistence.access.services.policy_file import load_role_definitions
 from rdf_persistence.api.entrypoints.graphql_schema import build_schema
 from rdf_persistence.persistence.services import transaction
 from rdf_persistence.testkit import FakeStore
-from rdf_persistence_generation.cli import main as generate
+from tests.measures import generate_measures
 from tests.scene import Scene, ban_reading, grant_role
 from tests.toy import ROLES
 from tests.toy_service import ADA, RITA, ToyService, principal_of
 from tests.unit.api.file_scene import blobs, document, send, uploaded
 from tests.unit.api.graphql_attacks import second_tenant, stored_text
-from tests.unit.api.graphql_writes import (
-    library,
-    made,
-    post,
-    problems,
-    rest,
-    same_problem,
-    settings,
-    version_of,
-)
-from tests.unit.api.test_graphql_files import (
+from tests.unit.api.graphql_files import (
     BOTH,
     DELETE,
     FILES,
@@ -56,7 +45,16 @@ from tests.unit.api.test_graphql_files import (
     scans_with,
     url_of,
 )
-from tests.unit.api.test_service_written import PACKAGE, PYPROJECT
+from tests.unit.api.graphql_writes import (
+    library,
+    made,
+    post,
+    problems,
+    rest,
+    same_problem,
+    settings,
+    version_of,
+)
 from tests.unit.api.transition_scene import REVIEW_FOR_REVIEWERS, written
 
 pytestmark = pytest.mark.spec("rp-graphql-surface", FILES)
@@ -195,16 +193,14 @@ def assignable_scans(tmp_path: Path) -> Iterator[tuple[Path, ModuleType]]:
     old = f"StoredFile]\n{OWN}    annotations:\n"
     new = f"StoredFile, UnderWorkflow]\n{OWN}    annotations:\n      workflow: review\n"
     copied = scans_with(tmp_path, old, new)
-    name = f"{PACKAGE}_scans"
-    project = tmp_path / name
-    shutil.move(copied.parent, project)
+    name = "ms"  # the package the measures project generates; the library's modules lie beside its schema
+    project = copied.parent.rename(tmp_path / name)
     (project / "__init__.py").write_text("")
-    (project / "pyproject.toml").write_text(PYPROJECT.replace(PACKAGE, name))
-    assert generate(["--project", str(project / "pyproject.toml")]) == 0, "rp-generate failed"
+    schema, _ = generate_measures(project, (project / copied.name).read_text())
     sys.path.insert(0, str(tmp_path))
     try:
         package = __import__(f"{name}.domain.generated", fromlist=["generated"])
-        yield project / copied.name, package
+        yield schema, package
     finally:
         sys.path.remove(str(tmp_path))
         for module in [m for m in sys.modules if m == name or m.startswith(f"{name}.")]:
