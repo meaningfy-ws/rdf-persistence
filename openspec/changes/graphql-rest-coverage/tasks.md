@@ -375,7 +375,7 @@ keeps the stages not yet built open to a client named later (OQ-3).
   - Reuses: `WRITE` as the form of the extension (`E/graphql_calls.py:235`).
   - Done when: those pass; `Query` has no new field on the fixture model yet; `E/graphql_calls.py`
     is under its ceiling.
-- [ ] 2.6 **Read the moves made** · D-8 · D-9 · small 45 · after 2.3, 2.5
+- [x] 2.6 **Read the moves made** · D-8 · D-9 · small 45 · after 2.3, 2.5
   - Files: `E/surface_around.py` (new), `E/workflow_routes.py`, `E/graphql_around.py`.
   - Steps: unit tests in `U/test_graphql_around.py`: `rpTransitions` of a moved book answers REST's
     page, key by key, for two pages; a book the caller may not read is REST's problem; the `id`
