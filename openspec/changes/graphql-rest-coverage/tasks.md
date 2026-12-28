@@ -301,7 +301,7 @@ keeps the stages not yet built open to a client named later (OQ-3).
     (`E/kit_parts.py:90-93`); the path REST's file routes are mounted at (`add_file_routes`);
     `RequestScope`'s `tenant` argument, which a request already passes.
   - Done when: those pass.
-- [ ] 1.14 **Attack stage 1; parity rows (tester)** · D-16 · INV-3 · INV-5 · after 1.4 to 1.13
+- [x] 1.14 **Attack stage 1; parity rows (tester)** · D-16 · INV-3 · INV-5 · after 1.4 to 1.13
   - Files: `tests/feature/graphql_parity.feature`, `tests/parity_aggregates.py` (new),
     `tests/parity_world.py` (`STEP_MODULES`).
   - Steps: rows, each over both surfaces: a move of a service-written class, on a patched library
