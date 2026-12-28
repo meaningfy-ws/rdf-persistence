@@ -414,6 +414,7 @@ LAYOUT: tuple[Move, ...] = (
             "graphql_subscription",  # graphql-read-write D-12
             "graphql_schema",  # gated-sparql-graphql D-7
             "graphql_calls",  # gated-sparql-graphql D-8
+            "graphql_scope",  # graphql-rest-coverage D-1
             "graphql_messages",  # graphql-read-write D-13
             "graphql_sse",  # graphql-read-write D-14
             "graphql_routes",  # gated-sparql-graphql D-9

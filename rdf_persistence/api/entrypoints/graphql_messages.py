@@ -14,7 +14,8 @@ from graphql import execute as run_document
 
 from rdf_persistence.access.adapters.generated.callers.rp_access_callers import VerifiedCaller
 from rdf_persistence.access.domain.generated.rp_access import Action
-from rdf_persistence.api.entrypoints.graphql_calls import Operation, _RequestScope, _resolve
+from rdf_persistence.api.entrypoints.graphql_calls import Operation, _resolve
+from rdf_persistence.api.entrypoints.graphql_scope import RequestScope
 from rdf_persistence.api.entrypoints.graphql_subscription import activity_value
 from rdf_persistence.api.entrypoints.kit import ServiceKit
 from rdf_persistence.collaboration.services.referrer_naming import classes_by_iri
@@ -55,7 +56,7 @@ async def activity_messages(
                     operation.schema,
                     operation.document,
                     root_value={"activities": activity_value(classes, seen)},
-                    context_value=_RequestScope(kit, caller, access, session),
+                    context_value=RequestScope(kit, caller, access, session),
                     variable_values=operation.request.variables,
                     operation_name=operation.request.operationName,
                     field_resolver=_resolve,
