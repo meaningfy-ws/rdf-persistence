@@ -29,6 +29,7 @@ from rdf_persistence.api.entrypoints.generated.rp_api_entrypoints import (
     HistoryPage,
     MemberPage,
     ReferrerPage,
+    ThreadPage,
     TransitionPage,
 )
 from rdf_persistence.api.entrypoints.graphql_names import CLASS_KEY, ID
@@ -37,7 +38,7 @@ from rdf_persistence.api.entrypoints.graphql_subscription import activity_value
 from rdf_persistence.api.entrypoints.graphql_types import Types
 from rdf_persistence.api.entrypoints.graphql_where import pairs_of
 from rdf_persistence.api.entrypoints.kit import ServiceKit
-from rdf_persistence.api.entrypoints.route_checks import ASSIGNEES
+from rdf_persistence.api.entrypoints.route_checks import ASSIGNEES, COMMENTS
 from rdf_persistence.api.entrypoints.route_doc_constants import DEEP, WITH, WITH_LABEL
 from rdf_persistence.api.entrypoints.surface_around import (
     assignments_of,
@@ -50,9 +51,11 @@ from rdf_persistence.api.entrypoints.surface_around import (
     referrers_of,
     transitions_of,
 )
+from rdf_persistence.api.entrypoints.surface_collaboration import thread_of
 from rdf_persistence.collaboration.services.generated.rp_collaboration_services import Referrer
 from rdf_persistence.collaboration.services.referrer_naming import classes_by_iri
 from rdf_persistence.core.domain.base import RpModel
+from rdf_persistence.discussion.services.discussion import COMMENT
 from rdf_persistence.provenance.domain.generated.rp_provenance import Activity
 from rdf_persistence.schema.services.schema_families import LIMIT, OFFSET
 
@@ -173,6 +176,19 @@ def _members(kit: ServiceKit, types: Types, rest: RestTypes) -> GraphQLField | N
     return page_field(rest, MemberPage, read, args)
 
 
+def _comments(kit: ServiceKit, types: Types, rest: RestTypes) -> GraphQLField | None:
+    """``rpComments``: the comments on an aggregate the caller sees, unless the model has none or they are declined."""
+    if COMMENTS in types.declined.families or kit.view.get_class(COMMENT) is None:
+        return None
+
+    async def read(
+        kit: ServiceKit, caller: VerifiedCaller, tenant: str, args: dict[str, Any]
+    ) -> ThreadPage:
+        return await thread_of(kit, caller, tenant, args[ID], _paging(args))
+
+    return page_field(rest, ThreadPage, read, _PAGE_OF_ONE)
+
+
 # Each toolkit field by its name.
 FIELDS: Mapping[str, Row] = {
     "rpTransitions": _transitions,
@@ -181,6 +197,7 @@ FIELDS: Mapping[str, Row] = {
     "rpReferrers": _referrers,
     "rpCollections": _collections,
     "rpMembers": _members,
+    "rpComments": _comments,
 }
 
 
