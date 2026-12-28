@@ -3138,6 +3138,7 @@ tests/unit/api/test_events_route.py::test_no_token_is_a_401_problem,requirement,
 tests/unit/api/test_events_route.py::test_the_default_route_is_served_with_the_link_and_no_event_before_a_commit,capability,rp-events,,,medium,marker
 tests/unit/api/test_events_route.py::test_the_follower_of_another_tenant_hears_nothing,requirement,rp-events,Server-sent events respect access,,high,marker
 tests/unit/api/test_file_document_change.py::test_a_document_naming_no_stored_book_is_refused_and_changes_nothing,scenario,rp-service-api,A reference in a write body names a stored aggregate of its class,the check on every write route,high,marker
+tests/unit/api/test_file_document_change.py::test_a_document_nested_past_the_parser_is_422_and_changes_nothing,requirement,rp-service-api,A file's document is changed without its bytes,,high,marker
 tests/unit/api/test_file_document_change.py::test_a_reader_may_not_change_a_document,requirement,rp-service-api,A file's document is changed without its bytes,,high,marker
 tests/unit/api/test_file_document_change.py::test_tc_1_5a_the_title_changes_and_the_bytes_and_service_values_stay,scenario,rp-service-api,A file's document is changed without its bytes,the title of a scan is changed,high,marker
 tests/unit/api/test_file_document_change.py::test_tc_1_5b_a_stale_version_is_409_and_none_is_428,scenario,rp-service-api,A file's document is changed without its bytes,a stale document change,high,marker
@@ -3155,6 +3156,7 @@ tests/unit/api/test_file_graph_load.py::test_tc_2_4d_bytes_that_do_not_parse_are
 tests/unit/api/test_file_graph_load.py::test_tc_2_4e_a_stale_if_match_is_409_and_the_old_graph_stays_registered,scenario,rp-file-store,An RDF file class loads its bytes as the aggregate's graph,a replacement leaves no stale graph,high,marker
 tests/unit/api/test_file_routes.py::test_a_kit_replacement_without_its_version_is_refused_before_anything_is_stored,requirement,rp-service-api,The router serves a file's content,,high,marker
 tests/unit/api/test_file_routes.py::test_a_replace_or_delete_needs_the_current_version_and_changes_nothing_otherwise,requirement,rp-service-api,The router serves a file's content,,high,marker
+tests/unit/api/test_file_routes.py::test_a_replacement_with_a_document_nested_past_the_parser_changes_nothing,requirement,rp-service-api,The router serves a file's content,,high,marker
 tests/unit/api/test_file_routes.py::test_a_replacing_upload_naming_no_stored_book_is_refused_and_keeps_the_scan,scenario,rp-service-api,A reference in a write body names a stored aggregate of its class,the check on every write route,high,marker
 tests/unit/api/test_file_routes.py::test_an_upload_naming_no_stored_book_is_refused_and_stores_nothing,scenario,rp-service-api,A reference in a write body names a stored aggregate of its class,the check on every write route,high,marker
 tests/unit/api/test_file_routes.py::test_tc_1_3e_a_declared_length_over_the_class_limit_is_refused_unread,scenario,rp-file-store,A file class sets its own byte limit,a per-class limit,high,marker
@@ -3280,6 +3282,7 @@ tests/unit/api/test_graphql_calls.py::test_the_rights_of_an_aggregate_are_read_o
 tests/unit/api/test_graphql_dump.py::test_a_failure_exits_1_with_one_line_and_writes_no_file,scenario,rp-graphql-surface,A command prints the GraphQL schema,a service that does not import,high,marker
 tests/unit/api/test_graphql_dump.py::test_a_name_build_router_refuses_exits_1_with_its_message,scenario,rp-graphql-surface,GraphQL reads what hangs on an aggregate,a family the consumer declined,high,marker
 tests/unit/api/test_graphql_dump.py::test_a_usage_error_exits_2,requirement,rp-graphql-surface,A command prints the GraphQL schema,,high,marker
+tests/unit/api/test_graphql_dump.py::test_an_out_file_that_cannot_be_written_exits_1_with_one_line,requirement,rp-graphql-surface,A command prints the GraphQL schema,,high,marker
 tests/unit/api/test_graphql_dump.py::test_mutations_are_printed_only_with_writes_on,scenario,rp-graphql-surface,A command prints the GraphQL schema,the printed schema is the served one,high,marker
 tests/unit/api/test_graphql_dump.py::test_the_command_hands_the_schema_what_it_is_told_is_declined,scenario,rp-graphql-surface,GraphQL reads what hangs on an aggregate,a family the consumer declined,high,marker
 tests/unit/api/test_graphql_dump.py::test_the_out_file_holds_the_same_bytes_as_stdout,requirement,rp-graphql-surface,A command prints the GraphQL schema,,high,marker
@@ -4025,6 +4028,7 @@ tests/unit/api/test_openapi.py::test_the_thread_operations_name_their_bodies_and
 tests/unit/api/test_openapi.py::test_two_problems_with_an_equal_definition_list_it_once,scenario,rp-service-api,A consumer rule refuses a write with its own problem,two registered classes share an equal definition,high,marker
 tests/unit/api/test_openapi_dump.py::test_a_bad_target_exits_1_with_one_line_naming_the_cause,scenario,rp-typescript-client,The served document is written without serving it,the module does not import,high,marker
 tests/unit/api/test_openapi_dump.py::test_a_usage_error_exits_2,capability,rp-typescript-client,,,high,marker
+tests/unit/api/test_openapi_dump.py::test_an_out_file_that_cannot_be_written_exits_1_with_one_line,capability,rp-typescript-client,,,high,marker
 tests/unit/api/test_openapi_dump.py::test_the_document_goes_to_stdout_without_out,scenario,rp-typescript-client,The served document is written without serving it,a consumer writes its document,high,marker
 tests/unit/api/test_openapi_dump.py::test_the_document_is_written_to_the_out_file,scenario,rp-typescript-client,The served document is written without serving it,a consumer writes its document,high,marker
 tests/unit/api/test_openapi_served.py::test_the_document_equals_the_golden_file,requirement,rp-service-api,The contract is published,,medium,marker
@@ -5388,6 +5392,7 @@ tests/unit/events/test_event_stream.py::test_a_failed_re_read_before_an_event_en
 tests/unit/events/test_event_stream.py::test_a_full_queue_ends_the_stream,capability,rp-events,,,high,marker
 tests/unit/events/test_event_stream.py::test_a_live_activity_is_sent_with_the_parts_the_caller_may_read,requirement,rp-events,Server-sent events respect access,,high,marker
 tests/unit/events/test_event_stream.py::test_a_re_read_that_fails_otherwise_is_not_swallowed,requirement,rp-events,Server-sent events respect access,,high,marker
+tests/unit/events/test_event_stream.py::test_a_resume_ends_at_the_lifetime_and_the_next_one_misses_nothing,capability,rp-events,,,high,marker
 tests/unit/events/test_event_stream.py::test_a_resume_filters_what_it_sends_and_does_not_send_it_live_either,requirement,rp-events,Server-sent events respect access,,high,marker
 tests/unit/events/test_event_stream.py::test_a_resume_sends_what_was_relayed_since_then_the_live_events_none_twice,scenario,rp-events,Server-sent events respect access,resuming a stream,high,marker
 tests/unit/events/test_event_stream.py::test_a_stream_ends_after_its_lifetime_at_the_next_wake,capability,rp-events,,,high,marker
@@ -5398,6 +5403,7 @@ tests/unit/events/test_event_stream.py::test_an_activity_with_no_visible_part_is
 tests/unit/events/test_event_stream.py::test_an_id_that_is_not_an_activity_id_sends_a_reset_and_opens_no_session,capability,rp-events,,,high,marker
 tests/unit/events/test_event_stream.py::test_an_idle_stream_sends_a_keep_alive,capability,rp-events,,,high,marker
 tests/unit/events/test_event_stream.py::test_an_unknown_or_expired_id_sends_a_reset_then_the_live_events,requirement,rp-events,Server-sent events respect access,,high,marker
+tests/unit/events/test_event_stream.py::test_hidden_activities_do_not_put_off_the_keep_alive,requirement,rp-events,Server-sent events respect access,,high,marker
 tests/unit/events/test_event_stream.py::test_the_events_of_another_tenant_are_not_heard,requirement,rp-events,Server-sent events respect access,,high,marker
 tests/unit/events/test_event_stream.py::test_the_resume_id_is_checked_with_the_given_is_activity,requirement,rp-iri-policy,Activities follow the activity template,,high,marker
 tests/unit/events/test_event_stream.py::test_the_stream_without_a_last_event_id_opens_no_session,capability,rp-events,,,high,marker
