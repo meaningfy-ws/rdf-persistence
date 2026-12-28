@@ -163,7 +163,7 @@ keeps the stages not yet built open to a client named later (OQ-3).
   - Keep: every step text, every assertion, both lanes; `make check-integrity` passes.
   - Done when: the collected ids are the same, `uv run pytest tests/feature/test_graphql_parity.py`
     passes, and each of the four modules is under 400 lines.
-- [ ] 1.3 **Give the request scope its own module** · D-1 · small 0
+- [x] 1.3 **Give the request scope its own module** · D-1 · small 0
   - Files: `E/graphql_scope.py` (new), `E/graphql_calls.py`, `E/graphql_messages.py`.
   - Steps: 1. Move `_RequestScope` and `_Found` as `RequestScope`, unchanged. 2. Point the two
     importers and the tests at it. No new test: nothing changes.
