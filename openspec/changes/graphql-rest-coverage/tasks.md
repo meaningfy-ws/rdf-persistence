@@ -152,7 +152,7 @@ keeps the stages not yet built open to a client named later (OQ-3).
     introspection answer on the fixture model.
   - Done when: each row holds or its drift is with the planner; `evidence/figures.md` has the
     figure and the state of A-1 and A-2.
-- [ ] 1.2 **Split the parity world (tester)** · D-16 · DEC-10 · RISK-3
+- [x] 1.2 **Split the parity world (tester)** · D-16 · DEC-10 · RISK-3
   - Files: `tests/parity_world.py`, and new `tests/parity_data.py`, `tests/parity_acts.py`,
     `tests/parity_runner.py`; the two runners. A test task: the file limit is for production files.
   - Steps: 1. Record the collected ids of both runners (`--collect-only -q`). 2. Move the data, the
