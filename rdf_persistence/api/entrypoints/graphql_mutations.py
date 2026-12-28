@@ -127,7 +127,8 @@ def _writes_of(
         yield f"create{name}", _field(of, _create(served, kind), input=inputs.input_of(cls))
         update = partial(_update, cls)
         yield f"update{name}", _field(of, update, **_STORED, set=inputs.patch_of(cls))
-    if kit.workflows.for_class(kind) and served not in kit.declined_moves:
+    # as REST: the served class says whether there is a move (D-55)
+    if kit.workflows.for_class(served) and served not in kit.declined_moves:
         move = partial(_move, cls)
         yield (
             f"move{name}",
