@@ -17,7 +17,10 @@ from graphql import (
 
 from rdf_persistence.api import ServiceKit
 from rdf_persistence.api.entrypoints import graphql_schema
-from rdf_persistence.api.entrypoints.generated.settings.rp_api_settings import ToolkitSettings
+from rdf_persistence.api.entrypoints.generated.settings.rp_api_settings import (
+    GraphqlSettings,
+    ToolkitSettings,
+)
 from rdf_persistence.api.entrypoints.graphql_mutations import mutation_type
 from rdf_persistence.api.entrypoints.graphql_schema import build_schema
 from rdf_persistence.api.entrypoints.graphql_types import Types
@@ -122,6 +125,34 @@ def test_a_schema_with_nothing_declined_is_the_default_one(
     kit: ServiceKit, schema: GraphQLSchema
 ) -> None:
     assert print_schema(build_schema(kit, declined=NOTHING)) == print_schema(schema)
+
+
+@pytest.mark.spec(
+    "rp-graphql-surface",
+    "GraphQL reads what hangs on an aggregate",
+    "a family the consumer declined",
+)
+@pytest.mark.parametrize(
+    ("given", "handed"),
+    [
+        ({}, NOTHING),
+        ({"declined_routes": ["comments"]}, (SOME[0], frozenset())),
+        ({"declined_file_classes": ["Scan"]}, (frozenset(), SOME[1])),
+    ],
+    ids=["nothing", "a family", "a file class"],
+)
+def test_the_router_hands_the_schema_what_the_consumer_declined(
+    monkeypatch: pytest.MonkeyPatch, given: dict, handed: object
+) -> None:
+    seen: list[object] = []
+
+    def spy(kit: ServiceKit, **keywords: object) -> GraphQLSchema:
+        seen.append(keywords.get("declined"))
+        return build_schema(kit)
+
+    monkeypatch.setattr(graphql_schema, "build_schema", spy)  # X2
+    ToyService(toolkit=ToolkitSettings(graphql=GraphqlSettings(enabled=True)), **given)
+    assert seen == [handed], "the pair build_router checked"
 
 
 @pytest.mark.parametrize(
