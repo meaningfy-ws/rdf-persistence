@@ -1,5 +1,7 @@
 """The toolkit's own root fields of ``Query``: one resolver, one budget (graphql-rest-coverage D-8)."""
 
+from collections.abc import AsyncIterator
+from contextlib import asynccontextmanager
 from pathlib import Path
 from typing import Any
 
@@ -14,7 +16,10 @@ from graphql import (
     get_named_type,
 )
 
-from rdf_persistence.access.adapters.generated.callers.rp_access_callers import VerifiedCaller
+from rdf_persistence.access.adapters.generated.callers.rp_access_callers import (
+    AccountSummary,
+    VerifiedCaller,
+)
 from rdf_persistence.access.domain.generated.rp_access import Action
 from rdf_persistence.api import ServiceKit
 from rdf_persistence.api.entrypoints.generated.rp_api_entrypoints import GraphqlRequest, ThreadPage
@@ -25,7 +30,7 @@ from rdf_persistence.api.entrypoints.route_checks import NOTHING_DECLINED, Decli
 from rdf_persistence.core.domain.exceptions import QueryRefused
 from rdf_persistence.discussion.domain.generated.rp_discussion import Motivation
 from rdf_persistence.iris.services.generated.rp_iris_services import IriPolicy
-from rdf_persistence.testkit import fake_session
+from rdf_persistence.testkit import FakeIdentity, fake_session
 from tests.feature.protected_slots_steps import policy_with
 from tests.fixtures.library.domain.generated.library import ReviewComment, Severity
 from tests.parity_runner import bare
@@ -172,10 +177,11 @@ HISTORY = ("rpHistory", "history")
 REFERRERS = ("rpReferrers", "referrers")
 COLLECTIONS = ("rpCollections", "collections")
 MEMBERS = ("rpMembers", "members")  # of a shelf: a book has none
+COMMENTS = ("rpComments", "comments")
 LISTS = pytest.mark.parametrize(
     ("field", "path"),
-    [MOVES, ASSIGNMENTS, HISTORY, REFERRERS, COLLECTIONS, MEMBERS],
-    ids=["moves", "assigned", "history", "referrers", "collections", "members"],
+    [MOVES, ASSIGNMENTS, HISTORY, REFERRERS, COLLECTIONS, MEMBERS, COMMENTS],
+    ids=["moves", "assigned", "history", "referrers", "collections", "members", "comments"],
 )
 # the lists whose items lead to an aggregate, and the key that holds an item's IRI
 ITEMS = pytest.mark.parametrize(
@@ -536,6 +542,69 @@ async def test_a_member_past_the_budget_is_refused_and_not_read() -> None:
         assert [iri in whole[0] for iri in listed] == [True, True, False, False], "of the two"
 
 
+@asynccontextmanager
+async def commented() -> AsyncIterator[Scene]:
+    """The scene's book with an anchored comment of ada, and one with a severity for librarians, as ada is, only."""
+    async with library() as scene:
+        ada = AccountSummary(account_id=ADA, user_name=ADA, active=True)
+        scene.service.kit.identity = FakeIdentity([ada], names={ADA: "Ada Lovelace"})
+        anchor = {
+            "has_source": scene.book_iri,
+            "anchored_property": "http://purl.org/dc/terms/description",
+            "has_selector": {"type": "TextQuoteSelector", "exact_text": "a third"},
+        }
+        for body in (
+            {"body_value": "Which third?", "anchor": anchor},
+            {
+                "body_value": "Cite this",
+                "comment_audience": ["librarian"],
+                "comment_references": [scene.book_iri],
+                "fields": {"severity": "major"},
+            },
+        ):
+            await made(scene, f"books/{scene.book_iri.rsplit('/', 1)[1]}/comments", body)
+        yield scene
+
+
+@pytest.mark.spec("rp-graphql-surface", HANGS, "the same lists as the HTTP API")
+async def test_the_comments_of_a_book_are_rest_s_page_key_by_key() -> None:
+    async with commented() as scene:
+        query = list_query(
+            "rpComments", every_key(build_schema(scene.service.kit).get_type("RpThreadPage"))
+        )
+        for offset, slots in enumerate((None, {"severity": "major"})):
+            paging = {"limit": 1, "offset": offset}
+            page = (await by_rest(scene, "comments", **paging)).json()
+            assert page["authors"], "the premise: a named author"
+            assert page["caller_roles"] == ["librarian"], "the premise: the role ada holds"
+            assert "librarian" in page["audience_roles"], "the premise: the roles to address"
+            (comment,) = page["comments"]
+            own = {key: comment.pop(key) for key in ("severity",) if key in comment}
+            assert (own or None) == slots, "the premise: the slot of the extension in REST's JSON"
+            page["comments"] = [{**comment, "fields": slots}]
+            answer = await post(scene, query, id=scene.book_iri, **paging)
+            assert "errors" not in answer, answer
+            assert bare(answer["data"]["rpComments"]) == bare(page), f"the page of {paging}"
+
+
+@pytest.mark.spec("rp-graphql-surface", HANGS, "a comment for another role")
+@pytest.mark.parametrize(
+    ("who", "seen"),
+    [(RITA, ["Which third?"]), (ADA, ["Which third?", "Cite this"])],
+    ids=["another-role", "its-role"],
+)
+async def test_a_comment_for_one_role_is_shown_and_counted_for_it_only(
+    who: str, seen: list[str]
+) -> None:
+    async with commented() as scene:
+        query = list_query("rpComments", "{ total comments { body_value } }")
+        answer = await post(scene, query, headers=scene.headers(who), id=scene.book_iri)
+        expected = {"total": len(seen), "comments": [{"body_value": text} for text in seen]}
+        assert answer == {"data": {"rpComments": expected}}, f"what {who} sees, oldest first"
+        rest_total = (await by_rest(scene, "comments", who=who)).json()["total"]
+        assert rest_total == len(seen), "and REST counts the same"
+
+
 @pytest.mark.spec("rp-graphql-surface", HANGS, "the same lists as the HTTP API")
 @LISTS
 async def test_the_id_a_book_answers_with_finds_its_list(field: str, path: str) -> None:
@@ -588,20 +657,24 @@ async def test_what_rest_has_no_list_of_is_not_found(field: str, path: str) -> N
             assert problems(answer) == [([field], "not-found")], f"not found: {iri}"
 
 
-@pytest.mark.spec("rp-graphql-surface", HANGS)
+@pytest.mark.spec("rp-graphql-surface", HANGS, "a family the consumer declined")
 def test_a_list_field_is_there_when_rest_mounts_its_route(tmp_path: Path) -> None:
     unmoved = library_with(tmp_path, (BOOK_TAG, BOOK_TAG.replace("      workflow: review\n", "")))
     uncollected = schema_without_collection_classes(tmp_path / "uncollected", imports=True)
-    declined = Declined(frozenset({"assignees"}), frozenset())
-    of_collections = {"rpCollections", "rpMembers"}
-    every = {"rpTransitions", "rpAssignments", "rpHistory", "rpReferrers", *of_collections}
-    for toy, without, has in (
-        (ToyService(), NOTHING_DECLINED, every),  # its workflow is not assignable
-        (ToyService(schema=unmoved), NOTHING_DECLINED, every - {"rpTransitions", "rpAssignments"}),
-        (ToyService(schema=uncollected), NOTHING_DECLINED, every - of_collections),
-        (ToyService(), declined, every - {"rpAssignments"}),
+    unassigned = Declined(frozenset({"assignees"}), frozenset())
+    uncommented = Declined(frozenset({"comments"}), frozenset())
+    undiscussed = named_kit("classes: {Thing: {}}")  # no ``Comment``, workflow or collection
+    of_moves, of_collections = {"rpTransitions", "rpAssignments"}, {"rpCollections", "rpMembers"}
+    every = {*of_moves, "rpHistory", "rpReferrers", *of_collections, "rpComments"}
+    for kit, without, has in (
+        (ToyService().kit, NOTHING_DECLINED, every),  # its workflow is not assignable
+        (ToyService(schema=unmoved).kit, NOTHING_DECLINED, every - of_moves),
+        (ToyService(schema=uncollected).kit, NOTHING_DECLINED, every - of_collections),
+        (ToyService().kit, unassigned, every - {"rpAssignments"}),
+        (ToyService().kit, uncommented, every - {"rpComments"}),
+        (undiscussed, NOTHING_DECLINED, {"rpHistory", "rpReferrers"}),
     ):
-        query = build_schema(toy.kit, declined=without).query_type
+        query = build_schema(kit, declined=without).query_type
         assert query is not None
         assert every & set(query.fields) == has, f"the fields with {without} declined"
 
