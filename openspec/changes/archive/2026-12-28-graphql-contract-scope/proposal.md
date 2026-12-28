@@ -145,3 +145,12 @@ None (`skip_specs: true`): no required behaviour changes.
 - Pages and tables under `architecture/`; two files under `docs/`. No code, API or dependency.
 - `graphql-rest-coverage` can be planned once this change is archived. Its own archive makes the
   planned rows present (`make records-flip CHANGE=graphql-rest-coverage`).
+
+## As delivered
+
+| Stage | PR | Delivered | Differs from the shape |
+|---|---|---|---|
+| 1 the decision is recorded and read | #1297 | as shaped; the rows ADR-0021 and DR-9 are planned | the pages say "REST, not GraphQL" where the shape says "REST alone", the owner's wording (D-10) |
+
+Not closed here: the rows ADR-0021 and DR-9 become present when `graphql-rest-coverage` is archived
+(DEC-4). Each D-n is in `evidence/decisions-log.md`.
