@@ -4,7 +4,6 @@ Each maps its argument model on the shared call of ``surface_writes``, which che
 answers what was stored as the served class.
 """
 
-import json
 from collections.abc import Mapping
 from typing import cast
 
@@ -28,22 +27,15 @@ from rdf_persistence.api.entrypoints.mcp_catalogue import (
     REPLACE_AGGREGATE,
     Call,
 )
-from rdf_persistence.core.domain.media import JSON
+from rdf_persistence.api.entrypoints.surface_reads import read_of
 
 
 async def _answer(
     kit: ServiceKit, caller: VerifiedCaller, written: surface_writes.Written
 ) -> AggregateRead:
     """What a write answers: the document as stored, its version and the actions ``caller`` may take on it."""
-    iri, (stored, graph, version), cls, access = written
-    body = await kit.documents.render(stored, graph, cls, JSON)
-    return AggregateRead(
-        iri=iri,
-        class_name=cls.name,
-        version=version,
-        allowed_actions=kit.policy.allowed_actions(caller, access, iri),
-        document=json.loads(body),
-    )
+    iri, stored, cls, access = written
+    return await read_of(kit, iri, stored, cls, kit.policy.allowed_actions(caller, access, iri))
 
 
 async def create_aggregate(

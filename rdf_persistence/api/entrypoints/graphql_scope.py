@@ -4,7 +4,6 @@ Every aggregate in the answer is read through the caller's checked session and c
 """
 
 import asyncio
-import json
 from collections.abc import Awaitable, Callable
 from functools import cached_property
 from itertools import batched
@@ -40,11 +39,11 @@ from rdf_persistence.api.entrypoints.surface_reads import (
     VersionedDocumentApi,
     held_page_in,
     read_many_in,
+    read_of,
 )
 from rdf_persistence.api.entrypoints.surface_writes import Written
 from rdf_persistence.collaboration.services.referrer_naming import classes_by_iri, located
 from rdf_persistence.core.domain.exceptions import NotFound, QueryRefused
-from rdf_persistence.core.domain.media import JSON
 from rdf_persistence.core.services.artifacts import CONTEXT_FILE
 from rdf_persistence.persistence.services.generated.rp_persistence_services import ListRequest
 from rdf_persistence.persistence.services.list_request import PAGE
@@ -122,11 +121,11 @@ class RequestScope:
 
     async def _rendered(self, written: Written, left: dict[str, str]) -> _Found:
         """What a write left stored, as a read of it answers: by its stored class (D-3), noted in ``left``."""
-        stored, graph, _ = written.stored
-        types = map(str, stored.objects(URIRef(written.iri), RDF.type))
+        types = map(str, written.stored[0].objects(URIRef(written.iri), RDF.type))
         cls = self._kit.documents.rendered_class(types, written.cls)
         self._note_class(left, cls)
-        found = json.loads(await self._kit.documents.render(stored, graph, cls, JSON))
+        # no actions: a query asks them by field, through ``held``
+        found = (await read_of(self._kit, written.iri, written.stored, cls, [])).document
         left[ID] = found[ID]  # as the answer writes it
         return {**found, **left}
 
