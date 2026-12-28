@@ -25,8 +25,9 @@ from linkml_runtime.linkml_model.meta import ClassDefinition
 from rdf_persistence.api.entrypoints.graphql_mutations import mutation_type
 from rdf_persistence.api.entrypoints.graphql_names import Names, owner_of, type_name
 from rdf_persistence.api.entrypoints.graphql_subscription import subscription_type
-from rdf_persistence.api.entrypoints.graphql_types import NOTHING_DECLINED, Declined, Types
+from rdf_persistence.api.entrypoints.graphql_types import Types
 from rdf_persistence.api.entrypoints.graphql_where import Conditions
+from rdf_persistence.api.entrypoints.route_checks import NOTHING_DECLINED, Declined
 
 if TYPE_CHECKING:
     from rdf_persistence.api.entrypoints.kit import ServiceKit

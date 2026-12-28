@@ -1,4 +1,4 @@
-"""The checks on the service's routes: a consumer route the toolkit's would shadow, and the file classes a consumer declines (D-3, D-13).
+"""The checks on the service's routes: a consumer route the toolkit's would shadow, and what a consumer declines, by family and file class (D-3, D-13).
 
 Imports nothing from ``route_assembly``, which imports ``route_keys`` from here.
 """
@@ -6,29 +6,55 @@ Imports nothing from ``route_assembly``, which imports ``route_keys`` from here.
 import re
 from collections.abc import Collection, Iterable, Iterator, Sequence
 from http import HTTPMethod
+from typing import NamedTuple
 
 from fastapi.routing import iter_route_contexts
+from linkml_runtime.linkml_model.meta import ClassDefinition
+from linkml_runtime.utils.schemaview import SchemaView
 from starlette.routing import BaseRoute, compile_path
 
 from rdf_persistence.api.entrypoints.kit import ServiceKit
 from rdf_persistence.schema.services.schema_roots import is_stored_file, stored_file_class
 
 _GROUP_NAME = re.compile(r"\(\?P<\w+>")
+COMMENTS = "comments"  # the family of the thread routes
+ASSIGNEES = "assignees"  # the family of the assignee, assignment and assignable routes
 FILES = "files"  # the family of the file routes
 TENANT_DUMP = "tenant-dump"  # the family of the dump and restore routes
+FAMILIES = frozenset({COMMENTS, ASSIGNEES, FILES, TENANT_DUMP})
+"""The families of toolkit routes a consumer may decline with ``declined_routes`` (D-11)."""
 
 # the last path segment of a route of each declinable family; a family's task adds its own
 _FAMILY_SEGMENTS = {
-    "comments": "comments",
-    "rp-comments": "comments",
-    "assignees": "assignees",
-    "assignments": "assignees",
-    "self": "assignees",
-    "rp-assignable": "assignees",
+    "comments": COMMENTS,
+    "rp-comments": COMMENTS,
+    "assignees": ASSIGNEES,
+    "assignments": ASSIGNEES,
+    "self": ASSIGNEES,
+    "rp-assignable": ASSIGNEES,
     "content": FILES,
     "dump": TENANT_DUMP,
     "restore": TENANT_DUMP,
 }
+
+
+class Declined(NamedTuple):
+    """What the consumer serves itself, so REST does not mount it: checked names (graphql-rest-coverage D-1)."""
+
+    families: frozenset[str]
+    file_classes: frozenset[str]
+
+
+NOTHING_DECLINED = Declined(frozenset(), frozenset())
+
+
+def mounts_file_routes(
+    view: SchemaView, cls: ClassDefinition, declined: Declined, stored_file: str | None
+) -> bool:
+    """Whether REST mounts the file routes of the served class ``cls``; ``stored_file`` is ``stored_file_class(view)``."""
+    if FILES in declined.families or cls.name in declined.file_classes:
+        return False
+    return is_stored_file(view, cls, stored_file=stored_file)
 
 
 def route_keys(routes: Sequence[BaseRoute]) -> Iterator[tuple[tuple[str, str], str]]:

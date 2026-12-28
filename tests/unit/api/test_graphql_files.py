@@ -15,12 +15,13 @@ from rdf_persistence.access.services.policy import AccessPolicy
 from rdf_persistence.access.services.policy_file import load_policy, load_role_definitions
 from rdf_persistence.api.entrypoints.exceptions import AppliedUnread
 from rdf_persistence.api.entrypoints.generated.rp_api_entrypoints import GraphqlRequest
-from rdf_persistence.api.entrypoints.graphql_answers import written
+from rdf_persistence.api.entrypoints.graphql_answers import Mutated, written
 from rdf_persistence.api.entrypoints.graphql_calls import execute
 from rdf_persistence.api.entrypoints.graphql_messages import Operation, activity_messages
 from rdf_persistence.api.entrypoints.graphql_mutations import WRITE, Write
+from rdf_persistence.api.entrypoints.graphql_names import CONTENT_KEY
 from rdf_persistence.api.entrypoints.graphql_schema import build_schema
-from rdf_persistence.api.entrypoints.graphql_types import NOTHING_DECLINED, Declined
+from rdf_persistence.api.entrypoints.route_checks import NOTHING_DECLINED, Declined
 from rdf_persistence.api.services.multipart_upload import SERVICE_SLOTS
 from rdf_persistence.core.domain.exceptions import BadQuery
 from rdf_persistence.provenance.domain.generated.rp_provenance import Activity, Add, Generation
@@ -383,6 +384,28 @@ async def test_an_applied_mutation_cut_short_keeps_the_address(
         assert answer["data"]["updateScan"] == left, answer
 
 
+@pytest.mark.spec(
+    "rp-graphql-surface",
+    "An applied mutation is answered as applied",
+    "an applied mutation whose answer fails",
+)
+async def test_only_a_changed_file_leaves_an_address(scene: Scene) -> None:
+    iri, version = await scan(scene)
+    kit = scene.service.kit
+    query = (
+        "mutation($id: ID!, $v: String!, $set: ScanPatch!) {"
+        " file: updateScan(id: $id, version: $v, set: $set) { id }"
+        ' other: createAuthor(input: {label: "Ann"}) { id } }'
+    )
+    request = GraphqlRequest(query=query, variables={"id": iri, "v": version, "set": RESCANNED})
+    caller = VerifiedCaller(principal=principal_of(ADA), agent=None, global_roles=None)
+    result = await execute(kit, build_schema(kit), caller, tenant_of(scene), request)
+    assert isinstance(result, Mutated)
+    assert result.errors is None, result.errors
+    noted = {field: CONTENT_KEY in left for field, left in result.applied.items()}
+    assert noted == {"file": True, "other": False}, "REST serves the content of a file only"
+
+
 async def changed_but_unread(scene: Scene, given: dict[str, Any]) -> dict[str, Any]:
     """The answer to ``CHANGE`` when the read after the stored write fails, as a move's may."""
     kit = scene.service.kit
@@ -418,7 +441,7 @@ def fail_the_answer(monkeypatch: pytest.MonkeyPatch, scene: Scene) -> None:
 
 
 def declining(*families: str, classes: tuple[str, ...] = ()) -> Declined:
-    return frozenset(families), frozenset(classes)
+    return Declined(frozenset(families), frozenset(classes))
 
 
 @pytest.mark.parametrize(
