@@ -314,7 +314,7 @@ keeps the stages not yet built open to a client named later (OQ-3).
   - Reuses: `Parity.both`, `tests/parity_writes.py`.
   - Done when: every row passes in memory; the lead runs them on the container at the close; a
     counterexample is a fix task.
-- [ ] 1.15 **Pages of stage 1** · D-1 · D-3 to D-6 · small 0
+- [x] 1.15 **Pages of stage 1** · D-1 · D-3 to D-6 · small 0
   - Files: `D/howto/graphql.adoc`, `D/architecture/api.adoc`, `D/howto/graphql-client.adoc`.
   - Steps: the page says what a file class, a collection and a service-written class get, the two
     fields and their cost, that a declined family has no field, and that bytes stay on REST. The

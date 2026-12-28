@@ -10,6 +10,31 @@ What each version asks of you beyond regenerating is in the upgrade notes,
 
 ## [Unreleased]
 
+### Added
+- **GraphQL writes files' documents, collections with their members and service-written classes**
+  (`graphql-rest-coverage`). `delete<T>` of a collection class takes `cascade`, which deletes its
+  members too, with the same check of each. A file class gets `update<T>` and `delete<T>` of its
+  document behind the two switches of 0.43.0, and `content_url`, the HTTP API's address of its
+  content, which grants no access by itself. A class the service writes itself gets its `move<T>`
+  when it is under a workflow. See `howto/graphql.adoc`.
+- **Every aggregate answers `allowed_actions` and `held_roles` over GraphQL**
+  (`graphql-rest-coverage`), equal to the two headers of the HTTP API. With GraphQL on, the names
+  `allowed_actions`, `held_roles` and `content_url` are now reserved: a slot of a served aggregate
+  class whose GraphQL name is one of them stops the start-up. State another name for its field with
+  the annotation `rp_graphql_name`; see the upgrade notes.
+- **`rp-graphql-schema` takes `--declined-route` and `--declined-file-class`**
+  (`graphql-rest-coverage`), each repeatable, so a service that declines a route family or a file
+  class prints the schema it serves. The schema has no field for what is declined.
+
+### Fixed
+- **A stored move whose answer cannot be read is no longer reported as refused**
+  (`graphql-rest-coverage`). GraphQL answers it as applied, with the id and the new version; the MCP
+  move tool answers an error that says the move is stored, with both in its member `applied`.
+- **GraphQL creates and updates a class below two served classes through the same one a read
+  names** (`graphql-rest-coverage`). Its create was refused before.
+- **A part with nothing a client can send no longer stops the GraphQL schema**
+  (`graphql-rest-coverage`): its slot is left out of the inputs.
+
 ## [0.43.0] - 2026-12-28
 
 ### Security
