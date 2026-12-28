@@ -176,7 +176,10 @@ FEATURE_SPLITS = 3
 # `make durations-combine` merges the files onto .test_durations. The marker tells a run that wrote
 # .test_durations from one that died before writing it, so a stale file is never copied.
 RECORD_FLAGS = $(if $(STORE_DURATIONS),--store-durations --clean-durations)
-RECORD_START = $(if $(STORE_DURATIONS),mkdir -p temp/durations; touch temp/durations/.$(STORE_DURATIONS).start; )
+# DROP_GONE drops the ids of test files that no longer exist: from the merge, and from the restored
+# cache before a lane runs, since the cache may be older than the checkout.
+DROP_GONE    = find tests -name '*.py' | jq --rawfile files /dev/stdin '($$files / "\n" | INDEX(.)) as $$kept | with_entries(select($$kept[.key / "::" | first]))' .test_durations > temp/durations.kept && mv temp/durations.kept .test_durations
+RECORD_START = $(if $(STORE_DURATIONS),mkdir -p temp/durations; $(DROP_GONE); touch temp/durations/.$(STORE_DURATIONS).start; )
 RECORD_COPY  = $(if $(STORE_DURATIONS),; rc=$$?; [ .test_durations -nt temp/durations/.$(STORE_DURATIONS).start ] && cp .test_durations temp/durations/$(STORE_DURATIONS).json; exit $$rc)
 
 # The tests `make profile-tests` times; narrow it, e.g. to the lane without the slow tests.
@@ -461,9 +464,10 @@ test-durations: ## Refresh .test_durations, which balance the CI shards, from th
 	@ rm -rf temp/durations; mkdir -p temp/durations; cp .test_durations temp/durations.base
 	@ $(MAKE) --no-print-directory test-unit-ci STORE_DURATIONS=unit && $(MAKE) --no-print-directory test-feature-ci STORE_DURATIONS=feature && $(MAKE) --no-print-directory test-generator STORE_DURATIONS=generator && $(MAKE) --no-print-directory durations-combine || { cp temp/durations.base .test_durations; echo ".test_durations restored: the refresh failed" >&2; exit 1; }
 
-durations-combine: ## Merge temp/durations/*.json onto .test_durations (later files win, unreported tests keep their value)
+durations-combine: ## Merge temp/durations/*.json onto .test_durations (later files win, unreported tests keep their value, files that are gone drop out)
 	@ ls temp/durations/*.json > /dev/null 2>&1 || { echo "no durations in temp/durations" >&2; exit 1; }
 	@ jq -s add .test_durations temp/durations/*.json > temp/durations.merged && mv temp/durations.merged .test_durations
+	@ $(DROP_GONE)
 	@ echo "$$(jq length .test_durations) test ids in .test_durations"
 
 test-feature: ## Run the library's BDD feature tests in parallel, with a 50 % coverage floor over rdf_persistence (the nightly runs it in shards: test-feature-ci)

@@ -395,15 +395,24 @@ def lane_files(folder: Path, files: dict[str, dict[str, float]]) -> None:
         (folder / "temp" / "durations" / name).write_text(json.dumps(content), encoding="utf-8")
 
 
+KEPT = "tests/unit/test_kept.py"  # the one test file of a scratch folder
+GONE = "tests/unit/test_gone.py::test_moved"
+
+
+def keep_one_test_file(folder: Path) -> None:
+    (folder / KEPT).parent.mkdir(parents=True)
+    (folder / KEPT).touch()
+
+
 COMBINE_CASES = [
     pytest.param(
-        {"a.json": {"a": 10, "x": 5}, "b.json": {"a": 20}},
+        {"a.json": {f"{KEPT}::a": 10, f"{KEPT}::x[p::q]": 5}, "b.json": {f"{KEPT}::a": 20}},
         0,
-        {"a": 20, "b": 2, "c": 3, "x": 5},
-        id="later-file-wins-unreported-ids-keep-their-value",  # TC 1.2-c
+        {f"{KEPT}::a": 20, f"{KEPT}::b": 2, f"{KEPT}::x[p::q]": 5},
+        id="later-file-wins-unreported-ids-keep-their-value-gone-files-drop",  # TC 1.2-c
     ),
     pytest.param(
-        {}, 1, {"a": 1, "b": 2, "c": 3}, id="empty-folder-fails-file-unchanged"
+        {}, 1, {f"{KEPT}::a": 1, f"{KEPT}::b": 2, GONE: 3}, id="empty-folder-fails-file-unchanged"
     ),  # TC 1.2-e
 ]
 
@@ -417,10 +426,12 @@ COMBINE_CASES = [
 def test_durations_combine_merges_the_lane_files_onto_the_committed_file(
     tmp_path: Path, files: dict, status: int, durations: dict
 ) -> None:
-    write_durations(tmp_path, {"a": 1, "b": 2, "c": 3})
+    keep_one_test_file(tmp_path)
+    write_durations(tmp_path, {f"{KEPT}::a": 1, f"{KEPT}::b": 2, GONE: 3})
     lane_files(tmp_path, files)
+    makefile = f"{variable_line('DROP_GONE')}\n{target_text('durations-combine')}"
 
-    result = run_make_in(tmp_path, target_text("durations-combine"), "durations-combine")
+    result = run_make_in(tmp_path, makefile, "durations-combine")
 
     assert (result.returncode == 0) == (status == 0), f"exit status: {result.stderr}"
     assert json.loads((tmp_path / ".test_durations").read_text()) == durations, "merged file"
@@ -451,6 +462,7 @@ def test_a_recording_lane_copies_a_file_it_wrote_and_keeps_the_exit_code(
         encoding="utf-8",
     )
     makefile = (
+        f"{variable_line('DROP_GONE')}\n"
         f"{variable_line('RECORD_START')}\n{variable_line('RECORD_COPY')}\n"
         f"lane:\n\t@ $(RECORD_START)sh fake.sh {writes} {code}$(RECORD_COPY)\n"
     )
@@ -465,13 +477,33 @@ def test_a_recording_lane_copies_a_file_it_wrote_and_keeps_the_exit_code(
         assert json.loads(recorded.read_text()) == {"fresh": 1}, "the copy is the fresh file"
 
 
+@pytest.mark.spec("rp-developer-checks", "Shards are balanced on durations the nightly keeps fresh")
+def test_a_recording_lane_drops_the_files_that_are_gone_before_its_tests_run(
+    tmp_path: Path,
+) -> None:
+    """The cache a shard restores may be older than the checkout, and the tests read the file."""
+    keep_one_test_file(tmp_path)
+    write_durations(tmp_path, {f"{KEPT}::a": 1, GONE: 3})
+    makefile = (
+        f"{variable_line('DROP_GONE')}\n{variable_line('RECORD_START')}\n"
+        "lane:\n\t@ $(RECORD_START)cat .test_durations\n"
+    )
+
+    result = run_make_in(tmp_path, makefile, "lane", "STORE_DURATIONS=x")
+
+    assert json.loads(result.stdout) == {f"{KEPT}::a": 1}, result.stderr
+
+
 FAKE_LANES = """FAIL ?=
 test-unit-ci test-feature-ci test-generator:
-\t@ mkdir -p temp/durations; printf '{"%s": 1}' $(STORE_DURATIONS) > .test_durations; cp .test_durations temp/durations/$(STORE_DURATIONS).json; [ "$(FAIL)" != "$(STORE_DURATIONS)" ]
+\t@ mkdir -p temp/durations; printf '{"tests/unit/test_kept.py::%s": 1}' $(STORE_DURATIONS) > .test_durations; cp .test_durations temp/durations/$(STORE_DURATIONS).json; [ "$(FAIL)" != "$(STORE_DURATIONS)" ]
 """
 REFRESH_CASES = [
     pytest.param(
-        "", {"unit": 1, "feature": 1, "generator": 1}, 0, id="succeeds-and-drops-vanished"
+        "",
+        {f"{KEPT}::unit": 1, f"{KEPT}::feature": 1, f"{KEPT}::generator": 1},
+        0,
+        id="succeeds-and-drops-vanished",
     ),
     pytest.param("unit", {"old": 1, "gone": 2}, 1, id="first-lane-fails-original-restored"),
     pytest.param("feature", {"old": 1, "gone": 2}, 1, id="middle-lane-fails-original-restored"),
@@ -485,9 +517,11 @@ def test_a_failed_refresh_restores_the_committed_durations(
     tmp_path: Path, failing: str, durations: dict, status: int
 ) -> None:
     """W7: a failed lane leaves one lane's ids in the file, so the target restores the original."""
+    keep_one_test_file(tmp_path)
     write_durations(tmp_path, {"old": 1, "gone": 2})
     (tmp_path / "temp").mkdir()
-    makefile = FAKE_LANES + target_text("test-durations") + target_text("durations-combine")
+    makefile = f"{variable_line('DROP_GONE')}\n" + FAKE_LANES
+    makefile += target_text("test-durations") + target_text("durations-combine")
 
     result = run_make_in(tmp_path, makefile, "test-durations", f"FAIL={failing}")
 
