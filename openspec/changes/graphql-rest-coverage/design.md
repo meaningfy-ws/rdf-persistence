@@ -391,14 +391,20 @@ Of the 24, 22 are covered and two are partly covered by decision (6, 22). The th
 one, the summary listing (row 3), gets no row of its own: the selection gives the shape, and the
 rows of capability 1 run it. That is the EPIC's target: 22 covered and 3 partly.
 
-### D-17 Building waits (the owner, 2026-12-28)
+### D-17 Building waited, and started on the owner's word (the owner, 2026-12-28)
 
-The PLAN is written now and built only on the owner's word, once the first client is confirmed.
-`openspec/roadmap.yaml` lists this EPIC under `group: deferred-epics`. The queue of the roadmap
-lead gives no stage of an EPIC in that group, and offers no plan PR whose head lists it there
-(`skillery_roadmap/queue.py` `startable`; `lead-precheck.py` `eligible_plan`). To start: the owner
-says so, and the line is removed in a PR of its own. The owner on the closing round of
-2026-12-28, on merging the PLAN with building on hold: "Yes, merge it and keep the hold".
+The PLAN was merged with building on hold: `openspec/roadmap.yaml` listed this EPIC under
+`group: deferred-epics`, and the queue of the roadmap lead gives no stage of an EPIC in that group
+(`skillery_roadmap/queue.py` `startable`; `lead-precheck.py` `eligible_plan`). The owner on the
+closing round of 2026-12-28: "Yes, merge it and keep the hold".
+
+**The hold is lifted.** Later on 2026-12-28, in the coordinating chat, the owner was told that
+building could start for one of the two possible clients, or start with no client, with the five
+stages in the planned order and the risk of building parts no client ends up using. The owner
+answered: "go ahead start the implementation", and then: "do it in parallel workers if possible".
+The owner named no client. So: the line `group: deferred-epics` is removed in a PR of its own,
+the stages are built in the planned order, 1 to 5, and no stage waits for a client or for a
+further word of the owner. What can be built at the same time is in `tasks.md`, *Parallel order*.
 
 ### D-18 The spec deltas are the planner's (a deviation)
 
@@ -494,7 +500,7 @@ RISK-1 to RISK-6 are those of `inputs/qa.md`.
 | Id | Risk | Likelihood, harm | Answer |
 |---|---|---|---|
 | RISK-1 | A family opens a second way to what REST guards | medium, high | Mitigate: D-9, D-11; INV-1 and INV-2 as attack tasks 2.14, 3.7, 4.4 |
-| RISK-2 | The first client needs what is out of scope | medium, medium | Open with OQ-3: the lead recommends to accept it |
+| RISK-2 | The first client needs what is out of scope | medium, medium | Accepted by the lead's recommendation, not by the owner's words: such a client uses REST for those calls, and each is a later change |
 | RISK-3 | The parity world grows past review | high, low | Mitigate: D-16, first task of stage 1 |
 | RISK-4 | The architecture change holds the stages | gone | `graphql-contract-scope` is archived |
 | RISK-5 | The schema passes the introspection limits of a large model | low, medium | Mitigate: fixed fields (D-8, D-13); measured in 1.1 and at each close |
@@ -502,7 +508,7 @@ RISK-1 to RISK-6 are those of `inputs/qa.md`.
 | RISK-7 | `allowed_actions` on a page of 200 makes 200 calls of `held`, each up to one store read | medium, medium | Accepted by the owner on 2026-12-28, "Yes, accept them" (OQ-2): it is bounded by `max_aggregates`; 1.9 records the count of store reads in `evidence/figures.md`, not a time |
 | RISK-8 | A REST handler changed to call a shared function changes REST by accident | low, high | Mitigate: each such task keeps the route's tests untouched and green; the lead's `make check-all` holds the OpenAPI golden |
 | RISK-9 | A REST model has a field `object_of` cannot type | medium, low | Mitigate: it falls to `RpJson`; task 2.3 tests every field of every model used |
-| RISK-10 | The plan is built before a client is confirmed | low, medium | Mitigate: D-17 |
+| RISK-10 | The plan is built with no client named, so parts may be built that no client ends up using | medium, medium | The owner was told of it and said to start (D-17). Each stage is of use alone; if the owner names a client later, its REST calls are compared with the stages not yet built (OQ-3) |
 | RISK-11 | The code moved under the plan while it waited | high, medium | Mitigate: task n.1 of each stage re-reads the Context rows and returns a drift to the planner |
 | RISK-12 | `update<T>` of a file class by a caller who may not read one of its slots drops that slot's value, if REST's `PUT` by that caller drops it | low, medium | Mitigate: task 1.12 tests it over both surfaces. The same graph on both: the page says so. REST keeps the value and GraphQL does not: a fix inside 1.12. REST drops it: reported to the lead as a fault of the REST route, outside this EPIC |
 | RISK-13 | A consumer's model has a slot named as one of the three new fields of an aggregate | low, medium | Accepted by the owner on 2026-12-28, with an upgrade note (OQ-4): the start-up says which slot and how to rename its field |
@@ -514,8 +520,8 @@ error matrix or a risk, and `evidence/decisions-log.md` lists where.
 
 ## Open Questions
 
-The owner answered the closing round on 2026-12-28; the words quoted are the owner's. One
-question stays open, and it blocks no part of the PLAN.
+The owner answered the closing round on 2026-12-28, and lifted the hold later that day; the words
+quoted are the owner's. No question stays open: no stage waits for the owner.
 
 - **OQ-1 Are the two older faults (A-1, A-2) fixed first?** Answered: "Yes, fix both first". Done
   in `graphql-applied-answer` (*Premises*).
@@ -524,9 +530,11 @@ question stays open, and it blocks no part of the PLAN.
 - **OQ-4 May a model slot named `allowed_actions`, `held_roles` or `content_url` stop the
   start-up?** Answered: "Yes, short names with an upgrade note". The changelog entry of stage 1
   carries the note (tasks 1.9 and 1.16).
-- **The PLAN is merged with building on hold.** Answered: "Yes, merge it and keep the hold"
-  (D-17).
-- **OQ-3 Which client is first, and when does building start?** Open, with RISK-2 (the first
-  client needs what is out of scope; the lead recommends to accept it). Not assumed. Read first: D-17 and
-  DEC-2 of the EPIC. A client named with its REST calls: the order of stages 2 to 4 is checked
-  against them before stage 2 starts, with no re-shape. Until the owner's word: nothing is built.
+- **The PLAN is merged with building on hold.** Answered: "Yes, merge it and keep the hold".
+  The hold was lifted later that day (D-17).
+- **OQ-3 Which client is first, and when does building start?** Answered: start now, no client
+  named. The owner: "go ahead start the implementation" (D-17). The stages are built in the
+  planned order (DEC-2 of the EPIC). If the owner names a client later, its REST calls are
+  compared with the stages not yet built; a change of their order is no re-shape, and no stage
+  waits for it. RISK-2 (the first client needs what is out of scope) is accepted by the lead's
+  recommendation, not by the owner's words.
