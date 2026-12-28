@@ -58,6 +58,7 @@ def kit_of(classes: str, served: str, *, writes: bool = True) -> Any:
     """A stand-in kit that serves ``served`` of ``classes``, for models the toy does not have."""
     kit: Any = named_kit(classes)
     kit.documents.aggregates = {served: kit.view.get_class(served)}
+    kit.documents.served_class = lambda _: kit.view.get_class(served)
     kit.toolkit = settings(writes=writes, deletes=writes)
     kit.workflows = SimpleNamespace(for_class=lambda _: None)
     kit.declined_moves = ()

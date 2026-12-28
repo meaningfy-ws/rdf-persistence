@@ -1,5 +1,6 @@
 """The GraphQL mutations over the shared writes (graphql-read-write D-9)."""
 
+from pathlib import Path
 from typing import Any
 
 import pytest
@@ -17,6 +18,7 @@ from tests.unit.api.graphql_writes import (
     version_of,
 )
 from tests.unit.api.subclass_issue import store
+from tests.unit.api.transition_scene import SPECIAL_ISSUE_TAG, library_with
 
 WRITES = "GraphQL writes aggregates as the HTTP API does"
 REFUSALS = "A refused mutation carries the HTTP API's problem"
@@ -177,6 +179,33 @@ async def test_a_sub_class_is_created_and_updated_with_its_own_fields() -> None:
             "id": issue.iri,
             "theme": "Old",
         }
+
+
+@pytest.mark.spec("rp-graphql-surface", WRITES, "a write is the HTTP API's write")
+async def test_a_class_below_two_served_classes_is_written_through_the_one_a_read_names(
+    tmp_path: Path,
+) -> None:
+    """``SpecialIssue`` is a ``Magazine``, the first by name; ``Pamphlet``, a mixin, is its nearest."""
+    below_two = f"    mixins: [Pamphlet]\n{SPECIAL_ISSUE_TAG}"
+    schema = library_with(tmp_path, (SPECIAL_ISSUE_TAG, below_two))
+    async with library(toy_args={"schema": schema}) as scene:
+        created = await post(
+            scene,
+            'mutation { createSpecialIssue(input: {label: "n", theme: "Trees"}) { id version } }',
+        )
+        assert "errors" not in created, created
+        issue = created["data"]["createSpecialIssue"]
+        assert "/magazines/" in issue["id"], "created at the path of the class a read names"
+        updated = await post(
+            scene,
+            "mutation($id: ID!, $v: String!) {"
+            ' updateSpecialIssue(id: $id, version: $v, set: {label: "l"}) { id theme } }',
+            id=issue["id"],
+            v=issue["version"],
+        )
+        expected = {"updateSpecialIssue": {"id": issue["id"], "theme": "Trees"}}
+        assert updated == {"data": expected}, "updated through the same class"
+        assert (await rest(scene, "magazines", issue["id"])).json()["label"] == "l", "one path"
 
 
 async def test_a_compact_iri_updates(monkeypatch: pytest.MonkeyPatch) -> None:
