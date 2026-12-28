@@ -245,7 +245,7 @@ keeps the stages not yet built open to a client named later (OQ-3).
   - Done when: those pass, and the changelog entry of the stage carries the upgrade note for the
     three short names, as the owner chose (OQ-4): which slot names stop the start-up with GraphQL
     on, and that `rp_graphql_name` renames the field.
-- [ ] 1.10 **Hand the schema what the consumer declined** · D-1 · small 15
+- [x] 1.10 **Hand the schema what the consumer declined** · D-1 · small 15
   - Files: `E/graphql_schema.py` (`build_schema`), `E/graphql_types.py` (`Types.declined`).
   - Steps: unit tests in `U/test_graphql_schema.py`: `build_schema(kit, declined=…)` leaves the
     pair on the `Types` it builds, where `mutation_type(kit, types)` reads it, and with none
