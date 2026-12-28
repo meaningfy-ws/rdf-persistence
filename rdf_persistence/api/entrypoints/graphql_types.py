@@ -5,7 +5,7 @@ a write answers, and has a concrete class below it, is an interface too, which e
 of its family implements. Imports ``graphql``, so it is imported only when GraphQL is on.
 """
 
-from collections.abc import Iterable
+from collections.abc import Awaitable, Iterable
 from typing import Any
 
 from graphql import (
@@ -18,6 +18,7 @@ from graphql import (
     GraphQLNonNull,
     GraphQLObjectType,
     GraphQLOutputType,
+    GraphQLResolveInfo,
     GraphQLScalarType,
     GraphQLString,
 )
@@ -26,8 +27,10 @@ from linkml_runtime.utils.schemaview import SchemaView
 from rdflib import XSD
 
 from rdf_persistence.api.entrypoints.graphql_names import (
+    ALLOWED_ACTIONS,
     CLASS_KEY,
     FOLLOWS,
+    HELD_ROLES,
     ID,
     JSON_KEY,
     TYPE_KEY,
@@ -111,6 +114,7 @@ class Types:
             {
                 ID: GraphQLField(GraphQLNonNull(GraphQLID)),
                 VERSION: GraphQLField(GraphQLString),
+                **_rights(),
             },
             resolve_type=lambda value, *_: self._objects[value[CLASS_KEY]].name,
         )
@@ -199,6 +203,7 @@ class Types:
             if aggregate:
                 fields[ID] = _field(GraphQLNonNull(GraphQLID), ID)
                 fields[VERSION] = _field(GraphQLNonNull(GraphQLString), VERSION_KEY)
+                fields.update(_rights())
             cls = self._view.get_class(name)
             for field, slot in slot_fields(self._view, cls, aggregate=aggregate).items():
                 fields[field] = self._slot_field(slot)
@@ -220,6 +225,22 @@ class Types:
             # A hidden reference answers null for its own item, never for the whole list.
             kind = GraphQLList(of if followed and not owned else GraphQLNonNull(of))
         return _field(kind, json_name(slot), followed)
+
+
+def _rights() -> dict[str, GraphQLField]:
+    """What the caller may do on an aggregate, nullable: a refusal of the budget leaves the rest (D-5)."""
+    names = GraphQLList(GraphQLNonNull(GraphQLString))
+    return {field: GraphQLField(names, resolve=_held) for field in (ALLOWED_ACTIONS, HELD_ROLES)}
+
+
+def _held(found: dict[str, Any], info: GraphQLResolveInfo[Any]) -> Awaitable[list[str]] | None:
+    """The rights the request's scope answers; a dry run has no scope and may await nothing."""
+    return None if info.context is None else _held_by(info.context, found, info.field_name)
+
+
+async def _held_by(scope: Any, found: dict[str, Any], field: str) -> list[str]:
+    held: dict[str, list[str]] = await scope.held(found)
+    return held[field]
 
 
 def _field(of: GraphQLOutputType, key: str, follows: ClassDefinition | None = None) -> GraphQLField:
