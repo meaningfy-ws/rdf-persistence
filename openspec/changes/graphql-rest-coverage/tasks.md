@@ -427,7 +427,7 @@ keeps the stages not yet built open to a client named later (OQ-3).
   - Steps: as 2.10 for `rpCollections`: a book on a shelf by name and on one by rule (`by_rule`).
   - Reuses: `Collaboration.collections_of`, `CollectionRef`.
   - Done when: those pass.
-- [ ] 2.12 **Read the members of a collection, of any class** · D-8 · D-9 · D-11 · INV-2 · INV-7 · small 45 · after 2.10
+- [x] 2.12 **Read the members of a collection, of any class** · D-8 · D-9 · D-11 · INV-2 · INV-7 · small 45 · after 2.10
   - Files: `E/surface_around.py`, `E/reach_api.py`, `E/graphql_around.py`.
   - Steps: unit tests in `U/test_graphql_around.py`: `rpMembers` of a shelf with books and a
     magazine answers REST's members in REST's order, typed by `... on Book`; `deep` adds the nested
