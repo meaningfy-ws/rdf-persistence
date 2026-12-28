@@ -28,8 +28,10 @@ from rdf_persistence.iris.services.generated.rp_iris_services import IriPolicy
 from tests.fixtures.library.domain.generated.library import ReviewComment, Severity
 from tests.parity_runner import bare
 from tests.scene import Scene, ban_reading
+from tests.toy import poetry
 from tests.toy_mcp import policy_of
 from tests.toy_service import ADA, ToyService, body_of, nesting_shelf, principal_of
+from tests.unit.api.collections_schema import schema_without_collection_classes
 from tests.unit.api.graphql_kit import named_kit
 from tests.unit.api.graphql_writes import library, made, post, problems, same_problem
 from tests.unit.api.test_assignee_routes import assign
@@ -155,8 +157,18 @@ def test_a_row_that_answers_no_field_adds_none() -> None:
 MOVES = ("rpTransitions", "transitions")
 ASSIGNMENTS = ("rpAssignments", "assignments")
 HISTORY = ("rpHistory", "history")
+REFERRERS = ("rpReferrers", "referrers")
+COLLECTIONS = ("rpCollections", "collections")
 LISTS = pytest.mark.parametrize(
-    ("field", "path"), [MOVES, ASSIGNMENTS, HISTORY], ids=["moves", "assigned", "history"]
+    ("field", "path"),
+    [MOVES, ASSIGNMENTS, HISTORY, REFERRERS, COLLECTIONS],
+    ids=["moves", "assigned", "history", "referrers", "collections"],
+)
+# the lists whose items lead to an aggregate, and the key that holds an item's IRI
+ITEMS = pytest.mark.parametrize(
+    ("field", "path", "iri"),
+    [(*REFERRERS, "referrer"), (*COLLECTIONS, "collection")],
+    ids=["referrers", "collections"],
 )
 
 
@@ -168,14 +180,15 @@ def list_query(field: str, keys: str) -> str:
 
 
 def every_key(kind: Any) -> str:
-    """The selection of every key of ``kind``, at every level."""
+    """The selection of every key of ``kind``, at every level, but for ``aggregate``, which REST has not."""
     named = get_named_type(kind)
     if not isinstance(named, GraphQLObjectType):
         return ""
-    return f"{{ {' '.join(f'{k} {every_key(f.type)}' for k, f in named.fields.items())} }}"
+    keys = (f"{k} {every_key(f.type)}" for k, f in named.fields.items() if k != "aggregate")
+    return f"{{ {' '.join(keys)} }}"
 
 
-async def by_rest(scene: Scene, path: str, **paging: int) -> httpx.Response:
+async def by_rest(scene: Scene, path: str, **paging: int | str) -> httpx.Response:
     url = f"{scene.book}/{path}"
     return await scene.http.get(url, params=paging, headers=scene.headers(ADA))
 
@@ -300,6 +313,115 @@ async def test_the_book_of_a_change_counts_and_is_too_deep_by_default() -> None:
         assert (answer.get("data"), said) == (None, ["the query nests deeper than 4"]), "refused"
 
 
+async def shelved(scene: Scene) -> dict[str, str]:
+    """Two shelves name the scene's book; the label of each by its IRI."""
+    shelves = {
+        label: body_of(nesting_shelf(label, [scene.book_iri])) for label in ("Deserts", "Epics")
+    }
+    return {await made(scene, "shelves", body): label for label, body in shelves.items()}
+
+
+@pytest.mark.spec("rp-graphql-surface", HANGS, "the same lists as the HTTP API")
+async def test_the_referrers_of_a_book_are_rest_s_page_key_by_key() -> None:
+    async with library() as scene:
+        await shelved(scene)
+        await same_pages(scene, *REFERRERS, "RpReferrerPage")
+
+
+@pytest.mark.spec("rp-graphql-surface", HANGS, "the same lists as the HTTP API")
+async def test_the_shelves_that_hold_a_book_by_name_and_by_rule_are_rest_s_page() -> None:
+    async with library() as scene:
+        by_name = await made(scene, "shelves", body_of(nesting_shelf("Epics", [scene.book_iri])))
+        rule = {"membership_rule": body_of(poetry("label", "Dune"))}
+        by_rule = await made(scene, "shelves", {**body_of(nesting_shelf("Dunes")), **rule})
+        await same_pages(scene, *COLLECTIONS, "RpCollectionPage")
+        query = list_query("rpCollections", "{ collections { collection by_rule } }")
+        items = (await post(scene, query, id=scene.book_iri))["data"]["rpCollections"]
+        held = {item["collection"]: item["by_rule"] for item in items["collections"]}
+        assert held == {by_name: False, by_rule: True}, "each says how it holds the book"
+
+
+@pytest.mark.spec("rp-graphql-surface", HANGS, "the same lists as the HTTP API")
+@pytest.mark.parametrize(
+    ("asked", "sent"),
+    [("with_label: true", {"with": "label"}), ("with_label: false", {}), ("", {})],
+    ids=["asked", "declined", "not-asked"],
+)
+async def test_a_referrer_has_its_label_when_it_is_asked_for(
+    asked: str, sent: dict[str, str]
+) -> None:
+    async with library() as scene:
+        labels = await shelved(scene)
+        query = f"query($id: ID!) {{ rpReferrers(id: $id {asked}) {{ referrers {{ referrer_label }} }} }}"
+        items = (await post(scene, query, id=scene.book_iri))["data"]["rpReferrers"]["referrers"]
+        page = (await by_rest(scene, "referrers", **sent)).json()["referrers"]
+        assert items == [{"referrer_label": r.get("referrer_label")} for r in page], "as REST"
+        shown = {item["referrer_label"] for item in items}
+        assert shown == (set(labels.values()) if sent else {None}), "a label only when asked"
+
+
+@pytest.mark.spec("rp-graphql-surface", HANGS)
+def test_the_referrers_are_asked_by_no_class_and_no_slot() -> None:
+    query = build_schema(ToyService().kit).query_type
+    assert query is not None
+    taken = set(query.fields["rpReferrers"].args)
+    assert taken == {"id", "with_label", "limit", "offset"}, "what REST's route takes"
+
+
+@pytest.mark.spec("rp-graphql-surface", HANGS, "ten lists in one request")
+@ITEMS
+async def test_an_item_leads_to_its_aggregate_and_each_read_counts(
+    field: str, path: str, iri: str
+) -> None:
+    keys = (
+        f"{{ total hidden_count {path} {{ {iri} aggregate {{ id ... on Shelf {{ label }} }} }} }}"
+    )
+    async with library(max_aggregates=3) as scene:
+        labels = await shelved(scene)
+        page = (await by_rest(scene, path, limit=2)).json()
+        listed = [item[iri] for item in page[path]]
+        assert len(listed) == 2, "the premise: two items"
+        items: list[dict[str, Any]] = [
+            {iri: i, "aggregate": {"id": i, "label": labels[i]}} for i in listed
+        ]
+        expected = {"total": page["total"], "hidden_count": page["hidden_count"], path: items}
+        query = list_query(field, keys)
+        answer = await post(scene, query, id=scene.book_iri, limit=2)
+        assert answer == {"data": {field: expected}}, "REST's items in REST's order, each read"
+        scene.service.kit.toolkit.graphql.max_aggregates = 2
+        answer = await post(scene, query, id=scene.book_iri, limit=2)
+        items[1]["aggregate"] = None
+        assert answer["data"] == {field: expected}, "one for the list and one for the first item"
+        assert problems(answer) == [([field, path, 1, "aggregate"], "bad-query")], "the budget's"
+
+
+@pytest.mark.spec("rp-graphql-surface", HANGS, "the same lists as the HTTP API")
+@ITEMS
+async def test_an_item_the_caller_may_not_read_is_counted_and_not_listed(
+    field: str, path: str, iri: str
+) -> None:
+    async with library() as scene:
+        hidden, *_ = await shelved(scene)
+        before = (await by_rest(scene, path)).json()["total"]
+        await ban_reading(scene, hidden)
+        query = list_query(field, f"{{ total hidden_count {path} {{ {iri} }} }}")
+        page = (await post(scene, query, id=scene.book_iri))["data"][field]
+        assert (page["total"], page["hidden_count"]) == (before - 1, 1), "counted as hidden"
+        assert hidden not in [item[iri] for item in page[path]], "and not listed"
+
+
+@pytest.mark.spec("rp-graphql-surface", HANGS, "a comment for another role")
+async def test_a_referrer_of_no_served_class_has_no_aggregate_and_costs_nothing() -> None:
+    async with library(max_aggregates=1) as scene:
+        shelf = await made(scene, "shelves", body_of(nesting_shelf("Poetry")))
+        cited = {"body_value": "See Dune", "comment_references": [scene.book_iri]}
+        comment = await made(scene, f"shelves/{shelf.rsplit('/', 1)[1]}/comments", cited)
+        query = list_query("rpReferrers", "{ referrers { referrer aggregate { id } } }")
+        answer = await post(scene, query, id=scene.book_iri)
+        item = {"referrer": comment, "aggregate": None}
+        assert answer == {"data": {"rpReferrers": {"referrers": [item]}}}, "null, and no refusal"
+
+
 @pytest.mark.spec("rp-graphql-surface", HANGS, "the same lists as the HTTP API")
 @LISTS
 async def test_the_id_a_book_answers_with_finds_its_list(field: str, path: str) -> None:
@@ -337,7 +459,7 @@ async def test_a_refused_list_is_rest_s_problem(
 async def test_what_rest_has_no_list_of_is_not_found(field: str, path: str) -> None:
     async with library() as scene:
         nothing = [await moved_twice(scene)]
-        if field != "rpHistory":  # a shelf has a history, and follows no workflow
+        if (field, path) in (MOVES, ASSIGNMENTS):  # a shelf follows no workflow
             nothing.append(await made(scene, "shelves", body_of(nesting_shelf("Poetry"))))
         for iri in nothing:
             answer = await post(scene, list_query(field, "{ limit }"), id=iri)
@@ -348,12 +470,14 @@ async def test_what_rest_has_no_list_of_is_not_found(field: str, path: str) -> N
 @pytest.mark.spec("rp-graphql-surface", HANGS)
 def test_a_list_field_is_there_when_rest_mounts_its_route(tmp_path: Path) -> None:
     unmoved = library_with(tmp_path, (BOOK_TAG, BOOK_TAG.replace("      workflow: review\n", "")))
+    uncollected = schema_without_collection_classes(tmp_path / "uncollected", imports=True)
     declined = Declined(frozenset({"assignees"}), frozenset())
-    every = {"rpTransitions", "rpAssignments", "rpHistory"}
+    every = {"rpTransitions", "rpAssignments", "rpHistory", "rpReferrers", "rpCollections"}
     for toy, without, has in (
         (ToyService(), NOTHING_DECLINED, every),  # its workflow is not assignable
-        (ToyService(schema=unmoved), NOTHING_DECLINED, {"rpHistory"}),
-        (ToyService(), declined, {"rpTransitions", "rpHistory"}),
+        (ToyService(schema=unmoved), NOTHING_DECLINED, every - {"rpTransitions", "rpAssignments"}),
+        (ToyService(schema=uncollected), NOTHING_DECLINED, every - {"rpCollections"}),
+        (ToyService(), declined, every - {"rpAssignments"}),
     ):
         query = build_schema(toy.kit, declined=without).query_type
         assert query is not None

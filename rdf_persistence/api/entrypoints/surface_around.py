@@ -19,13 +19,18 @@ from rdf_persistence.access.domain.generated.rp_access import Action
 from rdf_persistence.api.entrypoints.auth import Gate
 from rdf_persistence.api.entrypoints.generated.rp_api_entrypoints import (
     AssignmentPage,
+    CollectionPage,
+    ReferrerPage,
     TransitionPage,
 )
 from rdf_persistence.api.entrypoints.kit import ServiceKit
+from rdf_persistence.api.entrypoints.reach_queries import collection_items, referrer_query
 from rdf_persistence.api.entrypoints.router import HeadReader, served_class_of
 from rdf_persistence.api.services.paging import ListRequest, page_request
 from rdf_persistence.collaboration.services.generated.rp_collaboration_services import History
 from rdf_persistence.core.domain.exceptions import NotFound
+from rdf_persistence.schema.services.schema_structure import LABEL
+from rdf_persistence.schema.services.vocabulary import predicate
 
 # what the moves made ask of the caller, on the aggregate; the route's need is built from it
 TRANSITIONS_ACTION = Action.READ
@@ -39,6 +44,11 @@ ASSIGNMENTS_REFUSAL = (
 HISTORY_ACTION = Action.READ
 HISTORY_REFUSAL = (
     "the history of an aggregate is listed oldest first; only limit and offset are taken"
+)
+REFERRERS_ACTION = Action.READ
+COLLECTIONS_ACTION = Action.READ
+COLLECTIONS_REFUSAL = (
+    "the collections of an aggregate are listed by IRI; only limit and offset are taken"
 )
 
 
@@ -157,3 +167,77 @@ async def history_of(  # noqa: PLR0913 -- plain arguments (graphql-rest-coverage
         await stored_for(kit, collaboration.session, iri, cls, every_served)
         found = await collaboration.history(iri, limit=paging.limit, offset=paging.offset)
     return found, paging
+
+
+async def referrers_of(  # noqa: PLR0913 -- plain arguments (graphql-rest-coverage D-9)
+    kit: ServiceKit,
+    caller: VerifiedCaller,
+    tenant: str,
+    iri: str,
+    asked: Iterable[tuple[str, str]],
+    access: CallerAccess | None = None,
+    cls: ClassDefinition | None = None,
+) -> ReferrerPage:
+    """One page of the aggregates that refer to ``iri`` (PD-6).
+
+    The page, ``total`` and ``hidden_count`` are ``Collaboration.referrer_page``'s own: the slice of
+    ``Collaboration.referrers`` (DEC-5), with the counts of the whole answer. With ``with=label`` in
+    ``asked``, each item of the page that states a label carries it, read in one query for the
+    page's items only (D-3). The other arguments and the refusals are ``transitions_of``'s.
+    """
+    if access is None:
+        access = await kit.gate.check(caller, kit.tenant_iri(tenant), iri, REFERRERS_ACTION)
+    labelled, paging = referrer_query(asked)
+    async with kit.collaboration(Gate.authorised(caller, access, iri)) as collaboration:
+        await stored_for(kit, collaboration.session, iri, cls, every_served)
+        listed, total = await collaboration.referrer_page(
+            iri, offset=paging.offset, limit=paging.limit
+        )
+        shown = listed.referrers or []
+        if labelled:
+            labels = await collaboration.session.root_texts(
+                sorted({r.referrer for r in shown}), predicate(LABEL)
+            )
+            shown = [r.model_copy(update={"referrer_label": labels.get(r.referrer)}) for r in shown]
+    return ReferrerPage(
+        referrers=shown,
+        total=total,
+        limit=paging.limit,
+        offset=paging.offset,
+        hidden_count=listed.hidden_count,
+    )
+
+
+async def collections_of(  # noqa: PLR0913 -- plain arguments (graphql-rest-coverage D-9)
+    kit: ServiceKit,
+    caller: VerifiedCaller,
+    tenant: str,
+    iri: str,
+    asked: Iterable[tuple[str, str]],
+    access: CallerAccess | None = None,
+    cls: ClassDefinition | None = None,
+) -> CollectionPage:
+    """One page of the collections that hold ``iri``, by name or by rule.
+
+    The collections, ``by_rule`` and ``hidden_count`` are ``Collaboration.collections_of``'s own
+    (DEC-4); ``total`` counts those listed, taken before the page is cut. The arguments and the
+    refusals are ``transitions_of``'s.
+
+    Raises:
+        StoredDataInvalid: A stored collection holds a rule the schema no longer accepts.
+    """
+    if access is None:
+        access = await kit.gate.check(caller, kit.tenant_iri(tenant), iri, COLLECTIONS_ACTION)
+    paging = page_request(asked, COLLECTIONS_REFUSAL)
+    async with kit.collaboration(Gate.authorised(caller, access, iri)) as collaboration:
+        await stored_for(kit, collaboration.session, iri, cls, every_served)
+        listed = await collaboration.collections_of(iri)
+        heads = await collaboration.session.heads(listed.member_iris or [])
+    items = collection_items(kit.view, kit.iris, listed, heads)
+    return CollectionPage(
+        collections=items[paging.offset : paging.offset + paging.limit],
+        total=len(items),
+        limit=paging.limit,
+        offset=paging.offset,
+        hidden_count=listed.hidden_count,
+    )

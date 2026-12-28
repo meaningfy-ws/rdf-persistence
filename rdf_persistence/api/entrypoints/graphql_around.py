@@ -11,18 +11,23 @@ from typing import Any
 
 from graphql import (
     GraphQLArgument,
+    GraphQLBoolean,
     GraphQLField,
     GraphQLID,
     GraphQLInt,
     GraphQLList,
     GraphQLNonNull,
     GraphQLObjectType,
+    GraphQLResolveInfo,
 )
 
 from rdf_persistence.access.adapters.generated.callers.rp_access_callers import VerifiedCaller
 from rdf_persistence.api.entrypoints.generated.rp_api_entrypoints import (
     AssignmentPage,
+    CollectionPage,
+    CollectionRef,
     HistoryPage,
+    ReferrerPage,
     TransitionPage,
 )
 from rdf_persistence.api.entrypoints.graphql_names import ID
@@ -32,16 +37,21 @@ from rdf_persistence.api.entrypoints.graphql_types import Types
 from rdf_persistence.api.entrypoints.graphql_where import pairs_of
 from rdf_persistence.api.entrypoints.kit import ServiceKit
 from rdf_persistence.api.entrypoints.route_checks import ASSIGNEES
+from rdf_persistence.api.entrypoints.route_doc_constants import WITH, WITH_LABEL
 from rdf_persistence.api.entrypoints.surface_around import (
     assignments_of,
+    collections_of,
     has_assignments,
     has_transitions,
     history_of,
+    referrers_of,
     transitions_of,
 )
+from rdf_persistence.collaboration.services.generated.rp_collaboration_services import Referrer
 from rdf_persistence.collaboration.services.referrer_naming import classes_by_iri
 from rdf_persistence.core.domain.base import RpModel
 from rdf_persistence.provenance.domain.generated.rp_provenance import Activity
+from rdf_persistence.reference_collections.services.collection_shape import collection_classes
 from rdf_persistence.schema.services.schema_families import LIMIT, OFFSET
 
 # The key of a field's ``extensions`` that holds its call.
@@ -58,6 +68,7 @@ _PAGE_OF_ONE = {
     LIMIT: GraphQLArgument(GraphQLInt),
     OFFSET: GraphQLArgument(GraphQLInt),
 }
+_LABELLED = "with_label"  # REST's ``with=label``
 
 
 def _transitions(kit: ServiceKit, _types: Types, rest: RestTypes) -> GraphQLField | None:
@@ -108,11 +119,42 @@ def _history(kit: ServiceKit, _types: Types, rest: RestTypes) -> GraphQLField:
     return page_field(rest, HistoryPage, read, _PAGE_OF_ONE)
 
 
+def _referrers(_kit: ServiceKit, types: Types, rest: RestTypes) -> GraphQLField:
+    """``rpReferrers``: the aggregates that refer to one, with their labels when ``with_label`` is true."""
+
+    async def read(
+        kit: ServiceKit, caller: VerifiedCaller, tenant: str, args: dict[str, Any]
+    ) -> ReferrerPage:
+        label = [(WITH, WITH_LABEL)] if args.get(_LABELLED) else []
+        return await referrers_of(kit, caller, tenant, args[ID], [*label, *_paging(args)])
+
+    rest.object_of(Referrer, _leads_to(types, "referrer", "referrer_class"))
+    args = {**_PAGE_OF_ONE, _LABELLED: GraphQLArgument(GraphQLBoolean)}
+    return page_field(rest, ReferrerPage, read, args)
+
+
+def _collections(kit: ServiceKit, types: Types, rest: RestTypes) -> GraphQLField | None:
+    """``rpCollections``: the collections that hold an aggregate, when a served class is a collection."""
+    collections = set(collection_classes(kit.view).values())
+    if not any(cls.name in collections for cls in kit.documents.aggregates.values()):
+        return None
+
+    async def read(
+        kit: ServiceKit, caller: VerifiedCaller, tenant: str, args: dict[str, Any]
+    ) -> CollectionPage:
+        return await collections_of(kit, caller, tenant, args[ID], _paging(args))
+
+    rest.object_of(CollectionRef, _leads_to(types, "collection", "collection_class"))
+    return page_field(rest, CollectionPage, read, _PAGE_OF_ONE)
+
+
 # Each toolkit field by its name.
 FIELDS: Mapping[str, Row] = {
     "rpTransitions": _transitions,
     "rpAssignments": _assignments,
     "rpHistory": _history,
+    "rpReferrers": _referrers,
+    "rpCollections": _collections,
 }
 
 
@@ -136,6 +178,15 @@ def page_field(
     return GraphQLField(
         rest.object_of(model), args=args, extensions={AROUND: partial(_dumped, read)}
     )
+
+
+def _leads_to(types: Types, iri: str, class_name: str) -> dict[str, GraphQLField]:
+    """The field ``aggregate`` of an item that names an aggregate under ``iri`` and its class under ``class_name`` (D-11)."""
+
+    def aggregate(item: dict[str, Any], info: GraphQLResolveInfo[Any]) -> Any:
+        return info.context.aggregate_at(item[iri], item[class_name])
+
+    return {"aggregate": GraphQLField(types.aggregate, resolve=aggregate)}
 
 
 def _paging(args: Mapping[str, Any]) -> list[tuple[str, str]]:
