@@ -4,12 +4,12 @@ from pathlib import Path
 
 import httpx
 import pytest
-from rdflib import Graph
-from rdflib.compare import isomorphic
+from rdflib import Graph, URIRef
 
 from rdf_persistence.api.entrypoints.generated.rp_api_entrypoints import ServedWorkflows
 from tests.toy import GENERATED, TOY_SCHEMA
 from tests.toy_service import ToyService
+from tests.unit.api.graph_helpers import same
 from tests.unit.collaboration.collaboration_data import copy_schema, edit
 
 pytestmark = pytest.mark.spec("rp-service-api", "The behaviour data is published")
@@ -34,6 +34,14 @@ TRANSITION_KEYS = {
 }
 
 
+def shape_by_shape(graph: Graph) -> dict[str, Graph]:
+    """``graph`` cut into one graph per IRI with its blank nodes: rdflib compares a large graph too slowly."""
+    parts = {str(s): graph.cbd(s) for s in graph.subjects(unique=True) if isinstance(s, URIRef)}
+    covered = set().union(*parts.values())
+    assert sum(map(len, parts.values())) == len(covered) == len(graph), "one part per triple"
+    return parts
+
+
 @pytest.mark.spec("rp-service-api", "The behaviour data is published", "the shapes are read")
 async def test_the_shapes_are_served_as_turtle_without_a_token(
     client: httpx.AsyncClient,
@@ -41,10 +49,9 @@ async def test_the_shapes_are_served_as_turtle_without_a_token(
     response = await client.get("/shapes.ttl")
     assert response.status_code == 200, "public, as the context is"
     assert response.headers["content-type"].startswith("text/turtle"), "the media type"
-    served = Graph().parse(data=response.text, format="turtle")
-    assert isomorphic(served, Graph().parse(GENERATED / "shapes.ttl", format="turtle")), (
-        "the shapes it validates with"
-    )
+    served = shape_by_shape(Graph().parse(data=response.text, format="turtle"))
+    generated = shape_by_shape(Graph().parse(GENERATED / "shapes.ttl", format="turtle"))
+    assert same(served, generated), "the shapes it validates with"
 
 
 @pytest.mark.spec("rp-service-api", "The behaviour data is published", "the workflows are read")

@@ -176,12 +176,14 @@ The nightly keeps the durations fresh. Its unit shards, feature shards and gener
 `STORE_DURATIONS=<name>`, which records each lane's durations into `temp/durations/<name>.json`,
 pass or fail, and uploads them. The job "Durations" then runs `make durations-combine`, which
 merges those files onto the cached `.test_durations` (a later value wins; a test no lane reported
-keeps its cached value) and saves the result to the Actions cache for the next run's shards. It runs after a failed lane too, and it fails, saving nothing, when no lane
-wrote a file. CI never commits the file. To refresh the committed `.test_durations` by hand, run
+keeps its cached value, unless its file no longer exists) and saves the result to the Actions cache
+for the next run's shards. A recording lane also drops the ids of files that no longer exist before
+its tests run, since the restored cache may be older than the checkout. The job runs after a failed
+lane too, and it fails, saving nothing, when no lane wrote a file. CI never commits the file. To refresh the committed `.test_durations` by hand, run
 `make test-durations`: it runs the unit (not slow), feature and generator lanes with
 `STORE_DURATIONS`, then `make durations-combine`. Do it when the shards drift apart. Unlike the
-nightly, which keeps the ids of tests that no longer exist, the local refresh drops them, so it also
-clears the cached file's stale ids once committed. If a lane fails, the target restores the file it
+nightly, which keeps the id of a test removed from a file that still exists, the local refresh drops
+it. If a lane fails, the target restores the file it
 started from; if you interrupt it, copy `temp/durations.base` back yourself.
 
 `make check-example` runs the toy-library example of the tutorial
