@@ -16,7 +16,7 @@ from rdf_persistence.access.adapters.generated.callers.rp_access_callers import 
 from rdf_persistence.access.domain.generated.rp_access import Action
 from rdf_persistence.api.entrypoints.auth import Gate
 from rdf_persistence.api.entrypoints.kit import ServiceKit
-from rdf_persistence.api.entrypoints.router import HeadReader
+from rdf_persistence.api.entrypoints.router import HeadReader, body_too_large
 from rdf_persistence.api.entrypoints.surface_writes import Written, _served_class
 from rdf_persistence.api.services.multipart_upload import SERVICE_SLOTS
 from rdf_persistence.core.domain.exceptions import BadQuery
@@ -61,6 +61,7 @@ async def change_file_document(  # noqa: PLR0913 -- plain arguments (graphql-rea
         Forbidden: The caller, or its agent, may not modify the aggregate, or a slot the change drops.
         BadQuery: The consumer declined the file routes of its class.
         Conflict: The aggregate is no longer at ``version``.
+        PayloadTooLarge: The changed document is over ``max_body_bytes``, so a ``PUT`` could not send it.
         InvalidBody: The document breaks the class's shapes, or names a slot the service sets.
     """
     access = await kit.gate.check(caller, kit.tenant_iri(tenant), iri, Action.MODIFY)
@@ -72,12 +73,17 @@ async def change_file_document(  # noqa: PLR0913 -- plain arguments (graphql-rea
     seen = json.loads(await kit.documents.render(stored, graph, kind, JSON))
     kept = {key: value for key, value in seen.items() if key not in SERVICE_SLOTS}
     changed = {key: value for key, value in {**kept, **body}.items() if value is not None}
+    # as compact as a client may send it, so that nothing REST accepts is refused
+    document = json.dumps(changed, ensure_ascii=False, separators=(",", ":")).encode()
+    # a stale version is a conflict, whatever the size of a document its caller has not read
+    if version == read and len(document) > kit.max_body_bytes:
+        raise body_too_large(kit.max_body_bytes)
     left = await kit.change_document(
         access.tenant,
         caller.principal,
         cls,
         iri,
-        json.dumps(changed).encode(),
+        document,
         # a version newer than the document read must not write that document back
         version if version == read else _STALE,
         guard=kit.guard(caller, access),
