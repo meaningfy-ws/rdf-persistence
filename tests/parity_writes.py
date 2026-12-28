@@ -39,10 +39,11 @@ class Left:
 
 async def _statements(world: Any, library: Any) -> set[tuple[Any, ...]]:
     """Every statement of the tenant's database, but the relay's own marks, which come when they come."""
-    store = world.service.store
-    suffix = library.scene.tenant_iri.rsplit("/", 1)[1].replace("-", "")
-    (dataset,) = [name for name in await store.list_datasets() if name.endswith(suffix)]
-    rows = await store.query(dataset, "SELECT ?g ?s ?p ?o WHERE { GRAPH ?g { ?s ?p ?o } }")
+    # by its whole name: each parity world on a server mints the same tenant ids, under its own prefix
+    dataset = world.service.kit.tenancy.database_of(library.scene.tenant_iri)
+    rows = await world.service.store.query(
+        dataset, "SELECT ?g ?s ?p ?o WHERE { GRAPH ?g { ?s ?p ?o } }"
+    )
     found = {tuple(row) for row in rows if row[2] not in v.RELAY_PLUMBING}
     assert not any(isinstance(term, BNode) for row in found for term in row), "no blank node"
     return found
