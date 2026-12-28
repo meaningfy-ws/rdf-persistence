@@ -87,15 +87,15 @@ def _writes_of(
 
 
 def _written_classes(kit: ServiceKit) -> Iterator[tuple[ClassDefinition, str]]:
-    """Each class a client writes, with the nearest served class it is written through."""
+    """Each class a client writes, with the served class a read names it by, which it is written through."""
     view, stored_file = kit.view, stored_file_class(kit.view)
     served = [str(cls.name) for cls in kit.documents.aggregates.values()]
     members = dict.fromkeys(m for name in served for m in concrete_members(view, name))
     for member in members:
-        above = next(a for a in view.class_ancestors(member, depth_first=False) if a in served)
-        classes = [view.get_class(name) for name in (member, above)]
+        above = kit.documents.served_class([view.get_uri(member, expand=True)])
+        classes = [view.get_class(member), above]
         if not any(is_service_written(view, cls, stored_file=stored_file) for cls in classes):
-            yield classes[0], str(above)
+            yield classes[0], str(above.name)
 
 
 def _field(
