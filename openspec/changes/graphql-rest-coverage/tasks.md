@@ -207,7 +207,7 @@ keeps the stages not yet built open to a client named later (OQ-3).
     untouched, its own read after the move included (RISK-15).
   - Done when: those pass, and `E/graphql_answers.py` is unchanged: the applied answer goes
     through A-1's code, not a second form.
-- [ ] 1.7 **Move a class the service writes** · D-3 · DEC-9 · small 25 · after 1.4
+- [x] 1.7 **Move a class the service writes** · D-3 · DEC-9 · small 25 · after 1.4
   - Files: `E/graphql_mutations.py`.
   - Steps: unit tests in `U/test_graphql_mutation_fields.py` (the scenario at line 40, changed)
     and `U/test_graphql_mutations.py`, on the fixture patched so that `Book` is written by the
