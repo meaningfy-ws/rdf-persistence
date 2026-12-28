@@ -387,7 +387,7 @@ keeps the stages not yet built open to a client named later (OQ-3).
   - Reuses: `Collaboration.transitions`, `page_request`, `TransitionPage`; `_require_stored`
     (`E/document_api.py:187-195`), `documents.serves`.
   - Done when: those pass.
-- [ ] 2.7 **Read the assignments made** · D-8 · D-9 · small 25 · after 2.6
+- [x] 2.7 **Read the assignments made** · D-8 · D-9 · small 25 · after 2.6
   - Files: `E/surface_around.py`, `E/assignee_routes.py`, `E/graphql_around.py`.
   - Steps: as 2.6 for `rpAssignments`, on a book assigned twice; with the family `assignees`
     declined there is no such field.
