@@ -179,7 +179,7 @@ keeps the stages not yet built open to a client named later (OQ-3).
     schema name). Seen red on the create. Then the fix.
   - Reuses: `Documents.served_class`.
   - Done when: it passes and the mutation names of the fixture model are unchanged.
-- [ ] 1.5 **Leave out a part with nothing to send** · D-2 · DEC-10 · small 15
+- [x] 1.5 **Leave out a part with nothing to send** · D-2 · DEC-10 · small 15
   - Files: `E/graphql_inputs.py`.
   - Steps: unit test in `U/test_graphql_inputs.py`, on a patched model whose part class has only
     service-written slots: `validate_schema` finds nothing, and the owner's `Input` and `Patch`
