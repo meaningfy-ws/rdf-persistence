@@ -413,7 +413,7 @@ keeps the stages not yet built open to a client named later (OQ-3).
     and the field hands its items to `activity_value`.
   - Reuses: `Collaboration.history`, `HistoryPage`, `activity_value`, `stored_for`.
   - Done when: those pass.
-- [ ] 2.10 **Read what refers to an aggregate** · D-8 · D-11 · INV-2 · small 35 · after 2.6
+- [x] 2.10 **Read what refers to an aggregate** · D-8 · D-11 · INV-2 · small 35 · after 2.6
   - Files: `E/surface_around.py`, `E/reach_api.py`, `E/graphql_around.py`.
   - Steps: unit tests in `U/test_graphql_around.py`: design.md's example 1; `with_label: true`
     answers REST's `referrer_label` and without it there is none, as with and without
@@ -422,7 +422,7 @@ keeps the stages not yet built open to a client named later (OQ-3).
     cost is 1 and 1 per aggregate read. Then `referrers_of` and the field.
   - Reuses: `Collaboration.referrer_page`, `ReferrerPage`, `stored_for`.
   - Done when: those pass.
-- [ ] 2.11 **Read the collections that hold an aggregate** · D-8 · D-11 · small 25 · after 2.10
+- [x] 2.11 **Read the collections that hold an aggregate** · D-8 · D-11 · small 25 · after 2.10
   - Files: `E/surface_around.py`, `E/reach_api.py`, `E/graphql_around.py`.
   - Steps: as 2.10 for `rpCollections`: a book on a shelf by name and on one by rule (`by_rule`).
   - Reuses: `Collaboration.collections_of`, `CollectionRef`.
@@ -441,7 +441,7 @@ keeps the stages not yet built open to a client named later (OQ-3).
     handler; `U/collection_members_library.py` for the data.
   - Done when: those pass.
 - [ ] 2.13 **Read the comments** · D-8 · D-9 · D-10 · INV-1 · small 35 · after 2.6
-  - Files: `E/surface_around.py`, `E/thread_routes.py`, `E/graphql_around.py`.
+  - Files: `E/surface_collaboration.py` (new, D-63), `E/thread_routes.py`, `E/graphql_around.py`.
   - Steps: unit tests in `U/test_graphql_around.py`: `rpComments` of a book answers REST's thread
     page, key by key, with `authors`, `audience_roles` and `caller_roles`; a comment of the
     extension class answers its slot under `fields`, with the value REST's JSON holds; a comment
