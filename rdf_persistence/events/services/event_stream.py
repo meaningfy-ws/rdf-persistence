@@ -70,24 +70,34 @@ async def event_stream(
     a keep-alive when the last read is ``access_ttl`` old or older; if it raises ``Forbidden`` or
     ``NotFound`` the stream ends. ``last_event_id`` is the activity IRI to resume after, if any; one
     that ``is_activity`` does not accept (by default, a ``urn:uuid:`` id; the route passes the
-    tenant's IRI policy, PD-7) is unknown (``RESET``) and the store is not asked. The stream ends at the first wake (an activity or
-    a keep-alive) after ``max_lifetime``, so a token that expired or was revoked is not outlived (D-20);
+    tenant's IRI policy, PD-7) is unknown (``RESET``) and the store is not asked. The stream ends at the first wake (an activity,
+    missed or live, or a keep-alive) after ``max_lifetime``, so a token that expired or was revoked is not outlived (D-20);
     the follower resumes with its last id.
     """
     access = _Access(may_read, refresh, access_ttl, clock)
     deadline = clock() + max_lifetime
+
+    def expired() -> bool:
+        return clock() >= deadline
+
     sent: set[str] = set()
     try:
         async with hub.subscribe(tenant) as queue:
             if last_event_id is not None:
                 resumed = _resumed(
-                    open_session, decode, access, sent, last_event_id, window, clock, is_activity
+                    open_session,
+                    decode,
+                    access,
+                    sent,
+                    last_event_id,
+                    window,
+                    clock,
+                    is_activity,
+                    expired,
                 )
                 async for item in resumed:
                     yield item
-            async for current in _live(
-                queue, access, sent, keep_alive, lambda: clock() >= deadline
-            ):
+            async for current in _live(queue, access, sent, keep_alive, expired):
                 yield current
     except (Forbidden, NotFound):
         return
@@ -102,8 +112,9 @@ async def _resumed(
     window: timedelta,
     clock: Callable[[], datetime],
     is_activity: Callable[[str], bool],
+    expired: Callable[[], bool],
 ) -> AsyncIterator[Activity | Signal]:
-    """What was relayed since ``last_event_id``, filtered, or ``RESET``; every id read goes in ``sent``."""
+    """What was relayed since ``last_event_id``, filtered, or ``RESET``, until ``expired``; every id read goes in ``sent``."""
     found = None
     if is_activity(last_event_id):  # a client-sent header: anything else is simply unknown (D-21)
         async with open_session() as session:
@@ -111,6 +122,8 @@ async def _resumed(
     if found is None:
         yield RESET
     for iri, graph in found or []:
+        if expired():
+            return
         sent.add(iri)
         if (seen := visible_part(decode(iri, graph), await access.current())) is not None:
             yield seen
@@ -123,20 +136,28 @@ async def _live(
     keep_alive: float,
     expired: Callable[[], bool],
 ) -> AsyncIterator[Activity | Signal]:
-    """The buffer and then the live activities not already ``sent``, filtered; ends when the hub closes."""
-    while True:
+    """The buffer and then the live activities not already ``sent``, filtered; ends when the hub closes.
+
+    A keep-alive is due ``keep_alive`` after the last thing sent: an activity that is not sent does
+    not put it off.
+    """
+    now = asyncio.get_running_loop().time
+    due = now() + keep_alive
+    while not expired():
         try:
-            item = await asyncio.wait_for(queue.get(), keep_alive)
+            item = await asyncio.wait_for(queue.get(), due - now())
         except TimeoutError:
             if expired():
                 return
             await access.current()
             yield KEEP_ALIVE
+            due = now() + keep_alive
             continue
         if item is CLOSED or expired():
             return
         if item.id not in sent and (seen := visible_part(item, await access.current())):
             yield seen
+            due = now() + keep_alive
 
 
 class _Access:

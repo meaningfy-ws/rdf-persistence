@@ -1,6 +1,7 @@
 """The stream of one follower: filter, access re-read, resume, keep-alive, end (aggregate-events 3.1; PD-11, PD-12)."""
 
 import asyncio
+import itertools
 from collections.abc import AsyncIterator, Callable
 from contextlib import asynccontextmanager
 from datetime import UTC, datetime, timedelta
@@ -332,6 +333,52 @@ async def test_a_resume_filters_what_it_sends_and_does_not_send_it_live_either()
     )
     assert (await next_of(stream)).id == a3.id, "a2 is about a book the caller may not read"
     await stream.aclose()
+
+
+@pytest.mark.spec("rp-events")
+async def test_a_resume_ends_at_the_lifetime_and_the_next_one_misses_nothing():  # D-20
+    hub, clock = EventHub(), Clock()
+    missed = [activity(n) for n in range(2, 6)]
+
+    def resuming(found: list[Activity], last: str):
+        return streaming(
+            hub,
+            open_session=opener(FakeSession(found)),
+            decode=decoding(*missed),
+            last_event_id=last,
+            max_lifetime=timedelta(minutes=5),
+            clock=clock,
+        )
+
+    stream = resuming(missed, activity(1).id)
+    got = [(await next_of(stream)).id, (await next_of(stream)).id]
+    clock.now += timedelta(minutes=5)
+    with pytest.raises(StopAsyncIteration):  # it ends by itself, not at the keep-alive
+        await next_of(stream)
+
+    again = resuming(missed[2:], got[-1])
+    got += [(await next_of(again)).id, (await next_of(again)).id]
+    assert got == [a.id for a in missed], "each missed activity once, over the two streams"
+    await again.aclose()
+
+
+async def test_hidden_activities_do_not_put_off_the_keep_alive():
+    hub = EventHub()
+    stream = streaming(hub, may_read=all_but(DUNE), keep_alive=0.1)
+
+    async def busy() -> None:
+        for n in itertools.count(1):
+            hub.offer(TENANT, activity(n))
+            await asyncio.sleep(0.01)
+
+    waiting = await first_of(stream, hub)
+    offers = asyncio.create_task(busy())
+    try:
+        assert await waiting == KEEP_ALIVE, "a keep-alive, though activities keep coming"
+        assert await next_of(stream) == KEEP_ALIVE, "then the next one, and nothing else"
+    finally:
+        offers.cancel()
+        await stream.aclose()
 
 
 async def test_an_unknown_or_expired_id_sends_a_reset_then_the_live_events():  # TC-38
