@@ -344,7 +344,7 @@ keeps the stages not yet built open to a client named later (OQ-3).
   - Reuses: `documents.rendered_class`, `documents.render`.
   - Keep: MCP's answers (`U/test_mcp_writes.py` untouched and green).
   - Done when: it passes and the three copies are gone.
-- [ ] 2.3 **Type what REST answers from its models** · D-10 · RISK-9 · small 80
+- [x] 2.3 **Type what REST answers from its models** · D-10 · RISK-9 · small 80
   - Files: `E/graphql_rest_types.py` (new).
   - Steps: unit tests in `U/test_graphql_rest_types.py` (new), on the built types only: one case
     per row of D-10's table; `RpReferrerPage` has every key of `ReferrerPage`, and so for each
