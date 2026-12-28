@@ -19,8 +19,9 @@ from rdf_persistence.api.entrypoints.generated.settings.rp_api_settings import (
     GraphqlSettings,
     ToolkitSettings,
 )
-from rdf_persistence.api.entrypoints.graphql_calls import _RequestScope, execute
+from rdf_persistence.api.entrypoints.graphql_calls import execute
 from rdf_persistence.api.entrypoints.graphql_schema import build_schema
+from rdf_persistence.api.entrypoints.graphql_scope import RequestScope
 from rdf_persistence.api.entrypoints.problem_kinds import kind_of
 from rdf_persistence.core.domain.exceptions import BadQuery, Forbidden, NotFound, QueryRefused
 from rdf_persistence.iris.domain.layout import graph_iri
@@ -122,7 +123,7 @@ async def test_a_class_named_like_a_page_is_read_by_iri(monkeypatch: pytest.Monk
     kit = SimpleNamespace(
         toolkit=ToolkitSettings(), documents=SimpleNamespace(aggregates={"web-pages": cls})
     )
-    scope = _RequestScope(cast(ServiceKit, kit), ADA_CALLER, cast(Any, None), cast(Any, None))
+    scope = RequestScope(cast(ServiceKit, kit), ADA_CALLER, cast(Any, None), cast(Any, None))
     monkeypatch.setattr(scope, "_aggregate", lambda cls, iri: ("one", cls.name, iri))
     monkeypatch.setattr(scope, "_page", lambda cls, **args: ("page", cls.name))
     assert scope.root("webPage", {"id": "x"}) == ("one", "WebPage", "x")
