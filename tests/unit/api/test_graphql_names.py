@@ -5,12 +5,14 @@ import inspect
 import subprocess
 import sys
 from types import SimpleNamespace
+from typing import cast
 
 import pytest
-from graphql import graphql_sync
+from graphql import GraphQLInputObjectType, GraphQLObjectType, graphql_sync
 
 from rdf_persistence.api.entrypoints.graphql_calls import _resolve
-from rdf_persistence.api.entrypoints.graphql_names import VERSION_KEY
+from rdf_persistence.api.entrypoints.graphql_inputs import Inputs
+from rdf_persistence.api.entrypoints.graphql_names import VERSION_KEY, Names
 from rdf_persistence.api.entrypoints.graphql_schema import build_schema, query_fields
 from tests.unit.api.graphql_kit import named_kit
 
@@ -127,6 +129,9 @@ def test_a_class_gives_its_graphql_name_to_its_type_and_query_fields(cls: str, n
     [
         ("{Thing: {attributes: {a-b: {}, a_b: {}}}}", ("Thing.a-b", "Thing.a_b")),
         ("{Thing: {attributes: {version: {}}}}", ("Thing.version", "version token")),
+        ("{Thing: {attributes: {allowed_actions: {}}}}", ("Thing.allowed_actions", "the actions")),
+        ("{Thing: {attributes: {held_roles: {}}}}", ("Thing.held_roles", "the roles")),
+        ("{Thing: {attributes: {content_url: {}}}}", ("Thing.content_url", "a file's content")),
         ("{Book: {}, BookPage: {}}", ("class Book", "class BookPage")),
         ("{Web-Site: {}, Web_Site: {}}", ("Web-Site", "Web_Site")),
     ],
@@ -136,3 +141,16 @@ def test_two_that_would_share_a_name_stop_the_build(classes: str, both: tuple[st
         build_schema(named_kit(f"classes: {classes}"))
     said = (*both, "set `rp_graphql_name` on it")
     assert all(text in str(refused.value) for text in said), refused.value
+
+
+@pytest.mark.spec("rp-graphql-surface", STATED_NAMES)
+@pytest.mark.parametrize("name", ["allowed_actions", "held_roles", "content_url"])
+def test_a_part_keeps_a_slot_named_as_a_field_of_an_aggregate(name: str) -> None:
+    part = f"Part: {{attributes: {{{name}: {{}}}}}}"
+    held = "Thing: {attributes: {part: {range: Part, annotations: {owned: true}}}}"
+    kit = named_kit(f"classes: {{{part}, {held}}}")
+    del kit.documents.aggregates["Part"]  # only its owner is served
+    read = cast(GraphQLObjectType, build_schema(kit).get_type("Part"))
+    assert set(read.fields) == {name}, "read as any slot"
+    sent = Inputs(kit.view, Names()).input_of(kit.view.get_class("Thing")).fields["part"].type
+    assert set(cast(GraphQLInputObjectType, sent).fields) == {name}, "and sent"

@@ -13,6 +13,8 @@ from graphql import ExecutionResult, get_introspection_query
 from linkml_runtime.linkml_model.meta import Annotation, ClassDefinition
 
 from rdf_persistence.access.adapters.generated.callers.rp_access_callers import VerifiedCaller
+from rdf_persistence.access.domain.generated.rp_access import Action, RoleDefinition, RoleLevel
+from rdf_persistence.access.services.policy_file import load_role_definitions
 from rdf_persistence.api import ServiceKit
 from rdf_persistence.api.entrypoints.generated.rp_api_entrypoints import GraphqlRequest
 from rdf_persistence.api.entrypoints.generated.settings.rp_api_settings import (
@@ -28,12 +30,19 @@ from rdf_persistence.iris.domain.layout import graph_iri
 from rdf_persistence.persistence.services.generated.rp_persistence_services import AggregateHead
 from rdf_persistence.persistence.services.list_request import PAGE
 from rdf_persistence.persistence.services.session import Session
-from tests.scene import Scene, ban_reading
-from tests.toy_service import ADA, DUNE_BODY, ToyService, principal_of
+from rdf_persistence.testkit import FakeStore
+from tests.scene import Scene, ban_reading, grant_role, use_roles
+from tests.toy import ROLES
+from tests.toy_service import ADA, DUNE_BODY, RITA, ToyService, principal_of
 from tests.unit.api.cascade_shelves import SHELF_BODY
+from tests.unit.api.graphql_writes import library as writable
+from tests.unit.api.graphql_writes import post
 from tests.unit.api.subclass_issue import store
+from tests.unit.api.transition_scene import move
 
 pytestmark = pytest.mark.spec("rp-graphql-surface", "GraphQL bounds what a request costs")
+
+RIGHTS = "An aggregate says what its caller may do"
 
 SERVES = "A GraphQL endpoint serves the schema's aggregates"
 ADA_CALLER = VerifiedCaller(principal=principal_of(ADA), agent=None, global_roles=None)
@@ -558,6 +567,164 @@ async def test_pages_share_the_reads_of_one_request() -> None:  # TC-2.4-6b
         assert sizes == {"a": 4, "b": 1, "c": None}, result.errors
         assert [(p, c) for p, c, _ in failures(result)] == [(["c"], QueryRefused)], result.errors
         assert calls(scene) - before < 3 * one_page, "the third page reached no store"
+
+
+@asynccontextmanager
+async def assigned() -> AsyncIterator[Scene]:
+    """``writable``, its book in review and assigned to pat (reads) and mia (reads and modifies), reviewers both."""
+    async with writable() as scene:
+        member = RoleDefinition(
+            role="member", level=RoleLevel.TENANT, actions=[Action.READ, Action.MODIFY]
+        )
+        use_roles(scene, [*load_role_definitions(ROLES), member])
+        for who, role in (("pat", "reader"), ("mia", "member")):
+            await grant_role(scene, who, role)
+            await grant_role(scene, who, "reviewer")  # annotates, as an assignee only
+        etag = await assign(scene, scene.book_etag, "pat", "mia")
+        moved = await move(scene, ADA, {"target_state": "in_review"}, etag)
+        assert moved.status_code == 200, moved.text
+        scene.book_etag = moved.headers["etag"]
+        yield scene
+
+
+async def assign(scene: Scene, etag: str, *who: str) -> str:
+    """Ada makes ``who`` the assignees of the scene's book; its new ETag."""
+    answer = await scene.http.put(
+        f"{scene.book}/assignees",
+        json={"assigned_to": [principal_of(name) for name in who]},
+        headers=scene.headers(ADA, **{"If-Match": etag}),
+    )
+    assert answer.status_code == 200, answer.text
+    return answer.headers["etag"]
+
+
+async def rights_by_rest(scene: Scene, who: str) -> dict[str, list[str]]:
+    """What REST's two headers say of the scene's book, as the two fields say it."""
+    headers = (await scene.http.get(scene.book, headers=scene.headers(who))).headers
+    return {
+        "allowed_actions": headers["Allowed-Actions"].split(", "),
+        "held_roles": headers["Held-Roles"].split(","),
+    }
+
+
+@pytest.mark.spec("rp-graphql-surface", RIGHTS, "the same actions as the headers")
+@pytest.mark.parametrize(
+    ("who", "annotates"), [(ADA, True), (RITA, False), ("pat", True)], ids=["ada", "rita", "pat"]
+)
+async def test_a_book_says_what_rest_s_headers_say(who: str, annotates: bool) -> None:
+    async with assigned() as scene:
+        answer = await post(
+            scene,
+            "query($i: ID!) { book(id: $i) { allowed_actions held_roles } }",
+            headers=scene.headers(who),
+            i=scene.book_iri,
+        )
+        found = answer["data"]["book"]
+        assert found == await rights_by_rest(scene, who), answer
+        assert ("annotate" in found["allowed_actions"]) is annotates, "pat by the assignment"
+
+
+@pytest.mark.spec("rp-graphql-surface", RIGHTS, "the same actions as the headers")
+async def test_the_rights_of_an_aggregate_are_read_once_in_a_request() -> None:
+    async with assigned() as scene:
+        store = scene.service.store
+        sent = []
+        for fields in ("id", "allowed_actions", "allowed_actions held_roles again: held_roles"):
+            before = len(store.sent("query"))
+            one = f'book(id: "{scene.book_iri}") {{ {fields} }}'
+            answer = await post(scene, f"{{ a: {one} b: {one} }}", headers=scene.headers("pat"))
+            assert "errors" not in answer, answer
+            sent.append(len(store.sent("query")) - before)
+        assert sent == [sent[0], sent[0] + 1, sent[0] + 1], "pat's assignment, read once if asked"
+
+
+@pytest.mark.spec("rp-graphql-surface", RIGHTS, "the fields count in the budget")
+@pytest.mark.parametrize(
+    ("fields", "budget", "refused_at"),
+    [
+        ("id", 2, []),
+        ("allowed_actions held_roles", 4, []),
+        ("allowed_actions held_roles", 3, [["b1", "allowed_actions"], ["b1", "held_roles"]]),
+        ("allowed_actions", 5, [["b2", "allowed_actions"]]),
+    ],
+    ids=["neither", "both-fit", "both-pass", "three-books"],
+)
+async def test_an_aggregate_that_says_its_rights_counts_once_more(
+    fields: str, budget: int, refused_at: list[list[str]]
+) -> None:
+    async with library(max_aggregates=budget) as scene:
+        iris = [await book(scene, f"b{n}") for n in range(3 if budget == 5 else 2)]
+        asked = " ".join(f'b{n}: book(id: "{iri}") {{ {fields} }}' for n, iri in enumerate(iris))
+        result = await ask(scene, f"{{ {asked} }}")
+        assert result.data is not None, result.errors
+        assert None not in result.data.values(), "each book itself is answered"
+        said = f"the request reads more than {budget} aggregates"
+        assert failures(result) == [(path, QueryRefused, said) for path in refused_at]
+        empty = [
+            [key, name] for key in result.data for name, v in result.data[key].items() if not v
+        ]
+        assert empty == refused_at, "null where refused, answered elsewhere"
+
+
+@pytest.mark.spec("rp-graphql-surface", RIGHTS, "after a write in the same request")
+@pytest.mark.parametrize("unread", [False, True], ids=["answered", "stored-but-unread"])
+async def test_a_second_mutation_says_the_rights_after_a_move(unread: bool) -> None:
+    async with assigned() as scene:
+        store = scene.service.store
+        assert isinstance(store, FakeStore)
+
+        async def unassign() -> None:
+            etag = (await scene.http.get(scene.book, headers=scene.headers(ADA))).headers["etag"]
+            await assign(scene, etag, "pat")
+            if unread:
+                raise RuntimeError("secret")
+
+        async def once_moved() -> None:  # not before: the commit still checks its version
+            if "accepted" in store.sent("update")[-1]:
+                store.after_update = None
+                store.after_read(scene.book_iri, unassign)
+
+        asked = (  # through a sequel: no request knows the version its own move leaves
+            'createBook(input: {label: "s", description: "d", sequel_of: $i})'
+            " { sequel_of { allowed_actions held_roles } }"
+        )
+        async with scene.service.kit.relay.paused():  # its mark is an update too
+            store.after_update = once_moved
+            answer = await post(
+                scene,
+                "mutation($i: ID!, $v: String!) {"
+                f" before: {asked}"
+                ' moveBook(id: $i, version: $v, to: "accepted") { id }'
+                f" after: {asked} }}",
+                headers=scene.headers("mia"),
+                i=scene.book_iri,
+                v=scene.book_etag.strip('"'),
+            )
+        assert ("errors" in answer) is unread, answer
+        data = answer["data"]
+        assert data["moveBook"] == {"id": scene.book_iri}, "stored either way"
+        assert "annotate" in data["before"]["sequel_of"]["allowed_actions"], "by the assignment"
+        assert data["after"]["sequel_of"] == await rights_by_rest(scene, "mia"), answer
+        assert "annotate" not in data["after"]["sequel_of"]["allowed_actions"], "no longer"
+
+
+@pytest.mark.spec("rp-graphql-surface", RIGHTS)
+async def test_an_applied_mutation_cut_short_leaves_the_rights_null() -> None:
+    async with writable(max_result_bytes=1000) as scene:
+        answer = await post(
+            scene,
+            "mutation($long: String!) { createAuthor(input: {label: $long})"
+            " { __typename label allowed_actions held_roles } }",
+            long="x" * 2000,
+        )
+        assert answer["data"]["createAuthor"] == {
+            "__typename": "Author",
+            "label": None,
+            "allowed_actions": None,
+            "held_roles": None,
+        }, answer
+        (error,) = answer["errors"]
+        assert set(error["extensions"]) == {"applied"}, "said to be applied"
 
 
 @pytest.mark.parametrize(
