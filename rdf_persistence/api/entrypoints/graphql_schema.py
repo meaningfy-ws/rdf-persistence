@@ -5,6 +5,7 @@ No field but ``RpChange.aggregate`` has a resolver: the calls module attaches it
 the subscription type is always there. Imports ``graphql``, so it is imported only when GraphQL is on.
 """
 
+from collections.abc import Iterable, Mapping
 from typing import TYPE_CHECKING
 
 from graphql import (
@@ -22,6 +23,7 @@ from graphql import (
 )
 from linkml_runtime.linkml_model.meta import ClassDefinition
 
+from rdf_persistence.api.entrypoints.graphql_around import FIELDS, Row, around_fields
 from rdf_persistence.api.entrypoints.graphql_mutations import mutation_type
 from rdf_persistence.api.entrypoints.graphql_names import Names, owner_of, type_name
 from rdf_persistence.api.entrypoints.graphql_subscription import subscription_type
@@ -41,13 +43,15 @@ def _page_type(name: str, item: GraphQLObjectType | GraphQLInterfaceType) -> Gra
     return GraphQLObjectType(name, {"items": items, **counts, "next_cursor": cursor})
 
 
-def query_fields(served: list[ClassDefinition]) -> dict[str, tuple[ClassDefinition, bool]]:
+def query_fields(
+    served: list[ClassDefinition], toolkit: Iterable[str] = ()
+) -> dict[str, tuple[ClassDefinition, bool]]:
     """Each query field's class, and whether it answers a page: what the schema and resolver share.
 
     Raises:
-        ValueError: Two classes would share one query field.
+        ValueError: Two classes would share one query field, or a class one of the ``toolkit``'s.
     """
-    names = Names()
+    names = Names(dict.fromkeys(toolkit, "a query field of the toolkit"))
     found: dict[str, tuple[ClassDefinition, bool]] = {}
     for cls in served:
         name = type_name(cls)
@@ -57,10 +61,13 @@ def query_fields(served: list[ClassDefinition]) -> dict[str, tuple[ClassDefiniti
     return found
 
 
-def build_schema(kit: "ServiceKit", declined: Declined = NOTHING_DECLINED) -> GraphQLSchema:
+def build_schema(
+    kit: "ServiceKit", declined: Declined = NOTHING_DECLINED, table: Mapping[str, Row] = FIELDS
+) -> GraphQLSchema:
     """The schema of the classes ``kit`` serves, names as ``graphql_names`` maps them.
 
-    ``declined`` is the route families and file classes the consumer declined, already checked.
+    ``declined`` is the route families and file classes the consumer declined, already checked;
+    ``table`` is the toolkit's own root fields.
 
     Raises:
         ValueError: A class or slot name GraphQL cannot carry, or two that would share one name, or
@@ -70,8 +77,9 @@ def build_schema(kit: "ServiceKit", declined: Declined = NOTHING_DECLINED) -> Gr
     types = Types(kit.view, served, declined)
     by_iri = {"id": GraphQLArgument(GraphQLNonNull(GraphQLID))}
     conditions = Conditions(kit.view, types.names)
+    around = around_fields(kit, types, table)
     query: dict[str, GraphQLField] = {}
-    for field, (cls, is_page) in query_fields(served).items():
+    for field, (cls, is_page) in query_fields(served, around).items():
         # nullable: a refused page is null beside the other root fields' answers
         if is_page:
             page = types.names.claim(f"{type_name(cls)}Page", f"the page of {owner_of(cls)}")
@@ -81,7 +89,7 @@ def build_schema(kit: "ServiceKit", declined: Declined = NOTHING_DECLINED) -> Gr
             query[field] = GraphQLField(types.of_class(cls), args=by_iri)
     mutation = mutation_type(kit, types)
     schema = GraphQLSchema(
-        query=GraphQLObjectType("Query", query),
+        query=GraphQLObjectType("Query", {**query, **around}),
         mutation=mutation,
         subscription=subscription_type(types),
         types=types.objects,
