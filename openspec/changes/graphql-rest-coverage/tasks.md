@@ -440,7 +440,7 @@ keeps the stages not yet built open to a client named later (OQ-3).
   - Reuses: `Collaboration.members`; the rendering of `E/reach_api.py:75-100`, which stays in the
     handler; `U/collection_members_library.py` for the data.
   - Done when: those pass.
-- [ ] 2.13 **Read the comments** · D-8 · D-9 · D-10 · INV-1 · small 35 · after 2.6
+- [x] 2.13 **Read the comments** · D-8 · D-9 · D-10 · INV-1 · small 35 · after 2.6
   - Files: `E/surface_collaboration.py` (new, D-63), `E/thread_routes.py`, `E/graphql_around.py`.
   - Steps: unit tests in `U/test_graphql_around.py`: `rpComments` of a book answers REST's thread
     page, key by key, with `authors`, `audience_roles` and `caller_roles`; a comment of the
