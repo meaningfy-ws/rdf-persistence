@@ -10,6 +10,8 @@ What each version asks of you beyond regenerating is in the upgrade notes,
 
 ## [Unreleased]
 
+## [0.43.0] - 2026-12-28
+
 ### Security
 - **An aggregate the caller is banned from no longer shows through its second graph** (#1193).
   Reads hid a banned graph, not its root, so a root that also had another typed aggregate graph, as
@@ -173,7 +175,7 @@ What each version asks of you beyond regenerating is in the upgrade notes,
   the full text is on the part methods; no behaviour changes.
 - **BREAKING: a GraphQL page takes typed arguments, and `filter` is removed** (`graphql-read-write`
   stage 1). `where`, `ids`, `held_by`, `not_held_by`, `deep`, `q`, `q_in`, `orderBy` and `cursor` ask
-  what the HTTP listing asks, and a page answers `next_cursor`. The upgrade notes, "Unreleased", show
+  what the HTTP listing asks, and a page answers `next_cursor`. The upgrade notes, "0.43.0", show
   each `filter` entry as its new argument.
   - A field typed by a class with subclasses returns an interface, so a fragment reads a subclass's
     own fields, and `__typename` is the aggregate's own class.
@@ -221,6 +223,8 @@ What each version asks of you beyond regenerating is in the upgrade notes,
   (`graphql-read-write`). Its generated `@context` and its typed literals counted towards
   `limits.max_document_nodes`, so a `PUT` of an aggregate's own JSON-LD could be refused near the
   limit. A `@context` of the client's own still counts.
+
+Every commit: [the GitHub release](https://github.com/meaningfy-ws/rdf-persistence/releases/tag/v0.43.0).
 
 ## [0.42.1] - 2026-12-22
 
@@ -3172,7 +3176,8 @@ capabilities in `openspec/specs/`.
 
 <!-- Release process: docs/modules/ROOT/pages/develop/index.adoc#release -->
 
-[Unreleased]: https://github.com/meaningfy-ws/rdf-persistence/compare/v0.42.1...HEAD
+[Unreleased]: https://github.com/meaningfy-ws/rdf-persistence/compare/v0.43.0...HEAD
+[0.43.0]: https://github.com/meaningfy-ws/rdf-persistence/compare/v0.42.1...v0.43.0
 [0.42.1]: https://github.com/meaningfy-ws/rdf-persistence/compare/v0.42.0...v0.42.1
 [0.42.0]: https://github.com/meaningfy-ws/rdf-persistence/compare/v0.41.0...v0.42.0
 [0.41.0]: https://github.com/meaningfy-ws/rdf-persistence/compare/v0.40.0...v0.41.0
