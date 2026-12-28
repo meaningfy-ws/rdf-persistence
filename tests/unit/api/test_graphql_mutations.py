@@ -6,8 +6,10 @@ from typing import Any
 import pytest
 
 from rdf_persistence.core.domain.exceptions import StoreUnavailable
-from tests.toy_service import ADA, DUNE_BODY
+from tests.scene import Scene
+from tests.toy_service import ADA, DUNE_BODY, TENANT_BODY, ToyService
 from tests.unit.api.graphql_writes import (
+    SERVICE_BOOK,
     FailingStore,
     library,
     made,
@@ -15,6 +17,7 @@ from tests.unit.api.graphql_writes import (
     problems,
     rest,
     same_problem,
+    settings,
     version_of,
 )
 from tests.unit.api.subclass_issue import store
@@ -280,6 +283,27 @@ async def test_a_move_rest_refuses_is_refused_with_its_problem(moves: list[str])
         )
         assert answer["data"] == {"moveBook": None}, answer
         same_problem(answer, refused)
+
+
+@pytest.mark.spec("rp-graphql-surface", WRITES, "a class the service writes itself")
+async def test_a_class_the_service_writes_is_moved(tmp_path: Path) -> None:
+    schema = library_with(tmp_path, SERVICE_BOOK)
+    toy = ToyService(schema=schema, toolkit=settings())
+    async with toy.app.router.lifespan_context(toy.app), toy.client() as http:
+        scene = Scene(toy, http)  # not ``set_up``: there is no ``POST`` of a book to make one
+        tenant = await http.post("/libraries", json=TENANT_BODY, headers=scene.headers(ADA))
+        scene.tenant, scene.tenant_iri = tenant.headers["location"], tenant.json()["id"]
+        kit = toy.kit
+        iri = str(kit.iris.mint_aggregate(scene.tenant_iri, "book", "books"))
+        body = {"id": iri, **DUNE_BODY, "workflow_status": "review:draft"}
+        async with kit.session(scene.tenant_iri, ADA) as session:
+            version = await session.add_graph(
+                iri, kit.documents.expand(body, kit.view.get_class("Book"))
+            )
+        answer = await post(scene, MOVE, id=iri, v=version, to="in_review")
+        assert "errors" not in answer, answer
+        stored = (await rest(scene, "books", iri)).json()
+        assert stored["workflow_status"] == "review:in_review", "REST reads the new state"
 
 
 DELETE_AUTHOR = "mutation($id: ID!, $v: String!) { deleteAuthor(id: $id, version: $v) { id } }"
