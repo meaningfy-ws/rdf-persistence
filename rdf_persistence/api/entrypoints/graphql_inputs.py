@@ -82,13 +82,28 @@ class Inputs:
         return any(self._client_slots(cls, part=False))
 
     def _client_slots(
-        self, cls: ClassDefinition, *, part: bool
+        self, cls: ClassDefinition, *, part: bool, above: frozenset[str] = frozenset()
     ) -> Iterator[tuple[str, SlotDefinition]]:
-        """The field and slot of each value a client writes on ``cls``."""
+        """The field and slot of each value a client writes on ``cls``, a part of those ``above``."""
         for field, slot in slot_fields(self._view, cls, aggregate=not part).items():
             written = is_client_written(slot) and not is_bookkeeping(slot)
-            if written and (part or not slot.identifier):
+            if written and (part or not slot.identifier) and self._has_value(slot, above):
                 yield field, slot
+
+    def _has_value(self, slot: SlotDefinition, above: frozenset[str]) -> bool:
+        """Whether a client has a value for ``slot``: not when every part it may hold is empty."""
+        view = self._view
+        if slot.range not in view.all_classes() or not is_held(view, slot):
+            return True
+        kinds = held_members(view, slot) or [str(slot.range)]
+        return any(self._part_has_fields(kind, above) for kind in kinds)
+
+    def _part_has_fields(self, name: str, above: frozenset[str] = frozenset()) -> bool:
+        """``has_fields`` for a part; one that holds its own class has that to send."""
+        if name in above:
+            return True
+        cls = self._view.get_class(name)
+        return any(self._client_slots(cls, part=True, above=above | {name}))
 
     def _object(self, cls: ClassDefinition, suffix: str, *, part: bool) -> GraphQLInputObjectType:
         name = f"{type_name(cls)}{suffix}"
@@ -133,7 +148,7 @@ class Inputs:
         return GraphQLList(GraphQLNonNull(of)) if slot.multivalued else of
 
     def _one_of(self, cls: ClassDefinition, members: list[str]) -> GraphQLInputObjectType:
-        """``<Range>OneOf``: one field per member, whose ``out_name`` is the member's ``type``."""
+        """``<Range>OneOf``: one field per member with a slot to send, whose ``out_name`` is the member's ``type``."""
         name, owner = f"{type_name(cls)}OneOf", f"the choice of {owner_of(cls)}"
         if (name, owner) in self._made:
             return self._made[name, owner]
@@ -143,7 +158,7 @@ class Inputs:
         )
         self._made[name, owner] = made
         names = Names()
-        for member in members:
+        for member in filter(self._part_has_fields, members):
             kind = self._view.get_class(member)
             shown = type_name(kind)
             field = names.claim(shown[:1].lower() + shown[1:], owner_of(kind))

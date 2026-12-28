@@ -19,8 +19,10 @@ from tests.unit.api.graphql_writes import (
     version_of,
 )
 from tests.unit.api.subclass_issue import store
+from tests.unit.api.transition_scene import unread_after_write
 
 APPLIED = "An applied mutation is answered as applied"
+WRITES = "GraphQL writes aggregates as the HTTP API does"
 pytestmark = pytest.mark.spec("rp-graphql-surface", APPLIED)
 FAILED = "the mutation is applied, but its answer failed: read the rest"
 
@@ -188,3 +190,34 @@ async def test_a_failed_answer_beside_one_too_large_is_applied_too(
             (field,) = error["path"]
             left = error["extensions"]["applied"]
             assert answer["data"][field] == {"id": left["id"], "label": None}
+
+
+@pytest.mark.spec("rp-graphql-surface", WRITES, "a move whose answer cannot be read")
+@pytest.mark.parametrize(
+    "error", [RuntimeError("secret"), NotFound("secret")], ids=lambda e: type(e).__name__
+)
+async def test_a_stored_move_whose_read_fails_is_answered_as_applied(error: Exception) -> None:
+    async with library() as scene:
+        before = scene.book_etag.strip('"')
+        async with unread_after_write(scene, error):
+            answer = await post(
+                scene,
+                "mutation($i: ID!, $v: String!) {"
+                ' moveBook(id: $i, version: $v, to: "in_review")'
+                " { __typename id version workflow_status } }",
+                i=scene.book_iri,
+                v=before,
+            )
+        assert answer["data"]["moveBook"] is not None, f"null says refused: {answer}"
+        version = await version_of(scene, "books", scene.book_iri)
+        assert version != before, "the move is stored"
+        assert answer["data"]["moveBook"] == {
+            "__typename": "Book",
+            "id": scene.book_iri,
+            "version": version,
+            "workflow_status": None,
+        }
+        assert applied_of(answer, "moveBook") == {"id": scene.book_iri, "version": version}
+        assert "secret" not in str(answer), "never its text"
+        now = (await rest(scene, "books", scene.book_iri)).json()
+        assert now["workflow_status"] == "review:in_review", "REST shows the new state"

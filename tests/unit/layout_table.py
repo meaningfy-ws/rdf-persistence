@@ -404,6 +404,8 @@ LAYOUT: tuple[Move, ...] = (
             "sparql_routes",  # gated-sparql-graphql D-5
             "surface_reads",  # gated-sparql-graphql D-8
             "surface_writes",  # graphql-read-write D-7
+            "surface_files",  # graphql-rest-coverage D-6
+            "exceptions",  # graphql-rest-coverage D-44
             "graphql_answers",  # graphql-applied-answer PD-1
             "graphql_bounds",  # gated-sparql-graphql D-24
             "graphql_names",  # graphql-read-write D-1
@@ -414,6 +416,7 @@ LAYOUT: tuple[Move, ...] = (
             "graphql_subscription",  # graphql-read-write D-12
             "graphql_schema",  # gated-sparql-graphql D-7
             "graphql_calls",  # gated-sparql-graphql D-8
+            "graphql_scope",  # graphql-rest-coverage D-1
             "graphql_messages",  # graphql-read-write D-13
             "graphql_sse",  # graphql-read-write D-14
             "graphql_routes",  # gated-sparql-graphql D-9

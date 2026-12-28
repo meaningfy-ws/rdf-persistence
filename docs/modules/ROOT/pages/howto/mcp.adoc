@@ -1,7 +1,7 @@
 = Let a user's assistant use your service over MCP
 :description: Serve your schema over the Model Context Protocol with install_mcp: the extra, the settings, the verifier for the MCP audience, the agent's ceiling, the install call, the identity provider's part, the read, write and delete tools, prompt injection and the audit.
 :page-quadrant: how-to
-:page-checked: 2026-12-27
+:page-checked: 2026-12-28
 
 _How do I let a user's assistant use my service over MCP?_
 
@@ -267,6 +267,11 @@ it, so `move_aggregate` accepts it. A class whose move you declined in `install_
 |===
 
 An aggregate or tenant the user may not see is not found (`not-found`), whatever the ceiling.
+
+*A stored move whose answer fails.* If `move_aggregate` stores the move and the read after it fails,
+the tool error carries the problem of that read, its `detail` opened with
+`the move is stored, but the read after it failed`, and a member `applied` that holds the `id` and
+the new `version`. Do not send the move again: read the aggregate.
 
 [#delete-tool]
 == 10. The delete tool

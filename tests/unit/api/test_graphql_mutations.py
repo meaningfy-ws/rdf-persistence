@@ -1,12 +1,17 @@
 """The GraphQL mutations over the shared writes (graphql-read-write D-9)."""
 
+from pathlib import Path
 from typing import Any
 
 import pytest
 
+from rdf_persistence.api.entrypoints.graphql_schema import build_schema
 from rdf_persistence.core.domain.exceptions import StoreUnavailable
-from tests.toy_service import ADA, DUNE_BODY
+from tests.scene import Scene
+from tests.toy_service import ADA, DUNE_BODY, TENANT_BODY, ToyService
+from tests.unit.api.cascade_shelves import Shelves, same
 from tests.unit.api.graphql_writes import (
+    SERVICE_BOOK,
     FailingStore,
     library,
     made,
@@ -14,9 +19,11 @@ from tests.unit.api.graphql_writes import (
     problems,
     rest,
     same_problem,
+    settings,
     version_of,
 )
 from tests.unit.api.subclass_issue import store
+from tests.unit.api.transition_scene import SPECIAL_ISSUE_TAG, library_with
 
 WRITES = "GraphQL writes aggregates as the HTTP API does"
 REFUSALS = "A refused mutation carries the HTTP API's problem"
@@ -179,6 +186,33 @@ async def test_a_sub_class_is_created_and_updated_with_its_own_fields() -> None:
         }
 
 
+@pytest.mark.spec("rp-graphql-surface", WRITES, "a write is the HTTP API's write")
+async def test_a_class_below_two_served_classes_is_written_through_the_one_a_read_names(
+    tmp_path: Path,
+) -> None:
+    """``SpecialIssue`` is a ``Magazine``, the first by name; ``Pamphlet``, a mixin, is its nearest."""
+    below_two = f"    mixins: [Pamphlet]\n{SPECIAL_ISSUE_TAG}"
+    schema = library_with(tmp_path, (SPECIAL_ISSUE_TAG, below_two))
+    async with library(toy_args={"schema": schema}) as scene:
+        created = await post(
+            scene,
+            'mutation { createSpecialIssue(input: {label: "n", theme: "Trees"}) { id version } }',
+        )
+        assert "errors" not in created, created
+        issue = created["data"]["createSpecialIssue"]
+        assert "/magazines/" in issue["id"], "created at the path of the class a read names"
+        updated = await post(
+            scene,
+            "mutation($id: ID!, $v: String!) {"
+            ' updateSpecialIssue(id: $id, version: $v, set: {label: "l"}) { id theme } }',
+            id=issue["id"],
+            v=issue["version"],
+        )
+        expected = {"updateSpecialIssue": {"id": issue["id"], "theme": "Trees"}}
+        assert updated == {"data": expected}, "updated through the same class"
+        assert (await rest(scene, "magazines", issue["id"])).json()["label"] == "l", "one path"
+
+
 async def test_a_compact_iri_updates(monkeypatch: pytest.MonkeyPatch) -> None:
     async with library() as scene:
         documents = scene.service.kit.documents
@@ -253,6 +287,27 @@ async def test_a_move_rest_refuses_is_refused_with_its_problem(moves: list[str])
         same_problem(answer, refused)
 
 
+@pytest.mark.spec("rp-graphql-surface", WRITES, "a class the service writes itself")
+async def test_a_class_the_service_writes_is_moved(tmp_path: Path) -> None:
+    schema = library_with(tmp_path, SERVICE_BOOK)
+    toy = ToyService(schema=schema, toolkit=settings())
+    async with toy.app.router.lifespan_context(toy.app), toy.client() as http:
+        scene = Scene(toy, http)  # not ``set_up``: there is no ``POST`` of a book to make one
+        tenant = await http.post("/libraries", json=TENANT_BODY, headers=scene.headers(ADA))
+        scene.tenant, scene.tenant_iri = tenant.headers["location"], tenant.json()["id"]
+        kit = toy.kit
+        iri = str(kit.iris.mint_aggregate(scene.tenant_iri, "book", "books"))
+        body = {"id": iri, **DUNE_BODY, "workflow_status": "review:draft"}
+        async with kit.session(scene.tenant_iri, ADA) as session:
+            version = await session.add_graph(
+                iri, kit.documents.expand(body, kit.view.get_class("Book"))
+            )
+        answer = await post(scene, MOVE, id=iri, v=version, to="in_review")
+        assert "errors" not in answer, answer
+        stored = (await rest(scene, "books", iri)).json()
+        assert stored["workflow_status"] == "review:in_review", "REST reads the new state"
+
+
 DELETE_AUTHOR = "mutation($id: ID!, $v: String!) { deleteAuthor(id: $id, version: $v) { id } }"
 
 
@@ -279,3 +334,58 @@ async def test_a_delete_of_what_is_referred_to_names_the_referrers_as_rest_does(
         assert answer["data"] == {"deleteAuthor": None}, answer
         same_problem(answer, refused)
         assert answer["errors"][0]["extensions"]["problem"]["referrers"], "they are named"
+
+
+CASCADES = "GraphQL deletes a collection with its members"
+DELETE_SHELF = (
+    "mutation($id: ID!, $v: String!, $c: Boolean) {"
+    " deleteShelf(id: $id, version: $v, cascade: $c) { id } }"
+)
+
+
+@pytest.mark.spec("rp-graphql-surface", CASCADES, "a shelf deleted with its books")
+@pytest.mark.parametrize(
+    ("cascade", "books_left"), [(True, 0), (False, 2), (None, 2)], ids=["with", "without", "null"]
+)
+async def test_a_shelf_is_deleted_with_its_books_only_on_request(
+    cascade: bool | None, books_left: int
+) -> None:
+    async with library() as scene:
+        shelves = Shelves(scene)
+        books = [await shelves.book(), await shelves.book()]
+        shelf = await shelves.shelf(*books)
+        version = await version_of(scene, "shelves", shelf)
+        answer = await post(scene, DELETE_SHELF, id=shelf, v=version, c=cascade)
+        assert answer == {"data": {"deleteShelf": {"id": shelf}}}
+        assert await shelves.stored(shelf) == {}, "the shelf is gone"
+        assert len(await shelves.stored(*books)) == books_left, "the books"
+
+
+@pytest.mark.spec("rp-graphql-surface", CASCADES, "a member the caller may not delete")
+async def test_a_member_the_caller_may_not_delete_refuses_the_cascade_as_rest_does() -> None:
+    async with library() as scene:
+        shelves = Shelves(scene)
+        first, second = await shelves.book(), await shelves.book()
+        shelf = await shelves.shelf(first, second)
+        await shelves.grant_delete("bob", shelf, first)
+        before = await shelves.stored(shelf, first, second)
+        version = await version_of(scene, "shelves", shelf)
+        answer = await post(
+            scene, DELETE_SHELF, headers=scene.headers("bob"), id=shelf, v=version, c=True
+        )
+        refused = await shelves.cascade(shelf, who="bob")
+        assert answer["data"] == {"deleteShelf": None}, answer
+        same_problem(answer, refused)
+        same(before, await shelves.stored(shelf, first, second), "the refused cascade")
+
+
+@pytest.mark.spec("rp-graphql-surface", CASCADES)
+@pytest.mark.parametrize(
+    ("field", "takes_it"),
+    [("deleteShelf", True), ("deleteBook", False)],
+    ids=["a collection", "no collection"],
+)
+def test_only_the_delete_of_a_collection_takes_cascade(field: str, takes_it: bool) -> None:
+    mutation = build_schema(ToyService(toolkit=settings()).kit).mutation_type
+    assert mutation is not None, "writes are on"
+    assert ("cascade" in mutation.fields[field].args) is takes_it, field

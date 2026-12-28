@@ -5,7 +5,7 @@ a write answers, and has a concrete class below it, is an interface too, which e
 of its family implements. Imports ``graphql``, so it is imported only when GraphQL is on.
 """
 
-from collections.abc import Iterable
+from collections.abc import Awaitable, Iterable
 from typing import Any
 
 from graphql import (
@@ -18,6 +18,7 @@ from graphql import (
     GraphQLNonNull,
     GraphQLObjectType,
     GraphQLOutputType,
+    GraphQLResolveInfo,
     GraphQLScalarType,
     GraphQLString,
 )
@@ -26,8 +27,12 @@ from linkml_runtime.utils.schemaview import SchemaView
 from rdflib import XSD
 
 from rdf_persistence.api.entrypoints.graphql_names import (
+    ALLOWED_ACTIONS,
     CLASS_KEY,
+    CONTENT_KEY,
+    CONTENT_URL,
     FOLLOWS,
+    HELD_ROLES,
     ID,
     JSON_KEY,
     TYPE_KEY,
@@ -38,14 +43,16 @@ from rdf_persistence.api.entrypoints.graphql_names import (
     slot_fields,
     type_name,
 )
+from rdf_persistence.api.entrypoints.route_checks import FILES
 from rdf_persistence.schema.services.schema_annotations import json_name
 from rdf_persistence.schema.services.schema_families import concrete_members, family
+from rdf_persistence.schema.services.schema_roots import is_stored_file
 from rdf_persistence.schema.services.schema_slots import (
     datatype_of,
     holds_owned_part,
     is_lang_range,
 )
-from rdf_persistence.schema.services.specificity import most_specific
+from rdf_persistence.schema.services.specificity import family_root, most_specific
 
 # A language string is served as a value object, ``@value`` and ``@language``, which are no
 # GraphQL names: a scalar carries it as it stands.
@@ -86,10 +93,20 @@ def _fits(kind: Any, of: Any) -> bool:
     return kind is of or of in getattr(kind, "interfaces", ())
 
 
+Declined = tuple[frozenset[str], frozenset[str]]  # the route families, the file classes
+NOTHING_DECLINED: Declined = (frozenset(), frozenset())
+
+
 class Types:
     """The types of the classes of one schema, and the names its types take."""
 
-    def __init__(self, view: SchemaView, served: Iterable[ClassDefinition]) -> None:
+    def __init__(
+        self,
+        view: SchemaView,
+        served: Iterable[ClassDefinition],
+        declined: Declined = NOTHING_DECLINED,
+    ) -> None:
+        self.declined = declined  # what REST does not mount (graphql-rest-coverage D-1)
         self._view = view
         self._served = {str(cls.name): cls for cls in served}
         self._aggregates = {m for name in self._served for m in concrete_members(view, name)}
@@ -101,6 +118,7 @@ class Types:
             {
                 ID: GraphQLField(GraphQLNonNull(GraphQLID)),
                 VERSION: GraphQLField(GraphQLString),
+                **_rights(),
             },
             resolve_type=lambda value, *_: self._objects[value[CLASS_KEY]].name,
         )
@@ -189,10 +207,22 @@ class Types:
             if aggregate:
                 fields[ID] = _field(GraphQLNonNull(GraphQLID), ID)
                 fields[VERSION] = _field(GraphQLNonNull(GraphQLString), VERSION_KEY)
+                fields.update(_rights())
+                fields.update(self._content(name))
             cls = self._view.get_class(name)
             for field, slot in slot_fields(self._view, cls, aggregate=aggregate).items():
                 fields[field] = self._slot_field(slot)
             pending.extend(found for found in self._fields if found not in pending)
+
+    def _content(self, name: str) -> dict[str, GraphQLField]:
+        """The address of the content of the class ``name``, when REST mounts its file routes (D-6)."""
+        families, classes = self.declined
+        root = family_root(self._view, name)  # the class whose routes serve it
+        if root is None or FILES in families or root.name in classes:
+            return {}
+        if not is_stored_file(self._view, root):
+            return {}
+        return {CONTENT_URL: GraphQLField(GraphQLNonNull(GraphQLString), resolve=_content_url)}
 
     def _slot_field(self, slot: SlotDefinition) -> GraphQLField:
         view, range_ = self._view, str(slot.range)
@@ -210,6 +240,28 @@ class Types:
             # A hidden reference answers null for its own item, never for the whole list.
             kind = GraphQLList(of if followed and not owned else GraphQLNonNull(of))
         return _field(kind, json_name(slot), followed)
+
+
+def _rights() -> dict[str, GraphQLField]:
+    """What the caller may do on an aggregate, nullable: a refusal of the budget leaves the rest (D-5)."""
+    names = GraphQLList(GraphQLNonNull(GraphQLString))
+    return {field: GraphQLField(names, resolve=_held) for field in (ALLOWED_ACTIONS, HELD_ROLES)}
+
+
+def _held(found: dict[str, Any], info: GraphQLResolveInfo[Any]) -> Awaitable[list[str]] | None:
+    """The rights the request's scope answers; a dry run has no scope and may await nothing."""
+    return None if info.context is None else _held_by(info.context, found, info.field_name)
+
+
+async def _held_by(scope: Any, found: dict[str, Any], field: str) -> list[str]:
+    held: dict[str, list[str]] = await scope.held(found)
+    return held[field]
+
+
+def _content_url(found: dict[str, Any], info: GraphQLResolveInfo[Any]) -> str:
+    """The address the request's scope builds; in a dry run, which has no scope, the one the mutation left."""
+    url: str = found[CONTENT_KEY] if info.context is None else info.context.content_url(found)
+    return url
 
 
 def _field(of: GraphQLOutputType, key: str, follows: ClassDefinition | None = None) -> GraphQLField:

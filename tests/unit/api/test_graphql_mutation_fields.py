@@ -1,12 +1,15 @@
 """Which mutations a schema has (graphql-read-write D-9)."""
 
+from pathlib import Path
+
 import pytest
 from graphql import print_schema
 
 from rdf_persistence.api.entrypoints.graphql_schema import build_schema
 from tests.toy_service import ToyService
 from tests.unit.api.graphql_attacks import kit_of
-from tests.unit.api.graphql_writes import mutation_fields, settings
+from tests.unit.api.graphql_writes import SERVICE_BOOK, mutation_fields, settings
+from tests.unit.api.transition_scene import library_with
 
 WRITES = "GraphQL writes aggregates as the HTTP API does"
 pytestmark = pytest.mark.spec("rp-graphql-surface", WRITES)
@@ -38,9 +41,21 @@ def test_each_setting_gives_its_own_fields(writes: bool, deletes: bool, verbs: s
 
 
 @pytest.mark.spec("rp-graphql-surface", WRITES, "a class the service writes itself")
-def test_a_class_the_service_writes_has_no_mutation() -> None:
-    fields = mutation_fields(settings())
-    assert not {f for f in fields if f.endswith("Scan")}, "not even a move"
+@pytest.mark.parametrize(
+    ("writes", "found"), [(True, {"moveBook"}), (False, set())], ids=["writes", "deletes only"]
+)
+def test_a_class_the_service_writes_has_its_move_only(
+    tmp_path: Path, writes: bool, found: set[str]
+) -> None:
+    schema = library_with(tmp_path, SERVICE_BOOK)
+    kit = ToyService(schema=schema, toolkit=settings(writes=writes)).kit
+    made_type = build_schema(kit).mutation_type
+    fields = set(made_type.fields) if made_type else set()
+    assert {f for f in fields if f.endswith("Book")} == found, "the one under a workflow"
+    scans = {f for f in fields if f.endswith("Scan")}
+    assert scans == ({"updateScan"} if writes else set()) | {"deleteScan"}, (
+        "a file class under none has no move, and its document's two"
+    )
 
 
 def test_a_class_with_nothing_to_send_has_no_create_and_no_update() -> None:

@@ -11,12 +11,19 @@ from graphql import (
     GraphQLObjectType,
     GraphQLSchema,
     graphql_sync,
+    print_schema,
     validate_schema,
 )
 
 from rdf_persistence.api import ServiceKit
-from rdf_persistence.api.entrypoints.generated.settings.rp_api_settings import ToolkitSettings
+from rdf_persistence.api.entrypoints import graphql_schema
+from rdf_persistence.api.entrypoints.generated.settings.rp_api_settings import (
+    GraphqlSettings,
+    ToolkitSettings,
+)
+from rdf_persistence.api.entrypoints.graphql_mutations import mutation_type
 from rdf_persistence.api.entrypoints.graphql_schema import build_schema
+from rdf_persistence.api.entrypoints.graphql_types import Types
 from rdf_persistence.api.services.documents import Documents
 from rdf_persistence.core.domain.media import JSON
 from rdf_persistence.iris.domain.layout import graph_iri
@@ -78,6 +85,74 @@ def test_query_reads_each_served_class_and_nothing_writes(
     }, "the listing's parameters"
     assert schema.mutation_type is None, "read only"
     assert validate_schema(schema) == [], "a schema graphql-core accepts"
+
+
+NOTHING: tuple[frozenset[str], frozenset[str]] = (frozenset(), frozenset())
+SOME = (frozenset({"comments"}), frozenset({"Scan"}))
+
+
+@pytest.mark.spec(
+    "rp-graphql-surface",
+    "GraphQL reads what hangs on an aggregate",
+    "a family the consumer declined",
+)
+@pytest.mark.parametrize(
+    ("given", "kept"),
+    [
+        ({}, NOTHING),
+        ({"declined": SOME}, SOME),
+    ],
+    ids=["none given", "given"],
+)
+def test_what_the_consumer_declined_reaches_the_builders_of_fields(
+    kit: ServiceKit,
+    monkeypatch: pytest.MonkeyPatch,
+    given: dict,
+    kept: object,
+) -> None:
+    seen: list[Types] = []
+
+    def spy(kit: ServiceKit, types: Types) -> GraphQLObjectType | None:
+        seen.append(types)
+        return mutation_type(kit, types)
+
+    monkeypatch.setattr(graphql_schema, "mutation_type", spy)  # X2
+    build_schema(kit, **given)
+    assert seen[0].declined == kept, "the pair, on the Types the builders receive"
+
+
+def test_a_schema_with_nothing_declined_is_the_default_one(
+    kit: ServiceKit, schema: GraphQLSchema
+) -> None:
+    assert print_schema(build_schema(kit, declined=NOTHING)) == print_schema(schema)
+
+
+@pytest.mark.spec(
+    "rp-graphql-surface",
+    "GraphQL reads what hangs on an aggregate",
+    "a family the consumer declined",
+)
+@pytest.mark.parametrize(
+    ("given", "handed"),
+    [
+        ({}, NOTHING),
+        ({"declined_routes": ["comments"]}, (SOME[0], frozenset())),
+        ({"declined_file_classes": ["Scan"]}, (frozenset(), SOME[1])),
+    ],
+    ids=["nothing", "a family", "a file class"],
+)
+def test_the_router_hands_the_schema_what_the_consumer_declined(
+    monkeypatch: pytest.MonkeyPatch, given: dict, handed: object
+) -> None:
+    seen: list[object] = []
+
+    def spy(kit: ServiceKit, **keywords: object) -> GraphQLSchema:
+        seen.append(keywords.get("declined"))
+        return build_schema(kit)
+
+    monkeypatch.setattr(graphql_schema, "build_schema", spy)  # X2
+    ToyService(toolkit=ToolkitSettings(graphql=GraphqlSettings(enabled=True)), **given)
+    assert seen == [handed], "the pair build_router checked"
 
 
 @pytest.mark.parametrize(
@@ -151,7 +226,8 @@ def test_a_slot_a_member_retypes_is_left_off_the_interface() -> None:
         )
     )
     interface = cast(GraphQLInterfaceType, schema.get_type("ThingInterface"))
-    assert set(interface.fields) == {"id", "version", "kept", "narrowed"}
+    every = {"id", "version", "allowed_actions", "held_roles"}  # what each aggregate has
+    assert set(interface.fields) == {*every, "kept", "narrowed"}
     assert field_type(schema, "Thing", "retyped") == "String", "it stays on the objects"
     assert field_type(schema, "Kind", "retyped") == "Other"
     assert field_type(schema, "Kind", "narrowed") == "Kind", "an object of the interface fits"

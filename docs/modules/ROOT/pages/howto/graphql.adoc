@@ -144,8 +144,10 @@ are taken already:
 * with writes or deletes on, `BookInput`, `BookPatch`, the input of a part (`ChapterInput`), its
 choice (`FormatOneOf`), `RpDeleted` and the mutation names;
 * the shared condition types, `Rp...Condition` and `Rp...PathCondition`, such as `RpTextCondition`;
-* on an aggregate, the fields `id` and `version`: a served slot of yours with the name `version` needs
-an `rp_graphql_name`.
+* on an aggregate, the fields `id`, `version`, `allowed_actions`, `held_roles` and `content_url`. With
+GraphQL on, a slot of a served class whose field would be `version`, `allowed_actions`, `held_roles`
+or `content_url`, on a class with a file or without, stops the start-up: set `rp_graphql_name` on the
+slot, which renames its field.
 
 [#subclasses]
 === Read a subclass's own fields
@@ -161,6 +163,34 @@ interface its own name. Ask for the rest in a fragment on the subclass:
 
 A field that a subclass declares with another type is not on the interface: ask for it in a fragment
 on each class.
+
+[#rights]
+=== Read what you may do
+
+Every aggregate type, and the interface `RpAggregate`, has two lists of names:
+
+* `allowed_actions`: the actions you may take on this aggregate, as the HTTP API's `Allowed-Actions`
+header answers them;
+* `held_roles`: the roles you hold on it, as the `Held-Roles` header answers them, roles you hold as
+an assignee included.
+
+[source,graphql]
+----
+{ bookPage(limit: 2) { items { label allowed_actions held_roles } } }
+----
+
+An aggregate that selects either field, or both, counts once more towards `max_aggregates`
+(<<limits>>). For a caller who holds a role as an assignee, each such aggregate also costs one more
+store read: a page of 50 books costs that caller 54 store reads with these fields, and 4 without. A
+caller with no role by assignment costs 4 either way.
+
+[#declined]
+=== What you declined
+
+A route family or file class that you declined in `install_service`
+(xref:howto/serve.adoc#smallest[The smallest composition root]) has no field: with `files` in
+`declined_routes`, or for a class in `declined_file_classes`, there is no update or delete of its
+document and no `content_url`.
 
 [#pages]
 == 4. Ask for a page: conditions, order and cursor
@@ -287,12 +317,18 @@ From the environment they are `RP_GRAPHQL__ALLOW_WRITES` and `RP_GRAPHQL__ALLOW_
 |`deleteBook`
 |`id`, `version`
 |`allow_deletes`
+
+|`deleteShelf`, for a collection
+|`id`, `version`, `cascade: Boolean`
+|`allow_deletes`
 |===
 
 Each class a client may write over the HTTP API has its own mutations, subclasses included, such as
-`createSpecialIssue`. A class the service writes itself has none. A class with no slot a client
-writes has no `create` and no `update`, as there is nothing to send. A class whose move the service
-declined (`declined_moves`) has no move.
+`createSpecialIssue`. A class with no slot a client writes has no `create` and no `update`, as there
+is nothing to send. A class whose move the service declined (`declined_moves`) has no move.
+
+A class the service writes itself has its move only, when it is under a workflow. A file class, such
+as `Scan`, is one of them, and also has the update and the delete of its document (<<file>>).
 
 Send a mutation as you send a query: the text in `query`, the values in `variables` (<<send>>). In
 the examples, replace each name in capitals. `AUTHOR_IRI` and `BOOK_IRI` are the `id` of an earlier
@@ -373,7 +409,8 @@ out is removed.
 * A reference you may not read is a `null` item, so you cannot send its IRI back. A list you send
 without it removes it, with no refusal: leave the slot out of `set`, or read the IRIs over the HTTP
 API.
-* A slot you may not read keeps its value. Naming it, even with `null`, is refused (403).
+* A slot you may not read keeps its value. Naming it, even with `null`, is refused (403). The update
+of a file's document is stricter (<<file>>).
 * The whole aggregate is checked, so one stored before a model change may be refused for a slot you
 did not name; the problem names that slot.
 * For a class with a write transformer (a hook that changes what is written), a language tag on a
@@ -507,6 +544,81 @@ mutation($id: ID!, $version: String!) { deleteBook(id: $id, version: $version) {
 A delete removes the aggregate and its parts, and nothing it refers to. Where a class refuses
 deletion while something refers to it, the problem is `in-use` and lists the `referrers`, as on the
 HTTP API.
+
+The delete of a collection (xref:howto/reference-collections.adoc[Reference collections]), such as a
+shelf, leaves its members unless you pass `cascade: true`. That deletes the members too, as
+`cascade=members` does on the HTTP API, with the same check of each member: if you may not delete
+one of them, nothing is deleted.
+
+[source,graphql]
+----
+mutation($id: ID!, $version: String!) {
+  deleteShelf(id: $id, version: $version, cascade: true) { id }
+}
+----
+
+.Variables
+[source,json]
+----
+{"id": "SHELF_IRI", "version": "SHELF_VERSION"}
+----
+
+[#file]
+=== A file's document
+
+A file class has no `create`: the bytes of a file are uploaded and downloaded over the HTTP API only
+(xref:howto/files.adoc[Files]). GraphQL changes and deletes the file's document, and gives the
+address of its content in `content_url`:
+
+[source,graphql]
+----
+query($id: ID!) { scan(id: $id) { version label content_url } }
+----
+
+.Variables
+[source,json]
+----
+{"id": "SCAN_IRI"}
+----
+
+The address grants no access by itself: fetch it with your own token, in the `Authorization` header,
+as any request of the HTTP API.
+
+`updateScan` (with `allow_writes`) changes only the slots you name in `set`, and leaves the content
+as it is. The slots the service sets, such as `sha256`, are not in `ScanPatch`:
+
+[source,graphql]
+----
+mutation($id: ID!, $version: String!, $set: ScanPatch!) {
+  updateScan(id: $id, version: $version, set: $set) { version label }
+}
+----
+
+.Variables
+[source,json]
+----
+{"id": "SCAN_IRI", "version": "SCAN_VERSION", "set": {"label": "Dune, rescanned"}}
+----
+
+Two refusals are particular to it:
+
+* If the document has a slot that holds a value you may not read, you cannot change the document at
+all (403), over GraphQL or over the HTTP API.
+* If the document with your change is larger than `max_body_bytes` (1 MiB by default), the update is
+refused with 413, as a `PUT` of it would be.
+
+`deleteScan` (with `allow_deletes`) deletes the document and its content:
+
+[source,graphql]
+----
+mutation($id: ID!, $version: String!) { deleteScan(id: $id, version: $version) { id } }
+----
+
+.Variables
+[source,json]
+----
+{"id": "SCAN_IRI", "version": "SCAN_VERSION"}
+----
 
 [#follow]
 == 6. Follow changes
@@ -737,7 +849,8 @@ The examples on this page have a depth of at most 4. Introspection has its own d
 setting; the standard introspection query is within it.
 
 `max_aggregates` counts each `book(id:)`, each item of a page and each aggregate reached by a
-reference. A reference to an aggregate already read in the request is not counted again. A page is
+reference. A reference to an aggregate already read in the request is not counted again. An
+aggregate that selects `allowed_actions` or `held_roles` counts once more (<<rights>>). A page is
 cut to the reads that are left, and its `limit` shows the number used; a page asked when none is left
 is refused. Each mutation counts as one before it writes, so one with no read left does not run.
 A reference field you do not select reads nothing. The references that sibling fields

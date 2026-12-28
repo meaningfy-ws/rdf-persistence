@@ -1,7 +1,7 @@
 = Generate a typed GraphQL client
 :description: Print the GraphQL schema of a service, generate a TypeScript client from it with GraphQL Code Generator, compile it with tsc and call the service with typed values.
 :page-quadrant: how-to
-:page-checked: 2026-12-27
+:page-checked: 2026-12-28
 
 _How do I call the GraphQL endpoint from TypeScript with typed operations?_
 
@@ -59,6 +59,11 @@ FastAPI `app`). The command imports the module and serves nothing. It exits 0 on
 usage error, and 1 with one line on stderr otherwise, such as
 `rp-graphql-schema: app:app is not a service kit (what install_service returns)`. Without `--out`
 it prints to standard output.
+
+The kit does not record what you declined in `install_service`. If you declined a route family or a
+file class, pass it again, or the printed schema is not the one you serve: `--declined-route <family>`
+for each name of `declined_routes` and `--declined-file-class <class>` for each name of
+`declined_file_classes`.
 
 [#tools]
 == 3. Set up the generator

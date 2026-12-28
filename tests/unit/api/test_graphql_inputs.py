@@ -1,6 +1,7 @@
 """The input types of a document, and the plain JSON body one says (graphql-read-write D-10)."""
 
-from typing import Any
+from types import SimpleNamespace
+from typing import Any, cast
 
 import pytest
 from graphql import (
@@ -16,6 +17,7 @@ from graphql import (
     validate_schema,
 )
 
+from rdf_persistence import service_view
 from rdf_persistence.api import ServiceKit
 from rdf_persistence.api.entrypoints.graphql_inputs import Inputs, body_of
 from rdf_persistence.api.entrypoints.graphql_types import Types
@@ -31,11 +33,13 @@ from tests.fixtures.library.domain.generated.books import (
 from tests.toy_service import ToyService
 from tests.toy_service import body_of as rest_body
 from tests.unit.api.graphql_kit import named_kit
+from tests.unit.api.transition_scene import library_with
 
 pytestmark = pytest.mark.spec(
     "rp-graphql-surface", "A refused mutation carries the HTTP API's problem"
 )
 
+WRITES = "GraphQL writes aggregates as the HTTP API does"
 IRI = "https://example.org/library/thing/1"
 PARTS = ["Chapter", "Note", "MarginNote", "PrintFormat", "DigitalFormat", "Checksum"]
 TITLE = {"@value": "Dune", "@language": "en"}
@@ -274,3 +278,60 @@ def test_a_class_that_has_an_input_s_name_is_refused(taken: str) -> None:
     make = inputs.input_of if taken.endswith("Input") else inputs.patch_of
     with pytest.raises(ValueError, match=f"'{taken}', the name of the class {taken}"):
         make(box)
+
+
+BOOK_PARTS = "    attributes:\n      formats:\n"
+PART = "{range: %s, inlined: true, annotations: {owned: true}}"
+FILLED = "{annotations: {toolkit_filled: true}}"
+# Seal has only a service-written slot, Casing only a Seal, Loop only itself; of the two choices,
+# Cover has one member with a slot to send and Stamp has none.
+SEALED = f"""
+  Seal: {{attributes: {{sealed_at: {FILLED}}}}}
+  Casing: {{attributes: {{inner_seal: {PART % "Seal"}}}}}
+  Loop: {{attributes: {{next_loop: {PART % "Loop"}}}}}
+  Cover: {{abstract: true}}
+  ClothCover: {{is_a: Cover, attributes: {{cloth: {{}}}}}}
+  PlainCover: {{is_a: Cover, attributes: {{covered_at: {FILLED}}}}}
+  Stamp: {{abstract: true}}
+  InkStamp: {{is_a: Stamp, attributes: {{inked_at: {FILLED}}}}}
+  WaxStamp: {{is_a: Stamp, attributes: {{waxed_at: {FILLED}}}}}
+"""
+HELD = {"seal": "Seal", "casing": "Casing", "loop": "Loop", "cover": "Cover", "stamp": "Stamp"}
+
+
+@pytest.fixture(scope="module")
+def sealed(toy: ToyService, tmp_path_factory: pytest.TempPathFactory) -> ServiceKit:
+    """A stand-in kit of the toy library whose books also hold the parts of ``SEALED``.
+
+    No app is started on it: that needs generated write forms the added classes do not have.
+    """
+    slots = "".join(f"      {slot}: {PART % kind}\n" for slot, kind in HELD.items())
+    schema = library_with(
+        tmp_path_factory.mktemp("sealed"),
+        (BOOK_PARTS, BOOK_PARTS.replace("      formats", f"{slots}      formats")),
+        ("\nslots:\n", f"{SEALED}\nslots:\n"),
+    )
+    stand_in = SimpleNamespace(view=service_view(schema), documents=toy.kit.documents)
+    return cast(ServiceKit, stand_in)
+
+
+@pytest.mark.spec("rp-graphql-surface", WRITES, "a write is the HTTP API's write")
+@pytest.mark.parametrize("form", ["input_of", "patch_of"])
+def test_a_slot_whose_part_has_nothing_to_send_is_left_out(
+    toy: ToyService, sealed: ServiceKit, form: str
+) -> None:
+    made, plain = (
+        getattr(inputs_of(kit), form)(kit.view.get_class("Book")) for kit in (sealed, toy.kit)
+    )
+    assert coerced(made, None) is None, "graphql-core finds nothing wrong in the schema"
+    assert keys(made) == keys(plain) | {"loop", "cover"}, "only the empty parts are left out"
+    assert set(reached(made)["CoverOneOf"].fields) == {"clothCover"}, "and the empty member"
+
+
+@pytest.mark.spec("rp-graphql-surface", WRITES, "a write is the HTTP API's write")
+@pytest.mark.parametrize(("name", "sends"), [("Casing", False), ("Loop", True)])
+def test_a_class_that_holds_only_empty_parts_has_nothing_to_send(
+    sealed: ServiceKit, name: str, sends: bool
+) -> None:
+    found = inputs_of(sealed).has_fields(sealed.view.get_class(name))
+    assert found is sends, "a part of its own class is something to send"

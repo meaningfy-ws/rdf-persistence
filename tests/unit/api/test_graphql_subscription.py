@@ -68,7 +68,8 @@ def schema(kit: ServiceKit) -> GraphQLSchema:
         "  changed: [RpChange!]!\n}",
         "type RpChange {\n  id: ID!\n  class_name: String\n  version: String\n"
         "  aggregate: RpAggregate\n}",
-        "interface RpAggregate {\n  id: ID!\n  version: String\n}",
+        "interface RpAggregate {\n  id: ID!\n  version: String\n  allowed_actions: [String!]\n"
+        "  held_roles: [String!]\n}",
     ],
     ids=lambda printed: printed.split()[1],
 )

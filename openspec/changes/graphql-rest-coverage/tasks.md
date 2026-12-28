@@ -144,7 +144,7 @@ keeps the stages not yet built open to a client named later (OQ-3).
 
 ## 1. Stage 1: aggregates complete. Releases everything REST allows on one document, bytes aside
 
-- [ ] 1.1 **Re-ground and measure (lead)** · A-1 · A-2 · RISK-5 · RISK-11
+- [x] 1.1 **Re-ground and measure (lead)** · A-1 · A-2 · RISK-5 · RISK-11
   - Steps: 1. Remove the hold on the owner's word (D-17). 2. Index, and run `impact` on the symbols
     of the table above. 3. Read design.md's Context rows again. 4. Confirm that
     `written` and `Mutated.cut` of `E/graphql_answers.py` still answer an applied mutation whose
@@ -152,7 +152,7 @@ keeps the stages not yet built open to a client named later (OQ-3).
     introspection answer on the fixture model.
   - Done when: each row holds or its drift is with the planner; `evidence/figures.md` has the
     figure and the state of A-1 and A-2.
-- [ ] 1.2 **Split the parity world (tester)** · D-16 · DEC-10 · RISK-3
+- [x] 1.2 **Split the parity world (tester)** · D-16 · DEC-10 · RISK-3
   - Files: `tests/parity_world.py`, and new `tests/parity_data.py`, `tests/parity_acts.py`,
     `tests/parity_runner.py`; the two runners. A test task: the file limit is for production files.
   - Steps: 1. Record the collected ids of both runners (`--collect-only -q`). 2. Move the data, the
@@ -163,7 +163,7 @@ keeps the stages not yet built open to a client named later (OQ-3).
   - Keep: every step text, every assertion, both lanes; `make check-integrity` passes.
   - Done when: the collected ids are the same, `uv run pytest tests/feature/test_graphql_parity.py`
     passes, and each of the four modules is under 400 lines.
-- [ ] 1.3 **Give the request scope its own module** · D-1 · small 0
+- [x] 1.3 **Give the request scope its own module** · D-1 · small 0
   - Files: `E/graphql_scope.py` (new), `E/graphql_calls.py`, `E/graphql_messages.py`.
   - Steps: 1. Move `_RequestScope` and `_Found` as `RequestScope`, unchanged. 2. Point the two
     importers and the tests at it. No new test: nothing changes.
@@ -171,7 +171,7 @@ keeps the stages not yet built open to a client named later (OQ-3).
   - Keep: every method's body; `U/test_graphql_calls.py` green with only its imports changed.
   - Done when: `E/graphql_calls.py` holds `_resolve`, `Operation` and `execute` only, and the
     GraphQL unit files pass.
-- [ ] 1.4 **Write a class through the served class a read names** · D-2 · DEC-10 · small 15
+- [x] 1.4 **Write a class through the served class a read names** · D-2 · DEC-10 · small 15
   - Files: `E/graphql_mutations.py` (`_written_classes`).
   - Steps: unit test in `U/test_graphql_mutations.py`, on a patched model with a class below two
     unrelated served classes: its `create` and its `update` go through the same served class, the
@@ -179,14 +179,14 @@ keeps the stages not yet built open to a client named later (OQ-3).
     schema name). Seen red on the create. Then the fix.
   - Reuses: `Documents.served_class`.
   - Done when: it passes and the mutation names of the fixture model are unchanged.
-- [ ] 1.5 **Leave out a part with nothing to send** · D-2 · DEC-10 · small 15
+- [x] 1.5 **Leave out a part with nothing to send** · D-2 · DEC-10 · small 15
   - Files: `E/graphql_inputs.py`.
   - Steps: unit test in `U/test_graphql_inputs.py`, on a patched model whose part class has only
     service-written slots: `validate_schema` finds nothing, and the owner's `Input` and `Patch`
     lack the slot. Seen red as graphql-core's error on an empty input type. Then the guard.
   - Reuses: `_client_slots`, `has_fields`.
   - Done when: it passes.
-- [ ] 1.6 **Answer a stored move as applied** · D-2 · DEC-10 · A-1 · small 40 · after 1.3
+- [x] 1.6 **Answer a stored move as applied** · D-2 · DEC-10 · A-1 · small 40 · after 1.3
   - Files: `E/surface_writes.py` (`move_aggregate`, `AppliedUnread`), `E/graphql_scope.py`
     (`write`), `E/mcp_calls.py` (`is_toolkit_error`, `tool_error`).
   - Steps: unit tests in `U/test_graphql_applied.py` and `U/test_mcp_writes.py`: a session
@@ -207,7 +207,7 @@ keeps the stages not yet built open to a client named later (OQ-3).
     untouched, its own read after the move included (RISK-15).
   - Done when: those pass, and `E/graphql_answers.py` is unchanged: the applied answer goes
     through A-1's code, not a second form.
-- [ ] 1.7 **Move a class the service writes** · D-3 · DEC-9 · small 25 · after 1.4
+- [x] 1.7 **Move a class the service writes** · D-3 · DEC-9 · small 25 · after 1.4
   - Files: `E/graphql_mutations.py`.
   - Steps: unit tests in `U/test_graphql_mutation_fields.py` (the scenario at line 40, changed)
     and `U/test_graphql_mutations.py`, on the fixture patched so that `Book` is written by the
@@ -217,7 +217,7 @@ keeps the stages not yet built open to a client named later (OQ-3).
   - Reuses: `move_aggregate`, unchanged; `is_service_written`.
   - Keep: the mutations of every class a client writes.
   - Done when: those pass.
-- [ ] 1.8 **Delete a collection with its members** · D-4 · INV-3 · small 35
+- [x] 1.8 **Delete a collection with its members** · D-4 · INV-3 · small 35
   - Files: `E/surface_writes.py` (`delete_aggregate`), `E/graphql_mutations.py`.
   - Steps: unit tests in `U/test_graphql_mutations.py`: `deleteShelf(cascade: true)` removes the
     shelf and its books; without the right to delete one book nothing is removed and the problem
@@ -227,7 +227,7 @@ keeps the stages not yet built open to a client named later (OQ-3).
     `U/cascade_shelves.py` for the data.
   - Keep: MCP's delete (`U/test_mcp_deletes.py` untouched and green).
   - Done when: those pass.
-- [ ] 1.9 **Answer what the caller may do** · D-5 · INV-5 · RISK-13 · small 50 · after 1.3
+- [x] 1.9 **Answer what the caller may do** · D-5 · INV-5 · RISK-13 · small 50 · after 1.3
   - Files: `E/graphql_types.py`, `E/graphql_scope.py` (`held`, `write`), `E/graphql_names.py`
     (`_AGGREGATE_FIELDS`).
   - Steps: unit tests in `U/test_graphql_calls.py`: a book answers the `allowed_actions` and
@@ -245,7 +245,7 @@ keeps the stages not yet built open to a client named later (OQ-3).
   - Done when: those pass, and the changelog entry of the stage carries the upgrade note for the
     three short names, as the owner chose (OQ-4): which slot names stop the start-up with GraphQL
     on, and that `rp_graphql_name` renames the field.
-- [ ] 1.10 **Hand the schema what the consumer declined** · D-1 · small 15
+- [x] 1.10 **Hand the schema what the consumer declined** · D-1 · small 15
   - Files: `E/graphql_schema.py` (`build_schema`), `E/graphql_types.py` (`Types.declined`).
   - Steps: unit tests in `U/test_graphql_schema.py`: `build_schema(kit, declined=…)` leaves the
     pair on the `Types` it builds, where `mutation_type(kit, types)` reads it, and with none
@@ -255,7 +255,7 @@ keeps the stages not yet built open to a client named later (OQ-3).
   - Reuses: `Types`, which every builder of a field already receives.
   - Keep: `E/kit.py` untouched; the signature of `mutation_type`.
   - Done when: those pass.
-- [ ] 1.11 **Hand the pair over from the router and from the dump** · D-1 · small 30 · after 1.10
+- [x] 1.11 **Hand the pair over from the router and from the dump** · D-1 · small 30 · after 1.10
   - Files: `E/graphql_routes.py` (`add_graphql_route`), `E/route_assembly.py` (the one line that
     calls it, and its docstring's line 3), `E/graphql_dump.py`.
   - Steps: unit tests in `U/test_graphql_schema.py`: a router built with `comments` declined
@@ -273,7 +273,7 @@ keeps the stages not yet built open to a client named later (OQ-3).
   - Keep: `E/route_assembly.py` at 304 lines; `build_router`'s parameters; no import cycle
     (`make lint` runs the import contracts).
   - Done when: those pass.
-- [ ] 1.12 **Change and delete a file's document** · D-6 · INV-4 · RISK-12 · small 70 · after 1.7, 1.10
+- [x] 1.12 **Change and delete a file's document** · D-6 · INV-4 · RISK-12 · small 70 · after 1.7, 1.10
   - Files: `E/surface_files.py` (new), `E/graphql_mutations.py`.
   - Steps: unit tests in `U/test_graphql_files.py` (new): `updateScan` changes the title and keeps
     the bytes and the six values the service set; `set` with a `null` removes a slot; the patch
@@ -289,7 +289,7 @@ keeps the stages not yet built open to a client named later (OQ-3).
     (`rdf_persistence/api/services/multipart_upload.py:19`); `documents.render` as JSON;
     `_served_class`.
   - Done when: those pass.
-- [ ] 1.13 **Give the address of a file's content** · D-6 · INV-6 · small 30 · after 1.9, 1.12
+- [x] 1.13 **Give the address of a file's content** · D-6 · INV-6 · small 30 · after 1.9, 1.12
   - Files: `E/graphql_types.py`, `E/graphql_scope.py`, `E/graphql_messages.py` (the tenant
     handed to a message's scope).
   - Steps: unit tests in `U/test_graphql_files.py`: `content_url` of a scan is the address REST
@@ -301,7 +301,7 @@ keeps the stages not yet built open to a client named later (OQ-3).
     (`E/kit_parts.py:90-93`); the path REST's file routes are mounted at (`add_file_routes`);
     `RequestScope`'s `tenant` argument, which a request already passes.
   - Done when: those pass.
-- [ ] 1.14 **Attack stage 1; parity rows (tester)** · D-16 · INV-3 · INV-5 · after 1.4 to 1.13
+- [x] 1.14 **Attack stage 1; parity rows (tester)** · D-16 · INV-3 · INV-5 · after 1.4 to 1.13
   - Files: `tests/feature/graphql_parity.feature`, `tests/parity_aggregates.py` (new),
     `tests/parity_world.py` (`STEP_MODULES`).
   - Steps: rows, each over both surfaces: a move of a service-written class, on a patched library
@@ -314,7 +314,7 @@ keeps the stages not yet built open to a client named later (OQ-3).
   - Reuses: `Parity.both`, `tests/parity_writes.py`.
   - Done when: every row passes in memory; the lead runs them on the container at the close; a
     counterexample is a fix task.
-- [ ] 1.15 **Pages of stage 1** · D-1 · D-3 to D-6 · small 0
+- [x] 1.15 **Pages of stage 1** · D-1 · D-3 to D-6 · small 0
   - Files: `D/howto/graphql.adoc`, `D/architecture/api.adoc`, `D/howto/graphql-client.adoc`.
   - Steps: the page says what a file class, a collection and a service-written class get, the two
     fields and their cost, that a declined family has no field, and that bytes stay on REST. The

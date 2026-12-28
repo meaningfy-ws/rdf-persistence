@@ -8,6 +8,7 @@ from pathlib import Path
 from rdflib import Dataset, Graph
 
 from rdf_persistence.iris.services.generated.rp_iris_services import IriPolicy
+from rdf_persistence.testkit import FakeStore
 from tests.scene import Scene
 from tests.toy import REVIEW_WORKFLOW, TOY_SCHEMA
 from tests.toy_service import ToyService
@@ -99,6 +100,27 @@ async def move(scene: Scene, who: str, body: dict | str, etag: str | None, url: 
             target, content=body, headers={**headers, "Content-Type": "text/plain"}
         )
     return await scene.http.post(target, json=body, headers=headers)
+
+
+@asynccontextmanager
+async def unread_after_write(scene: Scene, error: Exception) -> AsyncIterator[None]:
+    """In the block, the first read of the scene's book after the next stored update raises ``error``.
+
+    The relay is paused, or its own mark could be that update.
+    """
+    store = scene.service.store
+    assert isinstance(store, FakeStore)
+
+    async def fail() -> None:
+        raise error
+
+    async def arm() -> None:
+        store.after_update = None
+        store.after_read(scene.book_iri, fail)
+
+    async with scene.service.kit.relay.paused():
+        store.after_update = arm
+        yield
 
 
 async def moved_issue(scene: Scene, state: str) -> tuple[int, dict]:

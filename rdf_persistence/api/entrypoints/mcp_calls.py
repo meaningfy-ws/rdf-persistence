@@ -7,15 +7,17 @@ route, then reads through a session checked for the caller, never through ``kit.
 """
 
 import json
+import logging
 from collections.abc import Mapping
 from functools import partial
-from typing import cast
+from typing import Any, cast
 
 from mcp.types import CallToolResult, TextContent
 from pydantic import ValidationError
 
 from rdf_persistence.access.adapters.generated.callers.rp_access_callers import VerifiedCaller
 from rdf_persistence.access.domain.generated.rp_access import Action
+from rdf_persistence.api.entrypoints.exceptions import AppliedUnread
 from rdf_persistence.api.entrypoints.generated.rp_api_entrypoints import (
     AggregatePage,
     AggregateRead,
@@ -37,14 +39,18 @@ from rdf_persistence.api.entrypoints.mcp_catalogue import (
     Call,
     described_classes,
 )
-from rdf_persistence.api.entrypoints.problem_kinds import BAD_QUERY, kind_of
+from rdf_persistence.api.entrypoints.problem_kinds import BAD_QUERY, INTERNAL_ERROR, kind_of
 from rdf_persistence.api.entrypoints.problems import problem_for, problem_of, validation_detail
 from rdf_persistence.api.entrypoints.surface_reads import page_in, read_in
 from rdf_persistence.collaboration.services.referrer_naming import located
+from rdf_persistence.core.adapters.generated.rp_core_adapters import LogContext
+from rdf_persistence.core.adapters.telemetry import error_type, log_extra
 from rdf_persistence.core.domain.exceptions import BadQuery, RuleRefusal
 from rdf_persistence.persistence.services.generated.rp_persistence_services import Page
 from rdf_persistence.persistence.services.list_parameters import CURSOR, FIELDS
 from rdf_persistence.schema.services.schema_families import LIMIT, OFFSET
+
+log = logging.getLogger(__name__)
 
 # What REST's query string carries and ``list_aggregates`` takes from its own arguments or refuses (D-5).
 _NOT_IN_QUERY = frozenset({FIELDS, CURSOR, LIMIT, OFFSET})
@@ -170,27 +176,47 @@ CALLS: Mapping[str, Call] = {
 
 
 def is_toolkit_error(error: Exception) -> bool:
-    """True when ``tool_error`` answers ``error``: a mapped toolkit error or a rule's refusal."""
-    return isinstance(error, RuleRefusal) or kind_of(error) is not None
+    """True when ``tool_error`` answers ``error``: a mapped toolkit error, a rule's refusal or a stored write unread."""
+    return isinstance(error, RuleRefusal | AppliedUnread) or kind_of(error) is not None
 
 
 def tool_error(kit: ServiceKit, error: Exception) -> CallToolResult:
     """The tool error that carries the problem REST answers for ``error`` (D-8).
 
     ``error`` is the arguments' ``ValidationError`` (a ``bad-query``) or one ``is_toolkit_error``
-    admits: the answer, the status and the log record of a 500 are REST's (``problem_of``).
+    admits: the answer, the status and the log record of a 500 are REST's (``problem_of``). An
+    ``AppliedUnread`` carries the problem of the read's error, and says what is stored.
     """
-    base = kit.settings.base
     if isinstance(error, ValidationError):
-        problem = problem_for(base, BAD_QUERY, validation_detail(error))
-    else:
+        problem = problem_for(kit.settings.base, BAD_QUERY, validation_detail(error))
+        return _refused(problem.model_dump(mode="json", exclude_none=True))
+    if not isinstance(error, AppliedUnread):
+        return _refused(_problem_body(kit, error))
+    assert isinstance(error.__cause__, Exception), "it is raised from the read's error"
+    body = _problem_body(kit, error.__cause__)
+    said = "the move is stored, but the read after it failed"
+    body["detail"] = ": ".join(filter(None, (said, body.get("detail"))))
+    body["applied"] = {"id": error.iri, "version": error.version}
+    return _refused(body)
+
+
+def _problem_body(kit: ServiceKit, error: Exception) -> dict[str, Any]:
+    """The problem of ``error`` as JSON; an unexpected error, met only in the read after a move, is a 500, logged here."""
+    if is_toolkit_error(error):
         problem = problem_of(
             error,
-            base=base,
+            base=kit.settings.base,
             locate=partial(located, kit.view, kit.iris),
             refusal_problems=kit.refusal_problems,
         )
-    body = problem.model_dump(mode="json", exclude_none=True)
+    else:
+        context = LogContext(step="mcp-read-after-write", error_type=error_type(error))
+        log.error("internal error answered", exc_info=error, extra=log_extra(context))
+        problem = problem_for(kit.settings.base, INTERNAL_ERROR)
+    return problem.model_dump(mode="json", exclude_none=True)
+
+
+def _refused(body: dict[str, Any]) -> CallToolResult:
     return CallToolResult(
         content=[TextContent(type="text", text=json.dumps(body))],
         structured_content=body,

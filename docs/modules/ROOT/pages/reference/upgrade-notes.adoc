@@ -1,7 +1,7 @@
 = Upgrade notes
 :description: What each toolkit version asks of you beyond regenerating, newest first.
 :page-quadrant: reference
-:page-checked: 2026-12-27
+:page-checked: 2026-12-28
 
 _What must I do beyond regenerating when I upgrade the toolkit?_
 
@@ -15,6 +15,12 @@ changes. From 0.15.0 on, a version with no note needs nothing beyond regeneratin
 
 [#unreleased]
 == Unreleased
+
+*With GraphQL on, three field names of an aggregate are reserved:* `allowed_actions`, `held_roles`
+and `content_url`. A slot of a served aggregate class whose GraphQL name is one of them now stops the
+start-up, and the message names the slot. State another name for its field with the annotation
+`rp_graphql_name` on the slot. The slots of parts, and the names in RDF and in the HTTP API, do not
+change.
 
 [#v0-43-0]
 == 0.43.0

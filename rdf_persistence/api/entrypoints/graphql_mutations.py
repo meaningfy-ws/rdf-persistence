@@ -10,8 +10,10 @@ from typing import Any
 
 from graphql import (
     GraphQLArgument,
+    GraphQLBoolean,
     GraphQLField,
     GraphQLID,
+    GraphQLInputObjectType,
     GraphQLInputType,
     GraphQLNonNull,
     GraphQLObjectType,
@@ -23,8 +25,10 @@ from linkml_runtime.linkml_model.meta import ClassDefinition
 from rdf_persistence.access.adapters.generated.callers.rp_access_callers import VerifiedCaller
 from rdf_persistence.api.entrypoints.graphql_inputs import Inputs, body_of
 from rdf_persistence.api.entrypoints.graphql_names import ID, TYPE_KEY, VERSION, type_name
-from rdf_persistence.api.entrypoints.graphql_types import Types
+from rdf_persistence.api.entrypoints.graphql_types import Declined, Types
 from rdf_persistence.api.entrypoints.kit import ServiceKit
+from rdf_persistence.api.entrypoints.route_checks import FILES
+from rdf_persistence.api.entrypoints.surface_files import change_file_document, remove_file
 from rdf_persistence.api.entrypoints.surface_writes import (
     Written,
     create_aggregate,
@@ -32,8 +36,14 @@ from rdf_persistence.api.entrypoints.surface_writes import (
     move_aggregate,
     update_aggregate,
 )
+from rdf_persistence.api.services.multipart_upload import SERVICE_SLOTS
+from rdf_persistence.reference_collections.services.collection_shape import collection_classes
 from rdf_persistence.schema.services.schema_families import concrete_members
-from rdf_persistence.schema.services.schema_roots import is_service_written, stored_file_class
+from rdf_persistence.schema.services.schema_roots import (
+    is_service_written,
+    is_stored_file,
+    stored_file_class,
+)
 
 # The key of a field's ``extensions`` that holds its write.
 WRITE = "write"
@@ -44,11 +54,14 @@ Write = Callable[[ServiceKit, VerifiedCaller, str, dict[str, Any]], Awaitable[Wr
 
 
 def mutation_type(kit: ServiceKit, types: Types) -> GraphQLObjectType | None:
-    """The mutations the settings switch on, for each class a client writes; none: no type."""
+    """The mutations the settings switch on; none: no type.
+
+    A class the service writes has its move only, and a file class the change and the delete of its document.
+    """
     settings = kit.toolkit.graphql
     if not (settings.allow_writes or settings.allow_deletes):
         return None
-    inputs = Inputs(kit.view, types.names)
+    inputs = Inputs(kit.view, types.names) if settings.allow_writes else None
     deleted = None
     if settings.allow_deletes:
         deleted = GraphQLObjectType(
@@ -56,25 +69,70 @@ def mutation_type(kit: ServiceKit, types: Types) -> GraphQLObjectType | None:
             {ID: GraphQLField(GraphQLNonNull(GraphQLID))},
         )
     fields: dict[str, GraphQLField] = {}
-    for cls, served in _written_classes(kit):
-        if settings.allow_writes:
-            fields.update(_writes_of(kit, types.of_class(cls), inputs, cls, served))
-        if deleted:
-            delete = partial(_delete, cls)
-            fields[f"delete{type_name(cls)}"] = _field(deleted, delete, **_STORED)
+    for written in _written_classes(kit):
+        fields.update(_fields_of(kit, types, inputs, deleted, written))
     return GraphQLObjectType("Mutation", fields) if fields else None
+
+
+def _fields_of(
+    kit: ServiceKit,
+    types: Types,
+    inputs: Inputs | None,
+    deleted: GraphQLObjectType | None,
+    written: tuple[ClassDefinition, str, bool],
+) -> Iterator[tuple[str, GraphQLField]]:
+    """The mutations of one of ``_written_classes``; no ``inputs``: no writes, no ``deleted``: no delete."""
+    cls, served, by_service = written
+    if inputs:
+        sent = None if by_service else inputs
+        yield from _writes_of(kit, types.of_class(cls), sent, cls, served)
+    if by_service and _has_file_routes(kit, types.declined, served):
+        yield from _file_writes_of(types, inputs, deleted, cls)
+    elif deleted and not by_service:
+        # as REST: the served class says whether the delete takes the members (D-4)
+        collection = served in collection_classes(kit.view).values()
+        members: dict[str, GraphQLInputType] = {"cascade": GraphQLBoolean} if collection else {}
+        delete = partial(_delete, cls)
+        yield f"delete{type_name(cls)}", _field(deleted, delete, members, **_STORED)
+
+
+def _file_writes_of(
+    types: Types, inputs: Inputs | None, deleted: GraphQLObjectType | None, cls: ClassDefinition
+) -> Iterator[tuple[str, GraphQLField]]:
+    """The update of the file class ``cls`` with ``inputs``, and its delete with the type ``deleted``."""
+    name, declined = type_name(cls), types.declined[1]
+    if inputs and (patch := _file_patch(inputs, cls)):
+        change = partial(_change_file, cls, declined)
+        yield f"update{name}", _field(types.of_class(cls), change, **_STORED, set=patch)
+    if deleted:
+        yield f"delete{name}", _field(deleted, partial(_delete_file, cls, declined), **_STORED)
+
+
+def _has_file_routes(kit: ServiceKit, declined: Declined, served: str) -> bool:
+    """Whether REST mounts the file routes of the class ``served`` (graphql-rest-coverage D-1)."""
+    families, classes = declined
+    if FILES in families or served in classes:
+        return False
+    return is_stored_file(kit.view, kit.view.get_class(served))
+
+
+def _file_patch(inputs: Inputs, cls: ClassDefinition) -> GraphQLInputObjectType | None:
+    """The patch of the file class ``cls`` without the slots the service sets; none: nothing to send."""
+    patch = inputs.patch_of(cls)
+    sent = {name: f for name, f in patch.fields.items() if f.out_name not in SERVICE_SLOTS}
+    return GraphQLInputObjectType(patch.name, sent) if sent else None
 
 
 def _writes_of(
     kit: ServiceKit,
     of: GraphQLOutputType,
-    inputs: Inputs,
+    inputs: Inputs | None,
     cls: ClassDefinition,
     served: str,
 ) -> Iterator[tuple[str, GraphQLField]]:
-    """The create, update and move of ``cls``, each answering ``of``."""
+    """The create, update and move of ``cls``, each answering ``of``; no ``inputs``: the move only."""
     name, kind = type_name(cls), str(cls.name)
-    if inputs.has_fields(cls):  # with nothing to send there is no create and no update
+    if inputs and inputs.has_fields(cls):  # with nothing to send there is no create and no update
         yield f"create{name}", _field(of, _create(served, kind), input=inputs.input_of(cls))
         update = partial(_update, cls)
         yield f"update{name}", _field(of, update, **_STORED, set=inputs.patch_of(cls))
@@ -86,16 +144,16 @@ def _writes_of(
         )
 
 
-def _written_classes(kit: ServiceKit) -> Iterator[tuple[ClassDefinition, str]]:
-    """Each class a client writes, with the nearest served class it is written through."""
+def _written_classes(kit: ServiceKit) -> Iterator[tuple[ClassDefinition, str, bool]]:
+    """Each concrete class, the served class a read names it by and writes it through, and whether the service writes it."""
     view, stored_file = kit.view, stored_file_class(kit.view)
     served = [str(cls.name) for cls in kit.documents.aggregates.values()]
     members = dict.fromkeys(m for name in served for m in concrete_members(view, name))
     for member in members:
-        above = next(a for a in view.class_ancestors(member, depth_first=False) if a in served)
-        classes = [view.get_class(name) for name in (member, above)]
-        if not any(is_service_written(view, cls, stored_file=stored_file) for cls in classes):
-            yield classes[0], str(above)
+        above = kit.documents.served_class([view.get_uri(member, expand=True)])
+        classes = [view.get_class(member), above]
+        by_service = any(is_service_written(view, c, stored_file=stored_file) for c in classes)
+        yield classes[0], str(above.name), by_service
 
 
 def _field(
@@ -156,4 +214,34 @@ async def _delete(
     args: dict[str, Any],
 ) -> str:
     iri = kit.documents.expand_iri(args[ID])
-    return await delete_aggregate(kit, caller, tenant, iri, args[VERSION], expected=cls)
+    return await delete_aggregate(
+        kit, caller, tenant, iri, args[VERSION], expected=cls, cascade=bool(args.get("cascade"))
+    )
+
+
+async def _change_file(  # noqa: PLR0913 -- the class and the declined ones, bound before a write's four
+    cls: ClassDefinition,
+    declined: frozenset[str],
+    kit: ServiceKit,
+    caller: VerifiedCaller,
+    tenant: str,
+    args: dict[str, Any],
+) -> Written:
+    iri, body = kit.documents.expand_iri(args[ID]), body_of(args["set"])
+    return await change_file_document(
+        kit, caller, tenant, iri, args[VERSION], body, expected=cls, declined=declined
+    )
+
+
+async def _delete_file(  # noqa: PLR0913 -- as ``_change_file``
+    cls: ClassDefinition,
+    declined: frozenset[str],
+    kit: ServiceKit,
+    caller: VerifiedCaller,
+    tenant: str,
+    args: dict[str, Any],
+) -> str:
+    iri = kit.documents.expand_iri(args[ID])
+    return await remove_file(
+        kit, caller, tenant, iri, args[VERSION], expected=cls, declined=declined
+    )
