@@ -4,7 +4,7 @@ The value of a type is the JSON REST sends: the model dumped as each nested mode
 no key for an absent value. Imports ``graphql``, so it is imported only when GraphQL is on.
 """
 
-from collections.abc import Callable, Iterator
+from collections.abc import Callable, Iterator, Mapping
 from datetime import date
 from enum import Enum
 from types import NoneType, UnionType
@@ -41,21 +41,27 @@ _Model = type[RpModel]
 
 
 class RestTypes:
-    """The types of REST's models in one schema, each made once; ``names`` is the schema's own table."""
+    """The types of REST's models in one schema, each made once; ``names`` is the schema's own table.
 
-    def __init__(self, names: Names) -> None:
+    ``made`` holds the types of models made elsewhere, their names already claimed.
+    """
+
+    def __init__(self, names: Names, made: Mapping[_Model, GraphQLObjectType] = {}) -> None:
         names.claim(RP_JSON.name, _OWNER)
         self._names = names
-        self._objects: dict[_Model, GraphQLObjectType] = {}
+        self._objects = dict(made)
         self._inputs: dict[str, GraphQLInputObjectType] = {}
 
-    def object_of(self, model: _Model) -> GraphQLObjectType:
+    def object_of(self, model: _Model, given: Mapping[str, GraphQLField] = {}) -> GraphQLObjectType:
         """``Rp<Model>``: the JSON keys of ``model``; a comment has its extension's under ``fields`` too.
 
+        ``given`` fields replace the model's own or are added. They are stated once, before the type
+        of any model that holds this one is asked for.
+
         Raises:
-            ValueError: A class of the schema has the name.
+            ValueError: A class of the schema has the name, or ``given`` comes after the type is made.
         """
-        if model not in self._objects:
+        if given or model not in self._objects:
             fields: dict[str, GraphQLField] = {}
             name = self._names.claim(f"Rp{model.__name__}", _OWNER)
             # before its fields, which may lead back to it
@@ -64,6 +70,7 @@ class RestTypes:
                 fields[key] = GraphQLField(kind)
             if model is Comment:
                 fields["fields"] = GraphQLField(RP_JSON, resolve=_extension_slots)
+            fields.update(given)
         return self._objects[model]
 
     def input_of(self, model: _Model) -> GraphQLInputObjectType:

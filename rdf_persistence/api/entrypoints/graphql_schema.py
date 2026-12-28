@@ -26,7 +26,7 @@ from linkml_runtime.linkml_model.meta import ClassDefinition
 from rdf_persistence.api.entrypoints.graphql_around import FIELDS, Row, around_fields
 from rdf_persistence.api.entrypoints.graphql_mutations import mutation_type
 from rdf_persistence.api.entrypoints.graphql_names import Names, owner_of, type_name
-from rdf_persistence.api.entrypoints.graphql_subscription import subscription_type
+from rdf_persistence.api.entrypoints.graphql_subscription import activity_type, subscription_type
 from rdf_persistence.api.entrypoints.graphql_types import Types
 from rdf_persistence.api.entrypoints.graphql_where import Conditions
 from rdf_persistence.api.entrypoints.route_checks import NOTHING_DECLINED, Declined
@@ -77,7 +77,8 @@ def build_schema(
     types = Types(kit.view, served, declined)
     by_iri = {"id": GraphQLArgument(GraphQLNonNull(GraphQLID))}
     conditions = Conditions(kit.view, types.names)
-    around = around_fields(kit, types, table)
+    activity = activity_type(types)
+    around = around_fields(kit, types, table, activity)
     query: dict[str, GraphQLField] = {}
     for field, (cls, is_page) in query_fields(served, around).items():
         # nullable: a refused page is null beside the other root fields' answers
@@ -91,7 +92,7 @@ def build_schema(
     schema = GraphQLSchema(
         query=GraphQLObjectType("Query", {**query, **around}),
         mutation=mutation,
-        subscription=subscription_type(types),
+        subscription=subscription_type(activity),
         types=types.objects,
     )
     if faults := validate_schema(schema):

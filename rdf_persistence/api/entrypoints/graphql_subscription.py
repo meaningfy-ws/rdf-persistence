@@ -24,8 +24,8 @@ from rdf_persistence.provenance.domain.generated.rp_provenance import (
 )
 
 
-def subscription_type(types: Types) -> GraphQLObjectType:
-    """``Subscription``: one field, ``activities``, a message per activity of the tenant."""
+def activity_type(types: Types) -> GraphQLObjectType:
+    """``RpActivity``, whose value is ``activity_value``'s: made once in a schema, as it claims its names."""
     claim, owner = types.names.claim, "a type of the toolkit"
     text = GraphQLField(GraphQLString)
     iri = GraphQLField(GraphQLNonNull(GraphQLID))
@@ -40,7 +40,7 @@ def subscription_type(types: Types) -> GraphQLObjectType:
             "ended_version": text,
         },
     )
-    activity = GraphQLObjectType(
+    return GraphQLObjectType(
         claim("RpActivity", owner),
         {
             "id": iri,
@@ -52,6 +52,10 @@ def subscription_type(types: Types) -> GraphQLObjectType:
             "service_agent": GraphQLField(GraphQLID),
         },
     )
+
+
+def subscription_type(activity: GraphQLObjectType) -> GraphQLObjectType:
+    """``Subscription``: one field, ``activities``, a message per activity of the tenant."""
     return GraphQLObjectType("Subscription", {"activities": GraphQLField(activity)})
 
 
