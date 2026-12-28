@@ -52,7 +52,10 @@ def test_a_class_the_service_writes_has_its_move_only(
     made_type = build_schema(kit).mutation_type
     fields = set(made_type.fields) if made_type else set()
     assert {f for f in fields if f.endswith("Book")} == found, "the one under a workflow"
-    assert not {f for f in fields if f.endswith("Scan")}, "a file class under none has no move"
+    scans = {f for f in fields if f.endswith("Scan")}
+    assert scans == ({"updateScan"} if writes else set()) | {"deleteScan"}, (
+        "a file class under none has no move, and its document's two"
+    )
 
 
 def test_a_class_with_nothing_to_send_has_no_create_and_no_update() -> None:
