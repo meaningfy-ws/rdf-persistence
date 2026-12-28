@@ -37,7 +37,8 @@ TRANSITION_KEYS = {
 def shape_by_shape(graph: Graph) -> dict[str, Graph]:
     """``graph`` cut into one graph per IRI with its blank nodes: rdflib compares a large graph too slowly."""
     parts = {str(s): graph.cbd(s) for s in graph.subjects(unique=True) if isinstance(s, URIRef)}
-    assert sum(map(len, parts.values())) == len(graph), "every triple is in exactly one part"
+    covered = set().union(*parts.values())
+    assert sum(map(len, parts.values())) == len(covered) == len(graph), "one part per triple"
     return parts
 
 
