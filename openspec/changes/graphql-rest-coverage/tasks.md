@@ -31,12 +31,13 @@ file; a task that finds it must edit one returns to the lead. Commit body
 
 **Every new module** gets its row in `tests/unit/layout_table.py`, in the same task; a new
 `E/graphql_*.py` or `E/surface_*.py` module also joins the source list of the contract
-`query-surfaces-reach` in `.importlinter` (lines 907-923), and one that imports `graphql` gets its
-`ignore_imports` line there (889-901), or `make check-quality` fails; that file does not count
+`query-surfaces-reach` in `.importlinter`, and one that imports `graphql` gets its
+`ignore_imports` line in the contract above it, as `graphql_answers` has both, or `make check-quality` fails; that file does not count
 among a task's three. A new module stays under
 300 lines, and no module of `CEILINGS` (`tests/unit/tooling/test_module_size.py`) grows:
 `E/kit.py` (515) is not edited, and `E/route_assembly.py` (304) changes one line in place.
-`E/graphql_calls.py` (291, not listed) grows by the three lines of task 2.5 only. A GraphQL module imports `graphql` only when the
+`E/graphql_calls.py` (300, at the ceiling of every module) is not touched before task 1.3 empties
+it of the scope; after that it grows by the three lines of task 2.5 only. A GraphQL module imports `graphql` only when the
 surface is on (`E/graphql_routes.py`). Nothing under `architecture/` is edited. A model the fixture
 lacks is a patched copy made with `library_with` (`U/test_transition_route.py:223`): the fixture
 and its generated files do not change.
@@ -88,9 +89,8 @@ pages touched, the stage's entry under "Unreleased" of `CHANGELOG.md`, the PR.
 - [ ] 1.1 **Re-ground and measure (lead)** · A-1 · A-2 · RISK-5 · RISK-11
   - Steps: 1. Remove the hold on the owner's word (D-17). 2. Index, and run `impact` on the symbols
     of the table above. 3. Read design.md's Context rows again. 4. Confirm that
-    `feature/graphql-applied-and-slow-query` is merged (A-1, A-2), and name the function that
-    answers an applied mutation whose answer cannot be rendered; without the merge stage 1 does
-    not start. 5. Measure the bytes of the
+    `written` and `Mutated.cut` of `E/graphql_answers.py` still answer an applied mutation whose
+    field is `null` as A-1 says (`U/test_graphql_applied.py`). 5. Measure the bytes of the
     introspection answer on the fixture model.
   - Done when: each row holds or its drift is with the planner; `evidence/figures.md` has the
     figure and the state of A-1 and A-2.
@@ -131,20 +131,24 @@ pages touched, the stage's entry under "Unreleased" of `CHANGELOG.md`, the PR.
 - [ ] 1.6 **Answer a stored move as applied** · D-2 · DEC-10 · A-1 · small 40 · after 1.3
   - Files: `E/surface_writes.py` (`move_aggregate`, `AppliedUnread`), `E/graphql_scope.py`
     (`write`), `E/mcp_calls.py` (`is_toolkit_error`, `tool_error`).
-  - Steps: unit tests in `U/test_graphql_mutations.py` and `U/test_mcp_writes.py`: a session
-    whose read after the move fails; over GraphQL the field is `null`, its error says applied and
-    `extensions.applied` carries the id and the version `transition` returned; over MCP the
+  - Steps: unit tests in `U/test_graphql_applied.py` and `U/test_mcp_writes.py`: a session
+    whose read after the move fails; over GraphQL the field is the object with its `id`, the
+    version `transition` returned and the `__typename` of the served class, its error says
+    applied and `extensions.applied` carries that id and version; over MCP the
     tool error carries the problem of the read's error, its detail opens with "the move is
     stored" and its member `applied` holds the id and that version; a REST read shows the new
     state. Seen red as a refusal. Then `move_aggregate` keeps the returned version and raises
-    `AppliedUnread(iri, version)` from the read's error; `scope.write` catches it and records
-    the id and the version under the field's key; `is_toolkit_error` admits it and `tool_error`
+    `AppliedUnread(iri, version, cls)` from the read's error; `scope.write` catches it, records
+    the id, the version and the class under the field's key in `applied`, and raises as it does
+    when a render fails; `is_toolkit_error` admits it and `tool_error`
     answers it from its cause.
-  - Reuses: A-1's mechanism; `Mutated.cut`'s form of `extensions.applied` (`E/graphql_bounds.py:254`);
+  - Reuses: A-1's code unchanged: `written` and `Mutated.cut` (`E/graphql_answers.py:46,74`);
+    the fixtures of `U/test_graphql_applied.py`;
     `problem_of`, as `tool_error` calls it.
   - Keep: every other test of `U/test_mcp_writes.py` untouched and green; `E/mcp_writes.py`
     untouched, its own read after the move included (RISK-15).
-  - Done when: those pass, and the applied answer goes through A-1's code, not a second form.
+  - Done when: those pass, and `E/graphql_answers.py` is unchanged: the applied answer goes
+    through A-1's code, not a second form.
 - [ ] 1.7 **Move a class the service writes** · D-3 · DEC-9 · small 25 · after 1.4
   - Files: `E/graphql_mutations.py`.
   - Steps: unit tests in `U/test_graphql_mutation_fields.py` (the scenario at line 40, changed)
@@ -180,8 +184,9 @@ pages touched, the stage's entry under "Unreleased" of `CHANGELOG.md`, the PR.
     `evidence/figures.md` (RISK-7).
   - Reuses: `CallerGuard.held` (`rdf_persistence/access/services/guard.py:105`); the name check a
     slot named `version` meets (`slot_fields`).
-  - Done when: those pass. The changelog entry of the stage carries the upgrade note, or the
-    names OQ-4's answer gives.
+  - Done when: those pass, and the changelog entry of the stage carries the upgrade note for the
+    three short names, as the owner chose (OQ-4): which slot names stop the start-up with GraphQL
+    on, and that `rp_graphql_name` renames the field.
 - [ ] 1.10 **Hand the schema what the consumer declined** · D-1 · small 15
   - Files: `E/graphql_schema.py` (`build_schema`), `E/graphql_types.py` (`Types.declined`).
   - Steps: unit tests in `U/test_graphql_schema.py`: `build_schema(kit, declined=…)` leaves the
@@ -309,7 +314,7 @@ pages touched, the stage's entry under "Unreleased" of `CHANGELOG.md`, the PR.
     field and below it, is counted by `limits.max_contains` and the fake call is not called by
     the counting run. Then the extension `AROUND`, the field table handed to `build_schema`, and
     the three lines of `_resolve`.
-  - Reuses: `WRITE` as the form of the extension (`E/graphql_calls.py:228-229`).
+  - Reuses: `WRITE` as the form of the extension (`E/graphql_calls.py:235`).
   - Done when: those pass; `Query` has no new field on the fixture model yet; `E/graphql_calls.py`
     is under its ceiling.
 - [ ] 2.6 **Read the moves made** · D-8 · D-9 · small 45 · after 2.3, 2.5

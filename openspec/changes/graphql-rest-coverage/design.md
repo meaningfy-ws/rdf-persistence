@@ -14,10 +14,10 @@ again and runs `impact`: the code index was 1144 commits behind when this was wr
 
 | Fact | Where |
 |---|---|
-| One resolver serves every field; a root field goes to `_RequestScope.root`, a mutation to `_RequestScope.write` | `E/graphql_calls.py:223-238` |
-| `_RequestScope` counts aggregates against `graphql.max_aggregates` under one lock; a refused read counts too | `E/graphql_calls.py:73-220` |
+| One resolver serves every field; a root field goes to `_RequestScope.root`, a mutation to `_RequestScope.write` | `E/graphql_calls.py:230-245` |
+| `_RequestScope` counts aggregates against `graphql.max_aggregates` under one lock; a refused read counts too | `E/graphql_calls.py:75-227` |
 | A field with its own `resolve` does not pass the one resolver; `RpChange.aggregate` is the precedent, and reads through `scope.changed` | `E/graphql_subscription.py:38,54-56` |
-| A write answers `Written` or the id deleted; `scope.write` renders it and records what was applied | `E/graphql_mutations.py:43`, `E/graphql_calls.py:105-125` |
+| A write answers `Written` or the id deleted; `scope.write` renders it and records what was applied | `E/graphql_mutations.py:43`, `E/graphql_calls.py:107-130` |
 | `_written_classes` drops every class the service writes, a file class included, before any mutation is built; it takes the nearest served ancestor, where `Documents.served_class` takes the most specific | `E/graphql_mutations.py:89-98` |
 | `move_aggregate` already moves a service-written class; it reads the aggregate again after the move is stored | `E/surface_writes.py:184-215` |
 | `Collaboration.transition`, `assign`, `take` and `drop` return the new version | `rdf_persistence/collaboration/services/collaboration.py:269-325` |
@@ -29,13 +29,13 @@ again and runs `impact`: the code index was 1144 commits behind when this was wr
 | A comment's audience is filtered in the service (`Discussion.thread`, `visible`); a referrer that is a comment is listed only when its thread shows it | `rdf_persistence/discussion/services/discussion.py:175-192`, `rdf_persistence/collaboration/services/referrer_reads.py:103-118` |
 | REST's members are whole documents; referrers, collections and hits are summaries; referrers, collections and members carry `hidden_count`; lookup and search count nothing hidden, they leave it out before paging | `E/reach_api.py`, `E/catalogue_routes.py:239-274`, `E/search_routes.py:75-112` |
 | `RpActivity` carries `id, kind, at, who, changed`; a REST history item also carries `service_agent`, `started_at_time`, a time per part and the version a removal ended | `E/graphql_subscription.py:27-85` |
-| The limits of a request: depth 4, 10 root fields, 200 selected fields, `max_query_bytes`, `max_body_bytes`, `max_aggregates`, page size 200, `limits.max_contains` 50 over the whole query, `graphql.max_result_bytes` 10 MiB; an applied mutation too large to answer is cut to id and version with `extensions.applied` | `E/graphql_bounds.py:182-289`, `E/graphql_routes.py:135` |
+| The limits of a request: depth 4, 10 root fields, 200 selected fields, `max_query_bytes`, `max_body_bytes`, `max_aggregates`, page size 200, `limits.max_contains` 50 over the whole query, `graphql.max_result_bytes` 10 MiB; an applied mutation whose answer is too large, or fails, is cut to id, version and type name with `extensions.applied` | `E/graphql_bounds.py:182-236`, `E/graphql_answers.py:46-92` |
 | The parity table has 9 scenarios and 137 rows. **7 of the 46 capabilities have a row: 1, 4, 5, 6, 7, 9 (a class a client writes) and 37.** Both runners copy the steps from `tests/parity_world.py` | `tests/feature/graphql_parity.feature`, `tests/feature/test_graphql_parity.py:18-21` |
 | The fixture model has one class under a workflow (`Book`, assignable), four collection classes, two file classes and a comment extension; no class the service writes is under a workflow. Tests patch a copy with `library_with` | `tests/fixtures/library/`, `U/test_transition_route.py:223` |
-| `E/graphql_calls.py` has 291 lines, `E/graphql_bounds.py` 289, `E/surface_writes.py` 249; a module's ceiling is 300 | `CEILINGS` in `tests/unit/tooling/test_module_size.py`; a new module's row: `tests/unit/layout_table.py` |
+| `E/graphql_calls.py` has 300 lines, `E/graphql_bounds.py` 236, `E/graphql_answers.py` 92, `E/surface_writes.py` 249; a module's ceiling is 300 | `CEILINGS` in `tests/unit/tooling/test_module_size.py`; a new module's row: `tests/unit/layout_table.py` |
 | A REST route of stage 2 or 3 answers only for an aggregate of the class it is mounted for: `_require_stored`, or `Gate.target` for a thread | `E/document_api.py:187-195`, `E/auth.py:177-205`, `E/thread_routes.py:234-268` |
 | The kit keeps `declined_moves` only. `declined_routes` (families `comments`, `assignees`, `files`, the tenant dump) and `declined_file_classes` reach `build_router` alone, so the schema, and `rp-graphql-schema`, which builds it from a kit, cannot know them. `E/kit.py` (515 lines) and `E/route_assembly.py` (304) are at their ceilings. The kit keeps `context_url`, the base and the mount prefix joined, with the context's file name at its end | `E/kit.py:113,187,203`, `E/route_assembly.py:61,174-213`, `E/graphql_dump.py:43`, `E/kit_parts.py:90-93` |
-| The limit on `contains` texts runs the query once with a resolver that reads nothing and answers `None`; a field with its own `resolve` at the root would be called by that run | `E/graphql_bounds.py:201-226` |
+| The limit on `contains` texts runs the query once with a resolver that reads nothing and answers `None`; a field with its own `resolve` at the root would be called by that run | `E/graphql_bounds.py:201-236` |
 | A file's document is replaced as plain JSON; a body that names a slot the service sets (`file_name`, `media_type`, `byte_size`, `sha256`, `uploaded`, `uploaded_by`) is refused; the service keeps those values | `rdf_persistence/api/services/multipart_upload.py:19,47-60`, `E/kit_files.py:119-155` |
 | REST's referrers take `with`, `limit` and `offset` only; REST's members page renders each document itself | `E/reach_queries.py:31`, `E/reach_api.py:75-100` |
 | REST dumps a comment by its own class, so a comment of an extension keeps its slots | `E/responses.py:86-98` |
@@ -43,15 +43,14 @@ again and runs `impact`: the code index was 1144 commits behind when this was wr
 | A message's scope is built with no tenant | `E/graphql_messages.py:58` |
 
 **Premises.** Two faults older than this EPIC are outside its stages. The owner decided on
-2026-12-28, "Yes, fix both first" (relayed by the coordinating session): they are fixed on the
-branch `feature/graphql-applied-and-slow-query`, which merges before stage 1 can start. The PLAN
-takes both as done, as it takes the request limits. Task 1.1 confirms the merge; stage 1 does not
-start without it.
+2026-12-28, "Yes, fix both first" (relayed by the coordinating session): both were handled in
+the change `graphql-applied-answer`, on `develop` since PR 1302. The PLAN builds on them, as it
+builds on the request limits. Task 1.1 confirms that they still hold.
 
 | Id | Fixed before stage 1 | What the PLAN builds on it |
 |---|---|---|
-| A-1 | A mutation that is stored and whose answer cannot be rendered, for a reason other than size, answers its field as one whose answer is too large does, through the same code: `extensions.applied`, and not an internal error (`E/graphql_calls.py:123`) | The move (D-2) and the new mutations (D-13) answer a stored write whose read fails through that code; 1.1 names the function, and 1.6 uses it |
-| A-2 | One query with thousands of `in` values, nested and repeated, no longer costs tens of seconds | Nothing: no new field takes `where`, `in` or `ids`. Tasks 2.14 and 4.4 attack by repeating the new root fields, and report counts of reads, not times |
+| A-1 | On `develop` since `graphql-applied-answer` (PR 1302). A mutation recorded in the scope's `applied` whose field is then `null` is answered by `written` of `E/graphql_answers.py` through `Mutated.cut`: the object with its `id`, `version` and `__typename`, and an error that says applied with `extensions.applied`. It is the code that cuts an answer too large (`E/graphql_calls.py:124-130`, `E/graphql_answers.py:74-92`) | The move (D-2) and the new mutations (D-13) answer a stored write whose read fails through that code: they record it in `applied`; 1.6 does it first |
+| A-2 | Measured in `graphql-applied-answer` (`evidence/slow-query.md` of that change): the cost is rdflib's, on the in-memory store of the tests; Fuseki answers the same query in under 3 s, and GraphQL lets through no more values than REST. Nothing changed in the toolkit | Nothing: no new field takes `where`, `in` or `ids`. Tasks 2.14 and 4.4 attack by repeating the new root fields, and report counts of reads, not times |
 
 ## Goals / Non-Goals
 
@@ -66,7 +65,7 @@ Each decision is the lead's, taken on 2026-12-28 by reading the code, unless it 
 
 ### D-1 The request scope gets its own module (DEC-10, the ceiling)
 
-`E/graphql_calls.py` is 9 lines under its ceiling and every stage needs the scope. `_RequestScope`
+`E/graphql_calls.py` is at its ceiling of 300 lines and every stage needs the scope. `_RequestScope`
 moves, unchanged, to `E/graphql_scope.py` as `RequestScope`; `_resolve`, `Operation` and `execute`
 stay. It gains three public methods, each in the task that first needs it:
 
@@ -104,7 +103,7 @@ grow, and its face is pinned by `U/test_api_faces.py`.
 | Fault | Fix | Proof |
 |---|---|---|
 | A class with two unrelated served ancestors is created through one and updated as another | `_written_classes` takes the served class `Documents.served_class` takes: the most specific, and of two unrelated ones the first by schema name (`rdf_persistence/api/services/document_classes.py:73-79`) | a patched model with such a class: `create` and `update` use the same path |
-| A stored move is reported as refused when the read after it fails | `move_aggregate` keeps the version `transition` returns; when the read after it fails it raises the new `AppliedUnread(iri, version)` of `E/surface_writes.py`, from the read's error. `scope.write` catches it, records the id and the version under the field's key in `applied`, and the field is `null` with an error that says applied and `extensions.applied` (A-1's form). MCP's move tool answers it as a tool error, the only form its server takes beside a result model (`E/mcp_server.py:187-199`): `is_toolkit_error` admits `AppliedUnread`, and `tool_error` answers the problem of the read's error with its detail opened by "the move is stored" and a member `applied` holding the id and the version. Not: MCP's own second read (`E/mcp_writes.py:82`), which keeps today's answer (RISK-15) | a session whose read fails after the move: the answer says applied, and REST shows the new state |
+| A stored move is reported as refused when the read after it fails | `move_aggregate` keeps the version `transition` returns; when the read after it fails it raises the new `AppliedUnread(iri, version, cls)` of `E/surface_writes.py`, from the read's error, `cls` being the served class. `scope.write` catches it, records the id, the version and that class under the field's key in `applied`, and raises as it does when a render fails; `written` then answers the object with its id, version and type name, and an error that says applied with `extensions.applied` (A-1's code, no second form). The type name is the served class's, since the stored one is unread. MCP's move tool answers it as a tool error, the only form its server takes beside a result model (`E/mcp_server.py:187-199`): `is_toolkit_error` admits `AppliedUnread`, and `tool_error` answers the problem of the read's error with its detail opened by "the move is stored" and a member `applied` holding the id and the version. Not: MCP's own second read (`E/mcp_writes.py:82`), which keeps today's answer (RISK-15) | a session whose read fails after the move: the answer says applied, and REST shows the new state |
 | A part class with nothing a client sends gets an empty input type, which stops the schema | the slot that holds such a part is left out of its owner's input | a patched model with such a part: the schema validates and the owner's input lacks the slot |
 
 ### D-3 A service-written class under a workflow gets its move (DEC-9)
@@ -136,8 +135,8 @@ aggregate that selects neither costs nothing more. The three names `allowed_acti
 and `content_url` join `id` and `version` in `_AGGREGATE_FIELDS` (`E/graphql_names.py:33`): a slot
 of a served aggregate class with one of these names stops the start-up of a service with GraphQL
 on, with the advice to state `rp_graphql_name`, as a slot named `version` does. A model that has
-such a slot started before and does not after: the changelog says so, and the owner is asked
-(OQ-4). Because: only `held` reads the assignees, so only it agrees with REST where a role comes
+such a slot started before and does not after: the changelog says so in an upgrade note. The
+owner chose these short names on 2026-12-28: "Yes, short names with an upgrade note" (OQ-4). Because: only `held` reads the assignees, so only it agrees with REST where a role comes
 from an assignment. Not: the value `read_many_in` drops; it ignores relations.
 
 ### D-6 A file's document (rows 22, 24, 25)
@@ -398,7 +397,8 @@ The PLAN is written now and built only on the owner's word, once the first clien
 `openspec/roadmap.yaml` lists this EPIC under `group: deferred-epics`. The queue of the roadmap
 lead gives no stage of an EPIC in that group, and offers no plan PR whose head lists it there
 (`skillery_roadmap/queue.py` `startable`; `lead-precheck.py` `eligible_plan`). To start: the owner
-says so, and the line is removed in a PR of its own.
+says so, and the line is removed in a PR of its own. The owner on the closing round of
+2026-12-28, on merging the PLAN with building on hold: "Yes, merge it and keep the hold".
 
 ### D-18 The spec deltas are the planner's (a deviation)
 
@@ -480,7 +480,7 @@ the toolkit does not try again.
 | `delete<T>(cascade: true)` without the right to delete one member | REST's problem; nothing deleted |
 | `cascade` on a class that is no collection | no such argument: the document is refused |
 | `update<T>` of a file class with an old version | REST's conflict |
-| `move<T>`, `rpAssign`, `rpTake`, `rpDrop` stored, the read after it fails | the field `null`, the error says applied, `extensions.applied` holds the id and the version (D-2, A-1) |
+| `move<T>`, `rpAssign`, `rpTake`, `rpDrop` stored, the read after it fails | the object with its `id`, `version` and `__typename` of the served class; the error says applied, `extensions.applied` holds the id and the version (D-2, A-1) |
 | an `aggregate` field past `max_aggregates` | that field carries the refusal of the budget; the list stands |
 | an `aggregate` field of a class not served | `null`, no error |
 | `rpLookup`, `rpSearch` with a text too long, too many words, a bad `lang`, `offset + limit` over REST's bound | REST's problem of that route |
@@ -494,18 +494,18 @@ RISK-1 to RISK-6 are those of `inputs/qa.md`.
 | Id | Risk | Likelihood, harm | Answer |
 |---|---|---|---|
 | RISK-1 | A family opens a second way to what REST guards | medium, high | Mitigate: D-9, D-11; INV-1 and INV-2 as attack tasks 2.14, 3.7, 4.4 |
-| RISK-2 | The first client needs what is out of scope | medium, medium | Accept (OQ-2) |
+| RISK-2 | The first client needs what is out of scope | medium, medium | Open with OQ-3: the lead recommends to accept it |
 | RISK-3 | The parity world grows past review | high, low | Mitigate: D-16, first task of stage 1 |
 | RISK-4 | The architecture change holds the stages | gone | `graphql-contract-scope` is archived |
 | RISK-5 | The schema passes the introspection limits of a large model | low, medium | Mitigate: fixed fields (D-8, D-13); measured in 1.1 and at each close |
 | RISK-6 | The context is promised too widely | medium, low | Mitigate: D-15 promises the aggregate object, and the page says what is not promised |
-| RISK-7 | `allowed_actions` on a page of 200 makes 200 calls of `held`, each up to one store read | medium, medium | Accept (OQ-2): it is bounded by `max_aggregates`; 1.9 records the count of store reads in `evidence/figures.md`, not a time |
+| RISK-7 | `allowed_actions` on a page of 200 makes 200 calls of `held`, each up to one store read | medium, medium | Accepted by the owner on 2026-12-28, "Yes, accept them" (OQ-2): it is bounded by `max_aggregates`; 1.9 records the count of store reads in `evidence/figures.md`, not a time |
 | RISK-8 | A REST handler changed to call a shared function changes REST by accident | low, high | Mitigate: each such task keeps the route's tests untouched and green; the lead's `make check-all` holds the OpenAPI golden |
 | RISK-9 | A REST model has a field `object_of` cannot type | medium, low | Mitigate: it falls to `RpJson`; task 2.3 tests every field of every model used |
 | RISK-10 | The plan is built before a client is confirmed | low, medium | Mitigate: D-17 |
 | RISK-11 | The code moved under the plan while it waited | high, medium | Mitigate: task n.1 of each stage re-reads the Context rows and returns a drift to the planner |
 | RISK-12 | `update<T>` of a file class by a caller who may not read one of its slots drops that slot's value, if REST's `PUT` by that caller drops it | low, medium | Mitigate: task 1.12 tests it over both surfaces. The same graph on both: the page says so. REST keeps the value and GraphQL does not: a fix inside 1.12. REST drops it: reported to the lead as a fault of the REST route, outside this EPIC |
-| RISK-13 | A consumer's model has a slot named as one of the three new fields of an aggregate | low, medium | Accept with an upgrade note (OQ-4): the start-up says which slot and how to rename its field |
+| RISK-13 | A consumer's model has a slot named as one of the three new fields of an aggregate | low, medium | Accepted by the owner on 2026-12-28, with an upgrade note (OQ-4): the start-up says which slot and how to rename its field |
 | RISK-14 | What the plan attack could not verify is wrong: an import cycle between `graphql_collaboration` and `graphql_mutations`; a patch type of a file class that offers a service slot; `class_ancestors` raising on an unknown class name | medium, low | Mitigate: each is a test case of the task that meets it (3.3, 1.12, 2.4) |
 | RISK-15 | Over MCP, a move is stored and the tool's own read after it fails: the tool answers the read's problem, as today, without saying the move is stored | low, low | Accept: it is MCP's behaviour today, outside GraphQL, and this EPIC makes it no worse; named to the owner as adjacent work |
 
@@ -514,19 +514,19 @@ error matrix or a risk, and `evidence/decisions-log.md` lists where.
 
 ## Open Questions
 
-For the owner. None blocks the PLAN; each open one has the answer the PLAN assumes.
+The owner answered the closing round on 2026-12-28; the words quoted are the owner's. One
+question stays open, and it blocks no part of the PLAN.
 
-- **OQ-1 Are the two older faults (A-1, A-2) fixed first?** Answered by the owner on 2026-12-28:
-  "Yes, fix both first". The stages stand as written (*Premises*).
-- **OQ-2 Are RISK-2 and RISK-7 accepted?** Recommended: yes. Read first: the two rows above. No to
-  RISK-7: `allowed_actions` needs a call that answers many aggregates at once, which is a service
-  change and a re-shape (the EPIC allows no new store query).
+- **OQ-1 Are the two older faults (A-1, A-2) fixed first?** Answered: "Yes, fix both first". Done
+  in `graphql-applied-answer` (*Premises*).
+- **OQ-2 Are the extra store reads of `allowed_actions` in a list accepted (RISK-7)?** Answered:
+  "Yes, accept them".
 - **OQ-4 May a model slot named `allowed_actions`, `held_roles` or `content_url` stop the
-  start-up?** Recommended: yes, with an upgrade note. Read first: D-5 and RISK-13. It is the one
-  place where a model that started before does not start after, and only with GraphQL on; the
-  EPIC says no change is breaking. Yes: the changelog entry of stage 1 carries the note. No: the
-  three fields get the names `rp_allowed_actions`, `rp_held_roles` and `rp_content_url`, a change
-  of tasks 1.9 and 1.13 and of the spec delta only.
-- **OQ-3 Which client is first, and when does building start?** Not assumed. Read first: D-17 and
+  start-up?** Answered: "Yes, short names with an upgrade note". The changelog entry of stage 1
+  carries the note (tasks 1.9 and 1.16).
+- **The PLAN is merged with building on hold.** Answered: "Yes, merge it and keep the hold"
+  (D-17).
+- **OQ-3 Which client is first, and when does building start?** Open, with RISK-2 (the first
+  client needs what is out of scope; the lead recommends to accept it). Not assumed. Read first: D-17 and
   DEC-2 of the EPIC. A client named with its REST calls: the order of stages 2 to 4 is checked
   against them before stage 2 starts, with no re-shape. Until the owner's word: nothing is built.
