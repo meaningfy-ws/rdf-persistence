@@ -144,7 +144,7 @@ keeps the stages not yet built open to a client named later (OQ-3).
 
 ## 1. Stage 1: aggregates complete. Releases everything REST allows on one document, bytes aside
 
-- [ ] 1.1 **Re-ground and measure (lead)** · A-1 · A-2 · RISK-5 · RISK-11
+- [x] 1.1 **Re-ground and measure (lead)** · A-1 · A-2 · RISK-5 · RISK-11
   - Steps: 1. Remove the hold on the owner's word (D-17). 2. Index, and run `impact` on the symbols
     of the table above. 3. Read design.md's Context rows again. 4. Confirm that
     `written` and `Mutated.cut` of `E/graphql_answers.py` still answer an applied mutation whose

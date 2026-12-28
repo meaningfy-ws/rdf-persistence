@@ -1,0 +1,66 @@
+# Figures of `graphql-rest-coverage`
+
+Each figure names its method, its commit and the machine load, so that a later run can repeat it.
+
+## Introspection answer (RISK-5)
+
+| When | Commit | Writes and deletes | Bytes | Types | Load average (1, 5, 15 min) |
+|---|---|---|---|---|---|
+| Stage 1, before any change (task 1.1), 2026-12-28 | `740b4f29e` | on | **239,833** | 180 | 4.16, 2.91, 2.10 before; 4.13, 2.95, 2.13 after |
+| Same run | `740b4f29e` | off | 183,175 | 134 | same |
+
+- The figure to compare is the first row. It is about 2.3 % of `max_result_bytes` (10,485,760, the
+  default), the limit that bounds this answer.
+- Two runs gave the same bytes. The load is recorded for form: the figure is a size, not a time.
+- With the query option `one_of=True` the answers are 242,623 bytes (on) and 185,233 (off).
+
+**Method.** The toy service of the unit tests (`tests/toy_service.py`) with GraphQL on; the
+standard query of graphql-core 3.3.2, `get_introspection_query()` with no option, sent by `POST` to
+`{tenant}/rp-graphql` as Ada; the figure is the length of the answer's body, uncompressed. Save the
+script outside the repository and run it from the worktree's root:
+
+```sh
+uptime; PYTHONPATH=. uv run --no-sync python <script>; uptime
+```
+
+```python
+import asyncio
+
+from graphql import get_introspection_query, version
+
+from tests.scene import Scene
+from tests.toy_service import ADA, ToyService
+from tests.unit.api.graphql_writes import settings
+
+
+async def measure(writes: bool, **options: bool) -> tuple[int, int, int]:
+    toy = ToyService(toolkit=settings(writes=writes, deletes=writes))
+    async with toy.app.router.lifespan_context(toy.app), toy.client() as http:
+        scene = await Scene.set_up(toy, http)
+        answer = await http.post(
+            f"{scene.tenant}/rp-graphql",
+            json={"query": get_introspection_query(**options)},
+            headers=scene.headers(ADA),
+        )
+    body = answer.json()
+    assert answer.status_code == 200 and "errors" not in body, answer.text[:300]
+    types = len(body["data"]["__schema"]["types"])
+    return len(answer.content), types, toy.kit.toolkit.graphql.max_result_bytes
+
+
+async def main() -> None:
+    print("graphql-core", version)
+    for writes in (True, False):
+        for options in ({}, {"one_of": True}):
+            print(f"writes and deletes {writes}, {options}:", *await measure(writes, **options))
+
+
+asyncio.run(main())
+```
+
+## Assumptions, at `740b4f29e`
+
+| Assumption | State | Evidence |
+|---|---|---|
+| A-1 | Holds | `uv run pytest tests/unit/api/test_graphql_applied.py`: 6 passed. `Mutated.cut` (`rdf_persistence/api/entrypoints/graphql_answers.py:46`) cuts an applied write's answer to id, version and type name |
+| A-2 | Holds as written; not measured again | The archived `2026-12-28-graphql-applied-answer/evidence/slow-query.md` states it; no stage 1 field takes `where`, `in` or `ids` |
