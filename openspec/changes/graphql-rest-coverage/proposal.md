@@ -6,8 +6,7 @@
 
 **Golden-thread parent:** capability `rp-graphql-surface`, driver DR-9, ADR-020.
 
-**Starts after:** `graphql-contract-scope` archived (DEC-3), an architecture change not shaped yet.
-Until then this EPIC has no `design.md`, `tasks.md` or spec deltas.
+**Starts after:** `graphql-contract-scope` archived (DEC-3).
 
 **Extends:** `rdf_persistence/api/entrypoints/graphql_schema.py`, `graphql_mutations.py`,
 `graphql_calls.py`, `graphql_types.py`; reuses `surface_reads.py`, `surface_writes.py`, the
@@ -239,8 +238,8 @@ None.
 
 ### Modified Capabilities
 
-- `rp-graphql-surface`: from aggregates to aggregates and what hangs on them. The deltas are written
-  with the PLAN (`skip_specs: true` until then).
+- `rp-graphql-surface`: from aggregates to aggregates and what hangs on them. The deltas are in
+  `specs/rp-graphql-surface/spec.md`.
 
 ## Impact
 
