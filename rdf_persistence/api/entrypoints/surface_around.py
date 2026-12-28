@@ -16,19 +16,21 @@ from rdf_persistence.access.adapters.generated.callers.rp_access_callers import 
     VerifiedCaller,
 )
 from rdf_persistence.access.domain.generated.rp_access import Action
+from rdf_persistence.api.entrypoints import reach_queries
 from rdf_persistence.api.entrypoints.auth import Gate
 from rdf_persistence.api.entrypoints.generated.rp_api_entrypoints import (
     AssignmentPage,
     CollectionPage,
+    MemberPage,
     ReferrerPage,
     TransitionPage,
 )
 from rdf_persistence.api.entrypoints.kit import ServiceKit
-from rdf_persistence.api.entrypoints.reach_queries import collection_items, referrer_query
 from rdf_persistence.api.entrypoints.router import HeadReader, served_class_of
 from rdf_persistence.api.services.paging import ListRequest, page_request
 from rdf_persistence.collaboration.services.generated.rp_collaboration_services import History
 from rdf_persistence.core.domain.exceptions import NotFound
+from rdf_persistence.reference_collections.services.collection_shape import collection_classes
 from rdf_persistence.schema.services.schema_structure import LABEL
 from rdf_persistence.schema.services.vocabulary import predicate
 
@@ -50,6 +52,7 @@ COLLECTIONS_ACTION = Action.READ
 COLLECTIONS_REFUSAL = (
     "the collections of an aggregate are listed by IRI; only limit and offset are taken"
 )
+MEMBERS_ACTION = Action.READ
 
 
 async def stored_for(
@@ -187,7 +190,7 @@ async def referrers_of(  # noqa: PLR0913 -- plain arguments (graphql-rest-covera
     """
     if access is None:
         access = await kit.gate.check(caller, kit.tenant_iri(tenant), iri, REFERRERS_ACTION)
-    labelled, paging = referrer_query(asked)
+    labelled, paging = reach_queries.referrer_query(asked)
     async with kit.collaboration(Gate.authorised(caller, access, iri)) as collaboration:
         await stored_for(kit, collaboration.session, iri, cls, every_served)
         listed, total = await collaboration.referrer_page(
@@ -233,11 +236,42 @@ async def collections_of(  # noqa: PLR0913 -- plain arguments (graphql-rest-cove
         await stored_for(kit, collaboration.session, iri, cls, every_served)
         listed = await collaboration.collections_of(iri)
         heads = await collaboration.session.heads(listed.member_iris or [])
-    items = collection_items(kit.view, kit.iris, listed, heads)
+    items = reach_queries.collection_items(kit.view, kit.iris, listed, heads)
     return CollectionPage(
         collections=items[paging.offset : paging.offset + paging.limit],
         total=len(items),
         limit=paging.limit,
         offset=paging.offset,
         hidden_count=listed.hidden_count,
+    )
+
+
+def has_members(kit: ServiceKit, cls: ClassDefinition) -> bool:
+    """Whether REST mounts the members of ``cls``: it is a collection."""
+    return cls.name in collection_classes(kit.view).values()
+
+
+async def members_of(  # noqa: PLR0913 -- plain arguments (graphql-rest-coverage D-9)
+    kit: ServiceKit,
+    caller: VerifiedCaller,
+    tenant: str,
+    iri: str,
+    asked: Iterable[tuple[str, str]],
+    access: CallerAccess | None = None,
+    cls: ClassDefinition | None = None,
+) -> MemberPage:
+    """One page of the stored members of a collection, its ``items`` their heads: no document is read. Refusals as ``transitions_of``."""
+    if access is None:
+        access = await kit.gate.check(caller, kit.tenant_iri(tenant), iri, MEMBERS_ACTION)
+    deep, limit, offset = reach_queries.member_query(asked)
+    async with kit.collaboration(Gate.authorised(caller, access, iri)) as collaboration:
+        await stored_for(kit, collaboration.session, iri, cls, has_members)
+        listed = await collaboration.members(iri, deep=deep)
+        heads = await collaboration.session.heads(listed.member_iris or [])
+    return MemberPage(
+        items=heads[offset : offset + limit],
+        total=len(heads),
+        limit=limit,
+        offset=offset,
+        hidden_count=listed.hidden_count or 0,
     )

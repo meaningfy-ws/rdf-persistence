@@ -2,7 +2,7 @@
 
 ``members`` of a collection, the ``referrers`` of an aggregate and the ``collections`` that hold it. The
 queries are in ``reach_queries``. A ``ReachApi`` serves the ``DocumentApi`` it is given, and reaches its
-kit, its class and its ``_require_stored`` through it; this module names ``document_api`` for that type
+kit and its class through it; this module names ``document_api`` for that type
 only, under ``TYPE_CHECKING`` (D-4's ignored edge).
 """
 
@@ -13,14 +13,14 @@ from fastapi import Request, Response
 from rdflib import Graph, URIRef
 
 from rdf_persistence.access.adapters.generated.callers.rp_access_callers import VerifiedCaller
-from rdf_persistence.api.entrypoints.generated.rp_api_entrypoints import (
-    Authorised,
-    MemberPage,
-)
+from rdf_persistence.api.entrypoints.generated.rp_api_entrypoints import Authorised
 from rdf_persistence.api.entrypoints.negotiation import accepted_listing_type
-from rdf_persistence.api.entrypoints.reach_queries import member_query
 from rdf_persistence.api.entrypoints.responses import model_response, page_response
-from rdf_persistence.api.entrypoints.surface_around import collections_of, referrers_of
+from rdf_persistence.api.entrypoints.surface_around import (
+    collections_of,
+    members_of,
+    referrers_of,
+)
 from rdf_persistence.core.domain.media import ACCEPT
 from rdf_persistence.iris.domain.layout import graph_iri
 from rdf_persistence.persistence.services.catalogue import members_plan
@@ -41,8 +41,7 @@ class ReachApi:
     ) -> Response:
         """One page of the members of the collection ``checked`` names, as documents (PD-3).
 
-        The members, their order and ``hidden_count`` are ``Collaboration.members``'s own (DEC-5);
-        ``total`` counts those with a stored aggregate, and both are taken before the page is cut.
+        The page is ``members_of``'s; its members are rendered here.
 
         Raises:
             NotAcceptable: ``Accept`` is neither JSON nor JSON-LD.
@@ -51,40 +50,35 @@ class ReachApi:
             StoredDataInvalid: A member is of no class the service serves.
         """
         media_type = accepted_listing_type(request.headers.get(ACCEPT))
-        deep, limit, offset = member_query(request.query_params.multi_items())
-        iri = checked.checked_target
-        documents = self._kit.documents
-        async with self._kit.checked_session(caller, checked.caller_access) as session:
-            await self._documents._require_stored(session, iri)
-            async with self._kit.collaboration(checked) as collaboration:
-                listed = await collaboration.members(iri, deep=deep)
-            stored = await session.heads(listed.member_iris or [])
-            wanted = stored[offset : offset + limit]
-            graphs: dict[URIRef, Graph] = {}
-            if wanted:  # one read for the page's graphs (D-21)
-                seen = self._kit.policy.visible_graphs(caller, checked.caller_access)
-                slice_page = await session.catalogue.page(members_plan(wanted, seen.hidden or []))
-                graphs = dict(slice_page.items)
-            items: list[object] = []
-            for member in wanted:
-                graph = graphs.get(URIRef(member.head_iri))
-                if graph is None:  # deleted since the heads were read
-                    continue
-                item_cls = documents.rendered_class(member.head_types)
-                items.append(
-                    json.loads(
-                        await documents.render(
-                            graph, graph_iri(member.head_iri), item_cls, media_type
-                        )
-                    )
-                )
-        page = MemberPage(
-            items=items,
-            total=len(stored),
-            limit=limit,
-            offset=offset,
-            hidden_count=listed.hidden_count or 0,
+        page = await members_of(
+            self._kit,
+            caller,
+            checked.caller_access.tenant,
+            checked.checked_target,
+            request.query_params.multi_items(),
+            access=checked.caller_access,
+            cls=self._documents._cls,
         )
+        documents = self._kit.documents
+        wanted = page.items
+        graphs: dict[URIRef, Graph] = {}
+        if wanted:  # one read for the page's graphs (D-21)
+            seen = self._kit.policy.visible_graphs(caller, checked.caller_access)
+            async with self._kit.checked_session(caller, checked.caller_access) as session:
+                slice_page = await session.catalogue.page(members_plan(wanted, seen.hidden or []))
+            graphs = dict(slice_page.items)
+        items: list[object] = []
+        for member in wanted:
+            graph = graphs.get(URIRef(member.head_iri))
+            if graph is None:  # deleted since the heads were read
+                continue
+            item_cls = documents.rendered_class(member.head_types)
+            items.append(
+                json.loads(
+                    await documents.render(graph, graph_iri(member.head_iri), item_cls, media_type)
+                )
+            )
+        page = page.model_copy(update={"items": items})
         return page_response(self._kit.context_url, page, media_type)
 
     async def referrers(
