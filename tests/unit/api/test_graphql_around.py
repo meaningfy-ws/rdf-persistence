@@ -25,12 +25,23 @@ from rdf_persistence.api.entrypoints.route_checks import NOTHING_DECLINED, Decli
 from rdf_persistence.core.domain.exceptions import QueryRefused
 from rdf_persistence.discussion.domain.generated.rp_discussion import Motivation
 from rdf_persistence.iris.services.generated.rp_iris_services import IriPolicy
+from rdf_persistence.testkit import fake_session
+from tests.feature.protected_slots_steps import policy_with
 from tests.fixtures.library.domain.generated.library import ReviewComment, Severity
 from tests.parity_runner import bare
 from tests.scene import Scene, ban_reading
 from tests.toy import poetry
+from tests.toy import shelf as stored_shelf
 from tests.toy_mcp import policy_of
-from tests.toy_service import ADA, ToyService, body_of, nesting_shelf, principal_of
+from tests.toy_service import (
+    ADA,
+    DUNE_BODY,
+    RITA,
+    ToyService,
+    body_of,
+    nesting_shelf,
+    principal_of,
+)
 from tests.unit.api.collections_schema import schema_without_collection_classes
 from tests.unit.api.graphql_kit import named_kit
 from tests.unit.api.graphql_writes import library, made, post, problems, same_problem
@@ -42,6 +53,7 @@ from tests.unit.api.transition_scene import (
     move,
     written,
 )
+from tests.unit.collaboration.collaboration_data import cascade_put
 
 HANGS = "GraphQL reads what hangs on an aggregate"
 ADA_CALLER = VerifiedCaller(principal=principal_of(ADA), agent=None, global_roles=None)
@@ -159,10 +171,11 @@ ASSIGNMENTS = ("rpAssignments", "assignments")
 HISTORY = ("rpHistory", "history")
 REFERRERS = ("rpReferrers", "referrers")
 COLLECTIONS = ("rpCollections", "collections")
+MEMBERS = ("rpMembers", "members")  # of a shelf: a book has none
 LISTS = pytest.mark.parametrize(
     ("field", "path"),
-    [MOVES, ASSIGNMENTS, HISTORY, REFERRERS, COLLECTIONS],
-    ids=["moves", "assigned", "history", "referrers", "collections"],
+    [MOVES, ASSIGNMENTS, HISTORY, REFERRERS, COLLECTIONS, MEMBERS],
+    ids=["moves", "assigned", "history", "referrers", "collections", "members"],
 )
 # the lists whose items lead to an aggregate, and the key that holds an item's IRI
 ITEMS = pytest.mark.parametrize(
@@ -188,9 +201,17 @@ def every_key(kind: Any) -> str:
     return f"{{ {' '.join(keys)} }}"
 
 
-async def by_rest(scene: Scene, path: str, **paging: int | str) -> httpx.Response:
-    url = f"{scene.book}/{path}"
-    return await scene.http.get(url, params=paging, headers=scene.headers(ADA))
+async def by_rest(
+    scene: Scene, path: str, of: str = "", who: str = ADA, **paging: int | str
+) -> httpx.Response:
+    """REST's list ``path`` of the scene's book, or of the shelf ``of``."""
+    url = f"{scene.tenant}/shelves/{of.rsplit('/', 1)[1]}" if of else scene.book
+    return await scene.http.get(f"{url}/{path}", params=paging, headers=scene.headers(who))
+
+
+async def shelf_for(scene: Scene, path: str) -> str:
+    """A new shelf when only a collection has the list ``path``; empty for the scene's book."""
+    return await made(scene, "shelves", body_of(nesting_shelf())) if path == MEMBERS[1] else ""
 
 
 async def moved_twice(scene: Scene) -> str:
@@ -422,17 +443,113 @@ async def test_a_referrer_of_no_served_class_has_no_aggregate_and_costs_nothing(
         assert answer == {"data": {"rpReferrers": {"referrers": [item]}}}, "null, and no refusal"
 
 
+TYPED_MEMBERS = (
+    "query($id: ID!, $deep: Boolean, $limit: Int, $offset: Int)"
+    " { rpMembers(id: $id, deep: $deep, limit: $limit, offset: $offset)"
+    " { total limit offset hidden_count items"
+    " { type: __typename id ... on Book { label } ... on Magazine { description } } } }"
+)
+
+
+async def mixed_shelf(scene: Scene) -> tuple[str, str]:
+    """A shelf of the scene's book, another, a magazine and a shelf of a third; its IRI and the other book's."""
+    kit = scene.service.kit
+    other = await made(scene, "books", {**DUNE_BODY, "label": "Emma"})
+    magazine = await made(scene, "magazines", {"label": "Winter", "description": "Snow."})
+    third = await made(scene, "books", {**DUNE_BODY, "label": "Ubik"})
+    inner = await made(scene, "shelves", body_of(nesting_shelf("In", [third])))
+    iri = str(kit.iris.mint_aggregate(scene.tenant_iri, "shelf", "shelves"))
+    held = [scene.book_iri, other, magazine, inner]
+    # stored directly: the write path holds a shelf to one member class
+    async with fake_session(
+        scene.service.store,
+        database=await kit.bucket_of(scene.tenant_iri),
+        tenant_iri=scene.tenant_iri,
+        iris=kit.iris,
+    ) as session:
+        mixed = stored_shelf(iri, nests=True).model_copy(update={"has_part": held})
+        await cascade_put(session, mixed)
+    return iri, other
+
+
+@pytest.mark.spec("rp-graphql-surface", HANGS, "the members of a shelf, typed")
+@pytest.mark.parametrize(
+    ("asked", "sent", "kinds"),
+    [
+        ({}, {}, ["Book", "Magazine", "Shelf"]),
+        ({"deep": False}, {"deep": "false"}, ["Book", "Magazine", "Shelf"]),
+        ({"deep": True}, {"deep": "true"}, ["Book", "Book", "Magazine"]),
+        ({"limit": 1, "offset": 1}, {"limit": 1, "offset": 1}, None),
+    ],
+    ids=["named", "not-deep", "deep", "a-page"],
+)
+async def test_the_members_of_a_shelf_are_rest_s_each_of_its_own_type(
+    asked: dict[str, Any], sent: dict[str, Any], kinds: list[str] | None
+) -> None:
+    async with library() as scene:
+        shelf, hidden = await mixed_shelf(scene)
+        await ban_reading(scene, hidden)
+        page = (await by_rest(scene, "members", shelf, **sent)).json()
+        assert page["hidden_count"] == 1, "the premise: a member ada may not read"
+        if kinds:
+            assert sorted(item["type"] for item in page["items"]) == kinds, "the premise: its kinds"
+        own = {"Book": ("label",), "Magazine": ("description",), "Shelf": ()}
+        items = [
+            {key: item[key] for key in ("type", "id", *own[item["type"]])} for item in page["items"]
+        ]
+        answer = await post(scene, TYPED_MEMBERS, id=shelf, **asked)
+        assert answer == {"data": {"rpMembers": {**page, "items": items}}}, "in REST's order"
+
+
+@pytest.mark.spec("rp-graphql-surface", HANGS, "the members of a shelf, typed")
+async def test_a_protected_slot_of_a_member_is_hidden_as_on_rest() -> None:
+    async with library(toy_args={"rules": policy_with("published")}) as scene:
+        dated = await made(scene, "books", {**DUNE_BODY, "published": "2020-01-01"})
+        shelf = await made(scene, "shelves", body_of(nesting_shelf("Dated", [dated])))
+        query = list_query("rpMembers", "{ items { id ... on Book { published } } }")
+        for who, shown in ((ADA, "2020-01-01"), (RITA, None)):  # rita is no cataloguer
+            (item,) = (await by_rest(scene, "members", shelf, who)).json()["items"]
+            assert item.get("published") == shown, f"the premise: what REST shows {who}"
+            answer = await post(scene, query, headers=scene.headers(who), id=shelf)
+            items = [{"id": dated, "published": shown}]
+            assert answer == {"data": {"rpMembers": {"items": items}}}, f"the member for {who}"
+
+
+@pytest.mark.spec("rp-graphql-surface", HANGS, "ten lists in one request")
+async def test_a_member_past_the_budget_is_refused_and_not_read() -> None:
+    async with library(max_aggregates=3) as scene:
+        books = [
+            await made(scene, "books", {**DUNE_BODY, "label": label}) for label in ("a", "b", "c")
+        ]
+        held = [scene.book_iri, *books]
+        shelf = await made(scene, "shelves", body_of(nesting_shelf("Four", held)))
+        store = scene.service.store
+        before = len(store.sent("query"))
+        answer = await post(scene, list_query("rpMembers", "{ total items { id } }"), id=shelf)
+        listed = sorted(held)
+        items = [{"id": listed[0]}, {"id": listed[1]}, None, None]
+        assert answer["data"] == {"rpMembers": {"total": 4, "items": items}}, "one for the list"
+        refused = [(["rpMembers", "items", at], "bad-query") for at in (2, 3)]
+        assert problems(answer) == refused, "the budget's refusal on each of the rest"
+        whole = [q for q in store.sent("query")[before:] if "GRAPH ?g { ?s ?p ?o }" in q]
+        assert len(whole) == 1, "one read of whole graphs, after the budget was asked"
+        assert [iri in whole[0] for iri in listed] == [True, True, False, False], "of the two"
+
+
 @pytest.mark.spec("rp-graphql-surface", HANGS, "the same lists as the HTTP API")
 @LISTS
 async def test_the_id_a_book_answers_with_finds_its_list(field: str, path: str) -> None:
     # the tenants live below a prefix of the model's context, so a document's own id is compact
     below_a_prefix = IriPolicy(tenant_template="https://w3id.org/linkml/{tenant_id}")
     async with library(toy_args={"iri_policy": below_a_prefix}) as scene:
-        book = await post(scene, "query($id: ID!) { book(id: $id) { id } }", id=scene.book_iri)
-        compact = book["data"]["book"]["id"]
+        shelf = await shelf_for(scene, path)
+        kind = "shelf" if shelf else "book"
+        query = f"query($id: ID!) {{ {kind}(id: $id) {{ id }} }}"
+        found = await post(scene, query, id=shelf or scene.book_iri)
+        compact = found["data"][kind]["id"]
         assert compact.startswith("linkml:"), f"the premise: a compact id, {compact}"
         answer = await post(scene, list_query(field, "{ limit }"), id=compact)
-        assert answer == {"data": {field: {"limit": 50}}}, f"the {path} of the book"
+        assert answer == {"data": {field: {"limit": 50}}}, f"the {path} of the {kind}"
 
 
 @pytest.mark.spec("rp-graphql-surface", HANGS, "a caller without the right")
@@ -446,12 +563,14 @@ async def test_a_refused_list_is_rest_s_problem(
     field: str, path: str, banned: bool, limit: int, slug: str
 ) -> None:
     async with library() as scene:
+        shelf = await shelf_for(scene, path)
+        iri = shelf or scene.book_iri
         if banned:
-            await ban_reading(scene, scene.book_iri)
-        answer = await post(scene, list_query(field, "{ limit }"), id=scene.book_iri, limit=limit)
+            await ban_reading(scene, iri)
+        answer = await post(scene, list_query(field, "{ limit }"), id=iri, limit=limit)
         assert answer["data"] == {field: None}, "the field is null"
         assert problems(answer) == [([field], slug)], "the refusal is on the field"
-        same_problem(answer, await by_rest(scene, path, limit=limit))
+        same_problem(answer, await by_rest(scene, path, shelf, limit=limit))
 
 
 @pytest.mark.spec("rp-graphql-surface", HANGS, "an aggregate the HTTP API has no such list for")
@@ -461,6 +580,8 @@ async def test_what_rest_has_no_list_of_is_not_found(field: str, path: str) -> N
         nothing = [await moved_twice(scene)]
         if (field, path) in (MOVES, ASSIGNMENTS):  # a shelf follows no workflow
             nothing.append(await made(scene, "shelves", body_of(nesting_shelf("Poetry"))))
+        if (field, path) == MEMBERS:  # a book is no collection
+            nothing.append(scene.book_iri)
         for iri in nothing:
             answer = await post(scene, list_query(field, "{ limit }"), id=iri)
             assert answer["data"] == {field: None}, f"no {path} of {iri}"
@@ -472,11 +593,12 @@ def test_a_list_field_is_there_when_rest_mounts_its_route(tmp_path: Path) -> Non
     unmoved = library_with(tmp_path, (BOOK_TAG, BOOK_TAG.replace("      workflow: review\n", "")))
     uncollected = schema_without_collection_classes(tmp_path / "uncollected", imports=True)
     declined = Declined(frozenset({"assignees"}), frozenset())
-    every = {"rpTransitions", "rpAssignments", "rpHistory", "rpReferrers", "rpCollections"}
+    of_collections = {"rpCollections", "rpMembers"}
+    every = {"rpTransitions", "rpAssignments", "rpHistory", "rpReferrers", *of_collections}
     for toy, without, has in (
         (ToyService(), NOTHING_DECLINED, every),  # its workflow is not assignable
         (ToyService(schema=unmoved), NOTHING_DECLINED, every - {"rpTransitions", "rpAssignments"}),
-        (ToyService(schema=uncollected), NOTHING_DECLINED, every - {"rpCollections"}),
+        (ToyService(schema=uncollected), NOTHING_DECLINED, every - of_collections),
         (ToyService(), declined, every - {"rpAssignments"}),
     ):
         query = build_schema(toy.kit, declined=without).query_type
@@ -489,7 +611,9 @@ def test_a_list_field_is_there_when_rest_mounts_its_route(tmp_path: Path) -> Non
 async def test_rest_s_list_loads_the_caller_s_access_once(field: str, path: str) -> None:
     async with library() as scene:
         store, record = scene.service.store, str(scene.service.kit.iris.access(scene.tenant_iri))
+        shelf = await shelf_for(scene, path)
         before = len(store.sent("query"))
-        assert (await by_rest(scene, path)).status_code == 200, f"the page of {field} is answered"
+        answer = await by_rest(scene, path, shelf)
+        assert answer.status_code == 200, f"the page of {field} is answered"
         loads = [q for q in store.sent("query")[before:] if record in q]
         assert len(loads) == 1, "the shared read takes the access of the route's dependency"
