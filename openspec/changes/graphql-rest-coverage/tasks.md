@@ -336,7 +336,7 @@ keeps the stages not yet built open to a client named later (OQ-3).
     the Context rows of stage 2; confirm that no comment class is a served class.
   - Done when: each row holds, or its drift is with the planner. A served comment class goes to
     the owner before 2.13 starts.
-- [ ] 2.2 **Render a stored aggregate in one place** · D-7 · DEC-10 · small 10
+- [x] 2.2 **Render a stored aggregate in one place** · D-7 · DEC-10 · small 10
   - Files: `E/surface_reads.py`, `E/graphql_scope.py`, `E/mcp_writes.py`.
   - Steps: unit test in `U/test_surface_reads.py`: the new function answers the document, the
     version and the name of the class its caller hands it, for a sub-class without a path. Then
