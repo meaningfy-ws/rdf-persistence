@@ -1,7 +1,7 @@
 = Call the service from TypeScript
 :description: Generate the typed TypeScript client, dump the served OpenAPI document, type the calls with openapi-typescript, and create, read, replace, refuse, page through aggregates and upload files.
 :page-quadrant: how-to
-:page-checked: 2026-12-21
+:page-checked: 2026-12-28
 
 _How do I call the service from TypeScript with typed calls?_
 
@@ -119,8 +119,8 @@ The client needs these compiler options in `web/tsconfig.json`; merge them into 
 and the name of the application in it. It puts the working folder first on the import path,
 imports the module, calls the application's `openapi()` and writes the document, without serving
 anything. It exits 0 on success, 2 for a usage error, and 1 with one line on stderr
-(`rp-openapi: cannot import <module>: <error>`) when the module does not import or the attribute
-is no application.
+(`rp-openapi: cannot import <module>: <error>`) when the module does not import, the attribute
+is no application or the `--out` file cannot be written.
 
 A module that connects to its stores when it is imported fails here, in a build that has no
 stores. So the command names a small module of its own, `dump_app.py` above, that builds the
