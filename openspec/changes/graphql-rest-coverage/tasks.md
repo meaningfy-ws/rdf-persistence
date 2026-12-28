@@ -451,7 +451,7 @@ keeps the stages not yet built open to a client named later (OQ-3).
     calls, with the class check `Gate.target` makes, and the field.
   - Reuses: `ThreadApi.thread`, `ThreadPage`, `served_class_of` (`E/thread_routes.py:234-268`).
   - Done when: those pass.
-- [ ] 2.17 **Offer a move only where REST offers it** · D-55 · small 5
+- [x] 2.17 **Offer a move only where REST offers it** · D-55 · small 5
   - Files: `E/graphql_mutations.py`, `U/test_graphql_mutation_fields.py`.
   - Steps: unit test, on a patched model: a class with a workflow of its own, under a served class
     with none, has no move over GraphQL, as REST mounts none; a sub-class of a served class with a
