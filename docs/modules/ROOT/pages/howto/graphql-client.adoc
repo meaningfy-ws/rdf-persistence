@@ -60,6 +60,11 @@ usage error, and 1 with one line on stderr otherwise, such as
 `rp-graphql-schema: app:app is not a service kit (what install_service returns)`. Without `--out`
 it prints to standard output.
 
+The kit does not record what you declined in `install_service`. If you declined a route family or a
+file class, pass it again, or the printed schema is not the one you serve: `--declined-route <family>`
+for each name of `declined_routes` and `--declined-file-class <class>` for each name of
+`declined_file_classes`.
+
 [#tools]
 == 3. Set up the generator
 
