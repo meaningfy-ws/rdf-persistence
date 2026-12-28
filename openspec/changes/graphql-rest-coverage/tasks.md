@@ -363,7 +363,7 @@ keeps the stages not yet built open to a client named later (OQ-3).
     `class_ancestors`). Then the two methods.
   - Reuses: `RequestScope._aggregate`, `changed`.
   - Done when: those pass.
-- [ ] 2.5 **Dispatch a toolkit root field by the one resolver** · D-8 · small 40 · after 2.4
+- [x] 2.5 **Dispatch a toolkit root field by the one resolver** · D-8 · small 40 · after 2.4
   - Files: `E/graphql_around.py` (new), `E/graphql_schema.py`, `E/graphql_calls.py` (`_resolve`).
   - Steps: unit tests in `U/test_graphql_around.py` (new), with one field over a fake shared call
     in the field table: it answers the call's page and counts 1; past the budget its field
