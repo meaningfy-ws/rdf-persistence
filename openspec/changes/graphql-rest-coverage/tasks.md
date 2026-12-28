@@ -186,7 +186,7 @@ keeps the stages not yet built open to a client named later (OQ-3).
     lack the slot. Seen red as graphql-core's error on an empty input type. Then the guard.
   - Reuses: `_client_slots`, `has_fields`.
   - Done when: it passes.
-- [ ] 1.6 **Answer a stored move as applied** · D-2 · DEC-10 · A-1 · small 40 · after 1.3
+- [x] 1.6 **Answer a stored move as applied** · D-2 · DEC-10 · A-1 · small 40 · after 1.3
   - Files: `E/surface_writes.py` (`move_aggregate`, `AppliedUnread`), `E/graphql_scope.py`
     (`write`), `E/mcp_calls.py` (`is_toolkit_error`, `tool_error`).
   - Steps: unit tests in `U/test_graphql_applied.py` and `U/test_mcp_writes.py`: a session
