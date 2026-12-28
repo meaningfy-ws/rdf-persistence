@@ -217,7 +217,7 @@ keeps the stages not yet built open to a client named later (OQ-3).
   - Reuses: `move_aggregate`, unchanged; `is_service_written`.
   - Keep: the mutations of every class a client writes.
   - Done when: those pass.
-- [ ] 1.8 **Delete a collection with its members** · D-4 · INV-3 · small 35
+- [x] 1.8 **Delete a collection with its members** · D-4 · INV-3 · small 35
   - Files: `E/surface_writes.py` (`delete_aggregate`), `E/graphql_mutations.py`.
   - Steps: unit tests in `U/test_graphql_mutations.py`: `deleteShelf(cascade: true)` removes the
     shelf and its books; without the right to delete one book nothing is removed and the problem
