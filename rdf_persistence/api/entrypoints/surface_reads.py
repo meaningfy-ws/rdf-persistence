@@ -57,7 +57,7 @@ async def read_in(
     """
     stored = await session.get_graph(iri)
     cls = await served_class_of(kit, session, iri)
-    return await _read_of(kit, iri, stored, cls, kit.policy.allowed_actions(caller, access, iri))
+    return await read_of(kit, iri, stored, cls, kit.policy.allowed_actions(caller, access, iri))
 
 
 async def read_many_in(
@@ -88,15 +88,16 @@ async def read_many_in(
             types = map(str, stored[0].objects(URIRef(iri), RDF.type))
             cls = kit.documents.rendered_class(types, served)
             actions = kit.policy.allowed_actions(caller, access, iri)
-            found[iri] = await _read_of(kit, iri, stored, cls, actions)
+            found[iri] = await read_of(kit, iri, stored, cls, actions)
         except Exception as error:  # noqa: BLE001 -- one bad aggregate does not fail the others
             found[iri] = error
     return found
 
 
-async def _read_of(
+async def read_of(
     kit: ServiceKit, iri: str, read: Stored, cls: ClassDefinition, actions: list[Action]
 ) -> AggregateRead:
+    """The stored aggregate ``read`` rendered and named as ``cls``, the class the caller hands (D-7)."""
     stored, graph, version = read
     body = await kit.documents.render(stored, graph, cls, JSON)
     return AggregateRead(
