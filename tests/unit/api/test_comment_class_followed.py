@@ -3,6 +3,7 @@
 import asyncio
 import json
 from collections.abc import AsyncIterator
+from datetime import UTC, datetime
 from pathlib import Path
 
 import pytest
@@ -13,7 +14,7 @@ from rdf_persistence.api.entrypoints.generated.settings.rp_api_settings import (
     ToolkitSettings,
 )
 from rdf_persistence.schema.services import vocabulary as v
-from tests.events_follow import listening, opening, replace
+from tests.events_follow import WEEK, listening, opening, replace
 from tests.scene import Scene
 from tests.toy_service import ADA, RITA, ToyService
 from tests.unit.api.test_graphql_subscription_attacks import bodies, changes, follow
@@ -62,7 +63,8 @@ async def test_a_follower_outside_the_audience_is_sent_no_text_audience_or_targe
         await toy.kit.relay.run_once()
         first = await follow(streams, scene, FOLLOW)
         etag = await replace(scene, scene.book, scene.book_etag, "Before")
-        back = {"Last-Event-ID": (await first).events[0].id}
+        seen = str((await first).events[0].id)
+        back = {"Last-Event-ID": seen}
 
         before = toy.kit.hub.followers(scene.tenant_iri)
         rest = opening(streams, scene, RITA, prefix="", events=2)
@@ -79,6 +81,11 @@ async def test_a_follower_outside_the_audience_is_sent_no_text_audience_or_targe
         async with toy.kit.session(scene.tenant_iri, ADA) as session:
             await session.add_graph(remark, said)
         await toy.kit.relay.run_once()
+        async with toy.kit.session(scene.tenant_iri, ADA) as session:
+            relayed = await session.outbox.relayed_since(seen, WEEK, datetime.now(UTC))
+        assert [iri for iri, graph in relayed or [] if URIRef(remark) in graph.objects()], (
+            "the premise: the relay handled the remark's change"
+        )
         # two changes of the book after it, so each stream gets past the remark
         etag = await replace(scene, scene.book, etag, "Then")
         await replace(scene, scene.book, etag, "After")

@@ -107,8 +107,8 @@ def _not_extensible() -> dict:
     return module
 
 
-def _remark(**fields: object) -> Callable[[], dict]:
-    """A comment class of its own IRI and path beside a served ``Page`` and a pathless ``Middle``."""
+def _remark(name: str = "Remark", **fields: object) -> Callable[[], dict]:
+    """A comment class ``name`` of its own IRI and path beside a served ``Page`` and a pathless ``Middle``."""
     middle = {"is_a": "Comment", "class_uri": "ex:Middle"}
     page = {
         "class_uri": "ex:Page",
@@ -121,7 +121,7 @@ def _remark(**fields: object) -> Callable[[], dict]:
         "annotations": {"rp_path": "remarks"},
         **fields,
     }
-    return lambda: _module("rev", {"Middle": middle, "Page": page, "Remark": remark})
+    return lambda: _module("rev", {"Middle": middle, "Page": page, name: remark})
 
 
 @pytest.mark.spec(
@@ -157,9 +157,10 @@ def test_tc_3_2_1_a_valid_extension_has_no_problem(tmp_path: Path) -> None:
         pytest.param(_remark(), [("Remark", "E9")], id="E9-own-path"),
         pytest.param(
             _remark(annotations={"rp_path": "remarks", "database": "application"}),
-            [("Remark", "E9")],
-            id="E9-own-path-in-the-application-database",
+            [],
+            id="own-path-in-the-application-database-is-accepted",
         ),
+        pytest.param(_remark("Anchor"), [("Anchor", "E9")], id="E9-name-of-a-toolkit-class"),
         pytest.param(_remark(is_a="Middle"), [("Remark", "E9")], id="E9-own-path-at-depth-two"),
         pytest.param(
             _remark(is_a="Page", mixins=["Comment"], annotations={}),

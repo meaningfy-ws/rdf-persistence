@@ -8,10 +8,10 @@ when it is served at a path (E9).
 from collections.abc import Iterator
 from pathlib import Path
 
-from linkml_runtime.linkml_model.meta import ClassDefinition
+from linkml_runtime.linkml_model.meta import ClassDefinition, SchemaDefinition
 from linkml_runtime.utils.schemaview import SchemaView
 
-from rdf_persistence.core.domain.generated.rp_core import DatabaseKind, RpAnnotation
+from rdf_persistence.core.domain.generated.rp_core import RpAnnotation
 from rdf_persistence.schema.services.schema_annotations import annotation_text, flag
 from rdf_persistence.schema.services.schema_roots import served_roots
 from rdf_persistence.schema.services.schema_slots import declared_slot_names
@@ -26,16 +26,27 @@ def _problem(cls: str, rule: str, reason: str) -> CheckProblem:
     return rule_problem(HardRule.EXTENSION, cls, f"{rule} {reason}")
 
 
+def _is_toolkit(schema: SchemaDefinition) -> bool:
+    source = schema.source_file
+    return bool(source) and METAMODEL_DIR.resolve() in Path(str(source)).resolve().parents
+
+
 def _toolkit_classes(view: SchemaView) -> set[str]:
     """The names of the classes the toolkit's metamodel defines."""
     view.imports_closure()
-    root = METAMODEL_DIR.resolve()
     return {
         str(name)
         for schema in view.schema_map.values()
-        if schema.source_file and root in Path(schema.source_file).resolve().parents
+        if _is_toolkit(schema)
         for name in schema.classes
     }
+
+
+def _own_classes(view: SchemaView) -> set[str]:
+    """The names of the classes the view reads from a schema of the application, one that reuses a toolkit class's name included."""
+    # of two definitions of a name the view keeps the last, so the last schema decides here too
+    read_from = {str(name): schema for schema in view.all_schema() for name in schema.classes}
+    return {name for name, schema in read_from.items() if not _is_toolkit(schema)}
 
 
 def _iri(view: SchemaView, cls: ClassDefinition) -> str:
@@ -140,45 +151,46 @@ def _undeclared(
 
 
 def _served_paths(view: SchemaView) -> dict[str, str]:
-    """The ``rp_path`` of each root the generic routes serve, by class name."""
+    """The ``rp_path`` of each root the generic routes serve, by class name; they serve no application data."""
     return {
         str(root.name): str(annotation_text(root, RpAnnotation.RP_PATH))
-        for database in (DatabaseKind.TENANT, DatabaseKind.APPLICATION)
-        for root in served_roots(view, database)
+        for root in served_roots(view)
     }
 
 
 def _served_comment(
-    view: SchemaView, cls: ClassDefinition, toolkit: set[str], paths: dict[str, str]
+    view: SchemaView, cls: ClassDefinition, paths: dict[str, str]
 ) -> Iterator[CheckProblem]:
-    """E9: a class below the toolkit's Comment, by ``is_a`` or a mixin, with a path or a served ancestor.
+    """E9: an application's class below the toolkit's Comment, by ``is_a`` or a mixin, with a path or a served ancestor.
 
     A comment is served by the comment routes only, which apply its audience.
     """
     name = str(cls.name)
-    if name in toolkit or annotation_text(cls, RpAnnotation.RP_EXTENDS):
+    if annotation_text(cls, RpAnnotation.RP_EXTENDS):
         return
     ancestors = [str(ancestor) for ancestor in view.class_ancestors(name)]
     served = next((paths[ancestor] for ancestor in ancestors if ancestor in paths), None)
-    if served and COMMENT in toolkit and COMMENT in ancestors:
+    if served and COMMENT in ancestors:
         yield _problem(
             name,
             "E9",
             f"is a {COMMENT} served at the path {served}, but only the comment routes, which apply a "
             f"comment's audience, serve one: declare it with rp_extends: {COMMENT}, the class IRI of "
-            f"{COMMENT} and no rp_path",
+            f"{COMMENT} and no rp_path; only one class may extend {COMMENT}: give it the slots of all "
+            "your comment classes, as optional slots",
         )
 
 
 def extension_problems(view: SchemaView) -> Iterator[CheckProblem]:
     """One problem for each rule E1 to E9 an extension in the view breaks: ``E<n> <reason>``, the class as the element."""
     toolkit = _toolkit_classes(view)
-    paths = _served_paths(view)
+    own, paths = _own_classes(view), _served_paths(view)
     classes = sorted(view.all_classes().values(), key=lambda cls: str(cls.name))
     extenders: dict[str, list[str]] = {}
     for cls in classes:
         yield from _undeclared(view, cls, toolkit)
-        yield from _served_comment(view, cls, toolkit, paths)
+        if COMMENT in toolkit and str(cls.name) in own:
+            yield from _served_comment(view, cls, paths)
         target = annotation_text(cls, RpAnnotation.RP_EXTENDS)
         if target is None:
             continue

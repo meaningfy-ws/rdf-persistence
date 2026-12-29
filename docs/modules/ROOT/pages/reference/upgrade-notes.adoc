@@ -43,10 +43,12 @@ its field, the fields of a comment stay, and `orderBy` still takes `created` and
 
 *A comment class of your own that is served at a path is refused.* `rp-generate` and
 `rp-generate --check` end with an error (rule E9) for a class below the toolkit's `Comment`, at any
-depth or through a mixin, that has an `rp_path` or is below a class that has one. Declare it with
-`rp_extends: Comment`, `is_a: Comment` and `class_uri: oa:Annotation`, without an `rp_path`, and read
-and post it through the comment routes
-(xref:howto/extend-a-toolkit-class.adoc[Add your own slots to the toolkit's comment]). The toolkit
+depth or through a mixin, that has an `rp_path` or is below a class that has one. A class of the
+application database is not affected. Declare the class with `rp_extends: Comment`, `is_a: Comment`
+and `class_uri: oa:Annotation`, without an `rp_path`, and read and post it through the comment routes
+(xref:howto/extend-a-toolkit-class.adoc[Add your own slots to the toolkit's comment]). Only one class
+of a model may extend `Comment`, so if you have several comment classes, or an extension already, put
+the slots of all of them in that one extension, as optional slots. The toolkit
 does not migrate comments already stored with the old class IRI.
 
 [#v0-43-0]

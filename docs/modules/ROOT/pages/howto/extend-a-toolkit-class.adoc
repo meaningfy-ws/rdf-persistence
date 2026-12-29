@@ -59,7 +59,7 @@ every broken rule is one line.
 |E6 |An own slot has the IRI of a slot of the named class. |`E6 gives the own slot <slot> the IRI of a slot of <name>`
 |E7 |A second class extends the same toolkit class. |`E7 also extends <name>, which <first> extends`
 |E8 |A class shares the IRI of an extensible toolkit class and is a subclass of it, without `rp_extends`. |`E8 shares the IRI of <name> and is_a it: add rp_extends: <name>`
-|E9 |A class below `Comment`, at any depth or through a mixin, has an `rp_path` or is below a class that has one, without `rp_extends`. |`E9 is a Comment served at the path <path>, but only the comment routes, which apply a comment's audience, serve one: declare it with rp_extends: Comment, the class IRI of Comment and no rp_path`
+|E9 |A class below `Comment`, at any depth or through a mixin, is served at a path, its own or an ancestor's, without `rp_extends`. No path serves a class of the application database. |`E9 is a Comment served at the path <path>, but only the comment routes, which apply a comment's audience, serve one: declare it with rp_extends: Comment, the class IRI of Comment and no rp_path; only one class may extend Comment: give it the slots of all your comment classes, as optional slots`
 |===
 
 The slots an extension adds are optional, so a comment stored without them is still valid.

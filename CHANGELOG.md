@@ -58,9 +58,11 @@ What each version asks of you beyond regenerating is in the upgrade notes,
   `modified`. See the upgrade notes.
 - **BREAKING: the generator refuses a comment class served at a path** (#1324). A model accepted before
   may now be refused: `rp-generate` and `rp-generate --check` end with an error (rule E9) for a class
-  below the toolkit's `Comment`, at any depth, that has an `rp_path` or is below a class that has one.
-  Declare it with `rp_extends: Comment`, the class IRI `oa:Annotation` and no `rp_path`, and use the
-  comment routes. See the upgrade notes and `howto/extend-a-toolkit-class.adoc`.
+  below the toolkit's `Comment`, at any depth or through a mixin, that has an `rp_path` or is below a
+  class that has one. Declare it with `rp_extends: Comment`, the class IRI `oa:Annotation` and no
+  `rp_path`, and use the comment routes. Only one class may extend `Comment`: put the slots of all your
+  comment classes in it, as optional slots. A class of the application database is not affected.
+  See the upgrade notes and `howto/extend-a-toolkit-class.adoc`.
 
 ### Fixed
 - **A stored move whose answer cannot be read is no longer reported as refused**

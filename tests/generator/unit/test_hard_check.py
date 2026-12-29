@@ -623,7 +623,12 @@ def test_a_comment_class_served_at_a_path_of_its_own_ends_the_run_with_an_error(
     )
     assert main(["--project", str(root.parent / "pyproject.toml"), *check]) == 1, "wrong exit code"
     err = capsys.readouterr().err
-    for needed in ("[extension] Remark: E9", "audience", "rp_extends: Comment"):
+    for needed in (
+        "[extension] Remark: E9",
+        "audience",
+        "rp_extends: Comment",
+        "the slots of all your comment classes, as optional slots",
+    ):
         assert needed in err, f"{needed} is not named in {err}"
 
 

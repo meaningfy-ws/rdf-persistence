@@ -1743,7 +1743,8 @@ class's slot IRIs, or shares its toolkit class with another extension; and when 
 
 `rp-generate` SHALL fail, naming the class, rule E9 and `rp_extends`, when a class below the
 toolkit's `Comment`, by `is_a` or a mixin and at any depth, has no `rp_extends` and is served at a
-path, its own or an ancestor's. A class below `Comment` that no path serves SHALL be accepted.
+path, its own or an ancestor's. A class below `Comment` that no path serves, one of the application
+database included, SHALL be accepted.
 
 #### Scenario: a comment class at a path of its own
 - **GIVEN** a schema with a class below `Comment` that has a path and no `rp_extends`
