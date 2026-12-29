@@ -621,7 +621,7 @@ keeps the stages not yet built open to a client named later (OQ-3).
   - Reuses: `_by_rest`, `_by_graphql` and `Asked` of `tests/parity_around.py`, as a pattern (D-98).
   - Done when: every row passes in memory; the lead runs them on the container at the close; a
     counterexample is a fix task.
-- [ ] 4.5 **Pages of stage 4** · D-14 · small 0
+- [x] 4.5 **Pages of stage 4** · D-14 · small 0
   - Files: `D/howto/graphql.adoc`, `D/architecture/api.adoc`.
   - Steps: the two fields, what a typed hit costs, and that the bounds are REST's.
   - Reuses: the pages as they are; `U/test_graphql_page.py:76,136`, which runs every query of
