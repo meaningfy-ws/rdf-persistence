@@ -625,7 +625,18 @@ keeps the stages not yet built open to a client named later (OQ-3).
   - Reuses: the pages as they are; `U/test_graphql_page.py:76,136`, which runs every query of
     the how-to page.
   - Done when: every query on the page runs in `U/test_graphql_page.py`; `make check-docs` passes.
-- [ ] 4.6 **Close stage 4 (lead)** · D-16 · RISK-5
+- [ ] 4.7 **Take away the four fields that are always null** · D-91 · small 5 · not with 4.2
+  - Files: `E/graphql_names.py` (`slot_fields`, line 104), `U/test_graphql_schema.py` (the row at
+    line 174 that expects them), the `rp-graphql-surface` delta, `D/howto/graphql.adoc` where it
+    names them, `D/reference/upgrade-notes.adoc` and `CHANGELOG.md` ("Changed", as breaking).
+  - Steps: a test first that the type of an aggregate has no `created`, `modified`, `creator` or
+    `contributor` from the bookkeeping slots, in output and in the list arguments alike, and that a
+    model's own slot of such a name stays. Then leave out every slot for which
+    `is_bookkeeping(slot)` holds, not `version` only. The upgrade note says that a query which names
+    them is refused, that they never had a value, and that `rpHistory` answers who and when.
+  - Reuses: `is_bookkeeping`; REST's document, which never has them.
+  - Done when: those pass, and `make check-docs`.
+- [ ] 4.6 **Close stage 4 (lead)** · D-16 · RISK-5 · after 4.7
   - Steps: the stage close above.
   - Done when: every line of the stage close is done, 24 capabilities have a row in both lanes,
     and the PR is merged.
