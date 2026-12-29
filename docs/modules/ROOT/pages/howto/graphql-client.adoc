@@ -1,7 +1,7 @@
 = Generate a typed GraphQL client
 :description: Print the GraphQL schema of a service, generate a TypeScript client from it with GraphQL Code Generator, compile it with tsc and call the service with typed values.
 :page-quadrant: how-to
-:page-checked: 2026-12-28
+:page-checked: 2026-12-29
 
 _How do I call the GraphQL endpoint from TypeScript with typed operations?_
 
@@ -13,7 +13,9 @@ into TypeScript types, so the compiler checks what you send and what you read.
 *Before you start:*
 
 . The `toy-library/` folder of xref:tutorials/toy-service.adoc[the toy library tutorial], finished:
-the service, `sign_token.py` and the generated code.
+the service, `sign_token.py` and the generated code. Its `Book` has a `label` and a list `author` of
+texts. The library of xref:howto/graphql.adoc[Read aggregates over GraphQL] is another one, with
+chapters and authors of their own, so the queries of that page do not all run here.
 . Node 24, with `npm`. This page was run with Node 24.24.0.
 
 [#switch-on]
@@ -39,6 +41,8 @@ kit = install_service(
 )
 ----
 
+Keep the call as it is in your file, and add only its last line and the import.
+
 `enabled` mounts the endpoint and `allow_writes` adds the mutations. The command of the next step
 prints what these settings give: without `allow_writes`, the file has no mutations
 (xref:howto/graphql.adoc#writes-on[Switch writes on]).
@@ -62,8 +66,17 @@ it prints to standard output.
 
 The kit does not record what you declined in `install_service`. If you declined a route family or a
 file class, pass it again, or the printed schema is not the one you serve: `--declined-route <family>`
-for each name of `declined_routes` and `--declined-file-class <class>` for each name of
-`declined_file_classes`.
+for each name of `declined_routes` (`comments`, `assignees`, `files` or `tenant-dump`) and
+`--declined-file-class <class>` for each name of `declined_file_classes`. A service that declines the
+comments and the routes of a file class `Scan` prints with:
+
+[source,shell]
+----
+uv run rp-graphql-schema app:kit --out web/schema.graphql \
+  --declined-route comments --declined-file-class Scan
+----
+
+The service of the tutorial declines nothing, so do not run this one there.
 
 [#tools]
 == 3. Set up the generator
@@ -100,6 +113,7 @@ const config: CodegenConfig = {
             input: '{ "@value": string; "@language": string }',
             output: '{ "@value": string; "@language": string }',
           },
+          RpJson: { input: "unknown", output: "unknown" },
         },
       },
     },
@@ -109,10 +123,11 @@ const config: CodegenConfig = {
 export default config;
 ----
 
-A _scalar_ is a GraphQL value without fields. The toolkit has two of its own: `BigInt`, a whole
-number sent as a plain JSON number, and `LangString`, a text with its language
-(xref:howto/graphql.adoc#schema[The schema]). The toy model uses neither; they are mapped here for
-the day yours does. `strictScalars` makes the generator stop at a scalar that has no type, and
+A _scalar_ is a GraphQL value without fields. The toolkit has three of its own: `BigInt`, a whole
+number sent as a plain JSON number, `LangString`, a text with its language
+(xref:howto/graphql.adoc#schema[The schema]), and `RpJson`, any JSON, for the slots your model adds to
+a comment (xref:howto/graphql.adoc#around[Read what hangs on an aggregate]). The operations below
+select none of them; they are mapped here for the day yours do. `strictScalars` makes the generator stop at a scalar that has no type, and
 `documentMode: "string"` gives each operation as text that `fetch` can send.
 
 Write `web/operations.graphql`, the operations your front end sends:
@@ -165,31 +180,48 @@ import { BooksDocument, type TypedDocumentString } from "./gql/graphql.ts";
 const url = process.env.GRAPHQL_URL!;
 const token = process.env.TOKEN!;
 
+interface Answer<TResult> {
+  data?: TResult | null;
+  errors?: {
+    message: string;
+    path?: (string | number)[];
+    extensions?: {
+      problem?: { type: string; title: string; status: number; detail?: string };
+      applied?: { id: string; version?: string };
+    };
+  }[];
+}
+
 async function send<TResult, TVariables>(
   document: TypedDocumentString<TResult, TVariables>,
   variables: TVariables,
-): Promise<TResult> {
+): Promise<Answer<TResult>> {
   const response = await fetch(url, {
     method: "POST",
     headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
     body: JSON.stringify({ query: document.toString(), variables }),
   });
   if (!response.ok) throw new Error(`HTTP ${response.status}: ${await response.text()}`);
-  const { data, errors } = (await response.json()) as {
-    data?: TResult;
-    errors?: { message: string }[];
-  };
-  if (errors || !data) throw new Error(errors?.map((error) => error.message).join("; "));
-  return data;
+  return (await response.json()) as Answer<TResult>;
 }
 
-const { bookPage } = await send(BooksDocument, { where: { label: { contains: ["dune"] } } });
-console.log(`total: ${bookPage?.total}`);
-for (const book of bookPage?.items ?? []) console.log(book.label, book.author);
+const { data, errors } = await send(BooksDocument, { where: { label: { contains: ["dune"] } } });
+for (const error of errors ?? []) console.error(error.path?.join("."), error.message);
+console.log(`total: ${data?.bookPage?.total}`);
+for (const book of data?.bookPage?.items ?? []) console.log(book.label, book.author);
 ----
 
-A refused field still answers 200, with `errors` beside `data`, so the function checks both
-(xref:howto/graphql.adoc#errors[Where a refusal appears]).
+A refused field still answers 200, with `errors` beside `data`, so `send` returns both and each caller
+looks at both (xref:howto/graphql.adoc#errors[Where a refusal appears]). `send` does not throw when
+there are `errors`, because a mutation can be stored and still come with one:
+
+* A mutation field that is not `null` in `data` was stored, whatever `errors` says. When its answer was
+too large or failed, the error has `extensions.applied`, with the `id` and `version` of what was
+stored (xref:howto/graphql.adoc#applied[A mutation whose answer fails]). Do not send it again: a
+second create makes a second book.
+* A mutation field that is `null` was refused, for the reason in `extensions.problem`. With `status`
+500 or 503 there, or when `fetch` itself fails or `send` throws an HTTP 5xx, the change may be stored
+or not: look before you send it again (xref:howto/graphql.adoc#again[Send again]).
 
 [#generate]
 == 4. Generate and compile
@@ -214,7 +246,7 @@ Cannot query field "lable" on type "Book". Did you mean "label"?
 With `book.lable` in `call.ts`, `tsc` exits 2:
 
 ----
-src/call.ts(26,60): error TS2551: Property 'lable' does not exist on type '{ id: string; version: string; label: string | null; author: string[] | null; }'. Did you mean 'label'?
+src/call.ts(34,66): error TS2551: Property 'lable' does not exist on type '{ id: string; version: string; label: string | null; author: string[] | null; }'. Did you mean 'label'?
 ----
 
 [#call]
@@ -257,12 +289,12 @@ server-sent events (xref:howto/graphql.adoc#follow[Follow changes]).
 [#change]
 == When the model changes
 
-Print the schema again, then run the two commands of step 4. The generator refuses each operation of
+Print the schema again, with the same `--declined-…` options as before if you use any (step 2), then run the two commands of step 4. The generator refuses each operation of
 `operations.graphql` that no longer fits. Correct those before you run `tsc`: a refused run writes
 nothing, so `tsc` would check your code against the old types. The compiler then shows each place in
 your code that no longer fits.
 
 Commit `web/schema.graphql`, and keep `web/node_modules/` out of git. In CI, install the project and
 generate its code first (the tutorial's `.gitignore` leaves generated code out of git), print the
-schema again and run `git diff --exit-code web/schema.graphql`, which fails when the committed file
+schema again, with those options, and run `git diff --exit-code web/schema.graphql`, which fails when the committed file
 is out of date. Commit `web/package-lock.json` too, and install with `npm ci` in CI.

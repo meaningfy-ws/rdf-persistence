@@ -16,11 +16,13 @@ import pytest
 from rdf_persistence.testkit import open_event_stream
 from tests.events_follow import FOLLOW_TIMEOUT, listening, posting
 from tests.scene import Scene
-from tests.toy_service import ADA, DUNE_BODY, ToyService
+from tests.toy_service import ADA, DUNE_BODY, ToyService, principal_of
 from tests.unit.api.cascade_shelves import Shelves
 from tests.unit.api.file_scene import uploaded
+from tests.unit.api.graphql_around_lists import moved_twice
 from tests.unit.api.graphql_writes import settings
 from tests.unit.api.subclass_issue import store
+from tests.unit.api.transition_scene import assign
 
 pytestmark = pytest.mark.spec(
     "rp-graphql-surface", "A GraphQL endpoint serves the schema's aggregates"
@@ -51,7 +53,7 @@ def shape(value: object) -> object:
 def nulls(value: object) -> bool:
     """Whether an answer has nothing to show somewhere: a ``null`` or an empty list."""
     if isinstance(value, dict):
-        return any(nulls(v) for k, v in value.items() if k != "next_cursor")
+        return any(nulls(v) for k, v in value.items() if k not in ("next_cursor", "next_offset"))
     return value in (None, []) or (isinstance(value, list) and any(map(nulls, value)))
 
 
@@ -74,11 +76,18 @@ def remember(known: dict[str, str], data: dict[str, Any]) -> None:
 
 
 async def shelf_and_scan(scene: Scene) -> dict[str, str]:
-    """The placeholders of what the page does not create itself: a shelf of one book, and a scan."""
+    """The placeholders of what the page does not create itself: a scan, a shelf of one book, and the
+    scene's book, moved, commented, assigned and on a shelf, so each list around it has an item."""
+    await moved_twice(scene)
+    etag = (await scene.http.get(scene.book, headers=scene.headers(ADA))).headers["etag"]
+    assigned = await assign(scene, ADA, [principal_of(ADA)], etag)
+    assert assigned.status_code == 200, assigned.text
     shelves = Shelves(scene)
+    await shelves.shelf(scene.book_iri)
     shelf = await shelves.shelf(await shelves.book(label="Shelved"))
     scanned = await uploaded(scene)
     return {
+        "BOOK_IRI": scene.book_iri,
         "SHELF_IRI": shelf,
         "SHELF_VERSION": (await shelves.version(shelf)).strip('"'),
         "SCAN_IRI": scanned.json()["id"],
@@ -95,7 +104,7 @@ async def test_every_request_of_the_docs_runs() -> None:
     blocks = BLOCK.findall(page)
     arguments = re.findall(r"`(where: .+?|orderBy: .+?)`", note)
     shown = (len(curls), len(blocks), sum(bool(v) for _, v, _ in blocks), len(arguments))
-    assert shown == (2, 19, 13, 5), "those the pages show"
+    assert shown == (2, 23, 17, 5), "those the pages show"
     assert len(found) == page.count('"query":'), "every curl body is run"
     assert len(blocks) == page.count("[source,graphql]"), "every graphql block is run"
     assert shown[2] == page.count(".Variables"), "every block of variables is sent"

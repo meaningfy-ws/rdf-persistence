@@ -1,7 +1,7 @@
 = Upgrade notes
 :description: What each toolkit version asks of you beyond regenerating, newest first.
 :page-quadrant: reference
-:page-checked: 2026-12-28
+:page-checked: 2026-12-29
 
 _What must I do beyond regenerating when I upgrade the toolkit?_
 
@@ -21,6 +21,13 @@ and `content_url`. A slot of a served aggregate class whose GraphQL name is one 
 start-up, and the message names the slot. State another name for its field with the annotation
 `rp_graphql_name` on the slot. The slots of parts, and the names in RDF and in the HTTP API, do not
 change.
+
+*With GraphQL on, more names of the schema are reserved:* the root fields `rpTransitions`,
+`rpAssignments`, `rpHistory`, `rpReferrers`, `rpCollections`, `rpMembers` and `rpComments`, and the
+`Rp…` types they answer. xref:howto/graphql.adoc#names[The names of the schema] lists them all.
+
+*GraphQL offers `move<T>` only where the HTTP API offers the move.* If a client of yours moves a class
+over GraphQL that the HTTP API does not let it move, that `move<T>` is gone from the schema.
 
 [#v0-43-0]
 == 0.43.0

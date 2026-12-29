@@ -4,7 +4,8 @@ Every aggregate in the answer is read through the caller's checked session and c
 """
 
 import asyncio
-import json
+from collections.abc import Awaitable, Callable
+from functools import cached_property
 from itertools import batched
 from types import TracebackType
 from typing import Any
@@ -32,20 +33,23 @@ from rdf_persistence.api.entrypoints.graphql_schema import query_fields
 from rdf_persistence.api.entrypoints.graphql_where import pairs_of
 from rdf_persistence.api.entrypoints.kit import ServiceKit
 from rdf_persistence.api.entrypoints.problem_kinds import kind_of
+from rdf_persistence.api.entrypoints.route_checks import NOTHING_DECLINED, mounts_file_routes
 from rdf_persistence.api.entrypoints.surface_reads import (
     GraphsReader,
     VersionedDocumentApi,
     held_page_in,
     read_many_in,
+    read_of,
 )
 from rdf_persistence.api.entrypoints.surface_writes import Written
-from rdf_persistence.collaboration.services.referrer_naming import located
+from rdf_persistence.collaboration.services.referrer_naming import classes_by_iri, located
 from rdf_persistence.core.domain.exceptions import NotFound, QueryRefused
-from rdf_persistence.core.domain.media import JSON
 from rdf_persistence.core.services.artifacts import CONTEXT_FILE
 from rdf_persistence.persistence.services.generated.rp_persistence_services import ListRequest
 from rdf_persistence.persistence.services.list_request import PAGE
 from rdf_persistence.schema.services.schema_families import LIMIT
+from rdf_persistence.schema.services.schema_roots import stored_file_class
+from rdf_persistence.schema.services.specificity import family_root
 
 _DEFAULT_LIMIT: int = ListRequest.model_fields["limit"].default
 
@@ -117,18 +121,22 @@ class RequestScope:
 
     async def _rendered(self, written: Written, left: dict[str, str]) -> _Found:
         """What a write left stored, as a read of it answers: by its stored class (D-3), noted in ``left``."""
-        stored, graph, _ = written.stored
-        types = map(str, stored.objects(URIRef(written.iri), RDF.type))
+        types = map(str, written.stored[0].objects(URIRef(written.iri), RDF.type))
         cls = self._kit.documents.rendered_class(types, written.cls)
         self._note_class(left, cls)
-        found = json.loads(await self._kit.documents.render(stored, graph, cls, JSON))
+        # no actions: a query asks them by field, through ``held``
+        found = (await read_of(self._kit, written.iri, written.stored, cls, [])).document
         left[ID] = found[ID]  # as the answer writes it
         return {**found, **left}
 
     def _note_class(self, left: dict[str, str], cls: ClassDefinition) -> None:
         """Note in ``left`` the class, and the address of a file's content: a cut answer cannot build it."""
         left[CLASS_KEY] = str(cls.name)
-        left[CONTENT_KEY] = self.content_url(left)
+        view = self._kit.view
+        root = family_root(view, cls.name)  # the class whose routes serve it
+        # the scope is not told what is declined: a declined class has no field that reads the address
+        if root and mounts_file_routes(view, root, NOTHING_DECLINED, stored_file_class(view)):
+            left[CONTENT_KEY] = self.content_url(left)
 
     def content_url(self, found: _Found) -> str:
         """Where REST serves the content of the file ``found`` (D-6); the address gives no access by itself."""
@@ -144,10 +152,36 @@ class RequestScope:
         name = change["class_name"]
         if change["version"] is None or name is None:
             return None
-        family = self._kit.view.class_ancestors(name)
+        return self.aggregate_at(change["id"], name)
+
+    async def run[T](self, call: Callable[[], Awaitable[T]]) -> T:
+        """What ``call``, one toolkit read, answers: counted as a read, and not called past the budget.
+
+        ``call`` awaits no method of this scope: each takes the lock ``run`` holds, and would wait forever.
+        """
+        async with self._lock:
+            self._count_one()
+            return await call()
+
+    async def aggregate_at(self, iri: str, class_name: str) -> _Found | None:
+        """The aggregate ``iri`` of the class an item names, by name or class IRI; counted as a read.
+
+        ``None``, with nothing read, for a class the model does not have or no served class holds.
+        Never awaited inside a ``run`` call: both take the one lock.
+        """
+        view = self._kit.view
+        name = class_name if class_name in view.all_classes() else self._names.get(class_name)
+        if name is None:
+            return None
+        family = view.class_ancestors(name)
         served = self._kit.documents.aggregates.values()
         cls = next((c for c in served if c.name in family), None)
-        return None if cls is None else self._aggregate(cls, change["id"])
+        return None if cls is None else await self._aggregate(cls, iri)
+
+    @cached_property
+    def _names(self) -> dict[str, str]:
+        """The name of each class by its IRI, built once: a page's items each ask."""
+        return classes_by_iri(self._kit.view)
 
     def followed(self, cls: ClassDefinition, value: Any) -> Any:
         """A reference's value: the aggregate at an IRI; an embedded object stands as it is."""

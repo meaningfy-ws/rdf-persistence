@@ -25,6 +25,16 @@ What each version asks of you beyond regenerating is in the upgrade notes,
 - **`rp-graphql-schema` takes `--declined-route` and `--declined-file-class`**
   (`graphql-rest-coverage`), each repeatable, so a service that declines a route family or a file
   class prints the schema it serves. The schema has no field for what is declined.
+- **GraphQL reads what stands around an aggregate** (`graphql-rest-coverage`): its transitions,
+  assignments, history, referrers, collections, members and comments, in the root fields
+  `rpTransitions`, `rpAssignments`, `rpHistory`, `rpReferrers`, `rpCollections`, `rpMembers` and
+  `rpComments`, each with the rights of the HTTP API's route. `RpActivity` has four more fields.
+  These names and those of their `Rp…` types are now reserved; see the upgrade notes and
+  `howto/graphql.adoc`.
+
+### Changed
+- **GraphQL offers `move<T>` only where the HTTP API offers the move** (`graphql-rest-coverage`). A
+  class whose move the HTTP API does not offer loses its `move<T>`; see the upgrade notes.
 
 ### Fixed
 - **A stored move whose answer cannot be read is no longer reported as refused**

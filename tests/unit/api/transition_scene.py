@@ -1,4 +1,4 @@
-"""A served toy with a review workflow, and the moves of its books, for the transition route tests."""
+"""A served toy with a review workflow, and the moves and assignments of its books, for the route tests."""
 
 import shutil
 from collections.abc import AsyncIterator, Iterable, Sequence
@@ -100,6 +100,16 @@ async def move(scene: Scene, who: str, body: dict | str, etag: str | None, url: 
             target, content=body, headers={**headers, "Content-Type": "text/plain"}
         )
     return await scene.http.post(target, json=body, headers=headers)
+
+
+async def assign(
+    scene: Scene, who: str, principals: object, etag: str | None, url: str | None = None
+):
+    """``PUT …/assignees`` of the scene's book (or ``url``) as ``who``, with ``etag`` as ``If-Match`` when given."""
+    headers = scene.headers(who, **({"If-Match": etag} if etag else {}))
+    return await scene.http.put(
+        f"{url or scene.book}/assignees", json={"assigned_to": principals}, headers=headers
+    )
 
 
 @asynccontextmanager

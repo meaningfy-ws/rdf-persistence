@@ -43,10 +43,14 @@ from rdf_persistence.api.entrypoints.graphql_names import (
     slot_fields,
     type_name,
 )
-from rdf_persistence.api.entrypoints.route_checks import FILES
+from rdf_persistence.api.entrypoints.route_checks import (
+    NOTHING_DECLINED,
+    Declined,
+    mounts_file_routes,
+)
 from rdf_persistence.schema.services.schema_annotations import json_name
 from rdf_persistence.schema.services.schema_families import concrete_members, family
-from rdf_persistence.schema.services.schema_roots import is_stored_file
+from rdf_persistence.schema.services.schema_roots import stored_file_class
 from rdf_persistence.schema.services.schema_slots import (
     datatype_of,
     holds_owned_part,
@@ -91,10 +95,6 @@ def _fits(kind: Any, of: Any) -> bool:
     if isinstance(of, GraphQLList):
         return isinstance(kind, GraphQLList) and _fits(kind.of_type, of.of_type)
     return kind is of or of in getattr(kind, "interfaces", ())
-
-
-Declined = tuple[frozenset[str], frozenset[str]]  # the route families, the file classes
-NOTHING_DECLINED: Declined = (frozenset(), frozenset())
 
 
 class Types:
@@ -216,11 +216,11 @@ class Types:
 
     def _content(self, name: str) -> dict[str, GraphQLField]:
         """The address of the content of the class ``name``, when REST mounts its file routes (D-6)."""
-        families, classes = self.declined
-        root = family_root(self._view, name)  # the class whose routes serve it
-        if root is None or FILES in families or root.name in classes:
-            return {}
-        if not is_stored_file(self._view, root):
+        view = self._view
+        root = family_root(view, name)  # the class whose routes serve it
+        if root is None or not mounts_file_routes(
+            view, root, self.declined, stored_file_class(view)
+        ):
             return {}
         return {CONTENT_URL: GraphQLField(GraphQLNonNull(GraphQLString), resolve=_content_url)}
 

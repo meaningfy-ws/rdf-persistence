@@ -20,6 +20,7 @@ from rdf_persistence.api.entrypoints.kit import ServiceKit
 from rdf_persistence.api.entrypoints.negotiation import LAST_EVENT_ID
 from rdf_persistence.api.entrypoints.problem_kinds import INTERNAL_ERROR, kind_of
 from rdf_persistence.api.entrypoints.problems import problem_for, problem_of
+from rdf_persistence.api.entrypoints.route_checks import NOTHING_DECLINED, Declined
 from rdf_persistence.api.entrypoints.router import read_model
 from rdf_persistence.collaboration.services.referrer_naming import located
 from rdf_persistence.core.adapters.generated.rp_core_adapters import LogContext
@@ -30,8 +31,6 @@ from rdf_persistence.persistence.services.session_scope import utc_now
 
 if TYPE_CHECKING:  # the library is an extra: its names are read by the type checker only
     from graphql import ExecutionResult, GraphQLError
-
-    from rdf_persistence.api.entrypoints.graphql_types import Declined
 
 GRAPHQL_ROUTE = "rp-graphql"  # under the toolkit's reserved prefix, as rp-sparql (D-15)
 MISSING_GRAPHQL = (
@@ -91,7 +90,7 @@ def add_graphql_route(
     kit: ServiceKit,
     *,
     clock: Callable[[], datetime] = utc_now,
-    declined: "Declined | None" = None,
+    declined: Declined = NOTHING_DECLINED,
 ) -> None:
     """Add the GraphQL route of a tenant to ``router`` when it is enabled; not in the OpenAPI document (D-5).
 
@@ -118,10 +117,9 @@ def add_graphql_route(
         accepts_events,
         takes_events,
     )
-    from rdf_persistence.api.entrypoints.graphql_types import NOTHING_DECLINED
 
     events = EventWriter(kit, clock, partial(_body, kit))
-    schema = build_schema(kit, declined=declined or NOTHING_DECLINED)
+    schema = build_schema(kit, declined=declined)
     settings = kit.toolkit.graphql
     # D-11: a write's document travels in ``variables``, so the body is bounded as REST's is
     writes = settings.allow_writes or settings.allow_deletes

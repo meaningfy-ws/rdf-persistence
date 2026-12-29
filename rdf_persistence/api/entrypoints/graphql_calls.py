@@ -22,6 +22,7 @@ from graphql import execute as run_document
 from rdf_persistence.access.adapters.generated.callers.rp_access_callers import VerifiedCaller
 from rdf_persistence.api.entrypoints.generated.rp_api_entrypoints import GraphqlRequest
 from rdf_persistence.api.entrypoints.graphql_answers import Mutated
+from rdf_persistence.api.entrypoints.graphql_around import AROUND
 from rdf_persistence.api.entrypoints.graphql_bounds import (
     bound_variables,
     checked_document,
@@ -50,10 +51,12 @@ def _resolve(source: Any, info: GraphQLResolveInfo[Any], **args: Any) -> Any:
 
 
 def _root(scope: RequestScope, info: GraphQLResolveInfo[Any], args: dict[str, Any]) -> Any:
-    """A root field: a mutation writes, any other reads."""
+    """A root field: a mutation writes, a toolkit field makes its shared call, any other reads."""
+    extensions = info.parent_type.fields[info.field_name].extensions
     if info.parent_type is info.schema.mutation_type:
-        write = info.parent_type.fields[info.field_name].extensions[WRITE]
-        return scope.write(write, args, str(info.path.key))
+        return scope.write(extensions[WRITE], args, str(info.path.key))
+    if read := extensions.get(AROUND):
+        return scope.run(partial(read, scope._kit, scope._caller, scope._tenant, args))
     return scope.root(info.field_name, args)
 
 

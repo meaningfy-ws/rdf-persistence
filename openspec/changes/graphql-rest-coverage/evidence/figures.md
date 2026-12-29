@@ -10,6 +10,8 @@ Each figure names its method, its commit and the machine load, so that a later r
 | Same run | `740b4f29e` | off | 183,175 | 134 | same |
 | Stage 1, every field built (task 1.16), 2026-12-28 | `daf8a114d` | on | **253,935** | 182 | 5.78, 10.35, 10.77 before |
 | Same run | `daf8a114d` | off | 193,793 | 134 | same |
+| Stage 2, every field built (task 2.16), 2026-12-29 | `edafbe364` | on | **280,748** | 199 | 8.33, 14.81, 19.20 before; 7.99, 14.63, 19.12 after |
+| Same run | `edafbe364` | off | 220,606 | 151 | same |
 
 - The figure to compare is the first row. It is about 2.3 % of `max_result_bytes` (10,485,760, the
   default), the limit that bounds this answer.

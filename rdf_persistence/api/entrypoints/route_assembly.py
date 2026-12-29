@@ -25,8 +25,10 @@ from rdf_persistence.api.entrypoints.kit import ServiceKit
 from rdf_persistence.api.entrypoints.need import NOTHING
 from rdf_persistence.api.entrypoints.prefix_routes import add_prefix_routes
 from rdf_persistence.api.entrypoints.route_checks import (
-    FILES,
+    COMMENTS,
+    FAMILIES,
     TENANT_DUMP,
+    Declined,
     checked_file_classes,
     route_keys,
 )
@@ -56,10 +58,6 @@ WORKFLOWS_FILE = "workflows.json"
 CONTEXT_ROUTE = "context"
 SHAPES_ROUTE = "shapes"
 WORKFLOWS_ROUTE = "workflows"
-
-COMMENTS = "comments"
-FAMILIES = frozenset({COMMENTS, "assignees", FILES, TENANT_DUMP})
-"""The families of toolkit routes a consumer may decline with ``declined_routes`` (D-11)."""
 
 
 def checked_families(declined_routes: Iterable[str]) -> frozenset[str]:
@@ -187,7 +185,8 @@ def build_router(
     are not mounted (checked by ``checked_file_classes``). ``publish_behaviour`` mounts the shapes
     and workflows routes beside the context.
     """
-    declined_files = checked_file_classes(kit, declined_file_classes, declined_routes)
+    file_classes = checked_file_classes(kit, declined_file_classes, declined_routes)
+    declined = Declined(declined_routes, file_classes)
     movable = {
         cls.name
         for cls in kit.documents.aggregates.values()
@@ -210,7 +209,7 @@ def build_router(
     # before the aggregates; ``rp-events`` is under the reserved prefix (D-15)
     add_events_route(router, kit, sse=kit.toolkit.sse)
     add_sparql_route(router, kit)  # mounts nothing unless enabled
-    add_graphql_route(router, kit, declined=(declined_routes, declined_files))  # likewise
+    add_graphql_route(router, kit, declined=declined)  # likewise
     add_assignable_route(router, kit, gate, declined=declined_routes)
     add_catalogue_routes(router, kit)
     stored_file = stored_file_class(kit.view)
@@ -234,8 +233,7 @@ def build_router(
                 stored_file=stored_file,
                 has_collections=has_collections,
                 declined_moves=declined_moves,
-                declined_routes=declined_routes,
-                declined_file_classes=declined_files,
+                declined=declined,
             )
         )
         add_member_thread_routes(router, kit, threads, rp_path)

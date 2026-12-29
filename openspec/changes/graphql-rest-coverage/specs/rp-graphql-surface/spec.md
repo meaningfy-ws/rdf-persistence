@@ -36,6 +36,11 @@ workflow.
 - **WHEN** the caller moves the book over GraphQL
 - **THEN** the answer says the move is applied and carries the book's id and new version
 
+#### Scenario: a move the HTTP API does not offer
+- **GIVEN** a model with a class that has a workflow, below a class the HTTP API serves without one
+- **WHEN** the service starts with writes switched on
+- **THEN** the schema has no move for that class
+
 ## ADDED Requirements
 
 ### Requirement: GraphQL deletes a collection with its members
