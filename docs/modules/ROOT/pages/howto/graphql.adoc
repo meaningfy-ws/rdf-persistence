@@ -1139,7 +1139,8 @@ its full form (<<compact>>); it is `null` when nobody has the book. `caller` is 
 |Offer |When
 
 |Assign
-|`allowed_actions` has `modify`.
+|All three hold: `allowed_actions` has `modify`, the workflow of the class has `assignable: true`, and the
+schema has `rpAssign` (<<writes-on>>).
 
 |Take
 |`caller` is not in `assigned_to`, and either `allowed_actions` has `modify`, or one of your
@@ -1464,14 +1465,14 @@ each JSON name stands for. The service publishes one for its GraphQL names, at
 needs no token, and it is there only while GraphQL is switched on: otherwise the answer is a 404. It is
 built when the service starts, and it is not in the OpenAPI document.
 
-*1. Ask for the aggregate*, with `__typename` (GraphQL's own field for the name of an object's type) on
-each object and `id` on each aggregate:
+*1. Ask for the aggregate*, with `id` and `__typename` (GraphQL's own field for the name of an object's
+type) on each object, the parts too:
 
 [source,graphql]
 ----
 query($i: ID!) { book(id: $i) {
   id __typename label version workflow_status
-  chapters { __typename number }
+  chapters { id __typename number }
   written_by { id __typename label }
 } }
 ----
@@ -1486,20 +1487,24 @@ query($i: ID!) { book(id: $i) {
 [source,json]
 ----
 {"data": {"book": {
-  "id": "https://example.org/library/libraries/0cfa7607-cba6-4013-8c50-7a9361d7f012/books/3788d236-cbc4-4297-8930-a36cc3f2eeb2",
+  "id": "https://example.org/library/libraries/700c3486-d18b-4377-bd08-e62409fc502e/books/1e9d70fd-3d87-4b38-9ccd-4df05fc11d76",
   "__typename": "Book",
   "label": "Children of Dune",
-  "version": "e00387af-48d9-453a-9a88-0b68ab2c2839",
+  "version": "cd222419-5383-4201-a00d-8f3f32645c12",
   "workflow_status": "review:draft",
-  "chapters": [{"__typename": "Chapter", "number": 1}],
+  "chapters": [{
+    "id": "https://example.org/library/libraries/700c3486-d18b-4377-bd08-e62409fc502e/books/1e9d70fd-3d87-4b38-9ccd-4df05fc11d76/parts/54be114e-ff42-47db-a26a-6937d948a1aa",
+    "__typename": "Chapter",
+    "number": 1}],
   "written_by": {
-    "id": "https://example.org/library/libraries/0cfa7607-cba6-4013-8c50-7a9361d7f012/authors/adde817c-cfb6-4dac-95c2-6109bbf04207",
+    "id": "https://example.org/library/libraries/700c3486-d18b-4377-bd08-e62409fc502e/authors/5ce55d61-4de8-4f35-b4eb-b1161132bda5",
     "__typename": "Author",
     "label": "Frank Herbert"}}}}
 ----
 
 *2. Take the book out of the answer, and give it to a JSON-LD processor with the context.* The processor
-must know JSON-LD 1.1. In Python, install `pyld` and `httpx`. `answer` is the JSON above, parsed:
+must know JSON-LD 1.1. In Python, install `pyld` and `httpx`. `answer` is the parsed body that your `POST`
+of the query got (<<send>>). That request needs your token; only the context is public:
 
 [source,python]
 ----
@@ -1516,15 +1521,15 @@ The context travels inside the document, so `pyld` loads nothing and needs no do
 .What it prints
 [source,text]
 ----
-<https://example.org/library/libraries/0cfa7607-cba6-4013-8c50-7a9361d7f012/authors/adde817c-cfb6-4dac-95c2-6109bbf04207> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://example.org/ns/library#Author> .
-<https://example.org/library/libraries/0cfa7607-cba6-4013-8c50-7a9361d7f012/authors/adde817c-cfb6-4dac-95c2-6109bbf04207> <http://www.w3.org/2004/02/skos/core#prefLabel> "Frank Herbert" .
-<https://example.org/library/libraries/0cfa7607-cba6-4013-8c50-7a9361d7f012/books/3788d236-cbc4-4297-8930-a36cc3f2eeb2> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://purl.org/ontology/bibo/Book> .
-<https://example.org/library/libraries/0cfa7607-cba6-4013-8c50-7a9361d7f012/books/3788d236-cbc4-4297-8930-a36cc3f2eeb2> <http://www.w3.org/2004/02/skos/core#prefLabel> "Children of Dune" .
-<https://example.org/library/libraries/0cfa7607-cba6-4013-8c50-7a9361d7f012/books/3788d236-cbc4-4297-8930-a36cc3f2eeb2> <http://www.w3.org/ns/adms#status> <https://example.org/ns/library/workflows/review/draft> .
-<https://example.org/library/libraries/0cfa7607-cba6-4013-8c50-7a9361d7f012/books/3788d236-cbc4-4297-8930-a36cc3f2eeb2> <https://example.org/ns/library#chapter> _:b0 .
-<https://example.org/library/libraries/0cfa7607-cba6-4013-8c50-7a9361d7f012/books/3788d236-cbc4-4297-8930-a36cc3f2eeb2> <https://example.org/ns/library#writtenBy> <https://example.org/library/libraries/0cfa7607-cba6-4013-8c50-7a9361d7f012/authors/adde817c-cfb6-4dac-95c2-6109bbf04207> .
-_:b0 <http://purl.org/ontology/bibo/chapter> "1"^^<http://www.w3.org/2001/XMLSchema#integer> .
-_:b0 <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://purl.org/ontology/bibo/Chapter> .
+<https://example.org/library/libraries/700c3486-d18b-4377-bd08-e62409fc502e/authors/5ce55d61-4de8-4f35-b4eb-b1161132bda5> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://example.org/ns/library#Author> .
+<https://example.org/library/libraries/700c3486-d18b-4377-bd08-e62409fc502e/authors/5ce55d61-4de8-4f35-b4eb-b1161132bda5> <http://www.w3.org/2004/02/skos/core#prefLabel> "Frank Herbert" .
+<https://example.org/library/libraries/700c3486-d18b-4377-bd08-e62409fc502e/books/1e9d70fd-3d87-4b38-9ccd-4df05fc11d76/parts/54be114e-ff42-47db-a26a-6937d948a1aa> <http://purl.org/ontology/bibo/chapter> "1"^^<http://www.w3.org/2001/XMLSchema#integer> .
+<https://example.org/library/libraries/700c3486-d18b-4377-bd08-e62409fc502e/books/1e9d70fd-3d87-4b38-9ccd-4df05fc11d76/parts/54be114e-ff42-47db-a26a-6937d948a1aa> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://purl.org/ontology/bibo/Chapter> .
+<https://example.org/library/libraries/700c3486-d18b-4377-bd08-e62409fc502e/books/1e9d70fd-3d87-4b38-9ccd-4df05fc11d76> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://purl.org/ontology/bibo/Book> .
+<https://example.org/library/libraries/700c3486-d18b-4377-bd08-e62409fc502e/books/1e9d70fd-3d87-4b38-9ccd-4df05fc11d76> <http://www.w3.org/2004/02/skos/core#prefLabel> "Children of Dune" .
+<https://example.org/library/libraries/700c3486-d18b-4377-bd08-e62409fc502e/books/1e9d70fd-3d87-4b38-9ccd-4df05fc11d76> <http://www.w3.org/ns/adms#status> <https://example.org/ns/library/workflows/review/draft> .
+<https://example.org/library/libraries/700c3486-d18b-4377-bd08-e62409fc502e/books/1e9d70fd-3d87-4b38-9ccd-4df05fc11d76> <https://example.org/ns/library#chapter> <https://example.org/library/libraries/700c3486-d18b-4377-bd08-e62409fc502e/books/1e9d70fd-3d87-4b38-9ccd-4df05fc11d76/parts/54be114e-ff42-47db-a26a-6937d948a1aa> .
+<https://example.org/library/libraries/700c3486-d18b-4377-bd08-e62409fc502e/books/1e9d70fd-3d87-4b38-9ccd-4df05fc11d76> <https://example.org/ns/library#writtenBy> <https://example.org/library/libraries/700c3486-d18b-4377-bd08-e62409fc502e/authors/5ce55d61-4de8-4f35-b4eb-b1161132bda5> .
 ----
 
 `version` gives no triple. Neither do `allowed_actions`, `held_roles` and `content_url`: they are not
@@ -1533,21 +1538,33 @@ properties of your model.
 [#rdf-promise]
 === What you can rely on
 
-An object of a class of your model, asked for with these two fields, gives only triples that the HTTP
+If each object of a class of your model has its `id` and `__typename`, it gives only triples that the HTTP
 API's JSON-LD of the same aggregate holds. An aggregate you follow, as the author above, gives those of
 its own JSON-LD too.
 
 * *Without `__typename`*, an object gives no triple for any of its fields. A book without it gives
   nothing at all; an author without it still gives the book's `writtenBy` triple.
 * *Without `id`*, an object is a blank node (a node with no IRI, such as `_:b0`), so its triples no
-  longer say which book they are about. A part has an `id` too: select it if you want the part's IRI.
+  longer say which book or chapter they are about. A few parts have no `id` field, such as the
+  `membership_rule` of a shelf: they are blank nodes in the HTTP API's JSON-LD too.
+
+For a page, hand over all its `items` in one call:
+
+[source,python]
+----
+items = answer["data"]["bookPage"]["items"]
+print(jsonld.to_rdf({"@context": context, "@graph": items}, {"format": "application/n-quads"}))
+----
+
+Each call numbers its blank nodes from `_:b0`. So do not join the outputs of several calls as text: the
+`_:b0` of two books would become one node.
 
 These are not covered:
 
 * *What stands around the object:* `data`, the key of a field such as `book`, and a page. Hand over the
-  object, never the whole answer. A key outside the object that equals a prefix of the context gives a
-  false triple: an alias `review`, for example, as `review:` is a prefix here. For a page, hand over each of
-  its `items`.
+  object: the whole answer, its `data` or a page gives no triple and no error. There is one exception. If
+  you hand over `data`, a key in it that equals a prefix of the context gives a false triple: the alias
+  `review`, for example, as `review:` is a prefix here.
 * *An alias inside the object.* The context knows the names of the schema only. A field under another
   name gives no triple, and one under the name of another field is read as that field.
 * *The toolkit's own types*, whose names start with `Rp`, such as a comment or an entry of the history.
@@ -1555,8 +1572,10 @@ These are not covered:
 * *A field with the name of a prefix.* If your model has a field `review` beside the prefix `review:`, a
   value `review:draft` in an object of that class is not expanded: the triple holds `<review:draft>`.
 
-Use this context for what you already read over GraphQL; for a whole aggregate as RDF, ask the HTTP API
-for it with `Accept: application/ld+json`, whose answer carries its own context.
+Use this context for what you already read over GraphQL. For a whole aggregate as RDF, ask the HTTP API,
+with your token and `Accept: application/ld+json`: `GET /libraries/3f2a.../books/BOOK_ID`, where `BOOK_ID`
+is the last segment of the book's `id`. That answer carries its own context
+(xref:reference/http-api.adoc#representations[Representations]).
 
 [#who]
 == 9. Who may read and write

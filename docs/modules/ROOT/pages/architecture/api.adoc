@@ -607,7 +607,9 @@ collections, members and comments), the list of who can be assigned, the lookup 
 assign, take and drop, which each make the call their HTTP route makes; a route family
 or file class that the consumer declined has no field
 (xref:howto/graphql.adoc#writes[Change aggregates]). A subscription follows the same activities as the
-event stream, over server-sent events on the same route. A field's failure carries the HTTP API's
+event stream, over server-sent events on the same route. With the endpoint on,
+`GET {prefix}/graphql-context.jsonld` serves the JSON-LD context of the GraphQL names, without a token
+(xref:howto/graphql.adoc#rdf[Read an aggregate as RDF]). A field's failure carries the HTTP API's
 problem inside the GraphQL errors, not as a status, and there is no HTTP `ETag`, only a `version`
 field. D was too immature (one small Common Lisp project with no releases) and names resources by
 opaque ids instead of IRIs.
