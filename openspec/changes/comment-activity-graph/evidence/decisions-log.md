@@ -13,3 +13,6 @@
 - 2026-12-29 · comment-activity-graph · the planner works for the owner through a coordinating
   session and asks the owner nothing directly; the closing round is the pull request's list of
   decisions and risks · the owner's order for this session.
+- 2026-12-29 · comment-activity-graph · closing round · answered: the owner accepted the plan as it
+  is; INV-6 confirmed; RISK-1, RISK-7 and RISK-8 accepted; built after the changes already queued;
+  the next release waits for stage 3 · the gate's open gap is closed by the confirmation.

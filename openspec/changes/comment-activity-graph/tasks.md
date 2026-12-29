@@ -7,6 +7,11 @@ task.
 
 For all stages:
 
+- The facts of the code in `design.md` (Context) and in the tasks were read on `develop` at
+  `589e1bde6`. Other changes land before this plan is built, so the lead checks each named file,
+  symbol and line again when the plan is merged, and corrects the plan before stage 1 starts.
+- The next release waits for this change: no release is cut before stage 3 is merged (D-10).
+
 - Tests first, red then green, by `uv run pytest <file>`; `make lint`. Tests follow
   `develop/testing.adoc`; each scenario of `specs/` traces to a test, and the lead adds the rows
   to `tests/audit/scenario-map.csv` at each stage close.
@@ -16,8 +21,7 @@ For all stages:
   step file takes full IRIs.
 - GitNexus `impact`, read on an index 1429 commits behind `develop`; the lead reads each again on
   a fresh index at the stage's start, and HIGH or CRITICAL goes to the owner:
-  `Outbox` upstream CRITICAL (3 direct, 451 in all), RISK-1, for the owner to accept before stage
-  2 starts · `CommitRequest.send` no caller resolved · `check_graphs` LOW (1 direct) ·
+  `Outbox` upstream CRITICAL (3 direct, 451 in all), RISK-1, accepted by the owner on 2026-12-29 · `CommitRequest.send` no caller resolved · `check_graphs` LOW (1 direct) ·
   `Iris._require_distinct_graphs_of` LOW (1 direct, 2 in all) · `step_operations.operations` not
   in the index.
 - Tests this plan rewrites, each with its lane and what it still proves in its task: the

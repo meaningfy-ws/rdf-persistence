@@ -45,5 +45,5 @@ Conditions the answer added, each taken into the design:
 
 Taken from the answer, with no further question: INV-1 to INV-5 of `design.md` and the scenarios of
 the spec deltas. INV-6 restates condition 3 and 4 for the migrated state and is the planner's
-wording: the owner confirms it with the pull request. Risks: RISK-1 to RISK-8 of `design.md`;
-RISK-1, RISK-7 and RISK-8 are the owner's to accept, in the pull request.
+wording: the owner confirmed it on 2026-12-29. Risks: RISK-1 to RISK-8 of `design.md`; the owner
+accepted RISK-1, RISK-7 and RISK-8 on 2026-12-29.

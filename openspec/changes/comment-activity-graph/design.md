@@ -28,7 +28,8 @@ Terms used below, each defined once:
 - *mixed record*: a record with a comment part and another part.
 - *home graph* of a record: the graph that holds the statement `a rp:Activity` and the relay mark.
 
-How the code stands on `develop` at `589e1bde6`:
+How the code stands on `develop` at `589e1bde6` (checked again when the plan is merged, because
+other changes land before it is built; `tasks.md`):
 
 - `CommitRequest._record` (`persistence/services/commit_request.py`) skolemises the record under
   the provenance graph and fills `RECORD` (`write_request.py`), one marked `INSERT` in the commit's
@@ -285,7 +286,8 @@ A dump made at 4 is refused by an earlier service, by its stamp, as for every sc
 
 Three stages, each a branch and a pull request into `develop`. Stage 2 delivers the reads before
 the write, so that every commit of the branch reads a tenant in either layout. No release is cut
-between stage 2 and stage 3: a release holds the write and the migration together.
+before stage 3 is merged: a release holds the write and the migration together, and the next
+release waits for this change (the owner, 2026-12-29).
 
 ## Algorithm / approach
 
@@ -370,8 +372,8 @@ silent (`DROP SILENT`).
   direct, 451 in all; index 1429 commits behind, the lead re-reads it at stage 2's start).
   Likelihood of a regression: medium; impact: high (events, history). Mitigation: no signature or
   result changes; the golden files of task 2.1 are taken before any edit; the existing suites of
-  events, history and comments pass unchanged; both stores in task 2.11. The owner accepts the
-  rating or re-shapes.
+  events, history and comments pass unchanged; both stores in task 2.11. Accepted by the owner
+  on 2026-12-29.
 - **RISK-2** Reads over two graphs cost more. Likelihood: medium; impact: low. Mitigation: task 2.11
   measures, in one run on each store, `Outbox.history` and `Outbox.pending_activities` over 500
   records divided across the two graphs against the same records whole in one graph, and asserts
@@ -393,7 +395,7 @@ silent (`DROP SILENT`).
 - **RISK-6** Scope trap: making the placement general (a configurable class list, a graph per
   kind of record). Not done: one class, one graph.
 - **RISK-7** A migration of a large provenance graph runs long, as one request. Likelihood:
-  medium; impact: medium. Accepted: as for every migration; the upgrade note says to plan the
+  medium; impact: medium. Accepted by the owner on 2026-12-29: as for every migration; the upgrade note says to plan the
   time.
 
 - **RISK-8** The rule covers the toolkit's own vocabulary and the comments of the record. Three
@@ -401,8 +403,9 @@ silent (`DROP SILENT`).
   other aggregates, as the commit gave them; a slot of an application's own command that names a
   comment of another record; in a migrated comment-only record, a value nested deeper than one
   level. Likelihood: low for the second and third (no toolkit command has either); impact: low.
-  Accepted, for the owner to confirm; the how-to states the rule in the terms of D-9.
+  Accepted by the owner on 2026-12-29; the how-to states the rule in the terms of D-9.
 
 ## Open Questions
 
-None for the builder. For the owner, in the pull request: RISK-1, RISK-7 and RISK-8 to accept.
+None. The owner accepted the plan on 2026-12-29: INV-6 confirmed, RISK-1, RISK-7 and RISK-8
+accepted.
