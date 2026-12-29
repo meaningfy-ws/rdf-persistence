@@ -223,6 +223,48 @@ Feature: GraphQL does what the HTTP API does
     Then the address is the one the HTTP API serves the content at
     And fetched without a token it is refused
 
+  @row-10 @row-11 @row-12 @row-13 @row-14 @row-15 @row-19
+  Scenario Outline: the same lists around one aggregate
+    When <caller> reads <list> over both surfaces
+    Then both answer the same items, in the same order, with the same counts
+
+    Examples:
+      | caller                          | list                             |
+      | a reader                        | the moves made of a book         |
+      | a reader                        | the members of a shelf           |
+      | an editor with two Prohibitions | the members of a shelf           |
+      | a reader                        | what refers to a book            |
+      | a librarian                     | what refers to a book            |
+      | a reader                        | the collections that hold a book |
+      | a reader                        | the history of a book            |
+      | a reader                        | the comments on a book           |
+      | a librarian                     | the comments on a book           |
+      | a reader                        | the assignments made of a book   |
+
+  @row-10 @row-11 @row-12 @row-13 @row-14 @row-15 @row-19
+  Scenario Outline: the same refused lists
+    When <caller> reads <list> over both surfaces
+    Then both answer the same problem
+
+    Examples:
+      | caller                          | list                             |
+      | an editor with two Prohibitions | the moves made of a book         |
+      | an editor with two Prohibitions | the members of a closed shelf    |
+      | an editor with two Prohibitions | what refers to a book            |
+      | an editor with two Prohibitions | the collections that hold a book |
+      | an editor with two Prohibitions | the history of a book            |
+      | an editor with two Prohibitions | the comments on a book           |
+      | an editor with two Prohibitions | the assignments made of a book   |
+
+  Scenario Outline: the same reads by a number
+    When a reader asks for the pamphlets by <numbers> over both surfaces
+    Then both answer the same aggregates, in the same order, with the same total
+
+    Examples:
+      | numbers                        |
+      | a whole number                 |
+      | two numbers, one of them large |
+
   Scenario: the same refused follow
     When a caller with a right on one book only tries to follow both surfaces
     Then both refuse to open the stream with the same problem
