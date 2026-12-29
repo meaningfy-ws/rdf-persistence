@@ -16,6 +16,8 @@ from rdf_persistence.core.domain.exceptions import QueryRefused
 Applied = dict[str, dict[str, str]]
 # In what a mutation left: its field is null in a cut answer, not an object (D-84).
 CUT_TO_NULL = "@cut_to_null"
+# The members of a problem that repeat nothing of what the client sent (D-88).
+_FIXED = ("type", "title", "status", "code")
 
 
 def encoded(body: dict[str, Any], most: int | None = None) -> str:
@@ -75,11 +77,22 @@ class Mutated(ExecutionResult):
         return {"message": said, "path": [key], "extensions": {"applied": stored}}
 
 
+def _brief(error: dict[str, Any], why: str) -> dict[str, Any]:
+    """A refused field's ``error`` with the fixed parts of its problem only; one that says applied as it is."""
+    problem = error.get("extensions", {}).get("problem")
+    if problem is None:
+        return error
+    fixed = {key: problem[key] for key in _FIXED if key in problem}
+    said = f"{problem['title']}: its detail is left out, as {why}"
+    return {"message": said, "path": error["path"], "extensions": {"problem": fixed}}
+
+
 def written(result: ExecutionResult, body: dict[str, Any], most: int) -> str:
     """``result``, whose response is ``body``, as JSON text of at most ``most`` bytes.
 
     What a mutation applied is answered as applied, cut short (``Mutated.cut``), when its answer
-    failed or is too large.
+    failed or is too large. In one too large, what it refused keeps its status and no detail: a
+    detail repeats what the client sent, once for each field. What is left is not held to ``most``.
 
     Raises:
         QueryRefused: The answer is over ``most`` bytes, and no mutation was run.
@@ -93,4 +106,6 @@ def written(result: ExecutionResult, body: dict[str, Any], most: int) -> str:
         return encoded(body, most)
     except QueryRefused:
         whole = [key for key in result.applied if key not in failed]
-        return encoded(result.cut(body, whole, f"the answer passed {most} bytes"))
+        why = f"the answer passed {most} bytes"
+        short = result.cut(body, whole, why)
+        return encoded(short | {"errors": [_brief(error, why) for error in short["errors"]]})

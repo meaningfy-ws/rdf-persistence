@@ -880,8 +880,11 @@ does not undo or stop the others. A value the input types refuse, such as a miss
 refuses the whole request, and nothing runs.
 
 A mutation field that is not `null` was stored, whatever errors lie below it, for example at a
-reference you may not read. A field that is `null` was refused, with one exception: an `rpComment`
-whose error has `extensions.applied` was stored (<<too-large>>).
+reference you may not read. For a field that is `null`, its error says which it is:
+
+* `extensions.applied`: it was stored. Only `rpComment` answers so (<<too-large>>).
+* `extensions.problem` with a status from 400 to 499: it was refused, and changed nothing.
+* `extensions.problem` with 500 or 503: it may be stored or not (<<applied>>).
 
 [#again]
 === Send again
@@ -1429,8 +1432,9 @@ An answer over `max_result_bytes` depends on what was asked:
   `id` and, but for a delete, the `version`, whether you selected them or not. Do not send the
   mutation again: read the aggregate by its `id`. `rpComment` is the exception: it keeps no object. The
   field is `null`, and `extensions.applied` gives the comment's `id`. The comment is stored, so do not
-  send it again: read it in `rpComments`. A refused mutation beside them is `null` with its
-  problem, as always.
+  send it again: read it in `rpComments`. A field that is `null` with a problem means what it always
+  does (<<refusal>>), but in an answer that is cut the problem has no `detail`, only its `type`, `title`
+  and `status`, and the `message` says so.
 * *A message of a subscription* comes with its `id:`, `activities` as `null` and a 400 problem in
   `errors`. The stream goes on. Read again what you follow, or select less.
 
@@ -1522,4 +1526,5 @@ unknown (<<again>>)
 |===
 
 So a client checks `errors` in every 200 answer. A mutation was stored when its field is not `null`,
-errors below it or not, or when its error has `extensions.applied` (<<refusal>>).
+errors below it or not, or when its error has `extensions.applied`. With a 500 or 503 problem it may be
+stored or not (<<refusal>>).

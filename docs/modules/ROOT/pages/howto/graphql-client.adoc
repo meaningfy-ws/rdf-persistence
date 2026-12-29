@@ -219,8 +219,8 @@ there are `errors`, because a mutation can be stored and still come with one:
 too large or failed, the error has `extensions.applied`, with the `id` and `version` of what was
 stored (xref:howto/graphql.adoc#applied[A mutation whose answer fails]). Do not send it again: a
 second create makes a second book.
-* A mutation field that is `null` was refused, for the reason in `extensions.problem`. With `status`
-500 or 503 there, or when `fetch` itself fails or `send` throws an HTTP 5xx, the change may be stored
+* A mutation field that is `null` with a `status` from 400 to 499 in `extensions.problem` was refused, for
+the reason given there, and changed nothing. With `status` 500 or 503 there, or when `fetch` itself fails or `send` throws an HTTP 5xx, the change may be stored
 or not: look before you send it again (xref:howto/graphql.adoc#again[Send again]; for a create,
 xref:howto/graphql.adoc#create-lost[the query that finds it]).
 * One mutation can be `null` and stored: `rpComment`, when its answer was too large or failed. Its error

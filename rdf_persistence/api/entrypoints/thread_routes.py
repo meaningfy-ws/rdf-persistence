@@ -3,9 +3,10 @@
 ``GET …/{aggregate_id}/comments`` lists what ``Collaboration.thread`` returns for the caller, oldest
 first, paged; ``POST`` stores a comment as ``Collaboration.comment`` does. The gate of the ``POST`` is
 ``annotate``, which refuses before the body is read (B5 DEC-3); the library's own check decides the
-rest. Both check the route's class first, through the ``DocumentApi`` they are given, which this
-module names for that type only, under ``TYPE_CHECKING`` (D-4's ignored edge). The routes reach the
-library only through the kit.
+rest. The route's class is checked first, by the calls shared with the query surfaces
+(``surface_collaboration``); it comes from the ``DocumentApi`` the routes are given, which this module
+names for that type only, under ``TYPE_CHECKING`` (D-4's ignored edge). The routes reach the library
+only through the kit.
 """
 
 from collections.abc import Mapping
