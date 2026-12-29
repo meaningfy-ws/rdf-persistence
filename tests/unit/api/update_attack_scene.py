@@ -251,7 +251,7 @@ note = record(
 chapter = st.builds(
     lambda body, number: {**body, "number": number},
     record("description", notes=few(note)),
-    st.integers(-1, 2**63),  # from 1e21 on, REST refuses its own read
+    st.integers(-(10**24), 10**24),
 )
 printed = record("description", pages=small, printed_by=st.just(AUTHOR)).map(
     lambda body: {**body, "type": "PrintFormat"}

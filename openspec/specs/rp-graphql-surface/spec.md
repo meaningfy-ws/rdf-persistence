@@ -140,7 +140,8 @@ SHALL stop the start-up, naming the class or slot and how to state another name.
 #### Scenario: a name with a hyphen
 - **GIVEN** a model with a slot whose name has a hyphen
 - **WHEN** a reader queries it with an underscore in its place
-- **THEN** the response holds the value the HTTP API answers under the hyphenated name
+- **THEN** the response holds the value the HTTP API answers for that slot, whose JSON key also has an
+  underscore
 
 #### Scenario: a clash stops the start-up
 - **GIVEN** a model with two slots of a class that would have one GraphQL name
@@ -151,9 +152,9 @@ SHALL stop the start-up, naming the class or slot and how to state another name.
 
 With writing switched on, the endpoint SHALL offer create, update and, for a class under a workflow,
 move, for each concrete class a client may write over the HTTP API; with deleting switched on, delete.
-Both are off by default. Each SHALL pass the checks of the HTTP API's write and store what it stores,
-with one activity. A class the service writes itself SHALL have only its move, when it is under a
-workflow.
+Both are off by default; with either on, a request body may be as large as the HTTP API's.
+Each SHALL pass the checks of the HTTP API's write and store what it stores, with one activity. A
+class the service writes itself SHALL have only its move, when it is under a workflow.
 
 #### Scenario: a write is the HTTP API's write
 - **GIVEN** a librarian and two tenants with the same data, writes and deletes switched on

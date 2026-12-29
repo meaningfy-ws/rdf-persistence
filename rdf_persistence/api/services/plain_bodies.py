@@ -1,8 +1,8 @@
 """The plain bodies of Documents: JSON read, typed by the schema, and expanded to triples (split-the-api-kit D-1).
 
 ``PlainBodies`` turns the bytes of a body into a JSON object within the bound, types a plain JSON
-body by the schema so the generated context reads it, and types the double values of a JSON-LD
-body. It sits above ``DocumentClasses`` and ``DocumentScope`` and below ``Documents``.
+body by the schema so the generated context reads it, and types the double and large integer
+values of a JSON-LD body. It sits above ``DocumentClasses`` and ``DocumentScope`` and below ``Documents``.
 """
 
 import json
@@ -20,7 +20,11 @@ from rdf_persistence.api.services.document_scope import (
     VALUE_KEY,
     DocumentScope,
 )
-from rdf_persistence.api.services.double_values import DoubleValues, _typed_doubles
+from rdf_persistence.api.services.double_values import (
+    DoubleValues,
+    _typed_doubles,
+    _typed_integers,
+)
 from rdf_persistence.core.domain.exceptions import InvalidBody
 from rdf_persistence.core.domain.media import JSON_LD
 from rdf_persistence.core.services.artifacts import (
@@ -31,9 +35,11 @@ from rdf_persistence.core.services.artifacts import (
 from rdf_persistence.persistence.services import jsonld
 from rdf_persistence.persistence.services.jsonld import (
     ABSOLUTE_IRIS,
+    INVALID_ID,
     INVALID_IRI,
     OBJECT_OR_ARRAY,
     InvalidIriRefused,
+    JsonLdError,
     NamedGraphRefused,
     NotADocumentRefused,
     RelativeIriRefused,
@@ -46,6 +52,8 @@ from rdf_persistence.schema.services.schema_annotations import (
     json_name,
 )
 from rdf_persistence.schema.services.schema_slots import holds_lang_string, holds_owned_part
+
+_ID_NOT_TEXT = "invalid @id value"  # the JSON-LD 1.1 error code
 
 
 class PlainBodies:
@@ -160,6 +168,8 @@ class PlainBodies:
             return self._typed_parts(value, str(slot.range))
         if self._doubles._is_double(slot):
             return _typed_doubles(self._plain(value), json_name(slot))
+        if self._doubles._is_integer(slot):
+            return _typed_integers(self._plain(value))
         if holds_lang_string(self._scope.view, slot):
             return _tagged(self._plain_language_strings(value), json_name(slot))
         return self._plain(value)
@@ -219,4 +229,6 @@ class PlainBodies:
         except NotADocumentRefused as error:
             raise InvalidBody(OBJECT_OR_ARRAY) from error
         except Exception as error:  # pyld and the N-Quads parser raise their own types
+            if isinstance(error, JsonLdError) and error.code == _ID_NOT_TEXT:
+                raise InvalidBody(INVALID_ID) from error
             raise InvalidBody(f"the body is not valid JSON-LD: {str(error)[:200]}") from error
