@@ -1,18 +1,23 @@
-"""The extension check (model-extension D-7, rules E1 to E9): a declared extension of a toolkit class is one the toolkit can build.
+"""The extension check (model-extension D-7, rules E1 to E10): a declared extension of a toolkit class is one the toolkit can build.
 
 A class with ``rp_extends: <Toolkit class>`` shares the toolkit class's IRI and only adds optional
 slots, so the toolkit reads it as it reads the class (DEC-8). Another class below Comment is refused
-when it is served at a path (E9).
+when it is served at a path (E9), and so is a served class that holds a comment in its body (E10).
 """
 
 from collections.abc import Iterator
 from pathlib import Path
 
-from linkml_runtime.linkml_model.meta import ClassDefinition, SchemaDefinition
+from linkml_runtime.linkml_model.meta import ClassDefinition, SchemaDefinition, SlotDefinition
 from linkml_runtime.utils.schemaview import SchemaView
 
 from rdf_persistence.core.domain.generated.rp_core import RpAnnotation
-from rdf_persistence.schema.services.schema_annotations import annotation_text, flag
+from rdf_persistence.schema.services.schema_annotations import (
+    annotation_text,
+    flag,
+    is_tenant_root,
+)
+from rdf_persistence.schema.services.schema_families import concrete_members, is_held
 from rdf_persistence.schema.services.schema_roots import served_roots
 from rdf_persistence.schema.services.schema_slots import declared_slot_names
 from rdf_persistence_generation.generated.rp_generation import CheckProblem, HardRule
@@ -181,8 +186,55 @@ def _served_comment(
         )
 
 
+def _held_kinds(view: SchemaView, slot: SlotDefinition) -> list[str]:
+    """The classes the value of a slot that holds it may be, those of an ``any_of`` too; none for a reference."""
+    if not is_held(view, slot):
+        return []
+    ranges = [name for name in view.slot_range_as_union(slot) if name in view.all_classes()]
+    return [kind for name in ranges for kind in (name, *concrete_members(view, name))]
+
+
+def _is_comment(view: SchemaView, name: str) -> bool:
+    return COMMENT in view.class_ancestors(name)
+
+
+def _body_classes(view: SchemaView) -> dict[str, str]:
+    """Each class in a body the tenant's routes serve, the tenant's root included, with the served class's name.
+
+    A comment is left out: a held one is reported at its holder, a served one by E9 or E5.
+    """
+    tenant_roots = [cls for cls in view.all_classes().values() if is_tenant_root(cls)]
+    found: dict[str, str] = {}
+    for root in [*served_roots(view), *tenant_roots]:
+        waiting = concrete_members(view, str(root.name))
+        while waiting:
+            name = waiting.pop()
+            if name in found or _is_comment(view, name):
+                continue
+            found[name] = str(root.name)
+            for slot in view.class_induced_slots(name):
+                waiting.extend(_held_kinds(view, slot))
+    return found
+
+
+def _held_comments(view: SchemaView) -> Iterator[CheckProblem]:
+    """E10: a class in a served body holds a comment, which only the comment routes serve, as they apply its audience."""
+    for holder, served in _body_classes(view).items():
+        for slot in view.class_induced_slots(holder):
+            comments = [kind for kind in _held_kinds(view, slot) if _is_comment(view, kind)]
+            if comments:
+                yield _problem(
+                    holder,
+                    "E10",
+                    f"holds the {COMMENT} class {comments[0]} in its slot {slot.name}, in the body of "
+                    f"{served}, but only the comment routes, which apply a comment's audience, "
+                    "serve one: refer to the comment with a slot that is neither owned nor inlined, "
+                    "or drop the slot and use the comment routes",
+                )
+
+
 def extension_problems(view: SchemaView) -> Iterator[CheckProblem]:
-    """One problem for each rule E1 to E9 an extension in the view breaks: ``E<n> <reason>``, the class as the element."""
+    """One problem for each rule E1 to E10 the view breaks: ``E<n> <reason>``, the class as the element."""
     toolkit = _toolkit_classes(view)
     own, paths = _own_classes(view), _served_paths(view)
     toolkit_comment = COMMENT in toolkit and COMMENT not in own  # an application may have its own
@@ -202,3 +254,5 @@ def extension_problems(view: SchemaView) -> Iterator[CheckProblem]:
     for target, names in extenders.items():
         for second in names[1:]:
             yield _problem(second, "E7", f"also extends {target}, which {names[0]} extends")
+    if toolkit_comment:
+        yield from _held_comments(view)

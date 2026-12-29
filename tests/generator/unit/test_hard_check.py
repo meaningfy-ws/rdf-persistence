@@ -632,6 +632,34 @@ def test_a_comment_class_served_at_a_path_of_its_own_ends_the_run_with_an_error(
         assert needed in err, f"{needed} is not named in {err}"
 
 
+@pytest.mark.spec(
+    "rp-generation",
+    "A served class holds no comment in its body",
+    "a served class that holds a comment",
+)
+@pytest.mark.parametrize("check", [[], ["--check"]], ids=["generate", "check"])
+def test_a_served_class_that_holds_a_comment_ends_the_run_with_an_error(
+    break_toy: Breaker, capsys: pytest.CaptureFixture[str], check: list[str]
+) -> None:
+    break_toy(
+        "library.yaml",
+        "classes:\n",
+        "classes:\n  Album:\n    title: Album\n    description: A book of pictures.\n"
+        "    class_uri: lib:Album\n    is_a: Book\n    slots: [remarks]\n",
+    )
+    root = break_toy(
+        "library.yaml",
+        "slots:\n  severity:\n",
+        "slots:\n  remarks:\n    title: Remarks\n    description: The remarks on an album.\n"
+        "    slot_uri: lib:remark\n    range: ReviewComment\n    multivalued: true\n"
+        "    inlined_as_list: true\n    annotations:\n      owned: true\n  severity:\n",
+    )
+    assert main(["--project", str(root.parent / "pyproject.toml"), *check]) == 1, "wrong exit code"
+    err = capsys.readouterr().err
+    for needed in ("[extension] Album: E10", "slot remarks", "ReviewComment", "Book", "audience"):
+        assert needed in err, f"{needed} is not named in {err}"
+
+
 @pytest.mark.spec("rp-generation", "A consumer does not redefine what the toolkit fills")
 @pytest.mark.parametrize(
     "edit",
