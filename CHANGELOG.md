@@ -71,6 +71,13 @@ What each version asks of you beyond regenerating is in the upgrade notes,
   drop the slot and use the comment routes. A class of the application database is not affected. The
   toolkit does not migrate stored data. See the upgrade notes and
   `howto/extend-a-toolkit-class.adoc`.
+- **BREAKING: GraphQL refuses an update or a create whose document is larger than the HTTP API takes**
+  (#1324). An application with documents over `max_body_bytes` (1 MiB by default) sees new refusals: an
+  `update<T>` that leaves the document over it, however small the change, is refused with 413
+  (`payload-too-large`) and stores nothing. An update that brings the document back under the limit is
+  accepted. A `create<T>` is refused alike, which only a request that repeats a variable can meet. The
+  HTTP API and the MCP tools, which take whole documents, do not change. See the upgrade notes and
+  `howto/graphql.adoc`.
 
 ### Fixed
 - **A stored move whose answer cannot be read is no longer reported as refused**

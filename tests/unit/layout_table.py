@@ -353,6 +353,7 @@ LAYOUT: tuple[Move, ...] = (
             "document_classes",  # split-the-api-kit D-1
             "document_render",  # split-the-api-kit D-1
             "document_scope",  # split-the-api-kit D-1
+            "document_size",  # #1324
             "double_values",  # split-the-api-kit D-1
             "part_settling",  # split-the-api-kit D-1
             "plain_bodies",  # split-the-api-kit D-1

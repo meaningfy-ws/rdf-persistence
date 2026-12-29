@@ -130,7 +130,17 @@ AGGREGATES_FACE = {
     ),
     "update": (
         "async method",
-        (SELF, _TENANT, _PRINCIPAL, _CLS, _IRI, ("body", P, REQ), ("if_version", P, REQ), _GUARD),
+        (
+            SELF,
+            _TENANT,
+            _PRINCIPAL,
+            _CLS,
+            _IRI,
+            ("body", P, REQ),
+            ("if_version", P, REQ),
+            _GUARD,
+            ("max_bytes", K, "None"),
+        ),
     ),
     "remove": (
         "async method",
