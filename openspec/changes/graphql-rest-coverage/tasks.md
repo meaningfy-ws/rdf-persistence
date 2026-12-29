@@ -651,7 +651,9 @@ keeps the stages not yet built open to a client named later (OQ-3).
     defines a term two classes use differently.
   - Done when: D-15's table holds, or its drift is with the planner.
 - [ ] 5.2 **Derive the context from the names** · D-15 · DEC-12 · INV-8 · small 70
-  - Files: `E/graphql_context.py` (new).
+  - Files: `E/graphql_context.py` (new); `E/graphql_types.py` and `E/graphql_names.py`, which know
+    today which classes have a type, which of them are aggregates and which field names are no slot,
+    and keep it private (D-104).
   - Steps: unit tests in `U/test_graphql_context.py` (new), one case per row of D-15's table, on
     the fixture model and on a patched model with an `rp_graphql_name`; on a patched model where
     two classes have a field of one name and two predicates, each object read with its
