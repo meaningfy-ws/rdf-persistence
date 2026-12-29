@@ -2,9 +2,11 @@
 
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
+from typing import Any
 
 import httpx
 import pytest
+from graphql import GraphQLObjectType, get_named_type
 
 from rdf_persistence.access.adapters.generated.callers.rp_access_callers import AccountSummary
 from rdf_persistence.testkit import FakeIdentity
@@ -33,6 +35,15 @@ def list_query(field: str, keys: str) -> str:
         "query($id: ID!, $limit: Int, $offset: Int)"
         f" {{ {field}(id: $id, limit: $limit, offset: $offset) {keys} }}"
     )
+
+
+def every_key(kind: Any) -> str:
+    """The selection of every key of ``kind``, at every level, but for ``aggregate``, which REST has not."""
+    named = get_named_type(kind)
+    if not isinstance(named, GraphQLObjectType):
+        return ""
+    keys = (f"{k} {every_key(f.type)}" for k, f in named.fields.items() if k != "aggregate")
+    return f"{{ {' '.join(keys)} }}"
 
 
 async def by_rest(

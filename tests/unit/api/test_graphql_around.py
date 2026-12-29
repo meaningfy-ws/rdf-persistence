@@ -11,8 +11,6 @@ from graphql import (
     GraphQLID,
     GraphQLInt,
     GraphQLNonNull,
-    GraphQLObjectType,
-    get_named_type,
 )
 
 from rdf_persistence import GrantSet
@@ -64,6 +62,7 @@ from tests.unit.api.graphql_around_lists import (
     REFERRERS,
     by_rest,
     commented,
+    every_key,
     list_query,
     moved_twice,
     shelf_for,
@@ -216,15 +215,6 @@ ITEMS = pytest.mark.parametrize(
     [(*REFERRERS, "referrer"), (*COLLECTIONS, "collection")],
     ids=["referrers", "collections"],
 )
-
-
-def every_key(kind: Any) -> str:
-    """The selection of every key of ``kind``, at every level, but for ``aggregate``, which REST has not."""
-    named = get_named_type(kind)
-    if not isinstance(named, GraphQLObjectType):
-        return ""
-    keys = (f"{k} {every_key(f.type)}" for k, f in named.fields.items() if k != "aggregate")
-    return f"{{ {' '.join(keys)} }}"
 
 
 async def same_pages(scene: Scene, field: str, path: str, kind: str) -> None:

@@ -11,33 +11,15 @@ from rdf_persistence.api.entrypoints.generated.rp_api_entrypoints import Comment
 from rdf_persistence.api.entrypoints.surface_collaboration import comment_on
 from rdf_persistence.core.domain.exceptions import Forbidden, NotFound, StoreUnavailable
 from rdf_persistence.discussion.domain.generated.rp_discussion import Comment
-from rdf_persistence.schema.services.vocabulary import HAS_TARGET
-from rdf_persistence.testkit import FakeStore
 from tests.scene import Scene, commenting_rules, grant_role
 from tests.toy_mcp import tenant_of
 from tests.toy_service import ADA, ToyService, assert_problem, principal_of
-from tests.unit.api.transition_scene import assign, unread_after_write
+from tests.unit.api.transition_scene import UnreadStore, assignees_by_rest, unread_after_write
 
 pytestmark = pytest.mark.spec("rp-graphql-surface", "GraphQL writes comments and assignments")
 MEMBER_THREAD = pytest.mark.spec("rp-service-api", "The router serves an aggregate's thread")
 TARGET_THREAD = pytest.mark.spec("rp-service-api", "The router serves a thread by its target's IRI")
 HELLO = CommentRequest(body_value="Check the dates")
-
-
-class UnreadStore(FakeStore):
-    """A ``FakeStore`` that, once ``armed``, answers no read of a thread after the next update."""
-
-    armed = False
-    updated = False
-
-    async def update(self, dataset: str, sparql: str) -> None:
-        await super().update(dataset, sparql)
-        self.updated = self.armed
-
-    async def query(self, dataset: str, sparql: str) -> Any:
-        if self.updated and str(HAS_TARGET) in sparql:
-            raise StoreUnavailable("down")
-        return await super().query(dataset, sparql)
 
 
 @pytest.fixture
@@ -152,15 +134,6 @@ async def test_rest_loads_the_caller_s_access_once(scene: Scene, by_target: bool
     assert answer.status_code == 201, answer.text
     loads = [q for q in store.sent("query")[before:] if record in q]
     assert len(loads) == 1, "the shared call takes the access of the route's dependency"
-
-
-async def assignees_by_rest(scene: Scene, verb: str, who: str = ADA, etag: str = "") -> Any:
-    """The scene's book assigned to rita by ``PUT``, or taken (``POST``) or dropped (``DELETE``) by ``who``."""
-    if verb == "PUT":
-        return await assign(scene, who, [principal_of("rita")], etag or scene.book_etag)
-    return await scene.http.request(
-        verb, f"{scene.book}/assignees/self", headers=scene.headers(who)
-    )
 
 
 @pytest.mark.spec(

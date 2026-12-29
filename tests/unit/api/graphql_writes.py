@@ -18,6 +18,7 @@ from tests.unit.api.transition_scene import BOOK_TAG
 
 # the edit of ``library_with`` by which the service writes ``Book`` itself
 SERVICE_BOOK = (BOOK_TAG, f"{BOOK_TAG}      rp_writes: service\n")
+FAILED = "the mutation is applied, but its answer failed: read the rest"
 
 
 class FailingStore(FakeStore):
@@ -84,6 +85,14 @@ def problems(answer: dict[str, Any]) -> list[tuple[list[Any], str]]:
         (e["path"], e["extensions"]["problem"]["type"].rsplit("/", 1)[1])
         for e in answer.get("errors", [])
     ]
+
+
+def applied_of(answer: dict[str, Any], field: str) -> dict[str, str]:
+    """What the one error at ``field`` says is applied; it carries no problem, as nothing is refused."""
+    (error,) = [e for e in answer["errors"] if e["path"][0] == field]
+    assert (error["message"], error["path"]) == (FAILED, [field])
+    assert set(error["extensions"]) == {"applied"}, error
+    return error["extensions"]["applied"]
 
 
 def same_problem(answer: dict[str, Any], rest_answer: httpx.Response) -> None:
