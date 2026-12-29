@@ -1,7 +1,8 @@
-"""The extension check (model-extension D-7, rules E1 to E8): a declared extension of a toolkit class is one the toolkit can build.
+"""The extension check (model-extension D-7, rules E1 to E9): a declared extension of a toolkit class is one the toolkit can build.
 
 A class with ``rp_extends: <Toolkit class>`` shares the toolkit class's IRI and only adds optional
-slots, so the toolkit reads it as it reads the class (DEC-8).
+slots, so the toolkit reads it as it reads the class (DEC-8). Another class below Comment is refused
+when it is served at a path (E9).
 """
 
 from collections.abc import Iterator
@@ -10,13 +11,15 @@ from pathlib import Path
 from linkml_runtime.linkml_model.meta import ClassDefinition
 from linkml_runtime.utils.schemaview import SchemaView
 
-from rdf_persistence.core.domain.generated.rp_core import RpAnnotation
+from rdf_persistence.core.domain.generated.rp_core import DatabaseKind, RpAnnotation
 from rdf_persistence.schema.services.schema_annotations import annotation_text, flag
+from rdf_persistence.schema.services.schema_roots import served_roots
 from rdf_persistence.schema.services.schema_slots import declared_slot_names
 from rdf_persistence_generation.generated.rp_generation import CheckProblem, HardRule
 from rdf_persistence_generation.problems import rule_problem
 from rdf_persistence_generation.technical_checks import METAMODEL_DIR
 
+COMMENT = "Comment"  # the toolkit class whose audience limits who may read it
 
 def _problem(cls: str, rule: str, reason: str) -> CheckProblem:
     return rule_problem(HardRule.EXTENSION, cls, f"{rule} {reason}")
@@ -135,13 +138,46 @@ def _undeclared(
             )
 
 
+def _served_paths(view: SchemaView) -> dict[str, str]:
+    """The ``rp_path`` of each root the generic routes serve, by class name."""
+    return {
+        str(root.name): str(annotation_text(root, RpAnnotation.RP_PATH))
+        for database in (DatabaseKind.TENANT, DatabaseKind.APPLICATION)
+        for root in served_roots(view, database)
+    }
+
+
+def _served_comment(
+    view: SchemaView, cls: ClassDefinition, toolkit: set[str], paths: dict[str, str]
+) -> Iterator[CheckProblem]:
+    """E9: a class below the toolkit's Comment, by ``is_a`` or a mixin, with a path or a served ancestor.
+
+    A comment is served by the comment routes only, which apply its audience.
+    """
+    name = str(cls.name)
+    if name in toolkit or annotation_text(cls, RpAnnotation.RP_EXTENDS):
+        return
+    ancestors = [str(ancestor) for ancestor in view.class_ancestors(name)]
+    served = next((paths[ancestor] for ancestor in ancestors if ancestor in paths), None)
+    if served and COMMENT in toolkit and COMMENT in ancestors:
+        yield _problem(
+            name,
+            "E9",
+            f"is a {COMMENT} served at the path {served}, but only the comment routes, which apply a "
+            f"comment's audience, serve one: declare it with rp_extends: {COMMENT}, the class IRI of "
+            f"{COMMENT} and no rp_path",
+        )
+
+
 def extension_problems(view: SchemaView) -> Iterator[CheckProblem]:
-    """One problem for each rule E1 to E8 an extension in the view breaks: ``E<n> <reason>``, the class as the element."""
+    """One problem for each rule E1 to E9 an extension in the view breaks: ``E<n> <reason>``, the class as the element."""
     toolkit = _toolkit_classes(view)
+    paths = _served_paths(view)
     classes = sorted(view.all_classes().values(), key=lambda cls: str(cls.name))
     extenders: dict[str, list[str]] = {}
     for cls in classes:
         yield from _undeclared(view, cls, toolkit)
+        yield from _served_comment(view, cls, toolkit, paths)
         target = annotation_text(cls, RpAnnotation.RP_EXTENDS)
         if target is None:
             continue

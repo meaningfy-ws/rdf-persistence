@@ -107,6 +107,23 @@ def _not_extensible() -> dict:
     return module
 
 
+def _remark(**fields: object) -> Callable[[], dict]:
+    """A comment class of its own IRI and path beside a served ``Page`` and a pathless ``Middle``."""
+    middle = {"is_a": "Comment", "class_uri": "ex:Middle"}
+    page = {
+        "class_uri": "ex:Page",
+        "mixins": ["AggregateRoot"],
+        "annotations": {"rp_path": "pages"},
+    }
+    remark = {
+        "is_a": "Comment",
+        "class_uri": "ex:Remark",
+        "annotations": {"rp_path": "remarks"},
+        **fields,
+    }
+    return lambda: _module("rev", {"Middle": middle, "Page": page, "Remark": remark})
+
+
 @pytest.mark.spec(
     "rp-generation", "A declared extension of a toolkit class is checked", "a valid extension"
 )
@@ -137,6 +154,19 @@ def test_tc_3_2_1_a_valid_extension_has_no_problem(tmp_path: Path) -> None:
             [("ReviewComment", "E8")],
             id="TC-3.2-9-E8",
         ),
+        pytest.param(_remark(), [("Remark", "E9")], id="E9-own-path"),
+        pytest.param(
+            _remark(annotations={"rp_path": "remarks", "database": "application"}),
+            [("Remark", "E9")],
+            id="E9-own-path-in-the-application-database",
+        ),
+        pytest.param(_remark(is_a="Middle"), [("Remark", "E9")], id="E9-own-path-at-depth-two"),
+        pytest.param(
+            _remark(is_a="Page", mixins=["Comment"], annotations={}),
+            [("Remark", "E9")],
+            id="E9-path-of-a-served-ancestor",
+        ),
+        pytest.param(_remark(annotations={}), [], id="own-iri-and-no-path-is-accepted"),
     ],
 )
 def test_an_extension_that_breaks_a_rule_is_refused_naming_class_and_rule(
