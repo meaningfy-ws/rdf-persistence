@@ -627,7 +627,7 @@ keeps the stages not yet built open to a client named later (OQ-3).
   - Reuses: the pages as they are; `U/test_graphql_page.py:76,136`, which runs every query of
     the how-to page.
   - Done when: every query on the page runs in `U/test_graphql_page.py`; `make check-docs` passes.
-- [ ] 4.7 **Take away the four fields that are always null** · D-91 · small 5 · not with 4.2
+- [x] 4.7 **Take away the four fields that are always null** · D-91 · small 5 · not with 4.2
   - Files: `E/graphql_names.py` (`slot_fields`, line 104), `U/test_graphql_schema.py` (the row at
     line 174 that expects them), the `rp-graphql-surface` delta, `D/howto/graphql.adoc` where it
     names them, `D/reference/upgrade-notes.adoc` and `CHANGELOG.md` ("Changed", as breaking).
