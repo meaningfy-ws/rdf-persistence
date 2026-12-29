@@ -689,7 +689,7 @@ keeps the stages not yet built open to a client named later (OQ-3).
     `features/graphql_coverage_manual.feature` by hand and record it.
   - Reuses: the pages as they are; `U/test_graphql_page.py`, which runs the how-to page's queries.
   - Done when: `make check-docs` passes and the owner has the acceptance report.
-- [ ] 5.6 **Close stage 5 and the EPIC (lead)** · D-16 · D-15
+- [x] 5.6 **Close stage 5 and the EPIC (lead)** · D-16 · D-15
   - Steps: the stage close above; then the archive, by `spec-stewardship`, which makes the
     planned rows of ADR-021 present (`make records-flip`).
   - Done when: every line of the stage close is done; the parity table shows 22 capabilities
