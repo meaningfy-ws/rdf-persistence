@@ -22,10 +22,9 @@ from rdf_persistence.api.entrypoints.generated.settings.rp_api_settings import (
     GraphqlSettings,
     ToolkitSettings,
 )
-from rdf_persistence.api.entrypoints.graphql_around import FIELDS
 from rdf_persistence.api.entrypoints.graphql_mutations import mutation_type
 from rdf_persistence.api.entrypoints.graphql_rest_types import RestTypes
-from rdf_persistence.api.entrypoints.graphql_schema import build_schema
+from rdf_persistence.api.entrypoints.graphql_schema import TOOLKIT_FIELDS, build_schema
 from rdf_persistence.api.entrypoints.graphql_types import Types
 from rdf_persistence.api.entrypoints.route_checks import Declined
 from rdf_persistence.api.services.documents import Documents
@@ -75,7 +74,7 @@ def test_query_reads_each_served_class_and_nothing_writes(
     assert schema.query_type is not None
     fields = schema.query_type.fields
     served = [c.name[0].lower() + c.name[1:] for c in kit.documents.aggregates.values()]
-    of_classes = set(fields) - set(FIELDS)
+    of_classes = set(fields) - set(TOOLKIT_FIELDS)
     assert of_classes == {*served, *(f"{n}Page" for n in served)}, "two fields per served class"
     assert {k: str(a.type) for k, a in fields["book"].args.items()} == {"id": "ID!"}, "by IRI"
     assert {k: str(a.type) for k, a in fields["bookPage"].args.items()} == {
