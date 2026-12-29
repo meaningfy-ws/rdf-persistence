@@ -1,7 +1,7 @@
 = React to changes with commands and observers
 :description: How to model a use case as a command, send it through the in-process message bus, write a handler that changes aggregates and an observer that reacts after the commit, test them with the real bus, the errors, the limits, and how the relay carries commits to other deployments over Redis and to browsers over server-sent events.
 :page-quadrant: how-to
-:page-checked: 2026-12-28
+:page-checked: 2026-12-29
 
 _What is a command? How do I make something happen after a book is approved? Where is the history of
 who did what? Why did my observer not run? Can an observer write? How do other deployments or a
@@ -664,6 +664,10 @@ data: {"id":"urn:uuid:3f2c0b6e-5a1d-4c7e-9b8a-1d2e3f4a5b6c",
   when nothing is left of it, or when its `used_resource` (the resource a command names) is one
   the reader cannot read. Their access is re-read at most once a second, and the stream ends when
   it is withdrawn.
+* *A comment follows its audience.* The reader gets the part about a comment only when the thread
+  shows them that comment (xref:howto/discussion.adoc[Discuss an aggregate]). A comment deleted
+  since reaches nobody, as nothing says any more who might see it, and neither does one of a class
+  below `Comment` with a class IRI of its own, which no thread shows.
 * *Resume with `Last-Event-ID`.* Send the `id` of the last event you got and the route sends what
   was relayed after it, then live events. The 7-day window is counted from the relay marks in the
   store (when the activity was relayed), so it holds with no broker and does not depend on the

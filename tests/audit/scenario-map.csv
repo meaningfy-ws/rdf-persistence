@@ -2831,6 +2831,8 @@ tests/unit/api/test_assignable_models.py::test_assignable_principal_refuses_an_e
 tests/unit/api/test_assignable_models.py::test_in_user_ids_query_keeps_the_user_id_pattern,scenario,rp-identity,Accounts are administered through the identity port,display names in one call,high,marker
 tests/unit/api/test_assignable_models.py::test_zitadel_user_decodes_the_display_name_and_the_machine_name,scenario,rp-identity,Accounts are administered through the identity port,display names in one call,high,marker
 tests/unit/api/test_assignee_comments.py::test_a_write_follows_the_relation_role_at_every_check,requirement,rp-access,A role may hold only for the aggregate's assignees,,high,marker
+tests/unit/api/test_assignee_comments.py::test_an_assignee_barred_from_modifying_assigns_nobody,scenario,rp-workflow,Whoever may modify an aggregate sets its assignees; a mover takes it for itself,an assignee whose role lets it modify assigns someone else,high,marker
+tests/unit/api/test_assignee_comments.py::test_an_assignee_who_may_modify_assigns_and_unassigns_others,scenario,rp-workflow,Whoever may modify an aggregate sets its assignees; a mover takes it for itself,an assignee whose role lets it modify assigns someone else,high,marker
 tests/unit/api/test_assignee_comments.py::test_comment_follows_the_relation_role_the_read_reports,requirement,rp-access,A role may hold only for the aggregate's assignees,,high,marker
 tests/unit/api/test_assignee_comments.py::test_the_librarian_may_comment_as_before,requirement,rp-access,A role may hold only for the aggregate's assignees,,high,marker
 tests/unit/api/test_assignee_release.py::test_a_deleting_tenant_is_left_alone,requirement,rp-workflow,Losing read access releases an assignment,,high,marker
@@ -2943,6 +2945,14 @@ tests/unit/api/test_collections_route.py::test_collection_items_name_the_heads_a
 tests/unit/api/test_collections_route.py::test_the_queries_of_a_request_grow_by_one_for_each_ruled_collection_of_the_class,requirement,rp-service-api,The router serves the collections that hold an aggregate,,high,marker
 tests/unit/api/test_collections_route.py::test_the_read_right_on_the_aggregate,requirement,rp-service-api,The router serves the collections that hold an aggregate,,high,marker
 tests/unit/api/test_comment_class_followed.py::test_a_follower_outside_the_audience_is_sent_no_text_audience_or_target,requirement,rp-discussion,A thread shows only what the caller's roles may see,,high,marker
+tests/unit/api/test_comment_events.py::test_a_comment_for_everyone_is_sent_when_changed_and_not_when_deleted,requirement,rp-events,The event stream follows a comment's audience,,high,marker
+tests/unit/api/test_comment_events.py::test_a_comment_with_a_second_type_follows_its_audience,requirement,rp-events,The event stream follows a comment's audience,,high,marker
+tests/unit/api/test_comment_events.py::test_a_hidden_comment_changed_or_deleted_is_not_sent,scenario,rp-events,The event stream follows a comment's audience,a comment changed and deleted,high,marker
+tests/unit/api/test_comment_events.py::test_a_hidden_comment_leaves_the_rest_of_an_event,scenario,rp-events,The event stream follows a comment's audience,a comment among other parts,high,marker
+tests/unit/api/test_comment_events.py::test_an_annotation_the_application_wrote_is_sent_as_any_aggregate,requirement,rp-events,The event stream follows a comment's audience,,high,marker
+tests/unit/api/test_comment_events.py::test_an_application_s_own_class_named_comment_is_no_comment,requirement,rp-events,The event stream follows a comment's audience,,high,marker
+tests/unit/api/test_comment_events.py::test_an_event_without_a_comment_asks_the_store_nothing,requirement,rp-events,The event stream follows a comment's audience,,high,marker
+tests/unit/api/test_comment_events.py::test_each_follower_is_sent_the_comments_its_thread_shows,scenario,rp-events,The event stream follows a comment's audience,each follower and its thread,high,marker
 tests/unit/api/test_comment_fields_adversarial.py::test_a_deeply_nested_fields_is_refused_not_a_crash,scenario,rp-discussion,A declared extension of the comment adds the consumer's slots,a toolkit field sent as an extension value,high,marker
 tests/unit/api/test_comment_fields_adversarial.py::test_a_good_value_or_a_null_one_is_answered_and_listed,scenario,rp-discussion,A declared extension of the comment adds the consumer's slots,a toolkit field sent as an extension value,high,marker
 tests/unit/api/test_comment_fields_adversarial.py::test_a_hostile_fields_is_answered_422_and_stores_nothing,scenario,rp-discussion,A declared extension of the comment adds the consumer's slots,a toolkit field sent as an extension value,high,marker
@@ -3332,6 +3342,7 @@ tests/unit/api/test_graphql_assignee_attacks.py::test_a_principal_who_cannot_be_
 tests/unit/api/test_graphql_assignee_attacks.py::test_a_right_lost_after_a_take_refuses_the_rest_of_the_request,requirement,rp-graphql-surface,GraphQL writes comments and assignments,,high,marker
 tests/unit/api/test_graphql_assignee_attacks.py::test_a_set_is_stored_once_and_an_empty_one_clears_it,requirement,rp-graphql-surface,GraphQL writes comments and assignments,,high,marker
 tests/unit/api/test_graphql_assignee_attacks.py::test_a_version_the_book_has_not_is_rest_s_conflict,scenario,rp-graphql-surface,GraphQL writes comments and assignments,an assignment on an old version,high,marker
+tests/unit/api/test_graphql_assignee_attacks.py::test_an_assignee_who_may_modify_assigns_others_as_over_rest,requirement,rp-graphql-surface,GraphQL writes comments and assignments,,high,marker
 tests/unit/api/test_graphql_assignee_attacks.py::test_each_answer_of_one_request_says_what_rest_s_headers_say_after_the_same_steps,scenario,rp-graphql-surface,An aggregate says what its caller may do,after a write in the same request,high,marker
 tests/unit/api/test_graphql_assignee_attacks.py::test_no_list_shows_a_comment_to_a_caller_outside_its_audience,scenario,rp-graphql-surface,GraphQL reads what hangs on an aggregate,a comment for another role,high,marker
 tests/unit/api/test_graphql_assignee_attacks.py::test_past_a_limit_each_stored_one_is_answered_as_applied_and_no_refused_one,scenario,rp-graphql-surface,An applied mutation is answered as applied,an applied mutation whose answer fails,high,marker
