@@ -99,6 +99,9 @@ What each version asks of you beyond regenerating is in the upgrade notes,
 - **A refused GraphQL mutation can no longer make the service answer past `graphql.max_result_bytes`**
   (`graphql-rest-coverage`). Its problem repeated what the client sent, once for each field. When the
   answer of a mutation is over the limit, a refusal in it keeps its status and loses its detail.
+- **The record of a GraphQL request's internal error carries no stored value.** Where the error's text
+  can quote one, the record has no traceback. It always has `error.type` and now, in
+  `rp.error.detail`, the path of the field that failed.
 
 ## [0.43.0] - 2026-12-28
 

@@ -13,6 +13,7 @@ from typing import Any
 
 from pyld import jsonld
 from pyld.jsonld import KEYWORDS, JsonLdProcessor
+from pyld.jsonld import JsonLdError as JsonLdError  # for importers: only this module imports pyld
 from rdflib import RDF, XSD, BNode, Dataset, Graph, Literal, URIRef
 from rdflib.term import Node
 
