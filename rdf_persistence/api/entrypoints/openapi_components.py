@@ -32,7 +32,11 @@ from rdf_persistence.api.entrypoints.generated.rp_api_entrypoints import (
     TransitionRequest,
 )
 from rdf_persistence.api.entrypoints.kit import ServiceKit
-from rdf_persistence.api.entrypoints.route_checks import follows_workflow, some_served
+from rdf_persistence.api.entrypoints.route_checks import (
+    follows_workflow,
+    has_assignees,
+    some_served,
+)
 from rdf_persistence.api.entrypoints.route_doc_constants import PREFIX_BODIES, TOOLKIT_BODIES
 from rdf_persistence.api.services.components import JsonSchema
 from rdf_persistence.core.domain.media import PROBLEM_JSON
@@ -59,10 +63,7 @@ def _class_names(kit: ServiceKit) -> list[str]:
 
 def has_assignable_workflow(kit: ServiceKit) -> bool:
     """Whether a served aggregate type follows an assignable workflow: the assignees may be put and listed."""
-    return any(
-        (workflow := kit.workflows.for_class(cls.name)) is not None and workflow.assignable
-        for cls in kit.documents.aggregates.values()
-    )
+    return some_served(kit, has_assignees)
 
 
 def component_roots(kit: ServiceKit, publish_behaviour: bool = True) -> list[str]:
