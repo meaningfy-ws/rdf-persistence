@@ -538,7 +538,7 @@ keeps the stages not yet built open to a client named later (OQ-3).
     `drop` and the fields.
   - Reuses: `Collaboration.take`, `Collaboration.drop`; `AppliedUnread` (1.6); `stored_for`.
   - Done when: those pass.
-- [ ] 3.10 **Say who asks, and whether the names were read** · D-56 · #1273 · #1274 · small 40 · after 3.2
+- [x] 3.10 **Say who asks, and whether the names were read** · D-56 · #1273 · #1274 · small 40 · after 3.2
   - Files: `E/assignable_routes.py`, `E/thread_routes.py`, the two page models, the service's
     `named_principals` (`rdf_persistence/access/services/identity.py`), and the spec delta of the
     REST pages (`rp-service-api`).
