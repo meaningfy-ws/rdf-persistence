@@ -566,7 +566,7 @@ keeps the stages not yet built open to a client named later (OQ-3).
     `READ_TENANT`, and the handler calls it.
   - Reuses: `kit.assignable`, `AssignablePage`.
   - Done when: those pass.
-- [ ] 3.7 **Attack stage 3; parity rows (tester)** · INV-1 · INV-3 · INV-4 · D-16 · after 3.3 to 3.6
+- [x] 3.7 **Attack stage 3; parity rows (tester)** · INV-1 · INV-3 · INV-4 · D-16 · after 3.3 to 3.6
   - Files: `tests/feature/graphql_parity.feature`, `tests/parity_collaboration.py` (new),
     `tests/parity_world.py` (`STEP_MODULES`).
   - Steps: rows for 16, 17, 18 and 20, compared by stored graph and kinds of activity, each with
