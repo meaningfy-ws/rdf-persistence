@@ -107,7 +107,8 @@ LISTS = {
         "comments",
         "id created creator has_target body_value motivated_by comment_audience comment_references"
         " replies_to from_state_iri to_state_iri fields",
-        page="total limit offset authors { principal display_name } audience_roles caller_roles",
+        page="total limit offset authors { principal display_name } audience_roles caller_roles"
+        " caller names_read",
     ),
     "the members of a shelf": Listed(
         "members",
