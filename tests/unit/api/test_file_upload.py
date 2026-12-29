@@ -3,6 +3,7 @@
 import asyncio
 import json
 from collections.abc import AsyncIterator
+from pathlib import Path
 from typing import Any
 
 import pytest
@@ -20,6 +21,7 @@ from rdf_persistence.schema.services.vocabulary import metamodel
 from tests.toy_service import principal_of
 from tests.unit.api.file_scene import BOUNDARY as ROUTE_BOUNDARY
 from tests.unit.api.file_scene import blobs, document, raw_body, served, uploaded
+from tests.unit.api.graphql_files import SCAN_TAG, content, scans_with
 
 pytestmark = pytest.mark.spec("rp-service-api", "The router serves a file's content")
 
@@ -199,6 +201,26 @@ async def test_tc_2_2d_e_the_tag_decides_whether_the_extension_wins(
         assert created.json()["media_type"] == stored, (
             f"{path} stores {stored} for cat.ttl sent as PDF"
         )
+
+
+@pytest.mark.spec(
+    "rp-file-store",
+    "A file class takes the media type from the extension",
+    "a SPARQL query file",
+)
+async def test_a_sparql_query_file_is_stored_and_downloaded_with_its_media_type(
+    tmp_path: Path,
+) -> None:
+    tagged = f"{SCAN_TAG}      rp_media_type_from_extension: true\n"
+    query = b"SELECT (COUNT(*) AS ?n) { ?s ?p ?o }"
+    async with served(schema=scans_with(tmp_path, SCAN_TAG, tagged)) as scene:
+        created = await uploaded(scene, name="count.rq", data=query)
+        assert created.json()["media_type"] == "application/sparql-query", "though sent as PDF"
+        read = await content(scene, created.json()["id"])
+    assert read.content == query, "the bytes as sent"
+    assert read.headers["content-type"] == "application/sparql-query", "the stored type"
+    assert read.headers["content-disposition"].startswith("attachment"), "never shown inline"
+    assert read.headers["x-content-type-options"] == "nosniff", "and never sniffed"
 
 
 @pytest.mark.spec(

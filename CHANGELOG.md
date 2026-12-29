@@ -50,6 +50,12 @@ What each version asks of you beyond regenerating is in the upgrade notes,
 - **The same pages carry `names_read`**, false when the identity provider could not be asked (#1274).
 
 ### Changed
+- **A SPARQL file takes its registered media type from its extension** (#1277). On a file class with
+  `rp_media_type_from_extension: true`, an upload named `.rq` or `.sparql` is stored and served as
+  `application/sparql-query`, and one named `.ru` as `application/sparql-update`; both were
+  `application/octet-stream`. A file already stored keeps its type until its bytes are replaced. A
+  file validator of yours that compares the media type now sees the new one. See
+  `howto/serve-collaboration-routes.adoc`.
 - **GraphQL offers `move<T>` only where the HTTP API offers the move** (`graphql-rest-coverage`). A
   class whose move the HTTP API does not offer loses its `move<T>`; see the upgrade notes.
 - **BREAKING: an aggregate no longer has the fields `created`, `modified`, `creator` and `contributor`
