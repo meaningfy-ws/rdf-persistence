@@ -1,7 +1,7 @@
 > Derives from: [`proposal.md`](proposal.md) (EPIC `graphql-rest-coverage`), DEC-1 to DEC-12.
 
 Decisions D-1 to D-18, premises A-1 and A-2, invariants INV-1 to INV-8, the error matrix and
-RISK-1 to RISK-14: `design.md`. 56 tasks: 16, 17, 11, 6 and 6. A task changes at most three
+RISK-1 to RISK-14: `design.md`. 57 tasks: 16, 17, 11, 7 and 6. A task changes at most three
 production files; its tests and a new module's layout row are beside that. Appetite LARGE: five stages, each its own PR from the branch
 `feature/graphql-rest-coverage`, cut anew from `develop`. After each stage `develop` can be
 released; the release is cut outside this EPIC. Starts after `graphql-contract-scope`, archived.
