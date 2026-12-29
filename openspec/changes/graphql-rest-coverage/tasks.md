@@ -548,7 +548,7 @@ keeps the stages not yet built open to a client named later (OQ-3).
     the adapter does not name one of the principals, and when no id on the page needs a name. Then
     the fields. The lead runs `make generate`; no field is changed or removed.
   - Done when: those pass, on `rp-assignable` and on a thread, and `rpComments` answers `names_read`.
-- [ ] 3.11 **Count the roles an assignee holds when comments are shown** · D-77 · INV-1 · small 5
+- [x] 3.11 **Count the roles an assignee holds when comments are shown** · D-77 · INV-1 · small 5
   - Files: `rdf_persistence/discussion/services/discussion.py`, and the spec delta of the
     capability that states who sees a comment.
   - Steps: unit tests of the service: a caller who holds a role only as an assignee sees a comment
