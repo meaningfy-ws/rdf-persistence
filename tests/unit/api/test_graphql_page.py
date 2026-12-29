@@ -118,7 +118,7 @@ async def test_every_request_of_the_docs_runs() -> None:
     blocks = BLOCK.findall(page)
     arguments = re.findall(r"`(where: .+?|orderBy: .+?)`", note)
     shown = (len(curls), len(blocks), sum(bool(v) for _, v, _ in blocks), len(arguments))
-    assert shown == (2, 33, 25, 5), "those the pages show"
+    assert shown == (2, 35, 25, 5), "those the pages show"
     assert len(found) == page.count('"query":'), "every curl body is run"
     assert len(blocks) == page.count("[source,graphql]"), "every graphql block is run"
     assert shown[2] == page.count(".Variables"), "every block of variables is sent"

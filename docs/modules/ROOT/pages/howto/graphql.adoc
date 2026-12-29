@@ -7,7 +7,8 @@ _How do I read, change and follow aggregates over GraphQL?_
 
 The toolkit can serve a GraphQL endpoint for each tenant, beside the HTTP API. One request can read
 an aggregate (one stored document, such as a book with its parts) together with the aggregates it
-refers to, and what hangs on it: its moves, history, comments and more (<<around>>). With writes
+refers to, and what hangs on it: its moves, history, comments and more (<<around>>). It can also find
+aggregates of any class by a text (<<find>>). With writes
 switched on, it also changes aggregates, comments on them and assigns them, by mutations (GraphQL's
 operations that write, <<writes>>). A client can also follow the changes of a tenant (<<follow>>). Every read and write passes the same
 access check as the HTTP API. The endpoint is off until you switch it on.
@@ -213,6 +214,7 @@ takes; the repair is the same annotation. These names are taken already:
 `RpThreadPage`, `RpComment`, `RpPersonName`, `RpAnchor`, `RpGeneration` and `RpInvalidation`;
 * the types of the list of who can be assigned, where its field is there (<<assignable>>):
 `RpAssignablePage` and `RpAssignablePrincipal`;
+* the types of the lookup and the search (<<find>>): `RpLookupPage`, `RpSearchPage` and `RpLookupItem`;
 * the names of those query fields, such as `rpHistory`: a class `RpHistory` would give the same one;
 * the types made for a class `Book`, each where the schema needs it: `BookPage`, `BookWhere`,
 `BookPathWhere`, `BookCondition`, `BookPathCondition`, `BookOrder` and `BookInterface`;
@@ -409,6 +411,63 @@ slot of a part and no slot of a referenced aggregate. One of the two alone is re
 Both take the IRI of the collection, full or compact, and need `read` on it.
 * `deep: true` widens them to what the sub-collections hold too. Without `held_by` or `not_held_by` it
 is refused.
+
+[#find]
+=== Find aggregates of any class by a text
+
+A page lists one class. Two query fields look across all served classes, best match first:
+
+* `rpLookup` fills a picker. The person types a part of a label, or pastes an IRI, and picks one
+aggregate. The text is matched as one string.
+* `rpSearch` finds aggregates by words, which may sit anywhere in their text and in any order. It never
+matches an IRI.
+
+What each matches, and in which order the hits come, is as on the HTTP API
+(xref:howto/summaries-lookup-and-streams.adoc#lookup[lookup],
+xref:howto/summaries-lookup-and-streams.adoc#search[search]). For a list of one class with a `total` or
+an order by a slot, use its page with `q` and `q_in` (<<held>>).
+
+[source,graphql]
+----
+{ rpLookup(text: "dune", types: ["books"], limit: 10) { items { iri type label } } }
+----
+
+`types` takes the paths the HTTP API serves the classes under: `books`, not `Book`. Without it, every
+served class is looked in. An unknown path and an empty list are refused (400).
+
+A hit has these fields:
+
+* `iri`, the full IRI: send this one as the `id` of `book(id:)` or of a mutation;
+* `id`, only the last part of the IRI, as in the paths of the HTTP API. As the `id` of `book(id:)` it is
+answered with a 404 problem;
+* `type`, the name of the class in your model, and `rp_path`, the path it is served under;
+* `label`, a `RpJson`: a text, a language string or a list of them, and `null` when there is none;
+* `aggregate`, the aggregate itself, typed by the interface `RpAggregate`. Ask for a class's own fields
+in a fragment.
+
+[source,graphql]
+----
+{
+  rpSearch(text: "sequel dune", limit: 2) {
+    next_offset
+    items { iri label aggregate { version ... on Book { label } } }
+  }
+}
+----
+
+* For the next page, send the same arguments with `next_offset` as the `offset`. It is `null` on the
+last page. `rpLookup` has no further page: ask for a longer text or a higher `limit`.
+* Without `limit` you get up to 20 hits, not the 50 of the lists. The other limits are those of the HTTP
+API too, in the tables of its lookup and search (links above). Past one, the field is `null` with a
+400 problem.
+* `rpSearch` also takes `lang`, a language tag such as `en`: it then reads only the values in that
+language and those with no language.
+* A hit you may not read is left out, and nothing counts it: there is no `total` and no `hidden_count`.
+* The hits count 1 towards `max_aggregates` (<<limits>>), however many there are, and each `aggregate`
+you select counts 1 more. Past the budget the hit stays, but its `aggregate` is `null` with a 400
+problem at a path such as `["rpSearch", "items", 1, "aggregate"]`. Read it in a new request by its `iri`.
+* The fields of `aggregate` are at depth 4, the default `max_depth`. For the chapters or the author of a
+book you found, set it to 5 (<<switch-on>>), or read the book by its `iri`.
 
 [#around]
 == 5. Read what hangs on an aggregate
@@ -639,7 +698,7 @@ change. The last move, assignment or comment needs no walk, as `rpTransitions`, 
 
 Each counts towards `max_aggregates` (<<limits>>):
 
-* a list counts 1, `rpAssignable` too, and each `aggregate` you select in it 1 more;
+* a list counts 1, `rpAssignable`, `rpLookup` and `rpSearch` too, and each `aggregate` you select in it 1 more;
 * `rpMembers` counts 1 for the page and, once you select `items`, 1 for each member on it, even if
 you ask for its `id` alone.
 
@@ -652,8 +711,11 @@ ask with a smaller `limit` from the start.
 
 A list counts as 1 whatever the service reads to answer it. `rpMembers` with `deep: true` loads each
 nested collection you may read, and `rpCollections` loads every collection of the tenant that has a
-rule, as the HTTP API does for each call. `max_root_fields` bounds how many such fields one request
-asks, aliases included.
+rule, as the HTTP API does for each call. `rpLookup` and `rpSearch` have no text index: a lookup reads the
+labels and marked text of every aggregate in scope, and a search does so up to once for each word of its
+text. `types` narrows the scope. `max_root_fields` bounds how many such fields one request asks, aliases
+included. For a service with large tenants, lower it from its default of 10 (<<limits>>): it counts every
+root field, so leave as many as your largest query asks.
 
 [#writes]
 == 6. Change aggregates
@@ -1370,8 +1432,8 @@ on the tenant, as a listing of the HTTP API does: for a caller granted only some
 
 A mutation asks what the same act asks on the HTTP API. A caller whose only right is on one aggregate
 reads it by `id`, and updates, moves, deletes, assigns or comments on it as far as that right and the
-workflow allow. For another aggregate, a page, `rpAssignable`, a create or a subscription, that caller
-gets the HTTP API's refusal.
+workflow allow. For another aggregate, a page, `rpAssignable`, `rpLookup`,
+`rpSearch`, a create or a subscription, that caller gets the HTTP API's refusal.
 
 [cols="3,2",options="header"]
 |===
@@ -1394,7 +1456,7 @@ name
 target, xref:architecture/access-control.adoc#check[the check]), asked by `id` or through a reference
 |The field is `null`, with a 403 problem
 
-|The same aggregate on a page
+|The same aggregate on a page, or found by a text (<<find>>)
 |Left out, before paging and counting
 
 |An aggregate the caller can see nothing of, as its rights are on other aggregates only
@@ -1566,7 +1628,8 @@ problem the HTTP API would answer, with its `status` (but for a mutation that wa
 |A list the aggregate's class does not have, such as the members of a book (<<around>>)
 |404
 
-|A page `limit` over 200, a condition or cursor the listing refuses, more than `max_aggregates` reads
+|A page `limit` over 200, a condition or cursor the listing refuses, an argument a lookup or
+search refuses (<<find>>), more than `max_aggregates` reads
 |400
 
 |A mutation the HTTP API would refuse, such as a stale `version` or a broken shape
