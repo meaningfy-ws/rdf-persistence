@@ -1,7 +1,7 @@
 """The JSON-LD context of the GraphQL names: what an object of an answer says in RDF (graphql-rest-coverage D-15)."""
 
-from types import SimpleNamespace
-from typing import Any, cast
+import importlib
+from typing import Any
 
 import pytest
 from pyld import jsonld
@@ -9,26 +9,22 @@ from rdflib import Graph
 from rdflib.compare import isomorphic
 
 from rdf_persistence.api import ServiceKit
-from rdf_persistence.api.entrypoints.generated.settings.rp_api_settings import ToolkitSettings
 from rdf_persistence.api.entrypoints.graphql_context import graphql_context
 from rdf_persistence.api.entrypoints.graphql_schema import build_schema
-from rdf_persistence.api.services.documents import Documents
 from rdf_persistence.persistence.services.jsonld import LOADER
-from rdf_persistence.schema.services.schema import load_schema
-from tests.measures import generate_measures
+from rdf_persistence_generation.cli import main
 from tests.toy_service import ToyService
-from tests.unit.api.graphql_kit import NO_WORKFLOWS
+from tests.unit.api.transition_scene import library_with
 
 CONTEXT = "The service publishes a JSON-LD context for the GraphQL names"
 
-# One JSON name with two predicates (``ilk``), one with a datatype in one class only (``seen``),
+# Two slots with one GraphQL name (``ilk``), one with a datatype in one class only (``seen``),
 # and a class and a slot that state their GraphQL names.
 NAMES = """
 id: https://example.org/ns/names
 name: names
 title: Names
-version: "1"
-description: Two classes that share the names of their slots.
+description: Two classes that share the names of their GraphQL fields.
 prefixes:
   n: https://example.org/ns/names#
   linkml: https://w3id.org/linkml/
@@ -43,26 +39,41 @@ classes:
     description: The class whose slots are as declared.
     class_uri: n:Alpha
     mixins: [AggregateRoot, Described]
-    slots: [ilk, seen, pages]
+    slots: [alpha_ilk, seen, extent]
     annotations: {rp_path: alphas, database: tenant}
   Beta:
     title: Beta
-    description: The class that uses two slots differently.
+    description: The class that uses a slot differently.
     class_uri: n:Beta
     mixins: [AggregateRoot, Described]
-    slots: [ilk, seen]
+    slots: [beta_ilk, seen]
     slot_usage:
-      ilk: {slot_uri: "n:betaIlk"}
       seen: {range: date}
     annotations: {rp_path: betas, database: tenant, rp_graphql_name: Second}
 slots:
-  ilk: {title: Ilk, description: Its ilk., slot_uri: "n:alphaIlk"}
+  alpha_ilk:
+    title: Alpha ilk
+    description: The ilk of an Alpha.
+    slot_uri: n:alphaIlk
+    annotations: {rp_graphql_name: ilk}
+  beta_ilk:
+    title: Beta ilk
+    description: The ilk of a Beta.
+    slot_uri: n:betaIlk
+    annotations: {rp_graphql_name: ilk}
   seen: {title: Seen, description: When it was seen., slot_uri: "n:seen"}
-  pages:
-    title: Pages
+  extent:
+    title: Extent
     description: How long it is.
     slot_uri: n:pages
     annotations: {rp_graphql_name: pageCount}
+"""
+PROJECT = """
+[tool.rp-generate]
+schema = "library.yaml"
+package = "library.domain.generated"
+python = "domain/generated"
+migrations = "migrations"
 """
 
 PREFIXES = """
@@ -93,16 +104,17 @@ def library() -> dict[str, Any]:
 
 @pytest.fixture(scope="module")
 def names(tmp_path_factory: pytest.TempPathFactory) -> dict[str, Any]:
-    """The context of ``NAMES``, generated."""
-    path, folder = generate_measures(tmp_path_factory.mktemp("graphql_context"), NAMES)
-    view = load_schema(path)
-    stand_in = SimpleNamespace(
-        view=view,
-        documents=Documents(view, folder),
-        toolkit=ToolkitSettings(),
-        workflows=NO_WORKFLOWS,
-    )
-    return context_of(cast(ServiceKit, stand_in))
+    """The context of a service whose model is the toy library's with ``NAMES``, generated."""
+    root = tmp_path_factory.mktemp("graphql_context")
+    schema = library_with(root)
+    (schema.parent / "names.yaml").write_text(NAMES)
+    schema.write_text(schema.read_text().replace("  - scans\n", "  - scans\n  - names\n"))
+    (schema.parent / "pyproject.toml").write_text(PROJECT)
+    assert main(["--project", str(schema.parent / "pyproject.toml")]) == 0, "the model generates"
+    with pytest.MonkeyPatch.context() as patch:
+        patch.syspath_prepend(str(root))
+        package = importlib.import_module("library.domain.generated")
+        return context_of(ToyService(schema=schema, package=package).kit)
 
 
 def assert_says(context: dict[str, Any], answered: dict[str, Any], turtle: str) -> None:
@@ -173,7 +185,7 @@ def test_an_object_says_what_its_class_and_slots_mean(
             {"__typename": "Alpha", "pageCount": "7"}, '[ a n:Alpha ; n:pages "7" ] .', id="stated"
         ),
         pytest.param(
-            {"__typename": "Alpha", "pages": "7"}, "[ a n:Alpha ] .", id="the JSON name instead"
+            {"__typename": "Alpha", "extent": "7"}, "[ a n:Alpha ] .", id="the JSON name instead"
         ),
         pytest.param(
             {"__typename": "Alpha", "seen": "2026-01-01"},
@@ -196,7 +208,10 @@ def test_a_field_has_its_graphql_name_and_rest_s_definition(
 @pytest.mark.spec("rp-graphql-surface", CONTEXT, "two classes with a field of one name")
 @pytest.mark.parametrize(
     ("type_name", "turtle"),
-    [("Alpha", '[ a n:Alpha ; n:alphaIlk "x" ] .'), ("Second", '[ a n:Beta ; n:betaIlk "x" ] .')],
+    [
+        ("Alpha", '[ a n:Alpha ; <https://example.org/ns/names#alphaIlk> "x" ] .'),
+        ("Second", '[ a n:Beta ; <https://example.org/ns/names#betaIlk> "x" ] .'),
+    ],
 )
 def test_a_field_two_classes_share_means_each_class_s_own_property(
     names: dict[str, Any], type_name: str, turtle: str
