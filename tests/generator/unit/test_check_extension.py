@@ -168,6 +168,11 @@ def test_tc_3_2_1_a_valid_extension_has_no_problem(tmp_path: Path) -> None:
             id="E9-path-of-a-served-ancestor",
         ),
         pytest.param(_remark(annotations={}), [], id="own-iri-and-no-path-is-accepted"),
+        pytest.param(
+            _remark("Comment", is_a="Page"),
+            [],
+            id="own-class-named-comment-and-one-below-it-are-accepted",
+        ),
     ],
 )
 def test_an_extension_that_breaks_a_rule_is_refused_naming_class_and_rule(

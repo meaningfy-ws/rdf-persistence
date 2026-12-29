@@ -185,11 +185,12 @@ def extension_problems(view: SchemaView) -> Iterator[CheckProblem]:
     """One problem for each rule E1 to E9 an extension in the view breaks: ``E<n> <reason>``, the class as the element."""
     toolkit = _toolkit_classes(view)
     own, paths = _own_classes(view), _served_paths(view)
+    toolkit_comment = COMMENT in toolkit and COMMENT not in own  # an application may have its own
     classes = sorted(view.all_classes().values(), key=lambda cls: str(cls.name))
     extenders: dict[str, list[str]] = {}
     for cls in classes:
         yield from _undeclared(view, cls, toolkit)
-        if COMMENT in toolkit and str(cls.name) in own:
+        if toolkit_comment and str(cls.name) in own:
             yield from _served_comment(view, cls, paths)
         target = annotation_text(cls, RpAnnotation.RP_EXTENDS)
         if target is None:
