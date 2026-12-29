@@ -1166,9 +1166,14 @@ when it comes. One such case: your `modify` comes only from a role you hold as a
 remove someone else.
 
 `rpAssign` makes `assigned_to` the whole set of assignees: whoever you leave out is removed, and an
-empty list clears it. To add one person, bring each IRI you read to its full form (<<compact>>) and send
-them with the new one; if `assigned_to` was `null`, send the new one alone. It takes the `version` you
-read, and an old one is a conflict (409):
+empty list clears it.
+
+WARNING: If the policy file protects `assigned_to` from you (<<who>>), it is `null` although people have the
+book, and `rpAssign` removes them with no error: ask the operator whether it is protected before you send a set.
+
+To add one person, bring each IRI you read to its full form (<<compact>>) and send them with the new one; if
+nobody has the book, send the new one alone. It takes the `version` you read, and an old one is a conflict
+(409):
 
 [source,graphql]
 ----
@@ -1186,12 +1191,9 @@ mutation($id: ID!, $version: String!, $people: [ID!]!) {
 Each person is a full IRI, and each one you add must be able to read the aggregate, or the mutation is
 refused (422).
 
-WARNING: If the policy file protects `assigned_to` from you (<<who>>), it is `null` although people have the
-book, and `rpAssign` removes them with no error: ask the operator whether it is protected before you send a set.
-
 To hand the book over, send the set you read, without yourself and with the other person, all as full IRIs.
-If nobody else had the book, that is the other person alone. With a right on this book only, `rpAssignable`
-is `null` for you, so get the person's IRI elsewhere.
+With a right on this book only, `rpAssignable` is `null` for you, so get the person's IRI elsewhere. The
+example is for a book that only you have: anyone else who has it must be in `people` too, or they are removed.
 
 [source,graphql]
 ----
@@ -1555,11 +1557,14 @@ its `id`, or ask the operator to raise `max_depth` (<<switch-on>>).
 
 *2. Take the book out of the answer, and give it to a JSON-LD processor with the context.* The processor
 must know JSON-LD 1.1. In Python, install `pyld` and `httpx`. Put your own values in `SERVICE`, `TENANT`,
-`TOKEN` and `BOOK_IRI`. The query needs your token; only the context is public. An answer without the book
-is a refusal, also with status 200: the script then prints its `errors` and stops (<<errors>>).
+`TOKEN` and `BOOK_IRI`. The query needs your token; only the context is public. The
+script prints the `errors` of a 200 answer, and stops if the book is not there; with any other status
+`raise_for_status()` raises first, and the reason is in the body, `response.text` of the exception (<<errors>>).
 
 [source,python]
 ----
+import sys
+
 import httpx
 from pyld import jsonld
 
@@ -1578,9 +1583,11 @@ answer = httpx.post(
     headers={"Authorization": f"Bearer {TOKEN}"},
     json=dict(query=QUERY, variables={"i": BOOK_IRI}),
 ).raise_for_status().json()
+if "errors" in answer:
+    print(answer["errors"], file=sys.stderr)
 book = (answer.get("data") or {}).get("book")
 if book is None:
-    raise SystemExit(answer["errors"])
+    sys.exit(1)
 context = httpx.get(f"{SERVICE}/graphql-context.jsonld").raise_for_status().json()["@context"]
 print(jsonld.to_rdf({"@context": context, **book}, {"format": "application/n-quads"}))
 ----
