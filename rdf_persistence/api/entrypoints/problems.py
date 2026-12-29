@@ -200,8 +200,9 @@ def refusal_problem(
 def quotes_a_value(error: BaseException) -> bool:
     """Whether ``error``, or one its traceback prints with it, is of a type whose text quotes a stored or sent value."""
     quoting: tuple[type[Exception], ...] = (ValidationError, JsonLdError, errors.StoredDataInvalid)
-    if graphql := sys.modules.get("graphql"):  # an extra: not loaded, no error is one of its own
-        quoting += (graphql.GraphQLError,)
+    # An extra: not loaded, or a module of the application's own, no error is one of its own.
+    if graphql_error := getattr(sys.modules.get("graphql"), "GraphQLError", None):
+        quoting += (graphql_error,)
     seen: set[int] = set()  # a chain of causes can be a circle
     link: BaseException | None = error
     while link is not None and id(link) not in seen:

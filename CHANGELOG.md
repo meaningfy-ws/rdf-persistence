@@ -103,7 +103,8 @@ What each version asks of you beyond regenerating is in the upgrade notes,
   text of the error, or of one it came from, can quote one, the record has no traceback; a
   `StoredDataInvalid` is now such an error. `rp.error.detail`, here and in the record of an event
   that cannot be decoded, gives the type of a validation fault where its message can quote the
-  value. For a GraphQL error the toolkit does not map, it names the field that failed.
+  value. For a GraphQL error the toolkit does not map, it names the field that failed, or
+  says that an argument or a directive did.
 
 ## [0.43.0] - 2026-12-28
 

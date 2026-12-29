@@ -1,6 +1,8 @@
 """The error mapping is a function REST and MCP both call (mcp-surface D-8; TC-1.5-1 to TC-1.5-3)."""
 
 import logging
+import sys
+from types import ModuleType
 
 import pytest
 
@@ -56,6 +58,16 @@ def test_a_stored_data_fault_is_an_internal_error_with_one_record(caplog) -> Non
     assert record.getMessage() == "internal error answered", "a constant message"
     assert not record.exc_info, "no traceback: the error's text can quote a stored value"
     assert vars(record)["error.type"].endswith(".StoredDataInvalid"), "its type is still named"
+
+
+def test_an_application_s_own_graphql_module_does_not_stop_the_answer(caplog, monkeypatch) -> None:
+    monkeypatch.setitem(sys.modules, "graphql", ModuleType("graphql"))
+    error = exceptions.MessageLimitExceeded(5)
+    problem = problem_of(error, base=BASE, locate=None, refusal_problems=())
+    [record] = records(caplog)
+    assert problem.status == 500, "an internal error"
+    assert record.exc_info, "the record keeps the traceback"
+    assert record.exc_info[1] is error, "the very error"
 
 
 def test_a_registered_refusal_is_the_problem_as_built(caplog) -> None:  # TC-1.5-3

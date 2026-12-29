@@ -361,6 +361,29 @@ async def test_a_stored_value_of_another_datatype_is_not_in_the_log(
     assert_logged_without_the_value(caplog, error, field)
 
 
+@NO_VALUE
+@pytest.mark.parametrize(
+    "query",
+    [
+        pytest.param(
+            "query($x: Boolean = true) { mine: bookPage { items { id @include(if: $x) } } }",
+            id="directive",
+        ),
+        pytest.param('query($x: ID = "x") { mine: book(id: $x) { id } }', id="argument"),
+    ],
+)
+async def test_an_error_of_no_field_is_logged_without_the_caller_s_names(
+    served: Served, caplog: pytest.LogCaptureFixture, query: str
+) -> None:
+    with caplog.at_level(logging.ERROR, logger=LOGGER):
+        response = await served.http.post(
+            served.path, json={"query": query, "variables": {"x": None}}, headers=served.headers()
+        )
+    assert response.json()["errors"][0]["path"][0] == "mine", response.text
+    details = {vars(r)["rp.error.detail"] for r in caplog.records if r.name == LOGGER}
+    assert details == {"an argument or a directive"}, "where to look, without an alias"
+
+
 def quoting(kind: type[Exception]) -> Exception:
     """An error of ``kind``, a refusal of stored data, whose text quotes ``STORED``."""
     if kind is StoredDataInvalid:

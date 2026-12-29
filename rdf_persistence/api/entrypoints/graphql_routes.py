@@ -46,14 +46,17 @@ log = logging.getLogger(__name__)
 
 
 def _failed_field(error: "GraphQLError") -> str:
-    """The schema's name of the field that failed: the path has the caller's aliases.
+    """The schema's name of the field that failed, never the path, which has the caller's aliases.
 
-    Only a stream's own error has no node; its path is the fixed name of the subscription.
+    The node of an error in an argument or a directive is no field: a constant says so. Only a
+    stream's own error has no node at all; its path is the fixed name of the subscription.
     """
     from graphql import FieldNode
 
-    fields = (node.name.value for node in error.nodes or () if isinstance(node, FieldNode))
-    return next(fields, ".".join(map(str, error.path or ())))
+    if not error.nodes:
+        return ".".join(map(str, error.path or ()))
+    fields = (node.name.value for node in error.nodes if isinstance(node, FieldNode))
+    return next(fields, "an argument or a directive")
 
 
 def _answered(kit: ServiceKit, error: "GraphQLError") -> dict[str, Any]:
