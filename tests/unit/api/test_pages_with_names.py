@@ -37,14 +37,17 @@ async def commented_by_ada(scene: Scene) -> None:
 @pytest.mark.parametrize(
     ("identity", "offset", "read"),
     [
-        pytest.param("another", 0, True, marks=scenario("a principal the provider does not name")),
-        pytest.param("another", 9, True, marks=scenario("a page with nobody to name")),
-        pytest.param("down", 0, False, marks=scenario("the provider is down or not wired")),
-        pytest.param("unwired", 0, False, marks=scenario("the provider is down or not wired")),
-        pytest.param("unwired", 9, False, marks=scenario("the provider is down or not wired")),
+        ("another", 0, True),
+        ("another", 9, True),
+        ("down", 0, False),
+        ("unwired", 0, False),
+        ("unwired", 9, False),
     ],
     ids=["not-named", "nobody", "down", "unwired", "unwired-nobody"],
 )
+@scenario("a principal the provider does not name")
+@scenario("a page with nobody to name")
+@scenario("the provider is down or not wired")
 async def test_a_page_says_whether_the_names_were_read(
     page: str, identity: str, offset: int, read: bool
 ) -> None:

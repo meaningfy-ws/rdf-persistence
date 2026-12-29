@@ -18,6 +18,9 @@ from tests.toy_mcp import tenant_of
 from tests.toy_service import ADA, ToyService, assert_problem, principal_of
 from tests.unit.api.transition_scene import assign, unread_after_write
 
+pytestmark = pytest.mark.spec("rp-graphql-surface", "GraphQL writes comments and assignments")
+MEMBER_THREAD = pytest.mark.spec("rp-service-api", "The router serves an aggregate's thread")
+TARGET_THREAD = pytest.mark.spec("rp-service-api", "The router serves a thread by its target's IRI")
 HELLO = CommentRequest(body_value="Check the dates")
 
 
@@ -129,6 +132,8 @@ async def by_rest(scene: Scene, *, by_target: bool) -> Any:
     return await scene.http.post(url, json=sent, headers=scene.headers("pat"))
 
 
+@MEMBER_THREAD
+@TARGET_THREAD
 @ROUTES
 async def test_rest_answers_the_read_s_error_for_a_stored_comment(
     scene: Scene, by_target: bool
@@ -137,6 +142,8 @@ async def test_rest_answers_the_read_s_error_for_a_stored_comment(
     assert_problem(await by_rest(scene, by_target=by_target), 503, "unavailable")
 
 
+@MEMBER_THREAD
+@TARGET_THREAD
 @ROUTES
 async def test_rest_loads_the_caller_s_access_once(scene: Scene, by_target: bool) -> None:
     store, record = scene.service.store, str(scene.service.kit.iris.access(scene.tenant_iri))

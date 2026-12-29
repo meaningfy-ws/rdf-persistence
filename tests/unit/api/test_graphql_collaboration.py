@@ -261,12 +261,13 @@ async def left_on_the_book(scene: Scene) -> tuple[list[str], list[dict[str, Any]
     return book.get("assigned_to", []), [{key: r.get(key) for key in said} for r in records]
 
 
+@TAKEN
 @pytest.mark.parametrize(
     ("fields", "assignees"),
     [
         pytest.param([ASSIGN], [principal_of(RITA)], id="assign"),
-        pytest.param([TAKE], [principal_of(ADA)], id="take", marks=TAKEN),
-        pytest.param([TAKE, DROP], [], id="take-then-drop", marks=TAKEN),
+        pytest.param([TAKE], [principal_of(ADA)], id="take"),
+        pytest.param([TAKE, DROP], [], id="take-then-drop"),
     ],
 )
 async def test_a_change_of_assignees_is_stored_and_answered_as_rest_s(

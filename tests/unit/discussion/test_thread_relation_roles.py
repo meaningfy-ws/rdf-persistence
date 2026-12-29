@@ -48,21 +48,15 @@ def assign(store, now, rules):
 @pytest.mark.parametrize(
     ("audience", "grants", "steps", "seen"),
     [
-        pytest.param("reviewer", REVIEWER, [(B1, True)], True, marks=AS_ASSIGNEE, id="assignee"),
-        pytest.param(
-            "reviewer", REVIEWER, [(B2, True)], False, marks=AS_ASSIGNEE, id="of-another-book"
-        ),
-        pytest.param(
-            "reviewer", REVIEWER, [(B1, True), (B1, False)], False, marks=FORMER, id="former"
-        ),
-        pytest.param(
-            "reviewer", READER, [(B1, True)], False, marks=NO_SCENARIO, id="without-the-role"
-        ),
-        pytest.param(
-            "librarian", REVIEWER, [(B1, True)], False, marks=NO_SCENARIO, id="for-another-role"
-        ),
+        pytest.param("reviewer", REVIEWER, [(B1, True)], True, id="assignee"),
+        pytest.param("reviewer", REVIEWER, [(B2, True)], False, id="of-another-book"),
+        pytest.param("reviewer", REVIEWER, [(B1, True), (B1, False)], False, id="former"),
+        pytest.param("reviewer", READER, [(B1, True)], False, id="without-the-role"),
+        pytest.param("librarian", REVIEWER, [(B1, True)], False, id="for-another-role"),
     ],
 )
+@AS_ASSIGNEE
+@FORMER
 async def test_a_role_bound_to_the_assignees_counts_on_the_assigned_book_only(
     rules, session, ada, books, assign, audience, grants, steps, seen
 ):
