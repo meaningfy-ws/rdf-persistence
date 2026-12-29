@@ -227,9 +227,9 @@ check of a followed reference and counted in the budget.
 ### Requirement: The service publishes a JSON-LD context for the GraphQL names
 
 With GraphQL on, the service SHALL serve one public JSON-LD context for the field and type names of
-the model's types. An object of an answer that selects its type name, and its `id` when it is an
-aggregate, read with that context, SHALL give only triples that the HTTP API's JSON-LD read of its
-aggregate holds. No answer changes.
+the model's types. An object of an answer that selects the type name, and the `id` where its type has
+one, on itself and on each object in it, read with that context, SHALL give only triples that the
+HTTP API's JSON-LD read of its aggregate holds. No answer changes.
 
 #### Scenario: an aggregate of an answer read as RDF
 - **GIVEN** a book read over GraphQL with its id, its type name, a field whose name is mapped and a title in a language
