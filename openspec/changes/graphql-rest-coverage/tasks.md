@@ -583,7 +583,7 @@ keeps the stages not yet built open to a client named later (OQ-3).
   - Reuses: the pages as they are; `U/test_graphql_page.py:76,136`, which runs every query of
     the how-to page.
   - Done when: every query on the page runs in `U/test_graphql_page.py`; `make check-docs` passes.
-- [ ] 3.9 **Close stage 3 (lead)** · D-16 · RISK-5
+- [x] 3.9 **Close stage 3 (lead)** · D-16 · RISK-5
   - Steps: the stage close above.
   - Done when: every line of the stage close is done, 22 capabilities have a row in both lanes,
     and the PR is merged.
