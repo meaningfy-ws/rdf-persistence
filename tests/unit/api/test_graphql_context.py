@@ -1,6 +1,7 @@
 """The JSON-LD context of the GraphQL names: what an object of an answer says in RDF (graphql-rest-coverage D-15)."""
 
 import importlib
+import sys
 from typing import Any
 
 import pytest
@@ -12,7 +13,7 @@ from rdf_persistence.api import ServiceKit
 from rdf_persistence.api.entrypoints.graphql_context import graphql_context
 from rdf_persistence.api.entrypoints.graphql_schema import build_schema
 from rdf_persistence.persistence.services.jsonld import LOADER
-from rdf_persistence_generation.cli import main
+from tests.measures import generate_measures
 from tests.toy_service import ToyService
 from tests.unit.api.transition_scene import library_with
 
@@ -68,13 +69,6 @@ slots:
     slot_uri: n:pages
     annotations: {rp_graphql_name: pageCount}
 """
-PROJECT = """
-[tool.rp-generate]
-schema = "library.yaml"
-package = "library.domain.generated"
-python = "domain/generated"
-migrations = "migrations"
-"""
 
 PREFIXES = """
 @prefix adms: <http://www.w3.org/ns/adms#> .
@@ -106,15 +100,18 @@ def library() -> dict[str, Any]:
 def names(tmp_path_factory: pytest.TempPathFactory) -> dict[str, Any]:
     """The context of a service whose model is the toy library's with ``NAMES``, generated."""
     root = tmp_path_factory.mktemp("graphql_context")
-    schema = library_with(root)
-    (schema.parent / "names.yaml").write_text(NAMES)
-    schema.write_text(schema.read_text().replace("  - scans\n", "  - scans\n  - names\n"))
-    (schema.parent / "pyproject.toml").write_text(PROJECT)
-    assert main(["--project", str(schema.parent / "pyproject.toml")]) == 0, "the model generates"
+    folder = library_with(root).parent.rename(root / "ms")  # the package the measures project names
+    (folder / "names.yaml").write_text(NAMES)
+    text = (folder / "library.yaml").read_text().replace("  - scans\n", "  - scans\n  - names\n")
+    schema, _ = generate_measures(folder, text)
     with pytest.MonkeyPatch.context() as patch:
         patch.syspath_prepend(str(root))
-        package = importlib.import_module("library.domain.generated")
-        return context_of(ToyService(schema=schema, package=package).kit)
+        try:
+            package = importlib.import_module("ms.domain.generated")
+            return context_of(ToyService(schema=schema, package=package).kit)
+        finally:  # other tests generate a package of this name
+            for module in [m for m in sys.modules if m == "ms" or m.startswith("ms.")]:
+                del sys.modules[module]
 
 
 def assert_says(context: dict[str, Any], answered: dict[str, Any], turtle: str) -> None:
