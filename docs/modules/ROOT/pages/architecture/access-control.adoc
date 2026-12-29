@@ -307,7 +307,7 @@ stream already tells the same reader.
 
 _How does one request that follows references stay inside what a caller may read?_
 
-The GraphQL endpoint (xref:howto/graphql.adoc[Read aggregates over GraphQL]) does go through a
+The GraphQL endpoint (xref:howto/graphql.adoc[Read and write over GraphQL]) does go through a
 session. The gate (`Gate.entry`) admits a caller who may read the tenant or at least one aggregate in
 it, and refuses any other caller for the whole request. That gives no right to data: one checked
 session serves the request, and each act in it keeps the check the HTTP API makes. A page still needs

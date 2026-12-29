@@ -598,12 +598,13 @@ generated classes with the context linked by a `Link` header (B), GraphQL with t
 they need the fewest generated artefacts, their parts are mature (RDFLib, PyLD, FastAPI), and each
 route checks access through one dependency. C was kept as the backup, for a client that needs deep
 nested reads, and is now built beside A and B as an opt-in endpoint, its writes switched on apart
-(xref:howto/graphql.adoc[Read aggregates over GraphQL]). Its schema is built from the model at
+(xref:howto/graphql.adoc[Read and write over GraphQL]). Its schema is built from the model at
 start-up, and it compiles no SPARQL of its own: each aggregate is read, written and listed as the
 HTTP API does it, with the same access check. That includes the delete of a collection with its
 members, the change and delete of a file's document (the bytes stay on REST), the caller's rights
-on an aggregate, and the lists that hang on one (its moves, assignments, history, referrers,
-collections, members and comments), which each make the call their HTTP route makes; a route family
+on an aggregate, the lists that hang on one (its moves, assignments, history, referrers,
+collections, members and comments), the list of who can be assigned, and the mutations that comment,
+assign, take and drop, which each make the call their HTTP route makes; a route family
 or file class that the consumer declined has no field
 (xref:howto/graphql.adoc#writes[Change aggregates]). A subscription follows the same activities as the
 event stream, over server-sent events on the same route. A field's failure carries the HTTP API's
