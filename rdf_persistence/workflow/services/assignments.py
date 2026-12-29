@@ -19,6 +19,7 @@ from rdf_persistence.access.adapters.generated.callers.rp_access_callers import 
 )
 from rdf_persistence.access.domain.generated.rp_access import Action
 from rdf_persistence.access.services.policy import AccessPolicy
+from rdf_persistence.access.services.relations import relations_to
 from rdf_persistence.core.domain.exceptions import Conflict, Forbidden, InvalidBody, NotFound
 from rdf_persistence.core.domain.sparql import Triple, is_absolute_iri
 from rdf_persistence.core.services.yaml_files import SHOWN
@@ -127,7 +128,7 @@ class Assignments:
         added, removed = wanted - stored, stored - wanted
         if not added and not removed:
             return held
-        self._require_authority(iri, graph, workflow, added, removed)
+        await self._require_authority(iri, graph, workflow, added, removed)
         await self._require_readers(iri, added)
         return await self._store(
             iri, graph, if_version, assignment_record(iri, command, added, removed)
@@ -203,12 +204,15 @@ class Assignments:
         if self._view.get_class(ASSIGNMENT_CLASS) is None:
             raise LookupError("the schema does not import the module rp_workflow")
 
-    def _require_authority(
+    async def _require_authority(
         self, iri: str, graph: Graph, workflow: Workflow, added: set[str], removed: set[str]
     ) -> None:
-        """``modify``, or the caller dropping itself, or taking the work with a role on a leaving edge; an agent needs ``modify`` in its ceiling for each (DD-18)."""
+        """``modify``, by a role held only as an assignee too, or the caller dropping itself, or taking the work with a role on a leaving edge; an agent needs ``modify`` in its ceiling for each (DD-18)."""
         self._policy.within_ceiling(self._caller, Action.MODIFY)
-        if self._policy.may(self._caller, self._access, iri, Action.MODIFY):
+        relations = await relations_to(
+            self._policy, self._caller, self._access, iri, self._session.assignees
+        )
+        if self._policy.may(self._caller, self._access, iri, Action.MODIFY, relations=relations):
             return
         if not added and removed == {self._caller.principal}:
             return

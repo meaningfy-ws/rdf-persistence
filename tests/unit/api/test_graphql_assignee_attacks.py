@@ -5,10 +5,18 @@ from typing import Any
 import pytest
 
 from rdf_persistence.access.adapters.generated.callers.rp_access_callers import AccountSummary
+from rdf_persistence.access.domain.generated.rp_access import (
+    Action,
+    RelationCondition,
+    RoleDefinition,
+    RoleLevel,
+)
+from rdf_persistence.access.services.policy_file import load_role_definitions
 from rdf_persistence.api.entrypoints.graphql_schema import build_schema
 from rdf_persistence.core.domain.exceptions import IdentityUnavailable
 from rdf_persistence.testkit import FakeIdentity
-from tests.scene import Scene, ban_reading, grant_role
+from tests.scene import Scene, ban_reading, grant_role, use_roles
+from tests.toy import ROLES
 from tests.toy_service import ADA, DUNE_BODY, RITA, principal_of
 from tests.unit.api.graphql_around_lists import by_rest, every_key, list_query
 from tests.unit.api.graphql_attacks import HOSTILE, REFUSED, second_tenant, stored_text
@@ -188,6 +196,27 @@ async def test_a_principal_who_cannot_be_assigned_is_refused_as_over_rest() -> N
                 assert ("errors" in answer, by_http.status_code) == (False, 200), to
             assert await stored_text(scene) == before, f"nothing is stored: {to} by {who}"
         assert told[zed].replace(zed, nobody) == told[nobody], "zed is not told from no one"
+
+
+async def test_an_assignee_who_may_modify_assigns_others_as_over_rest() -> None:
+    async with library() as scene:
+        custodian = RoleDefinition(
+            role="custodian",
+            level=RoleLevel.TENANT,
+            actions=[Action.MODIFY],
+            relation=RelationCondition.ASSIGNEE,
+        )
+        use_roles(scene, [*load_role_definitions(ROLES), custodian])
+        for who in ("pat", "quin"):
+            for role in ("reader", "custodian"):
+                await grant_role(scene, who, role)
+        pat, quin = principal_of("pat"), principal_of("quin")
+        early = await reassign(scene, quin, pat, who="quin")
+        assert problems(early) == [(["rpAssign"], "forbidden")], "the role, but not assigned"
+        assert "errors" not in await reassign(scene, pat), "the premise: pat is assigned"
+        for principals in ([pat, quin], [pat]):  # quin added, then removed
+            assert "errors" not in await reassign(scene, *principals, who="pat"), principals
+        assert await assigned(scene) == [[pat], [quin], None]
 
 
 async def test_a_set_is_stored_once_and_an_empty_one_clears_it() -> None:
