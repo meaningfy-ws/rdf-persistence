@@ -404,6 +404,8 @@ class ThreadPage(ConfiguredBaseModel):
     authors: _Optional[list[PersonName]] = _Field(default=None, title="Authors", description="The principals that wrote the comments on this page and that the identity provider names, sorted by principal; empty when it names none.")
     audience_roles: _Optional[list[str]] = _Field(default=None, title="Audience roles", description="The sorted names of the roles a comment may address, defined at tenant or aggregate level.")
     caller_roles: _Optional[list[str]] = _Field(default=None, title="Caller roles", description="The sorted names of the roles the caller holds on the aggregate.")
+    caller: _Optional[str] = _Field(default=None, title="Caller", description="The IRI of the principal who asks, whether or not this page lists it.")
+    names_read: _Optional[bool] = _Field(default=None, title="Names read", description="Whether the identity provider could be asked for the names on this page. When true, a principal without a name is one the provider does not name; when false, nothing is known of the names.")
 
 
 class HistoryPage(ConfiguredBaseModel):
@@ -446,6 +448,8 @@ class AssignablePage(ConfiguredBaseModel):
     total: int = _Field(default=..., title="Total", description="The number of objects in the whole listing.", ge=0)
     limit: int = _Field(default=..., title="Limit", description="The most objects the page can hold.", ge=1, le=200)
     offset: int = _Field(default=..., title="Offset", description="The position of the page\u0027s first object in the whole listing.", ge=0, le=9007199254740991)
+    caller: _Optional[str] = _Field(default=None, title="Caller", description="The IRI of the principal who asks, whether or not this page lists it.")
+    names_read: _Optional[bool] = _Field(default=None, title="Names read", description="Whether the identity provider could be asked for the names on this page. When true, a principal without a name is one the provider does not name; when false, nothing is known of the names.")
 
 
 class WriteOperation(ConfiguredBaseModel):

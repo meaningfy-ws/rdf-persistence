@@ -124,29 +124,30 @@ def _warn_without_names(error: str) -> None:
     )
 
 
-async def _names_of(identity: Identity, accounts: list[str]) -> Mapping[str, str]:
-    """The identity's names for ``accounts``; ``{}``, with one warning, when it cannot answer a mapping."""
+async def _names_of(identity: Identity, accounts: list[str]) -> Mapping[str, str] | None:
+    """The identity's names for ``accounts``; ``None``, with one warning, when it cannot answer a mapping."""
     lookup = getattr(identity, Identity.display_names.__name__, None)
     try:
         names = await lookup(accounts) if lookup is not None else None
     except (IdentityUnavailable, IdentityNotWired) as error:
         _warn_without_names(error_type(error))
-        return {}
+        return None
     if not isinstance(names, Mapping):
         _warn_without_names("MissingDisplayNames")
-        return {}
+        return None
     return names
 
 
 async def named_principals(
     identity: Identity, iris: Iris, principals: Sequence[str]
-) -> dict[str, str]:
-    """The display name of each principal the identity provider knows, by principal IRI, in one call.
+) -> tuple[dict[str, str], bool]:
+    """The display name of each principal the identity provider knows, by principal IRI, in one call; and whether they were read.
 
     A principal whose ``sub`` is not an account id (a foreign issuer's) is not named; with none left,
-    the port is not called. Answers ``{}``, with one warning, when the identity is not wired, is
-    unavailable, or has no ``display_names`` (a consumer's older adapter): names are a courtesy,
-    never a reason to fail the page.
+    the port is not called, and the names count as read when an identity is wired. Answers no names,
+    not read, with one warning, when the identity is not wired, is unavailable, or has no
+    ``display_names`` (a consumer's older adapter): names are a courtesy, never a reason to fail the
+    page.
     """
     by_account: dict[str, list[str]] = {}
     for principal in principals:
@@ -154,11 +155,14 @@ async def named_principals(
         if account is not None and ACCOUNT_ID.fullmatch(account):
             by_account.setdefault(account, []).append(principal)
     if not by_account:
-        return {}
+        return {}, not isinstance(identity, NoIdentity)
     names = await _names_of(identity, list(by_account))
-    return {
+    if names is None:
+        return {}, False
+    named = {
         principal: names[account]
         for account, held in by_account.items()
         if account in names
         for principal in held
     }
+    return named, True
