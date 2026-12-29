@@ -33,6 +33,7 @@ from rdf_persistence.api.entrypoints.graphql_around import (
 from rdf_persistence.api.entrypoints.graphql_mutations import mutation_type
 from rdf_persistence.api.entrypoints.graphql_names import Names, owner_of, type_name
 from rdf_persistence.api.entrypoints.graphql_rest_types import RestTypes
+from rdf_persistence.api.entrypoints.graphql_search import ACROSS
 from rdf_persistence.api.entrypoints.graphql_subscription import activity_type, subscription_type
 from rdf_persistence.api.entrypoints.graphql_types import Types
 from rdf_persistence.api.entrypoints.graphql_where import Conditions
@@ -41,6 +42,9 @@ from rdf_persistence.provenance.domain.generated.rp_provenance import Activity
 
 if TYPE_CHECKING:
     from rdf_persistence.api.entrypoints.kit import ServiceKit
+
+# Every root field of the toolkit by its name.
+TOOLKIT_FIELDS: Mapping[str, Row] = {**FIELDS, **ACROSS}
 
 
 def _page_type(name: str, item: GraphQLObjectType | GraphQLInterfaceType) -> GraphQLObjectType:
@@ -70,7 +74,9 @@ def query_fields(
 
 
 def build_schema(
-    kit: "ServiceKit", declined: Declined = NOTHING_DECLINED, table: Mapping[str, Row] = FIELDS
+    kit: "ServiceKit",
+    declined: Declined = NOTHING_DECLINED,
+    table: Mapping[str, Row] = TOOLKIT_FIELDS,
 ) -> GraphQLSchema:
     """The schema of the classes ``kit`` serves, names as ``graphql_names`` maps them.
 
