@@ -606,6 +606,32 @@ def test_a_comment_subclass_that_narrows_a_state_slot_is_refused(break_toy: Brea
     assert "from_state_iri" in found[0], f"the slot is not named in {found[0]}"
 
 
+@pytest.mark.spec(
+    "rp-generation",
+    "A comment class is served by the comment routes only",
+    "a comment class at a path of its own",
+)
+@pytest.mark.parametrize("check", [[], ["--check"]], ids=["generate", "check"])
+def test_a_comment_class_served_at_a_path_of_its_own_ends_the_run_with_an_error(
+    break_toy: Breaker, capsys: pytest.CaptureFixture[str], check: list[str]
+) -> None:
+    root = break_toy(
+        "library.yaml",
+        "classes:\n",
+        "classes:\n  Remark:\n    title: Remark\n    description: A comment of this library.\n"
+        "    class_uri: lib:Remark\n    is_a: Comment\n    annotations:\n      rp_path: remarks\n",
+    )
+    assert main(["--project", str(root.parent / "pyproject.toml"), *check]) == 1, "wrong exit code"
+    err = capsys.readouterr().err
+    for needed in (
+        "[extension] Remark: E9",
+        "audience",
+        "rp_extends: Comment",
+        "the slots of all your comment classes, as optional slots",
+    ):
+        assert needed in err, f"{needed} is not named in {err}"
+
+
 @pytest.mark.spec("rp-generation", "A consumer does not redefine what the toolkit fills")
 @pytest.mark.parametrize(
     "edit",

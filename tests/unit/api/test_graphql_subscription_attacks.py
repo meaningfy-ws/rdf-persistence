@@ -30,12 +30,13 @@ from rdf_persistence.api.entrypoints.generated.settings.rp_api_settings import (
 from rdf_persistence.events.adapters.generated.settings.rp_events_settings import EventSettings
 from rdf_persistence.files.domain.generated.rp_files import DeleteFile
 from rdf_persistence.provenance.domain.generated.rp_provenance import Generation, Invalidation
-from rdf_persistence.testkit import OpenedStream, open_event_stream, wait_until_async
+from rdf_persistence.testkit import wait_until_async
 from tests.events_follow import (
-    FOLLOW_TIMEOUT,
+    SSE,
     TIMEOUT,
-    listening,
-    posting,
+    bodies,
+    changes,
+    follow,
     replace,
     reshape_grants,
 )
@@ -48,11 +49,6 @@ from tests.toy_service import ADA, DUNE_BODY, RITA, TENANT_BODY, ToyService, pri
 FOLLOWS = "A client follows a tenant's changes over GraphQL"
 pytestmark = pytest.mark.spec("rp-graphql-surface", FOLLOWS)
 
-SSE = "text/event-stream"
-FOLLOW = (
-    "subscription { activities { kind changed { id version aggregate"
-    " { ... on Book { label } } } } }"
-)
 HIDDEN = "Forbidden Title"
 LONG = {"access_ttl_seconds": 3600.0}  # only a message's own read of the access can see a change
 
@@ -82,48 +78,8 @@ async def streams() -> AsyncIterator[set[asyncio.Task]]:
     await asyncio.gather(*opened, return_exceptions=True)
 
 
-async def follow(
-    streams: set[asyncio.Task],
-    scene: Scene,
-    query: str = FOLLOW,
-    *,
-    who: str = RITA,
-    events: int = 1,
-    chunks: list[bytes] | None = None,
-    wrap: Any = lambda app: app,
-    **given: Any,
-) -> "asyncio.Task[OpenedStream]":
-    """Post ``query`` as ``who``; returns once the stream follows. ``given`` is headers."""
-    hub = scene.service.kit.hub
-    before = hub.followers(scene.tenant_iri)
-    body = {"query": query}
-    app = posting(scene.service.app, json.dumps(body).encode(), [] if chunks is None else chunks)
-    headers = {**scene.headers(who), "Accept": SSE, "Content-Type": "application/json", **given}
-    task = asyncio.ensure_future(
-        open_event_stream(
-            wrap(app),
-            f"{scene.tenant}/rp-graphql",
-            headers=headers,
-            events=events,
-            timeout=FOLLOW_TIMEOUT,
-        )
-    )
-    streams.add(task)
-    await listening(hub, scene.tenant_iri, before + 1)
-    return task
-
-
-def bodies(opened: OpenedStream) -> list[Any]:
-    return [json.loads(event.data or "") for event in opened.events if event.event == "next"]
-
-
 def events_named(text: str) -> list[str]:
     return [line.removeprefix("event: ") for line in text.split("\n") if line.startswith("event: ")]
-
-
-def changes(body: Any) -> list[dict[str, Any]]:
-    assert "errors" not in body, body
-    return body["data"]["activities"]["changed"]
 
 
 def ids(body: Any) -> list[str]:

@@ -425,7 +425,7 @@ xref:architecture/index.adoc#parts-together[How the parts work together].
 Yes: declare a class with `is_a: Comment`, `class_uri: oa:Annotation` and `rp_extends: Comment`,
 whose own slots are optional, and post the values as `fields` (`collab.comment(..., fields=...)`
 or the `fields` of the comment route's body). The generator checks the declaration (rules E1 to
-E8); a toolkit or unknown key is refused by name. See
+E9); a toolkit or unknown key is refused by name. See
 xref:howto/extend-a-toolkit-class.adoc[Add your own slots to the toolkit's comment].
 
 *Which routes does the service serve for comments and assignees, and how do I decline one?*::
