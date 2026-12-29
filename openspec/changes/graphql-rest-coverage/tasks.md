@@ -505,7 +505,7 @@ keeps the stages not yet built open to a client named later (OQ-3).
     when no access is handed in, and the handler calls it.
   - Reuses: `Collaboration.comment`, `Collaboration.thread`; the pattern of `move_aggregate`.
   - Done when: those pass.
-- [ ] 3.3 **Comment and reply over GraphQL** · D-13 · D-10 · INV-4 · RISK-14 · small 55 · after 3.2
+- [x] 3.3 **Comment and reply over GraphQL** · D-13 · D-10 · INV-4 · RISK-14 · small 55 · after 3.2
   - Files: `E/graphql_collaboration.py` (new), `E/graphql_mutations.py`, `E/graphql_scope.py` (`write`).
   - Steps: unit tests in `U/test_graphql_collaboration.py` (new): design.md's example 2; a reply
     names `replies_to`; a comment sent with `fields: {severity: …}` stores the extension's slot
