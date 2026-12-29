@@ -154,6 +154,22 @@ def test_a_failure_exits_1_with_one_line_and_writes_no_file(
     assert not out.exists(), "no file is written"
 
 
+@pytest.mark.spec("rp-graphql-surface", COMMAND)
+def test_an_out_file_that_cannot_be_written_exits_1_with_one_line(
+    module_in_cwd: Path, capsys: pytest.CaptureFixture[str], monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(sys, "argv", ["/venv/bin/rp-graphql-schema"])
+    with pytest.raises(SystemExit) as raised:
+        main([f"{MODULE}:writing", "--out", "missing/schema.graphql"])
+
+    captured = capsys.readouterr()
+    assert raised.value.code == 1, "a failure exits 1"
+    assert captured.out == "", "nothing is written to stdout"
+    assert captured.err.startswith("rp-graphql-schema: "), "the line is prefixed with the tool name"
+    assert "missing/schema.graphql" in captured.err, "the line names the file"
+    assert len(captured.err.splitlines()) == 1, "one line"
+
+
 DECLINED = ("GraphQL reads what hangs on an aggregate", "a family the consumer declined")
 
 

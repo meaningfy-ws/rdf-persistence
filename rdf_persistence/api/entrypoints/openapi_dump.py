@@ -3,8 +3,8 @@
 ``rp-openapi <module>:<attribute> [--out <file>]`` imports the module with the working folder first
 on ``sys.path`` (as uvicorn does), calls the attribute's ``openapi()`` and writes the document as
 indented JSON and a newline, to ``--out`` or to standard output. Exit 0 on success, 2 on a usage
-error, 1 with one line on standard error when the module does not import, the attribute is missing
-or it has no ``openapi()``. Standard library only: it imports no library module.
+error, 1 with one line on standard error when the module does not import, the attribute is missing,
+it has no ``openapi()`` or the file cannot be written. Standard library only: it imports no library module.
 """
 
 import argparse
@@ -57,11 +57,20 @@ def load_target(module_name: str, attribute: str) -> object:
 
 
 def write_text(text: str, out: Path | None) -> None:
-    """Write ``text`` to ``out``, or to standard output when absent."""
+    """Write ``text`` to ``out``, or to standard output when absent.
+
+    Raises:
+        SystemExit: ``out`` cannot be written; code 1, after one line on standard error.
+    """
     if out is None:
         sys.stdout.write(text)
-    else:
+        return
+    try:
         out.write_text(text)
+    except OSError as error:
+        # two commands share this function: the line starts with the name of the one that runs
+        print(f"{Path(sys.argv[0]).name}: cannot write the file: {error}", file=sys.stderr)
+        raise SystemExit(1) from error
 
 
 def main(argv: Sequence[str] | None = None) -> int:

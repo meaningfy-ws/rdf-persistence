@@ -18,11 +18,14 @@ from rdf_persistence.api.entrypoints.auth import Gate
 from rdf_persistence.api.entrypoints.kit import ServiceKit
 from rdf_persistence.api.entrypoints.router import HeadReader, body_too_large
 from rdf_persistence.api.entrypoints.surface_writes import Written, _served_class
+from rdf_persistence.api.services.document_scope import PLAIN_ID, TYPE_KEYS
 from rdf_persistence.api.services.multipart_upload import SERVICE_SLOTS
 from rdf_persistence.core.domain.exceptions import BadQuery
 from rdf_persistence.core.domain.media import JSON
 
 _STALE = ""  # no aggregate's version
+# what a ``GET`` answers and a ``PUT`` may not name, or need not: the write knows the IRI and the class
+_NOT_SENT = frozenset({PLAIN_ID, *TYPE_KEYS, *SERVICE_SLOTS})
 
 
 async def _file_class(
@@ -71,7 +74,7 @@ async def change_file_document(  # noqa: PLR0913 -- plain arguments (graphql-rea
     types = map(str, stored.objects(URIRef(iri), RDF.type))
     kind = kit.documents.rendered_class(types, cls)
     seen = json.loads(await kit.documents.render(stored, graph, kind, JSON))
-    kept = {key: value for key, value in seen.items() if key not in SERVICE_SLOTS}
+    kept = {key: value for key, value in seen.items() if key not in _NOT_SENT}
     changed = {key: value for key, value in {**kept, **body}.items() if value is not None}
     # as compact as a client may send it, so that nothing REST accepts is refused
     document = json.dumps(changed, ensure_ascii=False, separators=(",", ":")).encode()

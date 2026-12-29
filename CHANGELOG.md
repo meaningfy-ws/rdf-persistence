@@ -25,6 +25,37 @@ What each version asks of you beyond regenerating is in the upgrade notes,
 - **`rp-graphql-schema` takes `--declined-route` and `--declined-file-class`**
   (`graphql-rest-coverage`), each repeatable, so a service that declines a route family or a file
   class prints the schema it serves. The schema has no field for what is declined.
+- **GraphQL reads what stands around an aggregate** (`graphql-rest-coverage`): its transitions,
+  assignments, history, referrers, collections, members and comments, in the root fields
+  `rpTransitions`, `rpAssignments`, `rpHistory`, `rpReferrers`, `rpCollections`, `rpMembers` and
+  `rpComments`, each with the rights of the HTTP API's route. `RpActivity` also has `started_at` and
+  `service_agent`, and `RpChange` has `at` and `ended_version`.
+  These names and those of their `Rp…` types are now reserved; see the upgrade notes and
+  `howto/graphql.adoc`.
+- **GraphQL comments, replies and assigns** (`graphql-rest-coverage`). With `graphql.allow_writes` on,
+  `rpComment` stores a comment or a reply, and `rpAssign`, `rpTake` and `rpDrop` change who works on
+  an aggregate, each where the HTTP API has the route and with its check, activity and problem;
+  `rpAssignable` lists who can be assigned. The five names and those of their `Rp…` types are now
+  reserved; see the upgrade notes and `howto/graphql.adoc`.
+- **GraphQL looks up and searches across classes** (`graphql-rest-coverage`). `rpLookup` finds
+  aggregates by label and `rpSearch` by text, with the hits, order, limits and refusals of the HTTP
+  API's `rp-lookup` and `rp-search`; a hit leads to its aggregate in `aggregate`. The two names and
+  those of their `Rp…` types are now reserved; see the upgrade notes and `howto/graphql.adoc`.
+- **An aggregate read over GraphQL can be read as RDF** (`graphql-rest-coverage`). With GraphQL on,
+  `GET /graphql-context.jsonld` serves the JSON-LD context of the GraphQL names, without a token. If
+  each object selects `__typename`, and `id` where its type has one, the aggregate gives only triples
+  that the HTTP API's JSON-LD holds, within the few limits the page names. See the upgrade notes and
+  `howto/graphql.adoc`.
+- **`rp-assignable` and the thread pages carry `caller`**, the principal of who asks (#1273).
+- **The same pages carry `names_read`**, false when the identity provider could not be asked (#1274).
+
+### Changed
+- **GraphQL offers `move<T>` only where the HTTP API offers the move** (`graphql-rest-coverage`). A
+  class whose move the HTTP API does not offer loses its `move<T>`; see the upgrade notes.
+- **BREAKING: an aggregate no longer has the fields `created`, `modified`, `creator` and `contributor`
+  over GraphQL** (`graphql-rest-coverage`). They never had a value; a query that names one is refused.
+  `rpHistory` answers who changed an aggregate and when, and `orderBy` still takes `created` and
+  `modified`. See the upgrade notes.
 
 ### Fixed
 - **A stored move whose answer cannot be read is no longer reported as refused**
@@ -34,6 +65,19 @@ What each version asks of you beyond regenerating is in the upgrade notes,
   names** (`graphql-rest-coverage`). Its create was refused before.
 - **A part with nothing a client can send no longer stops the GraphQL schema**
   (`graphql-rest-coverage`): its slot is left out of the inputs.
+- **A file's document nested past the JSON parser is refused with 422** (#1280), at an upload, a
+  replacement of the content and a change of the document. It was answered 500.
+- **An events stream ends at its lifetime while it sends what a follower missed, and hidden
+  activities no longer hold back its keep-alives** (#1285). It sends one missed activity at least,
+  if the follower may see any, and the follower resumes with its last id.
+- **`rp-openapi` and `rp-graphql-schema` say in one line that the `--out` file cannot be written**
+  (#1285) and exit 1. They stopped with a traceback.
+- **An assignee sees the comments addressed to a role it holds only as an assignee**
+  (`graphql-rest-coverage`), on the aggregates assigned to it and on no other, over the HTTP API and
+  GraphQL: in the thread, when it replies, and among the referrers, whose hidden count drops by them.
+- **A refused GraphQL mutation can no longer make the service answer past `graphql.max_result_bytes`**
+  (`graphql-rest-coverage`). Its problem repeated what the client sent, once for each field. When the
+  answer of a mutation is over the limit, a refusal in it keeps its status and loses its detail.
 
 ## [0.43.0] - 2026-12-28
 

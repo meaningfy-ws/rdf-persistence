@@ -21,7 +21,13 @@ from rdflib.compare import isomorphic
 
 from rdf_persistence.access.domain.generated.rp_access import Action
 from rdf_persistence.persistence.services.list_request import sort_keys
-from tests import parity_aggregates
+from tests import (
+    parity_aggregates,
+    parity_around,
+    parity_collaboration,
+    parity_context,
+    parity_search,
+)
 from tests.parity_acts import INJECTED, LEAKS, READS, REFUSED, SELECTED, Act, books
 from tests.parity_data import CALLERS, Library
 from tests.parity_follow import FOLLOWERS, Followed, followed, refused_follow
@@ -32,7 +38,14 @@ from tests.scene import Scene
 from tests.toy_service import ADA, RITA
 
 # the modules whose steps a runner takes: a stage that adds one names it here
-STEP_MODULES = [sys.modules[__name__], parity_aggregates]
+STEP_MODULES = [
+    sys.modules[__name__],
+    parity_aggregates,
+    parity_around,
+    parity_collaboration,
+    parity_context,
+    parity_search,
+]
 
 
 def steps() -> dict[str, Any]:
@@ -88,6 +101,10 @@ SPEC_SCENARIOS = {
     ),
     "the same refused follow": _ONE_BOOK,
     **parity_aggregates.SPEC_SCENARIOS,
+    **parity_around.SPEC_SCENARIOS,
+    **parity_collaboration.SPEC_SCENARIOS,
+    **parity_context.SPEC_SCENARIOS,
+    **parity_search.SPEC_SCENARIOS,
 }
 
 

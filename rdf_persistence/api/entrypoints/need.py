@@ -55,7 +55,6 @@ ADMINISTER_TENANT = Need(Scope.TENANT, Action.ADMINISTER)
 READ_IT = Need(Scope.AGGREGATE, Action.READ)
 MODIFY_IT = Need(Scope.AGGREGATE, Action.MODIFY)
 DELETE_IT = Need(Scope.AGGREGATE, Action.DELETE)
-ANNOTATE_IT = Need(Scope.AGGREGATE, Action.ANNOTATE)
 
 
 def described(need: Need, description: str | None = None) -> str:

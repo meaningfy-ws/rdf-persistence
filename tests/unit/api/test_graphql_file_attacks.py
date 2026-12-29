@@ -3,6 +3,7 @@
 Each asks ``updateScan`` or ``deleteScan`` for what REST's file routes refuse, keep or hide.
 """
 
+import json
 import sys
 import uuid
 from collections.abc import Iterator
@@ -314,6 +315,31 @@ async def test_a_document_too_large_for_rest_is_not_stored(
         over = await over_rest(scene, other, its_version, sent)
         assert over.status_code == status, over.text
         first = await post(scene, UPDATE, id=iri, v=version, set={"label": text})
+        version = first["data"]["updateScan"]["version"]
+        answer = await post(scene, UPDATE, id=iri, v=version, set={"description": text})
+        assert problems(answer) == refusals, "GraphQL answers as REST does"
+
+
+@AS_REST
+@pytest.mark.parametrize(
+    ("over", "status", "refusals"),
+    [(0, 200, []), (1, 413, [(["updateScan"], "payload-too-large")])],
+    ids=["at the limit", "one byte over"],
+)
+async def test_the_limit_counts_the_document_a_rest_client_must_send(
+    over: int, status: int, refusals: list[tuple[list[str], str]]
+) -> None:
+    """The root's ``id`` and ``type`` are in what a ``GET`` answers, but a ``PUT`` needs neither."""
+    async with library(toy_args={"max_body_bytes": 4000}) as scene:
+        (iri, version), (other, its_version) = await scan(scene), await scan(scene)
+        label = "l" * 2000  # in an update of its own, as a request is bounded too
+        smallest = document(scene, label=label, description="")
+        size = len(json.dumps(smallest, separators=(",", ":")))
+        text = "d" * (4000 - size + over)
+        sent = await over_rest(scene, other, its_version, {**smallest, "description": text})
+        assert len(sent.request.content) == 4000 + over, "REST's own count"
+        assert sent.status_code == status, sent.text
+        first = await post(scene, UPDATE, id=iri, v=version, set={"label": label})
         version = first["data"]["updateScan"]["version"]
         answer = await post(scene, UPDATE, id=iri, v=version, set={"description": text})
         assert problems(answer) == refusals, "GraphQL answers as REST does"

@@ -31,10 +31,11 @@ def identity(**names: str) -> FakeIdentity:
 
 async def test_the_names_come_back_by_principal_in_one_call():
     fake = identity(a1="Ann", b2="Bob")
-    named = await named_principals(
+    named, read = await named_principals(
         fake, DEFAULT_IRIS, [principal("a1"), principal("b2"), principal("c3")]
     )
     assert named == {principal("a1"): "Ann", principal("b2"): "Bob"}, "unknown c3 left out"
+    assert read, "the names were read, though c3 has none"
     assert len(fake.sent("display_names")) == 1, "one call for many principals"
 
 
@@ -43,17 +44,26 @@ async def test_the_names_come_back_by_principal_in_one_call():
 )
 async def test_no_id_means_no_call(principals):
     fake = identity(a1="Ann")
-    assert await named_principals(fake, DEFAULT_IRIS, principals) == {}, "nothing to name"
+    named = await named_principals(fake, DEFAULT_IRIS, principals)
+    assert named == ({}, True), "nothing to name, so nothing stayed unread"
     assert fake.sent("display_names") == [], "no call"
+
+
+async def test_with_no_id_an_identity_that_is_not_wired_still_read_nothing(caplog):
+    with caplog.at_level(logging.WARNING):
+        named = await named_principals(NoIdentity(), DEFAULT_IRIS, [])
+    assert named == ({}, False), "nothing could have been read"
+    assert caplog.records == [], "no name is missing, so no warning"
 
 
 @pytest.mark.parametrize("sub", ["a@b.org", "ann.smith"])
 async def test_a_sub_that_is_not_an_account_id_is_not_named_and_alone_makes_no_call(sub):
     fake = identity(a1="Ann")
-    assert await named_principals(fake, DEFAULT_IRIS, [principal(sub)]) == {}, "not named"
+    alone = await named_principals(fake, DEFAULT_IRIS, [principal(sub)])
+    assert alone == ({}, True), "not named"
     assert fake.sent("display_names") == [], "no call"
     both = await named_principals(fake, DEFAULT_IRIS, [principal(sub), principal("a1")])
-    assert both == {principal("a1"): "Ann"}, "the other is named"
+    assert both == ({principal("a1"): "Ann"}, True), "the other is named"
     assert fake.sent("display_names") == ["a1"], "one call, with the one id that is an account id"
 
 
@@ -83,7 +93,7 @@ async def test_a_port_that_cannot_answer_gives_nothing_and_one_warning(kind, cap
         port = WithoutTheMethod()
     with caplog.at_level(logging.WARNING):
         named = await named_principals(port, DEFAULT_IRIS, [principal("a1")])
-    assert named == {}, "no names"
+    assert named == ({}, False), "no names, and they were not read"
     warnings = [r for r in caplog.records if r.levelno == logging.WARNING]
     assert len(warnings) == 1, "one warning"
     assert "error.type" in warnings[0].__dict__, "the warning carries error.type"

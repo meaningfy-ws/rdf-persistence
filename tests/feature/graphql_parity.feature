@@ -223,6 +223,142 @@ Feature: GraphQL does what the HTTP API does
     Then the address is the one the HTTP API serves the content at
     And fetched without a token it is refused
 
+  @row-10 @row-11 @row-12 @row-13 @row-14 @row-15 @row-19
+  Scenario Outline: the same lists around one aggregate
+    When <caller> reads <list> over both surfaces
+    Then both answer the same items, in the same order, with the same counts
+
+    Examples:
+      | caller                          | list                             |
+      | a reader                        | the moves made of a book         |
+      | a reader                        | the members of a shelf           |
+      | an editor with two Prohibitions | the members of a shelf           |
+      | a reader                        | what refers to a book            |
+      | a librarian                     | what refers to a book            |
+      | a reader                        | the collections that hold a book |
+      | a reader                        | the history of a book            |
+      | a reader                        | the comments on a book           |
+      | a librarian                     | the comments on a book           |
+      | a reader                        | the assignments made of a book   |
+
+  @row-10 @row-11 @row-12 @row-13 @row-14 @row-15 @row-19
+  Scenario Outline: the same refused lists
+    When <caller> reads <list> over both surfaces
+    Then both answer the same problem
+
+    Examples:
+      | caller                          | list                             |
+      | an editor with two Prohibitions | the moves made of a book         |
+      | an editor with two Prohibitions | the members of a closed shelf    |
+      | an editor with two Prohibitions | what refers to a book            |
+      | an editor with two Prohibitions | the collections that hold a book |
+      | an editor with two Prohibitions | the history of a book            |
+      | an editor with two Prohibitions | the comments on a book           |
+      | an editor with two Prohibitions | the assignments made of a book   |
+
+  @row-16 @row-17 @row-18
+  Scenario Outline: the same comments and assignments
+    When <caller> makes <act> on a book over both surfaces
+    Then both tenants change alike, with one activity of one kind, and both answer alike
+
+    Examples:
+      | caller                | act                         |
+      | an assignee of a book | a comment for reviewers     |
+      | an assignee of a book | a reply                     |
+      | a librarian           | an assignment to two others |
+      | a librarian           | a take                      |
+      | an assignee of a book | a drop                      |
+
+  @row-16 @row-17 @row-18
+  Scenario Outline: the same refusals of comments and assignments
+    When <caller> attempts <act> on a book over both surfaces
+    Then both refuse it with the same problem, and neither tenant changes
+
+    Examples:
+      | caller                                 | act                               |
+      | a reader                               | a comment                         |
+      | a librarian                            | a reply to a comment for others   |
+      | a librarian                            | an assignment with an old version |
+      | a reader                               | an assignment                     |
+      | an editor with a Prohibition on a book | a take                            |
+      | an editor with a Prohibition on a book | a drop                            |
+
+  @row-20
+  Scenario: who can be assigned
+    When a librarian asks both surfaces who can be assigned
+    Then both answer the same items, in the same order, with the same counts
+
+  @row-20
+  Scenario: who can be assigned is refused alike
+    When a caller with a right on one book only asks both surfaces who can be assigned
+    Then both answer the same problem
+
+  @row-38
+  Scenario Outline: the same lookup
+    When <caller> looks up <text> over both surfaces
+    Then both answer the same hits, in the same order, page by page
+
+    Examples:
+      | caller                                 | text                    |
+      | a reader                               | a word                  |
+      | a reader without the right to a slot   | a word                  |
+      | an editor with a Prohibition on a book | a word                  |
+      | a reader                               | a word among the books  |
+      | a reader                               | signs of a query        |
+      | a reader                               | a string that is closed |
+      | a reader                               | the IRI of a book       |
+      | an editor with a Prohibition on a book | the IRI of a book       |
+
+  @row-38
+  Scenario Outline: the same refused lookup
+    When <caller> looks up <text> over both surfaces
+    Then both answer the same problem
+
+    Examples:
+      | caller                                 | text                          |
+      | a reader                               | a text too long               |
+      | a reader without the right to a slot   | a word in a class by its name |
+      | an editor with a Prohibition on a book | a word, too many hits a page  |
+      | a caller with a right on one book only | a word                        |
+
+  @row-39
+  Scenario Outline: the same search
+    When <caller> searches for <text> over both surfaces
+    Then both answer the same hits, in the same order, page by page
+
+    Examples:
+      | caller                                 | text                    |
+      | a reader                               | a word                  |
+      | a reader without the right to a slot   | a word                  |
+      | an editor with a Prohibition on a book | a word                  |
+      | a reader                               | a word, two hits a page |
+      | a reader without the right to a slot   | a word, two hits a page |
+      | an editor with a Prohibition on a book | a word, two hits a page |
+      | a reader                               | a word among the books  |
+      | a reader                               | signs of a query        |
+      | a reader                               | a string that is closed |
+
+  @row-39
+  Scenario Outline: the same refused search
+    When <caller> searches for <text> over both surfaces
+    Then both answer the same problem
+
+    Examples:
+      | caller                                 | text                          |
+      | a reader                               | a text too long               |
+      | a reader without the right to a slot   | a word in a class by its name |
+      | an editor with a Prohibition on a book | a word, too many hits a page  |
+      | a caller with a right on one book only | a word                        |
+
+  Scenario Outline: the same reads by a number
+    When a reader asks for the pamphlets by <numbers> over both surfaces
+    Then both answer the same aggregates, in the same order, with the same total
+
+    Examples:
+      | numbers                        |
+      | a whole number                 |
+      | two numbers, one of them large |
+
   Scenario: the same refused follow
     When a caller with a right on one book only tries to follow both surfaces
     Then both refuse to open the stream with the same problem
@@ -237,6 +373,28 @@ Feature: GraphQL does what the HTTP API does
       | caller                      | named     |
       | an editor                   | named     |
       | a reader with a Prohibition | not named |
+
+  Scenario: a book of an answer read as RDF
+    When a reader's GraphQL answer of a book, its author and its chapters is read as RDF
+    Then it says the book's mapped field, its title in a language, its author and a chapter
+    And the HTTP API's JSON-LD of the book and of the author holds every triple
+
+  Scenario Outline: every field of an answer read as RDF
+    When every field of <name> of the <collection> that GraphQL answers <caller> is read as RDF
+    Then the HTTP API's JSON-LD, read by the same caller, holds every triple
+
+    Examples:
+      | caller                               | collection | name    |
+      | a reader                             | books      | messiah |
+      | a reader                             | books      | ulysses |
+      | a reader                             | shelves    | top     |
+      | a reader                             | magazines  | issue   |
+      | a reader without the right to a slot | magazines  | issue   |
+      | a reader without the right to a slot | books      | messiah |
+
+  Scenario: an answer without type names read as RDF
+    When a reader's GraphQL answer of a book without its type name is read as RDF
+    Then it gives no triple
 
   Scenario: the same order for each sort
     When a reader asks for the books in each order the listing takes

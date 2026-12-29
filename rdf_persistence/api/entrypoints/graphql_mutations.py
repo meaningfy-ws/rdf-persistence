@@ -23,11 +23,17 @@ from graphql import (
 from linkml_runtime.linkml_model.meta import ClassDefinition
 
 from rdf_persistence.access.adapters.generated.callers.rp_access_callers import VerifiedCaller
+from rdf_persistence.api.entrypoints.graphql_collaboration import Item, collaboration_writes
 from rdf_persistence.api.entrypoints.graphql_inputs import Inputs, body_of
 from rdf_persistence.api.entrypoints.graphql_names import ID, TYPE_KEY, VERSION, type_name
-from rdf_persistence.api.entrypoints.graphql_types import Declined, Types
+from rdf_persistence.api.entrypoints.graphql_rest_types import RestTypes
+from rdf_persistence.api.entrypoints.graphql_types import Types
 from rdf_persistence.api.entrypoints.kit import ServiceKit
-from rdf_persistence.api.entrypoints.route_checks import FILES
+from rdf_persistence.api.entrypoints.route_checks import (
+    follows_workflow,
+    is_collection,
+    mounts_file_routes,
+)
 from rdf_persistence.api.entrypoints.surface_files import change_file_document, remove_file
 from rdf_persistence.api.entrypoints.surface_writes import (
     Written,
@@ -37,26 +43,22 @@ from rdf_persistence.api.entrypoints.surface_writes import (
     update_aggregate,
 )
 from rdf_persistence.api.services.multipart_upload import SERVICE_SLOTS
-from rdf_persistence.reference_collections.services.collection_shape import collection_classes
 from rdf_persistence.schema.services.schema_families import concrete_members
-from rdf_persistence.schema.services.schema_roots import (
-    is_service_written,
-    is_stored_file,
-    stored_file_class,
-)
+from rdf_persistence.schema.services.schema_roots import is_service_written, stored_file_class
 
 # The key of a field's ``extensions`` that holds its write.
 WRITE = "write"
 # The arguments that name a stored aggregate and the version the caller read.
 _STORED: dict[str, Any] = {ID: GraphQLID, VERSION: GraphQLString}
-# A write answers what it left, or the IRI of what it deleted.
-Write = Callable[[ServiceKit, VerifiedCaller, str, dict[str, Any]], Awaitable[Written | str]]
+# A write answers what it left, the IRI of what it deleted, or an item that is no aggregate.
+Write = Callable[[ServiceKit, VerifiedCaller, str, dict[str, Any]], Awaitable[Written | str | Item]]
 
 
-def mutation_type(kit: ServiceKit, types: Types) -> GraphQLObjectType | None:
+def mutation_type(kit: ServiceKit, types: Types, rest: RestTypes) -> GraphQLObjectType | None:
     """The mutations the settings switch on; none: no type.
 
     A class the service writes has its move only, and a file class the change and the delete of its document.
+    The toolkit's own are typed by the schema's one ``rest``.
     """
     settings = kit.toolkit.graphql
     if not (settings.allow_writes or settings.allow_deletes):
@@ -71,6 +73,9 @@ def mutation_type(kit: ServiceKit, types: Types) -> GraphQLObjectType | None:
     fields: dict[str, GraphQLField] = {}
     for written in _written_classes(kit):
         fields.update(_fields_of(kit, types, inputs, deleted, written))
+    if settings.allow_writes:
+        for name, of, write, required in collaboration_writes(kit, types, rest):
+            fields[name] = _field(of, write, **required)
     return GraphQLObjectType("Mutation", fields) if fields else None
 
 
@@ -86,12 +91,14 @@ def _fields_of(
     if inputs:
         sent = None if by_service else inputs
         yield from _writes_of(kit, types.of_class(cls), sent, cls, served)
-    if by_service and _has_file_routes(kit, types.declined, served):
+    view = kit.view
+    above = view.get_class(served)
+    if by_service and mounts_file_routes(view, above, types.declined, stored_file_class(view)):
         yield from _file_writes_of(types, inputs, deleted, cls)
     elif deleted and not by_service:
         # as REST: the served class says whether the delete takes the members (D-4)
-        collection = served in collection_classes(kit.view).values()
-        members: dict[str, GraphQLInputType] = {"cascade": GraphQLBoolean} if collection else {}
+        cascades = is_collection(kit, above)
+        members: dict[str, GraphQLInputType] = {"cascade": GraphQLBoolean} if cascades else {}
         delete = partial(_delete, cls)
         yield f"delete{type_name(cls)}", _field(deleted, delete, members, **_STORED)
 
@@ -100,20 +107,12 @@ def _file_writes_of(
     types: Types, inputs: Inputs | None, deleted: GraphQLObjectType | None, cls: ClassDefinition
 ) -> Iterator[tuple[str, GraphQLField]]:
     """The update of the file class ``cls`` with ``inputs``, and its delete with the type ``deleted``."""
-    name, declined = type_name(cls), types.declined[1]
+    name, declined = type_name(cls), types.declined.file_classes
     if inputs and (patch := _file_patch(inputs, cls)):
         change = partial(_change_file, cls, declined)
         yield f"update{name}", _field(types.of_class(cls), change, **_STORED, set=patch)
     if deleted:
         yield f"delete{name}", _field(deleted, partial(_delete_file, cls, declined), **_STORED)
-
-
-def _has_file_routes(kit: ServiceKit, declined: Declined, served: str) -> bool:
-    """Whether REST mounts the file routes of the class ``served`` (graphql-rest-coverage D-1)."""
-    families, classes = declined
-    if FILES in families or served in classes:
-        return False
-    return is_stored_file(kit.view, kit.view.get_class(served))
 
 
 def _file_patch(inputs: Inputs, cls: ClassDefinition) -> GraphQLInputObjectType | None:
@@ -136,7 +135,8 @@ def _writes_of(
         yield f"create{name}", _field(of, _create(served, kind), input=inputs.input_of(cls))
         update = partial(_update, cls)
         yield f"update{name}", _field(of, update, **_STORED, set=inputs.patch_of(cls))
-    if kit.workflows.for_class(kind) and served not in kit.declined_moves:
+    # as REST: the served class says whether there is a move (D-55)
+    if follows_workflow(kit, kit.view.get_class(served)) and served not in kit.declined_moves:
         move = partial(_move, cls)
         yield (
             f"move{name}",
