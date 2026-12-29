@@ -459,17 +459,24 @@ LOGGER = "rdf_persistence.api.entrypoints.problems"
 
 
 @pytest.mark.parametrize(
-    "error", [exceptions.MessageLimitExceeded(5), exceptions.StoredDataInvalid(SECRET)], ids=type
+    ("error", "travels"),
+    [
+        pytest.param(exceptions.MessageLimitExceeded(5), True, id="quotes-no-value"),
+        pytest.param(exceptions.StoredDataInvalid(SECRET), False, id="can-quote-a-value"),
+    ],
 )
-async def test_a_mapped_500_is_logged_once_at_error_with_its_type(error, caplog) -> None:  # TC-33
+async def test_a_mapped_500_is_logged_once_at_error_with_its_type(
+    error: PersistenceError, travels: bool, caplog
+) -> None:  # TC-33
     caplog.set_level(logging.DEBUG, LOGGER)
     response = await get(app_raising(error))
     [record] = [r for r in caplog.records if r.name == LOGGER]
     assert response.status_code == 500, "a mapped fault of the service is a 500 problem"
     assert record.levelno == logging.ERROR, "logged at error"
     assert record.getMessage() == "internal error answered", "a constant message"
-    assert record.exc_info, "the error travels with it"
-    assert record.exc_info[1] is error, "the very error"
+    carried = record.exc_info[1] if record.exc_info else None
+    assert carried is (error if travels else None), "the very error, unless it can quote a value"
+    assert SECRET not in caplog.text, "no stored value in the record"
     assert attributes(record) == {
         "rp.step": "answer-internal-error",
         "error.type": f"{type(error).__module__}.{type(error).__qualname__}",

@@ -3566,12 +3566,15 @@ tests/unit/api/test_graphql_route.py::test_a_get_is_405,requirement,rp-graphql-s
 tests/unit/api/test_graphql_route.py::test_a_query_is_answered_as_json_that_is_not_cached,requirement,rp-graphql-surface,A GraphQL endpoint serves the schema's aggregates,,high,marker
 tests/unit/api/test_graphql_route.py::test_a_request_error_keeps_graphql_s_message_and_has_no_data,requirement,rp-graphql-surface,A GraphQL endpoint serves the schema's aggregates,,high,marker
 tests/unit/api/test_graphql_route.py::test_a_right_on_one_book_alone_reads_that_book,requirement,rp-graphql-surface,GraphQL reads pass the same access check as the HTTP API,,high,marker
+tests/unit/api/test_graphql_route.py::test_a_stored_value_of_another_datatype_is_not_in_the_log,requirement,rp-observability,Log records carry a constant message and conventional attributes,,high,marker
 tests/unit/api/test_graphql_route.py::test_a_tenant_hidden_from_the_caller_is_404_as_an_absent_one,requirement,rp-graphql-surface,A GraphQL endpoint serves the schema's aggregates,,high,marker
 tests/unit/api/test_graphql_route.py::test_a_write_past_the_service_s_body_limit_is_413_and_runs_nothing,requirement,rp-graphql-surface,A GraphQL endpoint serves the schema's aggregates,,high,marker
+tests/unit/api/test_graphql_route.py::test_an_error_of_no_field_is_logged_without_the_caller_s_names,requirement,rp-observability,Log records carry a constant message and conventional attributes,,high,marker
 tests/unit/api/test_graphql_route.py::test_an_inactive_tenant_answers_as_rest_s_listing,requirement,rp-graphql-surface,A GraphQL endpoint serves the schema's aggregates,,high,marker
 tests/unit/api/test_graphql_route.py::test_an_unexpected_error_says_nothing_and_is_logged_once,requirement,rp-graphql-surface,A GraphQL endpoint serves the schema's aggregates,,high,marker
 tests/unit/api/test_graphql_route.py::test_enabled_without_the_extra_stops_the_start_up,requirement,rp-graphql-surface,A GraphQL endpoint serves the schema's aggregates,,high,marker
 tests/unit/api/test_graphql_route.py::test_no_token_is_401_before_the_body_is_read,requirement,rp-graphql-surface,A GraphQL endpoint serves the schema's aggregates,,high,marker
+tests/unit/api/test_graphql_route.py::test_the_cause_of_a_failed_answer_puts_no_stored_value_in_the_log,requirement,rp-observability,Log records carry a constant message and conventional attributes,,high,marker
 tests/unit/api/test_graphql_route.py::test_the_context_is_not_in_the_openapi_document,requirement,rp-graphql-surface,The service publishes a JSON-LD context for the GraphQL names,,high,marker
 tests/unit/api/test_graphql_route.py::test_the_context_is_served_without_a_token,requirement,rp-graphql-surface,The service publishes a JSON-LD context for the GraphQL names,,high,marker
 tests/unit/api/test_graphql_route.py::test_the_route_is_not_in_the_openapi_document,requirement,rp-graphql-surface,A GraphQL endpoint serves the schema's aggregates,,high,marker
@@ -4259,6 +4262,7 @@ tests/unit/api/test_prefix_routes.py::test_the_tenant_gate_answers_before_the_bo
 tests/unit/api/test_problem_of.py::test_a_not_found_is_the_not_found_problem,none,,,,none,"tooling; the error mapping as a function, a move (mcp-surface D-8); marker"
 tests/unit/api/test_problem_of.py::test_a_registered_refusal_is_the_problem_as_built,none,,,,none,"tooling; the error mapping as a function, a move (mcp-surface D-8); marker"
 tests/unit/api/test_problem_of.py::test_a_stored_data_fault_is_an_internal_error_with_one_record,none,,,,none,"tooling; the error mapping as a function, a move (mcp-surface D-8); marker"
+tests/unit/api/test_problem_of.py::test_an_application_s_own_graphql_module_does_not_stop_the_answer,none,,,,none,"tooling; the error mapping as a function, a move (mcp-surface D-8); marker"
 tests/unit/api/test_problem_of.py::test_an_unregistered_refusal_is_an_internal_error_with_one_record,none,,,,none,"tooling; the error mapping as a function, a move (mcp-surface D-8); marker"
 tests/unit/api/test_problems.py::test_a_500_from_stored_data_the_schema_refuses_logs_no_traceback_and_no_value,requirement,rp-observability,Log records carry a constant message and conventional attributes,,high,marker
 tests/unit/api/test_problems.py::test_a_fault_of_the_service_hides_its_text,capability,rp-service-api,,,medium,marker

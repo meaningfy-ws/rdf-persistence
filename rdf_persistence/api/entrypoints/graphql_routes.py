@@ -20,7 +20,7 @@ from rdf_persistence.api.entrypoints.generated.rp_api_entrypoints import Graphql
 from rdf_persistence.api.entrypoints.kit import ServiceKit
 from rdf_persistence.api.entrypoints.negotiation import LAST_EVENT_ID
 from rdf_persistence.api.entrypoints.problem_kinds import INTERNAL_ERROR, kind_of
-from rdf_persistence.api.entrypoints.problems import problem_for, problem_of
+from rdf_persistence.api.entrypoints.problems import problem_for, problem_of, quotes_a_value
 from rdf_persistence.api.entrypoints.route_checks import NOTHING_DECLINED, Declined
 from rdf_persistence.api.entrypoints.router import read_model
 from rdf_persistence.collaboration.services.referrer_naming import located
@@ -45,6 +45,20 @@ INTERNAL_MESSAGE = "Internal error"
 log = logging.getLogger(__name__)
 
 
+def _failed_field(error: "GraphQLError") -> str:
+    """The schema's name of the field that failed, never the path, which has the caller's aliases.
+
+    The node of an error in an argument or a directive is no field: a constant says so. Only a
+    stream's own error has no node at all; its path is the fixed name of the subscription.
+    """
+    from graphql import FieldNode
+
+    if not error.nodes:
+        return ".".join(map(str, error.path or ()))
+    fields = (node.name.value for node in error.nodes if isinstance(node, FieldNode))
+    return next(fields, "an argument or a directive")
+
+
 def _answered(kit: ServiceKit, error: "GraphQLError") -> dict[str, Any]:
     """``error`` as the response carries it.
 
@@ -55,12 +69,15 @@ def _answered(kit: ServiceKit, error: "GraphQLError") -> dict[str, Any]:
     if original is None or error.path is None:
         return dict(error.formatted)
     if not isinstance(original, Exception) or kind_of(original) is None:
-        log.exception(
+        context = LogContext(
+            step="answer-graphql-internal-error",
+            error_type=error_type(original),
+            error_detail=_failed_field(error),
+        )
+        log.error(
             "internal error answered",
-            exc_info=original,
-            extra=log_extra(
-                LogContext(step="answer-graphql-internal-error", error_type=error_type(original))
-            ),
+            exc_info=None if quotes_a_value(original) else original,
+            extra=log_extra(context),
         )
         problem = problem_for(kit.settings.base, INTERNAL_ERROR)
         message = INTERNAL_MESSAGE

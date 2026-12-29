@@ -5,7 +5,7 @@ from types import SimpleNamespace
 import pytest
 from linkml_runtime.linkml_model.meta import SlotDefinition
 from linkml_runtime.utils.schemaview import SchemaView
-from pydantic import BaseModel, ValidationError
+from pydantic import BaseModel, ValidationError, field_validator
 from rdflib import Literal, URIRef
 
 from rdf_persistence.core.domain.exceptions import BadQuery, NotFound
@@ -196,6 +196,15 @@ class _Model(BaseModel):
     counts: dict[str, int]
 
 
+class _Checked(BaseModel):
+    code: str
+
+    @field_validator("code")
+    @classmethod
+    def _matches(cls, value: str) -> str:
+        raise ValueError(f"Invalid code format: {value}")
+
+
 @pytest.mark.parametrize(
     ("error", "text"),
     [
@@ -208,8 +217,9 @@ class _Model(BaseModel):
             "counts.a: Input should be a valid integer, unable to parse string as an integer; "
             "counts.b: Input should be a valid integer, unable to parse string as an integer",
         ),
+        (lambda: _Checked(code="x"), "code: value_error"),
     ],
-    ids=["one-fault", "two-faults"],
+    ids=["one-fault", "two-faults", "a-message-with-the-value"],
 )
 def test_the_log_text_of_a_validation_error_names_each_field_and_fault(error, text: str) -> None:
     with pytest.raises(ValidationError) as caught:
