@@ -610,7 +610,7 @@ keeps the stages not yet built open to a client named later (OQ-3).
   - Steps: as 4.2 for `rpSearch`, with `lang`, `offset` and `next_offset`.
   - Reuses: `kit.search`, `SearchPage`.
   - Done when: those pass.
-- [ ] 4.4 **Attack stage 4; parity rows (tester)** · INV-2 · INV-7 · D-16 · after 4.2, 4.3
+- [x] 4.4 **Attack stage 4; parity rows (tester)** · INV-2 · INV-7 · D-16 · after 4.2, 4.3
   - Files: `tests/feature/graphql_parity.feature`, `tests/parity_search.py` (new),
     `tests/parity_world.py` (`STEP_MODULES`).
   - Steps: rows for 38 and 39, for a reader, a reader without the right to a slot and the editor
@@ -638,7 +638,7 @@ keeps the stages not yet built open to a client named later (OQ-3).
     them is refused, that they never had a value, and that `rpHistory` answers who and when.
   - Reuses: `is_bookkeeping`; REST's document, which never has them.
   - Done when: those pass, and `make check-docs`.
-- [ ] 4.6 **Close stage 4 (lead)** · D-16 · RISK-5 · after 4.7
+- [x] 4.6 **Close stage 4 (lead)** · D-16 · RISK-5 · after 4.7
   - Steps: the stage close above.
   - Done when: every line of the stage close is done, 24 capabilities have a row in both lanes,
     and the PR is merged.
