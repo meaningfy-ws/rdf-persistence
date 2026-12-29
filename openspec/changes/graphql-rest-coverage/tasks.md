@@ -672,7 +672,7 @@ keeps the stages not yet built open to a client named later (OQ-3).
     type. Not the helpers of `/context.jsonld`: importing them from `E/route_assembly.py` is a
     cycle, and they put a route in the OpenAPI document (D-106).
   - Done when: those pass.
-- [ ] 5.4 **Prove the promise (tester)** · INV-8 · D-16 · after 5.3
+- [x] 5.4 **Prove the promise (tester)** · INV-8 · D-16 · after 5.3
   - Files: `tests/feature/graphql_parity.feature`, `tests/parity_context.py` (new),
     `tests/parity_world.py` (`STEP_MODULES`).
   - Steps: one row: a book read over GraphQL with `id`, `__typename`, a mapped name, a language
