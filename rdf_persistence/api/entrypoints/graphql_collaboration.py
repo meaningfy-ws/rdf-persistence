@@ -4,6 +4,7 @@ The mutations module makes the fields of them, and imports this module, never th
 ``graphql``, so it is imported only when GraphQL is on.
 """
 
+import json
 from collections.abc import Awaitable, Callable, Iterator
 from typing import Any
 
@@ -24,8 +25,6 @@ from rdf_persistence.discussion.domain.generated.rp_discussion import Comment
 
 # What a write that answers an item, and no aggregate, leaves: the item as REST dumps it.
 Item = dict[str, Any]
-# The keys of a comment that ``RpComment`` never answers as null (D-75).
-COMMENT_KEYS = tuple(name for name, field in Comment.model_fields.items() if field.is_required())
 _INPUT = "input"
 _Write = Callable[[ServiceKit, VerifiedCaller, str, dict[str, Any]], Awaitable[Item]]
 
@@ -47,8 +46,11 @@ async def _comment(
     Raises:
         InvalidBody: The input does not fit ``CommentRequest`` where its type leaves the shape open.
     """
+    # as JSON text, which REST validates: pydantic words a dict's errors otherwise (D-84). The one
+    # value that is no JSON is graphql-core's ``Undefined``, a variable left out of an open value.
+    text = json.dumps(args[_INPUT], default=lambda _undefined: None)
     try:
-        sent = CommentRequest.model_validate(args[_INPUT])
+        sent = CommentRequest.model_validate_json(text)
     except ValidationError as error:
         raise InvalidBody(validation_detail(error)) from error
     try:

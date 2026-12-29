@@ -177,8 +177,7 @@ async def test_a_cut_answer_does_not_repeat_the_text_past_the_limit() -> None:
             f"{scene.tenant}/rp-graphql", json=sent, headers=scene.headers(ADA)
         )
         assert "applied" in answer.json()["errors"][0]["extensions"], "the premise: it is cut"
-        most = 1000 + len(answer.request.content)
-        assert len(answer.content) <= most, "no more than the limit and what was sent"
+        assert len(answer.content) <= 1000, "no more than the limit"
 
 
 # -- 7: several in one request ---------------------------------------------------------------------

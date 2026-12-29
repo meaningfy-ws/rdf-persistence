@@ -138,17 +138,47 @@ async def test_a_stored_comment_whose_thread_is_unread_is_answered_as_sent() -> 
 
 
 @APPLIED
-async def test_a_comment_cut_for_its_size_keeps_what_cannot_be_null() -> None:
+@pytest.mark.parametrize(
+    "keys",
+    [
+        pytest.param("{ id body_value }", id="its-text"),
+        pytest.param(f"{{ {' '.join(f'a{n}: id' for n in range(50))} }}", id="its-id-only"),
+    ],
+)
+async def test_a_comment_cut_for_its_size_is_null_and_named_as_applied(keys: str) -> None:
     async with library(max_result_bytes=1000) as scene:
-        sent = {"body_value": "x" * 1000, "fields": {"severity": "major"}}
-        keys = "{ id has_target body_value motivated_by creator fields }"
-        answer = await comment(scene, sent, keys)
+        answer = await comment(scene, {"body_value": "x" * 1000}, keys)
         (stored,) = await thread(scene)
-        kept = {key: stored[key] for key in ("id", "has_target", "body_value", "motivated_by")}
-        cut = {**kept, "creator": None, "fields": None}
-        assert answer["data"] == {"rpComment": cut}, "cut, and not null, which says refused"
+        assert answer["data"] == {"rpComment": None}, "nothing of the comment"
         (error,) = answer["errors"]
         assert error["extensions"] == {"applied": {"id": stored["id"]}}, "applied, with its id"
+
+
+@APPLIED
+async def test_a_comment_cut_beside_others_is_told_from_a_refused_one() -> None:
+    async with library(max_result_bytes=1000) as scene:
+        said = "rpComment(id: $id, input: {body_value: %s}) { body_value }"
+        query = (
+            "mutation($id: ID!, $v: String!, $long: String!) {"
+            f" a: {said % '$long'} b: {said % '" "'}"
+            ' c: updateBook(id: $id, version: $v, set: {label: "New"}) { id label } }'
+        )
+        version = scene.book_etag.strip('"')
+        answer = await post(scene, query, id=scene.book_iri, v=version, long="x" * 1000)
+        book = {"id": scene.book_iri, "label": None}
+        assert answer["data"] == {"a": None, "b": None, "c": book}, "the book keeps its object"
+        applied = {e["path"][0]: "applied" in e["extensions"] for e in answer["errors"]}
+        assert applied == {"a": True, "b": False, "c": True}, "only the refused one is not applied"
+
+
+async def test_a_variable_left_out_of_an_open_value_is_as_null() -> None:
+    async with library() as scene:
+        query = (
+            "mutation($id: ID!, $v: String) { rpComment(id: $id, input:"
+            ' {body_value: "x", fields: {severity: $v}}) { fields } }'
+        )
+        answer = await post(scene, query, id=scene.book_iri)
+        assert answer == {"data": {"rpComment": {"fields": None}}}, "no internal error"
 
 
 def undiscussed() -> ServiceKit:
