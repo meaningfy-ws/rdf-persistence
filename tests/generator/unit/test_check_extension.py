@@ -160,7 +160,11 @@ def test_tc_3_2_1_a_valid_extension_has_no_problem(tmp_path: Path) -> None:
             [],
             id="own-path-in-the-application-database-is-accepted",
         ),
-        pytest.param(_remark("Anchor"), [("Anchor", "E9")], id="E9-name-of-a-toolkit-class"),
+        pytest.param(
+            _remark("Anchor"),
+            [("Anchor", "E9"), ("Comment", "E10")],
+            id="E9-name-of-a-toolkit-class",
+        ),
         pytest.param(_remark(is_a="Middle"), [("Remark", "E9")], id="E9-own-path-at-depth-two"),
         pytest.param(
             _remark(is_a="Page", mixins=["Comment"], annotations={}),

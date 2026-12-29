@@ -1,18 +1,25 @@
-"""The extension check (model-extension D-7, rules E1 to E9): a declared extension of a toolkit class is one the toolkit can build.
+"""The extension check (model-extension D-7, rules E1 to E10): a declared extension of a toolkit class is one the toolkit can build.
 
 A class with ``rp_extends: <Toolkit class>`` shares the toolkit class's IRI and only adds optional
 slots, so the toolkit reads it as it reads the class (DEC-8). Another class below Comment is refused
-when it is served at a path (E9).
+when it is served at a path (E9), and so is a served class, Comment or its extension that holds a
+comment in its body (E10).
 """
 
 from collections.abc import Iterator
 from pathlib import Path
 
-from linkml_runtime.linkml_model.meta import ClassDefinition, SchemaDefinition
+from linkml_runtime.linkml_model.meta import ClassDefinition, SchemaDefinition, SlotDefinition
 from linkml_runtime.utils.schemaview import SchemaView
 
 from rdf_persistence.core.domain.generated.rp_core import RpAnnotation
-from rdf_persistence.schema.services.schema_annotations import annotation_text, flag
+from rdf_persistence.schema.services.schema_annotations import (
+    annotation_text,
+    flag,
+    is_owned,
+    is_tenant_root,
+)
+from rdf_persistence.schema.services.schema_families import concrete_members, extension_of
 from rdf_persistence.schema.services.schema_roots import served_roots
 from rdf_persistence.schema.services.schema_slots import declared_slot_names
 from rdf_persistence_generation.generated.rp_generation import CheckProblem, HardRule
@@ -20,6 +27,16 @@ from rdf_persistence_generation.problems import rule_problem
 from rdf_persistence_generation.technical_checks import METAMODEL_DIR
 
 COMMENT = "Comment"  # the toolkit class whose audience limits who may read it
+
+# E10: why a body may not hold a comment, and what to do instead
+_HELD_IN_BODY = (
+    "only the comment routes, which apply a comment's audience, serve one",
+    "refer to the comment with a slot that is not owned, or drop the slot and use the comment routes",
+)
+_HELD_IN_COMMENT = (
+    "the comment routes apply a comment's audience to a comment of its own",
+    "refer to the other comment with a slot that is not owned, or post it as a comment of its own",
+)
 
 
 def _problem(cls: str, rule: str, reason: str) -> CheckProblem:
@@ -181,8 +198,65 @@ def _served_comment(
         )
 
 
+def _held_kinds(view: SchemaView, slot: SlotDefinition) -> list[str]:
+    """The classes the value of an owned slot may be, those of an ``any_of`` too; none for another slot, served as an IRI."""
+    if not is_owned(slot):
+        return []
+    ranges = [name for name in view.slot_range_as_union(slot) if name in view.all_classes()]
+    return [kind for name in ranges for kind in (name, *concrete_members(view, name))]
+
+
+def _is_comment(view: SchemaView, name: str) -> bool:
+    return COMMENT in view.class_ancestors(name)
+
+
+def _served_bodies(view: SchemaView) -> Iterator[tuple[str, str]]:
+    """Each class whose body a route serves, with the served class's name: the tenant's roots, and Comment or its extension.
+
+    Another comment is left out: with a path it is refused by E9, without one no route serves it.
+    """
+    tenant_roots = [cls for cls in view.all_classes().values() if is_tenant_root(cls)]
+    for root in [*served_roots(view), *tenant_roots]:
+        for kind in concrete_members(view, str(root.name)):
+            if not _is_comment(view, kind):
+                yield kind, str(root.name)
+    comment = extension_of(view, COMMENT)
+    yield comment, comment
+
+
+def _body_classes(view: SchemaView) -> dict[str, str]:
+    """Each class in a served body, a part at any depth too, with the served class's name; a held comment is none."""
+    found: dict[str, str] = {}
+    for kind, served in _served_bodies(view):
+        waiting = [kind]
+        while waiting:
+            name = waiting.pop()
+            if name in found:
+                continue
+            found[name] = served
+            for slot in view.class_induced_slots(name):
+                held = _held_kinds(view, slot)
+                waiting.extend(part for part in held if not _is_comment(view, part))
+    return found
+
+
+def _held_comments(view: SchemaView) -> Iterator[CheckProblem]:
+    """E10: a class in a served body holds a comment, whose audience only the comment routes apply."""
+    for holder, served in _body_classes(view).items():
+        reason, advice = _HELD_IN_COMMENT if _is_comment(view, served) else _HELD_IN_BODY
+        for slot in view.class_induced_slots(holder):
+            comments = [kind for kind in _held_kinds(view, slot) if _is_comment(view, kind)]
+            if comments:
+                yield _problem(
+                    holder,
+                    "E10",
+                    f"holds the {COMMENT} class {comments[0]} in its slot {slot.name}, in the body of "
+                    f"{served}, but {reason}: {advice}",
+                )
+
+
 def extension_problems(view: SchemaView) -> Iterator[CheckProblem]:
-    """One problem for each rule E1 to E9 an extension in the view breaks: ``E<n> <reason>``, the class as the element."""
+    """One problem for each rule E1 to E10 the view breaks: ``E<n> <reason>``, the class as the element."""
     toolkit = _toolkit_classes(view)
     own, paths = _own_classes(view), _served_paths(view)
     toolkit_comment = COMMENT in toolkit and COMMENT not in own  # an application may have its own
@@ -202,3 +276,5 @@ def extension_problems(view: SchemaView) -> Iterator[CheckProblem]:
     for target, names in extenders.items():
         for second in names[1:]:
             yield _problem(second, "E7", f"also extends {target}, which {names[0]} extends")
+    if toolkit_comment:
+        yield from _held_comments(view)

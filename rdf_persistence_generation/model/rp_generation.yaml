@@ -2666,8 +2666,9 @@ enums:
           are not the toolkit class's, and has no `slot_usage` on an inherited slot, mixins, path or
           `abstract`; no other class extends the same toolkit class; and a class that shares an
           extensible toolkit class's IRI and is a subclass of it declares `rp_extends`; and no other
-          class below `Comment` is served at a path, its own or an ancestor's. A problem line names
-          the class and the rule `E1` to `E9`.
+          class below `Comment` is served at a path, its own or an ancestor's; and no class the
+          tenant's routes serve, nor `Comment` or its extension, holds a comment in an owned slot,
+          itself or in a part. A problem line names the class and the rule `E1` to `E10`.
         meaning: rp:HardRuleExtension
       behaviour:
         title: Behaviour

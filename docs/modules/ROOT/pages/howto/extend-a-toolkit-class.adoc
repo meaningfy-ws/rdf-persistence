@@ -1,5 +1,5 @@
 = Add your own slots to the toolkit's comment
-:description: How to declare an extension of the toolkit's Comment with rp_extends, the rules E1 to E9 the generator checks, how to post and read the extra slots, what is refused, and the one shape the extension leaves in the SHACL.
+:description: How to declare an extension of the toolkit's Comment with rp_extends, the rules E1 to E10 the generator checks, how to post and read the extra slots, what is refused, and the one shape the extension leaves in the SHACL.
 :page-quadrant: how-to
 :page-checked: 2026-12-29
 
@@ -45,7 +45,7 @@ and still comments.
 == The rules the generator checks
 
 `rp-generate` fails on a declaration the toolkit cannot build. A problem prints as
-`[extension] <Class>: E<n> <reason>`, `<Class>` the extension (for E8 and E9, the undeclared class), and
+`[extension] <Class>: E<n> <reason>`, `<Class>` the extension (for E8 and E9, the undeclared class; for E10, the class that holds the comment), and
 every broken rule is one line.
 
 [cols="1,3,3",options="header"]
@@ -60,6 +60,7 @@ every broken rule is one line.
 |E7 |A second class extends the same toolkit class. |`E7 also extends <name>, which <first> extends`
 |E8 |A class shares the IRI of an extensible toolkit class and is a subclass of it, without `rp_extends`. |`E8 shares the IRI of <name> and is_a it: add rp_extends: <name>`
 |E9 |A class below `Comment`, at any depth or through a mixin, is served at a path, its own or an ancestor's, without `rp_extends`. No path serves a class of the application database. |`E9 is a Comment served at the path <path>, but only the comment routes, which apply a comment's audience, serve one: declare it with rp_extends: Comment, the class IRI of Comment and no rp_path; only one class may extend Comment: give it the slots of all your comment classes, as optional slots`
+|E10 |A class the tenant's routes serve, or `Comment` or its extension, holds a `Comment`, or a class below it, in an owned slot, itself or in a part at any depth. A slot that only refers to a comment is accepted, and so is a class of the application database. |`E10 holds the Comment class <class> in its slot <slot>, in the body of <served class>, but only the comment routes, which apply a comment's audience, serve one: refer to the comment with a slot that is not owned, or drop the slot and use the comment routes`; in `Comment` or its extension, `... in the body of <Comment or its extension>, but the comment routes apply a comment's audience to a comment of its own: refer to the other comment with a slot that is not owned, or post it as a comment of its own`
 |===
 
 The slots an extension adds are optional, so a comment stored without them is still valid.

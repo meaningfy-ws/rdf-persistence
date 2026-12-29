@@ -99,7 +99,7 @@
     },
     {
       "path": "rdf_persistence_generation/checks/extension.py",
-      "sha256": "4706dae8bc4fed62064f0e2af9e058a41b65f0215978380e2569654a279b7b91"
+      "sha256": "a4e3f8c43fad0576fee065c1f698f3a33dfb7e803be156f6e1295ba66ce84dae"
     },
     {
       "path": "rdf_persistence_generation/checks/file_classes.py",
@@ -335,7 +335,7 @@
     },
     {
       "path": "rdf_persistence_generation/model/rp_generation.yaml",
-      "sha256": "3f0c33fbf9603862e0903a88d0d30c4a16bee3baf715a00aeaff1bd3f8e395db"
+      "sha256": "f00f242cc920317ba6a57ff2f6deef58946f20c1af855b5a80525ed93e51dd1b"
     },
     {
       "path": "rdf_persistence_generation/model_behaviour.py",
@@ -793,7 +793,7 @@
     },
     {
       "path": "rdf_persistence_generation/generated/rp_generation.py",
-      "sha256": "04f654d3ebb61ecf3bb93537e63fa733fc62df43f0410f76d149aa06f1d97175"
+      "sha256": "3a2bae80cb25148815c0d26a5b1fdd5ae908909a0cdd79a282808c4094c76561"
     },
     {
       "path": "rdf_persistence_generation/generated/shapes.ttl",

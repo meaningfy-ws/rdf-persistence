@@ -677,6 +677,11 @@ tests/generator/unit/test_boundary_check.py::test_the_toolkit_targets_pass_the_b
 tests/generator/unit/test_boundary_check.py::test_the_toolkits_own_schemas_pass,requirement,rp-generation,Generation fails on boundary violations,,high,marker
 tests/generator/unit/test_boundary_check.py::test_the_toy_generates_a_frame_for_each_activity_class,capability,rp-generation,,,medium,marker
 tests/generator/unit/test_boundary_check.py::test_the_toy_library_passes,requirement,rp-generation,Generation fails on boundary violations,,high,marker
+tests/generator/unit/test_check_comment_holder.py::test_a_model_that_holds_no_comment_in_a_served_body_is_accepted,scenario,rp-generation,A served class holds no comment in its body,a slot that refers to a comment,high,marker
+tests/generator/unit/test_check_comment_holder.py::test_a_served_class_that_holds_a_comment_is_refused,scenario,rp-generation,A served class holds no comment in its body,a served class that holds a comment,high,marker
+tests/generator/unit/test_check_comment_holder.py::test_an_extension_of_comment_that_holds_a_comment_is_refused,scenario,rp-generation,A served class holds no comment in its body,a comment class that holds a comment,high,marker
+tests/generator/unit/test_check_comment_holder.py::test_an_own_part_of_the_toolkits_comment_that_holds_a_comment_is_refused,scenario,rp-generation,A served class holds no comment in its body,a comment class that holds a comment,high,marker
+tests/generator/unit/test_check_comment_holder.py::test_the_toy_library_is_accepted,scenario,rp-generation,A served class holds no comment in its body,a slot that refers to a comment,high,marker
 tests/generator/unit/test_check_extension.py::test_an_extension_that_breaks_a_rule_is_refused_naming_class_and_rule,scenario,rp-generation,A declared extension of a toolkit class is checked,an extension the generator refuses,high,marker
 tests/generator/unit/test_check_extension.py::test_tc_3_2_10_a_toolkit_class_and_its_extension_on_one_iri_are_no_clash,scenario,rp-generation,One IRI names one element across a project's targets,a module shared by two targets,high,marker
 tests/generator/unit/test_check_extension.py::test_tc_3_2_11_a_third_class_on_the_iri_still_clashes_naming_the_three,scenario,rp-generation,One IRI names one element across a project's targets,a module shared by two targets,high,marker
@@ -1154,6 +1159,7 @@ tests/generator/unit/test_hard_check.py::test_a_run_with_a_default_instance_over
 tests/generator/unit/test_hard_check.py::test_a_run_with_a_missing_description_exits_1_and_writes_nothing,scenario,rp-generation,"Generation fails on missing IRIs, labels or definitions",a slot without a description,high,marker
 tests/generator/unit/test_hard_check.py::test_a_schema_with_no_source_file_gives_a_problem,capability,rp-generation,,,medium,marker
 tests/generator/unit/test_hard_check.py::test_a_scope_other_than_tenant_is_refused_naming_the_value_and_the_allowed_one,requirement,rp-generation,A unique key across aggregates is declared with its scope,,high,marker
+tests/generator/unit/test_hard_check.py::test_a_served_class_that_holds_a_comment_ends_the_run_with_an_error,scenario,rp-generation,A served class holds no comment in its body,a served class that holds a comment,high,marker
 tests/generator/unit/test_hard_check.py::test_a_slot_group_that_is_not_a_url_segment_is_refused_naming_slot_and_group,scenario,rp-generation,The shapes carry form hints,a group name,high,marker
 tests/generator/unit/test_hard_check.py::test_a_slot_that_aliases_a_toolkit_filled_slot_is_refused,scenario,rp-generation,A consumer does not redefine what the toolkit fills,a slot that aliases a toolkit-filled slot,high,marker
 tests/generator/unit/test_hard_check.py::test_a_subclass_of_an_annotated_root_inherits_the_annotation,capability,rp-generation,,,medium,marker
@@ -2959,6 +2965,7 @@ tests/unit/api/test_comment_fields_adversarial.py::test_a_hostile_fields_is_answ
 tests/unit/api/test_comment_fields_adversarial.py::test_a_nonstandard_json_constant_in_fields_is_refused,scenario,rp-discussion,A declared extension of the comment adds the consumer's slots,a toolkit field sent as an extension value,high,marker
 tests/unit/api/test_comment_fields_adversarial.py::test_a_null_or_empty_fields_is_a_plain_comment,scenario,rp-discussion,A declared extension of the comment adds the consumer's slots,a toolkit field sent as an extension value,high,marker
 tests/unit/api/test_comment_fields_adversarial.py::test_hostile_text_sent_with_a_value_reads_back_as_sent,scenario,rp-discussion,A declared extension of the comment adds the consumer's slots,a toolkit field sent as an extension value,high,marker
+tests/unit/api/test_comment_reference.py::test_a_slot_that_refers_to_a_comment_is_served_as_its_iri,scenario,rp-generation,A served class holds no comment in its body,a slot that refers to a comment,high,marker
 tests/unit/api/test_comment_routes_adversarial.py::test_the_generic_router_has_no_route_for_comments_whatever_the_method,requirement,rp-discussion,A thread shows only what the caller's roles may see,,high,marker
 tests/unit/api/test_comment_routes_adversarial.py::test_the_kit_remove_with_files_drops_the_comments,requirement,rp-discussion,Comments are found through what they reference,,high,marker
 tests/unit/api/test_components_folder.py::test_the_toolkit_components_files_are_found_under_the_generated_service_models,capability,rp-service-api,,,medium,marker
