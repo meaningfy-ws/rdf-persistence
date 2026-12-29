@@ -14,10 +14,9 @@ from rdf_persistence.api.entrypoints.generated.settings.rp_api_settings import (
     ToolkitSettings,
 )
 from rdf_persistence.schema.services import vocabulary as v
-from tests.events_follow import WEEK, listening, opening, replace
+from tests.events_follow import WEEK, bodies, changes, follow, listening, opening, replace
 from tests.scene import Scene
 from tests.toy_service import ADA, RITA, ToyService
-from tests.unit.api.test_graphql_subscription_attacks import bodies, changes, follow
 from tests.unit.api.transition_scene import library_with
 from tests.unit.collaboration.collaboration_data import OA, RP, SECRET, annotation
 
