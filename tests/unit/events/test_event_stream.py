@@ -422,7 +422,7 @@ async def test_a_resume_that_ended_at_the_lifetime_stays_ended_when_the_clock_st
     assert (await next_of(stream)).id == missed[0].id, "the first missed activity is sent"
     hub.offer(TENANT, activity(4))
     readings.append(AT + timedelta(minutes=5))  # one reading past the lifetime, then back
-    with pytest.raises(StopAsyncIteration):  # sending the live one would skip the second missed
+    with pytest.raises(StopAsyncIteration):  # sending the live one would lose the second missed
         await next_of(stream)
 
 
