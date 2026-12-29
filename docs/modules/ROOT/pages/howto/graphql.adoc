@@ -1570,7 +1570,13 @@ These are not covered:
 * *The toolkit's own types*, whose names start with `Rp`, such as a comment or an entry of the history.
   The object in the `aggregate` of a hit or a change is one of your model, and is covered.
 * *A field with the name of a prefix.* If your model has a field `review` beside the prefix `review:`, a
-  value `review:draft` in an object of that class is not expanded: the triple holds `<review:draft>`.
+  value `review:draft` in an object of that class is not expanded: the triple holds `<review:draft>`. If
+  a class has the GraphQL name of a prefix, the same happens to that prefix in every object.
+* *A renamed identifier asked for twice.* If your model gives the identifier another GraphQL name, select
+  `id` or that name, not both: `pyld` refuses an object that has both.
+* *A stored value that its slot does not allow*, such as a text with a language in a plain text slot. The
+  HTTP API refuses to write one, but an import can. GraphQL gives the value without its language or
+  datatype, so its triple differs from the HTTP API's.
 
 Use this context for what you already read over GraphQL. For a whole aggregate as RDF, ask the HTTP API,
 with your token and `Accept: application/ld+json`: `GET /libraries/3f2a.../books/BOOK_ID`, where `BOOK_ID`
