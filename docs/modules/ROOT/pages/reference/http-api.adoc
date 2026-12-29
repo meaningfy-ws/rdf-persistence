@@ -17,8 +17,8 @@ The examples use the toy library of Build an application: tenants under `librari
 [#token]
 == The token
 
-Every route but `/context.jsonld`, `/shapes.ttl`, `/workflows.json` and the OpenAPI document needs a
-bearer token:
+Every route but `/context.jsonld`, `/graphql-context.jsonld`, `/shapes.ttl`, `/workflows.json` and the
+OpenAPI document needs a bearer token:
 
 [source]
 ----
@@ -82,6 +82,9 @@ xref:howto/serve-collaboration-routes.adoc#files[Files] and xref:howto/files.ado
   above JSON, it answers server-sent events. A subscription is answered only as
   `text/event-stream`: without it in `Accept` the answer is 406. Its `Last-Event-ID` header resumes
   it, as on `rp-events` (xref:howto/graphql.adoc#follow[Follow changes]).
+* `GET {prefix}/graphql-context.jsonld`, public, served only with GraphQL on and not in the table above:
+  the JSON-LD context of the GraphQL names, as `application/ld+json`, beside `context.jsonld`, which is
+  that of the JSON of this API (xref:howto/graphql.adoc#rdf[Read an aggregate as RDF]).
 
 [#headers]
 == The headers

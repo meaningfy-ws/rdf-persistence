@@ -11,6 +11,7 @@ import re
 from pathlib import Path
 from typing import Any
 
+import httpx
 import pytest
 
 from rdf_persistence.access.adapters.generated.callers.rp_access_callers import AccountSummary
@@ -118,7 +119,7 @@ async def test_every_request_of_the_docs_runs() -> None:
     blocks = BLOCK.findall(page)
     arguments = re.findall(r"`(where: .+?|orderBy: .+?)`", note)
     shown = (len(curls), len(blocks), sum(bool(v) for _, v, _ in blocks), len(arguments))
-    assert shown == (2, 35, 25, 5), "those the pages show"
+    assert shown == (2, 36, 26, 5), "those the pages show"
     assert len(found) == page.count('"query":'), "every curl body is run"
     assert len(blocks) == page.count("[source,graphql]"), "every graphql block is run"
     assert shown[2] == page.count(".Variables"), "every block of variables is sent"
@@ -166,6 +167,29 @@ async def test_every_request_of_the_docs_runs() -> None:
                 for chapter in data["data"].get("book", {}).get("chapters", []):
                     if "id" in chapter:
                         known["CHAPTER_ID"] = chapter["id"]
+
+
+@pytest.mark.spec(
+    "rp-graphql-surface", "The service publishes a JSON-LD context for the GraphQL names"
+)
+async def test_the_rdf_example_of_the_docs_prints_what_the_page_shows(
+    monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """The page's Python, given the page's answer and the served context, with no other request."""
+    page = (PAGES / "howto/graphql.adoc").read_text(encoding="utf-8")
+    section = page.split("[#rdf]\n", 1)[1].split("[#rdf-promise]", 1)[0]
+    _, _, answer, code, printed = re.findall(r"\n----\n(.+?)\n----", section, re.DOTALL)
+    toy = ToyService(toolkit=settings())
+    async with toy.app.router.lifespan_context(toy.app), toy.client() as http:
+        served = await http.get("/graphql-context.jsonld")
+
+    def get(url: str) -> httpx.Response:
+        assert url == "https://example.org/graphql-context.jsonld"
+        return served
+
+    monkeypatch.setattr(httpx, "get", get)
+    exec(compile(code, "graphql.adoc", "exec"), {"answer": json.loads(answer)})
+    assert capsys.readouterr().out.strip() == printed
 
 
 @pytest.mark.spec("rp-graphql-surface", "A client follows a tenant's changes over GraphQL")

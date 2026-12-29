@@ -28,6 +28,11 @@ change.
 they take and answer. A service with `graphql.allow_writes` on offers these mutations after the
 upgrade, wherever the HTTP API has the route. xref:howto/graphql.adoc#names[The names of the schema] lists them all.
 
+*With GraphQL on, the service has one more public address:* `GET /graphql-context.jsonld`, which needs no
+token. It shows names and IRIs of your model, as `GET /context.jsonld` does, and no data
+(xref:howto/graphql.adoc#rdf[Read an aggregate as RDF]). If a proxy of yours lists the public addresses,
+add it there.
+
 *GraphQL offers `move<T>` only where the HTTP API offers the move.* If a client of yours moves a class
 over GraphQL that the HTTP API does not let it move, that `move<T>` is gone from the schema.
 
