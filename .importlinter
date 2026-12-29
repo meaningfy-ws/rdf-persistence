@@ -894,6 +894,7 @@ ignore_imports =
     rdf_persistence.api.entrypoints.graphql_dump -> graphql
     rdf_persistence.api.entrypoints.graphql_types -> graphql
     rdf_persistence.api.entrypoints.graphql_rest_types -> graphql
+    rdf_persistence.api.entrypoints.graphql_context -> graphql
     rdf_persistence.api.entrypoints.graphql_around -> graphql
     rdf_persistence.api.entrypoints.graphql_search -> graphql
     rdf_persistence.api.entrypoints.graphql_collaboration -> graphql
@@ -924,6 +925,7 @@ source_modules =
     rdf_persistence.api.entrypoints.graphql_names
     rdf_persistence.api.entrypoints.graphql_types
     rdf_persistence.api.entrypoints.graphql_rest_types
+    rdf_persistence.api.entrypoints.graphql_context
     rdf_persistence.api.entrypoints.graphql_around
     rdf_persistence.api.entrypoints.graphql_search
     rdf_persistence.api.entrypoints.graphql_collaboration

@@ -413,6 +413,7 @@ LAYOUT: tuple[Move, ...] = (
             "graphql_names",  # graphql-read-write D-1
             "graphql_types",  # graphql-read-write D-2
             "graphql_rest_types",  # graphql-rest-coverage D-10
+            "graphql_context",  # graphql-rest-coverage D-15
             "graphql_around",  # graphql-rest-coverage D-8
             "graphql_search",  # graphql-rest-coverage D-14
             "graphql_collaboration",  # graphql-rest-coverage D-13
