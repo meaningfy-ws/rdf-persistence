@@ -136,7 +136,6 @@ async def test_what_the_input_types_refuse_rest_refuses_too() -> None:
         assert await stored_text(scene) == before, "nothing is stored"
 
 
-# Counterexample: ``_comment`` validates a dict and REST validates JSON text, so pydantic's words differ.
 @REFUSED
 async def test_a_selector_that_is_no_object_is_rest_s_problem() -> None:
     async with library() as scene:
@@ -163,7 +162,6 @@ async def test_a_text_is_taken_to_rest_s_limits_and_no_further() -> None:
         assert sorted(await texts(scene)) == sorted([long, odd]), "as sent, and no other"
 
 
-# Counterexample: a cut answer keeps ``body_value``, once for each name it is asked by, with no bound.
 @pytest.mark.spec("rp-graphql-surface", "GraphQL bounds the size of an answer")
 async def test_a_cut_answer_does_not_repeat_the_text_past_the_limit() -> None:
     async with library(max_result_bytes=1000) as scene:

@@ -6,7 +6,7 @@ from rdf_persistence.discussion.domain.generated.rp_discussion import Comment
 
 
 class AppliedUnread(Exception):  # noqa: N818 -- it reports a stored write (graphql-rest-coverage D-2)
-    """A write is stored, but the read after it failed: raised from the read's error."""
+    """A write is stored, or was already so, but the read after it failed: raised from the read's error."""
 
     def __init__(self, iri: str, version: str, cls: ClassDefinition) -> None:
         super().__init__(f"{iri} is stored at {version}, but the read after it failed")

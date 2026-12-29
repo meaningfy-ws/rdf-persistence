@@ -1,8 +1,9 @@
 """What the callers of an aggregate say about it, shared by REST's handlers and the query surfaces (graphql-rest-coverage D-9, D-63).
 
 As the reads of ``surface_around``: REST's handler passes the ``access`` its route's dependency gave
-and the ``cls`` of its route, but for ``rp-comments``, whose route has no class: it passes the
-``access`` only. A surface without a route passes neither.
+and the ``cls`` of its route. The routes of ``rp-comments`` have no class: the GET passes the
+``access`` only, the POST the class of the aggregate its query names. A surface without a route
+passes neither.
 """
 
 from collections.abc import Awaitable, Callable, Iterable
@@ -167,7 +168,7 @@ async def assign_to(  # noqa: PLR0913 -- plain arguments (graphql-rest-coverage 
         Forbidden: The caller may not read it, or may not make this change.
         Conflict: The aggregate is no longer at ``version``.
         InvalidBody: A principal is no absolute IRI, or may not read the aggregate.
-        AppliedUnread: The change is stored, but the read after it failed.
+        AppliedUnread: The change is stored, or was already so, but the read after it failed.
     """
 
     async def assign(collaboration: Collaboration) -> str:
