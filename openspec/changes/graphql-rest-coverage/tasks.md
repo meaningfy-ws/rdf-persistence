@@ -458,7 +458,7 @@ keeps the stages not yet built open to a client named later (OQ-3).
     workflow keeps the move it has today. Then the mutation asks the served class for its workflow,
     as `E/workflow_routes.py` does.
   - Done when: those pass, and the printed schema of the fixture model is unchanged.
-- [ ] 2.14 **Attack stage 2; parity rows (tester)** · INV-1 · INV-2 · INV-7 · D-16 · after 2.6 to 2.13, 2.17
+- [x] 2.14 **Attack stage 2; parity rows (tester)** · INV-1 · INV-2 · INV-7 · D-16 · after 2.6 to 2.13, 2.17
   - Files: `tests/feature/graphql_parity.feature`, `tests/parity_around.py` (new),
     `tests/parity_world.py` (`STEP_MODULES`).
   - Steps: rows for 10 to 15 and 19, each for a reader and for a caller refused; the missing row for
