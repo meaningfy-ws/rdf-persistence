@@ -363,7 +363,9 @@ reference triple and the author's own triples, which REST's read of the author h
 that leaves out `__typename` gives no triple of its fields, and one that leaves out `id` is a blank
 node. Not promised, and said so on the page: the envelope (`data`, a root field's key, a page), a
 client's alias, an `Rp…` type; nor a key outside such an object that equals a prefix (a root field
-`review` beside the prefix `review:`), which does give a triple. The test of task 5.4 proves the promise with `pyld` and `rdflib`,
+`review` beside the prefix `review:`), which does give a triple; nor an object whose model gives a
+field the name of one of its prefixes, where a compact value with that prefix is read as it stands
+(D-108). The test of task 5.4 proves the promise with `pyld` and `rdflib`,
 both dependencies already. Because: the EPIC promises the aggregate object (RISK-6); a whole
 answer cannot be made JSON-LD by a context, and a flat context would read two classes' fields of
 one name as one predicate.
