@@ -63,11 +63,12 @@ What each version asks of you beyond regenerating is in the upgrade notes,
   `rp_path`, and use the comment routes. Only one class may extend `Comment`: put the slots of all your
   comment classes in it, as optional slots. A class of the application database is not affected.
   See the upgrade notes and `howto/extend-a-toolkit-class.adoc`.
-- **BREAKING: the generator refuses a served class that holds a comment in its body** (#1324). A model
-  accepted before may now be refused: `rp-generate` and `rp-generate --check` end with an error (rule
-  E10) when a class the tenant's routes serve has an owned or inlined slot whose value is the toolkit's
-  `Comment` or a class below it, itself or in a part at any depth. Refer to the comment with a slot
-  that is neither owned nor inlined, or drop the slot and use the comment routes. A class of the
+- **BREAKING: the generator refuses a served class, or an extension of `Comment`, that holds a comment
+  in its body** (#1324). A model accepted before may now be refused: `rp-generate` and
+  `rp-generate --check` end with an error (rule E10) when a class the tenant's routes serve, or the
+  class with `rp_extends: Comment`, has an owned slot whose value is the toolkit's `Comment` or a class
+  below it, itself or in a part at any depth. Refer to the comment with a slot that is not owned, or
+  drop the slot and use the comment routes. A class of the
   application database is not affected. The toolkit does not migrate stored data. See the upgrade
   notes and `howto/extend-a-toolkit-class.adoc`.
 

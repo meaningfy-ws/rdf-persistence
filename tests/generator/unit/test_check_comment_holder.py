@@ -63,7 +63,6 @@ def _problems(
         pytest.param("Page", "Remark", {"note": IN_BODY}, id="one-value"),
         pytest.param("Page", "Remark", {"note": IN_LIST}, id="a-list"),
         pytest.param("Page", "Remark", {"note": OWNED}, id="owned-and-not-marked-inlined"),
-        pytest.param("Page", "Remark", {"note": {"inlined": True}}, id="inlined-and-not-owned"),
         pytest.param(
             "Page",
             "Remark",
@@ -193,6 +192,40 @@ def test_a_served_class_that_holds_a_comment_is_refused(
         assert needed in problems[0].message, f"{needed} is not named in {problems[0].message}"
 
 
+@pytest.mark.spec("rp-generation", REQUIREMENT, "a comment class that holds a comment")
+@pytest.mark.parametrize(
+    ("holder", "comment", "classes", "inner"),
+    [
+        pytest.param("Remark", "Remark", {}, IN_BODY, id="the-extension-itself"),
+        pytest.param("Remark", "Remark", {}, IN_LIST, id="a-list-of-the-extension"),
+        pytest.param(
+            "Remark", "Comment", {}, {"range": "Comment", **IN_BODY}, id="the-toolkits-comment"
+        ),
+        pytest.param(
+            "Part",
+            "Remark",
+            {"Remark": {**EXTENSION, "slots": ["part"]}, "Part": {"slots": ["part", "inner"]}},
+            IN_BODY,
+            id="through-a-part",
+        ),
+    ],
+)
+def test_an_extension_of_comment_that_holds_a_comment_is_refused(
+    tmp_path: Path, holder: str, comment: str, classes: dict, inner: dict
+) -> None:
+    problems = _problems(
+        tmp_path,
+        {},
+        classes={"Remark": {**EXTENSION, "slots": ["inner"]}, **classes},
+        slots={"inner": {"range": "Remark", **inner}, "part": {"range": "Part", **IN_BODY}}
+        if "Part" in classes
+        else {"inner": {"range": "Remark", **inner}},
+    )
+    assert [(p.element, p.message.split()[0]) for p in problems] == [(holder, "E10")], problems
+    for needed in ("slot inner", comment, "Remark", "audience", "post it as a comment of its own"):
+        assert needed in problems[0].message, f"{needed} is not named in {problems[0].message}"
+
+
 @ACCEPTED
 @pytest.mark.parametrize(
     "model",
@@ -200,6 +233,31 @@ def test_a_served_class_that_holds_a_comment_is_refused(
         pytest.param({"note": {}}, id="a-reference"),
         pytest.param({"note": {"multivalued": True, "inlined": False}}, id="a-list-of-references"),
         pytest.param({"note": {"range": "Comment"}}, id="a-reference-to-the-toolkits-comment"),
+        pytest.param({"note": {"inlined": True}}, id="inlined-and-not-owned"),
+        pytest.param(
+            {
+                "note": IN_BODY,
+                "classes": {"Page": {**PAGE, "slots": ["part"]}, "Part": {"slots": ["note"]}},
+                "slots": {"part": {"range": "Part", "inlined": True}},
+            },
+            id="a-part-reached-by-an-inlined-slot-that-is-not-owned",
+        ),
+        pytest.param(
+            {
+                "note": {},
+                "classes": {"Remark": {**EXTENSION, "slots": ["answers"]}},
+                "slots": {"answers": {"range": "Remark"}},
+            },
+            id="an-extension-that-refers-to-a-comment",
+        ),
+        pytest.param(
+            {
+                "note": {},
+                "classes": {"Remark": {**REMARK, "slots": ["inner"]}},
+                "slots": {"inner": {"range": "Remark", **IN_BODY}},
+            },
+            id="a-comment-class-no-route-serves",
+        ),
         pytest.param(
             {"note": {"range": None, "any_of": [{"range": "Page"}, {"range": "Remark"}]}},
             id="a-reference-to-a-union-of-ranges",
