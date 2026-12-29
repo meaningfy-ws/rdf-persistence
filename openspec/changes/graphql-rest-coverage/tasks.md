@@ -594,7 +594,7 @@ keeps the stages not yet built open to a client named later (OQ-3).
   - Steps: index and `impact` on `kit.lookup`, `kit.search` and their two routes; list each bound
     REST sets on them and where it is checked (the route's parameters, or the service).
   - Done when: the list is in `evidence/decisions-log.md`, or a drift is with the planner.
-- [ ] 4.2 **Look up by label** · D-8 · D-11 · D-14 · small 40
+- [x] 4.2 **Look up by label** · D-8 · D-11 · D-14 · small 40
   - Files: `E/graphql_search.py` (new, with its own rows), `E/graphql_schema.py` (joins them),
     `E/graphql_around.py` (`added_fields`, a line for `LookupItem`), `U/test_graphql_schema.py`
     (line 77, which counts the toolkit's own fields; D-98).
@@ -605,7 +605,7 @@ keeps the stages not yet built open to a client named later (OQ-3).
     bound 4.1 finds in a route's parameters only goes back to the planner.
   - Reuses: `kit.lookup` (`E/kit_lookup.py:40`), `LookupPage`, `scope.aggregate_at`.
   - Done when: those pass.
-- [ ] 4.3 **Search the text** · D-8 · D-11 · D-14 · small 35 · after 4.2
+- [x] 4.3 **Search the text** · D-8 · D-11 · D-14 · small 35 · after 4.2
   - Files: `E/graphql_search.py`.
   - Steps: as 4.2 for `rpSearch`, with `lang`, `offset` and `next_offset`.
   - Reuses: `kit.search`, `SearchPage`.
