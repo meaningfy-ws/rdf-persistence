@@ -72,8 +72,10 @@ Change = tuple[Event | None, Event | None]
 
 
 def first_class(types: Iterable[Node]) -> str | None:
-    """The class IRI an event names for a root with these ``types``: the first in sorted order."""
-    return min(map(str, types), default=None)
+    """The class IRI an event names for a root with these ``types``: that of a web annotation when it is
+    among them, so a comment is known as one, else the first in sorted order."""
+    named = set(map(str, types))
+    return str(v.ANNOTATION) if str(v.ANNOTATION) in named else min(named, default=None)
 
 
 def class_in(root: str, triples: Iterable[Triple]) -> str | None:
