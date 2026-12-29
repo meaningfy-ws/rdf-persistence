@@ -6,6 +6,7 @@ and the ``cls`` of its route, but for ``rp-comments``, whose route has no class:
 """
 
 from collections.abc import Iterable
+from typing import cast
 
 from linkml_runtime.linkml_model.meta import ClassDefinition
 
@@ -16,16 +17,85 @@ from rdf_persistence.access.adapters.generated.callers.rp_access_callers import 
 from rdf_persistence.access.domain.generated.rp_access import Action, RoleLevel
 from rdf_persistence.access.services.identity import named_principals
 from rdf_persistence.api.entrypoints.auth import Gate
-from rdf_persistence.api.entrypoints.generated.rp_api_entrypoints import PersonName, ThreadPage
+from rdf_persistence.api.entrypoints.exceptions import CommentUnread
+from rdf_persistence.api.entrypoints.generated.rp_api_entrypoints import (
+    CommentRequest,
+    PersonName,
+    ThreadPage,
+)
 from rdf_persistence.api.entrypoints.kit import ServiceKit
 from rdf_persistence.api.entrypoints.surface_around import every_served, stored_for
 from rdf_persistence.api.services.paging import page_request
+from rdf_persistence.discussion.domain.generated.rp_discussion import Comment, Motivation
+from rdf_persistence.schema.services.schema_families import extension_of
 
 # what the comments ask of the caller, on the aggregate; the route's need is built from it
 THREAD_ACTION = Action.READ
 THREAD_REFUSAL = (
     "the comments of an aggregate are listed oldest first; only limit and offset are taken"
 )
+
+# what a comment asks of the caller, on the aggregate; the routes' need is built from it
+COMMENT_ACTION = Action.ANNOTATE
+
+
+async def comment_on(  # noqa: PLR0913 -- plain arguments (graphql-rest-coverage D-9)
+    kit: ServiceKit,
+    caller: VerifiedCaller,
+    tenant: str,
+    iri: str,
+    sent: CommentRequest,
+    access: CallerAccess | None = None,
+    cls: ClassDefinition | None = None,
+) -> Comment:
+    """Store ``sent`` as a comment on ``iri``; answer it as the caller's thread lists it.
+
+    A comment whose audience leaves its author out is not listed there, so it is answered as it was
+    sent, its anchor and ``fields`` included. ``tenant`` is read only when no ``access`` is given.
+
+    Raises:
+        NotFound: The tenant or the aggregate is not visible to the caller, ``stored_for`` refuses
+            it, or the comment replied to is not in the thread the caller sees.
+        Forbidden: The caller, or its agent, may see the aggregate but not annotate it.
+        InvalidBody: The library refuses the anchor (its source, property or selector) or
+            ``fields`` (no extension, a key the extension does not add, a value it refuses).
+        CommentUnread: The comment is stored, but the read of the thread after it failed.
+    """
+    if access is None:
+        access = await kit.gate.check(caller, kit.tenant_iri(tenant), iri, COMMENT_ACTION)
+    async with kit.collaboration(Gate.authorised(caller, access, iri)) as collaboration:
+        await stored_for(kit, collaboration.session, iri, cls, every_served)
+        posted = await collaboration.comment(
+            iri,
+            sent.body_value,
+            audience=sent.comment_audience or (),
+            references=sent.comment_references or (),
+            reply_to=sent.replies_to,
+            anchor=sent.anchor,
+            fields=sent.fields,
+        )
+        try:
+            listed = {c.id: c for c in await collaboration.thread(iri)}
+        except Exception as error:
+            raise CommentUnread(_as_sent(kit, iri, posted, sent)) from error
+    return listed.get(posted) or _as_sent(kit, iri, posted, sent)
+
+
+def _as_sent(kit: ServiceKit, target: str, iri: str, sent: CommentRequest) -> Comment:
+    """The comment stored at ``iri``, from what was ``sent``: without its author and time."""
+    # The library has accepted ``fields``, so the extension's class takes them as they are.
+    extension = cast(type[Comment], kit.models.named(extension_of(kit.view, Comment.__name__)))
+    return extension(
+        **(sent.fields or {}),
+        id=iri,
+        has_target=target,
+        body_value=sent.body_value,
+        motivated_by=Motivation.REPLYING if sent.replies_to else Motivation.COMMENTING,
+        comment_audience=sent.comment_audience,
+        comment_references=sent.comment_references,
+        replies_to=sent.replies_to,
+        anchor=sent.anchor,
+    )
 
 
 async def thread_of(  # noqa: PLR0913 -- plain arguments (graphql-rest-coverage D-9)
