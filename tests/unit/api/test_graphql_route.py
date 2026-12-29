@@ -311,7 +311,7 @@ async def test_an_unexpected_error_says_nothing_and_is_logged_once(
     assert "secret" not in response.text, "the exception's text never leaves"
     (record,) = [r for r in caplog.records if r.name == LOGGER]
     assert record.exc_info, "logged once, with its exception"
-    assert vars(record)["rp.error.detail"] == "book", "and the path of the field"
+    assert vars(record)["rp.error.detail"] == "book", "and the field's name"
 
 
 NO_VALUE = pytest.mark.spec(
@@ -321,26 +321,26 @@ STORED = "stored-tenant-text"
 
 
 def assert_logged_without_the_value(
-    caplog: pytest.LogCaptureFixture, error: str, path: str
+    caplog: pytest.LogCaptureFixture, error: str, field: str
 ) -> None:
-    """One record names the ``error`` and the field at ``path``; no record quotes ``STORED`` anywhere."""
+    """One record names the ``error`` and the ``field`` that failed; no record quotes ``STORED`` anywhere."""
     logged = caplog.text + "".join(str(vars(r)) for r in caplog.records)
     assert STORED not in logged, "no message, attribute or traceback quotes it"
     (record,) = [r for r in caplog.records if r.name == LOGGER]
     assert vars(record)["error.type"] == error, "the error's type"
-    assert vars(record)["rp.error.detail"] == path, "where to look"
+    assert vars(record)["rp.error.detail"] == field, "where to look, by the schema's name"
 
 
 @NO_VALUE
 @pytest.mark.parametrize(
-    ("datatype", "error", "path"),
+    ("datatype", "error", "field"),
     [
-        pytest.param(XSD.token, "graphql.error.graphql_error.GraphQLError", "book.description"),
+        pytest.param(XSD.token, "graphql.error.graphql_error.GraphQLError", "description"),
         pytest.param(RDF.JSON, "pyld.jsonld.JsonLdError", "book"),
     ],
 )
 async def test_a_stored_value_of_another_datatype_is_not_in_the_log(
-    served: Served, caplog: pytest.LogCaptureFixture, datatype: URIRef, error: str, path: str
+    served: Served, caplog: pytest.LogCaptureFixture, datatype: URIRef, error: str, field: str
 ) -> None:
     store = served.scene.service.store
     graph, old = term(graph_iri(served.scene.book_iri)), Literal(DUNE_BODY["description"]).n3()
@@ -352,11 +352,13 @@ async def test_a_stored_value_of_another_datatype_is_not_in_the_log(
             f"DELETE {{ {held} {old} }} }} INSERT {{ {held} {new} }} }} WHERE {{ {held} {old} }} }}",
         )
     assert STORED in await stored_text(served.scene), "the value is stored"
-    query = f'{{ book(id: "{served.scene.book_iri}") {{ description }} }}'
+    query = f'{{ mine: book(id: "{served.scene.book_iri}") {{ told: description }} }}'
     with caplog.at_level(logging.DEBUG):
         response = await served.post(query)
-    assert response.json()["errors"][0]["message"] == "Internal error", response.text
-    assert_logged_without_the_value(caplog, error, path)
+    (failed,) = response.json()["errors"]
+    assert failed["message"] == "Internal error", response.text
+    assert failed["path"][0] == "mine", "the answer keeps the caller's own names"
+    assert_logged_without_the_value(caplog, error, field)
 
 
 def quoting(kind: type[Exception]) -> Exception:

@@ -8,6 +8,7 @@ route lacks) and of the consumer's own routes are problems too.
 """
 
 import logging
+import sys
 from collections.abc import Callable, Mapping
 from http import HTTPStatus
 
@@ -39,6 +40,7 @@ from rdf_persistence.core.adapters.telemetry import error_type, log_extra
 from rdf_persistence.core.domain import exceptions as errors
 from rdf_persistence.core.domain.media import PROBLEM_JSON
 from rdf_persistence.persistence.services.decoding import error_text
+from rdf_persistence.persistence.services.jsonld import JsonLdError
 
 WWW_AUTHENTICATE = "WWW-Authenticate"
 BEARER = BEARER_SCHEME.capitalize()
@@ -195,6 +197,21 @@ def refusal_problem(
     return problem_for(base, INTERNAL_ERROR)
 
 
+def quotes_a_value(error: BaseException) -> bool:
+    """Whether ``error``, or one its traceback prints with it, is of a type whose text quotes a stored or sent value."""
+    quoting: tuple[type[Exception], ...] = (ValidationError, JsonLdError, errors.StoredDataInvalid)
+    if graphql := sys.modules.get("graphql"):  # an extra: not loaded, no error is one of its own
+        quoting += (graphql.GraphQLError,)
+    seen: set[int] = set()  # a chain of causes can be a circle
+    link: BaseException | None = error
+    while link is not None and id(link) not in seen:
+        if isinstance(link, quoting):
+            return True
+        seen.add(id(link))
+        link = link.__cause__ or link.__context__
+    return False
+
+
 def problem_of(
     error: Exception,
     *,
@@ -212,7 +229,7 @@ def problem_of(
     kind = kind_of(error)
     assert kind is not None, "a handler is registered only for mapped errors"
     if kind.status == HTTPStatus.INTERNAL_SERVER_ERROR:
-        # A stored value can be quoted by the error or its cause (D-11): no traceback then.
+        # A stored value can be quoted by the error or one it came from (D-11): no traceback then.
         refusal = next(
             (e for e in (error, error.__cause__) if isinstance(e, ValidationError)), None
         )
@@ -223,7 +240,7 @@ def problem_of(
         )
         log.error(
             "internal error answered",
-            exc_info=error if refusal is None else None,
+            exc_info=None if quotes_a_value(error) else error,
             extra=log_extra(context),
         )
     return structured_problem(base, error, locate) or problem_for(base, kind, str(error))

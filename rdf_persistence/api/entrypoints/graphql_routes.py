@@ -14,27 +14,21 @@ from http import HTTPMethod
 from typing import TYPE_CHECKING, Any
 
 from fastapi import APIRouter, Depends, Request, Response
-from pydantic import ValidationError
 
 from rdf_persistence.access.adapters.generated.callers.rp_access_callers import VerifiedCaller
 from rdf_persistence.api.entrypoints.generated.rp_api_entrypoints import GraphqlRequest
 from rdf_persistence.api.entrypoints.kit import ServiceKit
 from rdf_persistence.api.entrypoints.negotiation import LAST_EVENT_ID
 from rdf_persistence.api.entrypoints.problem_kinds import INTERNAL_ERROR, kind_of
-from rdf_persistence.api.entrypoints.problems import problem_for, problem_of
+from rdf_persistence.api.entrypoints.problems import problem_for, problem_of, quotes_a_value
 from rdf_persistence.api.entrypoints.route_checks import NOTHING_DECLINED, Declined
 from rdf_persistence.api.entrypoints.router import read_model
 from rdf_persistence.collaboration.services.referrer_naming import located
 from rdf_persistence.core.adapters.generated.rp_core_adapters import LogContext
 from rdf_persistence.core.adapters.telemetry import error_type, log_extra
-from rdf_persistence.core.domain.exceptions import (
-    NotAcceptable,
-    PayloadTooLarge,
-    StoredDataInvalid,
-)
+from rdf_persistence.core.domain.exceptions import NotAcceptable, PayloadTooLarge
 from rdf_persistence.core.domain.media import JSON, JSON_LD
 from rdf_persistence.core.services.artifacts import CONTEXT_KEY
-from rdf_persistence.persistence.services.jsonld import JsonLdError
 from rdf_persistence.persistence.services.session_scope import utc_now
 
 if TYPE_CHECKING:  # the library is an extra: its names are read by the type checker only
@@ -51,19 +45,15 @@ INTERNAL_MESSAGE = "Internal error"
 log = logging.getLogger(__name__)
 
 
-def _quotes_a_value(error: BaseException) -> bool:
-    """Whether ``error``, or one its traceback prints with it, is of a type whose text quotes a stored or sent value."""
-    from graphql import GraphQLError
+def _failed_field(error: "GraphQLError") -> str:
+    """The schema's name of the field that failed: the path has the caller's aliases.
 
-    quoting = (GraphQLError, ValidationError, JsonLdError, StoredDataInvalid)
-    seen: set[int] = set()  # a chain of causes can be a circle
-    link: BaseException | None = error
-    while link is not None and id(link) not in seen:
-        if isinstance(link, quoting):
-            return True
-        seen.add(id(link))
-        link = link.__cause__ or link.__context__
-    return False
+    Only a stream's own error has no node; its path is the fixed name of the subscription.
+    """
+    from graphql import FieldNode
+
+    fields = (node.name.value for node in error.nodes or () if isinstance(node, FieldNode))
+    return next(fields, ".".join(map(str, error.path or ())))
 
 
 def _answered(kit: ServiceKit, error: "GraphQLError") -> dict[str, Any]:
@@ -79,11 +69,11 @@ def _answered(kit: ServiceKit, error: "GraphQLError") -> dict[str, Any]:
         context = LogContext(
             step="answer-graphql-internal-error",
             error_type=error_type(original),
-            error_detail=".".join(map(str, error.path)),
+            error_detail=_failed_field(error),
         )
         log.error(
             "internal error answered",
-            exc_info=None if _quotes_a_value(original) else original,
+            exc_info=None if quotes_a_value(original) else original,
             extra=log_extra(context),
         )
         problem = problem_for(kit.settings.base, INTERNAL_ERROR)

@@ -54,8 +54,8 @@ def test_a_stored_data_fault_is_an_internal_error_with_one_record(caplog) -> Non
     assert str(problem.type).endswith("internal-error"), "the internal-error kind"
     assert record.levelno == logging.ERROR, "logged at error"
     assert record.getMessage() == "internal error answered", "a constant message"
-    assert record.exc_info, "the error travels with it"
-    assert record.exc_info[1] is error, "the very error"
+    assert not record.exc_info, "no traceback: the error's text can quote a stored value"
+    assert vars(record)["error.type"].endswith(".StoredDataInvalid"), "its type is still named"
 
 
 def test_a_registered_refusal_is_the_problem_as_built(caplog) -> None:  # TC-1.5-3
