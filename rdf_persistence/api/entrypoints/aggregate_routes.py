@@ -33,11 +33,26 @@ from rdf_persistence.api.entrypoints.need import (
     MODIFY_TENANT,
     READ_IT,
     READ_TENANT,
+    Need,
+    Scope,
 )
-from rdf_persistence.api.entrypoints.route_checks import FILES
+from rdf_persistence.api.entrypoints.route_checks import (
+    NOTHING_DECLINED,
+    Declined,
+    is_collection,
+    mounts_file_routes,
+)
+from rdf_persistence.api.entrypoints.surface_around import (
+    COLLECTIONS_ACTION,
+    MEMBERS_ACTION,
+    REFERRERS_ACTION,
+)
 from rdf_persistence.api.entrypoints.workflow_routes import add_workflow_routes
-from rdf_persistence.reference_collections.services.collection_shape import collection_classes
 from rdf_persistence.schema.services.schema_roots import is_service_written
+
+SEE_MEMBERS = Need(Scope.AGGREGATE, MEMBERS_ACTION)
+SEE_REFERRERS = Need(Scope.AGGREGATE, REFERRERS_ACTION)
+SEE_COLLECTIONS = Need(Scope.AGGREGATE, COLLECTIONS_ACTION)
 
 
 def add_collections_route(  # noqa: PLR0913 -- the router, the gate, the class's api and documents, its member path and rp_path
@@ -57,7 +72,7 @@ def add_collections_route(  # noqa: PLR0913 -- the router, the gate, the class's
     if not has_collections:
         return
     as_caller = Depends(gate.caller)
-    may_read = Depends(gate.need(READ_IT, rp_path))
+    may_read = Depends(gate.need(SEE_COLLECTIONS, rp_path))
 
     async def collections(
         request: Request,
@@ -66,7 +81,9 @@ def add_collections_route(  # noqa: PLR0913 -- the router, the gate, the class's
     ) -> Response:
         return await api.collections(request, caller, checked)
 
-    docs.collections(READ_IT).add_to(router, f"{member}/collections", HTTPMethod.GET, collections)
+    docs.collections(SEE_COLLECTIONS).add_to(
+        router, f"{member}/collections", HTTPMethod.GET, collections
+    )
 
 
 def add_aggregate_routes(  # noqa: PLR0913 -- the router, the kit, the gate, the aggregate's path and class, and its stored-file class
@@ -79,28 +96,29 @@ def add_aggregate_routes(  # noqa: PLR0913 -- the router, the kit, the gate, the
     stored_file: str | None,
     has_collections: bool,
     declined_moves: frozenset[str] = frozenset(),
-    declined_routes: frozenset[str] = frozenset(),
-    declined_file_classes: frozenset[str] = frozenset(),
+    declined: Declined = NOTHING_DECLINED,
 ) -> list[tuple[str, str]]:
     """``/{tenant_segment}/{t}/{rp_path}`` and ``…/{aggregate_id}`` for one aggregate type (PD-13).
 
     ``stored_file`` is the schema's stored-file class, found once for all the aggregates (PD-6).
     ``declined_moves`` names the classes whose move ``POST`` is left to the consumer;
-    ``declined_routes`` the families of toolkit routes it serves itself (D-11);
-    ``declined_file_classes`` the classes whose file routes it serves itself (file-routes-per-class D-3).
+    ``declined`` the families of toolkit routes (D-11) and the classes whose file routes
+    (file-routes-per-class D-3) it serves itself.
     ``has_collections`` is true when some served class is a collection, found once too: every
     aggregate type then has ``…/{aggregate_id}/collections``.
 
     Returns the ``(method, path)`` of the file routes it mounted, relative to ``router``.
     """
-    is_collection = cls.name in collection_classes(kit.view).values()
-    api = DocumentApi(kit, cls, cascades=is_collection)
+    has_members = is_collection(kit, cls)
+    api = DocumentApi(kit, cls, cascades=has_members)
     collection = f"/{kit.settings.tenant_segment}/{{t}}/{rp_path}"
     member = f"{collection}/{{aggregate_id}}"
     as_caller = Depends(gate.caller)
     may_create = Depends(gate.need(MODIFY_TENANT))
     may_list = Depends(gate.need(READ_TENANT))
     may_read = Depends(gate.need(READ_IT, rp_path))
+    may_see_members = Depends(gate.need(SEE_MEMBERS, rp_path))
+    may_see_referrers = Depends(gate.need(SEE_REFERRERS, rp_path))
     may_modify = Depends(gate.need(MODIFY_IT, rp_path))
     may_delete = Depends(gate.need(DELETE_IT, rp_path))
 
@@ -124,14 +142,14 @@ def add_aggregate_routes(  # noqa: PLR0913 -- the router, the kit, the gate, the
     async def members(
         request: Request,
         caller: VerifiedCaller = as_caller,
-        checked: Authorised = may_read,
+        checked: Authorised = may_see_members,
     ) -> Response:
         return await api.members(request, caller, checked)
 
     async def referrers(
         request: Request,
         caller: VerifiedCaller = as_caller,
-        checked: Authorised = may_read,
+        checked: Authorised = may_see_referrers,
     ) -> Response:
         return await api.referrers(request, caller, checked)
 
@@ -153,7 +171,7 @@ def add_aggregate_routes(  # noqa: PLR0913 -- the router, the kit, the gate, the
         kit.view,
         cls,
         rp_path,
-        cascades=is_collection,
+        cascades=has_members,
         wholes=kit.wholes,
         write_set=kit.write_set,
         collections=has_collections,
@@ -161,9 +179,9 @@ def add_aggregate_routes(  # noqa: PLR0913 -- the router, the kit, the gate, the
     docs.listing(READ_TENANT).add_to(router, collection, HTTPMethod.GET, listing)
     docs.read(READ_IT).add_to(router, member, HTTPMethod.GET, read)
     # a collection class lists its members, also one the consumer writes (PD-2, DEC-4)
-    if is_collection:
-        docs.members(READ_IT).add_to(router, f"{member}/members", HTTPMethod.GET, members)
-    docs.referrers(READ_IT).add_to(router, f"{member}/referrers", HTTPMethod.GET, referrers)
+    if has_members:
+        docs.members(SEE_MEMBERS).add_to(router, f"{member}/members", HTTPMethod.GET, members)
+    docs.referrers(SEE_REFERRERS).add_to(router, f"{member}/referrers", HTTPMethod.GET, referrers)
     # who changed it, on every root (model-extension D-6)
     add_history_routes(router, gate, api, member, rp_path)
     # what holds the aggregate, by name or by rule, when some served class is a collection (DEC-1)
@@ -173,7 +191,7 @@ def add_aggregate_routes(  # noqa: PLR0913 -- the router, the kit, the gate, the
         router, kit, gate, cls, api, docs, member, rp_path, declined=cls.name in declined_moves
     )
     # the assignees and their history, under a workflow, unless the consumer serves them (D-7, D-11)
-    add_assignee_routes(router, kit, gate, cls, api, member, rp_path, declined=declined_routes)
+    add_assignee_routes(router, kit, gate, cls, api, member, rp_path, declined=declined.families)
     # a stored-file class has no generic create, replace or delete: the file routes take their place (D-7)
     file_routes = add_file_routes(
         router,
@@ -184,7 +202,7 @@ def add_aggregate_routes(  # noqa: PLR0913 -- the router, the kit, the gate, the
         collection,
         rp_path,
         stored_file=stored_file,
-        declined=FILES in declined_routes or cls.name in declined_file_classes,
+        declined=not mounts_file_routes(kit.view, cls, declined, stored_file),
     )
     # the consumer writes it through a session (PD-3)
     if is_service_written(kit.view, cls, stored_file=stored_file):

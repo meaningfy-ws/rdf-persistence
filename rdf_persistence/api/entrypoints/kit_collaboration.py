@@ -101,8 +101,10 @@ class KitCollaboration:
         The tenant's record is read once, and ``assignable_principals`` decides who is listed by the
         whole record (not the caller's slice); ``total`` counts them all. Only the page's principals
         are named, in one call of the identity port; a port that is not wired, is down or does not
-        know a principal leaves the name out (``named_principals``). The caller's right to read the
-        tenant is the route's to check.
+        know a principal leaves the name out (``named_principals``), and ``names_read`` tells the last
+        case from the others. The caller's right to read the tenant is the route's to check, and the
+        page's ``caller`` is set by ``surface_around.assignable_in``: ``access`` does not hold the
+        principal.
 
         Raises:
             NotFound: The tenant has no access record.
@@ -113,7 +115,7 @@ class KitCollaboration:
             kit.tenancy.records.caller_access(record), kit.policy, access.tenant
         )
         page = listed[offset : offset + limit]
-        names = await named_principals(
+        names, names_read = await named_principals(
             kit.identity, kit.iris, [item.assignable_principal for item in page]
         )
         return AssignablePage(
@@ -128,6 +130,7 @@ class KitCollaboration:
             total=len(listed),
             limit=limit,
             offset=offset,
+            names_read=names_read,
         )
 
     async def set_grants(

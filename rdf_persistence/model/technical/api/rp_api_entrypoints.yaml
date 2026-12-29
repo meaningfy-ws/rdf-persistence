@@ -391,6 +391,8 @@ classes:
       - authors
       - audience_roles
       - caller_roles
+      - caller
+      - names_read
     slot_usage:
       comments:
         required: true
@@ -494,6 +496,8 @@ classes:
       - total
       - limit
       - offset
+      - caller
+      - names_read
     slot_usage:
       principals:
         required: true
@@ -1149,6 +1153,17 @@ slots:
     description: The sorted names of the roles the caller holds on the aggregate.
     slot_uri: rp:callerRoles
     multivalued: true
+  caller:
+    title: Caller
+    description: The IRI of the principal who asks, whether or not this page lists it.
+    slot_uri: rp:caller
+  names_read:
+    title: Names read
+    description: >-
+      Whether the identity provider could be asked for the names on this page. When true, a principal
+      without a name is one the provider does not name; when false, nothing is known of the names.
+    slot_uri: rp:namesRead
+    range: boolean
   principals:
     title: Principals
     description: The assignable principals on this page, sorted by principal.

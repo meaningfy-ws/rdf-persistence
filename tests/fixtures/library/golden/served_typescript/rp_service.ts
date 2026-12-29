@@ -913,6 +913,10 @@ export interface ThreadPage {
   audience_roles?: string[];
   /** The sorted names of the roles the caller holds on the aggregate. */
   caller_roles?: string[];
+  /** The IRI of the principal who asks, whether or not this page lists it. */
+  caller?: string;
+  /** Whether the identity provider could be asked for the names on this page. When true, a principal without a name is one the provider does not name; when false, nothing is known of the names. */
+  names_read?: boolean;
 }
 
 /** One page of the history of an aggregate, oldest first: the activities that generated or invalidated a version of it, each dumped as its own activity class (model-extension D-6). */
@@ -973,6 +977,10 @@ export interface AssignablePage {
   limit: number;
   /** The position of the page's first object in the whole listing. */
   offset: number;
+  /** The IRI of the principal who asks, whether or not this page lists it. */
+  caller?: string;
+  /** Whether the identity provider could be asked for the names on this page. When true, a principal without a name is one the provider does not name; when false, nothing is known of the names. */
+  names_read?: boolean;
 }
 
 /** One write of a transaction a client asks for: the method, the path of the aggregate's class, the id of the aggregate it replaces or deletes, the version it expects and the body it writes. */

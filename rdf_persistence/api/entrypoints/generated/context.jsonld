@@ -141,6 +141,9 @@
       "by_rule": {
          "@id": "byRule"
       },
+      "caller": {
+         "@id": "caller"
+      },
       "caller_access": {
          "@type": "@id",
          "@id": "callerAccess"
@@ -611,6 +614,9 @@
       },
       "moves_served": {
          "@id": "movesServed"
+      },
+      "names_read": {
+         "@id": "namesRead"
       },
       "namespace_iri": {
          "@type": "@id",

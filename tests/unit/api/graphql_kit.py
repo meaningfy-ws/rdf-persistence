@@ -19,6 +19,9 @@ types:
   string: {uri: "http://www.w3.org/2001/XMLSchema#string", base: str}
 """
 
+# no class of a stand-in kit follows a workflow
+NO_WORKFLOWS = SimpleNamespace(for_class=lambda _: None)
+
 
 def named_kit(classes: str) -> ServiceKit:
     """A stand-in kit whose served classes are all those of ``classes``."""
@@ -26,5 +29,7 @@ def named_kit(classes: str) -> ServiceKit:
     documents = SimpleNamespace(
         aggregates={name: view.get_class(name) for name in view.all_classes()}
     )
-    stand_in = SimpleNamespace(view=view, documents=documents, toolkit=ToolkitSettings())
+    stand_in = SimpleNamespace(
+        view=view, documents=documents, toolkit=ToolkitSettings(), workflows=NO_WORKFLOWS
+    )
     return cast(ServiceKit, stand_in)

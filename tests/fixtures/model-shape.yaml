@@ -255,10 +255,18 @@
     range: string
 - class_name: AssignablePage
   slots:
+  - name: caller
+    required: false
+    multivalued: false
+    range: string
   - name: limit
     required: true
     multivalued: false
     range: integer
+  - name: names_read
+    required: false
+    multivalued: false
+    range: boolean
   - name: offset
     required: true
     multivalued: false
@@ -3714,6 +3722,10 @@
     required: false
     multivalued: true
     range: PersonName
+  - name: caller
+    required: false
+    multivalued: false
+    range: string
   - name: caller_roles
     required: false
     multivalued: true
@@ -3726,6 +3738,10 @@
     required: true
     multivalued: false
     range: integer
+  - name: names_read
+    required: false
+    multivalued: false
+    range: boolean
   - name: offset
     required: true
     multivalued: false

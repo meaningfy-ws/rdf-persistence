@@ -405,11 +405,18 @@ LAYOUT: tuple[Move, ...] = (
             "surface_reads",  # gated-sparql-graphql D-8
             "surface_writes",  # graphql-read-write D-7
             "surface_files",  # graphql-rest-coverage D-6
+            "surface_around",  # graphql-rest-coverage D-9
+            "surface_collaboration",  # graphql-rest-coverage D-63
             "exceptions",  # graphql-rest-coverage D-44
             "graphql_answers",  # graphql-applied-answer PD-1
             "graphql_bounds",  # gated-sparql-graphql D-24
             "graphql_names",  # graphql-read-write D-1
             "graphql_types",  # graphql-read-write D-2
+            "graphql_rest_types",  # graphql-rest-coverage D-10
+            "graphql_context",  # graphql-rest-coverage D-15
+            "graphql_around",  # graphql-rest-coverage D-8
+            "graphql_search",  # graphql-rest-coverage D-14
+            "graphql_collaboration",  # graphql-rest-coverage D-13
             "graphql_where",  # graphql-read-write D-4
             "graphql_inputs",  # graphql-read-write D-10
             "graphql_mutations",  # graphql-read-write D-9

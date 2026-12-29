@@ -11,16 +11,20 @@ import re
 from pathlib import Path
 from typing import Any
 
+import httpx
 import pytest
 
-from rdf_persistence.testkit import open_event_stream
+from rdf_persistence.access.adapters.generated.callers.rp_access_callers import AccountSummary
+from rdf_persistence.testkit import FakeIdentity, open_event_stream
 from tests.events_follow import FOLLOW_TIMEOUT, listening, posting
 from tests.scene import Scene
-from tests.toy_service import ADA, DUNE_BODY, ToyService
+from tests.toy_service import ADA, DUNE_BODY, RITA, ToyService, principal_of
 from tests.unit.api.cascade_shelves import Shelves
 from tests.unit.api.file_scene import uploaded
+from tests.unit.api.graphql_around_lists import moved_twice
 from tests.unit.api.graphql_writes import settings
 from tests.unit.api.subclass_issue import store
+from tests.unit.api.transition_scene import assign
 
 pytestmark = pytest.mark.spec(
     "rp-graphql-surface", "A GraphQL endpoint serves the schema's aggregates"
@@ -35,6 +39,8 @@ BLOCK = re.compile(
     re.DOTALL,
 )
 WRITTEN = re.compile(r"(?:create|update|move|delete)([A-Z]\w*)")
+# the kind of each toolkit field's answer; the page assigns a book
+KINDS = {"rpComment": "Comment", "rpAssign": "Book", "rpTake": "Book", "rpDrop": "Book"}
 CURL = re.compile(r'\{"query": "(.+?)"[,}]')
 MESSAGE = re.compile(r"^event: next\ndata: (.+)\nid: .+$", re.MULTILINE)
 
@@ -49,9 +55,13 @@ def shape(value: object) -> object:
 
 
 def nulls(value: object) -> bool:
-    """Whether an answer has nothing to show somewhere: a ``null`` or an empty list."""
+    """Whether an answer has nothing to show somewhere: a ``null`` or an empty list.
+
+    The page reads ``assigned_to`` of the book it made before it assigns it.
+    """
     if isinstance(value, dict):
-        return any(nulls(v) for k, v in value.items() if k != "next_cursor")
+        may_be_null = ("next_cursor", "next_offset", "assigned_to")
+        return any(nulls(v) for k, v in value.items() if k not in may_be_null)
     return value in (None, []) or (isinstance(value, list) and any(map(nulls, value)))
 
 
@@ -64,8 +74,9 @@ def refusals(answer: dict[str, Any]) -> list[tuple[list[str], str, str, int]]:
 def remember(known: dict[str, str], data: dict[str, Any]) -> None:
     """The placeholders a mutation's answer fills: ``BOOK_IRI``, ``BOOK_VERSION`` and the one before."""
     for field, result in data.items():
-        if (written := WRITTEN.fullmatch(field)) and result:
-            kind = written[1].upper()
+        written = WRITTEN.fullmatch(field)
+        if (kind := written[1] if written else KINDS.get(field)) and result:
+            kind = kind.upper()
             if "id" in result:
                 known[f"{kind}_IRI"] = result["id"]
             if "version" in result:
@@ -74,11 +85,24 @@ def remember(known: dict[str, str], data: dict[str, Any]) -> None:
 
 
 async def shelf_and_scan(scene: Scene) -> dict[str, str]:
-    """The placeholders of what the page does not create itself: a shelf of one book, and a scan."""
+    """The placeholders of what the page does not create itself: a scan, a shelf of one book, and the
+    scene's book, moved, commented, assigned and on a shelf, so each list around it has an item. The
+    identity provider names both people of the scene."""
+    people = {ADA: "Ada Lovelace", RITA: "Rita Levi"}
+    accounts = [AccountSummary(account_id=who, user_name=who, active=True) for who in people]
+    scene.service.kit.identity = FakeIdentity(accounts, names=people)
+    await moved_twice(scene)
+    etag = (await scene.http.get(scene.book, headers=scene.headers(ADA))).headers["etag"]
+    assigned = await assign(scene, ADA, [principal_of(ADA)], etag)
+    assert assigned.status_code == 200, assigned.text
     shelves = Shelves(scene)
+    await shelves.shelf(scene.book_iri)
     shelf = await shelves.shelf(await shelves.book(label="Shelved"))
     scanned = await uploaded(scene)
     return {
+        "BOOK_IRI": scene.book_iri,
+        "ASSIGNEE_IRI": principal_of(ADA),
+        "PRINCIPAL_IRI": principal_of(RITA),
         "SHELF_IRI": shelf,
         "SHELF_VERSION": (await shelves.version(shelf)).strip('"'),
         "SCAN_IRI": scanned.json()["id"],
@@ -95,7 +119,7 @@ async def test_every_request_of_the_docs_runs() -> None:
     blocks = BLOCK.findall(page)
     arguments = re.findall(r"`(where: .+?|orderBy: .+?)`", note)
     shown = (len(curls), len(blocks), sum(bool(v) for _, v, _ in blocks), len(arguments))
-    assert shown == (2, 19, 13, 5), "those the pages show"
+    assert shown == (2, 36, 26, 5), "those the pages show"
     assert len(found) == page.count('"query":'), "every curl body is run"
     assert len(blocks) == page.count("[source,graphql]"), "every graphql block is run"
     assert shown[2] == page.count(".Variables"), "every block of variables is sent"
@@ -143,6 +167,29 @@ async def test_every_request_of_the_docs_runs() -> None:
                 for chapter in data["data"].get("book", {}).get("chapters", []):
                     if "id" in chapter:
                         known["CHAPTER_ID"] = chapter["id"]
+
+
+@pytest.mark.spec(
+    "rp-graphql-surface", "The service publishes a JSON-LD context for the GraphQL names"
+)
+async def test_the_rdf_example_of_the_docs_prints_what_the_page_shows(
+    monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """The page's Python, given the page's answer and the served context, with no other request."""
+    page = (PAGES / "howto/graphql.adoc").read_text(encoding="utf-8")
+    section = page.split("[#rdf]\n", 1)[1].split("[#rdf-promise]", 1)[0]
+    _, _, answer, code, printed = re.findall(r"\n----\n(.+?)\n----", section, re.DOTALL)
+    toy = ToyService(toolkit=settings())
+    async with toy.app.router.lifespan_context(toy.app), toy.client() as http:
+        served = await http.get("/graphql-context.jsonld")
+
+    def get(url: str) -> httpx.Response:
+        assert url == "https://example.org/graphql-context.jsonld"
+        return served
+
+    monkeypatch.setattr(httpx, "get", get)
+    exec(compile(code, "graphql.adoc", "exec"), {"answer": json.loads(answer)})
+    assert capsys.readouterr().out.strip() == printed
 
 
 @pytest.mark.spec("rp-graphql-surface", "A client follows a tenant's changes over GraphQL")

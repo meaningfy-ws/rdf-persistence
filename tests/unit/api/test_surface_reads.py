@@ -24,6 +24,7 @@ from rdf_persistence.api.entrypoints.surface_reads import (
     page_in,
     read_in,
     read_many_in,
+    read_of,
 )
 from rdf_persistence.core.domain.exceptions import NotFound
 from rdf_persistence.iris.domain.layout import graph_iri
@@ -180,6 +181,27 @@ async def test_read_in_renders_a_subclass_as_the_served_class() -> None:  # no M
         read = await read_as_ada(scene, issue.iri)
         assert read.class_name == "Magazine", "the served class, as MCP names it"
         assert read.document == (await issue.read()).json(), "the family's frame shows the theme"
+
+
+@pytest.mark.spec(
+    "rp-graphql-surface",
+    "GraphQL writes aggregates as the HTTP API does",
+    "a write is the HTTP API's write",
+)
+@pytest.mark.parametrize("handed", ["SpecialIssue", "Magazine"])  # as GraphQL and MCP hand it
+async def test_read_of_names_the_class_it_is_handed(handed: str) -> None:  # D-7
+    async with mcp_scene() as scene:
+        kit = scene.service.kit
+        body = {"label": "Winter", "description": "Described.", "theme": "snow"}
+        issue = await store(scene, "SpecialIssue", body)
+        access = await kit.gate.check(ADAS_ASSISTANT, scene.tenant_iri, issue.iri, Action.READ)
+        async with kit.checked_session(ADAS_ASSISTANT, access) as session:
+            stored = await session.get_graph(issue.iri)
+        read = await read_of(kit, issue.iri, stored, kit.view.get_class(handed), [])
+        served = (await issue.read()).json()
+        assert read.document == served, "REST's document of the sub-class"
+        assert read.version == stored[2], "the version of the graph rendered"
+        assert read.class_name == handed, "the class the caller hands, not one derived here"
 
 
 async def test_read_in_does_not_find_the_tenant_root() -> None:  # TC-2.2-3

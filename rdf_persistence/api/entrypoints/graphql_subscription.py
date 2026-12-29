@@ -24,8 +24,8 @@ from rdf_persistence.provenance.domain.generated.rp_provenance import (
 )
 
 
-def subscription_type(types: Types) -> GraphQLObjectType:
-    """``Subscription``: one field, ``activities``, a message per activity of the tenant."""
+def activity_type(types: Types) -> GraphQLObjectType:
+    """``RpActivity``, whose value is ``activity_value``'s: made once in a schema, as it claims its names."""
     claim, owner = types.names.claim, "a type of the toolkit"
     text = GraphQLField(GraphQLString)
     iri = GraphQLField(GraphQLNonNull(GraphQLID))
@@ -36,9 +36,11 @@ def subscription_type(types: Types) -> GraphQLObjectType:
             "class_name": text,
             "version": text,
             "aggregate": GraphQLField(types.aggregate, resolve=_aggregate),
+            "at": text,
+            "ended_version": text,
         },
     )
-    activity = GraphQLObjectType(
+    return GraphQLObjectType(
         claim("RpActivity", owner),
         {
             "id": iri,
@@ -46,8 +48,14 @@ def subscription_type(types: Types) -> GraphQLObjectType:
             "at": text,
             "who": GraphQLField(GraphQLNonNull(GraphQLList(GraphQLNonNull(GraphQLID)))),
             "changed": GraphQLField(GraphQLNonNull(GraphQLList(GraphQLNonNull(change)))),
+            "started_at": text,
+            "service_agent": GraphQLField(GraphQLID),
         },
     )
+
+
+def subscription_type(activity: GraphQLObjectType) -> GraphQLObjectType:
+    """``Subscription``: one field, ``activities``, a message per activity of the tenant."""
     return GraphQLObjectType("Subscription", {"activities": GraphQLField(activity)})
 
 
@@ -68,18 +76,25 @@ def activity_value(classes: Mapping[str, str], activity: Activity) -> dict[str, 
         *(activity.invalidations or []),
     ]
     for part in parts:
-        changed.setdefault(
+        change = changed.setdefault(
             part.entity,
             {
                 "id": part.entity,
                 "class_name": classes.get(part.entity_class or ""),
                 "version": part.entity_version if isinstance(part, Generation) else None,
+                "at": part.model_dump(mode="json")["at_time"],
+                "ended_version": None,
             },
         )
+        if isinstance(part, Invalidation):
+            change["ended_version"] = part.entity_version
+    stated = activity.model_dump(mode="json")  # times as ``rp-events`` sends them
     return {
         "id": activity.id,
         "kind": type(activity).__name__,
-        "at": activity.model_dump(mode="json")["ended_at_time"],  # as ``rp-events`` sends it
+        "at": stated["ended_at_time"],
         "who": activity.was_associated_with or [],
         "changed": list(changed.values()),
+        "started_at": stated["started_at_time"],
+        "service_agent": activity.service_agent,
     }
