@@ -125,7 +125,8 @@ Introspection needs a token and a right to read something in the tenant, as ever
 (<<who>>). The names alone are public: with GraphQL on, `GET /graphql-context.jsonld` (<<rdf>>) gives
 anyone, without a token, the GraphQL names of your classes and their slots, with their IRIs and no data.
 That stays so if you do not publish the OpenAPI document. `GET /context.jsonld` gives anyone the names
-the HTTP API uses, with GraphQL on or off.
+the HTTP API uses, with GraphQL on or off, and other public documents name more of the model
+(xref:reference/http-api.adoc#token[the addresses that need no token]).
 
 Four words of the model return on this page:
 
@@ -662,9 +663,9 @@ aggregate.
 If you are prohibited from reading the tenant, the whole request is an HTTP 403 (<<who>>).
 * `principals` are in the order of their IRIs, and `total` counts them all. `display_name` is `null` for
 one without a name; `caller` and `names_read` are as in <<comment-names>>.
-* `tenant_roles` lists the roles granted to the person on the tenant, not those that count now. A role with
-`relation: assignee`, such as `reviewer`, is listed too, but the person holds it only on what is assigned to
-them (xref:howto/access.adoc#policy-file[the policy file]).
+* `tenant_roles` lists every role granted to the person on the tenant. A plain role counts already. One with
+`relation: assignee` in xref:howto/access.adoc#policy-file[the policy file], such as `reviewer`, counts only
+on what is assigned to the person. The answer does not mark which is which.
 * It lists who may read the tenant by a grant on it. `rpAssign` still checks each person you add
 (<<assign>>).
 * The field is in the schema when a served class is under a workflow that can be assigned, which is one
@@ -1141,7 +1142,7 @@ workflow, and that workflow must have `assignable: true`. If the service does no
 the operator.
 
 No field says whether you may assign, take or drop. Work it out from the answer above, with `assigned_to` in
-its full form (<<compact>>); it is `null` when nobody has the book. `caller` is your own IRI; `rpAssignable` has it too:
+its full form (<<compact>>); it is `null` when nobody has the book, or when it is hidden from you. `caller` is your own IRI; `rpAssignable` has it too:
 
 [cols="1,4",options="header"]
 |===
@@ -1185,8 +1186,12 @@ mutation($id: ID!, $version: String!, $people: [ID!]!) {
 Each person is a full IRI, and each one you add must be able to read the aggregate, or the mutation is
 refused (422).
 
-To hand the book over, send the set you read, without yourself and with the other person. If nobody else
-had the book, that is the other person alone:
+WARNING: If the policy file protects `assigned_to` from you (<<who>>), it is `null` although people have the
+book, and `rpAssign` removes them with no error: ask the operator whether it is protected before you send a set.
+
+To hand the book over, send the set you read, without yourself and with the other person, all as full IRIs.
+If nobody else had the book, that is the other person alone. With a right on this book only, `rpAssignable`
+is `null` for you, so get the person's IRI elsewhere.
 
 [source,graphql]
 ----
@@ -1200,6 +1205,10 @@ mutation($id: ID!, $version: String!, $people: [ID!]!) {
 ----
 {"id": "BOOK_IRI", "version": "BOOK_VERSION", "people": ["PRINCIPAL_IRI"]}
 ----
+
+This needs a `modify` that you hold without being an assignee. If you have it only as an assignee, the other
+person sends `rpTake` and then you send `rpDrop`. They can take the book if they meet the condition for
+_Take_ above. If they do not, someone with such a `modify` must assign it to them.
 
 `rpTake` adds you to the assignees and `rpDrop` removes you. They take no `version`: the service reads
 the set and changes only your own place in it.
@@ -1492,8 +1501,8 @@ built when the service starts, and it is not in the OpenAPI document.
 
 Its host is the one you send queries to: in that URL, put `/graphql-context.jsonld` in the place of
 `/libraries/3f2a.../rp-graphql`. Behind a proxy, that is the proxy's public address, and the proxy must
-forward this path too. Do not take the host from an `id`: it comes from the `base` of `ServiceSettings`,
-which need not be an address the service answers at.
+forward this path too. Do not build it from an `id`: that is an identifier, and stays as it was made
+whatever address you call the service at.
 
 *1. Ask for the aggregate*, with `id` and `__typename` (GraphQL's own field for the name of an object's
 type) on each object, the parts too:
@@ -1546,7 +1555,8 @@ its `id`, or ask the operator to raise `max_depth` (<<switch-on>>).
 
 *2. Take the book out of the answer, and give it to a JSON-LD processor with the context.* The processor
 must know JSON-LD 1.1. In Python, install `pyld` and `httpx`. Put your own values in `SERVICE`, `TENANT`,
-`TOKEN` and `BOOK_IRI`. The query needs your token; only the context is public:
+`TOKEN` and `BOOK_IRI`. The query needs your token; only the context is public. An answer without the book
+is a refusal, also with status 200: the script then prints its `errors` and stops (<<errors>>).
 
 [source,python]
 ----
@@ -1556,6 +1566,7 @@ from pyld import jsonld
 SERVICE = "https://example.org"  # with the `prefix` of the routes, if there is one
 TENANT = "/libraries/3f2a..."
 TOKEN = "..."
+BOOK_IRI = "..."
 QUERY = """query($i: ID!) { book(id: $i) {
   id __typename label titles version workflow_status
   chapters { id __typename number }
@@ -1565,10 +1576,12 @@ QUERY = """query($i: ID!) { book(id: $i) {
 answer = httpx.post(
     f"{SERVICE}{TENANT}/rp-graphql",
     headers={"Authorization": f"Bearer {TOKEN}"},
-    json=dict(query=QUERY, variables={"i": "BOOK_IRI"}),
+    json=dict(query=QUERY, variables={"i": BOOK_IRI}),
 ).raise_for_status().json()
+book = (answer.get("data") or {}).get("book")
+if book is None:
+    raise SystemExit(answer["errors"])
 context = httpx.get(f"{SERVICE}/graphql-context.jsonld").raise_for_status().json()["@context"]
-book = answer["data"]["book"]
 print(jsonld.to_rdf({"@context": context, **book}, {"format": "application/n-quads"}))
 ----
 
@@ -1591,7 +1604,9 @@ The context travels inside the document, so `pyld` loads nothing and needs no do
 ----
 
 `version` gives no triple. Neither do `allowed_actions`, `held_roles` and `content_url`: they are not
-properties of your model. A field that is `null` gives no triple either.
+properties of your model. A field that is `null` gives no triple either. As a `null` can
+also stand for a reference you may not read or a slot protected from you (<<who>>), a missing triple does not
+prove that there is no value.
 
 [#rdf-promise]
 === What you can rely on

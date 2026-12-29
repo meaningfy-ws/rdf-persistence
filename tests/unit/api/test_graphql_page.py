@@ -191,7 +191,7 @@ async def test_the_rdf_example_of_the_docs_prints_what_the_page_shows(
     def post(url: str, *, headers: dict[str, str], json: dict[str, Any]) -> httpx.Response:
         assert url == "https://example.org/libraries/3f2a.../rp-graphql"
         assert headers == {"Authorization": "Bearer ..."}
-        assert json == {"query": query, "variables": {"i": "BOOK_IRI"}}, "the query of step 1"
+        assert json == {"query": query, "variables": {"i": "..."}}, "the query of step 1"
         return httpx.Response(200, text=answer, request=httpx.Request("POST", url))
 
     monkeypatch.setattr(httpx, "get", get)
