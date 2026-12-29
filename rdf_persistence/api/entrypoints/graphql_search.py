@@ -38,7 +38,7 @@ _SEARCH = {
 
 
 def _lookup(_kit: ServiceKit, _types: Types, rest: RestTypes) -> GraphQLField:
-    """``rpLookup``: the aggregates a text finds by label, best match first."""
+    """``rpLookup``: the aggregates a text finds by IRI, label or lookup slot, best match first."""
 
     async def read(
         kit: ServiceKit, caller: VerifiedCaller, tenant: str, args: dict[str, Any]

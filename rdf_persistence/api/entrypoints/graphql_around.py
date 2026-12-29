@@ -1,4 +1,4 @@
-"""The toolkit's own root fields of ``Query``, named ``rp…`` (graphql-rest-coverage D-8).
+"""The toolkit's ``rp…`` root fields of ``Query`` but ``graphql_search``'s (graphql-rest-coverage D-8).
 
 Each field carries its shared call under ``AROUND`` in its ``extensions``, as a mutation carries its
 write; the calls module makes it, counted in the request's budget. Imports ``graphql``, so it is
@@ -192,7 +192,7 @@ def _assignable(kit: ServiceKit, types: Types, rest: RestTypes) -> GraphQLField 
     return page_field(rest, AssignablePage, read, _PAGE)
 
 
-# Each toolkit field by its name.
+# This module's fields by name; ``graphql_schema.TOOLKIT_FIELDS`` is the whole table.
 FIELDS: Mapping[str, Row] = {
     "rpTransitions": _transitions,
     "rpAssignments": _assignments,
