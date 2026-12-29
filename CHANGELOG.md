@@ -77,6 +77,12 @@ What each version asks of you beyond regenerating is in the upgrade notes,
 - **An events stream ends at its lifetime while it sends what a follower missed, and hidden
   activities no longer hold back its keep-alives** (#1285). It sends one missed activity at least,
   if the follower may see any, and the follower resumes with its last id.
+- **The event stream follows a comment's audience**, in `rp-events` and in the GraphQL subscription:
+  a follower gets an event about a comment when the comment's thread shows it to them. The removal of
+  a comment reaches nobody, and neither does an event of a class below `Comment` with a class IRI of
+  its own. To let followers learn of a removal, see `howto/discussion.adoc`.
+- **Whoever may modify an aggregate may assign it**, also when `modify` comes only from a role held
+  as an assignee.
 - **`rp-openapi` and `rp-graphql-schema` say in one line that the `--out` file cannot be written**
   (#1285) and exit 1. They stopped with a traceback.
 - **An assignee sees the comments addressed to a role it holds only as an assignee**

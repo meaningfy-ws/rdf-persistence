@@ -155,7 +155,8 @@ aggregate is under a workflow that is assignable, or under a workflow and `princ
 empty; the caller may read it and
 no Prohibition of `modify` applies to the caller on the aggregate or the tenant; it still has the
 version token `if_version` the caller read (checked next, a conflict that hides every refusal
-below, as for a transition); and either the caller may `modify` the aggregate, or the set differs
+below, as for a transition); and either the caller may `modify` the aggregate, a role that holds only
+for its assignees included, or the set differs
 from the stored one only by the caller itself and either removes it or the caller holds a role
 on an edge leaving the aggregate's current state. Otherwise it SHALL be refused, with the
 reason, and nothing SHALL change. A set equal to the stored one SHALL change nothing, record
@@ -181,6 +182,11 @@ nothing and return the version held.
 - **GIVEN** the same reviewer
 - **WHEN** it assigns the book to p2
 - **THEN** the assignment is refused and the assignees are unchanged
+
+#### Scenario: an assignee whose role lets it modify assigns someone else
+- **GIVEN** a role that allows `modify` and holds only for assignees, and p1 and p2 who both hold it
+- **WHEN** p1, an assignee of the book, adds p2 to its assignees and later removes p2
+- **THEN** both changes are stored, while the same change by a holder who is not assigned is refused
 
 #### Scenario: a reader without a role on the edges
 - **GIVEN** a caller granted only `reader`

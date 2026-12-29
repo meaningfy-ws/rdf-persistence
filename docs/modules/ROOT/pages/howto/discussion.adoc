@@ -308,6 +308,11 @@ write a `Comment` too. This is how an application builds "delete my comment" or 
 session checks no access and no audience, so both are then your code's responsibility. The
 replies to a removed comment stay stored and are hidden.
 
+The event stream (`rp-events` and the GraphQL subscription) sends the removal of a comment to nobody.
+To let followers learn of it, do not remove the comment: replace its text with "removed" and keep its
+audience. That event reaches exactly the audience. When you narrow an audience, those who lose the
+comment get no event, and see it on the next read of the thread.
+
 What makes a comment is its type, `oa:Annotation`, with a target, a text and a motivation,
 wherever its IRI is. An aggregate of your own typed `oa:Annotation` that targets a resource but is
 not a valid comment is left out of the thread, and in `referrers` it is an ordinary referrer.
@@ -348,8 +353,9 @@ Of `thread`:
 * *A comment is final for callers.* No editing, no reactions, no attachments, no rich text: the
   body is plain text. See <<one-comment>>.
 * *No notifications.* Posting, replying and referencing tell nobody.
-* *The audience is not property-level access.* Only `thread` and `referrers` check it. It hides a
-  comment from a list; it is not a general way to hide parts of an aggregate.
+* *The audience is not property-level access.* `thread`, `referrers` and the event
+  stream (`rp-events` and the GraphQL subscription) check it. It is not a general way to hide parts
+  of an aggregate.
 * *No comment on the tenant root, on a comment or on a transition record.* To answer a comment,
   reply to it. An annotation your application wrote does take comments.
 * *`thread` does not check that the aggregate exists.* For an IRI of the tenant that nothing is

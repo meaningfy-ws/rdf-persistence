@@ -148,9 +148,13 @@ def _scan_and_shelf(world: World, seen: Seen) -> None:
     }
 
 
-@given(parsers.re(r'Ada left a comment "(?P<text>[^"]+)" on a book for librarians only$'))
-def _comment(world: World, text: str) -> None:
-    body = {"body_value": text, "comment_audience": ["librarian"]}
+@given(
+    parsers.re(
+        r'Ada left a comment "(?P<text>[^"]+)" on a book for (?P<who>librarians only|everyone)$'
+    )
+)
+def _comment(world: World, text: str, who: str) -> None:
+    body = {"body_value": text, "comment_audience": [] if who == "everyone" else ["librarian"]}
     made = world.run(
         world.http.post(f"{world.scene.book}/comments", json=body, headers=world.scene.headers(ADA))
     )

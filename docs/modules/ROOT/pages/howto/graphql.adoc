@@ -1162,8 +1162,8 @@ schema has `rpAssign` (<<writes-on>>).
 |===
 
 The service decides when you send the mutation, and can still refuse it with a 403: show the refusal
-when it comes. One such case: your `modify` comes only from a role you hold as an assignee, and you add or
-remove someone else.
+when it comes, for example because your grants changed since you read the aggregate. A `modify` that comes
+only from a role you hold as an assignee lets you add and remove others too.
 
 `rpAssign` makes `assigned_to` the whole set of assignees: whoever you leave out is removed, and an
 empty list clears it.
@@ -1398,7 +1398,8 @@ id: urn:uuid:d9a1e19e-...
 * Two more fields may be asked: `started_at`, when it started, and `service_agent`, the software
   agent that acted for the person in `who`, `null` when none did.
 * `changed` has one entry for each aggregate the commit changed. `version` is the version the change
-  made. A `null` `version` is the test for a removal, whatever `kind` says.
+  made. A `null` `version` is the test for a removal, whatever `kind` says. The removal of a comment
+  is not sent (xref:howto/discussion.adoc#one-comment[One comment: read, edit, delete]).
 * An entry has two more fields as well: `at`, when this aggregate was changed, and `ended_version`,
   the version the change replaced or removed, `null` for an aggregate that was added.
 * `aggregate` is read when the message is sent, so it may be newer than the change. Compare its
@@ -1406,8 +1407,9 @@ id: urn:uuid:d9a1e19e-...
 * `aggregate` is `null` for a removal, and for a class that no collection serves. If the aggregate
   has gone since, it is `null` with a 404 problem in `errors`, and the stream goes on. The same holds
   for any other refusal inside your selection (<<errors>>).
-* Each message holds only what you may read at that moment. A change with nothing you may read sends
-  no message.
+* Each message holds only what you may read at that moment, and a comment only when its thread shows
+  it to you. No thread shows a removed comment, or one of a class below `Comment` with a class IRI of
+  its own, so these reach nobody. A change with nothing left for you sends no message.
 * The depth limit counts `activities` as 1 (<<limits>>). With the default of 4, you can ask for the
   fields of `aggregate`, but not for the fields of what it refers to.
 

@@ -96,6 +96,6 @@ async def test_a_follower_outside_the_audience_is_sent_no_text_audience_or_targe
             sent = [event.data or "" for event in opened.events]
             assert any(scene.book_iri in data for data in sent), "the stream went on"
             assert not [d for d in sent if SECRET in d or "librarian" in d], "text or audience"
-            assert not [d for d in sent if remark in d and scene.book_iri in d], "the target"
+            assert not [d for d in sent if remark in d], "no thread shows it, so no event names it"
         read = [c for o in by_graphql for body in bodies(o) for c in changes(body)]
         assert not [c for c in read if c["id"] == remark and c["aggregate"]], json.dumps(read)

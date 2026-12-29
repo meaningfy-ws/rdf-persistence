@@ -6,7 +6,6 @@ the aggregate it is about, and a reply also names the comment it answers. ``Disc
 ``comment_visibility.visible`` is the one rule of who sees a comment, which ``Collaboration.referrers`` uses too.
 """
 
-from collections import defaultdict
 from collections.abc import Mapping, Sequence
 
 from linkml_runtime.utils.schemaview import SchemaView
@@ -33,7 +32,7 @@ from rdf_persistence.discussion.domain.generated.rp_discussion import (
 )
 from rdf_persistence.discussion.services.comment_checks import CommentChecks, collected_in
 from rdf_persistence.discussion.services.comment_fields import comment_class, with_fields
-from rdf_persistence.discussion.services.comment_visibility import visible
+from rdf_persistence.discussion.services.comment_visibility import in_threads, visible
 from rdf_persistence.iris.services.iris import Iris
 from rdf_persistence.persistence.services.generated.rows.rp_persistence_rows import ReferrerRow
 from rdf_persistence.persistence.services.generated_models import GeneratedModels
@@ -205,16 +204,13 @@ class Discussion:
         if self._view.get_class(COMMENT) is None:
             return {}
         links = sorted({row.predicate for row in rows if row.referrer_class == str(v.ANNOTATION)})
-        on: defaultdict[str, set[str]] = defaultdict(set)
-        for link in links:  # one read per link: the comments that refer to ``iri`` by it
-            for comment in await self._referring(iri, link):
-                on[comment.has_target].add(comment.id)
-        judged: dict[str, bool] = {}
-        for target, comments in on.items():
-            readable = self._policy.may(self._caller, self._access, target, Action.READ)
-            thread = {c.id for c in await self.thread(target)} if readable else set()
-            judged |= {c: c in thread for c in comments}
-        return judged
+        # one read per link: the comments that refer to ``iri`` by it
+        comments = [c for link in links for c in await self._referring(iri, link)]
+        return await in_threads(
+            comments,
+            thread=self.thread,
+            may_read=lambda on: self._policy.may(self._caller, self._access, on, Action.READ),
+        )
 
     async def _referring(self, iri: str, link: str) -> list[Comment]:
         """The comments whose root refers to ``iri`` by the predicate ``link``."""

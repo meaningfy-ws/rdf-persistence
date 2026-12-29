@@ -12,8 +12,9 @@ from rdflib import Graph
 from rdf_persistence.core.domain.exceptions import Forbidden, NotFound
 from rdf_persistence.events.adapters.generated.settings.rp_events_settings import EventSettings
 from rdf_persistence.events.services.event_hub import EventHub
-from rdf_persistence.events.services.event_stream import KEEP_ALIVE, RESET, event_stream
+from rdf_persistence.events.services.event_stream import KEEP_ALIVE, RESET, Shown, event_stream
 from rdf_persistence.provenance.domain.generated.rp_provenance import Activity, Generation
+from rdf_persistence.provenance.services.visible_part import visible_part
 
 pytestmark = pytest.mark.spec("rp-events", "Server-sent events respect access")
 
@@ -54,11 +55,11 @@ class Refreshes:
         self.answer = answer
         self.calls = 0
 
-    async def __call__(self) -> Callable[[str], bool]:
+    async def __call__(self) -> Shown:
         self.calls += 1
         if isinstance(self.answer, Exception):
             raise self.answer
-        return self.answer
+        return showing(self.answer)
 
 
 class FakeSession:
@@ -87,9 +88,16 @@ def decoding(*known: Activity) -> Callable[[str, Graph], Activity]:
     return lambda iri, _graph: by_iri[iri]
 
 
-def streaming(hub: EventHub, **given):
+def showing(may_read: Callable[[str], bool]) -> Shown:
+    async def shown(offered: Activity) -> Activity | None:
+        return visible_part(offered, may_read)
+
+    return shown
+
+
+def streaming(hub: EventHub, may_read: Callable[[str], bool] = all_readable, **given):
     wiring = {
-        "may_read": all_readable,
+        "shown": showing(may_read),
         "refresh": Refreshes(),
         "open_session": opener(FakeSession([])),
         "decode": decoding(),
