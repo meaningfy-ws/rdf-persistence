@@ -437,7 +437,7 @@ async def test_an_item_the_caller_may_not_read_is_counted_and_not_listed(
         assert hidden not in [item[iri] for item in page[path]], "and not listed"
 
 
-@pytest.mark.spec("rp-graphql-surface", HANGS, "a comment for another role")
+@pytest.mark.spec("rp-graphql-surface", HANGS, "the same lists as the HTTP API")
 async def test_a_referrer_of_no_served_class_has_no_aggregate_and_costs_nothing() -> None:
     async with library(max_aggregates=1) as scene:
         shelf = await made(scene, "shelves", body_of(nesting_shelf("Poetry")))
