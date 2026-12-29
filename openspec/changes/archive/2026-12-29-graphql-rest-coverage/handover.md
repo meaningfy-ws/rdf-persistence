@@ -1,20 +1,19 @@
-# Hand-over: graphql-rest-coverage, after the documentation step
+# Hand-over: graphql-rest-coverage, after the archive
 
 ## Done
-The documentation step: the eight points of `evidence/docs-owed.md` are in `docs/modules/ROOT/pages/howto/graphql.adoc`, read by an adversarial reader and two cold readers (`evidence/cold-read.md`), and ticked in #1324. Before it, the acceptance, `evidence/acceptance.md`, on the owner's standing words of 2026-12-20; the owner has not answered the report, `evidence/acceptance-report.md`.
-Merged PRs of this EPIC: #1301 (plan), #1307 (start), #1323, #1345, #1357, #1365, #1367 (stages 1 to 5), #1368 (acceptance report), #1369 (acceptance). All five build stages are in `develop`.
+The five stages (#1323, #1345, #1357, #1365, #1367), the acceptance (#1368, #1369) and the documentation step (#1370).
+The change is archived: its spec deltas are merged into `openspec/specs/` (`rp-graphql-surface`, `rp-discussion`, `rp-service-api`), and the rows ADR-0021 and DR-9 are present. The gate result is in the body of the archive PR.
 
 ## Decided since the PLAN
-D-19 to D-118 (evidence/decisions-log.md, Delivery decisions). Follow-up issue #1324 holds the findings under the floor and the points for the owner, the newest being that `rpAssign` can remove assignees the caller may not see (D-118); none blocks the archive.
+D-19 to D-119 (evidence/decisions-log.md, Delivery decisions). Follow-up issue #1324 holds the findings under the floor and the points for the owner.
 
 ## Open
 none
 
 ## Next
-The archive of task 5.6, by `spec-stewardship`, in a session of its own, with `make records-flip` for the planned rows of ADR-021 and, before it, `make check-map CHANGE=graphql-rest-coverage` and the review-cost record of the stage loop. After its PR has merged, the same session runs the close-out. A `reject graphql-rest-coverage: …` of the owner still goes first.
-For the session that archives: the requirement on the JSON-LD context in `specs/rp-graphql-surface/spec.md` does not say, as the page and D-15 do, that a client's alias inside the object is outside the promise; add "and an answer without aliases" to its last sentence but one.
-After the archive, items of the lead's bot start work that waits for this EPIC, on the owner's decisions of 2026-12-28 and 2026-12-29. They are no part of the close, and neither is a release.
-The worktree `.worktrees/graphql-rest-coverage` was removed after the merge: a new one needs `make install`, `make quality-tools` and `make quality-fetch`, and a gate a TMPDIR on /home.
+None: the change is closed. The session that merges the archive PR runs its close-out (closeout.py). No release is part of it.
+The owner has not answered the acceptance report; a `reject graphql-rest-coverage: …` still counts and starts a fix as a new change. The work that waited for this EPIC, on the owner's decisions of 2026-12-28 and 2026-12-29, is started by the items of the lead's bot.
 
 ## Prompt
-On develop: start on opus (guardrails §5). Act as the roadmap lead. Take the next step of the close of openspec/changes/graphql-rest-coverage, the archive, from handover.md.
+None needed. Only if the close-out did not run: on develop, run closeout.py for
+openspec/changes/archive/2026-12-29-graphql-rest-coverage (epic-delivery, The close).
