@@ -921,6 +921,8 @@ API.
 of a file's document is stricter (<<file>>).
 * The whole aggregate is checked, so one stored before a model change may be refused for a slot you
 did not name; the problem names that slot.
+* If the document with your change is larger than the HTTP API takes, the update is refused (413),
+however small the change (<<document-size>>).
 * For a class with a write transformer (a hook that changes what is written), a language tag on a
 plain text slot is lost, as with a `PUT` of JSON-LD.
 
@@ -1763,6 +1765,23 @@ Past it the answer is `the query carries more than 50 contains texts`, and nothi
 With `allow_writes` or `allow_deletes` on, the request body may be as large as one of the HTTP API,
 so a document it takes fits in the `variables` of a mutation. A query or a subscription may still
 send at most `max_query_bytes` of `variables`, counted as compact JSON.
+
+[#document-size]
+*The size of a document.* An `update<T>` or a `create<T>` whose document is larger than
+`max_body_bytes` (1 MiB by default), the largest body of the HTTP API, is refused with 413 and stores
+nothing. The `detail` names the limit: `a body holds at most 1048576 bytes`. An update counts the whole
+document, not the change: what you read of it over the HTTP API as plain JSON, without the `id` and
+`type` of its root, with your change made. The count is in bytes of UTF-8, with no spaces and no
+escapes that JSON does not need. So a `PUT` of the same document in that form is accepted or refused
+alike. Two cases differ:
+
+* A `PUT` with spaces or needless escapes is larger, so the HTTP API may refuse what an update stores.
+A `PUT` that shortens what it read, such as a full IRI to a prefixed name, is smaller, so the HTTP API
+may store what an update refuses.
+* The service adds an `id` to each new part, and a write transformer may add more, after the count. A
+document just under the limit may then read back just over it, as after a `PUT`.
+
+To change a document that is already over the limit, bring it under the limit in one update.
 
 The queries on this page have a depth of at most 4. Introspection has its own depth limit, 15, which is not a
 setting; the standard introspection query is within it.

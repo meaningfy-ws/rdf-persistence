@@ -22,6 +22,12 @@ from rdf_persistence.api.entrypoints.auth import Gate
 from rdf_persistence.api.entrypoints.exceptions import AppliedUnread
 from rdf_persistence.api.entrypoints.kit import ServiceKit
 from rdf_persistence.api.entrypoints.router import HeadReader, class_of_head
+from rdf_persistence.api.entrypoints.surface_limits import (
+    STALE,
+    changed_document,
+    compact,
+    require_sendable,
+)
 from rdf_persistence.core.domain.exceptions import BadQuery, NotFound
 from rdf_persistence.core.domain.generated.rp_core import Principal
 from rdf_persistence.core.domain.media import JSON
@@ -100,6 +106,8 @@ async def create_aggregate(
         BadQuery: No served class has the name, or the service writes it itself.
         NotFound: The tenant is not visible to the caller.
         Forbidden: The caller, or its agent, may not modify the tenant.
+        PayloadTooLarge: The document is over ``max_body_bytes``, as a GraphQL request that names one
+            variable twice can make it.
         InvalidBody: The document breaks the class's shapes.
     """
     paths = {cls.name: (path, cls) for path, cls in kit.documents.aggregates.items()}
@@ -108,12 +116,14 @@ async def create_aggregate(
     rp_path, cls = paths[class_name]
     _refuse_service_written(kit, cls)
     access = await kit.gate.tenant_access(caller, tenant, Action.MODIFY)
+    data = compact(body)
+    require_sendable(kit, data)
     iri, stored = await kit.aggregates.create(
         access.tenant,
         Principal(id=caller.principal),
         cls,
         rp_path,
-        json.dumps(body).encode(),
+        data,
         JSON,
         represented_as=JSON,
         guard=kit.guard(caller, access),
@@ -166,17 +176,24 @@ async def update_aggregate(  # noqa: PLR0913 -- plain arguments (graphql-read-wr
     """Change the slots ``body`` names of the aggregate at ``iri`` if it is still at ``version`` (D-8).
 
     Raises:
-        As ``replace_aggregate``; also InvalidBody for a key that is no slot, and Forbidden for a key
-        naming a hidden slot.
+        As ``replace_aggregate``; also InvalidBody for a key that is no slot, Forbidden for a key
+        naming a hidden slot, and PayloadTooLarge if the changed document is over ``max_body_bytes``,
+        so that a ``PUT`` could not send it.
     """
     access, cls = await _modifiable(kit, caller, tenant, iri, expected)
+    async with kit.checked_session(caller, access) as session:
+        found = await session.get_graph(iri)
+    # a stale version is a conflict, whatever the size of a document its caller has not read
+    if version == found[2]:
+        require_sendable(kit, await changed_document(kit, iri, cls, found, body))
     stored = await kit.aggregates.update(
         access.tenant,
         Principal(id=caller.principal),
         cls,
         iri,
         body,
-        version,
+        # a version newer than the document measured must not be written unmeasured
+        version if version == found[2] else STALE,
         guard=kit.guard(caller, access),
     )
     return Written(iri, stored, cls, access)
