@@ -54,9 +54,13 @@ def shape(value: object) -> object:
 
 
 def nulls(value: object) -> bool:
-    """Whether an answer has nothing to show somewhere: a ``null`` or an empty list."""
+    """Whether an answer has nothing to show somewhere: a ``null`` or an empty list.
+
+    The page reads ``assigned_to`` of the book it made before it assigns it.
+    """
     if isinstance(value, dict):
-        return any(nulls(v) for k, v in value.items() if k not in ("next_cursor", "next_offset"))
+        may_be_null = ("next_cursor", "next_offset", "assigned_to")
+        return any(nulls(v) for k, v in value.items() if k not in may_be_null)
     return value in (None, []) or (isinstance(value, list) and any(map(nulls, value)))
 
 
@@ -96,6 +100,7 @@ async def shelf_and_scan(scene: Scene) -> dict[str, str]:
     scanned = await uploaded(scene)
     return {
         "BOOK_IRI": scene.book_iri,
+        "ASSIGNEE_IRI": principal_of(ADA),
         "PRINCIPAL_IRI": principal_of(RITA),
         "SHELF_IRI": shelf,
         "SHELF_VERSION": (await shelves.version(shelf)).strip('"'),
@@ -113,7 +118,7 @@ async def test_every_request_of_the_docs_runs() -> None:
     blocks = BLOCK.findall(page)
     arguments = re.findall(r"`(where: .+?|orderBy: .+?)`", note)
     shown = (len(curls), len(blocks), sum(bool(v) for _, v, _ in blocks), len(arguments))
-    assert shown == (2, 32, 24, 5), "those the pages show"
+    assert shown == (2, 35, 25, 5), "those the pages show"
     assert len(found) == page.count('"query":'), "every curl body is run"
     assert len(blocks) == page.count("[source,graphql]"), "every graphql block is run"
     assert shown[2] == page.count(".Variables"), "every block of variables is sent"

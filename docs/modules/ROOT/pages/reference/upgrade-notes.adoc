@@ -23,8 +23,8 @@ start-up, and the message names the slot. State another name for its field with 
 change.
 
 *With GraphQL on, more names of the schema are reserved:* the root fields `rpTransitions`,
-`rpAssignments`, `rpHistory`, `rpReferrers`, `rpCollections`, `rpMembers`, `rpComments` and
-`rpAssignable`, the mutations `rpComment`, `rpAssign`, `rpTake` and `rpDrop`, and the `Rp…` types
+`rpAssignments`, `rpHistory`, `rpReferrers`, `rpCollections`, `rpMembers`, `rpComments`,
+`rpAssignable`, `rpLookup` and `rpSearch`, the mutations `rpComment`, `rpAssign`, `rpTake` and `rpDrop`, and the `Rp…` types
 they take and answer. A service with `graphql.allow_writes` on offers these mutations after the
 upgrade, wherever the HTTP API has the route. xref:howto/graphql.adoc#names[The names of the schema] lists them all.
 

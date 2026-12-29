@@ -7,7 +7,8 @@ _How do I read, change and follow aggregates over GraphQL?_
 
 The toolkit can serve a GraphQL endpoint for each tenant, beside the HTTP API. One request can read
 an aggregate (one stored document, such as a book with its parts) together with the aggregates it
-refers to, and what hangs on it: its moves, history, comments and more (<<around>>). With writes
+refers to, and what hangs on it: its moves, history, comments and more (<<around>>). It can also find
+aggregates of any class by a text (<<find>>). With writes
 switched on, it also changes aggregates, comments on them and assigns them, by mutations (GraphQL's
 operations that write, <<writes>>). A client can also follow the changes of a tenant (<<follow>>). Every read and write passes the same
 access check as the HTTP API. The endpoint is off until you switch it on.
@@ -163,8 +164,8 @@ A compact IRI is a prefix of your model's JSON-LD context, a colon and the rest.
 |Form |What you are answered |What you may send
 
 |Compact
-|The `id`, the references and the other IRIs of an aggregate, such as `workflow_status`, when a prefix
-covers them. Without such a prefix they are full.
+|The `id`, the references and the other IRIs of an aggregate, such as `workflow_status` and
+`assigned_to`, when a prefix covers them. Without such a prefix they are full.
 |The `id` of any field or mutation, `ids`, `held_by`, `not_held_by`, an IRI in a `where`, and a
 reference in `input` or `set`
 
@@ -175,7 +176,10 @@ principals, the `id` in `changed`
 and `assigned_to` of `rpAssign`
 |===
 
-So an aggregate can have two forms in one answer. Bring them to one form before you compare them.
+So an aggregate or a person can have two forms in one answer. Bring them to the full form before you
+compare them, or send them where only full IRIs are taken. The `@context` of the service's public
+document `GET /context.jsonld` gives the IRI of each prefix: put it in the place of the prefix and the
+colon. If the text before the colon is not a prefix there, the IRI is full already.
 
 [#names]
 === Names
@@ -210,6 +214,7 @@ takes; the repair is the same annotation. These names are taken already:
 `RpThreadPage`, `RpComment`, `RpPersonName`, `RpAnchor`, `RpGeneration` and `RpInvalidation`;
 * the types of the list of who can be assigned, where its field is there (<<assignable>>):
 `RpAssignablePage` and `RpAssignablePrincipal`;
+* the types of the lookup and the search (<<find>>): `RpLookupPage`, `RpSearchPage` and `RpLookupItem`;
 * the names of those query fields, such as `rpHistory`: a class `RpHistory` would give the same one;
 * the types made for a class `Book`, each where the schema needs it: `BookPage`, `BookWhere`,
 `BookPathWhere`, `BookCondition`, `BookPathCondition`, `BookOrder` and `BookInterface`;
@@ -265,7 +270,8 @@ A librarian of the library is answered:
 The actions are `read`, `modify`, `delete`, `administer` (change the grants of the tenant) and
 `annotate` (comment on the aggregate without changing it). They say what the access rules allow, not
 what this endpoint offers: `delete` is in the list also when `allow_deletes` is off, and `modify` when
-`allow_writes` is. The mutations in the schema tell you what the endpoint offers.
+`allow_writes` is. The mutations in the schema tell you what the endpoint offers. No action stands for
+assigning, taking or dropping: see <<assign-offer,when to offer them>>.
 
 An aggregate that selects either field, or both, counts once more towards `max_aggregates`
 (<<limits>>). For a caller who holds a role as an assignee, each such aggregate also costs one more
@@ -406,6 +412,63 @@ Both take the IRI of the collection, full or compact, and need `read` on it.
 * `deep: true` widens them to what the sub-collections hold too. Without `held_by` or `not_held_by` it
 is refused.
 
+[#find]
+=== Find aggregates of any class by a text
+
+A page lists one class. Two query fields look across all served classes, best match first:
+
+* `rpLookup` fills a picker. The person types a part of a label, or pastes an IRI, and picks one
+aggregate. The text is matched as one string.
+* `rpSearch` finds aggregates by words, which may sit anywhere in their text and in any order. It never
+matches an IRI.
+
+What each matches, and in which order the hits come, is as on the HTTP API
+(xref:howto/summaries-lookup-and-streams.adoc#lookup[lookup],
+xref:howto/summaries-lookup-and-streams.adoc#search[search]). For a list of one class with a `total` or
+an order by a slot, use its page with `q` and `q_in` (<<held>>).
+
+[source,graphql]
+----
+{ rpLookup(text: "dune", types: ["books"], limit: 10) { items { iri type label } } }
+----
+
+`types` takes the paths the HTTP API serves the classes under: `books`, not `Book`. Without it, every
+served class is looked in. An unknown path and an empty list are refused (400).
+
+A hit has these fields:
+
+* `iri`, the full IRI: send this one as the `id` of `book(id:)` or of a mutation;
+* `id`, only the last part of the IRI, as in the paths of the HTTP API. As the `id` of `book(id:)` it is
+answered with a 404 problem;
+* `type`, the name of the class in your model, and `rp_path`, the path it is served under;
+* `label`, a `RpJson`: a text, a language string or a list of them, and `null` when there is none;
+* `aggregate`, the aggregate itself, typed by the interface `RpAggregate`. Ask for a class's own fields
+in a fragment.
+
+[source,graphql]
+----
+{
+  rpSearch(text: "sequel dune", limit: 2) {
+    next_offset
+    items { iri label aggregate { version ... on Book { label } } }
+  }
+}
+----
+
+* For the next page, send the same arguments with `next_offset` as the `offset`. It is `null` on the
+last page. `rpLookup` has no further page: ask for a longer text or a higher `limit`.
+* Without `limit` you get up to 20 hits, not the 50 of the lists. The other limits are those of the HTTP
+API too, in the tables of its lookup and search (links above). Past one, the field is `null` with a
+400 problem.
+* `rpSearch` also takes `lang`, a language tag such as `en`: it then reads only the values in that
+language and those with no language.
+* A hit you may not read is left out, and nothing counts it: there is no `total` and no `hidden_count`.
+* The hits count 1 towards `max_aggregates` (<<limits>>), however many there are, and each `aggregate`
+you select counts 1 more. Past the budget the hit stays, but its `aggregate` is `null` with a 400
+problem at a path such as `["rpSearch", "items", 1, "aggregate"]`. Read it in a new request by its `iri`.
+* The fields of `aggregate` are at depth 4, the default `max_depth`. For the chapters or the author of a
+book you found, set it to 5 (<<switch-on>>), or read the book by its `iri`.
+
 [#around]
 == 5. Read what hangs on an aggregate
 
@@ -472,8 +535,10 @@ largest `Int`; the HTTP API goes further. There is no cursor.
 whole list that you may not read. `total` does not include them.
 * `rpComments` has no `hidden_count`, and a colleague may see fewer comments than you: a comment with a
 `comment_audience` is shown only to who holds one of its roles on the aggregate, and a reply to a
-hidden comment is hidden too (xref:howto/discussion.adoc[Discussion]).
-* Referrers, collections and members come in the order of their IRIs, all else with the oldest first.
+hidden comment is hidden too (xref:howto/discussion.adoc[Discussion]). Your own comments are no
+exception: one for roles you do not hold is hidden from you.
+* Referrers, collections and members come in the order of their IRIs, all else with the oldest first
+(<<newest,how to get the newest>>).
 * You need `read` on the aggregate, as on the HTTP API. A refused list is `null` with its problem, and
 the others are answered.
 * A list the aggregate's class does not have, such as the members of a book, is `null` with a 404
@@ -547,8 +612,10 @@ query($id: ID!) {
 * `authors` leaves out an author the identity provider does not name: show the IRI, or a label of your
 own.
 * `names_read` tells why a name is missing. With `true` the provider was asked, or there was nobody to
-name: whoever is left out has no name there. With `false` the names could not be read, as the provider
-is down or not wired, so ask again later. The page is answered in both cases.
+name: whoever is left out has no name there. With `false` the names could not be read. Either the
+provider is down, and a later request may have them, or the service has no provider that gives names,
+and none will come. The answer does not say which: if it stays `false`, ask the operator. The page is
+answered in all cases.
 * `audience_roles` are the roles a new comment may address, and `caller_roles` those you hold on this
 aggregate.
 
@@ -574,9 +641,11 @@ aggregate.
 one without a name; `caller` and `names_read` are as in <<comment-names>>.
 * It lists who may read the tenant by a grant on it. `rpAssign` still checks each person you add
 (<<assign>>).
-* The field is in the schema when a served class is under a workflow that can be assigned
-(xref:howto/workflow.adoc#assign-the-work[Assign the work]) and `assignees` is not declined. It needs no
-write setting.
+* The field is in the schema when a served class is under a workflow that can be assigned, which is one
+whose file says `assignable: true` (xref:howto/workflow.adoc#assign-the-work[Assign the work]), and
+`assignees` is not declined. It needs no write setting.
+* If the field is missing, ask the operator for these two. If it is there and `rpAssign` is not, ask for
+`allow_writes` (<<writes-on>>).
 
 [#around-history]
 === Read the history
@@ -618,17 +687,18 @@ query($id: ID!) {
 {"id": "BOOK_IRI"}
 ----
 
+[#newest]
 The oldest change comes first, and no argument turns the order. To show the latest one, ask for 200 as
 above and, while `next_offset` is not `null`, ask again from there: the last item you get is the latest
-change. The last move or assignment needs no walk, as `rpTransitions` and `rpAssignments` have a `total`: it is at
-`offset: total - 1`. For each change as it happens, follow the tenant (<<follow>>).
+change. The last move, assignment or comment needs no walk, as `rpTransitions`, `rpAssignments` and
+`rpComments` have a `total`: it is at `offset: total - 1`. For each change as it happens, follow the tenant (<<follow>>).
 
 [#around-cost]
 === What the lists cost
 
 Each counts towards `max_aggregates` (<<limits>>):
 
-* a list counts 1, `rpAssignable` too, and each `aggregate` you select in it 1 more;
+* a list counts 1, `rpAssignable`, `rpLookup` and `rpSearch` too, and each `aggregate` you select in it 1 more;
 * `rpMembers` counts 1 for the page and, once you select `items`, 1 for each member on it, even if
 you ask for its `id` alone.
 
@@ -641,8 +711,11 @@ ask with a smaller `limit` from the start.
 
 A list counts as 1 whatever the service reads to answer it. `rpMembers` with `deep: true` loads each
 nested collection you may read, and `rpCollections` loads every collection of the tenant that has a
-rule, as the HTTP API does for each call. `max_root_fields` bounds how many such fields one request
-asks, aliases included.
+rule, as the HTTP API does for each call. `rpLookup` and `rpSearch` have no text index: a lookup reads the
+labels and marked text of every aggregate in scope, and a search does so up to once for each word of its
+text. `types` narrows the scope. `max_root_fields` bounds how many such fields one request asks, aliases
+included. For a service with large tenants, lower it from its default of 10 (<<limits>>): it counts every
+root field, so leave as many as your largest query asks.
 
 [#writes]
 == 6. Change aggregates
@@ -700,7 +773,7 @@ with `allow_writes`:
 
 |`rpAssign` (<<assign>>)
 |`id: ID!`, `version: String!`, `assigned_to: [ID!]!`
-|A served class is under a workflow that can be assigned, and `assignees` is not declined
+|As `rpAssignable` (<<assignable>>)
 
 |`rpTake`, `rpDrop` (<<assign>>)
 |`id: ID!`
@@ -720,8 +793,8 @@ Send a mutation as you send a query: the text in `query`, the values in `variabl
 the examples, replace each name in capitals. `AUTHOR_IRI` and `BOOK_IRI` are the `id` of an earlier
 answer, and `CHAPTER_ID` that of one of the book's chapters. `BOOK_VERSION` is the latest `version`
 of the book you were answered, and `OLD_BOOK_VERSION` the one before it. The `version` is the HTTP
-API's `ETag` without its quotes. `COMMENT_IRI` is the `id` of a comment, and `PRINCIPAL_IRI` a
-`principal` of `rpAssignable` (<<assignable>>).
+API's `ETag` without its quotes. `COMMENT_IRI` is the `id` of a comment, `PRINCIPAL_IRI` a
+`principal` of `rpAssignable` (<<assignable>>), and `ASSIGNEE_IRI` a person the book is assigned to.
 
 [#create]
 === Create
@@ -903,8 +976,10 @@ sent again: a second one changes nothing and answers the aggregate.
 * *A create is not safe to send again*: it makes a second aggregate. Look for the first one before
 you retry (<<create-lost,the query for it>>), as with `POST` on the HTTP API.
 * *A comment is not safe to send again* either: look in `rpComments` for one with your `caller` as
-`creator` and the same `body_value`. If you addressed it to a role you do not hold, you cannot see it
-there.
+`creator` and the same `body_value`. If its audience has none of your roles, you cannot see it there,
+and no other list tells you whether it was stored: ask someone who holds one of those roles to look
+before you send it again. To avoid this, put in the audience a role that is in both `caller_roles` and
+`audience_roles` (<<comment-names>>).
 
 [#move]
 === Move to another state
@@ -977,7 +1052,7 @@ mutation($id: ID!, $comment: RpCommentRequest!) {
 API's body: `comment_audience`, `comment_references`, `replies_to`, `anchor` and `fields`
 (xref:howto/serve-collaboration-routes.adoc#comments[Post a comment]).
 * `comment_audience` names the roles that may see the comment, from `audience_roles`
-(<<comment-names>>). Left out, whoever may read the aggregate sees it. An unknown role is refused (422).
+(<<comment-names>>). Left out, whoever may read the aggregate sees it, but for a reply (below). An unknown role is refused (422).
 * `fields` holds the slots your own subclass of `Comment` adds, by name, such as `severity` here
 (xref:howto/extend-a-toolkit-class.adoc[Add your own slots to the toolkit's comment]). The answer has them
 in `fields` too.
@@ -997,17 +1072,58 @@ mutation($id: ID!, $comment: RpCommentRequest!) {
 {"id": "BOOK_IRI", "comment": {"body_value": "Checked.", "replies_to": "COMMENT_IRI"}}
 ----
 
-A reply has an audience of its own, and does not take over that of the comment it answers.
+A reply is shown only to those who see the comment it answers. With no `comment_audience` of its own,
+all of them see it; with one, only those who hold one of its roles.
 
 The answer is the comment as stored. When the service cannot read the thread after the write, or the
-audience leaves you out, it is the comment as you sent it, with `creator` and `created` as `null` and no
-error. It was stored: do not send it again. An answer too large or failed is in <<too-large>>.
+audience leaves you out, it is the comment as you sent it: `id` is filled in, `creator` and `created`
+are `null`, and there is no error. It was stored: do not send it again. An answer too large or failed is in <<too-large>>.
 
 [#assign]
 === Assign, take and drop
 
-`rpAssign` makes `assigned_to` the whole set of assignees, and an empty list clears it. It takes the
-`version` you read, and an old one is a conflict (409):
+First read who has the book, its `version` and what you may do:
+
+[source,graphql]
+----
+query($id: ID!) {
+  book(id: $id) { version assigned_to workflow_status allowed_actions held_roles }
+  rpComments(id: $id, limit: 1) { caller }
+}
+----
+
+.Variables
+[source,json]
+----
+{"id": "BOOK_IRI"}
+----
+
+[#assign-offer]
+No field says whether you may assign, take or drop. Work it out from this answer, with `assigned_to` in
+its full form (<<compact>>); it is `null` when nobody has the book. `caller` is your own IRI; `rpAssignable` has it too:
+
+[cols="1,4",options="header"]
+|===
+|Offer |When
+
+|Assign
+|`allowed_actions` has `modify`.
+
+|Take
+|`caller` is not in `assigned_to`, and either `allowed_actions` has `modify`, or one of your
+`held_roles` is in the `transition_roles` of a move whose `from_state` is the name of the current state
+(<<move>>).
+
+|Drop
+|`caller` is in `assigned_to`.
+|===
+
+The service decides when you send the mutation, and can still refuse it with a 403: show the refusal
+when it comes.
+
+`rpAssign` makes `assigned_to` the whole set of assignees: whoever you leave out is removed, and an
+empty list clears it. To add one person, send those you read and the new one. It takes the `version` you
+read, and an old one is a conflict (409):
 
 [source,graphql]
 ----
@@ -1019,10 +1135,11 @@ mutation($id: ID!, $version: String!, $people: [ID!]!) {
 .Variables
 [source,json]
 ----
-{"id": "BOOK_IRI", "version": "BOOK_VERSION", "people": ["PRINCIPAL_IRI"]}
+{"id": "BOOK_IRI", "version": "BOOK_VERSION", "people": ["ASSIGNEE_IRI", "PRINCIPAL_IRI"]}
 ----
 
-Each person is a full IRI, and must be able to read the aggregate, or the mutation is refused (422).
+Each person is a full IRI, and each one you add must be able to read the aggregate, or the mutation is
+refused (422).
 
 `rpTake` adds you to the assignees and `rpDrop` removes you. They take no `version`: the service reads
 the set and changes only your own place in it.
@@ -1315,8 +1432,8 @@ on the tenant, as a listing of the HTTP API does: for a caller granted only some
 
 A mutation asks what the same act asks on the HTTP API. A caller whose only right is on one aggregate
 reads it by `id`, and updates, moves, deletes, assigns or comments on it as far as that right and the
-workflow allow. For another aggregate, a page, `rpAssignable`, a create or a subscription, that caller
-gets the HTTP API's refusal.
+workflow allow. For another aggregate, a page, `rpAssignable`, `rpLookup`,
+`rpSearch`, a create or a subscription, that caller gets the HTTP API's refusal.
 
 [cols="3,2",options="header"]
 |===
@@ -1339,7 +1456,7 @@ name
 target, xref:architecture/access-control.adoc#check[the check]), asked by `id` or through a reference
 |The field is `null`, with a 403 problem
 
-|The same aggregate on a page
+|The same aggregate on a page, or found by a text (<<find>>)
 |Left out, before paging and counting
 
 |An aggregate the caller can see nothing of, as its rights are on other aggregates only
@@ -1511,7 +1628,8 @@ problem the HTTP API would answer, with its `status` (but for a mutation that wa
 |A list the aggregate's class does not have, such as the members of a book (<<around>>)
 |404
 
-|A page `limit` over 200, a condition or cursor the listing refuses, more than `max_aggregates` reads
+|A page `limit` over 200, a condition or cursor the listing refuses, an argument a lookup or
+search refuses (<<find>>), more than `max_aggregates` reads
 |400
 
 |A mutation the HTTP API would refuse, such as a stale `version` or a broken shape

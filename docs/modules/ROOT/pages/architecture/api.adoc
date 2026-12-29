@@ -603,7 +603,7 @@ start-up, and it compiles no SPARQL of its own: each aggregate is read, written 
 HTTP API does it, with the same access check. That includes the delete of a collection with its
 members, the change and delete of a file's document (the bytes stay on REST), the caller's rights
 on an aggregate, the lists that hang on one (its moves, assignments, history, referrers,
-collections, members and comments), the list of who can be assigned, and the mutations that comment,
+collections, members and comments), the list of who can be assigned, the lookup and the search, and the mutations that comment,
 assign, take and drop, which each make the call their HTTP route makes; a route family
 or file class that the consumer declined has no field
 (xref:howto/graphql.adoc#writes[Change aggregates]). A subscription follows the same activities as the
