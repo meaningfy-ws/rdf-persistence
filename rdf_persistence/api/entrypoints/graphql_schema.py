@@ -98,7 +98,7 @@ def build_schema(
             query[field] = GraphQLField(_page_type(page, types.of_class(cls)), args=listing)
         else:
             query[field] = GraphQLField(types.of_class(cls), args=by_iri)
-    mutation = mutation_type(kit, types)
+    mutation = mutation_type(kit, types, rest)
     schema = GraphQLSchema(
         query=GraphQLObjectType("Query", {**query, **around}),
         mutation=mutation,

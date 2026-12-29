@@ -23,6 +23,7 @@ from rdf_persistence.api.entrypoints.generated.settings.rp_api_settings import (
 )
 from rdf_persistence.api.entrypoints.graphql_around import FIELDS
 from rdf_persistence.api.entrypoints.graphql_mutations import mutation_type
+from rdf_persistence.api.entrypoints.graphql_rest_types import RestTypes
 from rdf_persistence.api.entrypoints.graphql_schema import build_schema
 from rdf_persistence.api.entrypoints.graphql_types import Types
 from rdf_persistence.api.entrypoints.route_checks import Declined
@@ -118,9 +119,9 @@ def test_what_the_consumer_declined_reaches_the_builders_of_fields(
 ) -> None:
     seen: list[Types] = []
 
-    def spy(kit: ServiceKit, types: Types) -> GraphQLObjectType | None:
+    def spy(kit: ServiceKit, types: Types, rest: RestTypes) -> GraphQLObjectType | None:
         seen.append(types)
-        return mutation_type(kit, types)
+        return mutation_type(kit, types, rest)
 
     monkeypatch.setattr(graphql_schema, "mutation_type", spy)  # X2
     build_schema(kit, **given)
