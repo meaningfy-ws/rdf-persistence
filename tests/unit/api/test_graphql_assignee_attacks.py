@@ -379,7 +379,15 @@ async def test_past_a_limit_each_stored_one_is_answered_as_applied_and_no_refuse
         others = [e for e in answer["errors"] if e["path"][0] not in named]
         assert problems({"errors": others}) == refused, "the refusals"
         assert answer["data"]["late"] is None, "it is not stored"
-        for key in ("said", "took", "left"):
+        for key in ("took", "left"):
             assert answer["data"][key]["id"], f"stored, so not null: {key}"
-        assert (await by_rest(scene, "comments")).json()["total"] == 1, "the comment"
+        thread = (await by_rest(scene, "comments")).json()
+        assert thread["total"] == 1, "the comment"
+        stored = thread["comments"][0]["id"]
+        if "said" in cut:  # a cut comment is null: its error alone names it
+            assert answer["data"]["said"] is None, "nothing of the cut comment"
+            (error,) = [e for e in answer["errors"] if e["path"][0] == "said"]
+            assert error["extensions"] == {"applied": {"id": stored}}, "applied, with its id"
+        else:
+            assert answer["data"]["said"] == {"id": stored, "body_value": text}, "the comment"
         assert await assigned(scene) == [[principal_of(ADA)], None], "the take and the drop"

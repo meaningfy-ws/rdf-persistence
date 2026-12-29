@@ -63,6 +63,8 @@ async def test_a_page_says_whether_the_names_were_read(
         assert answer["names_read"] is read, "whether a missing name means anything"
         named = [p for p in answer.get("principals", answer.get("authors")) if "display_name" in p]
         assert named == [], "the premise: no one on the page is named"
+        if offset:  # past the last page: nobody to name
+            assert port.sent("display_names") == [], "the port is not called"
 
 
 @PAGES
