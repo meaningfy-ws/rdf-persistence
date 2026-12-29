@@ -23,6 +23,7 @@ from graphql import (
 
 from rdf_persistence.access.adapters.generated.callers.rp_access_callers import VerifiedCaller
 from rdf_persistence.api.entrypoints.generated.rp_api_entrypoints import (
+    AssignablePage,
     AssignmentPage,
     CollectionPage,
     CollectionRef,
@@ -38,6 +39,7 @@ from rdf_persistence.api.entrypoints.graphql_subscription import activity_value
 from rdf_persistence.api.entrypoints.graphql_types import Types
 from rdf_persistence.api.entrypoints.graphql_where import pairs_of
 from rdf_persistence.api.entrypoints.kit import ServiceKit
+from rdf_persistence.api.entrypoints.openapi_components import has_assignable_workflow
 from rdf_persistence.api.entrypoints.route_checks import (
     ASSIGNEES,
     follows_workflow,
@@ -47,6 +49,7 @@ from rdf_persistence.api.entrypoints.route_checks import (
 )
 from rdf_persistence.api.entrypoints.route_doc_constants import DEEP, WITH, WITH_LABEL
 from rdf_persistence.api.entrypoints.surface_around import (
+    assignable_in,
     assignments_of,
     collections_of,
     history_of,
@@ -68,12 +71,9 @@ Read = Callable[[ServiceKit, VerifiedCaller, str, dict[str, Any]], Awaitable[RpM
 # How a field is built for a service; ``None`` when REST does not mount its route there.
 Row = Callable[[ServiceKit, Types, RestTypes], GraphQLField | None]
 
+_PAGE = {LIMIT: GraphQLArgument(GraphQLInt), OFFSET: GraphQLArgument(GraphQLInt)}
 # The arguments of a page of what hangs on one aggregate.
-_PAGE_OF_ONE = {
-    ID: GraphQLArgument(GraphQLNonNull(GraphQLID)),
-    LIMIT: GraphQLArgument(GraphQLInt),
-    OFFSET: GraphQLArgument(GraphQLInt),
-}
+_PAGE_OF_ONE = {ID: GraphQLArgument(GraphQLNonNull(GraphQLID)), **_PAGE}
 _LABELLED = "with_label"  # REST's ``with=label``
 
 
@@ -178,6 +178,19 @@ def _comments(kit: ServiceKit, types: Types, rest: RestTypes) -> GraphQLField | 
     return page_field(rest, ThreadPage, read, _PAGE_OF_ONE)
 
 
+def _assignable(kit: ServiceKit, types: Types, rest: RestTypes) -> GraphQLField | None:
+    """``rpAssignable``: who can be assigned in the tenant, when a served class has an assignable workflow and the family is not declined."""
+    if ASSIGNEES in types.declined.families or not has_assignable_workflow(kit):
+        return None
+
+    async def read(
+        kit: ServiceKit, caller: VerifiedCaller, tenant: str, args: dict[str, Any]
+    ) -> AssignablePage:
+        return await assignable_in(kit, caller, tenant, _paging(args))
+
+    return page_field(rest, AssignablePage, read, _PAGE)
+
+
 # Each toolkit field by its name.
 FIELDS: Mapping[str, Row] = {
     "rpTransitions": _transitions,
@@ -187,6 +200,7 @@ FIELDS: Mapping[str, Row] = {
     "rpCollections": _collections,
     "rpMembers": _members,
     "rpComments": _comments,
+    "rpAssignable": _assignable,
 }
 
 
