@@ -45,6 +45,9 @@ What each version asks of you beyond regenerating is in the upgrade notes,
   names** (`graphql-rest-coverage`). Its create was refused before.
 - **A part with nothing a client can send no longer stops the GraphQL schema**
   (`graphql-rest-coverage`): its slot is left out of the inputs.
+- **An assignee sees the comments addressed to a role it holds only as an assignee**
+  (`graphql-rest-coverage`), on the aggregates assigned to it and on no other, over the HTTP API and
+  GraphQL: in the thread, when it replies, and among the referrers, whose hidden count drops by them.
 
 ## [0.43.0] - 2026-12-28
 
