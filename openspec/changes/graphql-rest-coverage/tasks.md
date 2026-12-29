@@ -577,7 +577,7 @@ keeps the stages not yet built open to a client named later (OQ-3).
   - Reuses: `Parity.both`, `tests/parity_writes.py`.
   - Done when: every row passes in memory; the lead runs them on the container at the close; a
     counterexample is a fix task.
-- [ ] 3.8 **Pages of stage 3** · D-13 · small 0
+- [x] 3.8 **Pages of stage 3** · D-13 · small 0
   - Files: `D/howto/graphql.adoc`, `D/architecture/api.adoc`.
   - Steps: the four mutations, the switch they come with, the form of an applied answer.
   - Reuses: the pages as they are; `U/test_graphql_page.py:76,136`, which runs every query of
