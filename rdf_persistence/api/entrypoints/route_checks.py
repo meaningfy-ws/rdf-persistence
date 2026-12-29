@@ -72,6 +72,12 @@ def follows_workflow(kit: ServiceKit, cls: ClassDefinition) -> bool:
     return kit.workflows.for_class(cls.name) is not None
 
 
+def has_assignees(kit: ServiceKit, cls: ClassDefinition) -> bool:
+    """Whether ``cls`` follows an assignable workflow: REST then mounts the put, take and drop of its assignees."""
+    workflow = kit.workflows.for_class(cls.name)
+    return workflow is not None and bool(workflow.assignable)
+
+
 def is_collection(kit: ServiceKit, cls: ClassDefinition) -> bool:
     """Whether ``cls`` is a collection: REST then mounts its members."""
     return cls.name in collection_classes(kit.view).values()

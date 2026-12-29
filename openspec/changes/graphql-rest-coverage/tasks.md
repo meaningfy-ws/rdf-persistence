@@ -517,7 +517,7 @@ keeps the stages not yet built open to a client named later (OQ-3).
   - Keep: `E/graphql_collaboration.py` imports nothing from `E/graphql_mutations.py`; the mutation
     module takes its fields from it (no import cycle).
   - Done when: those pass.
-- [ ] 3.4 **Assign over GraphQL** · D-13 · INV-3 · small 40 · after 3.3
+- [x] 3.4 **Assign over GraphQL** · D-13 · INV-3 · small 40 · after 3.3
   - Files: `E/surface_collaboration.py`, `E/graphql_collaboration.py`.
   - Steps: unit tests in `U/test_graphql_collaboration.py`: `rpAssign` sets the assignees and
     answers the book with its new version; an old version is REST's conflict and stores nothing; a
@@ -528,7 +528,7 @@ keeps the stages not yet built open to a client named later (OQ-3).
   - Reuses: `Collaboration.assign`; `AppliedUnread` of the fixed `move_aggregate` (1.6);
     `stored_for`.
   - Done when: those pass.
-- [ ] 3.5 **Take and drop over GraphQL** · D-13 · INV-3 · small 30 · after 3.4
+- [x] 3.5 **Take and drop over GraphQL** · D-13 · INV-3 · small 30 · after 3.4
   - Files: `E/surface_collaboration.py`, `E/graphql_collaboration.py`.
   - Steps: unit tests in `U/test_graphql_collaboration.py`: `rpTake` adds the caller and `rpDrop`
     removes it, each with the assignment record REST leaves; neither takes a version; an aggregate

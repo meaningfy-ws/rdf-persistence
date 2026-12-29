@@ -16,6 +16,7 @@ from rdf_persistence.testkit import FakeStore
 from tests.scene import Scene, commenting_rules, grant_role
 from tests.toy_mcp import tenant_of
 from tests.toy_service import ADA, ToyService, assert_problem, principal_of
+from tests.unit.api.transition_scene import assign, unread_after_write
 
 HELLO = CommentRequest(body_value="Check the dates")
 
@@ -144,3 +145,29 @@ async def test_rest_loads_the_caller_s_access_once(scene: Scene, by_target: bool
     assert answer.status_code == 201, answer.text
     loads = [q for q in store.sent("query")[before:] if record in q]
     assert len(loads) == 1, "the shared call takes the access of the route's dependency"
+
+
+async def assignees_by_rest(scene: Scene, verb: str, who: str = ADA, etag: str = "") -> Any:
+    """The scene's book assigned to rita by ``PUT``, or taken (``POST``) or dropped (``DELETE``) by ``who``."""
+    if verb == "PUT":
+        return await assign(scene, who, [principal_of("rita")], etag or scene.book_etag)
+    return await scene.http.request(
+        verb, f"{scene.book}/assignees/self", headers=scene.headers(who)
+    )
+
+
+@pytest.mark.spec(
+    "rp-service-api",
+    "The router serves the assignees of an aggregate under an assignable workflow",
+)
+@pytest.mark.parametrize("verb", ["PUT", "POST", "DELETE"])
+async def test_rest_answers_the_read_s_error_for_a_stored_change_of_assignees(
+    scene: Scene, verb: str
+) -> None:
+    if verb == "DELETE":
+        assert (await assignees_by_rest(scene, "POST")).status_code == 200, "ada has it to drop"
+    async with unread_after_write(scene, StoreUnavailable("down")):
+        assert_problem(await assignees_by_rest(scene, verb), 503, "unavailable")
+    now = (await scene.http.get(scene.book, headers=scene.headers(ADA))).json()
+    left = {"PUT": [principal_of("rita")], "POST": [principal_of(ADA)], "DELETE": []}[verb]
+    assert now.get("assigned_to", []) == left, "the change is stored"

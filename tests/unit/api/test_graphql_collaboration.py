@@ -1,5 +1,6 @@
 """The collaboration writes over GraphQL: a comment is stored and answered as REST's (graphql-rest-coverage D-13)."""
 
+from pathlib import Path
 from typing import Any, cast
 
 import pytest
@@ -7,15 +8,36 @@ import pytest
 from rdf_persistence.api import ServiceKit
 from rdf_persistence.api.entrypoints.graphql_schema import build_schema
 from rdf_persistence.api.entrypoints.route_checks import NOTHING_DECLINED, Declined
+from rdf_persistence.core.domain.exceptions import NotFound
 from rdf_persistence.iris.services.generated.rp_iris_services import IriPolicy
 from tests.parity_runner import bare
-from tests.scene import Scene
-from tests.toy_service import ADA, RITA, ToyService
+from tests.scene import Scene, ban_reading
+from tests.toy import REVIEW_WORKFLOW
+from tests.toy_service import ADA, RITA, ToyService, principal_of
 from tests.unit.api.graphql_around_lists import by_rest, list_query
 from tests.unit.api.graphql_kit import named_kit
-from tests.unit.api.graphql_writes import library, post, problems, same_problem, settings
+from tests.unit.api.graphql_writes import (
+    library,
+    made,
+    post,
+    problems,
+    rest,
+    same_problem,
+    settings,
+    version_of,
+)
+from tests.unit.api.test_graphql_applied import applied_of
 from tests.unit.api.test_graphql_around import every_key
-from tests.unit.api.test_surface_collaboration import UnreadStore
+from tests.unit.api.test_surface_collaboration import UnreadStore, assignees_by_rest
+from tests.unit.api.transition_scene import (
+    ISSUE,
+    ISSUE_WORKFLOW,
+    MAGAZINE_TAG,
+    REVIEW_FOR_REVIEWERS,
+    library_with,
+    unread_after_write,
+    written,
+)
 
 WRITES = "GraphQL writes comments and assignments"
 pytestmark = pytest.mark.spec("rp-graphql-surface", WRITES)
@@ -25,6 +47,9 @@ APPLIED = pytest.mark.spec(
     "An applied mutation is answered as applied",
     "an applied mutation whose answer fails",
 )
+TAKEN = pytest.mark.spec("rp-graphql-surface", WRITES, "take and drop")
+# the tenants live below a prefix of the model's context, so a document's own id is compact
+BELOW_A_PREFIX = IriPolicy(tenant_template="https://w3id.org/linkml/{tenant_id}")
 HELLO = {"body_value": "see p. 3"}
 # the keys of a comment that differ between two posts of one body
 OWN = {"id", "created", "modified"}
@@ -93,9 +118,7 @@ async def test_a_comment_for_a_role_is_hidden_from_another() -> None:
 
 
 async def test_the_id_a_book_answers_with_takes_a_comment() -> None:
-    # the tenants live below a prefix of the model's context, so a document's own id is compact
-    below_a_prefix = IriPolicy(tenant_template="https://w3id.org/linkml/{tenant_id}")
-    async with library(toy_args={"iri_policy": below_a_prefix}) as scene:
+    async with library(toy_args={"iri_policy": BELOW_A_PREFIX}) as scene:
         found = await post(scene, "query($id: ID!) { book(id: $id) { id } }", id=scene.book_iri)
         compact = found["data"]["book"]["id"]
         assert compact.startswith("linkml:"), f"the premise: a compact id, {compact}"
@@ -204,3 +227,159 @@ def test_the_comment_is_offered_where_rest_mounts_it_and_writes_are_on() -> None
         assert ("rpComment" in mutation.fields) is offered, case
     read_only = ToyService(toolkit=settings(writes=False, deletes=False)).kit
     assert build_schema(read_only).mutation_type is None, "both switches off: no Mutation"
+
+
+# -- assign (3.4), take and drop (3.5) --
+
+ASSIGN, TAKE, DROP = "rpAssign", "rpTake", "rpDrop"
+VERBS = {ASSIGN: "PUT", TAKE: "POST", DROP: "DELETE"}  # REST's, of the same act
+EACH = pytest.mark.parametrize("field", list(VERBS))
+CHANGED = "{ __typename id version ... on Book { assigned_to } }"
+
+
+async def change(
+    scene: Scene, field: str, who: str = ADA, on: str = "", version: str = ""
+) -> dict[str, Any]:
+    """The scene's book, or the aggregate ``on``, assigned to rita, or taken or dropped by ``who``."""
+    iri, headers = on or scene.book_iri, scene.headers(who)
+    if field != ASSIGN:
+        query = f"mutation($id: ID!) {{ {field}(id: $id) {CHANGED} }}"
+        return await post(scene, query, headers=headers, id=iri)
+    query = (
+        "mutation($id: ID!, $version: String!, $to: [ID!]!)"
+        f" {{ rpAssign(id: $id, version: $version, assigned_to: $to) {CHANGED} }}"
+    )
+    held, to = version or scene.book_etag.strip('"'), [principal_of(RITA)]
+    return await post(scene, query, headers=headers, id=iri, version=held, to=to)
+
+
+async def left_on_the_book(scene: Scene) -> tuple[list[str], list[dict[str, Any]]]:
+    """The assignees of the scene's book, and what each record of their changes says."""
+    book = (await rest(scene, "books", scene.book_iri)).json()
+    records = (await by_rest(scene, "assignments")).json()["assignments"]
+    said = ("assigned_principals", "released_principals", "was_associated_with")
+    return book.get("assigned_to", []), [{key: r.get(key) for key in said} for r in records]
+
+
+@pytest.mark.parametrize(
+    ("fields", "assignees"),
+    [
+        pytest.param([ASSIGN], [principal_of(RITA)], id="assign"),
+        pytest.param([TAKE], [principal_of(ADA)], id="take", marks=TAKEN),
+        pytest.param([TAKE, DROP], [], id="take-then-drop", marks=TAKEN),
+    ],
+)
+async def test_a_change_of_assignees_is_stored_and_answered_as_rest_s(
+    fields: list[str], assignees: list[str]
+) -> None:
+    async with library() as scene:
+        for field in fields:
+            assert (await assignees_by_rest(scene, VERBS[field])).status_code == 200, "the premise"
+        by_http = await left_on_the_book(scene)
+    async with library(toy_args={"iri_policy": BELOW_A_PREFIX}) as scene:
+        found = await post(scene, "query($id: ID!) { book(id: $id) { id } }", id=scene.book_iri)
+        compact = found["data"]["book"]["id"]
+        for field in fields:
+            answer = await change(scene, field, on=compact)
+        version = await version_of(scene, "books", scene.book_iri)
+        assert version != scene.book_etag.strip('"'), "the version moved"
+        book = {"__typename": "Book", "id": compact, "version": version}
+        changed = answer["data"][fields[-1]]
+        assert "errors" not in answer, answer
+        assert {**changed, "assigned_to": changed["assigned_to"] or []} == {
+            **book,
+            "assigned_to": assignees,
+        }, "the book as it then stands"
+        assert await left_on_the_book(scene) == by_http, "the assignees and records REST leaves"
+
+
+@pytest.mark.spec("rp-graphql-surface", WRITES, "an assignment on an old version")
+async def test_an_assignment_on_an_old_version_is_rest_s_conflict() -> None:
+    async with library() as scene:
+        assert (await change(scene, TAKE))["data"][TAKE], "the premise: the book moved on"
+        before = await left_on_the_book(scene)
+        answer = await change(scene, ASSIGN)
+        assert answer["data"] == {ASSIGN: None}, "the field is null"
+        assert problems(answer) == [([ASSIGN], "conflict")], "the refusal is on the field"
+        same_problem(answer, await assignees_by_rest(scene, "PUT"))
+        assert await left_on_the_book(scene) == before, "nothing is stored"
+
+
+@pytest.mark.parametrize(
+    ("field", "who", "slug"),
+    [
+        # a reader has no role on an edge that leaves the draft, so may not even take it
+        pytest.param(ASSIGN, RITA, "forbidden", id="may-not-assign"),
+        pytest.param(TAKE, RITA, "forbidden", id="may-not-take"),
+        *(pytest.param(f, ADA, "forbidden", id=f"{f}-may-not-read") for f in VERBS),
+    ],
+)
+async def test_a_refused_change_of_assignees_is_rest_s_problem_and_stores_nothing(
+    field: str, who: str, slug: str
+) -> None:
+    async with library() as scene:
+        if who == ADA:
+            await ban_reading(scene, scene.book_iri)
+        async with scene.service.kit.relay.paused():  # its marks are updates too
+            before = len(scene.service.store.sent("update"))
+            answer = await change(scene, field, who)
+            assert len(scene.service.store.sent("update")) == before, "nothing is stored"
+        assert answer["data"] == {field: None}, "the field is null"
+        assert problems(answer) == [([field], slug)], "the refusal is on the field"
+        same_problem(answer, await assignees_by_rest(scene, VERBS[field], who))
+
+
+@EACH
+async def test_an_aggregate_whose_workflow_is_not_assignable_is_not_found(
+    field: str, tmp_path: Path
+) -> None:
+    schema = library_with(tmp_path, (MAGAZINE_TAG, f"{MAGAZINE_TAG}      workflow: issue\n"))
+    issue = written(tmp_path, "issue.workflow.yaml", ISSUE_WORKFLOW)
+    toy_args = {"schema": schema, "workflows": [REVIEW_WORKFLOW, issue]}
+    async with library(toy_args=toy_args) as scene:
+        iri = await made(scene, "magazines", ISSUE)
+        version = await version_of(scene, "magazines", iri)
+        async with scene.service.kit.relay.paused():
+            before = len(scene.service.store.sent("update"))
+            answer = await change(scene, field, on=iri, version=version)
+            assert len(scene.service.store.sent("update")) == before, "nothing is stored"
+        assert answer["data"] == {field: None}, "the field is null"
+        assert problems(answer) == [([field], "not-found")], "REST has no such address"
+
+
+@APPLIED
+@EACH
+async def test_a_stored_change_of_assignees_whose_read_fails_is_answered_as_applied(
+    field: str,
+) -> None:
+    async with library() as scene:
+        if field == DROP:
+            assert (await change(scene, TAKE))["data"][TAKE], "the premise: ada has it to drop"
+        before = await version_of(scene, "books", scene.book_iri)
+        async with unread_after_write(scene, NotFound("secret")):
+            answer = await change(scene, field)
+        version = await version_of(scene, "books", scene.book_iri)
+        assert version != before, "the change is stored"
+        left = {"id": scene.book_iri, "version": version}
+        assert answer["data"][field] == {"__typename": "Book", **left, "assigned_to": None}
+        assert applied_of(answer, field) == left, "applied, at the version the change returned"
+
+
+@pytest.mark.spec("rp-graphql-surface", WRITES, "a deployment that does not write")
+@EACH
+def test_the_changes_of_assignees_are_offered_where_rest_mounts_them_and_writes_are_on(
+    field: str, tmp_path: Path
+) -> None:
+    unassigned = Declined(frozenset({"assignees"}), frozenset())
+    writing = ToyService(toolkit=settings()).kit
+    review = written(tmp_path, "review.workflow.yaml", REVIEW_FOR_REVIEWERS)
+    fixed = ToyService(toolkit=settings(), workflows=[review]).kit
+    for case, kit, without, offered in (
+        ("writes on", writing, NOTHING_DECLINED, True),
+        ("deletes only", ToyService(toolkit=settings(writes=False)).kit, NOTHING_DECLINED, False),
+        ("no assignable workflow", fixed, NOTHING_DECLINED, False),
+        ("declined", writing, unassigned, False),
+    ):
+        mutation = build_schema(kit, declined=without).mutation_type
+        assert mutation is not None, f"the premise: another mutation is there, {case}"
+        assert (field in mutation.fields) is offered, case
