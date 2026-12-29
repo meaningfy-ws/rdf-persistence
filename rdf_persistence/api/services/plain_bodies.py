@@ -1,8 +1,8 @@
 """The plain bodies of Documents: JSON read, typed by the schema, and expanded to triples (split-the-api-kit D-1).
 
 ``PlainBodies`` turns the bytes of a body into a JSON object within the bound, types a plain JSON
-body by the schema so the generated context reads it, and types the double values of a JSON-LD
-body. It sits above ``DocumentClasses`` and ``DocumentScope`` and below ``Documents``.
+body by the schema so the generated context reads it, and types the double and large integer
+values of a JSON-LD body. It sits above ``DocumentClasses`` and ``DocumentScope`` and below ``Documents``.
 """
 
 import json

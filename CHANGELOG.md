@@ -116,7 +116,8 @@ What each version asks of you beyond regenerating is in the upgrade notes,
   health check of Postgres asks over TCP, so it does not pass during the first start's set-up.
 - **A whole number of 10^21 or more, or of -10^21 or less, is accepted in an integer field** (#1285),
   as a bare number in plain JSON and in JSON-LD, so a body read from the service can be sent back. It
-  was refused as not an integer.
+  was refused as not an integer. In JSON-LD this holds for a field written under its own name, not
+  under a full or compact IRI.
 - **The error that ends a GraphQL subscription names the field as the client did** (#1285): its `path`
   holds the client's alias. It held the name of the field.
 - **An `id` of `null`, or one that is not text, is refused with a detail that says what to send**

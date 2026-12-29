@@ -1,6 +1,6 @@
-"""The double values and the class of a part, below the plain bodies (split-the-api-kit D-1's fallback).
+"""The double and large integer values and the class of a part, below the plain bodies (split-the-api-kit D-1's fallback).
 
-``DoubleValues`` types the values of the ``xsd:double`` slots of a JSON-LD body, and names the class
+``DoubleValues`` types the double and large integer values of a JSON-LD body, and names the class
 a node or a part of a body is. ``_type_of`` and ``_part_class`` live here, not in ``plain_bodies``,
 because walking the parts of a JSON-LD body needs them and the chain of ``document-parts`` runs one
 way (D-4).
@@ -71,10 +71,11 @@ class DoubleValues:
         return None
 
     def _double_values(self, node: Any, class_name: str) -> Any:
-        """``node``, a JSON-LD body of class ``class_name``, with the values of its double slots typed (PD-9).
+        """``node``, a JSON-LD body of class ``class_name``, with its double and large integer values typed (PD-9).
 
         Per class, as a plain JSON body is: a key is looked up in the slots of the node's class, and an
         owned part is walked as its own class. ``@context`` and any key that is no slot stay as written.
+        Known limit, for both: a slot is found by its name, whatever the body's own ``@context`` says.
         """
         if isinstance(node, list):
             return [self._double_values(item, class_name) for item in node]
