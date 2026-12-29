@@ -1,0 +1,4 @@
+schema: meaningfy
+created: 2026-12-29
+# shaped only: the planning phase writes the spec deltas and removes this line
+skip_specs: true
