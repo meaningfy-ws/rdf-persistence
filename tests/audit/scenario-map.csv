@@ -231,13 +231,18 @@ tests/feature/test_graphql_parity.py::test_a_value_that_tries_an_injection,scena
 tests/feature/test_graphql_parity.py::test_the_address_of_a_files_content,scenario,rp-graphql-surface,GraphQL serves a file's document,the address needs the caller's own right,high,marker
 tests/feature/test_graphql_parity.py::test_the_same_changes_followed,scenario,rp-graphql-surface,A client follows a tenant's changes over GraphQL,a change arrives with its aggregate,high,marker
 tests/feature/test_graphql_parity.py::test_the_same_changes_followed,scenario,rp-graphql-surface,A client follows a tenant's changes over GraphQL,the same changes as the event stream,high,marker
+tests/feature/test_graphql_parity.py::test_the_same_lists_around_one_aggregate,scenario,rp-graphql-surface,GraphQL reads what hangs on an aggregate,a comment for another role,high,marker
+tests/feature/test_graphql_parity.py::test_the_same_lists_around_one_aggregate,scenario,rp-graphql-surface,GraphQL reads what hangs on an aggregate,"the members of a shelf, typed",high,marker
+tests/feature/test_graphql_parity.py::test_the_same_lists_around_one_aggregate,scenario,rp-graphql-surface,GraphQL reads what hangs on an aggregate,the same lists as the HTTP API,high,marker
 tests/feature/test_graphql_parity.py::test_the_same_order_for_each_sort,scenario,rp-graphql-surface,A GraphQL endpoint serves the schema's aggregates,a page with filters,high,marker
 tests/feature/test_graphql_parity.py::test_the_same_reads,scenario,rp-graphql-surface,A GraphQL endpoint serves the schema's aggregates,a page with filters,high,marker
 tests/feature/test_graphql_parity.py::test_the_same_reads,scenario,rp-graphql-surface,A parent class is served with each item's own fields,a page of mixed classes,high,marker
 tests/feature/test_graphql_parity.py::test_the_same_reads,scenario,rp-graphql-surface,GraphQL reads pass the same access check as the HTTP API,the same books as the HTTP API,high,marker
+tests/feature/test_graphql_parity.py::test_the_same_reads_by_a_number,scenario,rp-graphql-surface,A GraphQL endpoint serves the schema's aggregates,a page with filters,high,marker
 tests/feature/test_graphql_parity.py::test_the_same_refusals_of_those_writes,scenario,rp-graphql-surface,A refused mutation carries the HTTP API's problem,a refusal is the HTTP API's refusal,high,marker
 tests/feature/test_graphql_parity.py::test_the_same_refusals_of_those_writes,scenario,rp-graphql-surface,GraphQL deletes a collection with its members,a member the caller may not delete,high,marker
 tests/feature/test_graphql_parity.py::test_the_same_refused_follow,scenario,rp-graphql-surface,GraphQL writes aggregates as the HTTP API does,a caller with a right on one book only,high,marker
+tests/feature/test_graphql_parity.py::test_the_same_refused_lists,scenario,rp-graphql-surface,GraphQL reads what hangs on an aggregate,a caller without the right,high,marker
 tests/feature/test_graphql_parity.py::test_the_same_refused_reads,scenario,rp-graphql-surface,A GraphQL endpoint serves the schema's aggregates,a condition the listing refuses,high,marker
 tests/feature/test_graphql_parity.py::test_the_same_refused_reads,scenario,rp-graphql-surface,GraphQL reads pass the same access check as the HTTP API,a prohibited book,high,marker
 tests/feature/test_graphql_parity.py::test_the_same_refused_writes,scenario,rp-graphql-surface,A refused mutation carries the HTTP API's problem,a refusal is the HTTP API's refusal,high,marker
@@ -1937,13 +1942,18 @@ tests/integration/api/test_graphql_parity_fuseki.py::test_a_value_that_tries_an_
 tests/integration/api/test_graphql_parity_fuseki.py::test_the_address_of_a_files_content,scenario,rp-graphql-surface,GraphQL serves a file's document,the address needs the caller's own right,high,marker
 tests/integration/api/test_graphql_parity_fuseki.py::test_the_same_changes_followed,scenario,rp-graphql-surface,A client follows a tenant's changes over GraphQL,a change arrives with its aggregate,high,marker
 tests/integration/api/test_graphql_parity_fuseki.py::test_the_same_changes_followed,scenario,rp-graphql-surface,A client follows a tenant's changes over GraphQL,the same changes as the event stream,high,marker
+tests/integration/api/test_graphql_parity_fuseki.py::test_the_same_lists_around_one_aggregate,scenario,rp-graphql-surface,GraphQL reads what hangs on an aggregate,a comment for another role,high,marker
+tests/integration/api/test_graphql_parity_fuseki.py::test_the_same_lists_around_one_aggregate,scenario,rp-graphql-surface,GraphQL reads what hangs on an aggregate,"the members of a shelf, typed",high,marker
+tests/integration/api/test_graphql_parity_fuseki.py::test_the_same_lists_around_one_aggregate,scenario,rp-graphql-surface,GraphQL reads what hangs on an aggregate,the same lists as the HTTP API,high,marker
 tests/integration/api/test_graphql_parity_fuseki.py::test_the_same_order_for_each_sort,scenario,rp-graphql-surface,A GraphQL endpoint serves the schema's aggregates,a page with filters,high,marker
 tests/integration/api/test_graphql_parity_fuseki.py::test_the_same_reads,scenario,rp-graphql-surface,A GraphQL endpoint serves the schema's aggregates,a page with filters,high,marker
 tests/integration/api/test_graphql_parity_fuseki.py::test_the_same_reads,scenario,rp-graphql-surface,A parent class is served with each item's own fields,a page of mixed classes,high,marker
 tests/integration/api/test_graphql_parity_fuseki.py::test_the_same_reads,scenario,rp-graphql-surface,GraphQL reads pass the same access check as the HTTP API,the same books as the HTTP API,high,marker
+tests/integration/api/test_graphql_parity_fuseki.py::test_the_same_reads_by_a_number,scenario,rp-graphql-surface,A GraphQL endpoint serves the schema's aggregates,a page with filters,high,marker
 tests/integration/api/test_graphql_parity_fuseki.py::test_the_same_refusals_of_those_writes,scenario,rp-graphql-surface,A refused mutation carries the HTTP API's problem,a refusal is the HTTP API's refusal,high,marker
 tests/integration/api/test_graphql_parity_fuseki.py::test_the_same_refusals_of_those_writes,scenario,rp-graphql-surface,GraphQL deletes a collection with its members,a member the caller may not delete,high,marker
 tests/integration/api/test_graphql_parity_fuseki.py::test_the_same_refused_follow,scenario,rp-graphql-surface,GraphQL writes aggregates as the HTTP API does,a caller with a right on one book only,high,marker
+tests/integration/api/test_graphql_parity_fuseki.py::test_the_same_refused_lists,scenario,rp-graphql-surface,GraphQL reads what hangs on an aggregate,a caller without the right,high,marker
 tests/integration/api/test_graphql_parity_fuseki.py::test_the_same_refused_reads,scenario,rp-graphql-surface,A GraphQL endpoint serves the schema's aggregates,a condition the listing refuses,high,marker
 tests/integration/api/test_graphql_parity_fuseki.py::test_the_same_refused_reads,scenario,rp-graphql-surface,GraphQL reads pass the same access check as the HTTP API,a prohibited book,high,marker
 tests/integration/api/test_graphql_parity_fuseki.py::test_the_same_refused_writes,scenario,rp-graphql-surface,A refused mutation carries the HTTP API's problem,a refusal is the HTTP API's refusal,high,marker
@@ -3251,7 +3261,7 @@ tests/unit/api/test_graphql_around.py::test_a_list_field_is_there_when_rest_moun
 tests/unit/api/test_graphql_around.py::test_a_member_past_the_budget_is_refused_and_not_read,scenario,rp-graphql-surface,GraphQL reads what hangs on an aggregate,ten lists in one request,high,marker
 tests/unit/api/test_graphql_around.py::test_a_protected_slot_of_a_member_is_hidden_as_on_rest,scenario,rp-graphql-surface,GraphQL reads what hangs on an aggregate,"the members of a shelf, typed",high,marker
 tests/unit/api/test_graphql_around.py::test_a_referrer_has_its_label_when_it_is_asked_for,scenario,rp-graphql-surface,GraphQL reads what hangs on an aggregate,the same lists as the HTTP API,high,marker
-tests/unit/api/test_graphql_around.py::test_a_referrer_of_no_served_class_has_no_aggregate_and_costs_nothing,scenario,rp-graphql-surface,GraphQL reads what hangs on an aggregate,a comment for another role,high,marker
+tests/unit/api/test_graphql_around.py::test_a_referrer_of_no_served_class_has_no_aggregate_and_costs_nothing,scenario,rp-graphql-surface,GraphQL reads what hangs on an aggregate,the same lists as the HTTP API,high,marker
 tests/unit/api/test_graphql_around.py::test_a_refused_list_is_rest_s_problem,scenario,rp-graphql-surface,GraphQL reads what hangs on an aggregate,a caller without the right,high,marker
 tests/unit/api/test_graphql_around.py::test_a_row_that_answers_no_field_adds_none,requirement,rp-graphql-surface,GraphQL reads what hangs on an aggregate,,high,marker
 tests/unit/api/test_graphql_around.py::test_a_toolkit_field_answers_its_shared_call_and_counts_one,scenario,rp-graphql-surface,GraphQL reads what hangs on an aggregate,ten lists in one request,high,marker
@@ -3420,6 +3430,14 @@ tests/unit/api/test_graphql_names.py::test_importing_the_toolkit_does_not_import
 tests/unit/api/test_graphql_names.py::test_two_that_would_share_a_name_stop_the_build,scenario,rp-graphql-surface,The model can state a GraphQL name,a clash stops the start-up,high,marker
 tests/unit/api/test_graphql_page.py::test_every_request_of_the_docs_runs,requirement,rp-graphql-surface,A GraphQL endpoint serves the schema's aggregates,,high,marker
 tests/unit/api/test_graphql_page.py::test_the_subscription_of_the_docs_runs,requirement,rp-graphql-surface,A client follows a tenant's changes over GraphQL,,high,marker
+tests/unit/api/test_graphql_reads_attacks.py::test_a_change_of_two_books_leads_to_the_one_the_caller_may_read,scenario,rp-graphql-surface,GraphQL reads what hangs on an aggregate,a caller without the right,high,marker
+tests/unit/api/test_graphql_reads_attacks.py::test_a_comment_for_another_role_shows_in_no_history,scenario,rp-graphql-surface,GraphQL reads what hangs on an aggregate,a comment for another role,high,marker
+tests/unit/api/test_graphql_reads_attacks.py::test_a_comment_for_another_role_shows_in_no_referrer_but_the_count,scenario,rp-graphql-surface,GraphQL reads what hangs on an aggregate,a comment for another role,high,marker
+tests/unit/api/test_graphql_reads_attacks.py::test_a_hidden_or_foreign_id_is_not_told_from_a_missing_one,scenario,rp-graphql-surface,GraphQL reads what hangs on an aggregate,a caller without the right,high,marker
+tests/unit/api/test_graphql_reads_attacks.py::test_a_page_of_200_is_answered_and_one_more_is_rest_s_refusal,scenario,rp-graphql-surface,GraphQL reads what hangs on an aggregate,the same lists as the HTTP API,high,marker
+tests/unit/api/test_graphql_reads_attacks.py::test_a_protected_slot_is_hidden_through_every_field_that_leads_to_a_book,scenario,rp-graphql-surface,GraphQL reads what hangs on an aggregate,the same lists as the HTTP API,high,marker
+tests/unit/api/test_graphql_reads_attacks.py::test_ten_lists_with_typed_items_read_no_more_than_the_budget,scenario,rp-graphql-surface,GraphQL reads what hangs on an aggregate,ten lists in one request,high,marker
+tests/unit/api/test_graphql_reads_attacks.py::test_the_comment_of_a_role_goes_with_the_role,scenario,rp-graphql-surface,GraphQL reads what hangs on an aggregate,a comment for another role,high,marker
 tests/unit/api/test_graphql_request_limits.py::test_a_large_answer_tells_the_applied_mutations_from_the_refused_one,requirement,rp-graphql-surface,GraphQL bounds the size of an answer,,high,marker
 tests/unit/api/test_graphql_request_limits.py::test_a_mutation_that_never_ran_is_refused_when_its_errors_are_too_large,requirement,rp-graphql-surface,GraphQL bounds the size of an answer,,high,marker
 tests/unit/api/test_graphql_request_limits.py::test_a_query_over_the_most_contains_texts_is_refused_and_nothing_is_read,scenario,rp-graphql-surface,GraphQL bounds what a request costs,a limit,high,marker
