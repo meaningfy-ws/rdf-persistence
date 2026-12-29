@@ -8684,6 +8684,7 @@ tests/unit/testkit/test_changed_tests.py::test_the_selection_data_outcome_decide
 tests/unit/testkit/test_changed_tests.py::test_the_testmon_run_takes_the_lock_of_the_repository_root_after_the_check,requirement,rp-testkit,A project queues and selects its tests with the testkit,,medium,marker
 tests/unit/testkit/test_changed_tests.py::test_the_workers_of_the_plan_are_a_parameter,requirement,rp-testkit,A project queues and selects its tests with the testkit,,medium,marker
 tests/unit/testkit/test_compose_images.py::test_compose_file_images_are_pinned_by_digest,requirement,rp-developer-checks,The checks give the same answer on every run,,high,marker
+tests/unit/testkit/test_compose_images.py::test_postgres_health_check_asks_over_tcp,requirement,rp-developer-checks,The checks give the same answer on every run,,high,marker
 tests/unit/testkit/test_compose_images.py::test_unpinned_services,requirement,rp-developer-checks,The checks give the same answer on every run,,medium,marker
 tests/unit/testkit/test_container_records.py::test_a_command_result_keeps_its_output_and_exit_code,capability,rp-testkit,,,medium,marker
 tests/unit/testkit/test_container_records.py::test_a_secret_field_does_not_appear_in_repr_or_str,capability,rp-testkit,,,medium,marker

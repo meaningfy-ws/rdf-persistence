@@ -105,6 +105,8 @@ What each version asks of you beyond regenerating is in the upgrade notes,
   that cannot be decoded, gives the type of a validation fault where its message can quote the
   value. For a GraphQL error the toolkit does not map, it names the field that failed, or
   says that an argument or a directive did.
+- **The testkit's Zitadel no longer starts before its Postgres accepts connections** (#1343). The
+  health check of Postgres asks over TCP, so it does not pass during the first start's set-up.
 
 ## [0.43.0] - 2026-12-28
 
