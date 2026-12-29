@@ -357,7 +357,7 @@ def _by_numbers(
     monkeypatch: pytest.MonkeyPatch,
 ) -> Asked:
     """On the patched library, in a service of its own on the lane's store."""
-    selection = "id type: __typename label description created modified creator contributor"
+    selection = "id type: __typename label description"
     monkeypatch.setitem(SELECTED, "pamphlets", ("pamphlet", selection))
     opened, prefix = None, None
     if isinstance(parity.service.store, FusekiStore):  # a client of its own: another event loop

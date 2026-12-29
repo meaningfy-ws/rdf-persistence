@@ -31,6 +31,11 @@ upgrade, wherever the HTTP API has the route. xref:howto/graphql.adoc#names[The 
 *GraphQL offers `move<T>` only where the HTTP API offers the move.* If a client of yours moves a class
 over GraphQL that the HTTP API does not let it move, that `move<T>` is gone from the schema.
 
+*An aggregate no longer has the fields `created`, `modified`, `creator` and `contributor` over GraphQL.*
+A query that names one of the four is refused: take them out of your queries. They never had a value.
+`rpHistory` answers who changed an aggregate and when. A slot of your own model with such a name keeps
+its field, the fields of a comment stay, and `orderBy` still takes `created` and `modified`.
+
 [#v0-43-0]
 == 0.43.0
 
