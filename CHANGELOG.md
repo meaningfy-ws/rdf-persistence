@@ -37,6 +37,10 @@ What each version asks of you beyond regenerating is in the upgrade notes,
   an aggregate, each where the HTTP API has the route and with its check, activity and problem;
   `rpAssignable` lists who can be assigned. The five names and those of their `Rp…` types are now
   reserved; see the upgrade notes and `howto/graphql.adoc`.
+- **GraphQL looks up and searches across classes** (`graphql-rest-coverage`). `rpLookup` finds
+  aggregates by label and `rpSearch` by text, with the hits, order, limits and refusals of the HTTP
+  API's `rp-lookup` and `rp-search`; a hit leads to its aggregate in `aggregate`. The two names and
+  those of their `Rp…` types are now reserved; see the upgrade notes and `howto/graphql.adoc`.
 - **`rp-assignable` and the thread pages carry `caller`**, the principal of who asks (#1273).
 - **The same pages carry `names_read`**, false when the identity provider could not be asked (#1274).
 
