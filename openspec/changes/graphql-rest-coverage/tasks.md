@@ -595,7 +595,8 @@ keeps the stages not yet built open to a client named later (OQ-3).
     REST sets on them and where it is checked (the route's parameters, or the service).
   - Done when: the list is in `evidence/decisions-log.md`, or a drift is with the planner.
 - [ ] 4.2 **Look up by label** · D-8 · D-11 · D-14 · small 40
-  - Files: `E/graphql_search.py` (new), `E/graphql_around.py` (the field table).
+  - Files: `E/graphql_search.py` (new, with its own rows), `E/graphql_schema.py` (joins them),
+    `E/graphql_around.py` (`added_fields`, a line for `LookupItem`).
   - Steps: unit tests in `U/test_graphql_search.py` (new): `rpLookup` answers REST's hits in REST's
     order with REST's `label`; `aggregate { ... on Book { title } }` answers the book and counts;
     a hit not selected as `aggregate` costs nothing more; each bound of 4.1's list refuses with
@@ -604,7 +605,7 @@ keeps the stages not yet built open to a client named later (OQ-3).
   - Reuses: `kit.lookup` (`E/kit_lookup.py:40`), `LookupPage`, `scope.aggregate_at`.
   - Done when: those pass.
 - [ ] 4.3 **Search the text** · D-8 · D-11 · D-14 · small 35 · after 4.2
-  - Files: `E/graphql_search.py`, `E/graphql_around.py`.
+  - Files: `E/graphql_search.py`.
   - Steps: as 4.2 for `rpSearch`, with `lang`, `offset` and `next_offset`.
   - Reuses: `kit.search`, `SearchPage`.
   - Done when: those pass.
