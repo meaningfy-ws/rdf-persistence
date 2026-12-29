@@ -28,6 +28,7 @@ from rdf_persistence.api.entrypoints.generated.rp_api_entrypoints import (
     CollectionPage,
     CollectionRef,
     HistoryPage,
+    LookupItem,
     MemberPage,
     ReferrerPage,
     ThreadPage,
@@ -223,6 +224,7 @@ def added_fields(
         Referrer: _leads_to(types, "referrer", "referrer_class"),
         CollectionRef: _leads_to(types, "collection", "collection_class"),
         MemberPage: {"items": members},
+        LookupItem: _leads_to(types, "iri", "type"),
     }
 
 
