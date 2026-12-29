@@ -14,6 +14,8 @@ from rdf_persistence.core.domain.exceptions import QueryRefused
 
 # What each applied mutation left, by its response key: its id, version and class, as a source has them.
 Applied = dict[str, dict[str, str]]
+# In what a mutation left: its field is null in a cut answer, not an object (D-84).
+CUT_TO_NULL = "@cut_to_null"
 
 
 def encoded(body: dict[str, Any], most: int | None = None) -> str:
@@ -46,6 +48,7 @@ class Mutated(ExecutionResult):
     def cut(self, body: dict[str, Any], keys: Collection[str], why: str) -> dict[str, Any]:
         """``body`` with the applied fields ``keys`` cut to their id, version and type name, each with an error that says so.
 
+        A comment is cut to ``null``: its text may not be null, and is not repeated.
         graphql-core picks what was selected: the document runs again, reading and writing nothing.
         """
         short = self.run(self._left).data or {}
@@ -58,7 +61,8 @@ class Mutated(ExecutionResult):
     def _left(self, source: Any, info: GraphQLResolveInfo[Any], **_: Any) -> Any:
         """The resolver that knows only what the mutations left."""
         if source is None:
-            return self.applied.get(str(info.path.key))
+            left = self.applied.get(str(info.path.key))
+            return None if left and CUT_TO_NULL in left else left
         extensions = info.parent_type.fields[info.field_name].extensions
         return source.get(extensions.get(JSON_KEY, info.field_name))
 
@@ -82,7 +86,7 @@ def written(result: ExecutionResult, body: dict[str, Any], most: int) -> str:
     """
     if not isinstance(result, Mutated) or result.data is None:
         return encoded(body, most)
-    # ``null`` would mean refused
+    # ``null`` with no error that says applied would mean refused
     if failed := [key for key in result.applied if result.data.get(key) is None]:
         body = result.cut(body, failed, "its answer failed")
     try:
