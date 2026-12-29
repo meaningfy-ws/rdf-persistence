@@ -558,7 +558,7 @@ keeps the stages not yet built open to a client named later (OQ-3).
     relations the caller holds, as `Collaboration.roles_held` does.
   - Reuses: `Discussion._relations`, `Collaboration.roles_held`.
   - Done when: those pass, and the tests of threads and referrers are untouched and green.
-- [ ] 3.6 **List who can be assigned** · D-8 · D-9 · small 30 · after 3.3, 3.10
+- [x] 3.6 **List who can be assigned** · D-8 · D-9 · small 30 · after 3.3, 3.10
   - Files: `E/surface_around.py`, `E/assignable_routes.py`, `E/graphql_around.py`.
   - Steps: unit tests in `U/test_graphql_around.py`: `rpAssignable` answers REST's page, key by
     key; a caller without `read` on the tenant gets REST's problem, from the shared call and not
