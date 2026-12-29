@@ -3243,6 +3243,7 @@ tests/unit/api/test_file_upload.py::test_a_document_without_such_a_slot_is_left_
 tests/unit/api/test_file_upload.py::test_a_file_part_without_a_type_or_name_is_an_octet_stream_with_no_name,requirement,rp-service-api,The router serves a file's content,,high,marker
 tests/unit/api/test_file_upload.py::test_a_name_that_is_only_a_path_is_no_name,requirement,rp-service-api,The router serves a file's content,,high,marker
 tests/unit/api/test_file_upload.py::test_a_part_over_its_bound_is_too_large,requirement,rp-service-api,The router serves a file's content,,high,marker
+tests/unit/api/test_file_upload.py::test_a_sparql_query_file_is_stored_and_downloaded_with_its_media_type,scenario,rp-file-store,A file class takes the media type from the extension,a SPARQL query file,high,marker
 tests/unit/api/test_file_upload.py::test_a_valid_body_gives_its_two_parts_byte_for_byte,requirement,rp-service-api,The router serves a file's content,,high,marker
 tests/unit/api/test_file_upload.py::test_tc_1_5g_a_replacement_and_a_document_change_each_open_one_tenant_session,scenario,rp-file-store,A file replacement takes one session,one session per replacement,high,marker
 tests/unit/api/test_file_upload.py::test_tc_2_2d_e_the_tag_decides_whether_the_extension_wins,scenario,rp-file-store,A file class takes the media type from the extension,the extension wins over the client's type,high,marker
@@ -5697,6 +5698,7 @@ tests/unit/events/test_relay_adversarial.py::test_the_system_database_is_listed_
 tests/unit/events/test_relay_adversarial.py::test_wake_from_inside_a_publish_makes_exactly_one_more_round,requirement,rp-events,"Events reach the bus at least once, in order per aggregate",,high,marker
 tests/unit/files/test_blob_keys.py::test_a_key_that_climbs_is_empty_or_holds_a_control_or_non_utf8_character_is_refused,capability,rp-tenancy,,,high,marker
 tests/unit/files/test_blob_keys.py::test_an_ordinary_key_is_returned_unchanged,capability,rp-tenancy,,,high,marker
+tests/unit/files/test_file_classes.py::test_a_sparql_name_takes_the_registered_media_type,scenario,rp-file-store,A file class takes the media type from the extension,a SPARQL query file,high,marker
 tests/unit/files/test_file_classes.py::test_tc_1_3a_a_class_limit_below_the_setting_is_the_limit,scenario,rp-file-store,A file class sets its own byte limit,a per-class limit,high,marker
 tests/unit/files/test_file_classes.py::test_tc_1_3b_a_class_limit_above_the_setting_is_capped_by_it,scenario,rp-file-store,A file class sets its own byte limit,a class limit above the setting,high,marker
 tests/unit/files/test_file_classes.py::test_tc_1_3c_a_class_without_a_tag_takes_its_is_a_parent_limit,scenario,rp-file-store,A file class sets its own byte limit,a per-class limit,high,marker

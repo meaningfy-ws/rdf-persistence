@@ -27,13 +27,17 @@ _RDF_SUFFIXES = {
     "json-ld": RdfFormat.JSONLD,
 }
 _MIME = mimetypes.MimeTypes()  # the built-in table only: no host file is read
+_MIME.add_type("application/sparql-query", ".rq")
+_MIME.add_type("application/sparql-query", ".sparql")
+_MIME.add_type("application/sparql-update", ".ru")
 
 
 def media_type_of(name: str | None) -> str:
     """The media type of the last suffix of ``name``, case ignored (file-routes-per-class D-5).
 
     The ``RdfFormat`` media types for the RDF suffixes, then the standard library's built-in
-    table; ``application/octet-stream`` for no name, no suffix or an unknown one.
+    table with the SPARQL suffixes added; ``application/octet-stream`` for no name, no suffix or an
+    unknown one.
     """
     suffix = PurePath(name or "").suffix[1:].lower()
     if suffix in _RDF_SUFFIXES:
