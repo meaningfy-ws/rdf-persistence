@@ -29,18 +29,14 @@ pytestmark = pytest.mark.spec("rp-graphql-surface", APPLIED)
 
 
 def break_render(
-    monkeypatch: pytest.MonkeyPatch, scene: Scene, error: Exception, *broken: str, spared: int = 0
+    monkeypatch: pytest.MonkeyPatch, scene: Scene, error: Exception, *broken: str
 ) -> None:
-    """Rendering an answer of a class in ``broken`` raises ``error``; an update's own JSON-LD does not.
-
-    The first ``spared`` renderings pass: an update first measures the document it read (#1324).
-    """
+    """Rendering an answer of a class in ``broken`` raises ``error``; an update's own JSON-LD does not."""
     documents = scene.service.kit.documents
     render = documents.render
-    passing = iter(range(spared))
 
     async def failing(stored: Any, graph: Any, cls: Any, media: str) -> Any:
-        if media == JSON and cls.name in broken and next(passing, None) is None:
+        if media == JSON and cls.name in broken:
             raise error
         return await render(stored, graph, cls, media)
 
@@ -150,7 +146,7 @@ async def test_a_failed_answer_keeps_the_stored_class(monkeypatch: pytest.Monkey
             {"type": "SpecialIssue", "label": "one", "description": "d", "theme": "Trees"},
         )
         version = await version_of(scene, "magazines", issue.iri)
-        break_render(monkeypatch, scene, RuntimeError("secret"), "SpecialIssue", spared=1)
+        break_render(monkeypatch, scene, RuntimeError("secret"), "SpecialIssue")
         answer = await post(
             scene,
             "mutation($i: ID!, $v: String!) {"

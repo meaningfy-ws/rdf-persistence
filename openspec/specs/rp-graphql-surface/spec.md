@@ -257,6 +257,13 @@ update on an outdated version SHALL be a conflict, whatever the size.
 - **WHEN** one update leaves it over the limit, and the next brings it under
 - **THEN** the first is refused, and the second is stored
 
+#### Scenario: a document the HTTP API cannot read
+- **GIVEN** a stored book under the limit whose format is stored only as the abstract class, so that no
+  plain JSON read answers it
+- **WHEN** one update changes its title, and the next drops its formats
+- **THEN** the first is refused with the problem that names the classes to choose from, and the second
+  is stored
+
 #### Scenario: a create that repeats a variable
 - **GIVEN** a create that uses one variable for two slots
 - **WHEN** the request is under the limit and the document it makes is over it

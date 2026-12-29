@@ -177,21 +177,24 @@ class Aggregates:
         if_version: str,
         *,
         guard: ScopeGuard | None,
+        max_bytes: int | None = None,
     ) -> Stored:
         """``replace`` of what the caller may see, with the slots ``body`` names changed (graphql-read-write D-8).
 
-        A ``null`` drops its slot. A reference already there is not checked again.
+        A ``null`` drops its slot. A reference already there is not checked again. ``max_bytes`` bounds
+        the changed document, counted as the body a REST client sends for it (none: no bound).
 
         Raises:
-            As ``replace``; also InvalidBody for a key that is no slot, and Forbidden for a key
-            naming a hidden slot, with a value or not.
+            As ``replace``; also InvalidBody for a key that is no slot, Forbidden for a key naming a
+            hidden slot, with a value or not, and PayloadTooLarge for a document over ``max_bytes``.
         """
         async with self._tenancy.tenant_session(tenant, principal, guard=guard) as session:
             found = await session.stored_graph(iri)
             self._stored_classes.require_class(found, iri, cls)
             kind = self._stored_classes.replace_class(found, iri, cls)
-            data, already = await self._written.update_body(session, iri, kind, found, body)
             held = found[2]  # the version merged: a newer ``if_version`` must not write it back
+            limit = max_bytes if held == if_version else None  # a stale version is a conflict first
+            data, already = await self._written.update_body(session, iri, kind, found, body, limit)
             moved = Conflict(changed_text(iri, held), iris=(iri,)) if held != if_version else None
             return await self._replaced(
                 session, cls, iri, found, data, JSON_LD, if_version, JSON, already, moved

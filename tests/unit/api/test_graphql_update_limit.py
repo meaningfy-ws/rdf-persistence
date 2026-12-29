@@ -6,12 +6,14 @@ from typing import Any
 
 import httpx
 import pytest
+from rdflib import RDF, Namespace
 
 from rdf_persistence.persistence.services.aggregate_reads import Stored
 from rdf_persistence.persistence.services.session import Session
+from tests.feature.protected_slots_steps import policy_with
 from tests.scene import Scene
 from tests.toy_service import ADA, DUNE_BODY
-from tests.unit.api.graphql_attacks import stored_text
+from tests.unit.api.graphql_attacks import one_book_caller, stored_text
 from tests.unit.api.graphql_writes import (
     library,
     made,
@@ -23,6 +25,7 @@ from tests.unit.api.graphql_writes import (
 )
 from tests.unit.api.subclass_issue import store
 
+LIB = Namespace("https://example.org/ns/library#")
 LIMIT = 4000
 SMALL = {"max_body_bytes": LIMIT}
 UPDATE = """mutation($id: ID!, $v: String!, $set: BookPatch!) {
@@ -136,20 +139,59 @@ async def test_a_stale_update_of_a_document_grown_too_large_is_a_conflict() -> N
 async def test_a_version_newer_than_the_one_measured_is_a_conflict(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    """The measuring read answers an older version than the one the client sends: nothing goes unmeasured."""
+    """The update reads an older version than the one the client sends: nothing goes unmeasured."""
     async with library(toy_args=SMALL) as scene:
         iri, version = await book(scene, "l" * 2500)
-        read = Session.get_graph
+        read = Session.stored_graph
 
         async def older(self: Session, asked: str) -> Stored:
             monkeypatch.undo()
             graph, graph_iri, _ = await read(self, asked)
             return graph, graph_iri, "older"
 
-        monkeypatch.setattr(Session, "get_graph", older)
+        monkeypatch.setattr(Session, "stored_graph", older)  # X2
         answer = await post(scene, UPDATE, id=iri, v=version, set={"description": "d" * 2500})
         assert problems(answer) == [(["updateBook"], "conflict")], answer
         assert await version_of(scene, "books", iri) == version, "nothing is stored"
+
+
+@GROWN
+async def test_the_size_counts_and_tells_nothing_of_a_hidden_slot() -> None:
+    """mia changes her one book; ``description`` is for cataloguers."""
+    rules = policy_with("description")
+    async with library(toy_args={"rules": rules}) as scene:
+        own = await one_book_caller(scene)
+        scene.service.kit.max_body_bytes = LIMIT  # the grants above are larger
+        whole = {**await sendable(scene, own), "description": "d" * 2500}
+        put_ = await put(scene, own, await version_of(scene, "books", own), whole)
+        assert put_.status_code == 200, put_.text
+        update = partial(post, scene, UPDATE, headers=scene.headers("mia"), id=own)
+        version = await version_of(scene, "books", own)
+        named = await update(v=version, set={"label": "l" * 2500, "description": "e" * 2500})
+        assert problems(named) == [(["updateBook"], "forbidden")], named
+        answer = await update(v=version, set={"label": "l" * 2500})
+        assert "errors" not in answer, "what mia may read is under the limit"
+
+
+@SPEC("a document the HTTP API cannot read")
+async def test_a_part_stored_as_the_abstract_class_can_still_be_repaired() -> None:
+    async with library(toy_args=SMALL) as scene:
+        kit = scene.service.kit
+        iri = str(kit.iris.mint_aggregate(scene.tenant_iri, "book", "books"))
+        body = {"id": iri, **DUNE_BODY, "formats": [{"type": "PrintFormat", "pages": 3}]}
+        graph = kit.documents.expand(body, kit.view.get_class("Book"))
+        (part,) = graph.subjects(RDF.type, LIB.PrintFormat)
+        graph.set((part, RDF.type, LIB.Format))
+        async with kit.session(scene.tenant_iri, "ada") as session:
+            version = await session.add_graph(iri, graph)
+        assert (await rest(scene, "books", iri)).status_code == 500, "no plain JSON to measure"
+        kept = await post(scene, UPDATE, id=iri, v=version, set={"label": "x"})
+        assert problems(kept) == [(["updateBook"], "invalid-body")], kept
+        detail = kept["errors"][0]["extensions"]["problem"]["detail"]
+        assert "a Format is abstract: name one of" in detail, "the update says what to mend"
+        answer = await post(scene, UPDATE, id=iri, v=version, set={"formats": None})
+        assert "errors" not in answer, answer
+        assert "formats" not in (await rest(scene, "books", iri)).json(), "stored"
 
 
 @SPEC("a create that repeats a variable")

@@ -353,6 +353,7 @@ LAYOUT: tuple[Move, ...] = (
             "document_classes",  # split-the-api-kit D-1
             "document_render",  # split-the-api-kit D-1
             "document_scope",  # split-the-api-kit D-1
+            "document_size",  # #1324
             "double_values",  # split-the-api-kit D-1
             "part_settling",  # split-the-api-kit D-1
             "plain_bodies",  # split-the-api-kit D-1
@@ -404,7 +405,6 @@ LAYOUT: tuple[Move, ...] = (
             "sparql_routes",  # gated-sparql-graphql D-5
             "surface_reads",  # gated-sparql-graphql D-8
             "surface_writes",  # graphql-read-write D-7
-            "surface_limits",  # #1324 (surface_writes was at the size limit)
             "surface_files",  # graphql-rest-coverage D-6
             "surface_around",  # graphql-rest-coverage D-9
             "surface_collaboration",  # graphql-rest-coverage D-63

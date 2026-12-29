@@ -6,25 +6,28 @@ route makes, with the caller's guard. The bytes come and go over REST only.
 ``expected`` is as in ``surface_writes``; ``declined`` are the file classes the consumer serves itself.
 """
 
+import json
 from typing import Any
 
 from linkml_runtime.linkml_model.meta import ClassDefinition
+from rdflib import RDF, URIRef
 
 from rdf_persistence.access.adapters.generated.callers.rp_access_callers import VerifiedCaller
 from rdf_persistence.access.domain.generated.rp_access import Action
 from rdf_persistence.api.entrypoints.auth import Gate
 from rdf_persistence.api.entrypoints.kit import ServiceKit
 from rdf_persistence.api.entrypoints.router import HeadReader
-from rdf_persistence.api.entrypoints.surface_limits import (
+from rdf_persistence.api.entrypoints.surface_writes import Written, _served_class
+from rdf_persistence.api.services.document_size import (
     ROOT_KEYS,
-    STALE,
     changed_document,
     require_sendable,
 )
-from rdf_persistence.api.entrypoints.surface_writes import Written, _served_class
 from rdf_persistence.api.services.multipart_upload import SERVICE_SLOTS
 from rdf_persistence.core.domain.exceptions import BadQuery
+from rdf_persistence.core.domain.media import JSON
 
+_STALE = ""  # no aggregate's version
 _NOT_SENT = ROOT_KEYS | frozenset(SERVICE_SLOTS)  # a ``PUT`` may not name what the service sets
 
 
@@ -70,12 +73,14 @@ async def change_file_document(  # noqa: PLR0913 -- plain arguments (graphql-rea
     access = await kit.gate.check(caller, kit.tenant_iri(tenant), iri, Action.MODIFY)
     async with kit.checked_session(caller, access) as session:
         cls = await _file_class(kit, session, iri, expected, declined)
-        found = await session.get_graph(iri)
-    read = found[2]
-    document = await changed_document(kit, iri, cls, found, body, _NOT_SENT)
+        stored, graph, read = await session.get_graph(iri)
+    types = map(str, stored.objects(URIRef(iri), RDF.type))
+    kind = kit.documents.rendered_class(types, cls)
+    seen = json.loads(await kit.documents.render(stored, graph, kind, JSON))
+    document = changed_document(seen, body, _NOT_SENT)
     # a stale version is a conflict, whatever the size of a document its caller has not read
     if version == read:
-        require_sendable(kit, document)
+        require_sendable(document, kit.max_body_bytes)
     left = await kit.change_document(
         access.tenant,
         caller.principal,
@@ -83,7 +88,7 @@ async def change_file_document(  # noqa: PLR0913 -- plain arguments (graphql-rea
         iri,
         document,
         # a version newer than the document read must not write that document back
-        version if version == read else STALE,
+        version if version == read else _STALE,
         guard=kit.guard(caller, access),
     )
     return Written(iri, left, cls, access)

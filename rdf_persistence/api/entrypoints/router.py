@@ -26,7 +26,8 @@ from rdf_persistence.access.adapters.generated.callers.rp_access_callers import 
 )
 from rdf_persistence.api.entrypoints.generated.rp_api_entrypoints import WriteOperation
 from rdf_persistence.api.entrypoints.negotiation import request_media_type
-from rdf_persistence.core.domain.exceptions import NotFound, PayloadTooLarge, StoredDataInvalid
+from rdf_persistence.api.services.document_size import body_too_large
+from rdf_persistence.core.domain.exceptions import NotFound, StoredDataInvalid
 from rdf_persistence.core.domain.generated.rp_core import Principal
 from rdf_persistence.core.domain.media import CONTENT_LENGTH, CONTENT_TYPE, JSON
 from rdf_persistence.persistence.services.aggregate_reads import Stored
@@ -69,11 +70,6 @@ def _last_segment(path_or_iri: str) -> str:
 def _media_type_of(operation: WriteOperation) -> str | None:
     """The media type string of an operation's body, as the model carries its enum values (D-7); none when absent."""
     return None if operation.content_type is None else str(operation.content_type)
-
-
-def body_too_large(limit: int) -> PayloadTooLarge:
-    """The refusal of a body of more than ``limit`` bytes."""
-    return PayloadTooLarge(f"a body holds at most {limit} bytes")
 
 
 async def limited_stream(request: Request, limit: int) -> AsyncIterator[bytes]:

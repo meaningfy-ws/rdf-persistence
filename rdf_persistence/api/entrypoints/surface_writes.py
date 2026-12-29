@@ -22,12 +22,7 @@ from rdf_persistence.api.entrypoints.auth import Gate
 from rdf_persistence.api.entrypoints.exceptions import AppliedUnread
 from rdf_persistence.api.entrypoints.kit import ServiceKit
 from rdf_persistence.api.entrypoints.router import HeadReader, class_of_head
-from rdf_persistence.api.entrypoints.surface_limits import (
-    STALE,
-    changed_document,
-    compact,
-    require_sendable,
-)
+from rdf_persistence.api.services.document_size import compact, require_sendable
 from rdf_persistence.core.domain.exceptions import BadQuery, NotFound
 from rdf_persistence.core.domain.generated.rp_core import Principal
 from rdf_persistence.core.domain.media import JSON
@@ -117,7 +112,7 @@ async def create_aggregate(
     _refuse_service_written(kit, cls)
     access = await kit.gate.tenant_access(caller, tenant, Action.MODIFY)
     data = compact(body)
-    require_sendable(kit, data)
+    require_sendable(data, kit.max_body_bytes)
     iri, stored = await kit.aggregates.create(
         access.tenant,
         Principal(id=caller.principal),
@@ -181,20 +176,15 @@ async def update_aggregate(  # noqa: PLR0913 -- plain arguments (graphql-read-wr
         so that a ``PUT`` could not send it.
     """
     access, cls = await _modifiable(kit, caller, tenant, iri, expected)
-    async with kit.checked_session(caller, access) as session:
-        found = await session.get_graph(iri)
-    # a stale version is a conflict, whatever the size of a document its caller has not read
-    if version == found[2]:
-        require_sendable(kit, await changed_document(kit, iri, cls, found, body))
     stored = await kit.aggregates.update(
         access.tenant,
         Principal(id=caller.principal),
         cls,
         iri,
         body,
-        # a version newer than the document measured must not be written unmeasured
-        version if version == found[2] else STALE,
+        version,
         guard=kit.guard(caller, access),
+        max_bytes=kit.max_body_bytes,
     )
     return Written(iri, stored, cls, access)
 
