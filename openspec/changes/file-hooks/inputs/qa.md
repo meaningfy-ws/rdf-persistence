@@ -115,9 +115,10 @@ Found beside the claims:
   change). The write is committed by then, so the callback must still run; what it then receives is
   the PLAN's to say.
 
-## Questions for the owner (one round, sent through the coordinating session; not answered yet)
+## Questions for the owner (one round, sent through the coordinating session; answered 2026-12-29)
 
-The proposal is written on the recommendation of each. Each is marked open there.
+The owner chose the recommended option of each; the answers reached this session through the
+coordinating session on 2026-12-29.
 
 ## Q: Should a callback also run when a file is deleted?
 - Asked because: issue 1279 raises it; the spec says a removal calls none.
@@ -126,7 +127,7 @@ The proposal is written on the recommendation of each. Each is marked open there
 - Recommendation: (a). An existing callback that reads the file it is told of would find nothing
   after a removal, so (b) changes existing applications. No reason against (a) was found; its limit
   is F-6.
-- Answer: open
+- Answer (the owner, 2026-12-29): (a), yes, only for applications that ask for it.
 - → DEC-6
 
 ## Q: What should a callback learn about the file as it was before the change?
@@ -134,7 +135,7 @@ The proposal is written on the recommendation of each. Each is marked open there
 - Options: (a) the whole earlier document; (b) only the fields that changed; (c) only its earlier
   version number.
 - Recommendation: (a). The write has read it already, and nothing can read it afterwards.
-- Answer: open
+- Answer (the owner, 2026-12-29): (a), the whole earlier document.
 - → DEC-5
 
 ## Q: Where does an application say which fields its code fills from the file?
@@ -142,8 +143,10 @@ The proposal is written on the recommendation of each. Each is marked open there
 - Options: (a) in the model, on the file class; (b) in the application's start-up code, beside the
   hook.
 - Recommendation: (a). The forms, the API description and the typed client then show the fields as
-  read-only without more work, and it is the repository's rule for behaviour.
-- Answer: open
+  read-only without more work, and it is the repository's rule for behaviour. (Corrected by the
+  planning session, 2026-12-29: true of the forms and the API description after two generator
+  edits, not of the typed client, whose upload takes an untyped document; `design.md` C-7, Q-2.)
+- Answer (the owner, 2026-12-29): (a), in the model, on the file class.
 - → DEC-2
 
 ## Q: When the application's code cannot fill the fields for an upload, what happens to the upload?
@@ -152,7 +155,7 @@ The proposal is written on the recommendation of each. Each is marked open there
   fields and the failure is logged.
 - Recommendation: (a). It is what a file validator does, and a file is then never seen half
   described.
-- Answer: open
+- Answer (the owner, 2026-12-29): (a), the upload is refused and nothing is stored.
 - → DEC-4
 
 ## Q: Should the removal callback also run for a file that is removed with something else?
@@ -160,5 +163,5 @@ The proposal is written on the recommendation of each. Each is marked open there
 - Options: (a) no, only for a file that is deleted itself; (b) also for a file that goes with the
   document it belongs to; (c) also when a tenant is deleted.
 - Recommendation: (a). The other two do not pass the file's delete, and no application has asked.
-- Answer: open
+- Answer (the owner, 2026-12-29): (a), no, only when the file itself is deleted.
 - → No-gos

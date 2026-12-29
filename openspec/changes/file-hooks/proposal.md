@@ -1,5 +1,5 @@
-<!-- Seeds and questions: inputs/qa.md, inputs/seeds/. Not planned: the PLAN is derived in its own
-     phase, after the owner's answers. Building it needs the owner's separate yes. -->
+<!-- Seeds and questions: inputs/qa.md, inputs/seeds/. PLAN: design.md and tasks.md. Building it
+     needs the owner's separate yes. -->
 
 # EPIC: a file's hooks fill fields from its bytes and learn what a write left behind
 
@@ -63,8 +63,9 @@ bytes. *Fill hook*: that code, registered per file class.
 - The values are stored in the same commit as the file, so the upload's answer names the stored
   version.
 - A document that names a filled slot is refused with 422, as one that names `sha256` is. A document
-  change keeps the stored values. GraphQL's document change and the generated forms and client
-  leave the filled slots out.
+  change keeps the stored values. GraphQL's document change and the generated forms leave the
+  filled slots out; the typed client's upload takes an untyped document and does not (`design.md`
+  RISK-2, Q-2).
 - A hook that refuses or fails stops the upload: neither bytes nor aggregate are stored.
 
 ## Success measure
@@ -89,13 +90,13 @@ and the file that was removed.
 
 ## Key decisions
 
-DEC-2, DEC-4, DEC-5 and DEC-6 and the last No-go are written on the session's recommendation and
-are **open** until the owner answers the round in `inputs/qa.md`.
+DEC-2, DEC-4, DEC-5 and DEC-6 and the No-go on a file removed with something else are the owner's
+decisions of 2026-12-29, each the answer to a question of the round in `inputs/qa.md`.
 
 - **DEC-1** The two issues touch the same hooks, the same write and the same record. They are one
   EPIC in two stages, 1279 first. Because: its part is the smaller one and stands alone, and the
   fill hook then lands on a settled record. So: the PLAN cuts two stages, one pull request each.
-- **DEC-2 (open)** The service must know which slots a hook may set, to refuse them in a document
+- **DEC-2** (the owner, 2026-12-29) The service must know which slots a hook may set, to refuse them in a document
   and keep them on a document change. A file class names its filled slots in the model, with the
   annotation `rp_derived`, widened from client-written roots to file classes. Because: what the
   server does with a model is model-derived data (Principle 2), and the generated forms and
@@ -108,16 +109,16 @@ are **open** until the owner answers the round in `inputs/qa.md`.
   value must come from the bytes stored now (I-2), and a start-up error is cheaper than a field that
   is never filled. So: the builder checks both at `install_service`, as a class with `rp_derived`
   and no write transformer is checked today.
-- **DEC-4 (open)** A fill hook can fail. It then stops the upload as a file validator does:
+- **DEC-4** (the owner, 2026-12-29) A fill hook can fail. It then stops the upload as a file validator does:
   `InvalidBody` is 422, a `RuleRefusal` its own problem, any other error 500, and nothing is stored.
   Because: a file is then never seen without its filled slots (I-3). So: the hook runs after the
   validators and before the bytes are put. Not: store the file and log; that is today's second cost.
-- **DEC-5 (open)** A callback needs what the file was. It receives the whole earlier aggregate as
+- **DEC-5** (the owner, 2026-12-29) A callback needs what the file was. It receives the whole earlier aggregate as
   its model, in the form an aggregate validator's `old` has, read by the write itself. Because: the
   write has it already, and after the commit nothing can read it. So: the builder carries it from
   the write session to the callback, adds no read, and gives each callback its own copy. Not: only
   the changed fields; the toolkit would have to choose what "changed" means for every slot.
-- **DEC-6 (open)** A removal calls nothing today, and an existing `after_commit` callback that reads
+- **DEC-6** (the owner, 2026-12-29) A removal calls nothing today, and an existing `after_commit` callback that reads
   the file it is told of would find nothing after one. Removal callbacks are registered through an
   argument of their own and receive the same record with the change `remove`. Because: no existing
   callback then receives a change it does not know (I-4). So: `after_commit` keeps its three
@@ -136,8 +137,8 @@ are **open** until the owner answers the round in `inputs/qa.md`.
   replaces their bytes or migrates them.
 - No fill hook and no removal callback for a file written or removed outside the kit's file calls:
   a session used directly, a restore, a migration.
-- **(open)** No removal callback for a file that goes with the root it references or with its
-  tenant.
+- No removal callback for a file that goes with the root it references or with its tenant (the
+  owner, 2026-12-29): only a file that is deleted itself calls one.
 - No file bytes over GraphQL and no file write over MCP; both stay as they are.
 - No change to the validators' contract, to `after_commit`'s calls for an application that changes
   nothing, or to the dump format.
@@ -147,25 +148,35 @@ are **open** until the owner answers the round in `inputs/qa.md`.
 
 ## What Changes
 
-Public interfaces. None breaks an application that changes nothing.
+Public interfaces. None breaks an application that changes nothing, with one exception: an
+application whose file class already inherits `rp_derived` from an ancestor it shares with a
+client-written root must register a fill hook, and its start-up says so (`design.md` RISK-12, Q-3).
 
-- `install_service`: a new optional argument for the fill hooks (working name `file_slots`) and a
-  new optional argument for the removal callbacks; the names are the PLAN's.
+- `install_service`: a new optional argument `file_fills` for the fill hooks, with the new public
+  type `FileFill`, and a new optional argument `after_removal` for the removal callbacks
+  (`design.md` D-4, D-6).
+- `rdf_persistence.api.remove_with_files` answers the aggregate it removed, where it answered
+  nothing.
 - `FileCommit`: a new optional slot for the earlier aggregate. `FileChange`: a new value `remove`,
   given to removal callbacks only.
 - The annotation `rp_derived` may sit on a file class. For such a class only: a `document` naming a
   filled slot answers 422, the API description and the forms show the slot read-only, and
-  GraphQL's update leaves it out. **BREAKING** for that class's clients, by the application's own
+  GraphQL's update leaves it out (a class with no other slot to send loses its GraphQL update).
+  **BREAKING** for that class's clients, by the application's own
   choice: a client that sends back a document it read must drop the filled slots (RISK-2).
 - `ServiceKit.upload`, `change_document` and `remove_with_files` keep their signatures;
   `remove_with_files` now calls the removal callbacks.
 - `rdf_persistence/api/services/file_hooks.py`, `file_upload.py`, `file_write.py`,
-  `multipart_upload.py`, `file_removal.py`; `rdf_persistence/api/entrypoints/service.py`, `kit.py`,
-  `kit_files.py`, `file_commit.py`, `surface_files.py`.
+  `multipart_upload.py`, `file_removal.py`; `rdf_persistence/api/entrypoints/service.py`,
+  `kit_files.py`, `file_commit.py`, `surface_files.py`, `graphql_mutations.py`.
 - `rdf_persistence/model/technical/api/rp_api_entrypoints.yaml` and `rdf_persistence/model/rp_core.yaml`,
   then `make generate`.
+- The generator: `rdf_persistence_generation/checks/hard/classes.py` (the placement check) and
+  `components/properties.py` (read-only in the API description). The TypeScript generator and the
+  typed client template are not changed: the upload's document is untyped there.
 - Pages changed, none new: `howto/serve-collaboration-routes.adoc` (the section on checking,
-  loading and following a file) and `howto/files.adoc`.
+  loading and following a file), `howto/files.adoc`, `howto/model.adoc` and
+  `architecture/generation.adoc` (where `rp_derived` may sit).
 
 ## Capabilities
 
@@ -175,17 +186,20 @@ None.
 
 ### Modified Capabilities
 
-- `rp-file-store`: a new requirement for the fill hook and the filled slots; "A callback runs
-  after a file commit" gains the earlier aggregate and the removal callbacks, and loses "a removal
-  SHALL call none".
+- `rp-file-store`: a new requirement for the fill hook and the filled slots and one for the
+  removal callbacks; "A callback runs after a file commit" gains the earlier aggregate, and "a
+  removal SHALL call none" becomes "no `after_commit` callback".
 - `rp-graphql-surface`: "GraphQL serves a file's document" leaves the filled slots out of the
   update.
+- `rp-generation`: a new requirement, the exception that lets `rp_derived` sit on a file class
+  (found at planning: the hard check refuses it today, `design.md` C-7).
 
 ## Impact
 
 - Applications: nothing changes until one names filled slots or registers a new hook.
-- The generator, if the write form of a file class does not already follow `rp_derived`: the PLAN
-  checks it (`inputs/qa.md`, F-4).
-- `confirm-stored-write` (planned, pull request 1337): no shared file.
-- Rough size: two stages; about 60 added lines outside tests and docs for stage 1 and 150 for
-  stage 2, the session's estimate from reading, to be counted by the PLAN.
+- The generator: a file class has no write form and may not carry `rp_derived` today; two small
+  edits let it (`design.md` C-7, D-5).
+- `confirm-stored-write` (planned, pull request 1337): no shared source file; it shares the count
+  of public names and the generated records (`tasks.md`, Shared files).
+- Size: two stages; about 85 added lines outside tests and docs for stage 1 and 115 for stage 2,
+  the PLAN's count from its tasks.
