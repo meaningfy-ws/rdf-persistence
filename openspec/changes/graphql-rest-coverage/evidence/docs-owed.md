@@ -5,7 +5,7 @@ Decided at the acceptance, 2026-12-29. The five stages wrote the pages of the fe
 
 | Page | Owed | Type | Check | Done |
 |---|---|---|---|---|
-| `howto/graphql.adoc` | The eight points below | How-to | Its queries run (`test_graphql_page.py`), `make check-docs`, a cold reader on the changed sections | No |
+| `howto/graphql.adoc` | The eight points below | How-to | Its queries run (`test_graphql_page.py`), `make check-docs`, a cold reader on the changed sections (`cold-read.md`) | Yes, 2026-12-29 |
 
 The points are the page gaps of the acceptance demo and one of the stage 5 review, all in
 [issue 1324](https://github.com/meaningfy-ws/rdf-persistence/issues/1324). They are gaps; no false statement
@@ -21,6 +21,8 @@ was found.
 6. The same section: a null gives no triple.
 7. The same section: `__typename` of an interface gives the concrete class.
 8. The names of classes and fields are public with GraphQL on, whatever is done with the OpenAPI document.
+   As written this was not exact: the public address is the JSON-LD context; introspection needs a token and
+   a right to read something in the tenant. The page says what the code does.
 
 **Not owed.** In `questions.adoc`, `howto/index.adoc`, `howto/settings.adoc`, `howto/model.adoc`,
 `reference/http-api.adoc`, `reference/capabilities.adoc`, `requirements/use-cases.adoc` and
