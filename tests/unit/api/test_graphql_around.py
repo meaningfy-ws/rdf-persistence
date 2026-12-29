@@ -1,11 +1,8 @@
 """The toolkit's own root fields of ``Query``: one resolver, one budget (graphql-rest-coverage D-8)."""
 
-from collections.abc import AsyncIterator
-from contextlib import asynccontextmanager
 from pathlib import Path
 from typing import Any
 
-import httpx
 import pytest
 from graphql import (
     ExecutionResult,
@@ -16,10 +13,7 @@ from graphql import (
     get_named_type,
 )
 
-from rdf_persistence.access.adapters.generated.callers.rp_access_callers import (
-    AccountSummary,
-    VerifiedCaller,
-)
+from rdf_persistence.access.adapters.generated.callers.rp_access_callers import VerifiedCaller
 from rdf_persistence.access.domain.generated.rp_access import Action
 from rdf_persistence.api import ServiceKit
 from rdf_persistence.api.entrypoints.generated.rp_api_entrypoints import GraphqlRequest, ThreadPage
@@ -30,7 +24,7 @@ from rdf_persistence.api.entrypoints.route_checks import NOTHING_DECLINED, Decli
 from rdf_persistence.core.domain.exceptions import QueryRefused
 from rdf_persistence.discussion.domain.generated.rp_discussion import Motivation
 from rdf_persistence.iris.services.generated.rp_iris_services import IriPolicy
-from rdf_persistence.testkit import FakeIdentity, fake_session
+from rdf_persistence.testkit import fake_session
 from tests.feature.protected_slots_steps import policy_with
 from tests.fixtures.library.domain.generated.library import ReviewComment, Severity
 from tests.parity_runner import bare
@@ -48,14 +42,26 @@ from tests.toy_service import (
     principal_of,
 )
 from tests.unit.api.collections_schema import schema_without_collection_classes
+from tests.unit.api.graphql_around_lists import (
+    ASSIGNMENTS,
+    COLLECTIONS,
+    LISTS,
+    MEMBERS,
+    MOVES,
+    REFERRERS,
+    by_rest,
+    commented,
+    list_query,
+    moved_twice,
+    shelf_for,
+)
 from tests.unit.api.graphql_kit import named_kit
 from tests.unit.api.graphql_writes import library, made, post, problems, same_problem
-from tests.unit.api.test_assignee_routes import assign
 from tests.unit.api.transition_scene import (
     BOOK_TAG,
     REVIEW_FOR_REVIEWERS,
+    assign,
     library_with,
-    move,
     written,
 )
 from tests.unit.collaboration.collaboration_data import cascade_put
@@ -170,32 +176,12 @@ def test_a_row_that_answers_no_field_adds_none() -> None:
     assert set(query.fields) == {"thing", "thingPage", "rpNotes"}, "what REST does not mount is out"
 
 
-# each field of a page of what hangs on a book, and the last part of REST's path for it
-MOVES = ("rpTransitions", "transitions")
-ASSIGNMENTS = ("rpAssignments", "assignments")
-HISTORY = ("rpHistory", "history")
-REFERRERS = ("rpReferrers", "referrers")
-COLLECTIONS = ("rpCollections", "collections")
-MEMBERS = ("rpMembers", "members")  # of a shelf: a book has none
-COMMENTS = ("rpComments", "comments")
-LISTS = pytest.mark.parametrize(
-    ("field", "path"),
-    [MOVES, ASSIGNMENTS, HISTORY, REFERRERS, COLLECTIONS, MEMBERS, COMMENTS],
-    ids=["moves", "assigned", "history", "referrers", "collections", "members", "comments"],
-)
 # the lists whose items lead to an aggregate, and the key that holds an item's IRI
 ITEMS = pytest.mark.parametrize(
     ("field", "path", "iri"),
     [(*REFERRERS, "referrer"), (*COLLECTIONS, "collection")],
     ids=["referrers", "collections"],
 )
-
-
-def list_query(field: str, keys: str) -> str:
-    return (
-        "query($id: ID!, $limit: Int, $offset: Int)"
-        f" {{ {field}(id: $id, limit: $limit, offset: $offset) {keys} }}"
-    )
 
 
 def every_key(kind: Any) -> str:
@@ -205,28 +191,6 @@ def every_key(kind: Any) -> str:
         return ""
     keys = (f"{k} {every_key(f.type)}" for k, f in named.fields.items() if k != "aggregate")
     return f"{{ {' '.join(keys)} }}"
-
-
-async def by_rest(
-    scene: Scene, path: str, of: str = "", who: str = ADA, **paging: int | str
-) -> httpx.Response:
-    """REST's list ``path`` of the scene's book, or of the shelf ``of``."""
-    url = f"{scene.tenant}/shelves/{of.rsplit('/', 1)[1]}" if of else scene.book
-    return await scene.http.get(f"{url}/{path}", params=paging, headers=scene.headers(who))
-
-
-async def shelf_for(scene: Scene, path: str) -> str:
-    """A new shelf when only a collection has the list ``path``; empty for the scene's book."""
-    return await made(scene, "shelves", body_of(nesting_shelf())) if path == MEMBERS[1] else ""
-
-
-async def moved_twice(scene: Scene) -> str:
-    """ada sends the scene's book to review and back with a comment, whose IRI this answers."""
-    sent = await move(scene, ADA, {"target_state": "in_review"}, scene.book_etag)
-    back = {"target_state": "draft", "comment": "chapter 3 is missing"}
-    returned = await move(scene, ADA, back, sent.headers["etag"])
-    assert returned.status_code == 200, returned.text
-    return (await by_rest(scene, "transitions")).json()["transitions"][1]["transition_comment"]
 
 
 async def same_pages(scene: Scene, field: str, path: str, kind: str) -> None:
@@ -540,30 +504,6 @@ async def test_a_member_past_the_budget_is_refused_and_not_read() -> None:
         whole = [q for q in store.sent("query")[before:] if "GRAPH ?g { ?s ?p ?o }" in q]
         assert len(whole) == 1, "one read of whole graphs, after the budget was asked"
         assert [iri in whole[0] for iri in listed] == [True, True, False, False], "of the two"
-
-
-@asynccontextmanager
-async def commented() -> AsyncIterator[Scene]:
-    """The scene's book with an anchored comment of ada, and one with a severity for librarians, as ada is, only."""
-    async with library() as scene:
-        ada = AccountSummary(account_id=ADA, user_name=ADA, active=True)
-        scene.service.kit.identity = FakeIdentity([ada], names={ADA: "Ada Lovelace"})
-        anchor = {
-            "has_source": scene.book_iri,
-            "anchored_property": "http://purl.org/dc/terms/description",
-            "has_selector": {"type": "TextQuoteSelector", "exact_text": "a third"},
-        }
-        for body in (
-            {"body_value": "Which third?", "anchor": anchor},
-            {
-                "body_value": "Cite this",
-                "comment_audience": ["librarian"],
-                "comment_references": [scene.book_iri],
-                "fields": {"severity": "major"},
-            },
-        ):
-            await made(scene, f"books/{scene.book_iri.rsplit('/', 1)[1]}/comments", body)
-        yield scene
 
 
 @pytest.mark.spec("rp-graphql-surface", HANGS, "the same lists as the HTTP API")

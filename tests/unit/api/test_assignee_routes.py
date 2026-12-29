@@ -8,7 +8,7 @@ import pytest
 from rdf_persistence.api.entrypoints.generated.rp_api_entrypoints import AssignmentPage
 from tests.scene import Scene
 from tests.toy_service import assert_problem, principal_of
-from tests.unit.api.transition_scene import REVIEW_FOR_REVIEWERS, served, written
+from tests.unit.api.transition_scene import REVIEW_FOR_REVIEWERS, assign, served, written
 
 pytestmark = pytest.mark.spec(
     "rp-service-api", "The router serves the assignees of an aggregate under an assignable workflow"
@@ -26,16 +26,6 @@ async def assignable(tmp_path: Path) -> AsyncIterator[Scene]:
     workflow = written(tmp_path, "review.yaml", REVIEW_FOR_REVIEWERS + "assignable: true\n")
     async with served(workflows=[workflow]) as scene:
         yield scene
-
-
-async def assign(
-    scene: Scene, who: str, principals: object, etag: str | None, url: str | None = None
-):
-    """``PUT …/assignees`` of the scene's book (or ``url``) as ``who``, with ``etag`` as ``If-Match`` when given."""
-    headers = scene.headers(who, **({"If-Match": etag} if etag else {}))
-    return await scene.http.put(
-        f"{url or scene.book}/assignees", json={"assigned_to": principals}, headers=headers
-    )
 
 
 async def assignments(scene: Scene, query: str = "", who: str = "ada"):

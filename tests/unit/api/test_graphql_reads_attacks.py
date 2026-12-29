@@ -13,9 +13,7 @@ from tests.events_follow import reshape_grants
 from tests.feature.protected_slots_steps import policy_with
 from tests.scene import Scene, ban_reading, grant_role
 from tests.toy_service import ADA, DUNE_BODY, RITA, body_of, nesting_shelf, principal_of
-from tests.unit.api.graphql_attacks import second_tenant
-from tests.unit.api.graphql_writes import library, made, post, problems, same_problem
-from tests.unit.api.test_graphql_around import (
+from tests.unit.api.graphql_around_lists import (
     LISTS,
     MEMBERS,
     by_rest,
@@ -23,6 +21,8 @@ from tests.unit.api.test_graphql_around import (
     list_query,
     shelf_for,
 )
+from tests.unit.api.graphql_attacks import second_tenant
+from tests.unit.api.graphql_writes import library, made, post, problems, same_problem
 
 HANGS = "GraphQL reads what hangs on an aggregate"
 ANOTHER_ROLE = pytest.mark.spec("rp-graphql-surface", HANGS, "a comment for another role")

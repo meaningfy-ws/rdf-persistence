@@ -19,10 +19,10 @@ from tests.scene import Scene
 from tests.toy_service import ADA, DUNE_BODY, ToyService, principal_of
 from tests.unit.api.cascade_shelves import Shelves
 from tests.unit.api.file_scene import uploaded
+from tests.unit.api.graphql_around_lists import moved_twice
 from tests.unit.api.graphql_writes import settings
 from tests.unit.api.subclass_issue import store
-from tests.unit.api.test_assignee_routes import assign
-from tests.unit.api.test_graphql_around import moved_twice
+from tests.unit.api.transition_scene import assign
 
 pytestmark = pytest.mark.spec(
     "rp-graphql-surface", "A GraphQL endpoint serves the schema's aggregates"
