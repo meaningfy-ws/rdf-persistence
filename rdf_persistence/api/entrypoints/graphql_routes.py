@@ -5,6 +5,7 @@ decides the access, and writes the answer: an error of a resolver carries REST's
 exception's text leaves. ``graphql`` is an optional extra, imported only when the surface is on.
 """
 
+import json
 import logging
 from collections.abc import Callable
 from datetime import datetime
@@ -26,13 +27,15 @@ from rdf_persistence.collaboration.services.referrer_naming import located
 from rdf_persistence.core.adapters.generated.rp_core_adapters import LogContext
 from rdf_persistence.core.adapters.telemetry import error_type, log_extra
 from rdf_persistence.core.domain.exceptions import NotAcceptable, PayloadTooLarge
-from rdf_persistence.core.domain.media import JSON
+from rdf_persistence.core.domain.media import JSON, JSON_LD
+from rdf_persistence.core.services.artifacts import CONTEXT_KEY
 from rdf_persistence.persistence.services.session_scope import utc_now
 
 if TYPE_CHECKING:  # the library is an extra: its names are read by the type checker only
     from graphql import ExecutionResult, GraphQLError
 
 GRAPHQL_ROUTE = "rp-graphql"  # under the toolkit's reserved prefix, as rp-sparql (D-15)
+GRAPHQL_CONTEXT_FILE = "graphql-context.jsonld"  # graphql-rest-coverage D-15
 MISSING_GRAPHQL = (
     "the GraphQL surface needs graphql-core; install the extra: "
     "pip install 'rdf-persistence[graphql]'"
@@ -92,7 +95,8 @@ def add_graphql_route(
     clock: Callable[[], datetime] = utc_now,
     declined: Declined = NOTHING_DECLINED,
 ) -> None:
-    """Add the GraphQL route of a tenant to ``router`` when it is enabled; not in the OpenAPI document (D-5).
+    """Add the GraphQL route of a tenant, and the public JSON-LD context of its names, to ``router`` when
+    it is enabled; neither is in the OpenAPI document (D-5).
 
     A request whose ``Accept`` ranks server-sent events first is answered with them; a subscription
     only needs to name them. ``clock`` is where a subscription's "now" comes from, and its limits are
@@ -110,6 +114,7 @@ def add_graphql_route(
         raise ImportError(MISSING_GRAPHQL) from error
     from rdf_persistence.api.entrypoints.graphql_answers import written
     from rdf_persistence.api.entrypoints.graphql_calls import Operation, execute
+    from rdf_persistence.api.entrypoints.graphql_context import graphql_context
     from rdf_persistence.api.entrypoints.graphql_schema import build_schema
     from rdf_persistence.api.entrypoints.graphql_sse import (
         SSE,
@@ -148,5 +153,18 @@ def add_graphql_route(
         answer,
         methods=[HTTPMethod.POST],
         name=GRAPHQL_ROUTE,
+        include_in_schema=False,
+    )
+
+    document = json.dumps({CONTEXT_KEY: graphql_context(kit, schema)}, ensure_ascii=False)
+
+    async def context() -> Response:
+        return Response(document, media_type=JSON_LD)
+
+    router.add_api_route(
+        f"/{GRAPHQL_CONTEXT_FILE}",
+        context,
+        methods=[HTTPMethod.GET],
+        name=GRAPHQL_CONTEXT_FILE,
         include_in_schema=False,
     )
