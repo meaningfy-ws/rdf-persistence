@@ -44,7 +44,8 @@ What each version asks of you beyond regenerating is in the upgrade notes,
 - **An aggregate read over GraphQL can be read as RDF** (`graphql-rest-coverage`). With GraphQL on,
   `GET /graphql-context.jsonld` serves the JSON-LD context of the GraphQL names, without a token. If
   each object selects `__typename`, and `id` where its type has one, the aggregate gives only triples
-  that the HTTP API's JSON-LD holds. See the upgrade notes and `howto/graphql.adoc`.
+  that the HTTP API's JSON-LD holds, within the few limits the page names. See the upgrade notes and
+  `howto/graphql.adoc`.
 - **`rp-assignable` and the thread pages carry `caller`**, the principal of who asks (#1273).
 - **The same pages carry `names_read`**, false when the identity provider could not be asked (#1274).
 

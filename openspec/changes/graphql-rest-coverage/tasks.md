@@ -655,8 +655,8 @@ keeps the stages not yet built open to a client named later (OQ-3).
     whose object types carry their class in `extensions`, and `E/graphql_names.py`, with the name of
     that key beside `JSON_KEY` (D-106). `_AGGREGATE_FIELDS` stays private.
   - Steps: unit tests in `U/test_graphql_context.py` (new), one case per row of D-15's table, on
-    the fixture model and on a patched model with an `rp_graphql_name`; on a generated model
-    (`generate_measures`, `tests/measures.py`) where two classes have a field of one name and two
+    the fixture model and on a patched model with an `rp_graphql_name`; on the toy model with one
+    more module (D-112) where two classes have a field of one name and two
     predicates, a hand-made object of each, read with its `__typename`, gives its own predicate; a
     nested object without `__typename`, and a root one, gives no triple of its fields. Then the
     function, which walks the types of the schema, with the fields' terms scoped by type.
