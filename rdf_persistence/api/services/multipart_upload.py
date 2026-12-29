@@ -52,7 +52,7 @@ def refuse_service_slots(document: bytes) -> None:
     """
     try:
         body = json.loads(document)
-    except ValueError:
+    except (ValueError, RecursionError):  # the second: brackets nested past the parser
         return  # ``Documents.parse`` refuses it, with its own words
     if isinstance(body, dict):
         for slot in SERVICE_SLOTS:

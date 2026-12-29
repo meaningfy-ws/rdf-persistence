@@ -65,6 +65,13 @@ What each version asks of you beyond regenerating is in the upgrade notes,
   names** (`graphql-rest-coverage`). Its create was refused before.
 - **A part with nothing a client can send no longer stops the GraphQL schema**
   (`graphql-rest-coverage`): its slot is left out of the inputs.
+- **A file's document nested past the JSON parser is refused with 422** (#1280), at an upload, a
+  replacement of the content and a change of the document. It was answered 500.
+- **An events stream ends at its lifetime while it sends what a follower missed, and hidden
+  activities no longer hold back its keep-alives** (#1285). It sends one missed activity at least,
+  if the follower may see any, and the follower resumes with its last id.
+- **`rp-openapi` and `rp-graphql-schema` say in one line that the `--out` file cannot be written**
+  (#1285) and exit 1. They stopped with a traceback.
 - **An assignee sees the comments addressed to a role it holds only as an assignee**
   (`graphql-rest-coverage`), on the aggregates assigned to it and on no other, over the HTTP API and
   GraphQL: in the thread, when it replies, and among the referrers, whose hidden count drops by them.
