@@ -28,7 +28,8 @@ What each version asks of you beyond regenerating is in the upgrade notes,
 - **GraphQL reads what stands around an aggregate** (`graphql-rest-coverage`): its transitions,
   assignments, history, referrers, collections, members and comments, in the root fields
   `rpTransitions`, `rpAssignments`, `rpHistory`, `rpReferrers`, `rpCollections`, `rpMembers` and
-  `rpComments`, each with the rights of the HTTP API's route. `RpActivity` has four more fields.
+  `rpComments`, each with the rights of the HTTP API's route. `RpActivity` also has `started_at` and
+  `service_agent`, and `RpChange` has `at` and `ended_version`.
   These names and those of their `Rp…` types are now reserved; see the upgrade notes and
   `howto/graphql.adoc`.
 

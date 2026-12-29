@@ -1,7 +1,7 @@
 > Derives from: [`proposal.md`](proposal.md) (EPIC `graphql-rest-coverage`), DEC-1 to DEC-12.
 
 Decisions D-1 to D-18, premises A-1 and A-2, invariants INV-1 to INV-8, the error matrix and
-RISK-1 to RISK-14: `design.md`. 53 tasks: 16, 16, 9, 6 and 6. A task changes at most three
+RISK-1 to RISK-14: `design.md`. 55 tasks: 16, 17, 10, 6 and 6. A task changes at most three
 production files; its tests and a new module's layout row are beside that. Appetite LARGE: five stages, each its own PR from the branch
 `feature/graphql-rest-coverage`, cut anew from `develop`. After each stage `develop` can be
 released; the release is cut outside this EPIC. Starts after `graphql-contract-scope`, archived.
@@ -484,7 +484,7 @@ keeps the stages not yet built open to a client named later (OQ-3).
   - Reuses: the pages as they are; `U/test_graphql_page.py:76,136`, which runs every query of
     the how-to page.
   - Done when: every query on the page runs in `U/test_graphql_page.py`; `make check-docs` passes.
-- [ ] 2.16 **Close stage 2 (lead)** · D-16 · RISK-5
+- [x] 2.16 **Close stage 2 (lead)** · D-16 · RISK-5
   - Steps: the stage close above.
   - Done when: every line of the stage close is done, 18 capabilities have a row in both lanes,
     and the PR is merged.
