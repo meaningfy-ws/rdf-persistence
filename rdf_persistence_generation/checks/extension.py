@@ -21,6 +21,7 @@ from rdf_persistence_generation.technical_checks import METAMODEL_DIR
 
 COMMENT = "Comment"  # the toolkit class whose audience limits who may read it
 
+
 def _problem(cls: str, rule: str, reason: str) -> CheckProblem:
     return rule_problem(HardRule.EXTENSION, cls, f"{rule} {reason}")
 

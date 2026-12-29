@@ -608,8 +608,8 @@ def test_a_comment_subclass_that_narrows_a_state_slot_is_refused(break_toy: Brea
 
 @pytest.mark.spec(
     "rp-generation",
-    "A declared extension of a toolkit class is checked",
-    "an extension the generator refuses",
+    "A comment class is served by the comment routes only",
+    "a comment class at a path of its own",
 )
 @pytest.mark.parametrize("check", [[], ["--check"]], ids=["generate", "check"])
 def test_a_comment_class_served_at_a_path_of_its_own_ends_the_run_with_an_error(

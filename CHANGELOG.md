@@ -56,6 +56,11 @@ What each version asks of you beyond regenerating is in the upgrade notes,
   over GraphQL** (`graphql-rest-coverage`). They never had a value; a query that names one is refused.
   `rpHistory` answers who changed an aggregate and when, and `orderBy` still takes `created` and
   `modified`. See the upgrade notes.
+- **BREAKING: the generator refuses a comment class served at a path** (#1324). A model accepted before
+  may now be refused: `rp-generate` and `rp-generate --check` end with an error (rule E9) for a class
+  below the toolkit's `Comment`, at any depth, that has an `rp_path` or is below a class that has one.
+  Declare it with `rp_extends: Comment`, the class IRI `oa:Annotation` and no `rp_path`, and use the
+  comment routes. See the upgrade notes and `howto/extend-a-toolkit-class.adoc`.
 
 ### Fixed
 - **A stored move whose answer cannot be read is no longer reported as refused**

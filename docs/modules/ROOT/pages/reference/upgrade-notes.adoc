@@ -41,6 +41,14 @@ A query that names one of the four is refused: take them out of your queries. Th
 `rpHistory` answers who changed an aggregate and when. A slot of your own model with such a name keeps
 its field, the fields of a comment stay, and `orderBy` still takes `created` and `modified`.
 
+*A comment class of your own that is served at a path is refused.* `rp-generate` and
+`rp-generate --check` end with an error (rule E9) for a class below the toolkit's `Comment`, at any
+depth or through a mixin, that has an `rp_path` or is below a class that has one. Declare it with
+`rp_extends: Comment`, `is_a: Comment` and `class_uri: oa:Annotation`, without an `rp_path`, and read
+and post it through the comment routes
+(xref:howto/extend-a-toolkit-class.adoc[Add your own slots to the toolkit's comment]). The toolkit
+does not migrate comments already stored with the old class IRI.
+
 [#v0-43-0]
 == 0.43.0
 

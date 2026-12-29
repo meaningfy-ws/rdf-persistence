@@ -1739,6 +1739,17 @@ class's slot IRIs, or shares its toolkit class with another extension; and when 
   | reuses the IRI `oa:bodyValue` | E6 |
   | is the second extension of `Comment` | E7 |
 
+### Requirement: A comment class is served by the comment routes only
+
+`rp-generate` SHALL fail, naming the class, rule E9 and `rp_extends`, when a class below the
+toolkit's `Comment`, by `is_a` or a mixin and at any depth, has no `rp_extends` and is served at a
+path, its own or an ancestor's. A class below `Comment` that no path serves SHALL be accepted.
+
+#### Scenario: a comment class at a path of its own
+- **GIVEN** a schema with a class below `Comment` that has a path and no `rp_extends`
+- **WHEN** the developer generates, or checks with `--check`
+- **THEN** the run ends with an error that names the class, rule E9 and `rp_extends`
+
 ### Requirement: An extension's shape stands in for its toolkit class's
 
 In a schema with a declared extension, the generated shapes SHALL hold one closed node shape for the

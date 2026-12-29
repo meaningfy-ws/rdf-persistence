@@ -1,4 +1,4 @@
-"""The extension check (model-extension D-7, rules E1 to E8) and the project IRI exemption (TC-3.2-1 to 11).
+"""The extension check (model-extension D-7, rules E1 to E9) and the project IRI exemption (TC-3.2-1 to 11).
 
 Each row writes a small schema under ``tmp_path`` that imports the toolkit's discussion module and
 declares a class extending ``Comment``; the check reads it as a view.
