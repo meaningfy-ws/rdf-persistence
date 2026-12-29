@@ -3508,6 +3508,7 @@ tests/unit/api/test_graphql_names.py::test_graphql_name_imports,requirement,rp-g
 tests/unit/api/test_graphql_names.py::test_importing_the_toolkit_does_not_import_graphql,requirement,rp-graphql-surface,A GraphQL endpoint serves the schema's aggregates,,high,marker
 tests/unit/api/test_graphql_names.py::test_two_that_would_share_a_name_stop_the_build,scenario,rp-graphql-surface,The model can state a GraphQL name,a clash stops the start-up,high,marker
 tests/unit/api/test_graphql_page.py::test_every_request_of_the_docs_runs,requirement,rp-graphql-surface,A GraphQL endpoint serves the schema's aggregates,,high,marker
+tests/unit/api/test_graphql_page.py::test_the_rdf_example_of_the_docs_prints_what_the_page_shows,requirement,rp-graphql-surface,The service publishes a JSON-LD context for the GraphQL names,,high,marker
 tests/unit/api/test_graphql_page.py::test_the_subscription_of_the_docs_runs,requirement,rp-graphql-surface,A client follows a tenant's changes over GraphQL,,high,marker
 tests/unit/api/test_graphql_reads_attacks.py::test_a_change_of_two_books_leads_to_the_one_the_caller_may_read,scenario,rp-graphql-surface,GraphQL reads what hangs on an aggregate,a caller without the right,high,marker
 tests/unit/api/test_graphql_reads_attacks.py::test_a_comment_for_another_role_shows_in_no_history,scenario,rp-graphql-surface,GraphQL reads what hangs on an aggregate,a comment for another role,high,marker
