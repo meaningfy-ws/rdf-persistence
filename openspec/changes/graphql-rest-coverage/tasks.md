@@ -683,7 +683,7 @@ keeps the stages not yet built open to a client named later (OQ-3).
     without `__typename` selected, the object gives no triple of its fields, as the page says.
   - Reuses: `pyld`, `rdflib`.
   - Done when: both rows pass in memory; the lead runs them on the container at the close.
-- [ ] 5.5 **Pages, and the acceptance (lead)** · D-15 · small 0
+- [x] 5.5 **Pages, and the acceptance (lead)** · D-15 · small 0
   - Files: `D/howto/graphql.adoc`, `D/reference/http-api.adoc`, `evidence/acceptance.md`.
   - Steps: 1. The page: the address, the promise and what is not promised. 2. Run
     `features/graphql_coverage_manual.feature` by hand and record it.
