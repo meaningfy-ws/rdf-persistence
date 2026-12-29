@@ -191,6 +191,18 @@ left out. Of what the client sent, such an error SHALL repeat only the field's n
 - **WHEN** one request sends comments that are refused, one of them with a problem longer than that
 - **THEN** the answer holds at most 1000 bytes, and each field is null with the status of its problem and no detail
 
+### Requirement: GraphQL has no field for what the service records about an aggregate
+
+The type of an aggregate SHALL have no field for a slot the service writes about the aggregate's graph,
+such as when and by whom it was created, except its `version`: the HTTP API's document has none of them.
+A slot of the model's own SHALL keep its field, whatever its name. A page SHALL still be ordered by the
+times of creation and last change, as the HTTP API's listing is.
+
+#### Scenario: the fields that had no value
+- **GIVEN** a model with a class that carries the service's records, and one with slots of its own named `created`, `modified`, `creator` and `contributor`
+- **WHEN** the schema is built
+- **THEN** the type of the first class has none of the four fields, and the type of the second has all four
+
 ### Requirement: GraphQL looks up and searches across classes
 
 The endpoint SHALL offer a lookup by label and a full-text search across classes, with the HTTP API's

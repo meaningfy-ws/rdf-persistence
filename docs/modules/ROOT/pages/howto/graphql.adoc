@@ -136,7 +136,10 @@ The schema is made of them so:
 A page holds `items`, `total`, `limit`, `offset` and `next_cursor`. The page field itself is nullable:
 a refused page is `null` beside the other answers.
 * A type has `id: ID!`, `version: String!` (the version the HTTP API sends as `ETag`) and one field for
-each slot that is not internal, named as in the plain JSON (`written_by`).
+each slot that is not internal, named as in the plain JSON (`written_by`). What the service records about
+the aggregate (`created`, `modified`, `creator` and `contributor` of the toolkit's `Tracked`) has no field:
+`rpHistory` answers who changed it and when (<<around-history>>), and `orderBy` still takes `created` and
+`modified` (<<pages>>).
 * A part the aggregate owns is a nested type. A reference to a served class has that class's type, and
 following it reads that aggregate. A reference to any other class is a `String`, its IRI.
 * Integers are the scalar `BigInt`, a plain JSON number of any size: GraphQL's own `Int` has 32 bits.

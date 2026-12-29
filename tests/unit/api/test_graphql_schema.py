@@ -7,6 +7,7 @@ from typing import cast
 
 import pytest
 from graphql import (
+    GraphQLInputObjectType,
     GraphQLInterfaceType,
     GraphQLObjectType,
     GraphQLSchema,
@@ -171,7 +172,6 @@ def test_the_router_hands_the_schema_what_the_consumer_declined(
         ("Book", "written_by", "Author"),
         ("Book", "chapters", "[Chapter!]"),
         ("Display", "features", "[Book]"),
-        ("Book", "creator", "String"),
         ("Book", "genre", "String"),
         ("Book", "authors", "[String!]"),
         ("Book", "titles", "[LangString!]"),
@@ -185,6 +185,35 @@ def test_a_slot_has_the_type_of_its_json(
     schema: GraphQLSchema, type_name: str, field: str, expected: str
 ) -> None:
     assert field_type(schema, type_name, field) == expected, f"{type_name}.{field}"
+
+
+TRACKING = {"created", "modified", "creator", "contributor"}
+_KEPT_BY_THE_SERVICE = ", ".join(
+    f"{name}: {{annotations: {{bookkeeping: true}}}}" for name in sorted(TRACKING)
+)
+
+
+@pytest.mark.spec(
+    "rp-graphql-surface",
+    "GraphQL has no field for what the service records about an aggregate",
+    "the fields that had no value",
+)
+@pytest.mark.parametrize(
+    ("slots", "served"),
+    [
+        (_KEPT_BY_THE_SERVICE, set()),
+        (", ".join(f"{name}: {{}}" for name in sorted(TRACKING)), TRACKING),
+    ],
+    ids=["the service's records", "the model's own slots"],
+)
+def test_only_a_slot_of_the_model_has_a_field(slots: str, served: set[str]) -> None:
+    kit = named_kit(f"classes: {{Thing: {{attributes: {{label: {{}}, {slots}}}}}}}")
+    schema = build_schema(kit)
+    every = {"id", "version", "allowed_actions", "held_roles", "label"}
+    thing = cast(GraphQLObjectType, schema.get_type("Thing"))
+    assert set(thing.fields) == every | served, "the type"
+    where = cast(GraphQLInputObjectType, schema.get_type("ThingWhere"))
+    assert set(where.fields) == {"label"} | served, "the conditions of a page"
 
 
 PARENTS = "A parent class is served with each item's own fields"

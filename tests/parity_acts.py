@@ -12,7 +12,6 @@ from rdf_persistence.persistence.services.list_request import MAX_VALUES, PAGE
 from tests.parity_data import BIOGRAPHY, GLOSS, THEME
 
 _DESCRIBED = "id type: __typename label description"
-_TRACKED = f"{_DESCRIBED} created modified creator contributor"
 _NOTE = f"{_DESCRIBED} text about {{ id }} shade class ... on MarginNote {{ margin_side }}"
 _FORMATS = (
     f"{_DESCRIBED} ... on PrintFormat {{ pages printed_by {{ id }} }}"
@@ -22,15 +21,15 @@ _FORMATS = (
 SELECTED = {
     "books": (
         "book",
-        f"{_TRACKED} isbn titles authors published genre workflow_status assigned_to"
+        f"{_DESCRIBED} isbn titles authors published genre workflow_status assigned_to"
         f" chapters {{ {_DESCRIBED} number notes {{ {_NOTE} }} }} formats {{ {_FORMATS} }}"
         " shelf { id } sequel_of { id } written_by { id }",
     ),
-    "authors": ("author", _TRACKED),
-    "magazines": ("magazine", f"{_TRACKED} ... on SpecialIssue {{ theme }}"),
+    "authors": ("author", _DESCRIBED),
+    "magazines": ("magazine", f"{_DESCRIBED} ... on SpecialIssue {{ theme }}"),
     "shelves": (
         "shelf",
-        f"{_TRACKED} member_class nests has_part"
+        f"{_DESCRIBED} member_class nests has_part"
         " membership_rule { rule_equalities { equals_slot equals_value } }",
     ),
 }

@@ -43,6 +43,10 @@ What each version asks of you beyond regenerating is in the upgrade notes,
 ### Changed
 - **GraphQL offers `move<T>` only where the HTTP API offers the move** (`graphql-rest-coverage`). A
   class whose move the HTTP API does not offer loses its `move<T>`; see the upgrade notes.
+- **BREAKING: an aggregate no longer has the fields `created`, `modified`, `creator` and `contributor`
+  over GraphQL** (`graphql-rest-coverage`). They never had a value; a query that names one is refused.
+  `rpHistory` answers who changed an aggregate and when, and `orderBy` still takes `created` and
+  `modified`. See the upgrade notes.
 
 ### Fixed
 - **A stored move whose answer cannot be read is no longer reported as refused**
