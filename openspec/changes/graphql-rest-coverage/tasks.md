@@ -491,7 +491,7 @@ keeps the stages not yet built open to a client named later (OQ-3).
 
 ## 3. Stage 3: collaboration writes. Releases discussing and handing over work
 
-- [ ] 3.1 **Re-ground (lead)** · D-9 · D-13 · A-1 · RISK-11
+- [x] 3.1 **Re-ground (lead)** · D-9 · D-13 · A-1 · RISK-11
   - Steps: index and `impact` on `ThreadApi.comment`, `kit.assignable` and the handlers of
     `E/assignee_routes.py`; read the Context rows of stage 3; confirm A-1 holds on `develop`.
   - Done when: each row holds, or its drift is with the planner.
