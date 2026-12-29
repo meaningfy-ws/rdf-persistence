@@ -3,6 +3,7 @@
 from pathlib import Path
 from typing import Any
 
+import httpx
 import pytest
 from graphql import (
     ExecutionResult,
@@ -14,9 +15,19 @@ from graphql import (
     get_named_type,
 )
 
-from rdf_persistence.access.adapters.generated.callers.rp_access_callers import VerifiedCaller
-from rdf_persistence.access.domain.generated.rp_access import Action
+from rdf_persistence import GrantSet
+from rdf_persistence.access.adapters.generated.callers.rp_access_callers import (
+    AccountSummary,
+    VerifiedCaller,
+)
+from rdf_persistence.access.domain.generated.rp_access import (
+    Action,
+    Grant,
+    RoleDefinition,
+    RoleLevel,
+)
 from rdf_persistence.access.services.identity import NoIdentity
+from rdf_persistence.access.services.policy_file import load_role_definitions
 from rdf_persistence.api import ServiceKit
 from rdf_persistence.api.entrypoints.generated.rp_api_entrypoints import GraphqlRequest, ThreadPage
 from rdf_persistence.api.entrypoints.graphql_around import Row, page_field
@@ -26,12 +37,12 @@ from rdf_persistence.api.entrypoints.route_checks import NOTHING_DECLINED, Decli
 from rdf_persistence.core.domain.exceptions import QueryRefused
 from rdf_persistence.discussion.domain.generated.rp_discussion import Motivation
 from rdf_persistence.iris.services.generated.rp_iris_services import IriPolicy
-from rdf_persistence.testkit import fake_session
+from rdf_persistence.testkit import FakeIdentity, fake_session
 from tests.feature.protected_slots_steps import policy_with
 from tests.fixtures.library.domain.generated.library import ReviewComment, Severity
 from tests.parity_runner import bare
-from tests.scene import Scene, ban_reading
-from tests.toy import poetry
+from tests.scene import Scene, ban_reading, use_roles
+from tests.toy import ROLES, graph_of, poetry
 from tests.toy import shelf as stored_shelf
 from tests.toy_mcp import policy_of
 from tests.toy_service import (
@@ -69,6 +80,7 @@ from tests.unit.api.transition_scene import (
 from tests.unit.collaboration.collaboration_data import cascade_put
 
 HANGS = "GraphQL reads what hangs on an aggregate"
+ASSIGNS = "GraphQL writes comments and assignments"
 ADA_CALLER = VerifiedCaller(principal=principal_of(ADA), agent=None, global_roles=None)
 
 
@@ -666,3 +678,79 @@ async def test_rest_s_list_loads_the_caller_s_access_once(field: str, path: str)
         assert answer.status_code == 200, f"the page of {field} is answered"
         loads = [q for q in store.sent("query")[before:] if record in q]
         assert len(loads) == 1, "the shared read takes the access of the route's dependency"
+
+
+def assignable_query(keys: str) -> str:
+    return (
+        "query($limit: Int, $offset: Int)"
+        f" {{ rpAssignable(limit: $limit, offset: $offset) {keys} }}"
+    )
+
+
+async def assignable_by_rest(scene: Scene, who: str = ADA, **paging: int) -> httpx.Response:
+    """REST's page of who can be assigned in the scene's tenant."""
+    url = f"{scene.tenant}/rp-assignable"
+    return await scene.http.get(url, params=paging, headers=scene.headers(who))
+
+
+@pytest.mark.spec("rp-graphql-surface", ASSIGNS)
+async def test_who_can_be_assigned_is_rest_s_page_key_by_key() -> None:
+    async with library() as scene:
+        ada = AccountSummary(account_id=ADA, user_name=ADA, active=True)
+        scene.service.kit.identity = FakeIdentity([ada], names={ADA: "Ada Lovelace"})
+        page = build_schema(scene.service.kit).get_type("RpAssignablePage")
+        for offset, listed in enumerate((ADA, RITA)):
+            paging = {"limit": 1, "offset": offset}
+            expected = (await assignable_by_rest(scene, **paging)).json()
+            principals = [item["principal"] for item in expected["principals"]]
+            assert principals == [principal_of(listed)], "the premise: one principal on the page"
+            assert expected["caller"] == principal_of(ADA), "the premise: REST names who asks"
+            answer = await post(scene, assignable_query(every_key(page)), **paging)
+            assert "errors" not in answer, answer
+            assert bare(answer["data"]["rpAssignable"]) == expected, f"the page of {paging}"
+
+
+async def rita_reads_one_book(scene: Scene) -> None:
+    """rita holds a role on the scene's book, and none on the tenant."""
+    one_book = RoleDefinition(role="book-reader", level=RoleLevel.AGGREGATE, actions=[Action.READ])
+    use_roles(scene, [*load_role_definitions(ROLES), one_book])
+    book = graph_of(scene.book_iri)
+    ada = Grant(assignee=principal_of(ADA), target=scene.tenant_iri, role="librarian")
+    rita = Grant(assignee=principal_of(RITA), target=book, role=one_book.role)
+    await scene.set_grants(GrantSet(grants=[ada, rita]))
+    answer = await scene.http.get(scene.book, headers=scene.headers(RITA))
+    assert answer.status_code == 200, "the premise: rita reads the book"
+
+
+@pytest.mark.spec("rp-graphql-surface", ASSIGNS, "who can be assigned")
+@pytest.mark.parametrize(
+    ("who", "limit", "slug"),
+    [(RITA, 1, "not-found"), (RITA, 0, "not-found"), (ADA, 0, "bad-query")],
+    ids=["one-book", "one-book-before-a-wrong-limit", "wrong-limit"],
+)
+async def test_who_can_be_assigned_is_refused_with_rest_s_problem(
+    who: str, limit: int, slug: str
+) -> None:
+    async with library() as scene:
+        await rita_reads_one_book(scene)
+        query = assignable_query("{ total }")
+        answer = await post(scene, query, headers=scene.headers(who), limit=limit)
+        assert answer.get("data") == {"rpAssignable": None}, f"the field is null: {answer}"
+        assert problems(answer) == [(["rpAssignable"], slug)], "the refusal is on the field"
+        same_problem(answer, await assignable_by_rest(scene, who, limit=limit))
+
+
+@pytest.mark.spec("rp-graphql-surface", ASSIGNS)
+@pytest.mark.parametrize(
+    ("assignable", "declined", "there"),
+    [(True, (), True), (True, ("assignees",), False), (False, (), False)],
+    ids=["assignable", "declined", "no-assignable-workflow"],
+)
+def test_who_can_be_assigned_is_asked_where_rest_mounts_its_route(
+    tmp_path: Path, assignable: bool, declined: tuple[str, ...], there: bool
+) -> None:
+    unassigned = written(tmp_path, "review.yaml", REVIEW_FOR_REVIEWERS)
+    toy = ToyService() if assignable else ToyService(workflows=[unassigned])
+    query = build_schema(toy.kit, declined=Declined(frozenset(declined), frozenset())).query_type
+    assert query is not None
+    assert ("rpAssignable" in query.fields) == there, f"with {declined} declined"

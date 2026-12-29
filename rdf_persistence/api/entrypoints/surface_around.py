@@ -19,6 +19,7 @@ from rdf_persistence.access.domain.generated.rp_access import Action
 from rdf_persistence.api.entrypoints import reach_queries
 from rdf_persistence.api.entrypoints.auth import Gate
 from rdf_persistence.api.entrypoints.generated.rp_api_entrypoints import (
+    AssignablePage,
     AssignmentPage,
     CollectionPage,
     MemberPage,
@@ -53,6 +54,11 @@ COLLECTIONS_REFUSAL = (
     "the collections of an aggregate are listed by IRI; only limit and offset are taken"
 )
 MEMBERS_ACTION = Action.READ
+# on the tenant, not on an aggregate: the need ``READ_TENANT``
+ASSIGNABLE_ACTION = Action.READ
+ASSIGNABLE_REFUSAL = (
+    "the assignable principals are sorted by principal; only limit and offset are taken"
+)
 
 
 async def stored_for(
@@ -261,3 +267,28 @@ async def members_of(  # noqa: PLR0913 -- plain arguments (graphql-rest-coverage
         offset=offset,
         hidden_count=listed.hidden_count or 0,
     )
+
+
+async def assignable_in(
+    kit: ServiceKit,
+    caller: VerifiedCaller,
+    tenant: str,
+    asked: Iterable[tuple[str, str]],
+    access: CallerAccess | None = None,
+) -> AssignablePage:
+    """One page of the principals of the tenant who may be assigned, sorted by principal, with who asks.
+
+    ``tenant`` is the id in a path, read only when no ``access`` is given.
+
+    Raises:
+        NotFound: The tenant is not visible to the caller.
+        Forbidden: The caller may see the tenant but not read it.
+        BadQuery: ``asked`` is not ``limit`` and ``offset`` in range.
+    """
+    if access is None:
+        iri = kit.tenant_iri(tenant)
+        access = await kit.gate.check(caller, iri, iri, ASSIGNABLE_ACTION)
+    paging = page_request(asked, ASSIGNABLE_REFUSAL)
+    page = await kit.assignable(access, paging.limit, paging.offset)
+    page.caller = caller.principal  # ``access`` does not hold it
+    return page
