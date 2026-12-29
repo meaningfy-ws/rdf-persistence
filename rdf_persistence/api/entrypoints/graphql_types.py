@@ -35,6 +35,7 @@ from rdf_persistence.api.entrypoints.graphql_names import (
     HELD_ROLES,
     ID,
     JSON_KEY,
+    MODEL_CLASS,
     TYPE_KEY,
     VERSION,
     VERSION_KEY,
@@ -169,6 +170,7 @@ class Types:
                 self.names.claim(type_name(cls), owner_of(cls)),
                 lambda: fields,
                 interfaces=lambda: [*self._above(name), *common],
+                extensions={MODEL_CLASS: cls},
             )
         return self._objects[name]
 

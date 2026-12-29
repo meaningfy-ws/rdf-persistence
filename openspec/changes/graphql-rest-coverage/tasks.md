@@ -610,7 +610,7 @@ keeps the stages not yet built open to a client named later (OQ-3).
   - Steps: as 4.2 for `rpSearch`, with `lang`, `offset` and `next_offset`.
   - Reuses: `kit.search`, `SearchPage`.
   - Done when: those pass.
-- [ ] 4.4 **Attack stage 4; parity rows (tester)** · INV-2 · INV-7 · D-16 · after 4.2, 4.3
+- [x] 4.4 **Attack stage 4; parity rows (tester)** · INV-2 · INV-7 · D-16 · after 4.2, 4.3
   - Files: `tests/feature/graphql_parity.feature`, `tests/parity_search.py` (new),
     `tests/parity_world.py` (`STEP_MODULES`).
   - Steps: rows for 38 and 39, for a reader, a reader without the right to a slot and the editor
@@ -638,38 +638,41 @@ keeps the stages not yet built open to a client named later (OQ-3).
     them is refused, that they never had a value, and that `rpHistory` answers who and when.
   - Reuses: `is_bookkeeping`; REST's document, which never has them.
   - Done when: those pass, and `make check-docs`.
-- [ ] 4.6 **Close stage 4 (lead)** · D-16 · RISK-5 · after 4.7
+- [x] 4.6 **Close stage 4 (lead)** · D-16 · RISK-5 · after 4.7
   - Steps: the stage close above.
   - Done when: every line of the stage close is done, 24 capabilities have a row in both lanes,
     and the PR is merged.
 
 ## 5. Stage 5: a JSON-LD context for the field names. Releases an aggregate of an answer as RDF
 
-- [ ] 5.1 **Re-ground (lead)** · D-15 · RISK-11
+- [x] 5.1 **Re-ground (lead)** · D-15 · RISK-11
   - Steps: index and `impact` on `add_graphql_route`; read `E/graphql_names.py` and the context
     generator for a served slot whose term differs from its JSON name, and for how REST's context
     defines a term two classes use differently.
   - Done when: D-15's table holds, or its drift is with the planner.
-- [ ] 5.2 **Derive the context from the names** · D-15 · DEC-12 · INV-8 · small 70
-  - Files: `E/graphql_context.py` (new); `E/graphql_types.py` and `E/graphql_names.py`, which know
-    today which classes have a type, which of them are aggregates and which field names are no slot,
-    and keep it private (D-104).
+- [x] 5.2 **Derive the context from the names** · D-15 · DEC-12 · INV-8 · small 70
+  - Files: `E/graphql_context.py` (new), with `graphql_context(kit, schema)`; `E/graphql_types.py`,
+    whose object types carry their class in `extensions`, and `E/graphql_names.py`, with the name of
+    that key beside `JSON_KEY` (D-106). `_AGGREGATE_FIELDS` stays private.
   - Steps: unit tests in `U/test_graphql_context.py` (new), one case per row of D-15's table, on
-    the fixture model and on a patched model with an `rp_graphql_name`; on a patched model where
-    two classes have a field of one name and two predicates, each object read with its
-    `__typename` gives its own predicate; a nested object without `__typename` gives no triple of
-    its fields. Then the function, with the fields' terms scoped by type.
-  - Reuses: `kit.documents.context`; `field_name`, `type_name`, `slot_fields`
-    (`E/graphql_names.py:66-97`).
+    the fixture model and on a patched model with an `rp_graphql_name`; on the toy model with one
+    more module (D-112) where two classes have a field of one name and two
+    predicates, a hand-made object of each, read with its `__typename`, gives its own predicate; a
+    nested object without `__typename`, and a root one, gives no triple of its fields. Then the
+    function, which walks the types of the schema, with the fields' terms scoped by type.
+  - Reuses: `kit.documents.context`, whose definitions it changes as D-15 says;
+    `kit.documents.slot_predicates`; `JSON_KEY` of each field.
   - Done when: those pass.
-- [ ] 5.3 **Serve the context** · D-15 · small 20 · after 5.2
+- [x] 5.3 **Serve the context** · D-15 · small 20 · after 5.2
   - Files: `E/graphql_routes.py`.
   - Steps: unit tests in `U/test_graphql_route.py`: `GET …/graphql-context.jsonld` answers the
     document without a token, as JSON-LD; with GraphQL off it is not found; the OpenAPI document is
     unchanged. Then the route.
-  - Reuses: the response of `/context.jsonld` (`E/route_assembly.py:104-113`).
+  - Reuses: `build_schema`'s result, in `add_graphql_route`; a plain response with the JSON-LD media
+    type. Not the helpers of `/context.jsonld`: importing them from `E/route_assembly.py` is a
+    cycle, and they put a route in the OpenAPI document (D-106).
   - Done when: those pass.
-- [ ] 5.4 **Prove the promise (tester)** · INV-8 · D-16 · after 5.3
+- [x] 5.4 **Prove the promise (tester)** · INV-8 · D-16 · after 5.3
   - Files: `tests/feature/graphql_parity.feature`, `tests/parity_context.py` (new),
     `tests/parity_world.py` (`STEP_MODULES`).
   - Steps: one row: a book read over GraphQL with `id`, `__typename`, a mapped name, a language

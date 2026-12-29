@@ -374,6 +374,28 @@ Feature: GraphQL does what the HTTP API does
       | an editor                   | named     |
       | a reader with a Prohibition | not named |
 
+  Scenario: a book of an answer read as RDF
+    When a reader's GraphQL answer of a book, its author and its chapters is read as RDF
+    Then it says the book's mapped field, its title in a language, its author and a chapter
+    And the HTTP API's JSON-LD of the book and of the author holds every triple
+
+  Scenario Outline: every field of an answer read as RDF
+    When every field of <name> of the <collection> that GraphQL answers <caller> is read as RDF
+    Then the HTTP API's JSON-LD, read by the same caller, holds every triple
+
+    Examples:
+      | caller                               | collection | name    |
+      | a reader                             | books      | messiah |
+      | a reader                             | books      | ulysses |
+      | a reader                             | shelves    | top     |
+      | a reader                             | magazines  | issue   |
+      | a reader without the right to a slot | magazines  | issue   |
+      | a reader without the right to a slot | books      | messiah |
+
+  Scenario: an answer without type names read as RDF
+    When a reader's GraphQL answer of a book without its type name is read as RDF
+    Then it gives no triple
+
   Scenario: the same order for each sort
     When a reader asks for the books in each order the listing takes
     Then both answer the books in the same order each time

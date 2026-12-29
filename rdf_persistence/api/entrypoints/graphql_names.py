@@ -21,6 +21,8 @@ from rdf_persistence.schema.services.schema_annotations import (
 # The keys of a field's ``extensions``: the name its value has in the JSON served, and the served
 # class whose aggregate a reference points at (None for any other field).
 JSON_KEY, FOLLOWS = "json", "follows"
+# The key of an object type's ``extensions``: the model class it is the type of (graphql-rest-coverage D-15).
+MODEL_CLASS = "class"
 # Where a document says its class: the class an aggregate was rendered as, which the calls module
 # adds, and the plain JSON's own, all a part has.
 CLASS_KEY, TYPE_KEY = "@class", "type"
