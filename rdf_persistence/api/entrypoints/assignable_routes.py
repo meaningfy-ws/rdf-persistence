@@ -17,9 +17,8 @@ from rdf_persistence.api.entrypoints.auth import Gate
 from rdf_persistence.api.entrypoints.generated.rp_api_entrypoints import AssignablePage
 from rdf_persistence.api.entrypoints.kit import ServiceKit
 from rdf_persistence.api.entrypoints.need import Need, Scope
-from rdf_persistence.api.entrypoints.openapi_components import has_assignable_workflow
 from rdf_persistence.api.entrypoints.responses import model_response
-from rdf_persistence.api.entrypoints.route_checks import ASSIGNEES
+from rdf_persistence.api.entrypoints.route_checks import mounts_assignees
 from rdf_persistence.api.entrypoints.route_doc_constants import AUTHENTICATED, IN_A_TENANT
 from rdf_persistence.api.entrypoints.route_docs import (
     PAGING,
@@ -65,7 +64,7 @@ def add_assignable_route(
     Not mounted when ``declined`` (the consumer's ``declined_routes``) holds ``ASSIGNEES`` (D-6), or when
     no served class follows an assignable workflow, so the assignees are never put.
     """
-    if ASSIGNEES in declined or not has_assignable_workflow(kit):
+    if not mounts_assignees(kit, declined):
         return
 
     may_read = Depends(gate.need(SEE_ASSIGNABLE))

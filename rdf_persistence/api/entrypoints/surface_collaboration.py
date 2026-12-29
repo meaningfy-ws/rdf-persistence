@@ -7,7 +7,6 @@ passes neither.
 """
 
 from collections.abc import Awaitable, Callable, Iterable
-from typing import cast
 
 from linkml_runtime.linkml_model.meta import ClassDefinition
 
@@ -26,14 +25,13 @@ from rdf_persistence.api.entrypoints.generated.rp_api_entrypoints import (
 )
 from rdf_persistence.api.entrypoints.kit import ServiceKit
 from rdf_persistence.api.entrypoints.route_checks import has_assignees
-from rdf_persistence.api.entrypoints.router import _read, served_class_of
+from rdf_persistence.api.entrypoints.router import _read
 from rdf_persistence.api.entrypoints.surface_around import every_served, stored_for
 from rdf_persistence.api.entrypoints.surface_writes import Written
 from rdf_persistence.api.services.paging import page_request
 from rdf_persistence.collaboration.services.collaboration import Collaboration
-from rdf_persistence.core.domain.exceptions import NotFound
 from rdf_persistence.discussion.domain.generated.rp_discussion import Comment, Motivation
-from rdf_persistence.schema.services.schema_families import extension_of
+from rdf_persistence.discussion.services.comment_fields import comment_class, with_fields
 
 # what the comments ask of the caller, on the aggregate; the route's need is built from it
 THREAD_ACTION = Action.READ
@@ -93,16 +91,15 @@ async def comment_on(  # noqa: PLR0913 -- plain arguments (graphql-rest-coverage
 
 def _as_sent(kit: ServiceKit, target: str, iri: str, sent: CommentRequest) -> Comment:
     """The comment stored at ``iri``, from what was ``sent``: without its author and time."""
-    # The library has accepted ``fields``, so the extension's class takes them as they are.
-    extension = cast(type[Comment], kit.models.named(extension_of(kit.view, Comment.__name__)))
-    return extension(
-        **(sent.fields or {}),
+    return with_fields(
+        comment_class(kit.view, kit.models),
+        sent.fields,
         id=iri,
         has_target=target,
         body_value=sent.body_value,
         motivated_by=Motivation.REPLYING if sent.replies_to else Motivation.COMMENTING,
-        comment_audience=sent.comment_audience,
-        comment_references=sent.comment_references,
+        comment_audience=sent.comment_audience or None,  # the library stores no empty list
+        comment_references=sent.comment_references or None,
         replies_to=sent.replies_to,
         anchor=sent.anchor,
     )
@@ -214,12 +211,7 @@ async def _reassigned(  # noqa: PLR0913 -- the arguments of the three, and their
     if access is None:
         access = await kit.gate.check(caller, kit.tenant_iri(tenant), iri, ASSIGN_ACTION)
     async with kit.collaboration(Gate.authorised(caller, access, iri)) as collaboration:
-        if cls is None:
-            cls = await served_class_of(kit, collaboration.session, iri)
-            if not has_assignees(kit, cls):
-                raise NotFound(f"no served aggregate {iri}")
-        else:
-            await stored_for(kit, collaboration.session, iri, cls, has_assignees)
+        cls = await stored_for(kit, collaboration.session, iri, cls, has_assignees)
         version = await change(collaboration)
     try:
         stored = await _read(kit, cls, caller, access, iri)

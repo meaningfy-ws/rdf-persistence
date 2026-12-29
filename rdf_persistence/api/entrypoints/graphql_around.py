@@ -39,11 +39,11 @@ from rdf_persistence.api.entrypoints.graphql_subscription import activity_value
 from rdf_persistence.api.entrypoints.graphql_types import Types
 from rdf_persistence.api.entrypoints.graphql_where import pairs_of
 from rdf_persistence.api.entrypoints.kit import ServiceKit
-from rdf_persistence.api.entrypoints.openapi_components import has_assignable_workflow
 from rdf_persistence.api.entrypoints.route_checks import (
     ASSIGNEES,
     follows_workflow,
     is_collection,
+    mounts_assignees,
     mounts_comments,
     some_served,
 )
@@ -180,7 +180,7 @@ def _comments(kit: ServiceKit, types: Types, rest: RestTypes) -> GraphQLField | 
 
 def _assignable(kit: ServiceKit, types: Types, rest: RestTypes) -> GraphQLField | None:
     """``rpAssignable``: who can be assigned in the tenant, when a served class has an assignable workflow and the family is not declined."""
-    if ASSIGNEES in types.declined.families or not has_assignable_workflow(kit):
+    if not mounts_assignees(kit, types.declined.families):
         return None
 
     async def read(

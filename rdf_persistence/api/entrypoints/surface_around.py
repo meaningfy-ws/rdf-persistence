@@ -67,19 +67,20 @@ async def stored_for(
     iri: str,
     cls: ClassDefinition | None,
     mounted: Callable[[ServiceKit, ClassDefinition], bool],
-) -> None:
-    """The aggregate ``iri`` is stored and of ``cls`` or a class below it; with no ``cls``, of a served class that is ``mounted``.
+) -> ClassDefinition:
+    """``cls``, when the stored aggregate ``iri`` is of it or of a class below it; with no ``cls``, its served class, which is ``mounted``.
 
     Raises:
         NotFound: Nothing is stored at the IRI, or it is of another class.
     """
     if cls is None:
-        if not mounted(kit, await served_class_of(kit, session, iri)):
-            raise NotFound(f"no served aggregate {iri}")
-        return
+        if mounted(kit, found := await served_class_of(kit, session, iri)):
+            return found
+        raise NotFound(f"no served aggregate {iri}")
     heads = await session.heads([iri])
     if not heads or not kit.documents.serves(cls, heads[0].head_types):
         raise NotFound(f"no {cls.name} {iri}")
+    return cls
 
 
 async def transitions_of(  # noqa: PLR0913 -- plain arguments (graphql-rest-coverage D-9)

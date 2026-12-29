@@ -78,6 +78,11 @@ def has_assignees(kit: ServiceKit, cls: ClassDefinition) -> bool:
     return workflow is not None and bool(workflow.assignable)
 
 
+def mounts_assignees(kit: ServiceKit, families: frozenset[str]) -> bool:
+    """Whether REST mounts the put, take and drop of some served class, and who may be assigned; ``families`` are the declined ones."""
+    return ASSIGNEES not in families and some_served(kit, has_assignees)
+
+
 def is_collection(kit: ServiceKit, cls: ClassDefinition) -> bool:
     """Whether ``cls`` is a collection: REST then mounts its members."""
     return cls.name in collection_classes(kit.view).values()

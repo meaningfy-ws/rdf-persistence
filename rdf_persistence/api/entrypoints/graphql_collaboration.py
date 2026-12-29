@@ -19,12 +19,7 @@ from rdf_persistence.api.entrypoints.graphql_rest_types import RestTypes
 from rdf_persistence.api.entrypoints.graphql_types import Types
 from rdf_persistence.api.entrypoints.kit import ServiceKit
 from rdf_persistence.api.entrypoints.problems import validation_detail
-from rdf_persistence.api.entrypoints.route_checks import (
-    ASSIGNEES,
-    has_assignees,
-    mounts_comments,
-    some_served,
-)
+from rdf_persistence.api.entrypoints.route_checks import mounts_assignees, mounts_comments
 from rdf_persistence.api.entrypoints.surface_collaboration import (
     assign_to,
     comment_on,
@@ -49,7 +44,7 @@ def collaboration_writes(
     if mounts_comments(kit, types.declined):
         sent = rest.input_of(CommentRequest)
         yield "rpComment", rest.object_of(Comment), _comment, {ID: GraphQLID, _INPUT: sent}
-    if ASSIGNEES not in types.declined.families and some_served(kit, has_assignees):
+    if mounts_assignees(kit, types.declined.families):
         principals = GraphQLList(GraphQLNonNull(GraphQLID))
         assigned = {ID: GraphQLID, VERSION: GraphQLString, _ASSIGNED_TO: principals}
         yield "rpAssign", types.aggregate, _assign, assigned
