@@ -121,7 +121,7 @@ async def thread_of(  # noqa: PLR0913 -- plain arguments (graphql-rest-coverage 
         comments = await collaboration.thread(iri)
         held = await collaboration.roles_held(iri)
     shown = comments[paging.offset : paging.offset + paging.limit]
-    names = await named_principals(
+    names, names_read = await named_principals(
         kit.identity, kit.iris, sorted({c.creator for c in shown if c.creator})
     )
     return ThreadPage(
@@ -132,4 +132,6 @@ async def thread_of(  # noqa: PLR0913 -- plain arguments (graphql-rest-coverage 
         authors=[PersonName(principal=p, display_name=n) for p, n in sorted(names.items())],
         audience_roles=kit.policy.roles_at(RoleLevel.TENANT, RoleLevel.AGGREGATE),
         caller_roles=sorted(held),
+        caller=caller.principal,
+        names_read=names_read,
     )

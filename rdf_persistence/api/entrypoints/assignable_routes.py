@@ -8,7 +8,10 @@ from http import HTTPMethod, HTTPStatus
 
 from fastapi import APIRouter, Depends, Request, Response
 
-from rdf_persistence.access.adapters.generated.callers.rp_access_callers import CallerAccess
+from rdf_persistence.access.adapters.generated.callers.rp_access_callers import (
+    CallerAccess,
+    VerifiedCaller,
+)
 from rdf_persistence.api.entrypoints import problem_kinds
 from rdf_persistence.api.entrypoints.auth import Gate
 from rdf_persistence.api.entrypoints.generated.rp_api_entrypoints import AssignablePage
@@ -68,10 +71,15 @@ def add_assignable_route(
         return
 
     may_read = Depends(gate.need(READ_TENANT))
+    as_caller = Depends(gate.caller)
 
-    async def assignable_principals(request: Request, access: CallerAccess = may_read) -> Response:
+    async def assignable_principals(
+        request: Request, caller: VerifiedCaller = as_caller, access: CallerAccess = may_read
+    ) -> Response:
         paging = page_request(request.query_params.multi_items(), ASSIGNABLE_REFUSAL)
-        return model_response(await kit.assignable(access, paging.limit, paging.offset))
+        page = await kit.assignable(access, paging.limit, paging.offset)
+        page.caller = caller.principal
+        return model_response(page)
 
     _assignable_docs().add_to(
         router,

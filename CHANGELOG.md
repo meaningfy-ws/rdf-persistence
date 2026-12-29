@@ -32,6 +32,8 @@ What each version asks of you beyond regenerating is in the upgrade notes,
   `service_agent`, and `RpChange` has `at` and `ended_version`.
   These names and those of their `Rp…` types are now reserved; see the upgrade notes and
   `howto/graphql.adoc`.
+- **`rp-assignable` and the thread pages carry `caller`**, the principal of who asks (#1273).
+- **The same pages carry `names_read`**, false when the identity provider could not be asked (#1274).
 
 ### Changed
 - **GraphQL offers `move<T>` only where the HTTP API offers the move** (`graphql-rest-coverage`). A

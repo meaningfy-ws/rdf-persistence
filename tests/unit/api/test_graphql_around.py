@@ -16,6 +16,7 @@ from graphql import (
 
 from rdf_persistence.access.adapters.generated.callers.rp_access_callers import VerifiedCaller
 from rdf_persistence.access.domain.generated.rp_access import Action
+from rdf_persistence.access.services.identity import NoIdentity
 from rdf_persistence.api import ServiceKit
 from rdf_persistence.api.entrypoints.generated.rp_api_entrypoints import GraphqlRequest, ThreadPage
 from rdf_persistence.api.entrypoints.graphql_around import Row, page_field
@@ -546,6 +547,20 @@ async def test_the_comments_of_a_book_are_rest_s_page_key_by_key() -> None:
             answer = await post(scene, query, id=scene.book_iri, **paging)
             assert "errors" not in answer, answer
             assert bare(answer["data"]["rpComments"]) == bare(page), f"the page of {paging}"
+
+
+@pytest.mark.spec("rp-graphql-surface", HANGS, "the same lists as the HTTP API")
+async def test_the_comments_say_whether_the_names_were_read() -> None:
+    async with commented() as scene:
+        query = list_query("rpComments", "{ names_read authors { display_name } }")
+        read = {"names_read": True, "authors": [{"display_name": "Ada Lovelace"}]}
+        for identity, page in (
+            (scene.service.kit.identity, read),
+            (NoIdentity(), {"names_read": False, "authors": []}),
+        ):
+            scene.service.kit.identity = identity
+            answer = await post(scene, query, id=scene.book_iri)
+            assert answer == {"data": {"rpComments": page}}, f"with {type(identity).__name__}"
 
 
 @pytest.mark.spec("rp-graphql-surface", HANGS, "a comment for another role")
