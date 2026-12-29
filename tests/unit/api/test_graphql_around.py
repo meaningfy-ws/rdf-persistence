@@ -8,6 +8,7 @@ from graphql import (
     ExecutionResult,
     GraphQLArgument,
     GraphQLID,
+    GraphQLInt,
     GraphQLNonNull,
     GraphQLObjectType,
     get_named_type,
@@ -127,6 +128,26 @@ async def test_a_toolkit_field_answers_its_shared_call_and_counts_one() -> None:
     assert error.path == ["b"], "the refusal is on the field past the budget"
     assert isinstance(error.original_error, QueryRefused), "and is the budget's"
     assert call.asked == [(ADA_CALLER, tenant, {"id": "x"})], "the refused call is not made"
+
+
+@pytest.mark.spec("rp-graphql-surface", HANGS)
+async def test_a_toolkit_field_that_takes_no_id_makes_its_shared_call() -> None:
+    async def read(
+        _kit: ServiceKit, _caller: VerifiedCaller, _tenant: str, args: dict[str, Any]
+    ) -> ThreadPage:
+        return ThreadPage(comments=[], total=0, limit=args["limit"], offset=0)
+
+    limited = {"limit": GraphQLArgument(GraphQLInt)}
+    table: dict[str, Row] = {
+        "rpNotes": lambda _kit, _types, rest: page_field(rest, ThreadPage, read, limited)
+    }
+    async with library() as scene:
+        kit = scene.service.kit
+        request = GraphqlRequest(query="{ rpNotes(limit: 5) { limit } }")
+        schema = build_schema(kit, table=table)
+        result = await execute(kit, schema, ADA_CALLER, tenant_of(scene), request)
+    assert isinstance(result, ExecutionResult)
+    assert result.data == {"rpNotes": {"limit": 5}}, result.errors
 
 
 @pytest.mark.spec("rp-graphql-surface", "GraphQL bounds what a request costs", "a limit")

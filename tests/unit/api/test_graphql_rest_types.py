@@ -124,15 +124,14 @@ def test_each_row_of_the_table_gives_its_input() -> None:
 
 
 def test_a_type_takes_fields_in_place_of_its_own_and_beside_them() -> None:
-    types = RestTypes(Names())
-    given = {"text": GraphQLField(GraphQLInt), "beside": GraphQLField(GraphQLInt)}
-    nested = types.object_of(Nested, given)
+    added = {"text": GraphQLField(GraphQLInt), "beside": GraphQLField(GraphQLInt)}
+    types = RestTypes(Names(), added={Nested: added})
+    holder = types.object_of(EveryRow)  # typed before the model it holds is asked for
+    nested = types.object_of(Nested)
     assert shown(nested) == {"text": "Int", "beside": "Int"}, "one replaced, one added"
-    assert types.object_of(EveryRow).fields["several"].type.of_type.of_type.of_type is nested, (
+    assert holder.fields["several"].type.of_type.of_type.of_type is nested, (
         "a model that holds it has the same type"
     )
-    with pytest.raises(ValueError, match="'RpNested'"):
-        types.object_of(Nested, given)
 
 
 def test_a_model_given_a_type_answers_that_type() -> None:

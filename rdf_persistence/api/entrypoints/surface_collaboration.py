@@ -1,7 +1,8 @@
 """What the callers of an aggregate say about it, shared by REST's handlers and the query surfaces (graphql-rest-coverage D-9, D-63).
 
 As the reads of ``surface_around``: REST's handler passes the ``access`` its route's dependency gave
-and the ``cls`` of its route; a surface without a route passes neither.
+and the ``cls`` of its route, but for ``rp-comments``, whose route has no class: it passes the
+``access`` only. A surface without a route passes neither.
 """
 
 from collections.abc import Iterable

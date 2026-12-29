@@ -32,6 +32,7 @@ from rdf_persistence.api.entrypoints.generated.rp_api_entrypoints import (
     TransitionRequest,
 )
 from rdf_persistence.api.entrypoints.kit import ServiceKit
+from rdf_persistence.api.entrypoints.route_checks import follows_workflow, some_served
 from rdf_persistence.api.entrypoints.route_doc_constants import PREFIX_BODIES, TOOLKIT_BODIES
 from rdf_persistence.api.services.components import JsonSchema
 from rdf_persistence.core.domain.media import PROBLEM_JSON
@@ -56,13 +57,6 @@ def _class_names(kit: ServiceKit) -> list[str]:
     return [cls.name for cls in classes]
 
 
-def _has_workflow(kit: ServiceKit) -> bool:
-    """Whether any aggregate type has a workflow."""
-    return any(
-        kit.workflows.for_class(cls.name) is not None for cls in kit.documents.aggregates.values()
-    )
-
-
 def has_assignable_workflow(kit: ServiceKit) -> bool:
     """Whether a served aggregate type follows an assignable workflow: the assignees may be put and listed."""
     return any(
@@ -80,8 +74,9 @@ def component_roots(kit: ServiceKit, publish_behaviour: bool = True) -> list[str
     collecting = (
         [MemberPage.__name__, CollectionPage.__name__] if collection_classes(kit.view) else []
     )
-    moving = [TransitionRequest.__name__, TransitionPage.__name__] if _has_workflow(kit) else []
-    assigning = [AssigneesRequest.__name__, AssignmentPage.__name__] if _has_workflow(kit) else []
+    worked = some_served(kit, follows_workflow)
+    moving = [TransitionRequest.__name__, TransitionPage.__name__] if worked else []
+    assigning = [AssigneesRequest.__name__, AssignmentPage.__name__] if worked else []
     listing = (
         [AssignablePage.__name__, AssignablePrincipal.__name__, PersonName.__name__]
         if has_assignable_workflow(kit)
