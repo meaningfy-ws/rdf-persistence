@@ -121,6 +121,12 @@ endpoint for it with a standard introspection query, as GraphQL tools do, or pri
 command does not know what you declined in `install_service`: repeat it with `--declined-route` and
 `--declined-file-class` (<<declined>>), or the file has fields your service does not.
 
+Introspection needs a token and a right to read something in the tenant, as every request here does
+(<<who>>). The names alone are public: with GraphQL on, `GET /graphql-context.jsonld` (<<rdf>>) gives
+anyone, without a token, the GraphQL names of your classes and their slots, with their IRIs and no data.
+That stays so if you do not publish the OpenAPI document. `GET /context.jsonld` gives anyone the names
+the HTTP API uses, with GraphQL on or off.
+
 Four words of the model return on this page:
 
 * a _slot_ is a field of a class in your model, such as `label`;
@@ -656,6 +662,9 @@ aggregate.
 If you are prohibited from reading the tenant, the whole request is an HTTP 403 (<<who>>).
 * `principals` are in the order of their IRIs, and `total` counts them all. `display_name` is `null` for
 one without a name; `caller` and `names_read` are as in <<comment-names>>.
+* `tenant_roles` lists the roles granted to the person on the tenant, not those that count now. A role with
+`relation: assignee`, such as `reviewer`, is listed too, but the person holds it only on what is assigned to
+them (xref:howto/access.adoc#policy-file[the policy file]).
 * It lists who may read the tenant by a grant on it. `rpAssign` still checks each person you add
 (<<assign>>).
 * The field is in the schema when a served class is under a workflow that can be assigned, which is one
@@ -1176,6 +1185,22 @@ mutation($id: ID!, $version: String!, $people: [ID!]!) {
 Each person is a full IRI, and each one you add must be able to read the aggregate, or the mutation is
 refused (422).
 
+To hand the book over, send the set you read, without yourself and with the other person. If nobody else
+had the book, that is the other person alone:
+
+[source,graphql]
+----
+mutation($id: ID!, $version: String!, $people: [ID!]!) {
+  rpAssign(id: $id, version: $version, assigned_to: $people) { version ... on Book { assigned_to } }
+}
+----
+
+.Variables
+[source,json]
+----
+{"id": "BOOK_IRI", "version": "BOOK_VERSION", "people": ["PRINCIPAL_IRI"]}
+----
+
 `rpTake` adds you to the assignees and `rpDrop` removes you. They take no `version`: the service reads
 the set and changes only your own place in it.
 
@@ -1465,13 +1490,18 @@ each JSON name stands for. The service publishes one for its GraphQL names, at
 needs no token, and it is there only while GraphQL is switched on: otherwise the answer is a 404. It is
 built when the service starts, and it is not in the OpenAPI document.
 
+Its host is the one you send queries to: in that URL, put `/graphql-context.jsonld` in the place of
+`/libraries/3f2a.../rp-graphql`. Behind a proxy, that is the proxy's public address, and the proxy must
+forward this path too. Do not take the host from an `id`: it comes from the `base` of `ServiceSettings`,
+which need not be an address the service answers at.
+
 *1. Ask for the aggregate*, with `id` and `__typename` (GraphQL's own field for the name of an object's
 type) on each object, the parts too:
 
 [source,graphql]
 ----
 query($i: ID!) { book(id: $i) {
-  id __typename label version workflow_status
+  id __typename label titles version workflow_status
   chapters { id __typename number }
   written_by { id __typename label }
 } }
@@ -1490,6 +1520,9 @@ query($i: ID!) { book(id: $i) {
   "id": "https://example.org/library/libraries/700c3486-d18b-4377-bd08-e62409fc502e/books/1e9d70fd-3d87-4b38-9ccd-4df05fc11d76",
   "__typename": "Book",
   "label": "Children of Dune",
+  "titles": [
+    {"@language": "de", "@value": "Die Kinder des Wüstenplaneten"},
+    {"@language": "en", "@value": "Children of Dune"}],
   "version": "cd222419-5383-4201-a00d-8f3f32645c12",
   "workflow_status": "review:draft",
   "chapters": [{
@@ -1502,16 +1535,39 @@ query($i: ID!) { book(id: $i) {
     "label": "Frank Herbert"}}}}
 ----
 
+* `titles` is a text with languages (`LangString`): it takes no fields of its own, and each value keeps
+its language in the RDF.
+* On a field typed by an interface, such as `shelf` or the `notes` of a chapter, `__typename` answers the
+concrete class, such as `Note` and not `NoteInterface`. That is the name the context knows.
+* This query is 3 deep: `book`, `chapters`, `number`. By default a query may be 4 deep (`max_depth`,
+<<limits>>). The `text` of a chapter's `notes` still fits, but one level more is refused with
+`the query nests deeper than 4`, and nothing is read. Ask for an aggregate you follow in a second query, by
+its `id`, or ask the operator to raise `max_depth` (<<switch-on>>).
+
 *2. Take the book out of the answer, and give it to a JSON-LD processor with the context.* The processor
-must know JSON-LD 1.1. In Python, install `pyld` and `httpx`. `answer` is the parsed body that your `POST`
-of the query got (<<send>>). That request needs your token; only the context is public:
+must know JSON-LD 1.1. In Python, install `pyld` and `httpx`. Put your own values in `SERVICE`, `TENANT`,
+`TOKEN` and `BOOK_IRI`. The query needs your token; only the context is public:
 
 [source,python]
 ----
 import httpx
 from pyld import jsonld
 
-context = httpx.get("https://example.org/graphql-context.jsonld").json()["@context"]
+SERVICE = "https://example.org"  # with the `prefix` of the routes, if there is one
+TENANT = "/libraries/3f2a..."
+TOKEN = "..."
+QUERY = """query($i: ID!) { book(id: $i) {
+  id __typename label titles version workflow_status
+  chapters { id __typename number }
+  written_by { id __typename label }
+} }"""
+
+answer = httpx.post(
+    f"{SERVICE}{TENANT}/rp-graphql",
+    headers={"Authorization": f"Bearer {TOKEN}"},
+    json=dict(query=QUERY, variables={"i": "BOOK_IRI"}),
+).raise_for_status().json()
+context = httpx.get(f"{SERVICE}/graphql-context.jsonld").raise_for_status().json()["@context"]
 book = answer["data"]["book"]
 print(jsonld.to_rdf({"@context": context, **book}, {"format": "application/n-quads"}))
 ----
@@ -1525,6 +1581,8 @@ The context travels inside the document, so `pyld` loads nothing and needs no do
 <https://example.org/library/libraries/700c3486-d18b-4377-bd08-e62409fc502e/authors/5ce55d61-4de8-4f35-b4eb-b1161132bda5> <http://www.w3.org/2004/02/skos/core#prefLabel> "Frank Herbert" .
 <https://example.org/library/libraries/700c3486-d18b-4377-bd08-e62409fc502e/books/1e9d70fd-3d87-4b38-9ccd-4df05fc11d76/parts/54be114e-ff42-47db-a26a-6937d948a1aa> <http://purl.org/ontology/bibo/chapter> "1"^^<http://www.w3.org/2001/XMLSchema#integer> .
 <https://example.org/library/libraries/700c3486-d18b-4377-bd08-e62409fc502e/books/1e9d70fd-3d87-4b38-9ccd-4df05fc11d76/parts/54be114e-ff42-47db-a26a-6937d948a1aa> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://purl.org/ontology/bibo/Chapter> .
+<https://example.org/library/libraries/700c3486-d18b-4377-bd08-e62409fc502e/books/1e9d70fd-3d87-4b38-9ccd-4df05fc11d76> <http://purl.org/dc/terms/title> "Children of Dune"@en .
+<https://example.org/library/libraries/700c3486-d18b-4377-bd08-e62409fc502e/books/1e9d70fd-3d87-4b38-9ccd-4df05fc11d76> <http://purl.org/dc/terms/title> "Die Kinder des Wüstenplaneten"@de .
 <https://example.org/library/libraries/700c3486-d18b-4377-bd08-e62409fc502e/books/1e9d70fd-3d87-4b38-9ccd-4df05fc11d76> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://purl.org/ontology/bibo/Book> .
 <https://example.org/library/libraries/700c3486-d18b-4377-bd08-e62409fc502e/books/1e9d70fd-3d87-4b38-9ccd-4df05fc11d76> <http://www.w3.org/2004/02/skos/core#prefLabel> "Children of Dune" .
 <https://example.org/library/libraries/700c3486-d18b-4377-bd08-e62409fc502e/books/1e9d70fd-3d87-4b38-9ccd-4df05fc11d76> <http://www.w3.org/ns/adms#status> <https://example.org/ns/library/workflows/review/draft> .
@@ -1533,7 +1591,7 @@ The context travels inside the document, so `pyld` loads nothing and needs no do
 ----
 
 `version` gives no triple. Neither do `allowed_actions`, `held_roles` and `content_url`: they are not
-properties of your model.
+properties of your model. A field that is `null` gives no triple either.
 
 [#rdf-promise]
 === What you can rely on

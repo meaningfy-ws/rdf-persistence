@@ -119,7 +119,7 @@ async def test_every_request_of_the_docs_runs() -> None:
     blocks = BLOCK.findall(page)
     arguments = re.findall(r"`(where: .+?|orderBy: .+?)`", note)
     shown = (len(curls), len(blocks), sum(bool(v) for _, v, _ in blocks), len(arguments))
-    assert shown == (2, 36, 26, 5), "those the pages show"
+    assert shown == (2, 37, 27, 5), "those the pages show"
     assert len(found) == page.count('"query":'), "every curl body is run"
     assert len(blocks) == page.count("[source,graphql]"), "every graphql block is run"
     assert shown[2] == page.count(".Variables"), "every block of variables is sent"
@@ -136,7 +136,8 @@ async def test_every_request_of_the_docs_runs() -> None:
         author = await http.post(f"{scene.tenant}/authors", json=body, headers=headers)
         written = {"written_by": author.json()["id"], "chapters": [{"number": 1}]}
         for label in ("Dune Messiah", "Children of Dune"):
-            book = {"label": label, "description": "A sequel.", **written}
+            titles = [{"@value": label, "@language": "en"}]
+            book = {"label": label, "titles": titles, "description": "A sequel.", **written}
             made = await http.post(f"{scene.tenant}/books", json=book, headers=headers)
             assert made.status_code == 201, made.text
         issue = {"label": "Winter", "description": "Described.", "theme": "snow"}
@@ -175,10 +176,10 @@ async def test_every_request_of_the_docs_runs() -> None:
 async def test_the_rdf_example_of_the_docs_prints_what_the_page_shows(
     monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
 ) -> None:
-    """The page's Python, given the page's answer and the served context, with no other request."""
+    """The page's Python, given the page's answer to its query and the served context, with no other request."""
     page = (PAGES / "howto/graphql.adoc").read_text(encoding="utf-8")
     section = page.split("[#rdf]\n", 1)[1].split("[#rdf-promise]", 1)[0]
-    _, _, answer, code, printed = re.findall(r"\n----\n(.+?)\n----", section, re.DOTALL)
+    query, _, answer, code, printed = re.findall(r"\n----\n(.+?)\n----", section, re.DOTALL)
     toy = ToyService(toolkit=settings())
     async with toy.app.router.lifespan_context(toy.app), toy.client() as http:
         served = await http.get("/graphql-context.jsonld")
@@ -187,8 +188,15 @@ async def test_the_rdf_example_of_the_docs_prints_what_the_page_shows(
         assert url == "https://example.org/graphql-context.jsonld"
         return served
 
+    def post(url: str, *, headers: dict[str, str], json: dict[str, Any]) -> httpx.Response:
+        assert url == "https://example.org/libraries/3f2a.../rp-graphql"
+        assert headers == {"Authorization": "Bearer ..."}
+        assert json == {"query": query, "variables": {"i": "BOOK_IRI"}}, "the query of step 1"
+        return httpx.Response(200, text=answer, request=httpx.Request("POST", url))
+
     monkeypatch.setattr(httpx, "get", get)
-    exec(compile(code, "graphql.adoc", "exec"), {"answer": json.loads(answer)})
+    monkeypatch.setattr(httpx, "post", post)
+    exec(compile(code, "graphql.adoc", "exec"), {})
     assert capsys.readouterr().out.strip() == printed
 
 
