@@ -14,9 +14,10 @@ from tests.parity_runner import bare
 from tests.scene import Scene, ban_reading
 from tests.toy import REVIEW_WORKFLOW
 from tests.toy_service import ADA, RITA, ToyService, principal_of
-from tests.unit.api.graphql_around_lists import by_rest, list_query
+from tests.unit.api.graphql_around_lists import by_rest, every_key, list_query
 from tests.unit.api.graphql_kit import named_kit
 from tests.unit.api.graphql_writes import (
+    applied_of,
     library,
     made,
     post,
@@ -26,14 +27,13 @@ from tests.unit.api.graphql_writes import (
     settings,
     version_of,
 )
-from tests.unit.api.test_graphql_applied import applied_of
-from tests.unit.api.test_graphql_around import every_key
-from tests.unit.api.test_surface_collaboration import UnreadStore, assignees_by_rest
 from tests.unit.api.transition_scene import (
     ISSUE,
     ISSUE_WORKFLOW,
     MAGAZINE_TAG,
     REVIEW_FOR_REVIEWERS,
+    UnreadStore,
+    assignees_by_rest,
     library_with,
     unread_after_write,
     written,

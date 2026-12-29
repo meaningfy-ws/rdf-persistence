@@ -10,10 +10,9 @@ from rdf_persistence.core.domain.exceptions import IdentityUnavailable
 from rdf_persistence.testkit import FakeIdentity
 from tests.scene import Scene, ban_reading, grant_role
 from tests.toy_service import ADA, DUNE_BODY, RITA, principal_of
-from tests.unit.api.graphql_around_lists import by_rest, list_query
+from tests.unit.api.graphql_around_lists import by_rest, every_key, list_query
 from tests.unit.api.graphql_attacks import HOSTILE, REFUSED, second_tenant, stored_text
 from tests.unit.api.graphql_writes import library, made, post, problems, same_problem, version_of
-from tests.unit.api.test_graphql_around import every_key
 from tests.unit.api.transition_scene import assign, move
 
 WRITES = "GraphQL writes comments and assignments"
