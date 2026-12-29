@@ -103,7 +103,8 @@ class KitCollaboration:
         are named, in one call of the identity port; a port that is not wired, is down or does not
         know a principal leaves the name out (``named_principals``), and ``names_read`` tells the last
         case from the others. The caller's right to read the tenant is the route's to check, and the
-        page's ``caller`` the route's to set: ``access`` does not hold the principal.
+        page's ``caller`` is set by ``surface_around.assignable_in``: ``access`` does not hold the
+        principal.
 
         Raises:
             NotFound: The tenant has no access record.

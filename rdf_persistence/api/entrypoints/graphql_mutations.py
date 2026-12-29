@@ -74,7 +74,7 @@ def mutation_type(kit: ServiceKit, types: Types, rest: RestTypes) -> GraphQLObje
     for written in _written_classes(kit):
         fields.update(_fields_of(kit, types, inputs, deleted, written))
     if settings.allow_writes:
-        for name, of, write, required in collaboration_writes(kit, types.declined, rest):
+        for name, of, write, required in collaboration_writes(kit, types, rest):
             fields[name] = _field(of, write, **required)
     return GraphQLObjectType("Mutation", fields) if fields else None
 
