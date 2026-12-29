@@ -1,7 +1,7 @@
 > Derives from: [`proposal.md`](proposal.md) (EPIC `graphql-rest-coverage`), DEC-1 to DEC-12.
 
 Decisions D-1 to D-18, premises A-1 and A-2, invariants INV-1 to INV-8, the error matrix and
-RISK-1 to RISK-14: `design.md`. 55 tasks: 16, 17, 10, 6 and 6. A task changes at most three
+RISK-1 to RISK-14: `design.md`. 56 tasks: 16, 17, 11, 6 and 6. A task changes at most three
 production files; its tests and a new module's layout row are beside that. Appetite LARGE: five stages, each its own PR from the branch
 `feature/graphql-rest-coverage`, cut anew from `develop`. After each stage `develop` can be
 released; the release is cut outside this EPIC. Starts after `graphql-contract-scope`, archived.
@@ -548,6 +548,16 @@ keeps the stages not yet built open to a client named later (OQ-3).
     the adapter does not name one of the principals, and when no id on the page needs a name. Then
     the fields. The lead runs `make generate`; no field is changed or removed.
   - Done when: those pass, on `rp-assignable` and on a thread, and `rpComments` answers `names_read`.
+- [ ] 3.11 **Count the roles an assignee holds when comments are shown** · D-77 · INV-1 · small 5
+  - Files: `rdf_persistence/discussion/services/discussion.py`, and the spec delta of the
+    capability that states who sees a comment.
+  - Steps: unit tests of the service: a caller who holds a role only as an assignee sees a comment
+    addressed to that role, on the aggregate assigned to them and on no other; a caller without the
+    role still does not; the referrers and their hidden count follow the same rule; no read of the
+    assignees when no grant names a relation role. Then `Discussion.thread` asks the roles with the
+    relations the caller holds, as `Collaboration.roles_held` does.
+  - Reuses: `Discussion._relations`, `Collaboration.roles_held`.
+  - Done when: those pass, and the tests of threads and referrers are untouched and green.
 - [ ] 3.6 **List who can be assigned** · D-8 · D-9 · small 30 · after 3.3, 3.10
   - Files: `E/surface_around.py`, `E/assignable_routes.py`, `E/graphql_around.py`.
   - Steps: unit tests in `U/test_graphql_around.py`: `rpAssignable` answers REST's page, key by
