@@ -38,14 +38,17 @@ from rdf_persistence.api.entrypoints.graphql_subscription import activity_value
 from rdf_persistence.api.entrypoints.graphql_types import Types
 from rdf_persistence.api.entrypoints.graphql_where import pairs_of
 from rdf_persistence.api.entrypoints.kit import ServiceKit
-from rdf_persistence.api.entrypoints.route_checks import ASSIGNEES, COMMENTS
+from rdf_persistence.api.entrypoints.route_checks import (
+    ASSIGNEES,
+    follows_workflow,
+    is_collection,
+    mounts_comments,
+    some_served,
+)
 from rdf_persistence.api.entrypoints.route_doc_constants import DEEP, WITH, WITH_LABEL
 from rdf_persistence.api.entrypoints.surface_around import (
     assignments_of,
     collections_of,
-    has_assignments,
-    has_members,
-    has_transitions,
     history_of,
     members_of,
     referrers_of,
@@ -55,8 +58,6 @@ from rdf_persistence.api.entrypoints.surface_collaboration import thread_of
 from rdf_persistence.collaboration.services.generated.rp_collaboration_services import Referrer
 from rdf_persistence.collaboration.services.referrer_naming import classes_by_iri
 from rdf_persistence.core.domain.base import RpModel
-from rdf_persistence.discussion.services.discussion import COMMENT
-from rdf_persistence.provenance.domain.generated.rp_provenance import Activity
 from rdf_persistence.schema.services.schema_families import LIMIT, OFFSET
 
 # The key of a field's ``extensions`` that holds its call.
@@ -78,7 +79,7 @@ _LABELLED = "with_label"  # REST's ``with=label``
 
 def _transitions(kit: ServiceKit, _types: Types, rest: RestTypes) -> GraphQLField | None:
     """``rpTransitions``: the moves made of an aggregate, when a served class follows a workflow."""
-    if not any(has_transitions(kit, cls) for cls in kit.documents.aggregates.values()):
+    if not some_served(kit, follows_workflow):
         return None
 
     async def read(
@@ -91,9 +92,7 @@ def _transitions(kit: ServiceKit, _types: Types, rest: RestTypes) -> GraphQLFiel
 
 def _assignments(kit: ServiceKit, types: Types, rest: RestTypes) -> GraphQLField | None:
     """``rpAssignments``: the changes of an aggregate's assignees, unless the family is declined."""
-    if ASSIGNEES in types.declined.families or not any(
-        has_assignments(kit, cls) for cls in kit.documents.aggregates.values()
-    ):
+    if ASSIGNEES in types.declined.families or not some_served(kit, follows_workflow):
         return None
 
     async def read(
@@ -119,12 +118,10 @@ def _history(kit: ServiceKit, _types: Types, rest: RestTypes) -> GraphQLField:
             next_offset=found.history_next_offset,
         )
 
-    items = GraphQLNonNull(GraphQLList(GraphQLNonNull(rest.object_of(Activity))))
-    rest.object_of(HistoryPage, {"items": GraphQLField(items)})
     return page_field(rest, HistoryPage, read, _PAGE_OF_ONE)
 
 
-def _referrers(_kit: ServiceKit, types: Types, rest: RestTypes) -> GraphQLField:
+def _referrers(_kit: ServiceKit, _types: Types, rest: RestTypes) -> GraphQLField:
     """``rpReferrers``: the aggregates that refer to one, with their labels when ``with_label`` is true."""
 
     async def read(
@@ -133,14 +130,13 @@ def _referrers(_kit: ServiceKit, types: Types, rest: RestTypes) -> GraphQLField:
         label = [(WITH, WITH_LABEL)] if args.get(_LABELLED) else []
         return await referrers_of(kit, caller, tenant, args[ID], [*label, *_paging(args)])
 
-    rest.object_of(Referrer, _leads_to(types, "referrer", "referrer_class"))
     args = {**_PAGE_OF_ONE, _LABELLED: GraphQLArgument(GraphQLBoolean)}
     return page_field(rest, ReferrerPage, read, args)
 
 
-def _collections(kit: ServiceKit, types: Types, rest: RestTypes) -> GraphQLField | None:
+def _collections(kit: ServiceKit, _types: Types, rest: RestTypes) -> GraphQLField | None:
     """``rpCollections``: the collections that hold an aggregate, when a served class is a collection."""
-    if not any(has_members(kit, cls) for cls in kit.documents.aggregates.values()):
+    if not some_served(kit, is_collection):
         return None
 
     async def read(
@@ -148,13 +144,12 @@ def _collections(kit: ServiceKit, types: Types, rest: RestTypes) -> GraphQLField
     ) -> CollectionPage:
         return await collections_of(kit, caller, tenant, args[ID], _paging(args))
 
-    rest.object_of(CollectionRef, _leads_to(types, "collection", "collection_class"))
     return page_field(rest, CollectionPage, read, _PAGE_OF_ONE)
 
 
-def _members(kit: ServiceKit, types: Types, rest: RestTypes) -> GraphQLField | None:
+def _members(kit: ServiceKit, _types: Types, rest: RestTypes) -> GraphQLField | None:
     """``rpMembers``: the members of a collection, each read as a followed reference is (D-11)."""
-    if not any(has_members(kit, cls) for cls in kit.documents.aggregates.values()):
+    if not some_served(kit, is_collection):
         return None
 
     async def read(
@@ -166,19 +161,13 @@ def _members(kit: ServiceKit, types: Types, rest: RestTypes) -> GraphQLField | N
         items = [{ID: h.head_iri, CLASS_KEY: str(named(h.head_types).name)} for h in page.items]
         return page.model_copy(update={"items": items})
 
-    def aggregates(page: dict[str, Any], info: GraphQLResolveInfo[Any]) -> list[Any]:
-        return [info.context.aggregate_at(item[ID], item[CLASS_KEY]) for item in page["items"]]
-
-    # an item is null when it is past the budget, so the list holds nullable ones
-    items = GraphQLField(GraphQLNonNull(GraphQLList(types.aggregate)), resolve=aggregates)
-    rest.object_of(MemberPage, {"items": items})
     args = {**_PAGE_OF_ONE, DEEP: GraphQLArgument(GraphQLBoolean)}
     return page_field(rest, MemberPage, read, args)
 
 
 def _comments(kit: ServiceKit, types: Types, rest: RestTypes) -> GraphQLField | None:
     """``rpComments``: the comments on an aggregate the caller sees, unless the model has none or they are declined."""
-    if COMMENTS in types.declined.families or kit.view.get_class(COMMENT) is None:
+    if not mounts_comments(kit, types.declined):
         return None
 
     async def read(
@@ -201,15 +190,36 @@ FIELDS: Mapping[str, Row] = {
 }
 
 
+def added_fields(
+    types: Types, activity: GraphQLObjectType
+) -> dict[type[RpModel], dict[str, GraphQLField]]:
+    """The fields the pages and their items have beside REST's keys, or in place of them, by model.
+
+    ``activity`` is the schema's ``RpActivity``.
+    """
+
+    def aggregates(page: dict[str, Any], info: GraphQLResolveInfo[Any]) -> list[Any]:
+        return [info.context.aggregate_at(item[ID], item[CLASS_KEY]) for item in page["items"]]
+
+    activities = GraphQLField(GraphQLNonNull(GraphQLList(GraphQLNonNull(activity))))
+    # an item is null when it is past the budget, so the list holds nullable ones
+    members = GraphQLField(GraphQLNonNull(GraphQLList(types.aggregate)), resolve=aggregates)
+    return {
+        HistoryPage: {"items": activities},
+        Referrer: _leads_to(types, "referrer", "referrer_class"),
+        CollectionRef: _leads_to(types, "collection", "collection_class"),
+        MemberPage: {"items": members},
+    }
+
+
 def around_fields(
-    kit: ServiceKit, types: Types, table: Mapping[str, Row], activity: GraphQLObjectType
+    kit: ServiceKit, types: Types, rest: RestTypes, table: Mapping[str, Row]
 ) -> dict[str, GraphQLField]:
-    """The fields of ``table`` that the service of ``kit`` has; ``activity`` is the schema's ``RpActivity``.
+    """The fields of ``table`` that the service of ``kit`` has, typed by the schema's one ``rest``.
 
     Raises:
         ValueError: A class of the schema has the name of a type of the toolkit.
     """
-    rest = RestTypes(types.names, {Activity: activity})
     built = ((name, row(kit, types, rest)) for name, row in table.items())
     return {name: field for name, field in built if field is not None}
 
@@ -240,8 +250,9 @@ def _paging(args: Mapping[str, Any]) -> list[tuple[str, str]]:
 async def _dumped(
     read: Read, kit: ServiceKit, caller: VerifiedCaller, tenant: str, args: dict[str, Any]
 ) -> dict[str, Any]:
-    # a document's own id may be compact, and every field that takes an id takes it (D-61)
-    iri = kit.documents.expand_iri(args[ID])
-    page = await read(kit, caller, tenant, {**args, ID: iri})
+    if ID in args:
+        # a document's own id may be compact, and every field that takes an id takes it (D-61)
+        args = {**args, ID: kit.documents.expand_iri(args[ID])}
+    page = await read(kit, caller, tenant, args)
     # each nested model by its own class, so an extension's slots stay
     return page.model_dump(mode="json", serialize_as_any=True, exclude_none=True)

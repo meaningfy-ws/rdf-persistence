@@ -30,7 +30,7 @@ from rdf_persistence.api.entrypoints.negotiation import (
     matched_version,
 )
 from rdf_persistence.api.entrypoints.responses import model_response
-from rdf_persistence.api.entrypoints.route_checks import ASSIGNEES
+from rdf_persistence.api.entrypoints.route_checks import ASSIGNEES, follows_workflow
 from rdf_persistence.api.entrypoints.route_doc_constants import (
     ASSIGNMENTS_DESCRIPTION,
     AUTHENTICATED,
@@ -214,8 +214,7 @@ def add_assignee_routes(  # noqa: PLR0913 -- the router, the kit, the gate, the 
     The gate is ``read`` for both: ``Collaboration.assign`` decides who may change the set (D-3).
     Neither is mounted when ``declined`` (the consumer's ``declined_routes``) holds ``ASSIGNEES`` (D-11).
     """
-    workflow = kit.workflows.for_class(cls.name)
-    if workflow is None or ASSIGNEES in declined:
+    if ASSIGNEES in declined or not follows_workflow(kit, cls):
         return
     assignees = AssigneeApi(api)
     may_assign = Depends(gate.need(ASSIGN, rp_path))
@@ -241,7 +240,8 @@ def add_assignee_routes(  # noqa: PLR0913 -- the router, the kit, the gate, the 
     ) -> Response:
         return await assignees.change_self(request, caller, checked, take=False)
 
-    if workflow.assignable:
+    workflow = kit.workflows.for_class(cls.name)
+    if workflow and workflow.assignable:
         _assign_docs(kit, cls, rp_path, ASSIGN).add_to(
             router, f"{member}/assignees", HTTPMethod.PUT, assign
         )

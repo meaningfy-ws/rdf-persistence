@@ -154,14 +154,18 @@ class RequestScope:
             return None
         return self.aggregate_at(change["id"], name)
 
-    async def run[T](self, call: Callable[[], Awaitable[T]]) -> T:
-        """What ``call``, one toolkit read, answers: counted as a read, and not called past the budget.
+    async def run[T](
+        self,
+        read: Callable[[ServiceKit, VerifiedCaller, str, dict[str, Any]], Awaitable[T]],
+        args: dict[str, Any],
+    ) -> T:
+        """What ``read``, one toolkit read, answers: counted as a read, and not called past the budget.
 
-        ``call`` awaits no method of this scope: each takes the lock ``run`` holds, and would wait forever.
+        ``read`` awaits no method of this scope: each takes the lock ``run`` holds, and would wait forever.
         """
         async with self._lock:
             self._count_one()
-            return await call()
+            return await read(self._kit, self._caller, self._tenant, args)
 
     async def aggregate_at(self, iri: str, class_name: str) -> _Found | None:
         """The aggregate ``iri`` of the class an item names, by name or class IRI; counted as a read.

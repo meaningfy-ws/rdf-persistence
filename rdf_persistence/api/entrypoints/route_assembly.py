@@ -25,12 +25,15 @@ from rdf_persistence.api.entrypoints.kit import ServiceKit
 from rdf_persistence.api.entrypoints.need import NOTHING
 from rdf_persistence.api.entrypoints.prefix_routes import add_prefix_routes
 from rdf_persistence.api.entrypoints.route_checks import (
-    COMMENTS,
     FAMILIES,
     TENANT_DUMP,
     Declined,
     checked_file_classes,
+    follows_workflow,
+    is_collection,
+    mounts_comments,
     route_keys,
+    some_served,
 )
 from rdf_persistence.api.entrypoints.route_doc_constants import PUBLIC_FILES
 from rdf_persistence.api.entrypoints.sparql_routes import add_sparql_route
@@ -49,8 +52,6 @@ from rdf_persistence.core.services.artifacts import (
     CONTEXT_KEY,
     SHAPES_FILE,
 )
-from rdf_persistence.discussion.services.discussion import COMMENT
-from rdf_persistence.reference_collections.services.collection_shape import collection_classes
 from rdf_persistence.schema.services.schema_roots import stored_file_class
 
 # Not in ``core.services.artifacts``: that file is an input of the generation manifests, and the workflows file is no generator output (the route builds it at start-up).
@@ -187,11 +188,7 @@ def build_router(
     """
     file_classes = checked_file_classes(kit, declined_file_classes, declined_routes)
     declined = Declined(declined_routes, file_classes)
-    movable = {
-        cls.name
-        for cls in kit.documents.aggregates.values()
-        if kit.workflows.for_class(cls.name) is not None
-    }
+    movable = {cls.name for cls in kit.documents.aggregates.values() if follows_workflow(kit, cls)}
     if unknown := sorted(declined_moves - movable):
         raise ValueError(
             f"declined_moves names {unknown[0]}, which is no served root class under a workflow"
@@ -213,12 +210,8 @@ def build_router(
     add_assignable_route(router, kit, gate, declined=declined_routes)
     add_catalogue_routes(router, kit)
     stored_file = stored_file_class(kit.view)
-    # a served class is a collection; the mixin the map also holds never is
-    collections = set(collection_classes(kit.view).values())
-    has_collections = any(cls.name in collections for cls in kit.documents.aggregates.values())
-    # the thread routes need the class ``Comment``, as ``Discussion`` does (split-the-api-kit D-7)
-    discussed = kit.view.get_class(COMMENT) is not None and COMMENTS not in declined_routes
-    threads = thread_apis(kit, collections) if discussed else {}
+    has_collections = some_served(kit, is_collection)
+    threads = thread_apis(kit) if mounts_comments(kit, declined) else {}
     # before the aggregates, beside ``rp-events``
     add_target_thread_routes(router, kit, gate, threads)
     file_routes: set[tuple[str, str]] = set()
@@ -249,10 +242,10 @@ def add_member_thread_routes(
         add_thread_routes(router, kit.gate, threads[rp_path], member, rp_path)
 
 
-def thread_apis(kit: ServiceKit, collections: set[str]) -> dict[str, ThreadApi]:
+def thread_apis(kit: ServiceKit) -> dict[str, ThreadApi]:
     """One ``ThreadApi`` per served class, by its path."""
     return {
-        rp_path: ThreadApi(DocumentApi(kit, cls, cascades=cls.name in collections))
+        rp_path: ThreadApi(DocumentApi(kit, cls, cascades=is_collection(kit, cls)))
         for rp_path, cls in kit.documents.aggregates.items()
     }
 

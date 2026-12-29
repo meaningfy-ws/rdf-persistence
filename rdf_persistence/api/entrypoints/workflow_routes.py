@@ -26,12 +26,9 @@ from rdf_persistence.api.entrypoints.negotiation import (
     matched_version,
 )
 from rdf_persistence.api.entrypoints.responses import model_response
+from rdf_persistence.api.entrypoints.route_checks import follows_workflow
 from rdf_persistence.api.entrypoints.router import _read, read_model
-from rdf_persistence.api.entrypoints.surface_around import (
-    TRANSITIONS_ACTION,
-    has_transitions,
-    transitions_of,
-)
+from rdf_persistence.api.entrypoints.surface_around import TRANSITIONS_ACTION, transitions_of
 from rdf_persistence.core.domain.media import ACCEPT
 
 if TYPE_CHECKING:
@@ -115,7 +112,7 @@ def add_workflow_routes(  # noqa: PLR0913 -- the router, the kit, the gate, the 
     The gate is ``read``: the edge's roles decide inside ``Collaboration.transition`` (DEC-2).
     ``declined`` leaves the ``POST`` to the consumer's own route; the ``GET`` history stays.
     """
-    if not has_transitions(kit, cls):
+    if not follows_workflow(kit, cls):
         return
     as_caller = Depends(gate.caller)
     may_move = Depends(gate.need(MOVE, rp_path))

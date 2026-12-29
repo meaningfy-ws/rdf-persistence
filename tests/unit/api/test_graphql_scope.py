@@ -28,7 +28,7 @@ class SharedCall:
     def __init__(self, name: str, log: list[str]) -> None:
         self.name, self.log = name, log
 
-    async def __call__(self) -> str:
+    async def __call__(self, *_given: Any) -> str:
         self.log.append(f"{self.name} starts")
         await asyncio.sleep(0)
         self.log.append(f"{self.name} ends")
@@ -57,10 +57,10 @@ async def reading(budget: int) -> AsyncIterator[tuple[Scene, RequestScope]]:
 async def test_a_run_counts_one_and_is_refused_before_its_call_past_the_budget() -> None:
     log: list[str] = []
     scope = bare_scope(2)
-    answers = [await scope.run(SharedCall(name, log)) for name in ("a", "b")]
+    answers = [await scope.run(SharedCall(name, log), {}) for name in ("a", "b")]
     assert answers == ["a", "b"], "each run answers its call's value and counts one"
     with pytest.raises(QueryRefused, match="more than 2 aggregates"):
-        await scope.run(SharedCall("c", log))
+        await scope.run(SharedCall("c", log), {})
     assert "c starts" not in log, "the refused call is not made"
 
 
@@ -68,7 +68,7 @@ async def test_a_run_counts_one_and_is_refused_before_its_call_past_the_budget()
 async def test_runs_of_sibling_fields_go_one_after_the_other() -> None:
     log: list[str] = []
     scope = bare_scope(2)
-    await asyncio.gather(scope.run(SharedCall("a", log)), scope.run(SharedCall("b", log)))
+    await asyncio.gather(scope.run(SharedCall("a", log), {}), scope.run(SharedCall("b", log), {}))
     assert log == ["a starts", "a ends", "b starts", "b ends"], "one lock holds both"
 
 
@@ -81,7 +81,7 @@ async def test_an_aggregate_is_read_by_its_id_and_class_and_counted(by_iri: bool
         assert found is not None, "a served class holds it"
         assert (found["id"], found["label"]) == (scene.book_iri, "Dune"), "the book as served"
         with pytest.raises(QueryRefused):
-            await scope.run(SharedCall("next", []))
+            await scope.run(SharedCall("next", []), {})
 
 
 @pytest.mark.spec("rp-graphql-surface", AROUND)
@@ -95,4 +95,4 @@ async def test_an_item_of_no_served_class_is_none_with_nothing_read(stated: str)
         before = len(scene.service.store.sent("query"))
         assert await scope.aggregate_at(scene.book_iri, stated) is None, "no served class holds it"
         assert len(scene.service.store.sent("query")) == before, "the store is not asked"
-        assert await scope.run(SharedCall("next", [])) == "next", "nothing was counted"
+        assert await scope.run(SharedCall("next", []), {}) == "next", "nothing was counted"

@@ -26,11 +26,11 @@ from rdf_persistence.api.entrypoints.generated.rp_api_entrypoints import (
     TransitionPage,
 )
 from rdf_persistence.api.entrypoints.kit import ServiceKit
+from rdf_persistence.api.entrypoints.route_checks import follows_workflow, is_collection
 from rdf_persistence.api.entrypoints.router import HeadReader, served_class_of
 from rdf_persistence.api.services.paging import ListRequest, page_request
 from rdf_persistence.collaboration.services.generated.rp_collaboration_services import History
 from rdf_persistence.core.domain.exceptions import NotFound
-from rdf_persistence.reference_collections.services.collection_shape import collection_classes
 from rdf_persistence.schema.services.schema_structure import LABEL
 from rdf_persistence.schema.services.vocabulary import predicate
 
@@ -76,11 +76,6 @@ async def stored_for(
         raise NotFound(f"no {cls.name} {iri}")
 
 
-def has_transitions(kit: ServiceKit, cls: ClassDefinition) -> bool:
-    """Whether REST mounts the moves made of ``cls``: it follows a workflow, its own or inherited."""
-    return kit.workflows.for_class(cls.name) is not None
-
-
 async def transitions_of(  # noqa: PLR0913 -- plain arguments (graphql-rest-coverage D-9)
     kit: ServiceKit,
     caller: VerifiedCaller,
@@ -103,7 +98,7 @@ async def transitions_of(  # noqa: PLR0913 -- plain arguments (graphql-rest-cove
         access = await kit.gate.check(caller, kit.tenant_iri(tenant), iri, TRANSITIONS_ACTION)
     paging = page_request(asked, TRANSITIONS_REFUSAL)
     async with kit.collaboration(Gate.authorised(caller, access, iri)) as collaboration:
-        await stored_for(kit, collaboration.session, iri, cls, has_transitions)
+        await stored_for(kit, collaboration.session, iri, cls, follows_workflow)
         moves = await collaboration.transitions(iri)
     return TransitionPage(
         transitions=moves[paging.offset : paging.offset + paging.limit],
@@ -111,10 +106,6 @@ async def transitions_of(  # noqa: PLR0913 -- plain arguments (graphql-rest-cove
         limit=paging.limit,
         offset=paging.offset,
     )
-
-
-# REST mounts the changes of the assignees where it mounts the moves made, assignable or not (D-48)
-has_assignments = has_transitions
 
 
 async def assignments_of(  # noqa: PLR0913 -- plain arguments (graphql-rest-coverage D-9)
@@ -134,7 +125,7 @@ async def assignments_of(  # noqa: PLR0913 -- plain arguments (graphql-rest-cove
         access = await kit.gate.check(caller, kit.tenant_iri(tenant), iri, ASSIGNMENTS_ACTION)
     paging = page_request(asked, ASSIGNMENTS_REFUSAL)
     async with kit.collaboration(Gate.authorised(caller, access, iri)) as collaboration:
-        await stored_for(kit, collaboration.session, iri, cls, has_assignments)
+        await stored_for(kit, collaboration.session, iri, cls, follows_workflow)
         changes = await collaboration.assignments(iri)
     return AssignmentPage(
         assignments=changes[paging.offset : paging.offset + paging.limit],
@@ -246,11 +237,6 @@ async def collections_of(  # noqa: PLR0913 -- plain arguments (graphql-rest-cove
     )
 
 
-def has_members(kit: ServiceKit, cls: ClassDefinition) -> bool:
-    """Whether REST mounts the members of ``cls``: it is a collection."""
-    return cls.name in collection_classes(kit.view).values()
-
-
 async def members_of(  # noqa: PLR0913 -- plain arguments (graphql-rest-coverage D-9)
     kit: ServiceKit,
     caller: VerifiedCaller,
@@ -265,7 +251,7 @@ async def members_of(  # noqa: PLR0913 -- plain arguments (graphql-rest-coverage
         access = await kit.gate.check(caller, kit.tenant_iri(tenant), iri, MEMBERS_ACTION)
     deep, limit, offset = reach_queries.member_query(asked)
     async with kit.collaboration(Gate.authorised(caller, access, iri)) as collaboration:
-        await stored_for(kit, collaboration.session, iri, cls, has_members)
+        await stored_for(kit, collaboration.session, iri, cls, is_collection)
         listed = await collaboration.members(iri, deep=deep)
         heads = await collaboration.session.heads(listed.member_iris or [])
     return MemberPage(

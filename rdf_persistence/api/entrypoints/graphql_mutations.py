@@ -27,7 +27,11 @@ from rdf_persistence.api.entrypoints.graphql_inputs import Inputs, body_of
 from rdf_persistence.api.entrypoints.graphql_names import ID, TYPE_KEY, VERSION, type_name
 from rdf_persistence.api.entrypoints.graphql_types import Types
 from rdf_persistence.api.entrypoints.kit import ServiceKit
-from rdf_persistence.api.entrypoints.route_checks import mounts_file_routes
+from rdf_persistence.api.entrypoints.route_checks import (
+    follows_workflow,
+    is_collection,
+    mounts_file_routes,
+)
 from rdf_persistence.api.entrypoints.surface_files import change_file_document, remove_file
 from rdf_persistence.api.entrypoints.surface_writes import (
     Written,
@@ -37,7 +41,6 @@ from rdf_persistence.api.entrypoints.surface_writes import (
     update_aggregate,
 )
 from rdf_persistence.api.services.multipart_upload import SERVICE_SLOTS
-from rdf_persistence.reference_collections.services.collection_shape import collection_classes
 from rdf_persistence.schema.services.schema_families import concrete_members
 from rdf_persistence.schema.services.schema_roots import is_service_written, stored_file_class
 
@@ -83,14 +86,13 @@ def _fields_of(
         sent = None if by_service else inputs
         yield from _writes_of(kit, types.of_class(cls), sent, cls, served)
     view = kit.view
-    if by_service and mounts_file_routes(
-        view, view.get_class(served), types.declined, stored_file_class(view)
-    ):
+    above = view.get_class(served)
+    if by_service and mounts_file_routes(view, above, types.declined, stored_file_class(view)):
         yield from _file_writes_of(types, inputs, deleted, cls)
     elif deleted and not by_service:
         # as REST: the served class says whether the delete takes the members (D-4)
-        collection = served in collection_classes(view).values()
-        members: dict[str, GraphQLInputType] = {"cascade": GraphQLBoolean} if collection else {}
+        cascades = is_collection(kit, above)
+        members: dict[str, GraphQLInputType] = {"cascade": GraphQLBoolean} if cascades else {}
         delete = partial(_delete, cls)
         yield f"delete{type_name(cls)}", _field(deleted, delete, members, **_STORED)
 
@@ -128,7 +130,7 @@ def _writes_of(
         update = partial(_update, cls)
         yield f"update{name}", _field(of, update, **_STORED, set=inputs.patch_of(cls))
     # as REST: the served class says whether there is a move (D-55)
-    if kit.workflows.for_class(served) and served not in kit.declined_moves:
+    if follows_workflow(kit, kit.view.get_class(served)) and served not in kit.declined_moves:
         move = partial(_move, cls)
         yield (
             f"move{name}",
