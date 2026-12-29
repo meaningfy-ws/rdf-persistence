@@ -4,14 +4,17 @@ import shutil
 from collections.abc import AsyncIterator, Iterable, Sequence
 from contextlib import asynccontextmanager
 from pathlib import Path
+from typing import Any
 
 from rdflib import Dataset, Graph
 
+from rdf_persistence.core.domain.exceptions import StoreUnavailable
 from rdf_persistence.iris.services.generated.rp_iris_services import IriPolicy
+from rdf_persistence.schema.services.vocabulary import HAS_TARGET
 from rdf_persistence.testkit import FakeStore
 from tests.scene import Scene
 from tests.toy import REVIEW_WORKFLOW, TOY_SCHEMA
-from tests.toy_service import ToyService
+from tests.toy_service import ADA, ToyService, principal_of
 
 # a variant of the toy's review edges that names ``reader`` (tenant level, read only) where the toy names the assignee-bound ``reviewer``
 REVIEW_FOR_REVIEWERS = """\
@@ -110,6 +113,31 @@ async def assign(
     return await scene.http.put(
         f"{url or scene.book}/assignees", json={"assigned_to": principals}, headers=headers
     )
+
+
+async def assignees_by_rest(scene: Scene, verb: str, who: str = ADA, etag: str = "") -> Any:
+    """The scene's book assigned to rita by ``PUT``, or taken (``POST``) or dropped (``DELETE``) by ``who``."""
+    if verb == "PUT":
+        return await assign(scene, who, [principal_of("rita")], etag or scene.book_etag)
+    return await scene.http.request(
+        verb, f"{scene.book}/assignees/self", headers=scene.headers(who)
+    )
+
+
+class UnreadStore(FakeStore):
+    """A ``FakeStore`` that, once ``armed``, answers no read of a thread after the next update."""
+
+    armed = False
+    updated = False
+
+    async def update(self, dataset: str, sparql: str) -> None:
+        await super().update(dataset, sparql)
+        self.updated = self.armed
+
+    async def query(self, dataset: str, sparql: str) -> Any:
+        if self.updated and str(HAS_TARGET) in sparql:
+            raise StoreUnavailable("down")
+        return await super().query(dataset, sparql)
 
 
 @asynccontextmanager

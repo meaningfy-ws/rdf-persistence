@@ -10,7 +10,9 @@ from rdf_persistence.core.domain.media import JSON
 from tests.scene import Scene
 from tests.toy_service import DUNE_BODY
 from tests.unit.api.graphql_writes import (
+    FAILED,
     FailingStore,
+    applied_of,
     library,
     made,
     post,
@@ -24,7 +26,6 @@ from tests.unit.api.transition_scene import unread_after_write
 APPLIED = "An applied mutation is answered as applied"
 WRITES = "GraphQL writes aggregates as the HTTP API does"
 pytestmark = pytest.mark.spec("rp-graphql-surface", APPLIED)
-FAILED = "the mutation is applied, but its answer failed: read the rest"
 
 
 def break_render(
@@ -40,14 +41,6 @@ def break_render(
         return await render(stored, graph, cls, media)
 
     monkeypatch.setattr(documents, "render", failing)
-
-
-def applied_of(answer: dict[str, Any], field: str) -> dict[str, str]:
-    """What the one error at ``field`` says is applied; it carries no problem, as nothing is refused."""
-    (error,) = [e for e in answer["errors"] if e["path"][0] == field]
-    assert (error["message"], error["path"]) == (FAILED, [field])
-    assert set(error["extensions"]) == {"applied"}, error
-    return error["extensions"]["applied"]
 
 
 @pytest.mark.spec("rp-graphql-surface", APPLIED, "an applied mutation whose answer fails")

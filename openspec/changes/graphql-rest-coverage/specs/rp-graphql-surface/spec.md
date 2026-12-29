@@ -180,6 +180,17 @@ off the schema SHALL have none of the four mutations.
 - **WHEN** the caller asks who can be assigned
 - **THEN** the field is null with the problem the HTTP API answers
 
+### Requirement: A refused mutation in too large an answer keeps its problem without the detail
+
+When the answer of a mutation is over its maximum size, each refused field SHALL be null with an error
+that holds only the fixed parts of its problem, its status among them, and says that the detail was
+left out. Of what the client sent, such an error SHALL repeat only the field's name in the answer.
+
+#### Scenario: refused comments with too large an answer
+- **GIVEN** a caller whose GraphQL answers hold at most 1000 bytes
+- **WHEN** one request sends comments that are refused, one of them with a problem longer than that
+- **THEN** the answer holds at most 1000 bytes, and each field is null with the status of its problem and no detail
+
 ### Requirement: GraphQL looks up and searches across classes
 
 The endpoint SHALL offer a lookup by label and a full-text search across classes, with the HTTP API's

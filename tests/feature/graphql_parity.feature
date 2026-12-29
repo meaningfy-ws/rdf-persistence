@@ -256,6 +256,43 @@ Feature: GraphQL does what the HTTP API does
       | an editor with two Prohibitions | the comments on a book           |
       | an editor with two Prohibitions | the assignments made of a book   |
 
+  @row-16 @row-17 @row-18
+  Scenario Outline: the same comments and assignments
+    When <caller> makes <act> on a book over both surfaces
+    Then both tenants change alike, with one activity of one kind, and both answer alike
+
+    Examples:
+      | caller                | act                         |
+      | an assignee of a book | a comment for reviewers     |
+      | an assignee of a book | a reply                     |
+      | a librarian           | an assignment to two others |
+      | a librarian           | a take                      |
+      | an assignee of a book | a drop                      |
+
+  @row-16 @row-17 @row-18
+  Scenario Outline: the same refusals of comments and assignments
+    When <caller> attempts <act> on a book over both surfaces
+    Then both refuse it with the same problem, and neither tenant changes
+
+    Examples:
+      | caller                                 | act                               |
+      | a reader                               | a comment                         |
+      | a librarian                            | a reply to a comment for others   |
+      | a librarian                            | an assignment with an old version |
+      | a reader                               | an assignment                     |
+      | an editor with a Prohibition on a book | a take                            |
+      | an editor with a Prohibition on a book | a drop                            |
+
+  @row-20
+  Scenario: who can be assigned
+    When a librarian asks both surfaces who can be assigned
+    Then both answer the same items, in the same order, with the same counts
+
+  @row-20
+  Scenario: who can be assigned is refused alike
+    When a caller with a right on one book only asks both surfaces who can be assigned
+    Then both answer the same problem
+
   Scenario Outline: the same reads by a number
     When a reader asks for the pamphlets by <numbers> over both surfaces
     Then both answer the same aggregates, in the same order, with the same total

@@ -19,6 +19,7 @@ from rdf_persistence.access.domain.generated.rp_access import Action
 from rdf_persistence.api.entrypoints import reach_queries
 from rdf_persistence.api.entrypoints.auth import Gate
 from rdf_persistence.api.entrypoints.generated.rp_api_entrypoints import (
+    AssignablePage,
     AssignmentPage,
     CollectionPage,
     MemberPage,
@@ -26,11 +27,11 @@ from rdf_persistence.api.entrypoints.generated.rp_api_entrypoints import (
     TransitionPage,
 )
 from rdf_persistence.api.entrypoints.kit import ServiceKit
+from rdf_persistence.api.entrypoints.route_checks import follows_workflow, is_collection
 from rdf_persistence.api.entrypoints.router import HeadReader, served_class_of
 from rdf_persistence.api.services.paging import ListRequest, page_request
 from rdf_persistence.collaboration.services.generated.rp_collaboration_services import History
 from rdf_persistence.core.domain.exceptions import NotFound
-from rdf_persistence.reference_collections.services.collection_shape import collection_classes
 from rdf_persistence.schema.services.schema_structure import LABEL
 from rdf_persistence.schema.services.vocabulary import predicate
 
@@ -53,6 +54,11 @@ COLLECTIONS_REFUSAL = (
     "the collections of an aggregate are listed by IRI; only limit and offset are taken"
 )
 MEMBERS_ACTION = Action.READ
+# on the tenant, not on an aggregate: the need ``READ_TENANT``
+ASSIGNABLE_ACTION = Action.READ
+ASSIGNABLE_REFUSAL = (
+    "the assignable principals are sorted by principal; only limit and offset are taken"
+)
 
 
 async def stored_for(
@@ -74,11 +80,6 @@ async def stored_for(
     heads = await session.heads([iri])
     if not heads or not kit.documents.serves(cls, heads[0].head_types):
         raise NotFound(f"no {cls.name} {iri}")
-
-
-def has_transitions(kit: ServiceKit, cls: ClassDefinition) -> bool:
-    """Whether REST mounts the moves made of ``cls``: it follows a workflow, its own or inherited."""
-    return kit.workflows.for_class(cls.name) is not None
 
 
 async def transitions_of(  # noqa: PLR0913 -- plain arguments (graphql-rest-coverage D-9)
@@ -103,7 +104,7 @@ async def transitions_of(  # noqa: PLR0913 -- plain arguments (graphql-rest-cove
         access = await kit.gate.check(caller, kit.tenant_iri(tenant), iri, TRANSITIONS_ACTION)
     paging = page_request(asked, TRANSITIONS_REFUSAL)
     async with kit.collaboration(Gate.authorised(caller, access, iri)) as collaboration:
-        await stored_for(kit, collaboration.session, iri, cls, has_transitions)
+        await stored_for(kit, collaboration.session, iri, cls, follows_workflow)
         moves = await collaboration.transitions(iri)
     return TransitionPage(
         transitions=moves[paging.offset : paging.offset + paging.limit],
@@ -111,10 +112,6 @@ async def transitions_of(  # noqa: PLR0913 -- plain arguments (graphql-rest-cove
         limit=paging.limit,
         offset=paging.offset,
     )
-
-
-# REST mounts the changes of the assignees where it mounts the moves made, assignable or not (D-48)
-has_assignments = has_transitions
 
 
 async def assignments_of(  # noqa: PLR0913 -- plain arguments (graphql-rest-coverage D-9)
@@ -134,7 +131,7 @@ async def assignments_of(  # noqa: PLR0913 -- plain arguments (graphql-rest-cove
         access = await kit.gate.check(caller, kit.tenant_iri(tenant), iri, ASSIGNMENTS_ACTION)
     paging = page_request(asked, ASSIGNMENTS_REFUSAL)
     async with kit.collaboration(Gate.authorised(caller, access, iri)) as collaboration:
-        await stored_for(kit, collaboration.session, iri, cls, has_assignments)
+        await stored_for(kit, collaboration.session, iri, cls, follows_workflow)
         changes = await collaboration.assignments(iri)
     return AssignmentPage(
         assignments=changes[paging.offset : paging.offset + paging.limit],
@@ -246,11 +243,6 @@ async def collections_of(  # noqa: PLR0913 -- plain arguments (graphql-rest-cove
     )
 
 
-def has_members(kit: ServiceKit, cls: ClassDefinition) -> bool:
-    """Whether REST mounts the members of ``cls``: it is a collection."""
-    return cls.name in collection_classes(kit.view).values()
-
-
 async def members_of(  # noqa: PLR0913 -- plain arguments (graphql-rest-coverage D-9)
     kit: ServiceKit,
     caller: VerifiedCaller,
@@ -265,7 +257,7 @@ async def members_of(  # noqa: PLR0913 -- plain arguments (graphql-rest-coverage
         access = await kit.gate.check(caller, kit.tenant_iri(tenant), iri, MEMBERS_ACTION)
     deep, limit, offset = reach_queries.member_query(asked)
     async with kit.collaboration(Gate.authorised(caller, access, iri)) as collaboration:
-        await stored_for(kit, collaboration.session, iri, cls, has_members)
+        await stored_for(kit, collaboration.session, iri, cls, is_collection)
         listed = await collaboration.members(iri, deep=deep)
         heads = await collaboration.session.heads(listed.member_iris or [])
     return MemberPage(
@@ -275,3 +267,28 @@ async def members_of(  # noqa: PLR0913 -- plain arguments (graphql-rest-coverage
         offset=offset,
         hidden_count=listed.hidden_count or 0,
     )
+
+
+async def assignable_in(
+    kit: ServiceKit,
+    caller: VerifiedCaller,
+    tenant: str,
+    asked: Iterable[tuple[str, str]],
+    access: CallerAccess | None = None,
+) -> AssignablePage:
+    """One page of the principals of the tenant who may be assigned, sorted by principal, with who asks.
+
+    ``tenant`` is the id in a path, read only when no ``access`` is given.
+
+    Raises:
+        NotFound: The tenant is not visible to the caller.
+        Forbidden: The caller may see the tenant but not read it.
+        BadQuery: ``asked`` is not ``limit`` and ``offset`` in range.
+    """
+    if access is None:
+        iri = kit.tenant_iri(tenant)
+        access = await kit.gate.check(caller, iri, iri, ASSIGNABLE_ACTION)
+    paging = page_request(asked, ASSIGNABLE_REFUSAL)
+    page = await kit.assignable(access, paging.limit, paging.offset)
+    page.caller = caller.principal  # ``access`` does not hold it
+    return page

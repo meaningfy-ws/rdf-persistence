@@ -189,7 +189,9 @@ class Discussion:
         found = await self._session.graphs_with(v.HAS_TARGET, URIRef(iri))
         decoded = (self._decode(root, graph) for root, graph in found.items())
         comments = [c for c in decoded if c is not None]
-        return visible(comments, self._policy.roles(self._caller, self._access, iri))
+        relations = await self._relations(iri)
+        roles = self._policy.roles(self._caller, self._access, iri, relations=relations)
+        return visible(comments, roles)
 
     async def judged(self, iri: str, rows: Sequence[ReferrerRow]) -> dict[str, bool]:
         """Of the referrers of ``iri`` in ``rows`` that are comments, whether this caller sees each

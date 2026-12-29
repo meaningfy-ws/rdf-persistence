@@ -1,7 +1,7 @@
 = The HTTP API
 :description: The contract a client of the generated service meets: the token, the routes (a table that says what each route does and what the caller needs), the headers, the bodies, listings, problem responses and the event stream.
 :page-quadrant: reference
-:page-checked: 2026-12-27
+:page-checked: 2026-12-29
 
 _How does a front end or another system call the service?_
 
@@ -77,7 +77,7 @@ xref:howto/serve-collaboration-routes.adoc#files[Files] and xref:howto/files.ado
 * `rp-lookup`: xref:howto/summaries-lookup-and-streams.adoc#lookup[Look up aggregates of any type by text]; `rp-search`: xref:howto/summaries-lookup-and-streams.adoc#search[Search by words in text].
 * `rp-assignable`: xref:howto/serve-collaboration-routes.adoc#assignable[List who may be assigned].
 * `rp-events`: <<events>>.
-* `rp-sparql` and `rp-graphql`, per tenant, off by default and not in the table above: xref:howto/gated-sparql.adoc[Let an administrator query your data in SPARQL] and xref:howto/graphql.adoc[Read aggregates over GraphQL].
+* `rp-sparql` and `rp-graphql`, per tenant, off by default and not in the table above: xref:howto/gated-sparql.adoc[Let an administrator query your data in SPARQL] and xref:howto/graphql.adoc[Read and write over GraphQL].
 * `rp-graphql` is a `POST` that answers `application/json`. With `Accept: text/event-stream` ranked
   above JSON, it answers server-sent events. A subscription is answered only as
   `text/event-stream`: without it in `Accept` the answer is 406. Its `Last-Event-ID` header resumes
@@ -306,11 +306,14 @@ this aggregate only, `transition_comment` as an IRI, `released_principals`), old
 400 `bad-query`.
 
 The principals who may be assigned (`GET …/{t}/rp-assignable`) answer an `AssignablePage`, JSON
-only: `{"principals": [ ... ], "total": 2, "limit": 50, "offset": 0}`. Each item is an
+only: `{"principals": [ ... ], "total": 2, "limit": 50, "offset": 0, "caller": "https://…",
+"names_read": true}`. Each item is an
 `AssignablePrincipal`: `principal` (the IRI), `tenant_roles` (the sorted names of the roles it holds
 on the tenant) and `display_name`, the name the identity provider gives it, absent when the provider
 does not know it, is down or is not wired (the page still answers 200). Never an email or a
-username. It takes only `limit` and `offset`; anything else answers 400 `bad-query`.
+username. `caller` is the IRI of who asks, listed or not. `names_read` is `false` when the names could
+not be read, as the provider is down or not wired, and `true` when a missing name means that the
+provider has none. The comments page (a `ThreadPage`) carries the same two fields. It takes only `limit` and `offset`; anything else answers 400 `bad-query`.
 
 The collections that hold an aggregate (`GET …/{aggregate_id}/collections`) answer a `CollectionPage`, JSON
 only: `{"collections": [ ... ], "total": 2, "limit": 50, "offset": 0, "hidden_count": 1}`. Each

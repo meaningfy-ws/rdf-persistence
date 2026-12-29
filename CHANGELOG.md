@@ -28,9 +28,17 @@ What each version asks of you beyond regenerating is in the upgrade notes,
 - **GraphQL reads what stands around an aggregate** (`graphql-rest-coverage`): its transitions,
   assignments, history, referrers, collections, members and comments, in the root fields
   `rpTransitions`, `rpAssignments`, `rpHistory`, `rpReferrers`, `rpCollections`, `rpMembers` and
-  `rpComments`, each with the rights of the HTTP API's route. `RpActivity` has four more fields.
+  `rpComments`, each with the rights of the HTTP API's route. `RpActivity` also has `started_at` and
+  `service_agent`, and `RpChange` has `at` and `ended_version`.
   These names and those of their `Rp…` types are now reserved; see the upgrade notes and
   `howto/graphql.adoc`.
+- **GraphQL comments, replies and assigns** (`graphql-rest-coverage`). With `graphql.allow_writes` on,
+  `rpComment` stores a comment or a reply, and `rpAssign`, `rpTake` and `rpDrop` change who works on
+  an aggregate, each where the HTTP API has the route and with its check, activity and problem;
+  `rpAssignable` lists who can be assigned. The five names and those of their `Rp…` types are now
+  reserved; see the upgrade notes and `howto/graphql.adoc`.
+- **`rp-assignable` and the thread pages carry `caller`**, the principal of who asks (#1273).
+- **The same pages carry `names_read`**, false when the identity provider could not be asked (#1274).
 
 ### Changed
 - **GraphQL offers `move<T>` only where the HTTP API offers the move** (`graphql-rest-coverage`). A
@@ -44,6 +52,12 @@ What each version asks of you beyond regenerating is in the upgrade notes,
   names** (`graphql-rest-coverage`). Its create was refused before.
 - **A part with nothing a client can send no longer stops the GraphQL schema**
   (`graphql-rest-coverage`): its slot is left out of the inputs.
+- **An assignee sees the comments addressed to a role it holds only as an assignee**
+  (`graphql-rest-coverage`), on the aggregates assigned to it and on no other, over the HTTP API and
+  GraphQL: in the thread, when it replies, and among the referrers, whose hidden count drops by them.
+- **A refused GraphQL mutation can no longer make the service answer past `graphql.max_result_bytes`**
+  (`graphql-rest-coverage`). Its problem repeated what the client sent, once for each field. When the
+  answer of a mutation is over the limit, a refusal in it keeps its status and loses its detail.
 
 ## [0.43.0] - 2026-12-28
 

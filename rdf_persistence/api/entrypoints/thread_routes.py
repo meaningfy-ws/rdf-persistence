@@ -3,26 +3,28 @@
 ``GET …/{aggregate_id}/comments`` lists what ``Collaboration.thread`` returns for the caller, oldest
 first, paged; ``POST`` stores a comment as ``Collaboration.comment`` does. The gate of the ``POST`` is
 ``annotate``, which refuses before the body is read (B5 DEC-3); the library's own check decides the
-rest. Both check the route's class first, through the ``DocumentApi`` they are given, which this
-module names for that type only, under ``TYPE_CHECKING`` (D-4's ignored edge). The routes reach the
-library only through the kit.
+rest. The route's class is checked first, by the calls shared with the query surfaces
+(``surface_collaboration``); it comes from the ``DocumentApi`` the routes are given, which this module
+names for that type only, under ``TYPE_CHECKING`` (D-4's ignored edge). The routes reach the library
+only through the kit.
 """
 
 from collections.abc import Mapping
 from http import HTTPMethod, HTTPStatus
-from typing import TYPE_CHECKING, cast
+from typing import TYPE_CHECKING
 
 from fastapi import APIRouter, Depends, Request, Response
 from linkml_runtime.linkml_model.meta import ClassDefinition
 
 from rdf_persistence.api.entrypoints import problem_kinds
 from rdf_persistence.api.entrypoints.auth import TARGET, Gate
+from rdf_persistence.api.entrypoints.exceptions import CommentUnread
 from rdf_persistence.api.entrypoints.generated.rp_api_entrypoints import (
     Authorised,
     CommentRequest,
     ThreadPage,
 )
-from rdf_persistence.api.entrypoints.need import ANNOTATE_IT, Need, Scope
+from rdf_persistence.api.entrypoints.need import Need, Scope
 from rdf_persistence.api.entrypoints.responses import model_response
 from rdf_persistence.api.entrypoints.route_doc_constants import (
     AUTHENTICATED,
@@ -44,12 +46,16 @@ from rdf_persistence.api.entrypoints.route_docs import (
     success,
 )
 from rdf_persistence.api.entrypoints.router import read_model, served_class_of
-from rdf_persistence.api.entrypoints.surface_collaboration import THREAD_ACTION, thread_of
+from rdf_persistence.api.entrypoints.surface_collaboration import (
+    COMMENT_ACTION,
+    THREAD_ACTION,
+    comment_on,
+    thread_of,
+)
 from rdf_persistence.api.entrypoints.tenant_openapi import TenantOpenApi
 from rdf_persistence.core.domain.exceptions import NotFound
 from rdf_persistence.core.domain.media import JSON
-from rdf_persistence.discussion.domain.generated.rp_discussion import Comment, Motivation
-from rdf_persistence.schema.services.schema_families import extension_of
+from rdf_persistence.discussion.domain.generated.rp_discussion import Comment
 
 if TYPE_CHECKING:
     from rdf_persistence.api.entrypoints.document_api import DocumentApi
@@ -59,6 +65,7 @@ TARGET_THREAD_ROUTE = (
     "rp-comments"  # under the reserved prefix, so no class's rp_path can clash (D-7)
 )
 SEE_THREAD = Need(Scope.AGGREGATE, THREAD_ACTION)
+POST_COMMENT = Need(Scope.AGGREGATE, COMMENT_ACTION)
 
 
 def thread_docs(tag: str, need: Need) -> RouteDocs:
@@ -111,7 +118,7 @@ def target_comment_docs() -> RouteDocs:
         TenantOpenApi.TAG,
         (HTTPStatus.CREATED, posted),
         (*AUTHENTICATED, *IN_A_TENANT, problem_kinds.BAD_QUERY, problem_kinds.CONFLICT, *BODY),
-        need=ANNOTATE_IT,
+        need=POST_COMMENT,
         parameters=(TARGET_QUERY,),
         request=body(ref(CommentRequest.__name__)),
         description=TARGET_COMMENT_DESCRIPTION,
@@ -139,48 +146,30 @@ class ThreadApi:
     async def comment(self, request: Request, checked: Authorised, location: str) -> Response:
         """Store the comment of the body on the aggregate ``checked`` names; answer it, with ``location``.
 
-        The answer is the comment as the caller's thread lists it; a comment whose audience leaves
-        its author out is not listed there, so it is answered as it was sent. The comment's anchor, if
-        the body has one, is stored with it and answered with it.
+        The write and the answer are ``comment_on``'s; when the read after the write fails, the
+        read's error is answered.
 
         Raises:
             UnsupportedMediaType: The body is not JSON.
             ValidationError: The body does not fit ``CommentRequest``, an abstract selector in its
                 anchor included.
-            InvalidBody: The library refuses the anchor (its source, property or selector) or
-                ``fields`` (no extension, a key the extension does not add, a value it refuses).
+            InvalidBody: The library refuses the anchor or ``fields``.
             NotFound: No aggregate of the route's class is stored at the IRI.
         """
         sent = await read_model(request, CommentRequest, self._kit.max_body_bytes)
-        target = checked.checked_target
-        async with self._kit.collaboration(checked) as collaboration:
-            await self._documents._require_stored(collaboration.session, target)
-            iri = await collaboration.comment(
-                target,
-                sent.body_value,
-                audience=sent.comment_audience or (),
-                references=sent.comment_references or (),
-                reply_to=sent.replies_to,
-                anchor=sent.anchor,
-                fields=sent.fields,
+        try:
+            posted = await comment_on(
+                self._kit,
+                self._kit.caller_of(checked),
+                checked.caller_access.tenant,
+                checked.checked_target,
+                sent,
+                access=checked.caller_access,
+                cls=self._documents._cls,
             )
-            listed = {c.id: c for c in await collaboration.thread(target)}
-        # The library has accepted ``fields``, so the extension's class takes them as they are.
-        extension = cast(
-            type[Comment],
-            self._kit.models.named(extension_of(self._kit.view, Comment.__name__)),
-        )
-        posted = listed.get(iri) or extension(
-            **(sent.fields or {}),
-            id=iri,
-            has_target=target,
-            body_value=sent.body_value,
-            motivated_by=Motivation.REPLYING if sent.replies_to else Motivation.COMMENTING,
-            comment_audience=sent.comment_audience,
-            comment_references=sent.comment_references,
-            replies_to=sent.replies_to,
-            anchor=sent.anchor,
-        )
+        except CommentUnread as unread:
+            assert unread.__cause__ is not None, "it is raised from the read's error"
+            raise unread.__cause__  # noqa: B904 -- the read's own error, with the cause it has
         return model_response(posted, status=HTTPStatus.CREATED, location=location, as_any=True)
 
 
@@ -206,7 +195,7 @@ def add_thread_routes(
 ) -> None:
     """``GET`` and ``POST …/{aggregate_id}/comments`` of the class ``threads`` serves at ``rp_path``; ``member`` is its member path."""
     may_read = Depends(gate.need(SEE_THREAD, rp_path))
-    may_annotate = Depends(gate.need(ANNOTATE_IT, rp_path))
+    may_annotate = Depends(gate.need(POST_COMMENT, rp_path))
 
     async def thread(request: Request, checked: Authorised = may_read) -> Response:
         return await threads.thread(request, checked)
@@ -215,7 +204,7 @@ def add_thread_routes(
         return await threads.comment(request, checked, request.url.path.rstrip("/"))
 
     thread_docs(rp_path, SEE_THREAD).add_to(router, f"{member}/comments", HTTPMethod.GET, thread)
-    comment_docs(rp_path, ANNOTATE_IT).add_to(
+    comment_docs(rp_path, POST_COMMENT).add_to(
         router, f"{member}/comments", HTTPMethod.POST, comment
     )
 
@@ -234,7 +223,7 @@ def add_target_thread_routes(
         return
     classes = {kit.documents.aggregates[rp_path].name: rp_path for rp_path in threads}
     may_read = Depends(gate.target(SEE_THREAD))
-    may_annotate = Depends(gate.target(ANNOTATE_IT))
+    may_annotate = Depends(gate.target(POST_COMMENT))
 
     async def resolved(checked: Authorised) -> tuple[str, ThreadApi]:
         async with kit.checked_session(kit.caller_of(checked), checked.caller_access) as session:

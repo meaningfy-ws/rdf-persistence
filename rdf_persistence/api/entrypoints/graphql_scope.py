@@ -19,7 +19,7 @@ from rdf_persistence.access.adapters.generated.callers.rp_access_callers import 
 )
 from rdf_persistence.api.entrypoints.exceptions import AppliedUnread
 from rdf_persistence.api.entrypoints.generated.rp_api_entrypoints import AggregateRead
-from rdf_persistence.api.entrypoints.graphql_answers import Applied
+from rdf_persistence.api.entrypoints.graphql_answers import CUT_TO_NULL, Applied
 from rdf_persistence.api.entrypoints.graphql_mutations import Write
 from rdf_persistence.api.entrypoints.graphql_names import (
     ALLOWED_ACTIONS,
@@ -111,6 +111,9 @@ class RequestScope:
                 self._held.clear()
             if isinstance(written, str):
                 return self.applied.setdefault(key, {ID: written})
+            if isinstance(written, dict):  # a comment, already as REST answers it (D-84)
+                self.applied[key] = {ID: written[ID], CUT_TO_NULL: ""}
+                return written
             left = self.applied[key] = {ID: written.iri, VERSION_KEY: written.stored[2]}
             try:
                 return await self._rendered(written, left)
@@ -154,14 +157,18 @@ class RequestScope:
             return None
         return self.aggregate_at(change["id"], name)
 
-    async def run[T](self, call: Callable[[], Awaitable[T]]) -> T:
-        """What ``call``, one toolkit read, answers: counted as a read, and not called past the budget.
+    async def run[T](
+        self,
+        read: Callable[[ServiceKit, VerifiedCaller, str, dict[str, Any]], Awaitable[T]],
+        args: dict[str, Any],
+    ) -> T:
+        """What ``read``, one toolkit read, answers: counted as a read, and not called past the budget.
 
-        ``call`` awaits no method of this scope: each takes the lock ``run`` holds, and would wait forever.
+        ``read`` awaits no method of this scope: each takes the lock ``run`` holds, and would wait forever.
         """
         async with self._lock:
             self._count_one()
-            return await call()
+            return await read(self._kit, self._caller, self._tenant, args)
 
     async def aggregate_at(self, iri: str, class_name: str) -> _Found | None:
         """The aggregate ``iri`` of the class an item names, by name or class IRI; counted as a read.

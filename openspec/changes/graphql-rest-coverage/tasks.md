@@ -1,7 +1,7 @@
 > Derives from: [`proposal.md`](proposal.md) (EPIC `graphql-rest-coverage`), DEC-1 to DEC-12.
 
 Decisions D-1 to D-18, premises A-1 and A-2, invariants INV-1 to INV-8, the error matrix and
-RISK-1 to RISK-14: `design.md`. 53 tasks: 16, 16, 9, 6 and 6. A task changes at most three
+RISK-1 to RISK-14: `design.md`. 57 tasks: 16, 17, 11, 7 and 6. A task changes at most three
 production files; its tests and a new module's layout row are beside that. Appetite LARGE: five stages, each its own PR from the branch
 `feature/graphql-rest-coverage`, cut anew from `develop`. After each stage `develop` can be
 released; the release is cut outside this EPIC. Starts after `graphql-contract-scope`, archived.
@@ -484,18 +484,18 @@ keeps the stages not yet built open to a client named later (OQ-3).
   - Reuses: the pages as they are; `U/test_graphql_page.py:76,136`, which runs every query of
     the how-to page.
   - Done when: every query on the page runs in `U/test_graphql_page.py`; `make check-docs` passes.
-- [ ] 2.16 **Close stage 2 (lead)** · D-16 · RISK-5
+- [x] 2.16 **Close stage 2 (lead)** · D-16 · RISK-5
   - Steps: the stage close above.
   - Done when: every line of the stage close is done, 18 capabilities have a row in both lanes,
     and the PR is merged.
 
 ## 3. Stage 3: collaboration writes. Releases discussing and handing over work
 
-- [ ] 3.1 **Re-ground (lead)** · D-9 · D-13 · A-1 · RISK-11
+- [x] 3.1 **Re-ground (lead)** · D-9 · D-13 · A-1 · RISK-11
   - Steps: index and `impact` on `ThreadApi.comment`, `kit.assignable` and the handlers of
     `E/assignee_routes.py`; read the Context rows of stage 3; confirm A-1 holds on `develop`.
   - Done when: each row holds, or its drift is with the planner.
-- [ ] 3.2 **State a comment's need in the shared call** · D-9 · D-13 · DEC-6 · small 40
+- [x] 3.2 **State a comment's need in the shared call** · D-9 · D-13 · DEC-6 · small 40
   - Files: `E/surface_collaboration.py` (new), `E/thread_routes.py`.
   - Steps: unit tests in `U/test_surface_collaboration.py` (new): `comment_on` by a caller without
     `annotate` is refused before the service is called; with it, it stores the comment and answers
@@ -505,7 +505,7 @@ keeps the stages not yet built open to a client named later (OQ-3).
     when no access is handed in, and the handler calls it.
   - Reuses: `Collaboration.comment`, `Collaboration.thread`; the pattern of `move_aggregate`.
   - Done when: those pass.
-- [ ] 3.3 **Comment and reply over GraphQL** · D-13 · D-10 · INV-4 · RISK-14 · small 55 · after 3.2
+- [x] 3.3 **Comment and reply over GraphQL** · D-13 · D-10 · INV-4 · RISK-14 · small 55 · after 3.2
   - Files: `E/graphql_collaboration.py` (new), `E/graphql_mutations.py`, `E/graphql_scope.py` (`write`).
   - Steps: unit tests in `U/test_graphql_collaboration.py` (new): design.md's example 2; a reply
     names `replies_to`; a comment sent with `fields: {severity: …}` stores the extension's slot
@@ -517,7 +517,7 @@ keeps the stages not yet built open to a client named later (OQ-3).
   - Keep: `E/graphql_collaboration.py` imports nothing from `E/graphql_mutations.py`; the mutation
     module takes its fields from it (no import cycle).
   - Done when: those pass.
-- [ ] 3.4 **Assign over GraphQL** · D-13 · INV-3 · small 40 · after 3.3
+- [x] 3.4 **Assign over GraphQL** · D-13 · INV-3 · small 40 · after 3.3
   - Files: `E/surface_collaboration.py`, `E/graphql_collaboration.py`.
   - Steps: unit tests in `U/test_graphql_collaboration.py`: `rpAssign` sets the assignees and
     answers the book with its new version; an old version is REST's conflict and stores nothing; a
@@ -528,7 +528,7 @@ keeps the stages not yet built open to a client named later (OQ-3).
   - Reuses: `Collaboration.assign`; `AppliedUnread` of the fixed `move_aggregate` (1.6);
     `stored_for`.
   - Done when: those pass.
-- [ ] 3.5 **Take and drop over GraphQL** · D-13 · INV-3 · small 30 · after 3.4
+- [x] 3.5 **Take and drop over GraphQL** · D-13 · INV-3 · small 30 · after 3.4
   - Files: `E/surface_collaboration.py`, `E/graphql_collaboration.py`.
   - Steps: unit tests in `U/test_graphql_collaboration.py`: `rpTake` adds the caller and `rpDrop`
     removes it, each with the assignment record REST leaves; neither takes a version; an aggregate
@@ -538,7 +538,7 @@ keeps the stages not yet built open to a client named later (OQ-3).
     `drop` and the fields.
   - Reuses: `Collaboration.take`, `Collaboration.drop`; `AppliedUnread` (1.6); `stored_for`.
   - Done when: those pass.
-- [ ] 3.10 **Say who asks, and whether the names were read** · D-56 · #1273 · #1274 · small 40 · after 3.2
+- [x] 3.10 **Say who asks, and whether the names were read** · D-56 · #1273 · #1274 · small 40 · after 3.2
   - Files: `E/assignable_routes.py`, `E/thread_routes.py`, the two page models, the service's
     `named_principals` (`rdf_persistence/access/services/identity.py`), and the spec delta of the
     REST pages (`rp-service-api`).
@@ -548,7 +548,17 @@ keeps the stages not yet built open to a client named later (OQ-3).
     the adapter does not name one of the principals, and when no id on the page needs a name. Then
     the fields. The lead runs `make generate`; no field is changed or removed.
   - Done when: those pass, on `rp-assignable` and on a thread, and `rpComments` answers `names_read`.
-- [ ] 3.6 **List who can be assigned** · D-8 · D-9 · small 30 · after 3.3, 3.10
+- [x] 3.11 **Count the roles an assignee holds when comments are shown** · D-77 · INV-1 · small 5
+  - Files: `rdf_persistence/discussion/services/discussion.py`, and the spec delta of the
+    capability that states who sees a comment.
+  - Steps: unit tests of the service: a caller who holds a role only as an assignee sees a comment
+    addressed to that role, on the aggregate assigned to them and on no other; a caller without the
+    role still does not; the referrers and their hidden count follow the same rule; no read of the
+    assignees when no grant names a relation role. Then `Discussion.thread` asks the roles with the
+    relations the caller holds, as `Collaboration.roles_held` does.
+  - Reuses: `Discussion._relations`, `Collaboration.roles_held`.
+  - Done when: those pass, and the tests of threads and referrers are untouched and green.
+- [x] 3.6 **List who can be assigned** · D-8 · D-9 · small 30 · after 3.3, 3.10
   - Files: `E/surface_around.py`, `E/assignable_routes.py`, `E/graphql_around.py`.
   - Steps: unit tests in `U/test_graphql_around.py`: `rpAssignable` answers REST's page, key by
     key; a caller without `read` on the tenant gets REST's problem, from the shared call and not
@@ -556,7 +566,7 @@ keeps the stages not yet built open to a client named later (OQ-3).
     `READ_TENANT`, and the handler calls it.
   - Reuses: `kit.assignable`, `AssignablePage`.
   - Done when: those pass.
-- [ ] 3.7 **Attack stage 3; parity rows (tester)** · INV-1 · INV-3 · INV-4 · D-16 · after 3.3 to 3.6
+- [x] 3.7 **Attack stage 3; parity rows (tester)** · INV-1 · INV-3 · INV-4 · D-16 · after 3.3 to 3.6
   - Files: `tests/feature/graphql_parity.feature`, `tests/parity_collaboration.py` (new),
     `tests/parity_world.py` (`STEP_MODULES`).
   - Steps: rows for 16, 17, 18 and 20, compared by stored graph and kinds of activity, each with
@@ -567,7 +577,7 @@ keeps the stages not yet built open to a client named later (OQ-3).
   - Reuses: `Parity.both`, `tests/parity_writes.py`.
   - Done when: every row passes in memory; the lead runs them on the container at the close; a
     counterexample is a fix task.
-- [ ] 3.8 **Pages of stage 3** · D-13 · small 0
+- [x] 3.8 **Pages of stage 3** · D-13 · small 0
   - Files: `D/howto/graphql.adoc`, `D/architecture/api.adoc`.
   - Steps: the four mutations, the switch they come with, the form of an applied answer.
   - Reuses: the pages as they are; `U/test_graphql_page.py:76,136`, which runs every query of
@@ -585,7 +595,8 @@ keeps the stages not yet built open to a client named later (OQ-3).
     REST sets on them and where it is checked (the route's parameters, or the service).
   - Done when: the list is in `evidence/decisions-log.md`, or a drift is with the planner.
 - [ ] 4.2 **Look up by label** · D-8 · D-11 · D-14 · small 40
-  - Files: `E/graphql_search.py` (new), `E/graphql_around.py` (the field table).
+  - Files: `E/graphql_search.py` (new, with its own rows), `E/graphql_schema.py` (joins them),
+    `E/graphql_around.py` (`added_fields`, a line for `LookupItem`).
   - Steps: unit tests in `U/test_graphql_search.py` (new): `rpLookup` answers REST's hits in REST's
     order with REST's `label`; `aggregate { ... on Book { title } }` answers the book and counts;
     a hit not selected as `aggregate` costs nothing more; each bound of 4.1's list refuses with
@@ -594,7 +605,7 @@ keeps the stages not yet built open to a client named later (OQ-3).
   - Reuses: `kit.lookup` (`E/kit_lookup.py:40`), `LookupPage`, `scope.aggregate_at`.
   - Done when: those pass.
 - [ ] 4.3 **Search the text** · D-8 · D-11 · D-14 · small 35 · after 4.2
-  - Files: `E/graphql_search.py`, `E/graphql_around.py`.
+  - Files: `E/graphql_search.py`.
   - Steps: as 4.2 for `rpSearch`, with `lang`, `offset` and `next_offset`.
   - Reuses: `kit.search`, `SearchPage`.
   - Done when: those pass.
@@ -614,7 +625,18 @@ keeps the stages not yet built open to a client named later (OQ-3).
   - Reuses: the pages as they are; `U/test_graphql_page.py:76,136`, which runs every query of
     the how-to page.
   - Done when: every query on the page runs in `U/test_graphql_page.py`; `make check-docs` passes.
-- [ ] 4.6 **Close stage 4 (lead)** · D-16 · RISK-5
+- [ ] 4.7 **Take away the four fields that are always null** · D-91 · small 5 · not with 4.2
+  - Files: `E/graphql_names.py` (`slot_fields`, line 104), `U/test_graphql_schema.py` (the row at
+    line 174 that expects them), the `rp-graphql-surface` delta, `D/howto/graphql.adoc` where it
+    names them, `D/reference/upgrade-notes.adoc` and `CHANGELOG.md` ("Changed", as breaking).
+  - Steps: a test first that the type of an aggregate has no `created`, `modified`, `creator` or
+    `contributor` from the bookkeeping slots, in output and in the list arguments alike, and that a
+    model's own slot of such a name stays. Then leave out every slot for which
+    `is_bookkeeping(slot)` holds, not `version` only. The upgrade note says that a query which names
+    them is refused, that they never had a value, and that `rpHistory` answers who and when.
+  - Reuses: `is_bookkeeping`; REST's document, which never has them.
+  - Done when: those pass, and `make check-docs`.
+- [ ] 4.6 **Close stage 4 (lead)** · D-16 · RISK-5 · after 4.7
   - Steps: the stage close above.
   - Done when: every line of the stage close is done, 24 capabilities have a row in both lanes,
     and the PR is merged.

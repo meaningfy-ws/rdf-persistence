@@ -23,8 +23,10 @@ start-up, and the message names the slot. State another name for its field with 
 change.
 
 *With GraphQL on, more names of the schema are reserved:* the root fields `rpTransitions`,
-`rpAssignments`, `rpHistory`, `rpReferrers`, `rpCollections`, `rpMembers` and `rpComments`, and the
-`Rp…` types they answer. xref:howto/graphql.adoc#names[The names of the schema] lists them all.
+`rpAssignments`, `rpHistory`, `rpReferrers`, `rpCollections`, `rpMembers`, `rpComments` and
+`rpAssignable`, the mutations `rpComment`, `rpAssign`, `rpTake` and `rpDrop`, and the `Rp…` types
+they take and answer. A service with `graphql.allow_writes` on offers these mutations after the
+upgrade, wherever the HTTP API has the route. xref:howto/graphql.adoc#names[The names of the schema] lists them all.
 
 *GraphQL offers `move<T>` only where the HTTP API offers the move.* If a client of yours moves a class
 over GraphQL that the HTTP API does not let it move, that `move<T>` is gone from the schema.

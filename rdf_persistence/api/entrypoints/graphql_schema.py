@@ -1,8 +1,9 @@
 """The GraphQL schema of a service, built from its model at start-up (gated-sparql-graphql D-7).
 
-No field but ``RpChange.aggregate`` has a resolver: the calls module attaches it at execution
-(``root_value``, ``field_resolver``). The mutation type is there only when a write setting is on;
-the subscription type is always there. Imports ``graphql``, so it is imported only when GraphQL is on.
+No root field has a resolver of its own: the calls module hands one to the execution
+(``field_resolver``), which answers the fields below from the JSON too. Only a field the JSON alone
+does not answer has its own, as ``RpChange.aggregate``. The mutation type is there only when a write
+setting is on; the subscription type is always there. Imports ``graphql``, so it is imported only when GraphQL is on.
 """
 
 from collections.abc import Iterable, Mapping
@@ -23,13 +24,20 @@ from graphql import (
 )
 from linkml_runtime.linkml_model.meta import ClassDefinition
 
-from rdf_persistence.api.entrypoints.graphql_around import FIELDS, Row, around_fields
+from rdf_persistence.api.entrypoints.graphql_around import (
+    FIELDS,
+    Row,
+    added_fields,
+    around_fields,
+)
 from rdf_persistence.api.entrypoints.graphql_mutations import mutation_type
 from rdf_persistence.api.entrypoints.graphql_names import Names, owner_of, type_name
+from rdf_persistence.api.entrypoints.graphql_rest_types import RestTypes
 from rdf_persistence.api.entrypoints.graphql_subscription import activity_type, subscription_type
 from rdf_persistence.api.entrypoints.graphql_types import Types
 from rdf_persistence.api.entrypoints.graphql_where import Conditions
 from rdf_persistence.api.entrypoints.route_checks import NOTHING_DECLINED, Declined
+from rdf_persistence.provenance.domain.generated.rp_provenance import Activity
 
 if TYPE_CHECKING:
     from rdf_persistence.api.entrypoints.kit import ServiceKit
@@ -78,7 +86,9 @@ def build_schema(
     by_iri = {"id": GraphQLArgument(GraphQLNonNull(GraphQLID))}
     conditions = Conditions(kit.view, types.names)
     activity = activity_type(types)
-    around = around_fields(kit, types, table, activity)
+    # one per schema: it claims the names of its types
+    rest = RestTypes(types.names, {Activity: activity}, added_fields(types, activity))
+    around = around_fields(kit, types, rest, table)
     query: dict[str, GraphQLField] = {}
     for field, (cls, is_page) in query_fields(served, around).items():
         # nullable: a refused page is null beside the other root fields' answers
@@ -88,7 +98,7 @@ def build_schema(
             query[field] = GraphQLField(_page_type(page, types.of_class(cls)), args=listing)
         else:
             query[field] = GraphQLField(types.of_class(cls), args=by_iri)
-    mutation = mutation_type(kit, types)
+    mutation = mutation_type(kit, types, rest)
     schema = GraphQLSchema(
         query=GraphQLObjectType("Query", {**query, **around}),
         mutation=mutation,

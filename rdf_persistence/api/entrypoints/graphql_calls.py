@@ -56,7 +56,7 @@ def _root(scope: RequestScope, info: GraphQLResolveInfo[Any], args: dict[str, An
     if info.parent_type is info.schema.mutation_type:
         return scope.write(extensions[WRITE], args, str(info.path.key))
     if read := extensions.get(AROUND):
-        return scope.run(partial(read, scope._kit, scope._caller, scope._tenant, args))
+        return scope.run(read, args)
     return scope.root(info.field_name, args)
 
 
