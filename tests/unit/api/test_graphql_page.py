@@ -13,10 +13,11 @@ from typing import Any
 
 import pytest
 
-from rdf_persistence.testkit import open_event_stream
+from rdf_persistence.access.adapters.generated.callers.rp_access_callers import AccountSummary
+from rdf_persistence.testkit import FakeIdentity, open_event_stream
 from tests.events_follow import FOLLOW_TIMEOUT, listening, posting
 from tests.scene import Scene
-from tests.toy_service import ADA, DUNE_BODY, ToyService, principal_of
+from tests.toy_service import ADA, DUNE_BODY, RITA, ToyService, principal_of
 from tests.unit.api.cascade_shelves import Shelves
 from tests.unit.api.file_scene import uploaded
 from tests.unit.api.graphql_around_lists import moved_twice
@@ -37,6 +38,8 @@ BLOCK = re.compile(
     re.DOTALL,
 )
 WRITTEN = re.compile(r"(?:create|update|move|delete)([A-Z]\w*)")
+# the kind of each toolkit field's answer; the page assigns a book
+KINDS = {"rpComment": "Comment", "rpAssign": "Book", "rpTake": "Book", "rpDrop": "Book"}
 CURL = re.compile(r'\{"query": "(.+?)"[,}]')
 MESSAGE = re.compile(r"^event: next\ndata: (.+)\nid: .+$", re.MULTILINE)
 
@@ -66,8 +69,9 @@ def refusals(answer: dict[str, Any]) -> list[tuple[list[str], str, str, int]]:
 def remember(known: dict[str, str], data: dict[str, Any]) -> None:
     """The placeholders a mutation's answer fills: ``BOOK_IRI``, ``BOOK_VERSION`` and the one before."""
     for field, result in data.items():
-        if (written := WRITTEN.fullmatch(field)) and result:
-            kind = written[1].upper()
+        written = WRITTEN.fullmatch(field)
+        if (kind := written[1] if written else KINDS.get(field)) and result:
+            kind = kind.upper()
             if "id" in result:
                 known[f"{kind}_IRI"] = result["id"]
             if "version" in result:
@@ -77,7 +81,11 @@ def remember(known: dict[str, str], data: dict[str, Any]) -> None:
 
 async def shelf_and_scan(scene: Scene) -> dict[str, str]:
     """The placeholders of what the page does not create itself: a scan, a shelf of one book, and the
-    scene's book, moved, commented, assigned and on a shelf, so each list around it has an item."""
+    scene's book, moved, commented, assigned and on a shelf, so each list around it has an item. The
+    identity provider names both people of the scene."""
+    people = {ADA: "Ada Lovelace", RITA: "Rita Levi"}
+    accounts = [AccountSummary(account_id=who, user_name=who, active=True) for who in people]
+    scene.service.kit.identity = FakeIdentity(accounts, names=people)
     await moved_twice(scene)
     etag = (await scene.http.get(scene.book, headers=scene.headers(ADA))).headers["etag"]
     assigned = await assign(scene, ADA, [principal_of(ADA)], etag)
@@ -88,6 +96,7 @@ async def shelf_and_scan(scene: Scene) -> dict[str, str]:
     scanned = await uploaded(scene)
     return {
         "BOOK_IRI": scene.book_iri,
+        "PRINCIPAL_IRI": principal_of(RITA),
         "SHELF_IRI": shelf,
         "SHELF_VERSION": (await shelves.version(shelf)).strip('"'),
         "SCAN_IRI": scanned.json()["id"],
@@ -104,7 +113,7 @@ async def test_every_request_of_the_docs_runs() -> None:
     blocks = BLOCK.findall(page)
     arguments = re.findall(r"`(where: .+?|orderBy: .+?)`", note)
     shown = (len(curls), len(blocks), sum(bool(v) for _, v, _ in blocks), len(arguments))
-    assert shown == (2, 23, 17, 5), "those the pages show"
+    assert shown == (2, 32, 24, 5), "those the pages show"
     assert len(found) == page.count('"query":'), "every curl body is run"
     assert len(blocks) == page.count("[source,graphql]"), "every graphql block is run"
     assert shown[2] == page.count(".Variables"), "every block of variables is sent"

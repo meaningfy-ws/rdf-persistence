@@ -249,7 +249,9 @@ xref:architecture/access-control.adoc#check[The check]):
   the tenant, by a grant on the target (an aggregate-level role, granted on that aggregate), or
   as a *global role*, which comes from the caller's token. A role in the token counts only if
   the roles file defines it at system level: a token role that is named like a tenant role, and
-  that the identity provider's administrator assigned, opens nothing.
+  that the identity provider's administrator assigned, opens nothing. A role held as an assignee
+  (`relation: assignee` in the roles file) counts for the comments of the aggregate assigned, and of
+  no other.
 * *A reply has its own audience;* it does not inherit its parent's. A reply under a hidden parent
   is hidden too, whatever its own audience.
 * *The author gets no exception.* An author who posts a comment for `librarian` and is not a

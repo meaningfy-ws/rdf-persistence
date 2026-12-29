@@ -63,7 +63,7 @@ What a client sends and gets back on every route is in xref:reference/http-api.a
 |===
 |Id |Goal |Capabilities |How
 
-|UC-17 |Read, list, create, update and delete aggregates in JSON, JSON-LD or RDF, or over GraphQL |rp-service-api, rp-graphql-surface, rp-access, rp-identity |xref:reference/http-api.adoc[The HTTP API], xref:howto/graphql.adoc[Read aggregates over GraphQL],xref:howto/serve.adoc[Serve the application], xref:architecture/data-flows.adoc[Data flows]
+|UC-17 |Read, list, create, update and delete aggregates in JSON, JSON-LD or RDF, or over GraphQL |rp-service-api, rp-graphql-surface, rp-access, rp-identity |xref:reference/http-api.adoc[The HTTP API], xref:howto/graphql.adoc[Read and write over GraphQL],xref:howto/serve.adoc[Serve the application], xref:architecture/data-flows.adoc[Data flows]
 |UC-18 |Attach files to aggregates and load RDF files into them |rp-file-store, rp-aggregate-store |xref:howto/files.adoc[Keep files], xref:reference/http-api.adoc#routes[Files in the HTTP API]
 |UC-19 |Comment on a resource without editing it |rp-discussion |xref:howto/discussion.adoc[Comment on a resource]
 |UC-20 |Move a resource through its workflow |rp-workflow |xref:howto/workflow.adoc[Give a resource a workflow]

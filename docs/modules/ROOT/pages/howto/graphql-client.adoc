@@ -14,7 +14,7 @@ into TypeScript types, so the compiler checks what you send and what you read.
 
 . The `toy-library/` folder of xref:tutorials/toy-service.adoc[the toy library tutorial], finished:
 the service, `sign_token.py` and the generated code. Its `Book` has a `label` and a list `author` of
-texts. The library of xref:howto/graphql.adoc[Read aggregates over GraphQL] is another one, with
+texts. The library of xref:howto/graphql.adoc[Read and write over GraphQL] is another one, with
 chapters and authors of their own, so the queries of that page do not all run here.
 . Node 24, with `npm`. This page was run with Node 24.24.0.
 
@@ -221,7 +221,11 @@ stored (xref:howto/graphql.adoc#applied[A mutation whose answer fails]). Do not 
 second create makes a second book.
 * A mutation field that is `null` was refused, for the reason in `extensions.problem`. With `status`
 500 or 503 there, or when `fetch` itself fails or `send` throws an HTTP 5xx, the change may be stored
-or not: look before you send it again (xref:howto/graphql.adoc#again[Send again]).
+or not: look before you send it again (xref:howto/graphql.adoc#again[Send again]; for a create,
+xref:howto/graphql.adoc#create-lost[the query that finds it]).
+* One mutation can be `null` and stored: `rpComment`, when its answer was too large or failed. Its error
+has `extensions.applied`, with the comment's `id`, and no `extensions.problem`. Do not send it again. So
+test for `extensions.applied` first, whatever the field is.
 
 [#generate]
 == 4. Generate and compile
