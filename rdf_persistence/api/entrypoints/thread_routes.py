@@ -18,7 +18,7 @@ from linkml_runtime.linkml_model.meta import ClassDefinition
 
 from rdf_persistence.api.entrypoints import problem_kinds
 from rdf_persistence.api.entrypoints.auth import TARGET, Gate
-from rdf_persistence.api.entrypoints.exceptions import CommentUnread
+from rdf_persistence.api.entrypoints.exceptions import or_read_error
 from rdf_persistence.api.entrypoints.generated.rp_api_entrypoints import (
     Authorised,
     CommentRequest,
@@ -157,19 +157,16 @@ class ThreadApi:
             NotFound: No aggregate of the route's class is stored at the IRI.
         """
         sent = await read_model(request, CommentRequest, self._kit.max_body_bytes)
-        try:
-            posted = await comment_on(
-                self._kit,
-                self._kit.caller_of(checked),
-                checked.caller_access.tenant,
-                checked.checked_target,
-                sent,
-                access=checked.caller_access,
-                cls=self._documents._cls,
-            )
-        except CommentUnread as unread:
-            assert unread.__cause__ is not None, "it is raised from the read's error"
-            raise unread.__cause__  # noqa: B904 -- the read's own error, with the cause it has
+        write = comment_on(
+            self._kit,
+            self._kit.caller_of(checked),
+            checked.caller_access.tenant,
+            checked.checked_target,
+            sent,
+            access=checked.caller_access,
+            cls=self._documents._cls,
+        )
+        posted = await or_read_error(write)
         return model_response(posted, status=HTTPStatus.CREATED, location=location, as_any=True)
 
 

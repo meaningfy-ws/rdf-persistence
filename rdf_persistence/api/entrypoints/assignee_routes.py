@@ -18,7 +18,7 @@ from linkml_runtime.linkml_model.meta import ClassDefinition
 from rdf_persistence.access.adapters.generated.callers.rp_access_callers import VerifiedCaller
 from rdf_persistence.api.entrypoints import problem_kinds
 from rdf_persistence.api.entrypoints.auth import Gate
-from rdf_persistence.api.entrypoints.exceptions import AppliedUnread
+from rdf_persistence.api.entrypoints.exceptions import or_read_error
 from rdf_persistence.api.entrypoints.generated.rp_api_entrypoints import (
     AssigneesRequest,
     AssignmentPage,
@@ -161,11 +161,7 @@ class AssigneeApi:
 
     async def _answered(self, change: Awaitable[Written], media_type: str) -> Response:
         """The document as ``change`` left it; the read's own error when the read after it failed."""
-        try:
-            written = await change
-        except AppliedUnread as unread:
-            assert unread.__cause__ is not None, "it is raised from the read's error"
-            raise unread.__cause__  # noqa: B904 -- the read's own error, with the cause it has
+        written = await or_read_error(change)
         return await self._documents._response(written.stored, written.iri, media_type)
 
 

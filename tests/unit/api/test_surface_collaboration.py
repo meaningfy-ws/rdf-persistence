@@ -101,6 +101,29 @@ async def test_a_stored_comment_whose_thread_is_unread_says_so(scene: Scene) -> 
     assert await is_stored(scene, unread.value.comment.id), "the comment is stored"
 
 
+@pytest.mark.spec(
+    "rp-graphql-surface",
+    "An applied mutation is answered as applied",
+    "an applied mutation whose answer fails",
+)
+@pytest.mark.parametrize("empty", ["comment_audience", "comment_references"])
+async def test_an_unread_comment_with_an_empty_list_is_answered_as_it_is_stored(
+    scene: Scene, empty: str
+) -> None:
+    store = scene.service.store
+    sent = CommentRequest(body_value="Cite this", fields={"severity": "major"}, **{empty: []})
+    store.armed = True
+    with pytest.raises(CommentUnread) as unread:
+        await comment(scene, "pat", scene.book_iri, sent)
+    store.armed = store.updated = False
+    page = await scene.http.get(f"{scene.book}/comments", headers=scene.headers("pat"))
+    (stored,) = page.json()["comments"]
+    unknown = {"creator", "created"}  # the session's, so not in what was sent
+    assert unread.value.comment.model_dump(mode="json", exclude_none=True) == {
+        key: value for key, value in stored.items() if key not in unknown
+    }, "the library stores no empty list, so none is answered"
+
+
 ROUTES = pytest.mark.parametrize("by_target", [False, True], ids=["member", "target"])
 
 

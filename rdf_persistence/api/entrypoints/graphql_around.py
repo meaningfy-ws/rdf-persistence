@@ -1,4 +1,4 @@
-"""The toolkit's own root fields of ``Query``, named ``rp…`` (graphql-rest-coverage D-8).
+"""The toolkit's ``rp…`` root fields of ``Query`` but ``graphql_search``'s (graphql-rest-coverage D-8).
 
 Each field carries its shared call under ``AROUND`` in its ``extensions``, as a mutation carries its
 write; the calls module makes it, counted in the request's budget. Imports ``graphql``, so it is
@@ -28,6 +28,7 @@ from rdf_persistence.api.entrypoints.generated.rp_api_entrypoints import (
     CollectionPage,
     CollectionRef,
     HistoryPage,
+    LookupItem,
     MemberPage,
     ReferrerPage,
     ThreadPage,
@@ -39,11 +40,11 @@ from rdf_persistence.api.entrypoints.graphql_subscription import activity_value
 from rdf_persistence.api.entrypoints.graphql_types import Types
 from rdf_persistence.api.entrypoints.graphql_where import pairs_of
 from rdf_persistence.api.entrypoints.kit import ServiceKit
-from rdf_persistence.api.entrypoints.openapi_components import has_assignable_workflow
 from rdf_persistence.api.entrypoints.route_checks import (
     ASSIGNEES,
     follows_workflow,
     is_collection,
+    mounts_assignees,
     mounts_comments,
     some_served,
 )
@@ -180,7 +181,7 @@ def _comments(kit: ServiceKit, types: Types, rest: RestTypes) -> GraphQLField | 
 
 def _assignable(kit: ServiceKit, types: Types, rest: RestTypes) -> GraphQLField | None:
     """``rpAssignable``: who can be assigned in the tenant, when a served class has an assignable workflow and the family is not declined."""
-    if ASSIGNEES in types.declined.families or not has_assignable_workflow(kit):
+    if not mounts_assignees(kit, types.declined.families):
         return None
 
     async def read(
@@ -191,7 +192,7 @@ def _assignable(kit: ServiceKit, types: Types, rest: RestTypes) -> GraphQLField 
     return page_field(rest, AssignablePage, read, _PAGE)
 
 
-# Each toolkit field by its name.
+# This module's fields by name; ``graphql_schema.TOOLKIT_FIELDS`` is the whole table.
 FIELDS: Mapping[str, Row] = {
     "rpTransitions": _transitions,
     "rpAssignments": _assignments,
@@ -223,6 +224,7 @@ def added_fields(
         Referrer: _leads_to(types, "referrer", "referrer_class"),
         CollectionRef: _leads_to(types, "collection", "collection_class"),
         MemberPage: {"items": members},
+        LookupItem: _leads_to(types, "iri", "type"),
     }
 
 

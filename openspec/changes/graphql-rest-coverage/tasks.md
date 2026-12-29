@@ -583,20 +583,21 @@ keeps the stages not yet built open to a client named later (OQ-3).
   - Reuses: the pages as they are; `U/test_graphql_page.py:76,136`, which runs every query of
     the how-to page.
   - Done when: every query on the page runs in `U/test_graphql_page.py`; `make check-docs` passes.
-- [ ] 3.9 **Close stage 3 (lead)** · D-16 · RISK-5
+- [x] 3.9 **Close stage 3 (lead)** · D-16 · RISK-5
   - Steps: the stage close above.
   - Done when: every line of the stage close is done, 22 capabilities have a row in both lanes,
     and the PR is merged.
 
 ## 4. Stage 4: lookup and search. Releases a search box across classes
 
-- [ ] 4.1 **Re-ground (lead)** · D-14 · A-2 · RISK-11
+- [x] 4.1 **Re-ground (lead)** · D-14 · A-2 · RISK-11
   - Steps: index and `impact` on `kit.lookup`, `kit.search` and their two routes; list each bound
     REST sets on them and where it is checked (the route's parameters, or the service).
   - Done when: the list is in `evidence/decisions-log.md`, or a drift is with the planner.
-- [ ] 4.2 **Look up by label** · D-8 · D-11 · D-14 · small 40
+- [x] 4.2 **Look up by label** · D-8 · D-11 · D-14 · small 40
   - Files: `E/graphql_search.py` (new, with its own rows), `E/graphql_schema.py` (joins them),
-    `E/graphql_around.py` (`added_fields`, a line for `LookupItem`).
+    `E/graphql_around.py` (`added_fields`, a line for `LookupItem`), `U/test_graphql_schema.py`
+    (line 77, which counts the toolkit's own fields; D-98).
   - Steps: unit tests in `U/test_graphql_search.py` (new): `rpLookup` answers REST's hits in REST's
     order with REST's `label`; `aggregate { ... on Book { title } }` answers the book and counts;
     a hit not selected as `aggregate` costs nothing more; each bound of 4.1's list refuses with
@@ -604,7 +605,7 @@ keeps the stages not yet built open to a client named later (OQ-3).
     bound 4.1 finds in a route's parameters only goes back to the planner.
   - Reuses: `kit.lookup` (`E/kit_lookup.py:40`), `LookupPage`, `scope.aggregate_at`.
   - Done when: those pass.
-- [ ] 4.3 **Search the text** · D-8 · D-11 · D-14 · small 35 · after 4.2
+- [x] 4.3 **Search the text** · D-8 · D-11 · D-14 · small 35 · after 4.2
   - Files: `E/graphql_search.py`.
   - Steps: as 4.2 for `rpSearch`, with `lang`, `offset` and `next_offset`.
   - Reuses: `kit.search`, `SearchPage`.
@@ -614,18 +615,19 @@ keeps the stages not yet built open to a client named later (OQ-3).
     `tests/parity_world.py` (`STEP_MODULES`).
   - Steps: rows for 38 and 39, for a reader, a reader without the right to a slot and the editor
     with a Prohibition. Attacks: a text that tries an injection; a hit's `aggregate` for a
-    prohibited book; ten `rpSearch` fields of 200 hits with `aggregate`, against `max_aggregates`,
-    asserted as a count; a `types` entry that is no class.
-  - Reuses: `Parity.both`.
+    prohibited book; ten `rpSearch` fields of different hits with `aggregate`, against
+    `max_aggregates`, asserted as a count (an aggregate read twice counts once, D-98); a `types`
+    entry that is no class.
+  - Reuses: `_by_rest`, `_by_graphql` and `Asked` of `tests/parity_around.py`, as a pattern (D-98).
   - Done when: every row passes in memory; the lead runs them on the container at the close; a
     counterexample is a fix task.
-- [ ] 4.5 **Pages of stage 4** · D-14 · small 0
+- [x] 4.5 **Pages of stage 4** · D-14 · small 0
   - Files: `D/howto/graphql.adoc`, `D/architecture/api.adoc`.
   - Steps: the two fields, what a typed hit costs, and that the bounds are REST's.
   - Reuses: the pages as they are; `U/test_graphql_page.py:76,136`, which runs every query of
     the how-to page.
   - Done when: every query on the page runs in `U/test_graphql_page.py`; `make check-docs` passes.
-- [ ] 4.7 **Take away the four fields that are always null** · D-91 · small 5 · not with 4.2
+- [x] 4.7 **Take away the four fields that are always null** · D-91 · small 5 · not with 4.2
   - Files: `E/graphql_names.py` (`slot_fields`, line 104), `U/test_graphql_schema.py` (the row at
     line 174 that expects them), the `rp-graphql-surface` delta, `D/howto/graphql.adoc` where it
     names them, `D/reference/upgrade-notes.adoc` and `CHANGELOG.md` ("Changed", as breaking).
@@ -649,7 +651,9 @@ keeps the stages not yet built open to a client named later (OQ-3).
     defines a term two classes use differently.
   - Done when: D-15's table holds, or its drift is with the planner.
 - [ ] 5.2 **Derive the context from the names** · D-15 · DEC-12 · INV-8 · small 70
-  - Files: `E/graphql_context.py` (new).
+  - Files: `E/graphql_context.py` (new); `E/graphql_types.py` and `E/graphql_names.py`, which know
+    today which classes have a type, which of them are aggregates and which field names are no slot,
+    and keep it private (D-104).
   - Steps: unit tests in `U/test_graphql_context.py` (new), one case per row of D-15's table, on
     the fixture model and on a patched model with an `rp_graphql_name`; on a patched model where
     two classes have a field of one name and two predicates, each object read with its

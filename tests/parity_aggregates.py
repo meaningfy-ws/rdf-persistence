@@ -67,10 +67,10 @@ CALLERS = {
     "an editor with a Prohibition on a book": "ed",  # the book is dune, which the shelf top holds
     "a caller with a right on the shelf only": "sam",  # may delete the shelf top, and nothing else
 }
-_TRACKED = "id type: __typename label description created modified creator contributor"
+_DESCRIBED = "id type: __typename label description"
 SELECTED = {
-    "pamphlets": _TRACKED,
-    "scans": f"{_TRACKED} scan_of {{ id }} file_name media_type byte_size sha256 uploaded uploaded_by",
+    "pamphlets": _DESCRIBED,
+    "scans": f"{_DESCRIBED} scan_of {{ id }} file_name media_type byte_size sha256 uploaded uploaded_by",
 }
 _CHANGE = Write("updateScan", "scan", text_of("Dune, rescanned", scan_of="<ulysses>"))
 _DELETE = Write("deleteScan", "scan")

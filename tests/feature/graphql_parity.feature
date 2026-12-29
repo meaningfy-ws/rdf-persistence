@@ -293,6 +293,63 @@ Feature: GraphQL does what the HTTP API does
     When a caller with a right on one book only asks both surfaces who can be assigned
     Then both answer the same problem
 
+  @row-38
+  Scenario Outline: the same lookup
+    When <caller> looks up <text> over both surfaces
+    Then both answer the same hits, in the same order, page by page
+
+    Examples:
+      | caller                                 | text                    |
+      | a reader                               | a word                  |
+      | a reader without the right to a slot   | a word                  |
+      | an editor with a Prohibition on a book | a word                  |
+      | a reader                               | a word among the books  |
+      | a reader                               | signs of a query        |
+      | a reader                               | a string that is closed |
+      | a reader                               | the IRI of a book       |
+      | an editor with a Prohibition on a book | the IRI of a book       |
+
+  @row-38
+  Scenario Outline: the same refused lookup
+    When <caller> looks up <text> over both surfaces
+    Then both answer the same problem
+
+    Examples:
+      | caller                                 | text                          |
+      | a reader                               | a text too long               |
+      | a reader without the right to a slot   | a word in a class by its name |
+      | an editor with a Prohibition on a book | a word, too many hits a page  |
+      | a caller with a right on one book only | a word                        |
+
+  @row-39
+  Scenario Outline: the same search
+    When <caller> searches for <text> over both surfaces
+    Then both answer the same hits, in the same order, page by page
+
+    Examples:
+      | caller                                 | text                    |
+      | a reader                               | a word                  |
+      | a reader without the right to a slot   | a word                  |
+      | an editor with a Prohibition on a book | a word                  |
+      | a reader                               | a word, two hits a page |
+      | a reader without the right to a slot   | a word, two hits a page |
+      | an editor with a Prohibition on a book | a word, two hits a page |
+      | a reader                               | a word among the books  |
+      | a reader                               | signs of a query        |
+      | a reader                               | a string that is closed |
+
+  @row-39
+  Scenario Outline: the same refused search
+    When <caller> searches for <text> over both surfaces
+    Then both answer the same problem
+
+    Examples:
+      | caller                                 | text                          |
+      | a reader                               | a text too long               |
+      | a reader without the right to a slot   | a word in a class by its name |
+      | an editor with a Prohibition on a book | a word, too many hits a page  |
+      | a caller with a right on one book only | a word                        |
+
   Scenario Outline: the same reads by a number
     When a reader asks for the pamphlets by <numbers> over both surfaces
     Then both answer the same aggregates, in the same order, with the same total

@@ -100,8 +100,8 @@ def slot_fields(
     found: dict[str, SlotDefinition] = {}
     for slot in view.class_induced_slots(cls.name):
         name = field_name(slot)
-        own = (slot.identifier and name == ID) or (is_bookkeeping(slot) and name == VERSION)
-        if is_internal(slot) or (aggregate and own):
+        own = aggregate and slot.identifier and name == ID
+        if is_internal(slot) or is_bookkeeping(slot) or own:  # REST's document has no bookkeeping
             continue
         found[names.claim(name, slot_owner(cls, slot))] = slot
     return found
