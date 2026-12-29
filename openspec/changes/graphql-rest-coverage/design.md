@@ -347,10 +347,14 @@ type-scoped context, which does not reach a nested object):
 |---|---|---|
 | `id` | top | `@id` |
 | `__typename` | top | `@type` |
-| each object type name of a model class | top | its class IRI, with a scoped context of that type's fields |
-| a field whose GraphQL name is its JSON name | its type's scoped context | REST's term definition, unchanged |
-| a field with a mapped name (`page_count`, an `rp_graphql_name`) | its type's scoped context | REST's term definition under the GraphQL name |
-| `version`, `allowed_actions`, `held_roles`, `content_url` | top | `null`: no triple |
+| REST's prefixes, since a value is served as a compact IRI (`review:draft`) | top | REST's definition, unchanged |
+| each object type name of a model class | top | its absolute class IRI, with a scoped context of that type's fields |
+| a field of that type that is a slot, under its GraphQL name (`page_count`, an `rp_graphql_name`) | its type's scoped context | REST's term definition of the slot's JSON name, the one REST scopes to the class before the flat one, with `@id` replaced by the slot's absolute IRI for that class |
+
+REST's `@vocab` is not copied, and nothing stands in its place: with it, an object without
+`__typename` would give a triple for each of its fields. So a name that is no slot (`version`,
+`allowed_actions`, `held_roles`, `content_url`) has no term and gives no triple. Corrected in
+stage 5 (D-106); the table first copied REST's definitions unchanged, and those have relative ids.
 
 The promise: an object of a model class in an answer that selects `__typename`, and `id` when it
 is an aggregate, gives, read with this context, only triples that REST's JSON-LD read holds of the
@@ -358,7 +362,8 @@ aggregate the object is or is a part of. So a followed `author { id __typename n
 reference triple and the author's own triples, which REST's read of the author holds. An object
 that leaves out `__typename` gives no triple of its fields, and one that leaves out `id` is a blank
 node. Not promised, and said so on the page: the envelope (`data`, a root field's key, a page), a
-client's alias, an `Rp…` type. The test of task 5.4 proves the promise with `pyld` and `rdflib`,
+client's alias, an `Rp…` type; nor a key outside such an object that equals a prefix (a root field
+`review` beside the prefix `review:`), which does give a triple. The test of task 5.4 proves the promise with `pyld` and `rdflib`,
 both dependencies already. Because: the EPIC promises the aggregate object (RISK-6); a whole
 answer cannot be made JSON-LD by a context, and a flat context would read two classes' fields of
 one name as one predicate.
