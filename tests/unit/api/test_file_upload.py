@@ -20,7 +20,7 @@ from rdf_persistence.core.domain.exceptions import InvalidBody, PayloadTooLarge
 from rdf_persistence.schema.services.vocabulary import metamodel
 from tests.toy_service import principal_of
 from tests.unit.api.file_scene import BOUNDARY as ROUTE_BOUNDARY
-from tests.unit.api.file_scene import blobs, document, raw_body, served, uploaded
+from tests.unit.api.file_scene import blobs, document, raw_body, send, served, uploaded
 from tests.unit.api.graphql_files import SCAN_TAG, content, scans_with
 
 pytestmark = pytest.mark.spec("rp-service-api", "The router serves a file's content")
@@ -217,6 +217,17 @@ async def test_a_sparql_query_file_is_stored_and_downloaded_with_its_media_type(
         created = await uploaded(scene, name="count.rq", data=query)
         assert created.json()["media_type"] == "application/sparql-query", "though sent as PDF"
         read = await content(scene, created.json()["id"])
+        old = await uploaded(scene, name="count.zzz", data=query)
+        replaced = await send(
+            scene,
+            "PUT",
+            f"{old.headers['location']}/content",
+            name="count.rq",
+            data=query,
+            **{"If-Match": old.headers["etag"]},
+        )
+    assert old.json()["media_type"] == "application/octet-stream", "a file stored without the type"
+    assert replaced.json()["media_type"] == "application/sparql-query", "its bytes replaced"
     assert read.content == query, "the bytes as sent"
     assert read.headers["content-type"] == "application/sparql-query", "the stored type"
     assert read.headers["content-disposition"].startswith("attachment"), "never shown inline"

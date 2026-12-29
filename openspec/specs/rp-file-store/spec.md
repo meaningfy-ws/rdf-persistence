@@ -49,11 +49,10 @@ A `StoredFile` class carrying `rp_media_type_from_extension: true`, on itself or
 ancestor, SHALL store as `media_type` the type the toolkit's table gives the file name's last
 suffix, case ignored, whatever `Content-Type` the part carries. The table SHALL give each `RdfFormat`
 member's media type for the suffixes of that format (`ttl`, `nt`, `rdf`, `owl`, `jsonld`,
-`json-ld`), the standard library's built-in types for the rest, and `application/octet-stream` for a
+`json-ld`), `application/sparql-query` for `rq` and `sparql`, `application/sparql-update` for `ru`,
+the standard library's built-in types for the rest, and `application/octet-stream` for a
 file with no name, no suffix or an unknown one. Without the annotation the part's `Content-Type` is
-stored, as today. The table SHALL also give `application/sparql-query` for `rq` and `sparql` and
-`application/sparql-update` for `ru`, and a file already stored SHALL keep its `media_type` until its
-bytes are replaced.
+stored, as today. A file already stored SHALL keep its `media_type` until its bytes are replaced.
 
 #### Scenario: the extension wins over the client's type
 - **GIVEN** a class with `rp_media_type_from_extension: true`
