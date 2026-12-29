@@ -20,6 +20,7 @@ from rdf_persistence.access.adapters.generated.callers.rp_access_callers import 
 from rdf_persistence.api.entrypoints.exceptions import AppliedUnread
 from rdf_persistence.api.entrypoints.generated.rp_api_entrypoints import AggregateRead
 from rdf_persistence.api.entrypoints.graphql_answers import Applied
+from rdf_persistence.api.entrypoints.graphql_collaboration import COMMENT_KEYS
 from rdf_persistence.api.entrypoints.graphql_mutations import Write
 from rdf_persistence.api.entrypoints.graphql_names import (
     ALLOWED_ACTIONS,
@@ -111,6 +112,9 @@ class RequestScope:
                 self._held.clear()
             if isinstance(written, str):
                 return self.applied.setdefault(key, {ID: written})
+            if isinstance(written, dict):  # a comment, already as REST answers it (D-75)
+                self.applied[key] = {name: written[name] for name in COMMENT_KEYS}
+                return written
             left = self.applied[key] = {ID: written.iri, VERSION_KEY: written.stored[2]}
             try:
                 return await self._rendered(written, left)

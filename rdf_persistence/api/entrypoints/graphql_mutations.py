@@ -23,8 +23,10 @@ from graphql import (
 from linkml_runtime.linkml_model.meta import ClassDefinition
 
 from rdf_persistence.access.adapters.generated.callers.rp_access_callers import VerifiedCaller
+from rdf_persistence.api.entrypoints.graphql_collaboration import Item, collaboration_writes
 from rdf_persistence.api.entrypoints.graphql_inputs import Inputs, body_of
 from rdf_persistence.api.entrypoints.graphql_names import ID, TYPE_KEY, VERSION, type_name
+from rdf_persistence.api.entrypoints.graphql_rest_types import RestTypes
 from rdf_persistence.api.entrypoints.graphql_types import Types
 from rdf_persistence.api.entrypoints.kit import ServiceKit
 from rdf_persistence.api.entrypoints.route_checks import (
@@ -48,14 +50,15 @@ from rdf_persistence.schema.services.schema_roots import is_service_written, sto
 WRITE = "write"
 # The arguments that name a stored aggregate and the version the caller read.
 _STORED: dict[str, Any] = {ID: GraphQLID, VERSION: GraphQLString}
-# A write answers what it left, or the IRI of what it deleted.
-Write = Callable[[ServiceKit, VerifiedCaller, str, dict[str, Any]], Awaitable[Written | str]]
+# A write answers what it left, the IRI of what it deleted, or an item that is no aggregate.
+Write = Callable[[ServiceKit, VerifiedCaller, str, dict[str, Any]], Awaitable[Written | str | Item]]
 
 
-def mutation_type(kit: ServiceKit, types: Types) -> GraphQLObjectType | None:
+def mutation_type(kit: ServiceKit, types: Types, rest: RestTypes) -> GraphQLObjectType | None:
     """The mutations the settings switch on; none: no type.
 
     A class the service writes has its move only, and a file class the change and the delete of its document.
+    The toolkit's own are typed by the schema's one ``rest``.
     """
     settings = kit.toolkit.graphql
     if not (settings.allow_writes or settings.allow_deletes):
@@ -70,6 +73,9 @@ def mutation_type(kit: ServiceKit, types: Types) -> GraphQLObjectType | None:
     fields: dict[str, GraphQLField] = {}
     for written in _written_classes(kit):
         fields.update(_fields_of(kit, types, inputs, deleted, written))
+    if settings.allow_writes:
+        for name, of, write, required in collaboration_writes(kit, types.declined, rest):
+            fields[name] = _field(of, write, **required)
     return GraphQLObjectType("Mutation", fields) if fields else None
 
 
