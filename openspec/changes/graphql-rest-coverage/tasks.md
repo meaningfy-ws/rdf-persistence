@@ -495,7 +495,7 @@ keeps the stages not yet built open to a client named later (OQ-3).
   - Steps: index and `impact` on `ThreadApi.comment`, `kit.assignable` and the handlers of
     `E/assignee_routes.py`; read the Context rows of stage 3; confirm A-1 holds on `develop`.
   - Done when: each row holds, or its drift is with the planner.
-- [ ] 3.2 **State a comment's need in the shared call** · D-9 · D-13 · DEC-6 · small 40
+- [x] 3.2 **State a comment's need in the shared call** · D-9 · D-13 · DEC-6 · small 40
   - Files: `E/surface_collaboration.py` (new), `E/thread_routes.py`.
   - Steps: unit tests in `U/test_surface_collaboration.py` (new): `comment_on` by a caller without
     `annotate` is refused before the service is called; with it, it stores the comment and answers
