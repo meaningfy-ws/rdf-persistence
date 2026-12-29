@@ -10,7 +10,8 @@ an aggregate (one stored document, such as a book with its parts) together with 
 refers to, and what hangs on it: its moves, history, comments and more (<<around>>). It can also find
 aggregates of any class by a text (<<find>>). With writes
 switched on, it also changes aggregates, comments on them and assigns them, by mutations (GraphQL's
-operations that write, <<writes>>). A client can also follow the changes of a tenant (<<follow>>). Every read and write passes the same
+operations that write, <<writes>>). A client can also follow the changes of a tenant (<<follow>>), and read an answered aggregate as RDF
+(<<rdf>>). Every read and write passes the same
 access check as the HTTP API. The endpoint is off until you switch it on.
 
 *Before you start:* a composition root that calls `install_service`, as in
@@ -651,8 +652,8 @@ aggregate.
 }
 ----
 
-* You need `read` on the tenant. If you see the tenant but may not read it, the field is `null` with a
-403 problem. If you do not see it, as with a right on one book only, the problem is a 404.
+* You need `read` on the tenant. With a right on one book only, the field is `null` with a 404 problem.
+If you are prohibited from reading the tenant, the whole request is an HTTP 403 (<<who>>).
 * `principals` are in the order of their IRIs, and `total` counts them all. `display_name` is `null` for
 one without a name; `caller` and `names_read` are as in <<comment-names>>.
 * It lists who may read the tenant by a grant on it. `rpAssign` still checks each person you add
@@ -1454,8 +1455,111 @@ reads the aggregates your selection asks for: none without `aggregate`. `max_agg
 (<<limits>>), and the lifetime bounds the stream. If you only need to know what changed, `rp-events`
 is lighter: see xref:howto/event-driven.adoc#sse[Follow a tenant in the browser].
 
+[#rdf]
+== 8. Read an aggregate as RDF
+
+GraphQL answers plain JSON. A JSON-LD context is a document that says which RDF property or class
+each JSON name stands for. The service publishes one for its GraphQL names, at
+`GET /graphql-context.jsonld`, after the `prefix` of <<send>> if there is one. It is public, so it
+needs no token, and it is there only while GraphQL is switched on: otherwise the answer is a 404. It is
+built when the service starts, and it is not in the OpenAPI document.
+
+*1. Ask for the aggregate*, with `__typename` (GraphQL's own field for the name of an object's type) on
+each object and `id` on each aggregate:
+
+[source,graphql]
+----
+query($i: ID!) { book(id: $i) {
+  id __typename label version workflow_status
+  chapters { __typename number }
+  written_by { id __typename label }
+} }
+----
+
+.Variables
+[source,json]
+----
+{"i": "BOOK_IRI"}
+----
+
+.The answer
+[source,json]
+----
+{"data": {"book": {
+  "id": "https://example.org/library/libraries/0cfa7607-cba6-4013-8c50-7a9361d7f012/books/3788d236-cbc4-4297-8930-a36cc3f2eeb2",
+  "__typename": "Book",
+  "label": "Children of Dune",
+  "version": "e00387af-48d9-453a-9a88-0b68ab2c2839",
+  "workflow_status": "review:draft",
+  "chapters": [{"__typename": "Chapter", "number": 1}],
+  "written_by": {
+    "id": "https://example.org/library/libraries/0cfa7607-cba6-4013-8c50-7a9361d7f012/authors/adde817c-cfb6-4dac-95c2-6109bbf04207",
+    "__typename": "Author",
+    "label": "Frank Herbert"}}}}
+----
+
+*2. Take the book out of the answer, and give it to a JSON-LD processor with the context.* The processor
+must know JSON-LD 1.1. In Python, install `pyld` and `httpx`. `answer` is the JSON above, parsed:
+
+[source,python]
+----
+import httpx
+from pyld import jsonld
+
+context = httpx.get("https://example.org/graphql-context.jsonld").json()["@context"]
+book = answer["data"]["book"]
+print(jsonld.to_rdf({"@context": context, **book}, {"format": "application/n-quads"}))
+----
+
+The context travels inside the document, so `pyld` loads nothing and needs no document loader.
+
+.What it prints
+[source,text]
+----
+<https://example.org/library/libraries/0cfa7607-cba6-4013-8c50-7a9361d7f012/authors/adde817c-cfb6-4dac-95c2-6109bbf04207> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://example.org/ns/library#Author> .
+<https://example.org/library/libraries/0cfa7607-cba6-4013-8c50-7a9361d7f012/authors/adde817c-cfb6-4dac-95c2-6109bbf04207> <http://www.w3.org/2004/02/skos/core#prefLabel> "Frank Herbert" .
+<https://example.org/library/libraries/0cfa7607-cba6-4013-8c50-7a9361d7f012/books/3788d236-cbc4-4297-8930-a36cc3f2eeb2> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://purl.org/ontology/bibo/Book> .
+<https://example.org/library/libraries/0cfa7607-cba6-4013-8c50-7a9361d7f012/books/3788d236-cbc4-4297-8930-a36cc3f2eeb2> <http://www.w3.org/2004/02/skos/core#prefLabel> "Children of Dune" .
+<https://example.org/library/libraries/0cfa7607-cba6-4013-8c50-7a9361d7f012/books/3788d236-cbc4-4297-8930-a36cc3f2eeb2> <http://www.w3.org/ns/adms#status> <https://example.org/ns/library/workflows/review/draft> .
+<https://example.org/library/libraries/0cfa7607-cba6-4013-8c50-7a9361d7f012/books/3788d236-cbc4-4297-8930-a36cc3f2eeb2> <https://example.org/ns/library#chapter> _:b0 .
+<https://example.org/library/libraries/0cfa7607-cba6-4013-8c50-7a9361d7f012/books/3788d236-cbc4-4297-8930-a36cc3f2eeb2> <https://example.org/ns/library#writtenBy> <https://example.org/library/libraries/0cfa7607-cba6-4013-8c50-7a9361d7f012/authors/adde817c-cfb6-4dac-95c2-6109bbf04207> .
+_:b0 <http://purl.org/ontology/bibo/chapter> "1"^^<http://www.w3.org/2001/XMLSchema#integer> .
+_:b0 <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://purl.org/ontology/bibo/Chapter> .
+----
+
+`version` gives no triple. Neither do `allowed_actions`, `held_roles` and `content_url`: they are not
+properties of your model.
+
+[#rdf-promise]
+=== What you can rely on
+
+An object of a class of your model, asked for with these two fields, gives only triples that the HTTP
+API's JSON-LD of the same aggregate holds. An aggregate you follow, as the author above, gives those of
+its own JSON-LD too.
+
+* *Without `__typename`*, an object gives no triple for any of its fields. A book without it gives
+  nothing at all; an author without it still gives the book's `writtenBy` triple.
+* *Without `id`*, an object is a blank node (a node with no IRI, such as `_:b0`), so its triples no
+  longer say which book they are about. A part has an `id` too: select it if you want the part's IRI.
+
+These are not covered:
+
+* *What stands around the object:* `data`, the key of a field such as `book`, and a page. Hand over the
+  object, never the whole answer. A key outside the object that equals a prefix of the context gives a
+  false triple: an alias `review`, for example, as `review:` is a prefix here. For a page, hand over each of
+  its `items`.
+* *An alias inside the object.* The context knows the names of the schema only. A field under another
+  name gives no triple, and one under the name of another field is read as that field.
+* *The toolkit's own types*, whose names start with `Rp`, such as a comment or an entry of the history.
+  The object in the `aggregate` of a hit or a change is one of your model, and is covered.
+* *A field with the name of a prefix.* If your model has a field `review` beside the prefix `review:`, a
+  value `review:draft` in an object of that class is not expanded: the triple holds `<review:draft>`.
+
+Use this context for what you already read over GraphQL; for a whole aggregate as RDF, ask the HTTP API
+for it with `Accept: application/ld+json`, whose answer carries its own context.
+
 [#who]
-== 8. Who may read and write
+== 9. Who may read and write
 
 The caller needs `read` on the tenant or on at least one aggregate in it. Then each aggregate, asked
 by `id` or reached by a reference, is read through the caller's checked session. A page needs `read`
@@ -1504,7 +1608,7 @@ the slot and the roles (xref:howto/access.adoc#protected-slots[Protect a slot])
 |===
 
 [#limits]
-== 9. The limits
+== 10. The limits
 
 Each slot of the `graphql` group is set in code or, with `settings_from_env`, from
 `RP_GRAPHQL__<SLOT>` (<<switch-on>>).
@@ -1619,7 +1723,7 @@ If the store itself fails during the mutation, the field is `null` with a 500 or
 change may be stored or not. Check before you send it again (<<again>>).
 
 [#errors]
-== 10. Where a refusal appears
+== 11. Where a refusal appears
 
 *As an HTTP status*, with an `application/problem+json` body
 (xref:reference/http-api.adoc#problems[Problem responses]), before the query is looked at:

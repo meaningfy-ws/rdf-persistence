@@ -41,6 +41,10 @@ What each version asks of you beyond regenerating is in the upgrade notes,
   aggregates by label and `rpSearch` by text, with the hits, order, limits and refusals of the HTTP
   API's `rp-lookup` and `rp-search`; a hit leads to its aggregate in `aggregate`. The two names and
   those of their `Rp…` types are now reserved; see the upgrade notes and `howto/graphql.adoc`.
+- **An aggregate read over GraphQL can be read as RDF** (`graphql-rest-coverage`). With GraphQL on,
+  `GET /graphql-context.jsonld` serves the JSON-LD context of the GraphQL names, without a token. An
+  object that selects `__typename`, and `id` when it is an aggregate, gives only triples that the HTTP
+  API's JSON-LD holds. See the upgrade notes and `howto/graphql.adoc`.
 - **`rp-assignable` and the thread pages carry `caller`**, the principal of who asks (#1273).
 - **The same pages carry `names_read`**, false when the identity provider could not be asked (#1274).
 
