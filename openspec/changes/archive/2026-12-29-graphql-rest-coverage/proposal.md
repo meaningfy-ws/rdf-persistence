@@ -227,8 +227,15 @@ and who gave it is in `inputs/qa.md`.
 - `rp-graphql-surface`: root query fields for lookup and search, with typed hits.
 - `rp-graphql-surface`: a public JSON-LD context for the GraphQL names.
 - Faults of issue 1285 named in DEC-10.
+- `rp-discussion`: a role held only as an assignee counts for the comments of the assigned aggregate,
+  over REST too (D-77, the owner's word).
+- `rp-service-api`: the list of assignable people says who asks, and it and the comments say whether
+  names were read (D-56, the owner's word).
 
-No change is **BREAKING**: every one adds fields.
+**BREAKING** over GraphQL, all in the upgrade notes: `move<T>` is gone where REST offers no move (D-55)
+and four fields that never had a value are gone (D-91), both on the owner's word; a model that uses one
+of the toolkit's new `rp…` or `Rp…` names, or `allowed_actions`, `held_roles` or `content_url`, does not
+start until it states another name (D-8, D-10, OQ-4). Everything else adds fields.
 
 ## Capabilities
 
@@ -240,16 +247,38 @@ None.
 
 - `rp-graphql-surface`: from aggregates to aggregates and what hangs on them. The deltas are in
   `specs/rp-graphql-surface/spec.md`.
+- `rp-discussion`: one requirement added (D-77).
+- `rp-service-api`: one requirement added (D-56).
 
 ## Impact
 
 - Code: `rdf_persistence/api/entrypoints/graphql_*.py`, `surface_reads.py`, `surface_writes.py`; the
-  need of a comment moves from `thread_routes.py` to a shared call (DEC-6). No service, adapter or
-  domain change is expected.
-- API: the GraphQL schema grows; REST and MCP do not change.
+  need of a comment moves from `thread_routes.py` to a shared call (DEC-6). Outside the
+  entrypoints, stage 3 changed `discussion/services/discussion.py`, `access/services/identity.py` and
+  the entrypoints' schema `rp_api_entrypoints.yaml` (D-56, D-77). No adapter changed.
+- API: the GraphQL schema grows. REST changes in two places, on the owner's word (D-56, D-77). MCP
+  answers a move that was stored but cannot be read back as stored (D-2).
 - Dependencies: none new.
 - Tests: `tests/feature/graphql_parity.feature` and its world, which is split (DEC-10).
 - Docs: `howto/graphql.adoc`, `architecture/api.adoc` and the HTTP reference under `docs/`; the
   sentence that sends a client to REST for comments and history.
 - Not here: ADR-020 and the record tables, which `graphql-contract-scope` changes; the two request
   limits and their upgrade note (DEC-11).
+
+## As delivered
+
+| Stage | PR | Delivered | Differs from the shape |
+|---|---|---|---|
+| 1 aggregates complete | #1323 | as shaped | a class with a required part that has nothing to send is created over REST only (D-39) |
+| 2 reads around an aggregate | #1345 | as shaped | a move only where REST offers it (D-55) |
+| 3 collaboration writes | #1357 | as shaped | who asks and whether names were read (D-56), and the comments for a role held only as an assignee (D-77), change REST too |
+| 4 lookup and search | #1365 | as shaped | four always-empty fields removed (D-91); a list can still be ordered by their dates (D-97) |
+| 5 a JSON-LD context | #1367 | as shaped | the promise holds within the limits the page names (D-108, D-110) |
+| acceptance | #1368, #1369 | taken by the lead on the owner's standing words (D-117) | the owner has not answered the report |
+| docs | #1370 | one page, `howto/graphql.adoc` (D-118) | none |
+
+The success measure is met: 22 of the 46 capabilities covered, 3 partly, and X8.
+
+Left out of this change: what section 7 of `evidence/acceptance-report.md` names, and the point of
+D-118 on `assigned_to`. The findings under the floor and the points for the owner are in issue #1324.
+Each D-n from D-19 on is in `evidence/decisions-log.md`, the earlier ones in `design.md`.
