@@ -358,8 +358,8 @@ adds no slot.
 
 ## Invariants
 
-Proposed by the planning session from the issues and the spec (`inputs/qa.md`, I-1 to I-5); **the
-owner has not confirmed them**. `tasks.md` makes the confirmation a precondition of stage 1.
+Drawn by the planning session from the issues and the spec (`inputs/qa.md`, I-1 to I-5) and
+confirmed by the owner on 2026-12-29, shown in plain words: "Yes, all five".
 
 Write paths of a file: *create* is an upload; *update* is a document change (REST `PUT`, GraphQL
 `update<T>`); *replace* is a replacement of the bytes; *delete* is a removal through the kit;
@@ -399,7 +399,7 @@ deletion. "none" means the path cannot break the row.
 | 18 | A kit used without `install_service` | No hook and no callback, as today; a document naming a filled slot is still 422; an optional filled slot stays empty, an upload to a class with a required one is 422 | D-6 |
 | 19 | The hook's answer makes the merged document pass the parser's node limit | 413, as a client's oversized document; neither blob nor aggregate | D-7, RISK-6 |
 | 20 | A file class inherits `rp_derived` from an `is_a` ancestor it shares with a client-written root (legal before this change) | The slots are its filled slots: `install_service` raises row 9's "no fill hook" until a hook is registered | D-6, RISK-12 |
-| 22 | A filled slot is one the access policy freezes for the uploader (`rdf_persistence/access/services/commit_slots.py:55-65`, `guard_slots.py:135-146`; read, not run) | The hook's value is written as the caller's: the commit check answers 403 as it does for a client's value; neither blob nor aggregate stays | D-7, RISK-13 |
+| 22 | A filled slot is one the access policy freezes for the uploader (`rdf_persistence/access/services/commit_slots.py:55-65`, `guard_slots.py:135-146`) | The hook's value is written as the caller's: the commit check answers 403 as it does for a client's value; neither blob nor aggregate stays (the owner, 2026-12-29; test: task 2.6 d)) | D-7, RISK-13 |
 | 21 | A served file class derives from another served file class | It needs a hook under its own key and names no other filled slot; a write through the parent's route runs the parent's hook | D-6, RISK-10 |
 
 ## Risks
@@ -410,7 +410,7 @@ deletion. "none" means the path cannot break the row.
   filled slots. The application chooses it; D-9 and the form hints cover GraphQL and the generic
   form. The typed client is **not** covered: its upload takes an untyped document, so nothing
   tells its user at compile time (C-7; the shaping session's reason for the owner's answer 3
-  assumed it would, `evidence/decisions-log.md`). The how-to says it; Q-2 asks the owner.
+  assumed it would, `evidence/decisions-log.md`). Accepted by the owner (2026-12-29), with the how-to's warning.
 - **RISK-3** A class with a fill hook and `rp_load_as_graph` parses its bytes twice per upload, at
   most the class's file limit each. Accepted until an application measures it; the upgrade is a
   parsed graph passed into `Session.load_graph`.
@@ -438,31 +438,23 @@ deletion. "none" means the path cannot break the row.
 - **RISK-12** The one case where an application that changes nothing stops starting: a file class
   that already inherits `rp_derived` from an ancestor it shares with a client-written root (row
   20). Today that annotation only sets the form hint for the file class. The start-up error names
-  the class and the slots; the changelog entry of task 2.7 says it. Q-3 asks the owner.
-
+  the class and the slots; the changelog entry of task 2.7 says it. Accepted by the owner (2026-12-29): "the error says
+  what to do".
 - **RISK-13** The hook's values are written with the uploader's rights (row 22): a filled slot
-  that a slot policy freezes for the uploader refuses the upload with 403. Read from the commit
-  check, not run. A document change by such a caller is expected to pass, because the kept
-  value equals the stored one (D-8; read, not run). No task tests the row until Q-4 is answered;
-  `hiding_policy()` of `T/test_graphql_files.py:201` is the pattern for it. The how-to
-  says: do not protect a filled slot from the roles that upload. Q-4 asks the owner.
+  that a slot policy freezes for the uploader refuses the upload with 403. The owner's decision
+  (2026-12-29): that is the answer, and the how-to says it. It was read from the commit check, not
+  run, so task 2.6 d) proves it. A document change by such a caller is expected to pass, because
+  the kept value equals the stored one (D-8; read, not run, not tested).
 
 ## Open Questions
 
-- **Q-4, for the owner:** a filled slot the uploader may not write (RISK-13). (a) Accept the 403
-  and say it on the page (recommended: the fix is in the application's policy, and writing with
-  more rights than the caller's is a change to access control); (b) refuse such a slot at
-  start-up; (c) write filled slots with the service's rights. Stage 2 builds (a) unless told
-  otherwise; (c) would change INV-2's home and needs its own plan.
-- **Q-1, for the owner:** are INV-1 to INV-5 right as worded above? Recommendation: confirm them as
-  they stand. Stage 1 does not start before the answer.
-- **Q-2, for the owner:** the typed client gives no compile-time sign that a filled slot may not be
-  sent (RISK-2). (a) Accept it, with the how-to's warning and the 422 that names the slot
-  (recommended: no application uses the typed upload with a filled class yet); (b) type the
-  upload's document in the client template, a change of its own that shares the template with the
-  queued fix. Stage 2 builds (a) unless told otherwise.
-- **Q-3, for the owner:** row 20 breaks the start-up of an application whose file class already
-  inherits `rp_derived`. (a) Accept it: the error names the class and the fix is one hook
-  (recommended: no known schema has the shape, and the alternative needs a second annotation);
-  (b) count only an `rp_derived` written on a file class or on an ancestor that has no
-  client-written descendant. Stage 2 builds (a) unless told otherwise.
+None. The owner answered the four questions of the PLAN on 2026-12-29 (`inputs/qa.md`, second
+round):
+
+- **Q-1** INV-1 to INV-5 are right: "Yes, all five".
+- **Q-2** The typed client gives no compile-time sign that a filled slot may not be sent: accepted,
+  with a warning in the documentation (RISK-2).
+- **Q-3** An inherited `rp_derived` stops the start-up until a hook is registered: accepted, "the
+  error says what to do" (row 20, RISK-12).
+- **Q-4** A filled slot the uploader may not write: the upload is refused with 403, the
+  documentation says so, and one test proves it (row 22, RISK-13, task 2.6 d)).

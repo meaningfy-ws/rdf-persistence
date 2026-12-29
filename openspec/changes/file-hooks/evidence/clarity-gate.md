@@ -49,4 +49,9 @@ revision (a wrong reason for the missing test of row 22, the proposal's list of 
 red-or-green expectations in task 2.4). Those were corrected after the gap check and have not
 been read again: 8.9 is above what the owner accepts, so the PLAN was not gated a third time.
 
-The gate's verdict stays fail on item 10 alone until the owner confirms INV-1 to INV-5.
+closed, 2026-12-29: the owner confirmed INV-1 to INV-5 as worded ("Yes, all five",
+`inputs/qa.md`, second round); the "proposed" wording is removed from `design.md`. No gap is open
+and no further reading was run: 8.9 is above the 8.7 the owner accepts. pass
+changed after the gap check, without a further reading: the owner's answers to Q-2 to Q-4 are
+recorded as decisions (`design.md`, Risks and Open Questions), and row 22 has its test, task
+2.6 d), as the owner asked.

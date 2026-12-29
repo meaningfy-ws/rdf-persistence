@@ -71,7 +71,7 @@ Found beside the claims:
 | `confirm-stored-write` | planned, pull request 1337 | No shared file. A commit it cannot confirm raises, so no callback runs for it, as for any failed write today |
 | `second-store`, `streamed-dump-restore`, `graphdb-store`, `ldes-view`, `openfga-role-source` | open | None found |
 
-## Invariants (taken from the issues and the spec; the owner corrects them at planning)
+## Invariants (taken from the issues and the spec; confirmed by the owner on 2026-12-29 as INV-1 to INV-5 of `design.md`)
 
 - **I-1** The answer of an upload names the version that is stored: nothing writes the aggregate
   between the upload's commit and its answer. Holds: one commit. Breaks: a second commit from a
@@ -165,3 +165,34 @@ coordinating session on 2026-12-29.
 - Recommendation: (a). The other two do not pass the file's delete, and no application has asked.
 - Answer (the owner, 2026-12-29): (a), no, only when the file itself is deleted.
 - → No-gos
+
+## Questions of the PLAN (second round, through the coordinating session; answered 2026-12-29)
+
+The owner was shown the five invariants in plain words.
+
+## Q: Are the five invariants INV-1 to INV-5 right?
+
+- Answer (the owner, 2026-12-29): "Yes, all five".
+- → `design.md`, Invariants
+
+## Q: The typed client gives no warning that a filled field may not be sent. Accept it?
+
+- Answer (the owner, 2026-12-29): accepted, with a warning in the documentation.
+- → `design.md` RISK-2; `tasks.md` 2.7
+
+## Q: An application whose file class already inherits `rp_derived` stops starting until it registers a fill hook. Accept it?
+
+- Answer (the owner, 2026-12-29): accepted, "the error says what to do".
+- → `design.md` RISK-12, row 20
+
+## Q: What happens when the uploader may not write a filled field?
+
+- Answer (the owner, 2026-12-29): the upload is refused with 403, and the documentation says so;
+  the plan gains one test for it, so that the documented answer is a proven one.
+- → `design.md` row 22, RISK-13; `tasks.md` 2.6 d)
+
+## Q: Build it?
+
+- Answer (the owner, 2026-12-29): yes, after the queued fixes and the build of
+  `confirm-stored-write`.
+- → `tasks.md`, Precondition and Shared files; `openspec/roadmap.yaml`

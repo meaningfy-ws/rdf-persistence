@@ -9,9 +9,11 @@ task is 2.4 (it holds INV-1 to INV-3).
 A task's `Files:` line names at most three source files; its test files and the files a `make`
 target regenerates are listed after them.
 
-**Precondition, checked by the lead before task 1.1:** the owner has said yes to the build, and has
-confirmed INV-1 to INV-5 as `design.md` words them (`design.md`, Open Questions, Q-1). A merged
-plan is not that yes.
+**Precondition, checked by the lead before task 1.1:** the queued fixes and the build of
+`confirm-stored-write` are merged into `develop` (the order below). The owner said yes to the
+build on 2026-12-29, after those, and confirmed INV-1 to INV-5 as `design.md` words them
+(`inputs/qa.md`, second round). The coordinating session releases the stage when its turn comes;
+a merged plan is not that release.
 
 **The builder's worktree.** Tasks 1.1, 2.1 and 2.2 edit an input of generated manifests
 (`rp_api_entrypoints.yaml`; `rp_core.yaml` and two modules of `G/`; RISK-7). The builder of each
@@ -41,8 +43,10 @@ coordinating session gave (their file lists were not available to this session, 
 | The build of `confirm-stored-write` | `rdf_persistence/__init__.py`, `tests/unit/package/test_public_surface.py` (`NAMES`, 181 to 182), `tests/fixtures/public-surface.json` (task 2.3); the records | It merges before task 2.3. Task 2.3 sets `NAMES` to the value on `develop` at its start plus one |
 
 The order: pull request 1373, the small jobs and the fixes, the build of `confirm-stored-write`,
-then stage 1, then stage 2. Stage 1 shares only the records with all of them and could start
-after 1373; stage 2 waits for the fixes and for `confirm-stored-write`. Whichever branch merges
+then stage 1, then stage 2. That is also the owner's order (2026-12-29): the build starts after
+the queued fixes and the build of `confirm-stored-write`, both stages. `openspec/roadmap.yaml`
+says it in the entry's summary; its `starts_after` edge is added when the entry of
+`confirm-stored-write` is on `develop` (the roadmap check refuses an unknown id). Whichever branch merges
 second takes `develop`'s copy of the scenario map and the manifests, runs `make generate` and
 `make scenario-map` again, and keeps both entries of the changelog.
 
@@ -332,9 +336,8 @@ and the hook `counts(name, media_type, content, graph)`, which answers
      - j) rows 14 and 15: an upload whose bytes are no Turtle, and one whose document is `[]`,
        are 422 and the hook was not called.
      Row 19 has no test: the node limit is the parser's, tested in
-     `T/test_documents_strict.py`. Row 22 has none in this plan: the owner's answer to Q-4
-     decides the behaviour, and its test then follows `hiding_policy()` of
-     `T/test_graphql_files.py:201` on a filled slot (RISK-13).
+     `T/test_documents_strict.py`. Row 22 is tested in task 2.6 d), where the helpers for a
+     slot policy are.
      - i) INV-4: over `served()` with the committed schema, an upload to `/catalogue-files`
        stores the document's own label, as today. Row 18 has no test: a kit without
        `install_service` is built by no helper of `T/`, and its behaviour follows from
@@ -387,11 +390,24 @@ and the hook `counts(name, media_type, content, graph)`, which answers
      - c) over the copy of task 2.4, where both plain slots of `CatalogueFile` are filled, the
        schema has no `updateCatalogueFile` (a patch with no field gives no update, as
        `_file_patch` answers `None` today) and still has `deleteCatalogueFile`.
+     - d) row 22, the owner's answer 4: over `library(toy_args={"schema": <the copy of this
+       task>, "file_fills": {"Scan": named}, "rules": <policy>})`, where the policy is built as
+       `hiding_policy()` of `T/test_graphql_files.py:201` builds its own, with
+       `"slot_name": "description"` (a helper in the new file; `Scan.description` is then for a
+       cataloguer alone, and a librarian may still modify a scan). An upload over REST by ada,
+       sent with `send(scene, doc=…)` of `T/file_scene.py` with a document that does not name
+       `description`, answers 403, and `blobs(scene)` and the listing of scans are as before.
+       The same upload by mia, after `grant_role(scene, "mia", "cataloguer")`, answers 201
+       with `description` the file's name.
      Run: red (a: the field is there; b: 422, the document sent back names a filled slot; c: the
-     update is there).
+     update is there). d) is green already, the upload being task 2.4's: it proves the answer
+     the how-to gives. If d) is not green, stop and report to the lead: the documented answer
+     would be wrong, and that is the owner's decision.
   2. Change `_file_patch`, `_file_writes_of` and `change_file_document` as D-9 says.
   3. Run the file, `T/test_graphql_files.py` and `T/test_graphql_file_attacks.py`: green.
-  Reuses: `FileHooks.filled` of task 2.3 (`kit.file_hooks`).
+  Reuses: `FileHooks.filled` of task 2.3 (`kit.file_hooks`); for d), `load_policy`,
+  `SLOTS_POLICY`, `load_role_definitions`, `ROLES`, `grant_role` and `library` as
+  `T/test_graphql_files.py` imports them.
   Keep: `_NOT_SENT`; the update and delete of a class with no filled slot.
   Done when: the three test files pass and `make lint check-quality` is clean.
   Impact: `_file_patch` is called by `_file_writes_of` only, `_file_writes_of` at

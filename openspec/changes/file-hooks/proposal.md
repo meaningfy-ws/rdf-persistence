@@ -1,10 +1,11 @@
-<!-- Seeds and questions: inputs/qa.md, inputs/seeds/. PLAN: design.md and tasks.md. Building it
-     needs the owner's separate yes. -->
+<!-- Seeds and questions: inputs/qa.md, inputs/seeds/. PLAN: design.md and tasks.md. The owner said
+     yes to the build on 2026-12-29: after the queued fixes and the build of
+     confirm-stored-write. -->
 
 # EPIC: a file's hooks fill fields from its bytes and learn what a write left behind
 
 **Parents:** issues 1278 and 1279; `openspec/specs/rp-file-store` ("A file validator sees the bytes before they are stored", "A callback runs after a file commit"); drivers DR-5 and DR-6; the archived change `file-routes-per-class` DEC-3; the owner's decision of 2026-12-28 to shape it
-**Starts after:** none
+**Starts after:** the queued fixes and the build of `confirm-stored-write` (the owner, 2026-12-29; `tasks.md`, Shared files)
 **Extends:** `rdf_persistence/api/services/file_hooks.py` (`FileHooks`), `rdf_persistence/api/entrypoints/file_commit.py` (`tell_committed`) and the class annotation `rp_derived` (`rdf_persistence/schema/services/schema_families.py`, `derived_slots`)
 
 ## Why
@@ -65,7 +66,7 @@ bytes. *Fill hook*: that code, registered per file class.
 - A document that names a filled slot is refused with 422, as one that names `sha256` is. A document
   change keeps the stored values. GraphQL's document change and the generated forms leave the
   filled slots out; the typed client's upload takes an untyped document and does not (`design.md`
-  RISK-2, Q-2).
+  RISK-2; accepted by the owner, 2026-12-29, with a warning on the page).
 - A hook that refuses or fails stops the upload: neither bytes nor aggregate are stored.
 
 ## Success measure
@@ -91,7 +92,11 @@ and the file that was removed.
 ## Key decisions
 
 DEC-2, DEC-4, DEC-5 and DEC-6 and the No-go on a file removed with something else are the owner's
-decisions of 2026-12-29, each the answer to a question of the round in `inputs/qa.md`.
+decisions of 2026-12-29, each the answer to a question of the round in `inputs/qa.md`. In a second
+round the same day the owner confirmed the five invariants of `design.md` ("Yes, all five"),
+accepted the three defaults of the PLAN (the typed client, an inherited `rp_derived`, the 403 for
+a filled slot the uploader may not write) and said yes to the build, after the queued fixes and
+the build of `confirm-stored-write`.
 
 - **DEC-1** The two issues touch the same hooks, the same write and the same record. They are one
   EPIC in two stages, 1279 first. Because: its part is the smaller one and stands alone, and the
@@ -150,7 +155,9 @@ decisions of 2026-12-29, each the answer to a question of the round in `inputs/q
 
 Public interfaces. None breaks an application that changes nothing, with one exception: an
 application whose file class already inherits `rp_derived` from an ancestor it shares with a
-client-written root must register a fill hook, and its start-up says so (`design.md` RISK-12, Q-3).
+client-written root must register a fill hook, and its start-up says so (`design.md` RISK-12; accepted by the owner, 2026-12-29: "the error says what
+to do"). A filled slot the access policy forbids the uploader to write refuses the upload with 403
+(`design.md` row 22; the owner, 2026-12-29).
 
 - `install_service`: a new optional argument `file_fills` for the fill hooks, with the new public
   type `FileFill`, and a new optional argument `after_removal` for the removal callbacks

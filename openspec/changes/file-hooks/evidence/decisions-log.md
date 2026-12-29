@@ -18,3 +18,8 @@
 2026-12-29 · D-6 · the filled slots are read as JSON names in one place, `FileHooks.filled` · the plan attack, counterexample 1
 2026-12-29 · Q-2 to Q-4 · three questions for the owner, each with a default the plan builds: the typed client gives no sign, an inherited `rp_derived` now needs a hook, a filled slot is written with the uploader's rights · the plan attack and gate run 1
 2026-12-29 · gate · run 1 8.6/10 fail; gap check 6 of 8 closed, the independent reader's score 8.9/10; fail on the unconfirmed invariants alone · `evidence/clarity-gate.md`; the owner accepts 8.7
+2026-12-29 · INV-1 to INV-5 · the owner: "Yes, all five" · second round, shown in plain words; the gate closes with pass
+2026-12-29 · RISK-2 · the owner: the typed client gives no warning, accepted, with a warning in the documentation · second round, question 2
+2026-12-29 · RISK-12 · the owner: an inherited `rp_derived` needs a hook, accepted, "the error says what to do" · second round, question 3
+2026-12-29 · row 22 · the owner: a filled field the uploader may not write refuses the upload with 403, documented and proven by one test, task 2.6 d) · second round, question 4
+2026-12-29 · build · the owner: yes, after the queued fixes and the build of `confirm-stored-write` · second round, question 5; `tasks.md` precondition, `openspec/roadmap.yaml`
