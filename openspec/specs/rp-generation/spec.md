@@ -1754,10 +1754,10 @@ database included, SHALL be accepted.
 ### Requirement: A served class holds no comment in its body
 
 `rp-generate` SHALL fail, naming the holder, the slot, the comment class and rule E10, when a class
-the tenant's routes serve, the tenant's root included, or a declared extension of `Comment` holds the
-toolkit's `Comment` or a class below it in an owned slot, itself or in a part at any
-depth. A slot that is not owned, which only refers to a comment, and a class of the application
-database SHALL be accepted.
+the tenant's routes serve, the tenant's root included, or `Comment` or its extension holds the
+toolkit's `Comment` or a class below it in an owned slot, itself or in a part at any depth. A slot
+that is not owned, which only refers to a comment, and a class of the application database SHALL be
+accepted.
 
 #### Scenario: a served class that holds a comment
 - **GIVEN** a schema with a served class whose owned slot ranges over a class below `Comment`
@@ -1765,7 +1765,8 @@ database SHALL be accepted.
 - **THEN** the run ends with an error that names the holder, the slot, the comment class and rule E10
 
 #### Scenario: a comment class that holds a comment
-- **GIVEN** a schema whose extension of `Comment` has an owned slot that ranges over a comment class
+- **GIVEN** a schema where `Comment` or its extension, itself or in a part, has an owned slot that
+  ranges over a comment class
 - **WHEN** the developer generates, or checks with `--check`
 - **THEN** the run ends with an error that names the holder, the slot, the comment class and rule E10,
   and says to refer to the other comment or to post it as a comment of its own

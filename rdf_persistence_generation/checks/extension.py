@@ -2,8 +2,8 @@
 
 A class with ``rp_extends: <Toolkit class>`` shares the toolkit class's IRI and only adds optional
 slots, so the toolkit reads it as it reads the class (DEC-8). Another class below Comment is refused
-when it is served at a path (E9), and so is a served class, or an extension of
-Comment, that holds a comment in its body (E10).
+when it is served at a path (E9), and so is a served class, Comment or its extension that holds a
+comment in its body (E10).
 """
 
 from collections.abc import Iterator
@@ -211,7 +211,7 @@ def _is_comment(view: SchemaView, name: str) -> bool:
 
 
 def _served_bodies(view: SchemaView) -> Iterator[tuple[str, str]]:
-    """Each class whose body a route serves, with the served class's name: the tenant's roots and the declared extension of Comment.
+    """Each class whose body a route serves, with the served class's name: the tenant's roots, and Comment or its extension.
 
     Another comment is left out: with a path it is refused by E9, without one no route serves it.
     """
@@ -220,9 +220,8 @@ def _served_bodies(view: SchemaView) -> Iterator[tuple[str, str]]:
         for kind in concrete_members(view, str(root.name)):
             if not _is_comment(view, kind):
                 yield kind, str(root.name)
-    extension = extension_of(view, COMMENT)
-    if extension != COMMENT:
-        yield extension, extension
+    comment = extension_of(view, COMMENT)
+    yield comment, comment
 
 
 def _body_classes(view: SchemaView) -> dict[str, str]:

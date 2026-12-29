@@ -51,12 +51,13 @@ of a model may extend `Comment`, so if you have several comment classes, or an e
 the slots of all of them in that one extension, as optional slots. The toolkit
 does not migrate comments already stored with the old class IRI.
 
-*A served class, or an extension of `Comment`, that holds a comment in its body is refused.*
+*A served class, `Comment` or its extension that holds a comment in its body is refused.*
 `rp-generate` and `rp-generate --check` end with an error (rule E10) when a class the tenant's routes
-serve, or the class with `rp_extends: Comment`, has an owned slot whose value is the
-toolkit's `Comment` or a class below it, itself or in a part at any depth. A slot that only refers to a comment, and a class of the application database, are not affected. Make the
-slot a reference (not `owned`), or drop it and post and read the comment through the
-comment routes (xref:howto/discussion.adoc[Comment on a resource without editing it]). The toolkit
+serve, or `Comment` or its extension, has an owned slot whose value is the toolkit's `Comment` or a
+class below it, itself or in a part at any depth. A class of yours below `Anchor` or `Selector` is
+such a part of `Comment`. A slot that only refers to a comment, and a class of the application
+database, are not affected. Make the slot a reference (not `owned`), or drop it and post and read the
+comment through the comment routes (xref:howto/discussion.adoc[Comment on a resource without editing it]). The toolkit
 does not migrate comments already stored inside another document or comment.
 
 [#v0-43-0]

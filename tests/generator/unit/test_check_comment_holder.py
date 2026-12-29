@@ -226,6 +226,22 @@ def test_an_extension_of_comment_that_holds_a_comment_is_refused(
         assert needed in problems[0].message, f"{needed} is not named in {problems[0].message}"
 
 
+@pytest.mark.spec("rp-generation", REQUIREMENT, "a comment class that holds a comment")
+@pytest.mark.parametrize("part", ["Selector", "Anchor"])
+def test_an_own_part_of_the_toolkits_comment_that_holds_a_comment_is_refused(
+    tmp_path: Path, part: str
+) -> None:
+    problems = _problems(
+        tmp_path,
+        {},
+        classes={"Part": {"is_a": part, "slots": ["inner"]}},
+        slots={"inner": {"range": "Remark", **IN_BODY}},
+    )
+    assert [(p.element, p.message.split()[0]) for p in problems] == [("Part", "E10")], problems
+    for needed in ("slot inner", "Remark", "body of Comment", "post it as a comment of its own"):
+        assert needed in problems[0].message, f"{needed} is not named in {problems[0].message}"
+
+
 @ACCEPTED
 @pytest.mark.parametrize(
     "model",
