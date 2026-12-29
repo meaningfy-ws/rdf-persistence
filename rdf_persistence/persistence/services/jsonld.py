@@ -30,6 +30,7 @@ NO_BASE = "https://no-base.invalid/"
 # what each caller tells its client
 ABSOLUTE_IRIS = "a JSON-LD document must use absolute IRIs"
 INVALID_IRI = "a JSON-LD document holds an IRI that is not valid"
+INVALID_ID = "an id is an IRI, written as text: leave the id out instead of sending null"
 OBJECT_OR_ARRAY = "a JSON-LD document is an object or an array"
 _SCHEME = re.compile(r"[A-Za-z][A-Za-z0-9+.-]*:")
 _CONTEXT, _VALUE, _JSON, _COLON = "@context", "@value", "@json", ":"

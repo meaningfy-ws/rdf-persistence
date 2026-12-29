@@ -24,6 +24,8 @@ from rdf_persistence.core.domain.exceptions import InvalidBody
 from rdf_persistence.core.services.artifacts import TYPE_KEY
 from rdf_persistence.schema.services.schema_slots import holds_lang_string, holds_owned_part
 
+_JSON_LD_DOUBLE_FROM = 10**21  # JSON-LD 1.1 reads a whole number of this size or more as a double
+
 
 class DoubleValues:
     """The double values of a body typed, and the class of each node and part of it."""
@@ -52,6 +54,10 @@ class DoubleValues:
         from double is one too.
         """
         return self._nearest_uri(slot) == XSD.double
+
+    def _is_integer(self, slot: SlotDefinition) -> bool:
+        """Whether ``slot`` takes ``xsd:integer``, or a type derived from it without a URI of its own."""
+        return self._nearest_uri(slot) == XSD.integer
 
     def _nearest_uri(self, slot: SlotDefinition) -> URIRef | None:
         """The expanded ``uri`` of the type ``slot`` ranges over, or the nearest of its ancestors that has one."""
@@ -84,7 +90,7 @@ class DoubleValues:
     def _double_value(
         self, slot: SlotDefinition | None, key: str, value: Any, class_name: str
     ) -> Any:
-        """One entry of a JSON-LD node: typed if ``slot`` is a double, walked if it holds a part or is ``@graph``."""
+        """One entry of a JSON-LD node: typed if ``slot`` is a double or an integer, walked if it holds a part or is ``@graph``."""
         if key == GRAPH_KEY and isinstance(value, list):  # each node of the graph is its own class
             return [
                 self._double_values(
@@ -100,6 +106,8 @@ class DoubleValues:
             return self._double_parts(value, str(slot.range))
         if self._is_double(slot):
             return _typed_doubles(value, key)
+        if self._is_integer(slot):
+            return _typed_integers(value)
         return _tagged(value, key) if holds_lang_string(self._scope.view, slot) else value
 
     def _double_parts(self, value: Any, range_name: str) -> Any:
@@ -141,4 +149,13 @@ def _typed_doubles(value: Any, term: str) -> Any:
         raise InvalidBody(f"{term} must be a number, not a boolean")
     if isinstance(value, int | float | str):
         return {VALUE_KEY: value, TYPE_KEY: str(XSD.double)}
+    return value
+
+
+def _typed_integers(value: Any) -> Any:
+    """``value`` of an integer slot, each whole number JSON-LD would read as a double as typed text."""
+    if isinstance(value, list):
+        return [_typed_integers(item) for item in value]
+    if isinstance(value, int) and abs(value) >= _JSON_LD_DOUBLE_FROM:
+        return {VALUE_KEY: str(value), TYPE_KEY: str(XSD.integer)}
     return value
