@@ -3387,6 +3387,9 @@ tests/unit/api/test_graphql_comment_attacks.py::test_a_value_no_comment_takes_is
 tests/unit/api/test_graphql_comment_attacks.py::test_comments_beside_other_writes_are_stored_in_order_each_alone,scenario,rp-graphql-surface,A refused mutation carries the HTTP API's problem,one refused mutation beside one that succeeds,high,marker
 tests/unit/api/test_graphql_comment_attacks.py::test_only_the_assignee_of_the_book_comments_and_reads_for_that_role,requirement,rp-graphql-surface,GraphQL writes comments and assignments,,high,marker
 tests/unit/api/test_graphql_comment_attacks.py::test_what_the_input_types_refuse_rest_refuses_too,requirement,rp-graphql-surface,GraphQL writes comments and assignments,,high,marker
+tests/unit/api/test_graphql_context.py::test_a_field_has_its_graphql_name_and_rest_s_definition,requirement,rp-graphql-surface,The service publishes a JSON-LD context for the GraphQL names,,high,marker
+tests/unit/api/test_graphql_context.py::test_a_field_two_classes_share_means_each_class_s_own_property,scenario,rp-graphql-surface,The service publishes a JSON-LD context for the GraphQL names,two classes with a field of one name,high,marker
+tests/unit/api/test_graphql_context.py::test_an_object_says_what_its_class_and_slots_mean,requirement,rp-graphql-surface,The service publishes a JSON-LD context for the GraphQL names,,high,marker
 tests/unit/api/test_graphql_dump.py::test_a_failure_exits_1_with_one_line_and_writes_no_file,scenario,rp-graphql-surface,A command prints the GraphQL schema,a service that does not import,high,marker
 tests/unit/api/test_graphql_dump.py::test_a_name_build_router_refuses_exits_1_with_its_message,scenario,rp-graphql-surface,GraphQL reads what hangs on an aggregate,a family the consumer declined,high,marker
 tests/unit/api/test_graphql_dump.py::test_a_usage_error_exits_2,requirement,rp-graphql-surface,A command prints the GraphQL schema,,high,marker
@@ -3533,7 +3536,10 @@ tests/unit/api/test_graphql_route.py::test_an_inactive_tenant_answers_as_rest_s_
 tests/unit/api/test_graphql_route.py::test_an_unexpected_error_says_nothing_and_is_logged_once,requirement,rp-graphql-surface,A GraphQL endpoint serves the schema's aggregates,,high,marker
 tests/unit/api/test_graphql_route.py::test_enabled_without_the_extra_stops_the_start_up,requirement,rp-graphql-surface,A GraphQL endpoint serves the schema's aggregates,,high,marker
 tests/unit/api/test_graphql_route.py::test_no_token_is_401_before_the_body_is_read,requirement,rp-graphql-surface,A GraphQL endpoint serves the schema's aggregates,,high,marker
+tests/unit/api/test_graphql_route.py::test_the_context_is_not_in_the_openapi_document,requirement,rp-graphql-surface,The service publishes a JSON-LD context for the GraphQL names,,high,marker
+tests/unit/api/test_graphql_route.py::test_the_context_is_served_without_a_token,requirement,rp-graphql-surface,The service publishes a JSON-LD context for the GraphQL names,,high,marker
 tests/unit/api/test_graphql_route.py::test_the_route_is_not_in_the_openapi_document,requirement,rp-graphql-surface,A GraphQL endpoint serves the schema's aggregates,,high,marker
+tests/unit/api/test_graphql_route.py::test_the_surface_off_has_no_context,scenario,rp-graphql-surface,The service publishes a JSON-LD context for the GraphQL names,GraphQL switched off,high,marker
 tests/unit/api/test_graphql_route.py::test_the_surface_off_has_no_route,requirement,rp-graphql-surface,A GraphQL endpoint serves the schema's aggregates,,high,marker
 tests/unit/api/test_graphql_route.py::test_variables_may_be_large_only_with_a_write_setting_on,requirement,rp-graphql-surface,A GraphQL endpoint serves the schema's aggregates,,high,marker
 tests/unit/api/test_graphql_route.py::test_who_may_read_nothing_gets_the_tenant_s_refusal,requirement,rp-graphql-surface,GraphQL reads pass the same access check as the HTTP API,,high,marker

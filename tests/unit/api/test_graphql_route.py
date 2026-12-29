@@ -19,8 +19,10 @@ from rdf_persistence.api.entrypoints.generated.settings.rp_api_settings import (
     GraphqlSettings,
     ToolkitSettings,
 )
+from rdf_persistence.api.entrypoints.graphql_context import graphql_context
 from rdf_persistence.api.entrypoints.graphql_routes import MISSING_GRAPHQL
-from rdf_persistence.core.domain.media import CONTENT_TYPE, JSON
+from rdf_persistence.api.entrypoints.graphql_schema import build_schema
+from rdf_persistence.core.domain.media import CONTENT_TYPE, JSON, JSON_LD
 from rdf_persistence.core.domain.sparql import fill, term
 from rdf_persistence.iris.domain.layout import graph_iri
 from rdf_persistence.persistence.services.head_reads import READ_GRAPHS
@@ -360,6 +362,30 @@ async def test_an_inactive_tenant_answers_as_rest_s_listing(served: Served) -> N
 async def test_the_route_is_not_in_the_openapi_document(served: Served) -> None:
     paths = served.scene.service.app.openapi()["paths"]
     assert not [p for p in paths if p.endswith("rp-graphql")], "GraphQL's schema is its contract"
+
+
+CONTEXT = "The service publishes a JSON-LD context for the GraphQL names"
+CONTEXT_PATH = "/graphql-context.jsonld"
+
+
+@pytest.mark.spec("rp-graphql-surface", CONTEXT)
+async def test_the_context_is_served_without_a_token(served: Served) -> None:
+    response = await served.http.get(CONTEXT_PATH)
+    assert response.status_code == 200, response.text
+    assert response.headers["content-type"] == JSON_LD, "JSON-LD"
+    kit = served.scene.service.kit
+    assert response.json() == {"@context": graphql_context(kit, build_schema(kit))}, "the document"
+
+
+@pytest.mark.spec("rp-graphql-surface", CONTEXT)
+async def test_the_context_is_not_in_the_openapi_document(served: Served) -> None:
+    assert CONTEXT_PATH not in served.scene.service.app.openapi()["paths"], "as the endpoint"
+
+
+@pytest.mark.spec("rp-graphql-surface", CONTEXT, "GraphQL switched off")
+async def test_the_surface_off_has_no_context() -> None:
+    async with ToyService().client() as http:
+        assert_problem(await http.get(CONTEXT_PATH), 404, "not-found")
 
 
 def test_enabled_without_the_extra_stops_the_start_up(
