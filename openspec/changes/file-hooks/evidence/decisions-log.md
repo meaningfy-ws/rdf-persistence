@@ -40,3 +40,7 @@
   - W3 (correctness) `docs/modules/ROOT/pages/howto/event-driven.adoc:750` and `howto/files.adoc:32`: "Follow a file commit", which the how-to page links for removals, names neither a removal nor `after_removal`
   - S1 (design) `S/file_hooks.py:22`: the docstring of `FileHooks` does not name the removal callbacks
 2026-12-30 · D-17 (stage 1) · the checker runs before the full gate and before `develop` is merged in, for the reason of D-13; if that merge conflicts in a source file of the stage, the checker reads the resolved files again · undo: none needed
+2026-12-30 · D-18 (stage 1) · `tell_committed` takes `Iterable[Callable[[FileCommit], object]]`, not the planned `Iterable[AfterCommit]` · `FileHooks` is a service and cannot import `AfterCommit` from the entrypoints; the reviewer and the checker agree; the public arguments keep `AfterCommit`; undo: none needed
+2026-12-30 · D-19 (stage 1) · the checker's verdict is pass; its two warnings are under the floor and not fixed, as in D-16 · undo: one fixer brief with the two lines below
+  - C1 `docs/modules/ROOT/pages/howto/serve-collaboration-routes.adoc:608,621`: the examples are registered for `CatalogueFile` and name, in a comment, the slot `edition`, which that class does not have
+  - C2 `E/kit_files.py:83` and the same page: `previous` holds also the slots the caller may not read, and the page does not say so; a callback that forwards it could disclose them
