@@ -12,7 +12,6 @@ from collections.abc import AsyncIterator, Callable
 from contextlib import AbstractAsyncContextManager
 
 from linkml_runtime.utils.schemaview import SchemaView
-from pydantic import ValidationError
 from rdflib import Graph
 
 from rdf_persistence.access.domain.generated.rp_tenancy import TenantState
@@ -23,7 +22,7 @@ from rdf_persistence.events.adapters.generated.rp_events_adapters import EventEn
 from rdf_persistence.events.adapters.generated.settings.rp_events_settings import EventSettings
 from rdf_persistence.events.services.event_hub import Offer
 from rdf_persistence.events.services.events import EventBus
-from rdf_persistence.persistence.services.decoding import error_text
+from rdf_persistence.persistence.services.decoding import error_text, quotes_a_value
 from rdf_persistence.persistence.services.mapper import GeneratedModels, Mapper
 from rdf_persistence.persistence.services.session import Session
 from rdf_persistence.provenance.domain.generated.rp_provenance import Activity
@@ -119,9 +118,13 @@ class Relay:
             self._wake.clear()
             try:
                 await self.run_once()
-            except Exception:
-                log.exception(
-                    "a relay round failed", extra=log_extra(LogContext(step="relay-round-failed"))
+            except Exception as error:
+                log.error(
+                    "a relay round failed",
+                    exc_info=None if quotes_a_value(error) else error,
+                    extra=log_extra(
+                        LogContext(step="relay-round-failed", error_type=error_type(error))
+                    ),
                 )
 
     async def run_once(self) -> None:
@@ -180,11 +183,9 @@ class Relay:
     async def _drain(self, session: Session, tenant: str, offers: bool) -> None:
         for iri, activity in chain_order(self._decoded(await session.outbox.pending_activities())):
             if isinstance(activity, Exception):
-                # a validation error's traceback would print the record's values
-                trace = None if isinstance(activity, ValidationError) else activity
                 log.error(
                     "a pending activity cannot be decoded; marked failed",
-                    exc_info=trace,
+                    exc_info=None if quotes_a_value(activity) else activity,
                     extra=log_extra(
                         LogContext(
                             step="relay-undecodable",

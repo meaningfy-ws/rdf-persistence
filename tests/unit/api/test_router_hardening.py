@@ -1,22 +1,26 @@
 """What the review of the router found, as requests (PD-14b): strict bodies, bounded bodies, every error a problem."""
 
 import json
+import logging
 from collections.abc import AsyncIterator
 from uuid import uuid4
 
 import httpx
 import pytest
 from fastapi import HTTPException
+from rdflib import RDF, Literal
 
 from rdf_persistence import Page
 from rdf_persistence.api.services.plain_bodies import PlainBodies
 from rdf_persistence.core.domain.exceptions import BadQuery, SparqlError
 from rdf_persistence.core.domain.media import JSON, JSON_LD, TURTLE
-from rdf_persistence.iris.domain.layout import system_database_name
+from rdf_persistence.core.domain.sparql import term
+from rdf_persistence.iris.domain.layout import graph_iri, system_database_name
 from rdf_persistence.persistence.services.generated.settings.rp_persistence_settings import (
     LimitSettings,
 )
 from rdf_persistence.schema.services import vocabulary as v
+from tests.logs import attributes, records_of
 from tests.scene import PROBLEMS, Scene, problem_of
 from tests.toy import SETTINGS
 from tests.toy_service import DUNE_BODY, TENANT_BODY, ToyService, principal_of, store_scan
@@ -49,6 +53,33 @@ async def test_a_stored_file_key_is_in_no_representation_and_no_listing(scene, m
     assert "fileKey" not in one.text, f"{media_type} shows the predicate"
     listing = await scene.http.get(f"{scene.tenant}/scans", headers=scene.headers("ada"))
     assert SECRET not in listing.text, "and neither does a listing"
+
+
+# --- stored data that cannot be shown ---------------------------------------------------------
+
+
+@pytest.mark.spec(
+    "rp-observability", "Log records carry a constant message and conventional attributes"
+)
+async def test_a_read_of_invalid_stored_data_is_a_problem_logged_once_without_the_value(
+    scene, caplog
+) -> None:
+    store, graph = scene.service.store, term(graph_iri(scene.book_iri))
+    old = Literal(DUNE_BODY["description"]).n3()
+    new = Literal("stored-tenant-text", datatype=RDF.JSON).n3()
+    for database in await store.list_datasets():
+        await store.update(
+            database,
+            f"DELETE {{ GRAPH {graph} {{ ?s ?p {old} }} }} INSERT {{ GRAPH {graph} {{ ?s ?p {new} }} }} "
+            f"WHERE {{ GRAPH {graph} {{ ?s ?p {old} }} }}",
+        )
+    with caplog.at_level(logging.DEBUG):
+        response = await scene.http.get(scene.book, headers=scene.headers("ada"))
+    assert await slug_of(response, 500) == "internal-error", response.text
+    [record] = records_of(caplog, "answer-internal-error")
+    assert attributes(record)["error.type"].endswith(".StoredDataInvalid"), "the error's type"
+    logged = caplog.text + "".join(str(vars(r)) for r in caplog.records)
+    assert "stored-tenant-text" not in logged + response.text, "no record and no answer quotes it"
 
 
 # --- nodes the aggregate does not own ---------------------------------------------------------

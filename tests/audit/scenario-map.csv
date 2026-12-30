@@ -3067,6 +3067,7 @@ tests/unit/api/test_documents.py::test_a_part_without_an_iri_gets_one_under_its_
 tests/unit/api/test_documents.py::test_a_plain_body_is_a_json_object_within_the_bound,requirement,rp-service-api,A write body is a bounded JSON object that sets no internal slot,,medium,marker
 tests/unit/api/test_documents.py::test_a_remote_context_is_not_fetched,capability,rp-service-api,,,medium,marker
 tests/unit/api/test_documents.py::test_a_replace_with_another_id_is_refused,requirement,rp-service-api,One generic router serves every aggregate type,,medium,marker
+tests/unit/api/test_documents.py::test_a_stored_literal_that_does_not_parse_is_invalid_stored_data,requirement,rp-service-api,"Plain JSON by default, RDF serialisations on request",,high,marker
 tests/unit/api/test_documents.py::test_a_string_an_integer_and_a_reference_are_left_as_they_were_by_the_double_helper,requirement,rp-generation,A decimal number has one form in JSON and TypeScript,,medium,marker
 tests/unit/api/test_documents.py::test_a_string_slot_of_another_class_with_a_double_name_stays_a_string_in_json_ld,requirement,rp-generation,A decimal number has one form in JSON and TypeScript,,high,marker
 tests/unit/api/test_documents.py::test_a_tagged_label_is_plain_in_json_and_tagged_in_json_ld,requirement,rp-service-api,"Plain JSON by default, RDF serialisations on request",,high,marker
@@ -4015,6 +4016,7 @@ tests/unit/api/test_mcp_calls.py::test_a_tool_that_is_off_is_a_protocol_error_th
 tests/unit/api/test_mcp_calls.py::test_an_agent_the_policy_does_not_name_lists_nothing_and_still_describes,requirement,rp-mcp-surface,Every MCP call is checked as REST checks it,,high,marker
 tests/unit/api/test_mcp_calls.py::test_an_agent_the_policy_does_not_name_may_not_look_up,requirement,rp-mcp-surface,Every MCP call is checked as REST checks it,,high,marker
 tests/unit/api/test_mcp_calls.py::test_an_unexpected_failure_is_a_protocol_error_logged_once,requirement,rp-mcp-surface,A refused MCP call carries REST's problem,,medium,marker
+tests/unit/api/test_mcp_calls.py::test_an_unexpected_failure_over_stored_data_is_logged_without_the_value,requirement,rp-observability,Log records carry a constant message and conventional attributes,,high,marker
 tests/unit/api/test_mcp_calls.py::test_describing_an_unknown_class_is_a_bad_query_tool_error,requirement,rp-mcp-surface,Every MCP call is checked as REST checks it,,high,marker
 tests/unit/api/test_mcp_calls.py::test_the_agent_ceiling_cuts_the_actions_listed_and_rest_keeps_its_own,requirement,rp-mcp-surface,Every MCP call is checked as REST checks it,,high,marker
 tests/unit/api/test_mcp_calls.py::test_the_agent_the_token_names_brings_its_own_ceiling,requirement,rp-mcp-surface,A refused MCP call carries REST's problem,,medium,marker
@@ -4084,6 +4086,7 @@ tests/unit/api/test_mcp_writes.py::test_a_stored_move_whose_read_fails_is_a_tool
 tests/unit/api/test_mcp_writes.py::test_an_editor_creates_a_book_under_its_tenant,requirement,rp-mcp-surface,Every MCP call is checked as REST checks it,,medium,marker
 tests/unit/api/test_mcp_writes.py::test_an_editor_replaces_a_book_through_an_agent_that_may_modify,requirement,rp-mcp-surface,Every MCP call is checked as REST checks it,,medium,marker
 tests/unit/api/test_mcp_writes.py::test_no_write_tool_is_listed_or_served_unless_writes_are_on,scenario,rp-mcp-surface,Read-only unless the service allows more,the default,high,marker
+tests/unit/api/test_mcp_writes.py::test_the_failed_read_after_a_move_is_logged_without_a_stored_value,requirement,rp-observability,Log records carry a constant message and conventional attributes,,high,marker
 tests/unit/api/test_mcp_writes.py::test_the_write_tools_are_listed_when_writes_are_on,requirement,rp-mcp-surface,Every MCP call is checked as REST checks it,,medium,marker
 tests/unit/api/test_member_page.py::test_a_member_page_pages_by_offset_and_is_not_a_cursor_page,requirement,rp-service-api,The router serves a collection's members,,medium,marker
 tests/unit/api/test_member_page.py::test_a_member_page_with_a_hidden_count_is_valid,requirement,rp-service-api,The router serves a collection's members,,medium,marker
@@ -4505,6 +4508,7 @@ tests/unit/api/test_router_hardening.py::test_a_declared_length_over_the_bound_i
 tests/unit/api/test_router_hardening.py::test_a_method_the_route_lacks_is_a_405_problem_with_the_allowed_methods,capability,rp-service-api,,,medium,marker
 tests/unit/api/test_router_hardening.py::test_a_model_body_over_the_bound_is_a_413_too,capability,rp-service-api,,,medium,marker
 tests/unit/api/test_router_hardening.py::test_a_query_the_store_refuses_is_a_500_without_detail,capability,rp-service-api,,,medium,marker
+tests/unit/api/test_router_hardening.py::test_a_read_of_invalid_stored_data_is_a_problem_logged_once_without_the_value,requirement,rp-observability,Log records carry a constant message and conventional attributes,,high,marker
 tests/unit/api/test_router_hardening.py::test_a_record_the_service_cannot_decode_is_a_500_without_detail,capability,rp-service-api,,,medium,marker
 tests/unit/api/test_router_hardening.py::test_a_sparql_error_from_a_template_is_a_500_without_detail,capability,rp-service-api,,,medium,marker
 tests/unit/api/test_router_hardening.py::test_a_stored_file_key_is_in_no_representation_and_no_listing,capability,rp-service-api,,,medium,marker
@@ -5660,6 +5664,8 @@ tests/unit/events/test_relay.py::test_a_hub_is_offered_each_published_tenant_act
 tests/unit/events/test_relay.py::test_a_long_chain_in_reverse_is_ordered_without_recursion,requirement,rp-events,"Events reach the bus at least once, in order per aggregate",,high,marker
 tests/unit/events/test_relay.py::test_a_paused_block_that_raises_releases_the_relay,scenario,rp-events,The relay can be held still,a block that raises releases the relay,high,marker
 tests/unit/events/test_relay.py::test_a_round_started_without_pausing_finishes_within_the_yields,scenario,rp-events,The relay can be held still,commits stay pending while the relay is held,high,marker
+tests/unit/events/test_relay.py::test_a_round_that_stored_data_fails_is_logged_without_the_value,requirement,rp-observability,Log records carry a constant message and conventional attributes,,high,marker
+tests/unit/events/test_relay.py::test_an_activity_the_mapper_refuses_is_logged_without_its_stored_value,requirement,rp-observability,Log records carry a constant message and conventional attributes,,high,marker
 tests/unit/events/test_relay.py::test_an_application_activity_is_published_under_the_application_and_never_offered,requirement,rp-events,"Events reach the bus at least once, in order per aggregate",,high,marker
 tests/unit/events/test_relay.py::test_d18_a_publish_that_hangs_times_out_and_stops_that_database_only,requirement,rp-events,"Events reach the bus at least once, in order per aggregate",,high,marker
 tests/unit/events/test_relay.py::test_rounds_never_overlap,requirement,rp-events,"Events reach the bus at least once, in order per aggregate",,high,marker

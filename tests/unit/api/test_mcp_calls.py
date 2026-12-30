@@ -119,6 +119,25 @@ async def test_an_unexpected_failure_is_a_protocol_error_logged_once(
         assert trace[0] is RuntimeError
 
 
+@pytest.mark.spec(
+    "rp-observability", "Log records carry a constant message and conventional attributes"
+)
+async def test_an_unexpected_failure_over_stored_data_is_logged_without_the_value(
+    caplog: pytest.LogCaptureFixture,
+) -> None:
+    error = RuntimeError("a read failed")
+    error.__cause__ = StoredDataInvalid("the slot holds stored-tenant-text")
+    async with mcp_scene(CEILINGS) as scene:
+        # injected: stored data the toolkit refuses is a mapped error, which never comes here
+        scene.service.store.on("query", cast(PersistenceError, error), times=50)
+        with caplog.at_level(logging.DEBUG), pytest.raises(ExceptionGroup):
+            await call_tool(scene, "read_aggregate", arguments(scene).model_dump())
+    [record] = [r for r in caplog.records if r.name == ERROR_LOGGER]
+    logged = caplog.text + "".join(str(vars(r)) for r in caplog.records)
+    assert "stored-tenant-text" not in logged, "no message, attribute or traceback quotes it"
+    assert vars(record)["error.type"] == "builtins.RuntimeError", "the error's type"
+
+
 async def test_a_tool_that_is_off_is_a_protocol_error_through_the_client() -> None:
     """DD-5 F1-3: ``delete_aggregate`` with deletes off is the unknown-tool SHALL, -32602."""
     async with mcp_scene(CEILINGS) as scene:

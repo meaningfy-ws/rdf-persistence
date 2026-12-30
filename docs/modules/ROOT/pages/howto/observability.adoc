@@ -1,7 +1,7 @@
 = See what the toolkit is doing
 :description: How an application turns on traces and structured logs for rdf-persistence: install the OpenTelemetry SDK and an exporter, enable FastAPI, httpx and Redis telemetry and the logging bridge, sample, and what never reaches telemetry.
 :page-quadrant: how-to
-:page-checked: 2026-12-29
+:page-checked: 2026-12-30
 
 _How do I see requests, store calls and background work in my tracing backend? How do I find a
 tenant's log records?_
@@ -257,9 +257,11 @@ out of them:
 * *No tenant values in validation errors.* A pydantic `ValidationError` quotes its input, so
   where one comes from tenant data (an incoming event, a stored activity that cannot be decoded)
   the record carries `error.type` and `rp.error.detail`, which names the fields at fault and never
-  a value, and no `exc_info`. The record of a 500 answer (`internal error answered`) follows the
-  same rule: where the error, or one it came from, is of a type whose text can quote a stored value
-  (a `ValidationError`, a `StoredDataInvalid`), it drops the traceback.
+  a value, and no `exc_info`. The record of a 500 answer (`internal error answered`), of an
+  unexpected failure in an MCP call, of a failed relay round and of a pending activity that cannot
+  be decoded follow the same rule: where the error, or one it came from, is of a type whose text can
+  quote a stored value (a `ValidationError`, a `StoredDataInvalid`), they carry `error.type` and
+  drop the traceback.
 * *No tenant data in a span.* Span names are fixed and attributes are identifiers (a tenant id,
   an activity id, a database name), never the data.
 * *No exception text in a span.* A span that an exception leaves is marked `ERROR` with no
@@ -273,7 +275,9 @@ observer or round) and so as `exception.message` and `exception.stacktrace`. Thi
 includes the text of an exception your own validator raises on a tenant write
 (xref:howto/access.adoc#validators[Enforce your own rules on tenant writes]). Write those messages
 without values, or filter `exception.*` in your collector. FastAPI's own `logs` option (step 2) is
-outside the toolkit the same way.
+outside the toolkit the same way. So is the RDF library's logger `rdflib.term`, whose warnings can
+quote a value: set `logging.getLogger("rdflib.term").setLevel(logging.ERROR)` where you set up
+logging.
 
 [#verify]
 == 8. Check that it works
