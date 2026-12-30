@@ -60,8 +60,8 @@ def data() -> Dataset:
     return database
 
 
-def migrated(database: Dataset) -> Dataset:
-    request = migration_request(migration(MOVE), STAMPS)
+def migrated(database: Dataset, registry: URIRef | None = REGISTRY) -> Dataset:
+    request = migration_request(migration(MOVE), STAMPS, registry=registry)
     database.update(prepare_update(request, dict(database.namespaces())))
     return database
 
@@ -89,8 +89,11 @@ def test_a_matched_statement_moves_to_the_sibling(data: Dataset) -> None:
     [AGGREGATE, LOADED, REGISTRY, STAMPS],
     ids=["registered", "loaded", "registry", "stamps"],
 )
-def test_a_step_with_a_sibling_matches_nothing_in(data: Dataset, graph: URIRef) -> None:
-    after = migrated(data)
+@pytest.mark.parametrize("registry", [REGISTRY, None], ids=["registry given", "none given"])
+def test_a_step_with_a_sibling_matches_nothing_in(
+    data: Dataset, graph: URIRef, registry: URIRef | None
+) -> None:
+    after = migrated(data, registry)
     assert held_in(graph) in after.graph(graph), "the statement is where it was"
     assert set(after.graph(URIRef(f"{graph}/comments"))) == set(), "and nothing is beside the graph"
 

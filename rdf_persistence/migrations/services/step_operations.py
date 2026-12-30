@@ -31,10 +31,14 @@ _OWN_PREDICATES = (v.VERSION, v.REGISTRY_KIND, v.DATA_SCHEMA_VERSION)
 # The one place a user's text meets the template: a pattern that checked_group has accepted.
 _STEP = (
     "$delete $insert WHERE { GRAPH $stamps { $schema_id $p_stamp $from_version } "
-    "GRAPH ?rp_graph { $where } FILTER (?rp_graph != $stamps) ${sibling}"
-    "MINUS { GRAPH ?rp_registry { ?rp_graph $p_kind $left_out } } "  # not FILTER NOT EXISTS: rdflib walks every graph per row (PD-26)
-    "FILTER NOT EXISTS { GRAPH ?rp_graph { ?rp_entry $p_kind ?rp_kind } } }"  # a registry graph (PD-21)
+    "GRAPH ?rp_graph { $where } FILTER (?rp_graph != $stamps) ${sibling}$left_out }"
 )
+_LISTED_ANYWHERE = (
+    "MINUS { GRAPH ?rp_registry { ?rp_graph $p_kind $kind } } "  # not FILTER NOT EXISTS: rdflib walks every graph per row (PD-26)
+    "FILTER NOT EXISTS { GRAPH ?rp_graph { ?rp_entry $p_kind ?rp_kind } }"  # a registry graph (PD-21)
+)
+# Only the registry says what is listed: a loaded file can state rp:kind too (comment-activity-graph D-48).
+_LISTED = "MINUS { GRAPH $registry { ?rp_graph $p_kind $kind } } FILTER (?rp_graph != $registry)"
 # The graph a step inserts into when it names a sibling; it never matches in one (comment-activity-graph D-6).
 _SIBLING = (
     "BIND (IRI(CONCAT(STR(?rp_graph), $suffix)) AS ?rp_sibling) "
@@ -58,21 +62,25 @@ _STAMP_MOVE = (
 )
 
 
-def operations(migration: Migration, stamps: URIRef, *, grants: bool = False) -> list[SparqlTerm]:
+def operations(
+    migration: Migration, stamps: URIRef, *, grants: bool = False, registry: URIRef | None = None
+) -> list[SparqlTerm]:
     """The operations of the request, one each: the steps, the grant operations if any, the rotation if
-    any, the stamp move."""
+    any, the stamp move. ``registry`` is as in ``migration_request``."""
     guard = template_terms.stamp_guard_terms(
         stamps, schema_id=URIRef(migration.schema_id), from_version=migration.from_version
     )
     changes = [*(migration.steps or []), *(grant_steps(migration.grant_roles) if grants else [])]
-    found = [_step_operation(step, guard) for step in changes]
+    found = [_step_operation(step, guard, registry) for step in changes]
     if changes:
         found.append(fragment_terms(_ROTATION, guard, p_version=term(v.VERSION)))
     found.append(fragment_terms(_STAMP_MOVE, guard, to=term(Literal(migration.to_version))))
     return found
 
 
-def _step_operation(step: MigrationStep, guard: StampGuardTerms) -> SparqlTerm:
+def _step_operation(
+    step: MigrationStep, guard: StampGuardTerms, registry: URIRef | None
+) -> SparqlTerm:
     where, delete, insert = _checked_patterns(step)
     suffix = step.insert_into_sibling
     return fragment_terms(
@@ -82,9 +90,18 @@ def _step_operation(step: MigrationStep, guard: StampGuardTerms) -> SparqlTerm:
         insert=_clause("INSERT", insert, _BESIDE if suffix else _MATCHED),
         where=where,
         sibling=fragment(_SIBLING, suffix=term(Literal(suffix))) if suffix else SparqlTerm(""),
-        p_kind=term(v.REGISTRY_KIND),
-        left_out=_ANY_KIND if suffix else term(v.REGISTRY_KIND_IRIS[RegistryKind.LOADED_GRAPH]),
+        left_out=_left_out(bool(suffix), registry),
     )
+
+
+def _left_out(sibling: bool, registry: URIRef | None) -> SparqlTerm:
+    """The graphs a step never matches in: those the registry lists (of a step with no sibling, the
+    loaded ones), and the registry itself."""
+    p_kind = term(v.REGISTRY_KIND)
+    if sibling and registry is not None:
+        return fragment(_LISTED, registry=term(registry), p_kind=p_kind, kind=_ANY_KIND)
+    kind = _ANY_KIND if sibling else term(v.REGISTRY_KIND_IRIS[RegistryKind.LOADED_GRAPH])
+    return fragment(_LISTED_ANYWHERE, p_kind=p_kind, kind=kind)
 
 
 def _clause(verb: str, pattern: SparqlTerm, graph: SparqlTerm) -> SparqlTerm:

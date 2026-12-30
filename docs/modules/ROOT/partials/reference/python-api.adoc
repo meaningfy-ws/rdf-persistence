@@ -3287,6 +3287,8 @@ set_aside(tenants: Iterable[str]) -> None
 stamps_graph  (property)
 # The name of the database of ``tenant``.
 database_of(tenant: str) -> str
+# The graph that lists the graphs of the database of ``tenant``, or of ``application``.
+registry_of(tenant: str) -> URIRef
 # Every wired store by name, the ``default`` one first.
 stores() -> dict[str, Store]
 # The name of the store that holds the database of ``tenant``: from the cache, else from its record.

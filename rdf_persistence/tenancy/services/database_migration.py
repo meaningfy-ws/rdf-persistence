@@ -43,8 +43,12 @@ class DatabaseMigration:
         stamps_graph: URIRef,
         *,
         grants: bool = False,
+        registry: URIRef | None = None,
     ) -> list[Migration]:
-        """The migrations applied to bring ``database`` to the last version of ``chain``, in order."""
+        """The migrations applied to bring ``database`` to the last version of ``chain``, in order.
+
+        ``registry`` is as in ``migration_request``.
+        """
         applied: list[Migration] = []
         version = await self._stamp_of(store, database, schema_id, chain, stamps_graph)
         while True:
@@ -61,7 +65,14 @@ class DatabaseMigration:
                 return applied
             # Each round ends at a later version of the finite chain or fails, so the loop ends (PD-23).
             version = await self._apply(
-                store, database, schema_id, pending[0], chain, stamps_graph, grants=grants
+                store,
+                database,
+                schema_id,
+                pending[0],
+                chain,
+                stamps_graph,
+                grants=grants,
+                registry=registry,
             )
             applied.append(pending[0])
 
@@ -103,6 +114,7 @@ class DatabaseMigration:
         stamps_graph: URIRef,
         *,
         grants: bool = False,
+        registry: URIRef | None = None,
     ) -> str:
         """Send the request of ``migration`` and answer the stamp read back: ``to`` or a later version (PD-7, PD-23)."""
         context = LogContext(
@@ -114,7 +126,8 @@ class DatabaseMigration:
         with traced("rp.migration.apply", context):
             try:
                 await store.update(
-                    database, migration_request(migration, stamps_graph, grants=grants)
+                    database,
+                    migration_request(migration, stamps_graph, grants=grants, registry=registry),
                 )
             except PersistenceError as error:
                 raise _failed(database, schema_id, migration, error) from error

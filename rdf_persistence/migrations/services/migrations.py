@@ -221,7 +221,9 @@ def _validated(path: Path, data: dict[Any, Any]) -> Migration:
         raise InvalidMigration(f"{path}: {problems_of(error)}") from error
 
 
-def migration_request(migration: Migration, stamps: URIRef, *, grants: bool = False) -> str:
+def migration_request(
+    migration: Migration, stamps: URIRef, *, grants: bool = False, registry: URIRef | None = None
+) -> str:
     """The one update request that moves a database from ``from_version`` to ``to_version`` (PD-7).
 
     Every step as PD-5 states it, then, when ``grants`` is true and the file has ``grant_roles``, the
@@ -230,10 +232,14 @@ def migration_request(migration: Migration, stamps: URIRef, *, grants: bool = Fa
     each operation matches only the ``from_version`` stamp. A pattern goes in only as ``checked_group``
     answers it. ``grants`` is true for the system database alone: the grants live there.
 
+    ``registry`` is the registry graph of the database; a step with ``insert_into_sibling`` reads in it,
+    and in no other graph, which graphs are listed. None means that the database has no registry graph
+    (the system database); whoever migrates a tenant's or the application's database passes it.
+
     Raises:
         SparqlError: The schema id is not an IRI that SPARQL can carry, or a pattern fails its check.
     """
-    return ";\n".join(operations(migration, stamps, grants=grants))
+    return ";\n".join(operations(migration, stamps, grants=grants, registry=registry))
 
 
 def _request_problem(migration: Migration) -> str | None:
