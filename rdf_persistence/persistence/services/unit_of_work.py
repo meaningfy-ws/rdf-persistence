@@ -135,20 +135,23 @@ class UnitOfWork:
         **not atomic overall**: a failure leaves the earlier batches stored. The batch that fails
         raises its own exception, same type and fields, its message extended with how many batches
         were committed; the unit of work keeps the rest, so ``commit(batches=True)`` again (or a new
-        unit of work given the same roots) carries on, unless a replace or a remove of the
-        failed batch is stored.
+        unit of work given the same roots) carries on, unless a change of the failed batch
+        is stored and is refused as below.
 
         After a ``StoreUnavailable``, ``CommitUnconfirmed`` included, the changes may be stored. If
-        they are, committing again is refused against the caller's own write: ``Conflict`` for a
-        replace (without ``batches``, for an add too), ``NotFound`` for a remove. Read the roots
-        before committing again.
+        they are, committing again is refused against the caller's own write: ``NotFound`` for a
+        remove, ``Conflict`` for a replace or an add. With ``batches`` an add stored exactly as the
+        object says is skipped instead. With ``served`` the command is spent once its request is
+        sent, so ``RuntimeError`` takes the place of that ``Conflict``. Read the roots in a new unit
+        of work first, and ``discard`` here those whose change is stored.
 
         A re-run converges for **adds** only: before a batch, a root to add whose stored graph already
-        equals what this commit would write is taken as committed and left out. Equal means the same
-        triples, with the stored skolem IRIs read as blank nodes, so it holds when the parts get the
-        same IRIs on the re-run: anonymous parts, or IRIs derived from the source. A part made with
-        ``new_part`` has a random IRI, so such a root conflicts on the re-run (safe: nothing is
-        duplicated). Replaces and removes are not idempotent; read the roots again.
+        equals the object is taken as committed and left out. Equal means the same triples, with the
+        stored skolem IRIs read as blank nodes, so it holds when the parts get the same IRIs on the
+        re-run: anonymous parts, or IRIs derived from the source. A part made with ``new_part`` has a
+        random IRI, and a root under a workflow added without its state is stored with the initial
+        one, so such a root conflicts on the re-run (safe: nothing is duplicated).
+        Replaces and removes are not idempotent; read the roots again.
 
         A mapper given ``expand_iri`` first replaces each added root by its ``expanded`` copy (compact
         IRIs in IRI slots become full IRIs), so an edit made after ``add`` is kept, every check sees
