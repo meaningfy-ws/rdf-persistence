@@ -30,7 +30,7 @@ from rdf_persistence.core.domain.exceptions import (
     StoreUnavailable,
 )
 from rdf_persistence.core.domain.generated.rp_core import Principal
-from rdf_persistence.iris.domain.layout import system_database_name
+from rdf_persistence.iris.domain.layout import comment_activities, system_database_name
 from rdf_persistence.iris.services.generated.rp_iris_services import (
     IdKind,
     IdSpec,
@@ -331,6 +331,22 @@ async def test_delete_drops_the_database_the_bucket_and_the_record(tenancy, stor
     assert await tenancy.records.tenants() == [], "record"
     with pytest.raises(NotFound):
         await tenancy.records.get(summary.id)
+
+
+@pytest.mark.spec(
+    "rp-tenancy",
+    "A tenant's dump, restore and move carry its comment activity graph",
+    "a tenant is deleted",
+)
+async def test_delete_drops_the_comment_activity_graph_with_the_database(tenancy, store):
+    summary = await tenancy.create("Ghent", library_slots(), CREATOR)
+    record, version = await tenancy.records.get(summary.id)
+    graph = comment_activities(IRIS.provenance(summary.id))
+    await store.update(
+        record.database_name, f"INSERT DATA {{ GRAPH <{graph}> {{ <urn:a> a <urn:b> }} }}"
+    )
+    await tenancy.delete(summary.id, version)
+    assert await tenant_databases(store) == [], "no graph survives a dropped database"
 
 
 @pytest.mark.spec("rp-service-api", "A consumer refuses the delete of a root")

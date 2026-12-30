@@ -248,11 +248,12 @@ async def test_no_caller_is_offered_the_comment_activity_graph(world: World, who
 
 
 @pytest.mark.spec("rp-sparql-surface", NO_ACTIVITY, "the graph named with FROM")
-async def test_from_the_comment_activity_graph_is_refused(world: World) -> None:
+@pytest.mark.parametrize("who", CALLERS)
+async def test_from_the_comment_activity_graph_is_refused(world: World, who: str) -> None:
     graph = await seeded_comment_activities(world)
     text = f"SELECT ?s FROM <{graph}> WHERE {{ ?s a ?o }}"
     with pytest.raises(QueryRefused, match="the service names the dataset"):
-        await world.sparql.answer(world.access, everything(world), text, None)
+        await world.sparql.answer(world.access, visibility_of(world, who), text, None)
 
 
 @dataclass

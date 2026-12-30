@@ -17,12 +17,6 @@ from tests.fixtures.library.domain.generated import library
 from tests.tenancy_world import BOOK_TYPE, HOUR
 from tests.toy import WRITTEN_BY
 
-pytestmark = pytest.mark.spec(
-    "rp-iri-policy",
-    "The comment activity graph is named from the provenance graph",
-    "the default policy",
-)
-
 SERVED = [getattr(library, root.name) for root in served_roots(VIEW, DatabaseKind.TENANT)]
 BOOK_CLASS = URIRef(VIEW.get_uri(VIEW.get_class("Book"), expand=True))
 
@@ -44,6 +38,16 @@ async def seen(world: SimpleNamespace) -> tuple[list, list, list]:
     return listed, referrers, (await world.sweep()).loaded_graphs
 
 
+@pytest.mark.spec(
+    "rp-iri-policy",
+    "The comment activity graph is named from the provenance graph",
+    "the default policy",
+)
+@pytest.mark.spec(
+    "rp-messages",
+    "The record of a commit is kept across the provenance graph and the comment activity graph",
+    "the comment activity graph is kept",
+)
 async def test_statements_in_the_comment_activity_graph_change_no_listing_referrer_or_orphan(
     stamped: SimpleNamespace,
 ) -> None:
