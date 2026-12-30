@@ -16,3 +16,7 @@
 2026-12-30 · refresh · the PLAN read again at `develop` 8d6b51b0a and the fault reproduced there; no decision, scope or interface touched; the five fixes are merged (pull requests 1375, 1379, 1380, 1381, 1382) and the merge of pull request 1337 releases the stage · `tasks.md`, `handover.md`
 
 ## Delivery decisions
+
+2026-12-30 · D-6 · `test_a_store_failure_during_the_confirming_ask_propagates_though_the_commit_applied` is removed from `tests/unit/persistence/test_session_transaction.py` · it asserted the fault this change corrects; cases a) and b) of `tests/unit/persistence/test_commit_unconfirmed.py` take its place (`tasks.md` 1.2, step 0) · undo: restore it from `develop`
+2026-12-30 · D-7 · the second scenario of `tests/feature/test_confirm_stored_write.py` wakes the relay itself, where the PLAN only waits · an unconfirmed commit wakes nobody and the relay's default interval (5 s) equals the test's time limit; relaying by the interval alone is not exercised · undo: give the test's service a shorter interval
+2026-12-30 · D-8 · no `impact` run at stage start; `detect_changes` runs after the last code edit · the PLAN's callers were read again by text at `develop` 8d6b51b0a · undo: run `impact` on `CommitRequest.send` and `_confirmed`

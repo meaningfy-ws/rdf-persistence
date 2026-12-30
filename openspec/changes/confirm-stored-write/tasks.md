@@ -32,7 +32,7 @@ under `/home/lps/.cache/agent-tmp`; a full gate starts only with at least 8 GB o
 
 ## 1. A commit reads its confirmation twice and names what it cannot read
 
-- [ ] 1.1 Name the outcome: the error class, its export and its row · D-2 · DEC-2 · small 6
+- [x] 1.1 Name the outcome: the error class, its export and its row · D-2 · DEC-2 · small 6
   Files: `rdf_persistence/core/domain/exceptions.py`, `rdf_persistence/__init__.py`,
   `tests/unit/api/test_problems.py`, `tests/unit/package/test_public_surface.py`; generated:
   the manifests (`make generate`), `tests/fixtures/public-surface.json` (`make refresh-surface`),
@@ -56,7 +56,7 @@ under `/home/lps/.cache/agent-tmp`; a full gate starts only with at least 8 GB o
   `from rdf_persistence import CommitUnconfirmed` works.
   Impact: a new symbol, no caller. `StoreUnavailable` is not edited.
 
-- [ ] 1.2 Read the confirmation twice in `send` · D-1 · D-3 · D-4 · DEC-1 · DEC-3 · DEC-4 · INV-1 · INV-2 · small 25 · after 1.1
+- [x] 1.2 Read the confirmation twice in `send` · D-1 · D-3 · D-4 · DEC-1 · DEC-3 · DEC-4 · INV-1 · INV-2 · small 25 · after 1.1
   Files: `P/commit_request.py`, `tests/unit/persistence/test_commit_unconfirmed.py` (new),
   `tests/unit/persistence/test_session_transaction.py` (one test removed)
   Steps:
@@ -119,7 +119,7 @@ under `/home/lps/.cache/agent-tmp`; a full gate starts only with at least 8 GB o
   by text at `develop` 8d6b51b0a: the same one caller of each, at the same line, and
   `P/commit_request.py` is unchanged.
 
-- [ ] 1.3 Prove both answers over the HTTP API · D-2 · DEC-2 · small 0 · after 1.2
+- [x] 1.3 Prove both answers over the HTTP API · D-2 · DEC-2 · small 0 · after 1.2
   Files: `tests/feature/confirm_stored_write.feature` (new),
   `tests/feature/test_confirm_stored_write.py` (new); generated: `tests/audit/scenario-map.csv`
   (`make scenario-map`)

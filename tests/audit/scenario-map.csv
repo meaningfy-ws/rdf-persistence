@@ -160,6 +160,8 @@ tests/feature/test_comment_extension.py::test_a_toolkit_field_sent_as_an_extensi
 tests/feature/test_concurrent_reads.py::test_parallel_creates_written_as_jsonld_all_succeed,scenario,rp-service-api,Concurrent requests never fail on the JSON-LD processor,parallel JSON-LD writes all succeed,high,marker
 tests/feature/test_concurrent_reads.py::test_parallel_pages_of_a_listing_all_answer,scenario,rp-service-api,Concurrent requests never fail on the JSON-LD processor,parallel pages of a listing all answer,high,marker
 tests/feature/test_concurrent_reads.py::test_parallel_reads_of_one_book_all_answer_the_same_book,scenario,rp-service-api,Concurrent requests never fail on the JSON-LD processor,parallel reads of one book all answer,high,marker
+tests/feature/test_confirm_stored_write.py::test_the_store_fails_once_after_the_write,scenario,rp-aggregate-store,A commit that cannot be confirmed is not reported as a store fault,a fault at one moment,high,marker
+tests/feature/test_confirm_stored_write.py::test_the_store_keeps_failing_after_the_write,scenario,rp-aggregate-store,A commit that cannot be confirmed is not reported as a store fault,over the HTTP API,high,marker
 tests/feature/test_consumer_write_rules.py::test_a_holder_in_another_tenant_is_not_found,scenario,rp-service-api,A consumer rule finds the aggregates that hold a value,another tenant holds the value,high,marker
 tests/feature/test_consumer_write_rules.py::test_a_holder_the_writer_may_not_read_is_not_named,scenario,rp-service-api,A consumer rule finds the aggregates that hold a value,the writer may not read the holder,high,marker
 tests/feature/test_consumer_write_rules.py::test_a_rule_refuses_with_the_consumers_problem_and_names_the_holder,scenario,rp-service-api,A consumer rule finds the aggregates that hold a value,another aggregate holds the value,high,marker
@@ -6465,6 +6467,11 @@ tests/unit/persistence/test_commit_refusals_unit.py::test_an_add_whose_graph_now
 tests/unit/persistence/test_commit_slots.py::test_a_delete_is_refused_while_a_hidden_link_still_refers_to_the_root,requirement,rp-access,Protected slots are hidden from callers without access,,high,marker
 tests/unit/persistence/test_commit_slots.py::test_a_part_keeps_its_whole_though_the_pointer_is_hidden,requirement,rp-access,Protected slots are hidden from callers without access,,high,marker
 tests/unit/persistence/test_commit_triples.py::test_a_change_carries_the_triples_it_writes_unless_it_removes,requirement,rp-access,Protected slots are hidden from callers without access,,high,marker
+tests/unit/persistence/test_commit_unconfirmed.py::test_a_refused_commit_still_conflicts,scenario,rp-aggregate-store,A commit that cannot be confirmed is not reported as a store fault,a refused commit with a fault at one moment,high,marker
+tests/unit/persistence/test_commit_unconfirmed.py::test_an_unconfirmed_batch_counts_what_went_before,scenario,rp-aggregate-store,A commit that cannot be confirmed is not reported as a store fault,the store keeps failing,high,marker
+tests/unit/persistence/test_commit_unconfirmed.py::test_another_error_is_not_read_again,requirement,rp-aggregate-store,A commit that cannot be confirmed is not reported as a store fault,,high,marker
+tests/unit/persistence/test_commit_unconfirmed.py::test_one_failed_read_still_commits,scenario,rp-aggregate-store,A commit that cannot be confirmed is not reported as a store fault,a fault at one moment,high,marker
+tests/unit/persistence/test_commit_unconfirmed.py::test_two_failed_reads_are_named_unconfirmed,scenario,rp-aggregate-store,A commit that cannot be confirmed is not reported as a store fault,the store keeps failing,high,marker
 tests/unit/persistence/test_cursor.py::test_a_cursor_decodes_to_the_one_that_was_encoded,requirement,rp-service-api,A listing pages by cursor,,high,marker
 tests/unit/persistence/test_cursor.py::test_a_cursor_given_back_to_its_own_listing_resumes_after_its_position,requirement,rp-service-api,A listing pages by cursor,,high,marker
 tests/unit/persistence/test_cursor.py::test_a_cursor_of_another_listing_is_refused_naming_it,scenario,rp-service-api,A listing pages by cursor,a cursor from another query,high,marker
@@ -7311,7 +7318,6 @@ tests/unit/persistence/test_session_transaction.py::test_a_remove_asks_the_guard
 tests/unit/persistence/test_session_transaction.py::test_a_remove_drops_the_graph_and_entry_of_each_dependent_and_nothing_else,capability,rp-aggregate-store,,,medium,marker
 tests/unit/persistence/test_session_transaction.py::test_a_remove_without_pairs_is_the_request_it_always_was,capability,rp-aggregate-store,,,medium,marker
 tests/unit/persistence/test_session_transaction.py::test_a_removed_root_that_another_writer_removed_meanwhile_is_named_with_a_second_change,requirement,rp-aggregate-store,Several aggregates of one tenant commit atomically,,high,marker
-tests/unit/persistence/test_session_transaction.py::test_a_store_failure_during_the_confirming_ask_propagates_though_the_commit_applied,requirement,rp-aggregate-store,Several aggregates of one tenant commit atomically,,high,marker
 tests/unit/persistence/test_session_transaction.py::test_a_transaction_used_after_its_block_committed_raises_instead_of_dropping_the_change,requirement,rp-aggregate-store,Several aggregates of one tenant commit atomically,,high,marker
 tests/unit/persistence/test_session_transaction.py::test_a_transaction_used_after_its_block_raised_raises_too,requirement,rp-aggregate-store,Several aggregates of one tenant commit atomically,,high,marker
 tests/unit/persistence/test_session_transaction.py::test_many_dependents_go_in_the_one_request_of_the_remove,capability,rp-aggregate-store,,,medium,marker
