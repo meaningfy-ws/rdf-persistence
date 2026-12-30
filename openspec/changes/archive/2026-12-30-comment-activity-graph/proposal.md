@@ -135,13 +135,16 @@ and none on comments; then restores a dump taken before the upgrade and sees the
   which an earlier service refuses.
 - `rdf_persistence/migrations/` and `model/technical/migrations/`: the optional field of a step;
   `model/migrations/3__4.yaml`.
-- **BREAKING** for a reader of gated SPARQL: a query finds no comment activity, and of a commit
-  that also changed a comment it finds the record without the comment's part.
+- The rule for a reader of gated SPARQL: a query finds no comment activity, and of a commit that
+  also changed a comment it finds the record without the comment's part.
 - **BREAKING** for a custom IRI policy under which the derived name meets another graph, or whose
   provenance graph ends with `/comments`: the service refuses to start and names what meets.
 - **BREAKING** for the migration file format only by addition: one optional field of a step.
-- Docs: `howto/gated-sparql.adoc`, `reference/upgrade-notes.adoc`, `reference/migration-files.adoc`,
-  `architecture/data-flows.adoc`; `tests/feature/surface_parity.feature`.
+- `migration_request`, `migrate_database` and `migrate_dataset` take an optional `registry`, whose
+  value `Tenancy.registry_of` gives.
+- Docs: `howto/gated-sparql.adoc`, `howto/iri-policy.adoc`, `howto/event-driven.adoc`,
+  `howto/migrate.adoc`, `reference/upgrade-notes.adoc`, `reference/migration-files.adoc`,
+  `architecture/data-flows.adoc`; the changelog; `tests/feature/surface_parity.feature`.
 
 ## Capabilities
 
@@ -162,5 +165,21 @@ None.
 - An operator: upgrade and way back in `reference/upgrade-notes.adoc` (design D-8). The migration
   rotates every version token of the tenant, as every migration does.
 - A consumer of events, of the history or of the message bus: nothing changes.
-- A reader of gated SPARQL: the breaking point above.
+- A reader of gated SPARQL: the rule above.
 - Open changes: none starts after this one, and this one waits for none.
+
+## As delivered
+
+| Stage | PR | Delivered | Differs from the shape |
+|---|---|---|---|
+| 1 the name | #1390 | as shaped | two rare policies with random ids of 8 characters are refused at start though nothing meets (D-24, D-25) |
+| 2 new records | #1392 | as shaped, with DEC-2 as the owner widened it (D-35) | what a comment command says about itself, its kind and the object it was about, is kept in the comment activity graph too |
+| 3 stored records | #1394 | as shaped | eleven migration steps where the plan had nine (D-39); three Python functions take the optional `registry` (D-54) |
+| acceptance | #1395 | accepted by the owner | one of eleven criteria is partly shown (D-61, D-62) |
+| docs | #1398 | the changelog, the upgrade notes and two more pages | the independent read added the two pages (D-64) |
+
+The success measure is met on Fuseki. On Oxigraph, gated SPARQL gives a caller with nothing hidden
+no row, by a known fault of `pyoxigraph`; that step is repeated when `second-store` goes on (#1211).
+Left open: the minor findings in #1389, and the two module names in the architecture overview, which
+need a change of kind architecture (D-63). Each D-n from D-11 on is in `evidence/decisions-log.md`,
+the earlier ones in `design.md`.
