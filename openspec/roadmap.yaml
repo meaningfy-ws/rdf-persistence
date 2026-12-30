@@ -110,6 +110,9 @@ initiatives:
       - id: client-for-servers
         summary: The typed client in servers and in consumer tests.
         starts_after: []
+      - id: file-hooks
+        summary: A file's hooks fill fields from its bytes in the upload's commit and learn what a change or removal left behind (#1278, #1279); MEDIUM, two stages; planned; the owner said yes to the build on 2026-12-29; the plan was read again at develop on 2026-12-30 and its first stage starts with the merge of the plan.
+        starts_after: [confirm-stored-write, comment-activity-graph]
   - id: clean-code-next
     title: Clean code from the open issues, then performance
     group: clean-code-next

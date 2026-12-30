@@ -1,0 +1,28 @@
+# Decisions log of file-hooks
+
+## Shaping and planning
+
+2026-12-29 · shape · shaped from the brief in `inputs/seeds/brief-2026-12-29.md` and issues 1278 and 1279 · the owner's decision of 2026-12-28 to shape it; five questions went to the owner through the coordinating session
+2026-12-29 · DEC-6 · the owner: a callback runs on a deletion, only for applications that ask for it · question 1 of `inputs/qa.md`, option (a)
+2026-12-29 · DEC-5 · the owner: a callback receives the whole earlier document · question 2, option (a)
+2026-12-29 · DEC-2 · the owner: the filled fields are named in the model, on the file class · question 3, option (a)
+2026-12-29 · DEC-4 · the owner: when the fields cannot be filled the upload is refused and nothing is stored · question 4, option (a)
+2026-12-29 · No-gos · the owner: no removal callback for a file removed together with something else · question 5, option (a)
+2026-12-29 · closing round · answered · the five answers above, each the recommended option; they reached the session through the coordinating session
+2026-12-29 · C-7 · the shaping session's assumption settled by reading: a file class may not carry `rp_derived` today and has no write form · the generator's hard check and its test; so the PLAN adds two generator edits and a requirement in `rp-generation`
+2026-12-29 · D-5 · the TypeScript generator and the typed client template are not changed, though the proposal said the generated client leaves the filled slots out · the upload's document is an untyped object there; the generic form already drops read-only keys
+2026-12-29 · D-6 · a fill hook is registered for the served file class by its own name, one per class; the arguments are named `file_fills` and `after_removal` · the planner's choice; the proposal left the names to the PLAN
+2026-12-29 · D-7 · a graph class with a fill hook parses its bytes twice · the planner's choice, RISK-3; parsing once changes the persistence session's public call
+2026-12-29 · D-1 · for a removal the record's `version` is the version the aggregate was removed at · DEC-7 left it to the PLAN
+2026-12-29 · INV-1 to INV-5 · proposed by the planner, not confirmed by the owner · no invariants answer was available; `design.md`, Open Questions, Q-1, and the precondition of `tasks.md`
+2026-12-29 · D-6 · the filled slots are read as JSON names in one place, `FileHooks.filled` · the plan attack, counterexample 1
+2026-12-29 · Q-2 to Q-4 · three questions for the owner, each with a default the plan builds: the typed client gives no sign, an inherited `rp_derived` now needs a hook, a filled slot is written with the uploader's rights · the plan attack and gate run 1
+2026-12-29 · gate · run 1 8.6/10 fail; gap check 6 of 8 closed, the independent reader's score 8.9/10; fail on the unconfirmed invariants alone · `evidence/clarity-gate.md`; the owner accepts 8.7
+2026-12-29 · INV-1 to INV-5 · the owner: "Yes, all five" · second round, shown in plain words; the gate closes with pass
+2026-12-29 · RISK-2 · the owner: the typed client gives no warning, accepted, with a warning in the documentation · second round, question 2
+2026-12-29 · RISK-12 · the owner: an inherited `rp_derived` needs a hook, accepted, "the error says what to do" · second round, question 3
+2026-12-29 · row 22 · the owner: a filled field the uploader may not write refuses the upload with 403, documented and proven by one test, task 2.6 d) · second round, question 4
+2026-12-29 · build · the owner: yes, after the queued fixes and the build of `confirm-stored-write` · second round, question 5; `tasks.md` precondition, `openspec/roadmap.yaml`
+2026-12-30 · re-read · every fact of the PLAN read again at `develop` `86202132d` (0.44.0); no decision, scope or public interface changed, and the three living requirements the deltas touch are unchanged · what went first is merged: the queued fixes, `confirm-stored-write`, `comment-activity-graph`; corrected: moved lines, `NAMES`, D-9 (the size is counted without the filled slots)
+2026-12-30 · D-3, D-6 · the toolkit's own texts quote no stored or answered value: the warning of `previous-undecoded` uses `traceable`, and the errors of `fill` name the hook, the slots and the kind of fault · the rule 0.44.0 set for log records; status codes and rows unchanged
+2026-12-30 · row 23 · an unconfirmed commit calls no callback, though the change may be stored · follows from `CommitUnconfirmed` and the No-go on a delivery guarantee; stated on the how-to page
