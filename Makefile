@@ -275,7 +275,7 @@ refresh-term-models-golden: ## Rewrite the term-models query-text golden (tests/
 	@ RP_REFRESH_GOLDEN=1 uv run pytest tests/unit/migrations/test_term_models.py -k test_the_query_text_is_what_it_was_before_the_term_models -q
 
 roadmap: ## Regenerate docs/development/roadmap.html from openspec/roadmap.yaml and the change folders (skillery-roadmap; needs network the first time)
-	@ uvx --from "git+https://github.com/meaningfy-ws/skillery.git@v5.5.2#egg=skillery-roadmap" skillery-roadmap
+	@ uvx --from "git+https://github.com/meaningfy-ws/skillery.git@v5.6.0#egg=skillery-roadmap" skillery-roadmap
 
 build: generate ## Build the package distribution (generates first)
 	@ echo -e "$(BUILD_PRINT)$(ICON_PROGRESS) Building package$(END_BUILD_PRINT)"
