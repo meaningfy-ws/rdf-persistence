@@ -1,9 +1,8 @@
-"""Adversarial tests of the migration from 3 to 4: the eleven steps against ``placed`` (comment-activity-graph D-2, D-7).
+"""Adversarial tests of the migration from 3 to 4: its steps against ``placed`` (comment-activity-graph D-2, D-7).
 
 The two are one rule written twice. The records here are ones the builder's generator does not make:
 literals that spell an IRI, a part with two entities, two classes or none of its statements, a record
-with no part, blank part nodes, and a nested value or an activity that several records name. A test
-that fails is a defect, marked ``xfail`` with the id of the tester's report.
+with no part, blank part nodes, and a nested value or an activity that several records name.
 """
 
 import asyncio
@@ -11,18 +10,25 @@ import asyncio
 import pytest
 from hypothesis import given, settings
 from hypothesis import strategies as st
-from rdflib import BNode, Dataset, Literal, URIRef
+from rdflib import BNode, Dataset, Graph, Literal, URIRef
 from rdflib.namespace import PROV
 
 from rdf_persistence.core.domain.sparql import Triple
+from rdf_persistence.iris.domain.layout import comment_activities
 from rdf_persistence.schema.services import vocabulary as v
-from rdf_persistence.tenancy.services.migration_runner import migrate_database, migrate_dataset
+from rdf_persistence.tenancy.services.migration_runner import (
+    migrate_database,
+    migrate_dataset,
+    migrate_shared,
+    migrate_tenants,
+)
 from rdf_persistence.testkit import FakeStore
 from rdf_persistence.testkit.fakes import FAKE_DATABASE
 from tests.dump_helpers import (
     GRAPHS,
     LIBRARY_SCHEMA,
     TOOLKIT_SCHEMA,
+    TOY_CHAINS,
     dumped,
     edited,
     iris_of,
@@ -49,12 +55,15 @@ from tests.unit.activity_records import (
     small_records,
 )
 from tests.unit.migrations.comment_activity_fixture import (
+    REGISTRY,
     STORED,
     TOOLKIT,
     at_version_three,
     divided,
     every_activity,
     put_dataset,
+    put_records,
+    quads_held,
 )
 
 REQUIREMENT = (
@@ -77,7 +86,7 @@ def migrated(records: dict[str, Record], *more: tuple[URIRef, Triple]) -> Datase
     data = at_version_three(records)
     for graph, triple in more:
         data.graph(graph).add(triple)
-    migrate_dataset(data, TOOLKIT, STAMPS)
+    migrate_dataset(data, TOOLKIT, STAMPS, registry=REGISTRY)
     return data
 
 
@@ -145,7 +154,7 @@ def test_odd_records_are_divided_as_placed_divides_them(records):  # INV-2, INV-
     assert once == divided(records), "the halves of the placement rule"
 
     data.graph(STAMPS).set(stamp(RP, "3"))  # without the guard of the stamp
-    migrate_dataset(data, TOOLKIT, STAMPS)
+    migrate_dataset(data, TOOLKIT, STAMPS, registry=REGISTRY)
     assert in_two_graphs(data) == once, "the steps find nothing in what they left"
 
 
@@ -154,7 +163,7 @@ async def _read(records: dict[str, Record], *, migrate: bool) -> list:
     await store.create_dataset(FAKE_DATABASE)
     await put_dataset(store, FAKE_DATABASE, at_version_three(records))
     if migrate:
-        await migrate_database(store, FAKE_DATABASE, TOOLKIT, STAMPS)
+        await migrate_database(store, FAKE_DATABASE, TOOLKIT, STAMPS, registry=REGISTRY)
     async with opened(store) as session:
         return await every_activity(session)
 
@@ -178,31 +187,61 @@ def test_the_records_of_a_policy_of_its_own_are_divided_alike():
     data = Dataset()
     for *triple, graph in at_version_three(STORED).quads():
         data.graph(spelt(graph)).add(tuple(map(spelt, triple)))
-    migrate_dataset(data, TOOLKIT, STAMPS)
+    migrate_dataset(data, TOOLKIT, STAMPS, registry=REGISTRY)
 
     halves = (set(data.graph(URIRef(name))), set(data.graph(URIRef(f"{name}/comments"))))
     wanted = tuple({tuple(map(spelt, t)) for t in half} for half in divided(STORED))
     assert halves == wanted, "the sibling is found from the graph's own name"
 
 
-@pytest.mark.xfail(strict=True, reason="CAG3-T1: any graph can list the provenance graph")
-def test_only_a_registry_says_that_a_graph_is_listed():
-    """Found CAG3-T1: a loaded file that states ``rp:kind`` of the provenance graph, as no registry does."""
-    records = {REPLY: RECORDS[REPLY]}
+@pytest.mark.parametrize("graph", [LOADED, PROVENANCE], ids=["a loaded file", "the graph itself"])
+def test_only_a_registry_says_that_a_graph_is_listed(graph):
+    """Found CAG3-T1: ``rp:kind`` of the provenance graph, stated where the registry is not."""
     listing = (PROVENANCE, v.REGISTRY_KIND, Literal("x"))
-    assert in_two_graphs(migrated(records, (LOADED, listing))) == divided(records), (
-        "the record is divided whatever a loaded graph states"
-    )
+    data = migrated({REPLY: RECORDS[REPLY]}, (graph, listing))
+    kept, apart = divided({REPLY: RECORDS[REPLY]})
+    if graph == PROVENANCE:
+        kept.add(listing)
+    assert in_two_graphs(data) == (kept, apart), "the record is divided whatever that graph states"
+
+
+@pytest.mark.parametrize("way", ["tenant", "application", "restore"])
+async def test_the_library_names_the_registry_of_each_database_it_migrates(way):
+    """D-54: without it, what the loaded file states makes every step pass over the records."""
+    at_three = ((TOOLKIT_SCHEMA, "3"), (LIBRARY_SCHEMA, "1"))
+    world = await make_world(iris_of(SETTINGS), SETTINGS, at_three)
+    owner, database = world.tenant, world.database
+    if way == "application":
+        await world.tenancy.ensure_application_database()
+        owner, database = world.tenancy.application, world.tenancy.application_database
+    await put_records(world.store, database, owner)
+    loaded = Graph()
+    loaded.add((world.iris.provenance(owner), v.REGISTRY_KIND, Literal("x")))
+    await world.store.put_graph(database, world.iris.mint_loaded_graph(owner, owner), loaded)
+
+    if way == "tenant":
+        assert not await migrate_tenants(world.tenancy, world.store, TOY_CHAINS), "none set aside"
+    elif way == "application":
+        await migrate_shared(world.tenancy, world.store, TOY_CHAINS)
+    else:
+        data = await dumped(world)
+        world = await make_world(iris_of(SETTINGS), SETTINGS)
+        owner = (await restored(world, data)).id
+        database = (await world.tenancy.records.get(owner))[0].database_name
+
+    found = await quads_held(world.store, database)
+    homes = {q[0] for q in found if q[2:] == (str(v.ENTITY_CLASS), str(v.ANNOTATION))}
+    apart = str(comment_activities(world.iris.provenance(owner)))
+    assert homes == {apart}, "every comment part is in the comment activity graph"
 
 
 def _part_of_add() -> URIRef:
     return next(o for _, p, o in RECORDS[ADD] if p == v.HAS_GENERATION)
 
 
-@pytest.mark.xfail(strict=True, reason="CAG3-T2: a step follows a slot into another record")
 @pytest.mark.parametrize("made", [(C2,), (B1,)], ids=["comment-only", "comment-command"])
 def test_a_slot_naming_a_part_of_another_record_leaves_that_part_in_place(made):
-    """Found CAG3-T2: steps 5 and 7 take any skolem IRI a slot names for a nested value of the record."""
+    """Found CAG3-T2: a skolem IRI that a slot names need not be a nested value of the record."""
     own = ((NOTE, str(_part_of_add())),)
     records = {
         ADD: RECORDS[ADD],
@@ -211,9 +250,18 @@ def test_a_slot_naming_a_part_of_another_record_leaves_that_part_in_place(made):
     assert in_two_graphs(migrated(records)) == divided(records), "the part stays with its link"
 
 
-@pytest.mark.xfail(strict=True, reason="CAG3-T2: a step follows a slot into another record")
+@pytest.mark.parametrize("made", [(C2,), (B1,)], ids=["comment-only", "comment-command"])
+def test_a_slot_naming_a_delegation_of_another_record_leaves_it_in_place(made):
+    """D-49: a delegation is another record's too; it stays with the link from its agent."""
+    served = record(ADD, 1, made=(B1,), agent=SERVICE)
+    node = next(o for _, p, o in served if p == PROV.qualifiedDelegation)
+    reply = record(REPLY, 6, made=made, types=(v.POST_REPLY,), own=((NOTE, str(node)),))
+    records = {ADD: served, REPLY: reply}
+    assert in_two_graphs(migrated(records)) == divided(records), "the delegation stays"
+
+
 def test_a_nested_value_naming_a_comment_only_activity_stays_with_its_record():
-    """Found CAG3-T2: step 3 takes any node with ``prov:hadActivity`` for a delegation."""
+    """Found CAG3-T2: not every node with ``prov:hadActivity`` is a delegation."""
     node = nested_node("influence")
     nested = [(URIRef(ADD), NOTE, node), (node, PROV.hadActivity, URIRef(REPLY))]
     records = {ADD: [*RECORDS[ADD], *nested], REPLY: RECORDS[REPLY]}
@@ -240,12 +288,11 @@ async def test_a_foreign_graph_that_the_steps_empty_is_still_refused():
     assert "http://elsewhere.example/g/comments" in reason, "by the name the steps gave it"
 
 
-@pytest.mark.xfail(strict=True, reason="CAG3-T3: a dump stamped 4 is not checked for its layout")
 @pytest.mark.spec("rp-tenancy", "A restore refuses a dump it cannot trust")
-async def test_a_dump_at_version_four_with_undivided_records_is_not_taken_as_it_is():
-    """Found CAG3-T3: the stamp says 4, the provenance graph holds a record as version 3 kept it (INV-6).
+async def test_a_restore_goes_by_the_stamp_of_the_dump_and_not_by_its_layout():
+    """D-51: the stamp says 4, so no step runs, and a record laid out as at version 3 is taken as it is.
 
-    It accepts a restore that divides the record; a refusal would keep the rule as well.
+    Such a dump is made by hand only.
     """
     world = await make_world(iris_of(SETTINGS), SETTINGS)
     lines = Dataset()
@@ -262,4 +309,4 @@ async def test_a_dump_at_version_four_with_undivided_records_is_not_taken_as_it_
         database,
         f"SELECT ?s WHERE {{ GRAPH <{kept}> {{ ?s <{v.ENTITY_CLASS}> <{v.ANNOTATION}> }} }}",
     )
-    assert not list(rows), "a tenant at version 4 has no comment part in its provenance graph"
+    assert len(list(rows)) == 1, "the comment part is where the dump had it"

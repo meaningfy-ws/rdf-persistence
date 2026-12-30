@@ -5,7 +5,6 @@ filled, on every database. No earlier version of the toolkit runs here; a servic
 today's code with a chain that ends at 3.
 """
 
-from pathlib import Path
 from types import SimpleNamespace
 
 import pytest
@@ -33,21 +32,14 @@ from tests.unit.migrations.comment_activity_fixture import (
     quads_held,
     quads_of,
     renamed,
+    shipped,
 )
 
 REQUIREMENT = (
     "rp-schema-migrations",
     "The toolkit's migration to version 4 moves stored comment activities",
 )
-EXAMPLES = Path(__file__).parents[3] / "docs/modules/ROOT/examples"
 THREE = ((TOOLKIT_SCHEMA, "3"), (LIBRARY_SCHEMA, "1"))
-
-
-def shipped(name: str, placeholder: str, value: str) -> str:
-    """The shipped update ``name`` with its one placeholder filled."""
-    text = (EXAMPLES / name).read_text("utf-8")
-    assert placeholder in text, f"{name} has the placeholder {placeholder}"
-    return text.replace(placeholder, value)
 
 
 @pytest.fixture

@@ -44,6 +44,7 @@ from tests.unit.migrations.comment_activity_fixture import (
     EXTENDED,
     NAMING,
     NESTED,
+    REGISTRY,
     STORED,
     TOOLKIT,
     at_version_three,
@@ -70,7 +71,7 @@ LINKS = (v.HAS_GENERATION, v.HAS_INVALIDATION)
 def after() -> Dataset:
     """The tenant of the fixture, migrated in memory."""
     data = at_version_three(STORED)
-    migrate_dataset(data, TOOLKIT, STAMPS)
+    migrate_dataset(data, TOOLKIT, STAMPS, registry=REGISTRY)
     return data
 
 
@@ -102,7 +103,7 @@ def test_in_memory_each_stored_record_is_divided_as_a_new_one(after):  # INV-2
 
 
 async def test_in_a_store_each_stored_record_is_divided_as_a_new_one(store):  # INV-2
-    await migrate_database(store, FAKE_DATABASE, TOOLKIT, STAMPS)
+    await migrate_database(store, FAKE_DATABASE, TOOLKIT, STAMPS, registry=REGISTRY)
     assert await quads_held(store, FAKE_DATABASE) == expected_quads(STORED), "as in memory"
 
 
@@ -110,7 +111,7 @@ async def test_in_a_store_each_stored_record_is_divided_as_a_new_one(store):  # 
 @given(small_records())
 def test_any_stored_records_are_divided_as_new_ones(records):  # INV-2
     data = at_version_three(records)
-    migrate_dataset(data, TOOLKIT, STAMPS)
+    migrate_dataset(data, TOOLKIT, STAMPS, registry=REGISTRY)
     assert quads_of(data) == expected_quads(records), "the halves of the placement rule"
 
 
@@ -223,7 +224,7 @@ def test_each_record_has_one_mark_in_its_home_graph(after):  # INV-5
 async def test_the_activities_read_are_those_read_before(store):  # INV-3
     async with opened(store) as session:
         before = await every_activity(session)
-    await migrate_database(store, FAKE_DATABASE, TOOLKIT, STAMPS)
+    await migrate_database(store, FAKE_DATABASE, TOOLKIT, STAMPS, registry=REGISTRY)
     async with opened(store) as session:
         assert await every_activity(session) == before, "the same activities"
     assert all(before[:2]), "some are pending and some relayed"
@@ -231,10 +232,11 @@ async def test_the_activities_read_are_those_read_before(store):  # INV-3
 
 @pytest.mark.spec(*REQUIREMENT, "a second run")
 async def test_a_second_run_changes_nothing(store):
-    await migrate_database(store, FAKE_DATABASE, TOOLKIT, STAMPS)
+    await migrate_database(store, FAKE_DATABASE, TOOLKIT, STAMPS, registry=REGISTRY)
     once = await quads_held(store, FAKE_DATABASE)
 
-    assert await migrate_database(store, FAKE_DATABASE, TOOLKIT, STAMPS) == [], "none is pending"
+    again = await migrate_database(store, FAKE_DATABASE, TOOLKIT, STAMPS, registry=REGISTRY)
+    assert again == [], "none is pending"
     assert await quads_held(store, FAKE_DATABASE) == once, "nothing changes"
 
 

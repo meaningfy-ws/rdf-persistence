@@ -40,7 +40,7 @@ def test_the_migration_from_three_to_four_moves_what_it_matches_to_the_sibling()
     migration = load_migration(THIRD_TO_FOURTH)
     assert (migration.from_version, migration.to_version) == ("3", "4"), "it moves 3 to 4"
     steps = migration.steps or []
-    assert len(steps) == 11, "the steps of D-7"
+    assert len(steps) == 10, "the steps of D-7"
     for step in steps:
         assert step.insert_into_sibling == "/comments", f"{step.title}: into the sibling"
         assert step.insert_pattern == step.delete_pattern, f"{step.title}: what it takes, it keeps"

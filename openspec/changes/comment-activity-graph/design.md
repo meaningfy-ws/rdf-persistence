@@ -223,7 +223,11 @@ signatures and results; only query texts and their filling change.
   `FILTER (!STRENDS(STR(?rp_graph), "<suffix>"))`, so the step never matches in a sibling it
   writes to;
 - the `MINUS` that leaves out loaded graphs leaves out every registered graph (its kind is a
-  variable), so the step matches only graphs the registry does not list.
+  variable), so the step matches only graphs the registry does not list. It reads the registry graph
+  of the database only, `MINUS { GRAPH <registry> { ?rp_graph rp:kind ?rp_listed } }`, and the
+  registry is left out by `FILTER (?rp_graph != <registry>)`: what another graph states of `rp:kind`
+  does not steer a step (D-48). The caller passes the registry's IRI (D-54); with none, for the
+  system database, which has no registry graph, any graph is read, as in a step without the slot.
 
 Without the slot the request text is the same byte for byte (golden test on `1__2.yaml` and
 `2__3.yaml`). Because: a sibling by suffix is all this change needs; reading only unregistered
@@ -232,36 +236,37 @@ deletes in `?rp_graph`. The slot is refused on a step with no `insert_pattern`.
 
 ### D-7 The migration from 3 to 4 · DEC-6
 
-`rdf_persistence/model/migrations/3__4.yaml` holds eleven steps, each with
+`rdf_persistence/model/migrations/3__4.yaml` holds ten steps, each with
 `insert_into_sibling: /comments` and the same pattern to delete and to insert. They follow D-2 as
-amended by D-33 to D-35 (D-39). *Comment-only* below is the pattern: the activity is typed
-`prov:Activity`, the stored form of `rp:Activity`, has a part, and has no part without
-`rp:entity_class oa:Annotation`. The order matters, because each step reads what the earlier ones
-left in place. Step 1 takes away the comment parts of another class, so after it a comment part is
-one of class `oa:Annotation`; those stay in place until step 11, so the comment-only test reads the
-same in steps 2 to 6:
+amended by D-33 to D-35 (D-39). *Comment-only* below is the pattern: the activity has a part of
+class `oa:Annotation`, and has no part without `rp:entity_class oa:Annotation`. The second half is a
+`MINUS` over the activities with a part of that class only, so a record with no comment is compared
+with no other (D-50); it does not ask for the type `prov:Activity`, as `placed` does not. The order
+matters, because each step reads what the earlier ones left in place. Step 1 takes away the comment
+parts of another class, so after it a comment part is one of class `oa:Annotation`; those stay in
+place until step 10, so the comment-only test reads the same in steps 2 to 5:
 
 | # | Moves | Matched by |
 |---|---|---|
 | 1 | every comment part that is not itself of class `oa:Annotation`, with its link (D-33) | `?a ?link ?part . ?part rp:entity ?c ; ?p ?o . ?a ?link2 ?other . ?other rp:entity ?c ; rp:entity_class oa:Annotation`, `?part` without that class; moved: `?a ?link ?part . ?part ?p ?o` |
-| 2 | the link from an agent to the delegation node of a comment-only record | `?agent prov:qualifiedDelegation ?node . ?node prov:hadActivity ?a`, `?a` comment-only |
-| 3 | that delegation node's statements | `?node prov:hadActivity ?a ; ?p ?o`, `?a` comment-only |
-| 4 | every statement naming a comment, of any record | `?part rp:entity ?c ; rp:entity_class oa:Annotation . ?s ?p ?c`, `?p` not `rp:entity` |
-| 5 | the nested values of a comment-only record | `?a ?p ?n . ?n ?q ?o`, `?a` comment-only, `?p` no link to a part, `?n` a skolem IRI: `CONTAINS(STR(?n), "/.well-known/genid/")` |
-| 6 | every own statement of a comment-only record: types, times, who, slots, relay mark, links | `?a ?p ?o`, `?a` comment-only |
-| 7 | the nested values of what a comment command's record says of the command (D-35) | `?a a ?t ; ?p ?n . ?n ?q ?o`, `?t` one of `rp:PostComment` and `rp:PostReply`, `?p` none of the predicates that stay, `?n` a skolem IRI as in step 5 |
-| 8 | what that record says of the command: every type but `prov:Activity`, and every other statement but those that stay | `?a a ?t ; ?p ?o`, `?t` as in step 7, `?p` none of the predicates that stay, and not `a prov:Activity` |
-| 9 | every remaining statement with the predicate `rp:replies_to` or `rp:transition_comment` | `?s ?p ?o`, `?p` one of the two |
-| 10 | every remaining link to a comment part | `?a ?link ?part . ?part rp:entity_class oa:Annotation` |
-| 11 | every comment part | `?part rp:entity_class oa:Annotation ; ?p ?o` |
+| 2 | the delegation node of a comment-only record, with the link from its agent | `?agent prov:qualifiedDelegation ?node . ?node prov:hadActivity ?a ; ?p ?o`, `?a` comment-only |
+| 3 | every statement naming a comment, of any record | `?part rp:entity ?c ; rp:entity_class oa:Annotation . ?s ?p ?c`, `?p` not `rp:entity` |
+| 4 | the nested values of a comment-only record | `?a ?p ?n . ?n ?q ?o`, `?a` comment-only, `?p` no link to a part, `?n` a skolem IRI, `CONTAINS(STR(?n), "/.well-known/genid/")`, that no link to a part and no `prov:qualifiedDelegation` names (D-49) |
+| 5 | every own statement of a comment-only record: types, times, who, slots, relay mark, links | `?a ?p ?o`, `?a` comment-only |
+| 6 | the nested values of what a comment command's record says of the command (D-35) | `?a a ?t ; ?p ?n . ?n ?q ?o`, `?t` one of `rp:PostComment` and `rp:PostReply`, `?p` none of the predicates that stay, `?n` as in step 4 |
+| 7 | what that record says of the command: every type but `prov:Activity`, and every other statement but those that stay | `?a a ?t ; ?p ?o`, `?t` as in step 6, `?p` none of the predicates that stay, and not `a prov:Activity` |
+| 8 | every remaining statement with the predicate `rp:replies_to` or `rp:transition_comment` | `?s ?p ?o`, `?p` one of the two |
+| 9 | every remaining link to a comment part | `?a ?link ?part . ?part rp:entity_class oa:Annotation` |
+| 10 | every comment part | `?part rp:entity_class oa:Annotation ; ?p ?o` |
 
 The *predicates that stay* are those of `v.SESSION_FILLED_PREDICATES`, the two links included, and
 the relay marks of `v.RELAY_PLUMBING`: a stored record carries its mark, which stays in its home
 graph (INV-5), where `placed` sees a record before it is marked.
 
-Step 4 moves a statement naming a comment whatever record it belongs to: more than D-2 asks of a
-new record, never less. Steps 5 and 7 reach one level of nesting; a value nested deeper stays
-(RISK-8). Step 7 comes before steps 8 and 9, which take away the statements it follows. A step
+Step 3 moves a statement naming a comment whatever record it belongs to: more than D-2 asks of a
+new record, never less. Steps 4 and 6 reach one level of nesting; a value nested deeper stays
+(RISK-8), and so does a part or a delegation of another record that a slot names (D-49). Step 6
+comes before steps 7 and 8, which take away the statements it follows. A step
 says "without" by `MINUS`: with `FILTER NOT EXISTS` the in-memory run of `migrate_dataset`
 selects other statements in step 1 than a store does. No `FILTER` names `?rp_graph`: inside
 `GRAPH ?rp_graph` the engines do not agree on its value there.

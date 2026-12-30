@@ -58,9 +58,10 @@ from tests.migration_helpers import (
     rename,
     the_record,
 )
-from tests.toy import ADA, BOB
+from tests.toy import ADA, BOB, SETTINGS
 from tests.toy import TENANT as ACCESS_TENANT
-from tests.unit.activity_helpers import ADA_PRINCIPAL
+from tests.unit.activity_helpers import ADA_PRINCIPAL, PROVENANCE
+from tests.unit.migrations.comment_activity_fixture import REGISTRY as RECORDED_REGISTRY
 from tests.unit.migrations.comment_activity_fixture import (
     STORED,
     at_version_three,
@@ -68,6 +69,7 @@ from tests.unit.migrations.comment_activity_fixture import (
     expected_quads,
     put_dataset,
     quads_held,
+    shipped,
 )
 
 pytestmark = pytest.mark.spec(
@@ -421,6 +423,12 @@ async def recorded(either_store: Store) -> AsyncIterator[SimpleNamespace]:
     await made.store.drop_dataset(made.database)
 
 
+async def to_four(recorded: SimpleNamespace, chain: tuple[str, Chain]) -> None:
+    await migrate_database(
+        recorded.store, recorded.database, [chain], STAMPS, registry=RECORDED_REGISTRY
+    )
+
+
 async def activities_read(recorded: SimpleNamespace) -> list:
     async with open_session(
         recorded.store,
@@ -434,7 +442,7 @@ async def activities_read(recorded: SimpleNamespace) -> list:
 @pytest.mark.spec(*TO_FOUR)
 async def test_the_toolkits_three_to_four_divides_each_record_as_a_new_one(recorded, toolkit_chain):
     before = await activities_read(recorded)
-    await migrate_database(recorded.store, recorded.database, [toolkit_chain], STAMPS)
+    await to_four(recorded, toolkit_chain)
 
     held = await quads_held(recorded.store, recorded.database)
     assert held == expected_quads(STORED), "the two graphs, and all else as it was"  # INV-2, INV-6
@@ -443,10 +451,24 @@ async def test_the_toolkits_three_to_four_divides_each_record_as_a_new_one(recor
 
 @pytest.mark.spec(*TO_FOUR, "a second run")
 async def test_a_second_run_of_three_to_four_changes_nothing(recorded, toolkit_chain):
-    await migrate_database(recorded.store, recorded.database, [toolkit_chain], STAMPS)
+    await to_four(recorded, toolkit_chain)
     once = await quads_held(recorded.store, recorded.database)
-    await migrate_database(recorded.store, recorded.database, [toolkit_chain], STAMPS)
+    await to_four(recorded, toolkit_chain)
     assert await quads_held(recorded.store, recorded.database) == once, "nothing changes"
+
+
+@pytest.mark.spec(*TO_FOUR, "the way back by update")
+async def test_the_two_shipped_updates_give_back_version_three(recorded, toolkit_chain):  # D-53
+    before = await quads_held(recorded.store, recorded.database)
+    await to_four(recorded, toolkit_chain)
+    assert await quads_held(recorded.store, recorded.database) != before, "it was at 4"
+
+    merge = shipped("merge-comment-activities.ru", "{PROVENANCE_GRAPH}", str(PROVENANCE))
+    await recorded.store.update(recorded.database, merge)
+    stamp = shipped("stamp-toolkit-3.ru", "{BASE}", SETTINGS.base)
+    await recorded.store.update(recorded.database, stamp)
+
+    assert await quads_held(recorded.store, recorded.database) == before, "each statement is back"
 
 
 # -- grant-roles T2, T3b on Fuseki: a migration renames or drops the roles of the stored grants -------------

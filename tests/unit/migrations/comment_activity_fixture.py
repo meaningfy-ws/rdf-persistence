@@ -6,6 +6,7 @@ record, from the same statements the tenant holds.
 """
 
 from datetime import UTC, datetime, timedelta
+from pathlib import Path
 
 from rdflib import Dataset, Graph, Literal, URIRef
 from rdflib.namespace import PROV
@@ -39,6 +40,7 @@ from tests.unit.activity_records import (
 
 TOOLKIT = [chain_of(metamodel(), TOOLKIT_MIGRATIONS)]
 REGISTRY = DEFAULT_IRIS.registry(TENANT)
+EXAMPLES = Path(__file__).parents[3] / "docs/modules/ROOT/examples"
 COPY = URIRef(f"{TENANT}/copies/1")  # a registered aggregate
 B2, X1, X2 = (f"https://example.org/x/{n}" for n in range(3))
 CHANGED, NESTED, SERVED, STORELESS, PARTLESS, EXTENDED, CLASSLESS, NAMING = (
@@ -47,6 +49,13 @@ CHANGED, NESTED, SERVED, STORELESS, PARTLESS, EXTENDED, CLASSLESS, NAMING = (
 DEEP = (nested_node("deep"), NOTE, Literal("two levels deep"))  # the migration does not reach it
 _BOOK, _COMMENT = str(BOOK), str(v.ANNOTATION)
 _OWN_COMMAND = URIRef("https://example.org/ns/PostReview")
+
+
+def shipped(name: str, placeholder: str, value: str) -> str:
+    """The shipped update ``name`` of the way back, with its one placeholder filled."""
+    text = (EXAMPLES / name).read_text("utf-8")
+    assert placeholder in text, f"{name} has the placeholder {placeholder}"
+    return text.replace(placeholder, value)
 
 
 def _nested(iri: str, *more: Triple, **fields) -> Record:
