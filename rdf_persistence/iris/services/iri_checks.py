@@ -6,10 +6,12 @@ from rdflib import URIRef
 
 from rdf_persistence.core.domain.exceptions import InvalidIri
 from rdf_persistence.iris.domain.layout import (
+    COMMENT_ACTIVITIES_SUFFIX,
     ID_GLUED_AFTER,
     ID_GLUED_BEFORE,
     LOADED_GRAPH_TYPE,
     _segment,
+    comment_activities,
     toolkit_principal_iri,
 )
 from rdf_persistence.iris.services.generated.rp_iris_services import IdKind
@@ -54,10 +56,11 @@ def _require_application_iri(templates: IriTemplates) -> None:
 
 
 def _require_distinct_graphs(templates: IriTemplates, minter: IriMinter, reader: IriReader) -> None:
-    """Refuse templates under which the access, meta, registry or provenance IRI of a tenant or of the application is another, its owner's, or an aggregate's (PD-14d).
+    """Refuse templates under which the access, meta, registry, provenance or comment activity IRI of a tenant or of the application is another, its owner's, or an aggregate's (PD-14d).
 
     Raises:
-        InvalidIri: two of the IRIs coincide, or one reads as an aggregate or a loaded graph.
+        InvalidIri: two of the IRIs coincide, one reads as an aggregate or a loaded graph, or the
+            provenance IRI ends with the comment activity graph's suffix.
     """
     tenant = _probe_tenant(templates, minter)
     if tenant is not None:  # else no id can be drawn: minting a tenant fails on its own, loudly
@@ -68,23 +71,29 @@ def _require_distinct_graphs(templates: IriTemplates, minter: IriMinter, reader:
 def _require_distinct_graphs_of(
     templates: IriTemplates, minter: IriMinter, reader: IriReader, tenant: URIRef
 ) -> None:
+    provenance = str(minter.provenance(tenant))
+    # the suffix marks the comment activity graph: no other graph of a tenant may end with it
+    if provenance.endswith(COMMENT_ACTIVITIES_SUFFIX):
+        raise InvalidIri(
+            f"the provenance_template mints a graph that ends with {COMMENT_ACTIVITIES_SUFFIX!r},"
+            f" the suffix of the comment activity graph: {provenance!r}"
+        )
     taken = {str(tenant): "tenant"}
-    for name, make in (
-        ("access", minter.access),
-        ("meta", minter.meta),
-        ("registry", minter.registry),
-        ("provenance", minter.provenance),
+    for name, subject, graph in (
+        ("access", "the access template mints", minter.access(tenant)),
+        ("meta", "the meta template mints", minter.meta(tenant)),
+        ("registry", "the registry template mints", minter.registry(tenant)),
+        ("provenance", "the provenance template mints", provenance),
+        ("comment activity", "the comment activity graph has", comment_activities(provenance)),
     ):
-        iri = str(make(tenant))
+        iri = str(graph)
         if iri in taken:
-            raise InvalidIri(f"the {name} template mints the same IRI as the {taken[iri]}: {iri!r}")
+            raise InvalidIri(f"{subject} the same IRI as the {taken[iri]}: {iri!r}")
         taken[iri] = name
         for pattern in (templates.aggregate_re, templates.loaded_re):
             found = pattern.fullmatch(iri)
             if found is not None and reader.belongs(parts(found), str(tenant)):
-                raise InvalidIri(
-                    f"the {name} template mints an IRI that reads as an aggregate: {iri!r}"
-                )
+                raise InvalidIri(f"{subject} an IRI that reads as an aggregate: {iri!r}")
 
 
 def _require_application_apart(
