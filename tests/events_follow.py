@@ -22,10 +22,13 @@ from rdf_persistence.testkit import OpenedStream, open_event_stream, wait_until_
 from tests.scene import Scene
 from tests.toy_service import DUNE_BODY, RITA, ToyService, principal_of
 
-TIMEOUT = 3.0
+# A wait ends as soon as its condition holds, so the bound costs nothing when green; 3 s was too
+# short on a loaded CI runner.
+TIMEOUT = 30.0
 # The deadline of ``open_event_stream`` runs from the call, so it also covers the test's own commits; a
-# passing stream returns as soon as its events came, so the bound costs nothing when green.
-FOLLOW_TIMEOUT = 30.0
+# passing stream returns as soon as its events came, so the bound costs nothing when green. It stays
+# under the 120 s of pytest.ini, so a stream that stops is named before pytest stops the test.
+FOLLOW_TIMEOUT = 90.0
 WEEK = timedelta(days=7)
 KEEP_ALIVE = 0.05
 SSE = "text/event-stream"

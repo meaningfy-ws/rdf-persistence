@@ -16,11 +16,18 @@ changes. From 0.15.0 on, a version with no note needs nothing beyond regeneratin
 [#unreleased]
 == Unreleased
 
-*Comment activities are kept in a graph of their own.* Every statement about a comment in an
-activity record is kept in the comment activity graph, the provenance graph's IRI followed by
-`/comments`, and the rest of the record stays in the provenance graph. The rule goes by the
-toolkit's own comment classes, commands and fields, and by the comments of the record itself
+[#v0-44-0]
+== 0.44.0
+
+*What an activity record says about the toolkit's comments is kept in a graph of its own.* This is the
+comment activity graph, the provenance graph's IRI followed by `/comments`. It covers comments
+(aggregates of the class `oa:Annotation`), whoever writes them: what a record says about such a
+comment, the comment of a move, and what the comment command says of itself
 (xref:howto/gated-sparql.adoc#dataset[What a query reaches]).
+
+*Check your saved SPARQL queries.* The comment activity graph is not in the dataset of gated SPARQL. A
+query that asks for the activities on these comments, or for the comment of a move, gets no row and no
+error.
 
 *What breaks:*
 
@@ -75,7 +82,8 @@ before you start a new one, and do not upgrade by a rolling deployment, because 
 earlier version must not write once a database is at 4. Copy every triple store the service
 wires and your object store together, each with its own tool, install the version and start it: the migration runs at start-up, as for every schema version, and a tenant that is not
 migrated is not served (xref:howto/migrate.adoc#deploy[Deploying a migration],
-xref:howto/migrate.adoc#behind[A tenant set aside]). It takes the tenants one by one, and each is served only when it is done. How long it takes
+xref:howto/migrate.adoc#behind[A tenant set aside]). The service migrates the tenants one by one and answers no request until all are done; a tenant that
+fails is set aside. Give your start-up probe enough time. How long it takes
 was not measured, and a large provenance graph runs long in one request: try it on a copy and plan
 the time. The copy must reach no live store, neither a triple store nor the object store: at start-up a
 service migrates every tenant its triple stores hold, and deletes each tenant database and bucket that
@@ -140,7 +148,8 @@ change.
 *With GraphQL on, more names of the schema are reserved:* the root fields `rpTransitions`,
 `rpAssignments`, `rpHistory`, `rpReferrers`, `rpCollections`, `rpMembers`, `rpComments`,
 `rpAssignable`, `rpLookup` and `rpSearch`, the mutations `rpComment`, `rpAssign`, `rpTake` and `rpDrop`, and the `Rp…` types
-they take and answer. A service with `graphql.allow_writes` on offers these mutations after the
+they take and answer. A clash stops the start-up; give the class another name with
+`rp_graphql_name`. A service with `graphql.allow_writes` on offers these mutations after the
 upgrade, wherever the HTTP API has the route. xref:howto/graphql.adoc#names[The names of the schema] lists them all.
 
 *With GraphQL on, the service has one more public address:* `GET /graphql-context.jsonld`, which needs no
@@ -180,6 +189,26 @@ application has documents over `max_body_bytes` (1 MiB by default), an `update<T
 document over the limit is now refused with 413 and stores nothing, however small the change. Raise
 `max_body_bytes` in the service's settings, or make the document smaller in one update, which is
 accepted (xref:howto/graphql.adoc#document-size[The size of a document]).
+
+*A stored change can be reported as unconfirmed.* `CommitUnconfirmed` is a `StoreUnavailable`: the
+change may be stored. If your code sends a change again after a `StoreUnavailable`, read first
+(xref:howto/store-and-read.adoc[Store and read]).
+
+*A SPARQL file has a new media type.* On a file class with `rp_media_type_from_extension: true`, `.rq`
+and `.sparql` are `application/sparql-query` and `.ru` is `application/sparql-update`. Change a file
+validator of yours that expects `application/octet-stream`. A file already stored keeps its type until
+its bytes are replaced (xref:howto/serve-collaboration-routes.adoc[Serve the collaboration routes]).
+
+*The event stream sends the removal of a comment to nobody.* If a client of yours waits for that event,
+replace the comment's text instead of removing the comment
+(xref:howto/discussion.adoc[Comment on a resource without editing it]).
+
+*In TypeScript, `offsetPages` passed around as a value may need an arrow function:*
+`(call) => offsetPages(call)`. A call of it does not change.
+
+*Some error records in the log have no traceback.* Where the error, or one it came from, is of a type
+whose text can quote a stored value, the record has `error.type` and no traceback. Change an alert that
+reads the traceback (xref:howto/observability.adoc#never[What never reaches telemetry]).
 
 [#v0-43-0]
 == 0.43.0

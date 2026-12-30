@@ -10,6 +10,8 @@ What each version asks of you beyond regenerating is in the upgrade notes,
 
 ## [Unreleased]
 
+## [0.44.0] - 2026-12-30
+
 ### Added
 - **GraphQL writes files' documents, collections with their members and service-written classes**
   (`graphql-rest-coverage`). `delete<T>` of a collection class takes `cascade`, which deletes its
@@ -18,10 +20,7 @@ What each version asks of you beyond regenerating is in the upgrade notes,
   content, which grants no access by itself. A class the service writes itself gets its `move<T>`
   when it is under a workflow. See `howto/graphql.adoc`.
 - **Every aggregate answers `allowed_actions` and `held_roles` over GraphQL**
-  (`graphql-rest-coverage`), equal to the two headers of the HTTP API. With GraphQL on, the names
-  `allowed_actions`, `held_roles` and `content_url` are now reserved: a slot of a served aggregate
-  class whose GraphQL name is one of them stops the start-up. State another name for its field with
-  the annotation `rp_graphql_name`; see the upgrade notes.
+  (`graphql-rest-coverage`), equal to the two headers of the HTTP API.
 - **`rp-graphql-schema` takes `--declined-route` and `--declined-file-class`**
   (`graphql-rest-coverage`), each repeatable, so a service that declines a route family or a file
   class prints the schema it serves. The schema has no field for what is declined.
@@ -55,22 +54,30 @@ What each version asks of you beyond regenerating is in the upgrade notes,
   See `reference/migration-files.adoc`.
 
 ### Changed
-- **BREAKING: the statements about comments in activity records are kept in a graph of their own**
+- **BREAKING: what an activity record says about the toolkit's comments is kept in a graph of its own**
   (`comment-activity-graph`). The layout version is 4, and the service migrates each database at its
   first start. Stop every old instance before you start a new one, and do not upgrade by a rolling
   deployment: an earlier version must not write to a migrated database. An earlier version refuses a
   dump made at 4. A custom IRI policy under which the new graph's IRI can meet another graph is refused
   at start-up. Before you upgrade, count the parts that have no class, dump every tenant and copy the
   triple store and the object store together. The upgrade notes have the count, the order of the steps
-  and the two ways back.
+  and the two ways back. The new graph is not in the dataset of gated SPARQL. Check saved queries that
+  ask for the activities on these comments, or for the comment of a move: such a query gets no row and
+  no error.
 - **A SPARQL file takes its registered media type from its extension** (#1277). On a file class with
   `rp_media_type_from_extension: true`, an upload named `.rq` or `.sparql` is stored and served as
   `application/sparql-query`, and one named `.ru` as `application/sparql-update`; both were
   `application/octet-stream`. A file already stored keeps its type until its bytes are replaced. A
   file validator of yours that compares the media type now sees the new one. See
   `howto/serve-collaboration-routes.adoc`.
-- **GraphQL offers `move<T>` only where the HTTP API offers the move** (`graphql-rest-coverage`). A
-  class whose move the HTTP API does not offer loses its `move<T>`; see the upgrade notes.
+- **BREAKING: with GraphQL on, `allowed_actions`, `held_roles` and `content_url` are reserved, and the
+  new `rp…` fields and `Rp…` types** (`graphql-rest-coverage`). A slot of a served aggregate class whose
+  GraphQL name is one of the first three stops the start-up, and so does a class whose GraphQL names
+  meet one of the others. State another name with the annotation `rp_graphql_name`, on the slot or on
+  the class. See the upgrade notes.
+- **BREAKING: GraphQL offers `move<T>` only where the HTTP API offers the move**
+  (`graphql-rest-coverage`). A class whose move the HTTP API does not offer loses its `move<T>`; see
+  the upgrade notes.
 - **BREAKING: an aggregate no longer has the fields `created`, `modified`, `creator` and `contributor`
   over GraphQL** (`graphql-rest-coverage`). They never had a value; a query that names one is refused.
   `rpHistory` answers who changed an aggregate and when, and `orderBy` still takes `created` and
@@ -116,9 +123,10 @@ What each version asks of you beyond regenerating is in the upgrade notes,
   activities no longer hold back its keep-alives** (#1285). It sends one missed activity at least,
   if the follower may see any, and the follower resumes with its last id.
 - **The event stream follows a comment's audience**, in `rp-events` and in the GraphQL subscription:
-  a follower gets an event about a comment when the comment's thread shows it to them. The removal of
-  a comment reaches nobody, and neither does an event of a class below `Comment` with a class IRI of
-  its own. To let followers learn of a removal, see `howto/discussion.adoc`.
+  a follower gets the part of an event about a comment when the comment's thread shows it to them, and
+  the rest of the event as usual. The removal of a comment reaches nobody, and neither does the part
+  about a class below `Comment` with a class IRI of its own. To let followers learn of a removal, see
+  `howto/discussion.adoc`.
 - **Whoever may modify an aggregate may assign it**, also when `modify` comes only from a role held
   as an assignee.
 - **`rp-openapi` and `rp-graphql-schema` say in one line that the `--out` file cannot be written**
@@ -161,6 +169,8 @@ What each version asks of you beyond regenerating is in the upgrade notes,
   instead of calling it, may need an arrow function: `(call) => offsetPages(call)`. The documentation
   said that `pages` walks the tenant listing: it compiles, but stops after the first page, so use
   `offsetPages` there. See `howto/typescript-client.adoc`.
+
+Every commit: [the GitHub release](https://github.com/meaningfy-ws/rdf-persistence/releases/tag/v0.44.0).
 
 ## [0.43.0] - 2026-12-28
 
@@ -3328,7 +3338,8 @@ capabilities in `openspec/specs/`.
 
 <!-- Release process: docs/modules/ROOT/pages/develop/index.adoc#release -->
 
-[Unreleased]: https://github.com/meaningfy-ws/rdf-persistence/compare/v0.43.0...HEAD
+[Unreleased]: https://github.com/meaningfy-ws/rdf-persistence/compare/v0.44.0...HEAD
+[0.44.0]: https://github.com/meaningfy-ws/rdf-persistence/compare/v0.43.0...v0.44.0
 [0.43.0]: https://github.com/meaningfy-ws/rdf-persistence/compare/v0.42.1...v0.43.0
 [0.42.1]: https://github.com/meaningfy-ws/rdf-persistence/compare/v0.42.0...v0.42.1
 [0.42.0]: https://github.com/meaningfy-ws/rdf-persistence/compare/v0.41.0...v0.42.0
