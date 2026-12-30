@@ -151,6 +151,10 @@ PARALLEL      = -n $(or $(PYTEST_N),$(if $(CI),auto,@workers)) --dist loadgroup
 NOT_QUARANTINE = and not quarantine
 # MAXFAIL=<n> stops a lane after n failures; check-all sets it so a broken lane fails early.
 MAXFAIL_FLAGS = $(if $(MAXFAIL),--maxfail=$(MAXFAIL))
+# In CI the nightly lanes print each test's name as it ends, so a cancelled job still names its failures.
+NAME_FLAGS = $(if $(CI),-vv)
+# A parity test takes up to 128 s on a slow CI runner; everywhere else pytest.ini's 120 s holds.
+FEATURE_TIMEOUT = $(if $(CI),--timeout=300)
 # The structural guards: cheap tests that catch a layout or size mistake in seconds. check-guards
 # runs them first; the unit lane runs them again. Add a file here when it guards the tree's shape.
 GUARD_TESTS = $(addprefix $(TEST_PATH)/unit/, \
@@ -452,7 +456,7 @@ test-unit: ## Run the library's unit tests in parallel, slow ones included, with
 
 test-unit-ci: ## Run the unit tests not marked slow in parallel, with the 80 % floor; GROUP=i runs nightly shard i of SPLITS, without it
 	@ echo -e "$(BUILD_PRINT)$(ICON_PROGRESS) Running the fast unit tests $(GROUP)$(END_BUILD_PRINT)"
-	@ $(RECORD_START)COVERAGE_FILE=.coverage$(if $(GROUP),.$(GROUP)) TEST_QUEUE_LABEL=$@ $(PYTEST) $(TEST_PATH) $(LIBRARY_LANE) $(PARALLEL) -m "unit and not slow $(NOT_QUARANTINE)" $(COV_FLAGS) $(if $(GROUP),$(SHARD_FLAGS)) $(RECORD_FLAGS) --junitxml=$(REPO_ROOT)/test-results$(if $(GROUP),-$(GROUP)).xml$(RECORD_COPY)
+	@ $(RECORD_START)COVERAGE_FILE=.coverage$(if $(GROUP),.$(GROUP)) TEST_QUEUE_LABEL=$@ $(PYTEST) $(TEST_PATH) $(LIBRARY_LANE) $(PARALLEL) -m "unit and not slow $(NOT_QUARANTINE)" $(COV_FLAGS) $(if $(GROUP),$(SHARD_FLAGS)) $(RECORD_FLAGS) $(NAME_FLAGS) --junitxml=$(REPO_ROOT)/test-results$(if $(GROUP),-$(GROUP)).xml$(RECORD_COPY)
 	@ echo -e "$(BUILD_PRINT)$(ICON_DONE) Fast unit tests passed$(END_BUILD_PRINT)"
 
 coverage-combine: ## Combine the coverage data of the CI unit shards and check the 80 % floor
@@ -477,7 +481,7 @@ test-feature: ## Run the library's BDD feature tests in parallel, with a 50 % co
 
 test-feature-ci: ## Run the feature tests; GROUP=i runs shard i of FEATURE_SPLITS without the floor, no GROUP keeps the 50 % floor (nightly workflow "feature-shard")
 	@ echo -e "$(BUILD_PRINT)$(ICON_PROGRESS) Running feature tests $(GROUP)$(END_BUILD_PRINT)"
-	@ $(RECORD_START)COVERAGE_FILE=.coverage.feature$(if $(GROUP),.$(GROUP)) TEST_QUEUE_LABEL=$@ $(PYTEST) $(TEST_PATH) $(LIBRARY_LANE) $(PARALLEL) -m "feature $(NOT_QUARANTINE)" $(COV_FLAGS) --cov-report=xml:$(REPO_ROOT)/coverage-feature.xml $(if $(GROUP),--splits $(FEATURE_SPLITS) --group $(GROUP) --splitting-algorithm least_duration --cov-fail-under=0,--cov-fail-under=50) $(RECORD_FLAGS) --junitxml=$(REPO_ROOT)/test-results-feature$(if $(GROUP),-$(GROUP)).xml$(RECORD_COPY)
+	@ $(RECORD_START)COVERAGE_FILE=.coverage.feature$(if $(GROUP),.$(GROUP)) TEST_QUEUE_LABEL=$@ $(PYTEST) $(TEST_PATH) $(LIBRARY_LANE) $(PARALLEL) -m "feature $(NOT_QUARANTINE)" $(COV_FLAGS) --cov-report=xml:$(REPO_ROOT)/coverage-feature.xml $(if $(GROUP),--splits $(FEATURE_SPLITS) --group $(GROUP) --splitting-algorithm least_duration --cov-fail-under=0,--cov-fail-under=50) $(RECORD_FLAGS) $(NAME_FLAGS) $(FEATURE_TIMEOUT) --junitxml=$(REPO_ROOT)/test-results-feature$(if $(GROUP),-$(GROUP)).xml$(RECORD_COPY)
 	@ echo -e "$(BUILD_PRINT)$(ICON_DONE) Feature tests passed$(END_BUILD_PRINT)"
 
 coverage-combine-feature: ## Combine the coverage data of the feature shards and check the 50 % floor over rdf_persistence
@@ -487,7 +491,7 @@ coverage-combine-feature: ## Combine the coverage data of the feature shards and
 
 test-generator: ## Run the generator's own tests (tests/generator, unit, feature and integration) in parallel, with the 80 % floor over rdf_persistence_generation (nightly job "test-generator")
 	@ echo -e "$(BUILD_PRINT)$(ICON_PROGRESS) Running the generator tests$(END_BUILD_PRINT)"
-	@ $(RECORD_START)COVERAGE_FILE=.coverage.generator TEST_QUEUE_LABEL=$@ $(PYTEST) $(TEST_PATH)/generator $(GENERATOR_E2E) $(PARALLEL) -m "(unit or feature or integration) $(NOT_QUARANTINE)" $(GENERATOR_COV_FLAGS) $(MAXFAIL_FLAGS) $(RECORD_FLAGS) --junitxml=$(REPO_ROOT)/test-results-generator.xml$(RECORD_COPY)
+	@ $(RECORD_START)COVERAGE_FILE=.coverage.generator TEST_QUEUE_LABEL=$@ $(PYTEST) $(TEST_PATH)/generator $(GENERATOR_E2E) $(PARALLEL) -m "(unit or feature or integration) $(NOT_QUARANTINE)" $(GENERATOR_COV_FLAGS) $(MAXFAIL_FLAGS) $(RECORD_FLAGS) $(NAME_FLAGS) --junitxml=$(REPO_ROOT)/test-results-generator.xml$(RECORD_COPY)
 	@ echo -e "$(BUILD_PRINT)$(ICON_DONE) Generator tests passed$(END_BUILD_PRINT)"
 
 test-generator-ci: ## Run shard GROUP of GENERATOR_SPLITS of the generator's tests, slow ones included, without the floor (PR workflow "generator")
