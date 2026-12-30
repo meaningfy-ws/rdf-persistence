@@ -18,6 +18,7 @@ from rdf_persistence.core.domain.sparql import (
     term_list,
     triples_block,
 )
+from rdf_persistence.iris.domain.layout import COMMENT_ACTIVITIES_SUFFIX
 from rdf_persistence.persistence.services.referrers import DependentRecords, pair_values
 from rdf_persistence.persistence.services.stored_triples import (
     commit_marker_triples,
@@ -45,8 +46,11 @@ RECORD = (
     "INSERT { GRAPH $provenance { $triples $id $pending_since ?now } } "
     "WHERE { $marked BIND (NOW() AS ?now) }"
 )
-ID_FREE = "FILTER NOT EXISTS { GRAPH $provenance { $id ?taken_p ?taken_o } }"
-RECORDED = "GRAPH $provenance { $id a $activity_class }"
+# The two graphs a record may be in: the provenance graph and the comment activity graph beside it
+# (comment-activity-graph D-4).
+_IN_RECORDS = f'FILTER (?home IN ($provenance, IRI(CONCAT(STR($provenance), "{COMMENT_ACTIVITIES_SUFFIX}"))))'  # nosemgrep: mfy-sparql-built-from-strings -- interpolates only the constant COMMENT_ACTIVITIES_SUFFIX; $provenance is filled by fill() from term()
+ID_FREE = f"FILTER NOT EXISTS {{ GRAPH ?home {{ $id ?taken_p ?taken_o }} {_IN_RECORDS} }}"  # nosemgrep: mfy-sparql-built-from-strings -- interpolates only the constant _IN_RECORDS; $id is filled by fill() from term()
+RECORDED = f"GRAPH ?home {{ $id a $activity_class }} {_IN_RECORDS}"  # nosemgrep: mfy-sparql-built-from-strings -- interpolates only the constant _IN_RECORDS; $names are filled by fill() from term()
 # no stored aggregate graph outside ``$written`` holds a root of ``$cls`` stating ``$statements``;
 # the variables end in ``$n``, the guard's index, so two guards of one request do not join (PD-12)
 NO_HOLDER = """
@@ -56,7 +60,7 @@ FILTER NOT EXISTS {
   FILTER (?g$n NOT IN ($written))
 }
 """
-ID_TAKEN = "ASK { GRAPH $provenance { $id ?p ?o } }"
+ID_TAKEN = f"ASK {{ GRAPH ?home {{ $id ?p ?o }} {_IN_RECORDS} }}"  # nosemgrep: mfy-sparql-built-from-strings -- interpolates only the constant _IN_RECORDS; $id is filled by fill() from term()
 _LOADED_ENTRY = "GRAPH $registry { ?lg $p_owned_by $root ; $p_kind $loaded }"
 _DROP_LOADED = """
 DELETE {{ GRAPH ?lg {{ ?ls ?lp ?lo }} }}
