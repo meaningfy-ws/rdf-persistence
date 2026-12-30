@@ -245,11 +245,11 @@ same in steps 2 to 6:
 | 2 | the link from an agent to the delegation node of a comment-only record | `?agent prov:qualifiedDelegation ?node . ?node prov:hadActivity ?a`, `?a` comment-only |
 | 3 | that delegation node's statements | `?node prov:hadActivity ?a ; ?p ?o`, `?a` comment-only |
 | 4 | every statement naming a comment, of any record | `?part rp:entity ?c ; rp:entity_class oa:Annotation . ?s ?p ?c`, `?p` not `rp:entity` |
-| 5 | the nested values of a comment-only record | `?a ?p ?n . ?n ?q ?o`, `?a` comment-only, `?p` no link to a part, `?n` a skolem IRI of the graph: `STRSTARTS(STR(?n), CONCAT(STR(?rp_graph), "/.well-known/genid/"))` |
+| 5 | the nested values of a comment-only record | `?a ?p ?n . ?n ?q ?o`, `?a` comment-only, `?p` no link to a part, `?n` a skolem IRI: `CONTAINS(STR(?n), "/.well-known/genid/")` |
 | 6 | every own statement of a comment-only record: types, times, who, slots, relay mark, links | `?a ?p ?o`, `?a` comment-only |
-| 7 | every remaining statement with the predicate `rp:replies_to` or `rp:transition_comment` | `?s ?p ?o`, `?p` one of the two |
-| 8 | the nested values of what a comment command's record says of the command (D-35) | `?a a ?t ; ?p ?n . ?n ?q ?o`, `?t` one of `rp:PostComment` and `rp:PostReply`, `?p` none of the predicates that stay, `?n` a skolem IRI of the graph as in step 5 |
-| 9 | what that record says of the command: every type but `prov:Activity`, and every other statement but those that stay | `?a a ?t ; ?p ?o`, `?t` as in step 8, `?p` none of the predicates that stay, and not `a prov:Activity` |
+| 7 | the nested values of what a comment command's record says of the command (D-35) | `?a a ?t ; ?p ?n . ?n ?q ?o`, `?t` one of `rp:PostComment` and `rp:PostReply`, `?p` none of the predicates that stay, `?n` a skolem IRI as in step 5 |
+| 8 | what that record says of the command: every type but `prov:Activity`, and every other statement but those that stay | `?a a ?t ; ?p ?o`, `?t` as in step 7, `?p` none of the predicates that stay, and not `a prov:Activity` |
+| 9 | every remaining statement with the predicate `rp:replies_to` or `rp:transition_comment` | `?s ?p ?o`, `?p` one of the two |
 | 10 | every remaining link to a comment part | `?a ?link ?part . ?part rp:entity_class oa:Annotation` |
 | 11 | every comment part | `?part rp:entity_class oa:Annotation ; ?p ?o` |
 
@@ -258,9 +258,14 @@ the relay marks of `v.RELAY_PLUMBING`: a stored record carries its mark, which s
 graph (INV-5), where `placed` sees a record before it is marked.
 
 Step 4 moves a statement naming a comment whatever record it belongs to: more than D-2 asks of a
-new record, never less. Steps 5 and 8 reach one level of nesting; a value nested deeper stays
-(RISK-8). A where pattern may use `?rp_graph` (`checked_group`). The statement `agent prov:actedOnBehalfOf user` names no activity and no
-comment and is shared by records; it stays, where a new comment-only record writes it to the
+new record, never less. Steps 5 and 7 reach one level of nesting; a value nested deeper stays
+(RISK-8). Step 7 comes before steps 8 and 9, which take away the statements it follows. A step
+says "without" by `MINUS`: with `FILTER NOT EXISTS` the in-memory run of `migrate_dataset`
+selects other statements in step 1 than a store does. No `FILTER` names `?rp_graph`: inside
+`GRAPH ?rp_graph` the engines do not agree on its value there.
+
+The statement `agent prov:actedOnBehalfOf user` names no activity and no comment and is shared by
+records; it stays, where a new comment-only record writes it to the
 comment activity graph (D-2 item 1): the one difference between a migrated and a new record, and
 no reader of `Outbox` reads that statement. The result, read through D-5, decodes to the same
 activities as before the migration (INV-3).

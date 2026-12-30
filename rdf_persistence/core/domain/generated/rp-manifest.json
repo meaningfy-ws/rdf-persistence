@@ -15,7 +15,7 @@
     },
     {
       "path": "rdf_persistence/model/rp.yaml",
-      "sha256": "b70d75ce560505cceea6a895fe6bedeb63d04b6a7a495dc993b05d299e942806"
+      "sha256": "2f7cee86e371b971b484153ef0e7f101420106cb5a4cb583bd4435b64552f951"
     },
     {
       "path": "rdf_persistence/model/rp_access.yaml",
@@ -969,7 +969,7 @@
     },
     {
       "path": "rdf_persistence/model/migrations/schema.lock.json",
-      "sha256": "33812ece8d92b686963e944bce65148170f3eef79abf954e16b583ab7978e694"
+      "sha256": "6b2932a4f9f32fc41279a1a81cfaf88f8b24135e13a8034ac6cfcb2586efa001"
     }
   ]
 }
