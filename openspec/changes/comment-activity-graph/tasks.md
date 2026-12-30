@@ -226,7 +226,7 @@ in either layout. The pull request body says: no release before stage 3 (RISK-5)
 
 ## 3. Stage 3: stored records follow, and the public text (`feature/comment-activity-graph-3`; after stage 2)
 
-- [ ] 3.1 Read the toolkit's version from the chain in the tests that pin it · D-7 · small 0
+- [x] 3.1 Read the toolkit's version from the chain in the tests that pin it · D-7 · small 0
   Files: `tests/unit/tenancy/test_restore_across_versions.py`, `tests/unit/core/test_tenant_store_name.py`, `tests/unit/api/test_service_migrations.py`
   Steps: 1. Replace `RUNNING_TOOLKIT_VERSION = "3"` (line 61 of the first file) by
   `TOOLKIT_VERSION` of `tests/dump_helpers.py`. 2. In the second file (lines 34 to 40), compare
@@ -237,7 +237,7 @@ in either layout. The pull request body says: no release before stage 3 (RISK-5)
   Keep: what each test proves: a restore across versions, and that the lock and the chain agree
   with the toolkit's version. Lane: `unit`. Done when: both files are green at version 3.
 
-- [ ] 3.2 Let the dataset migration tests follow the toolkit's version · D-7 · small 0
+- [x] 3.2 Let the dataset migration tests follow the toolkit's version · D-7 · small 0
   Files: `tests/unit/tenancy/test_migrate_dataset.py`
   Steps: 1. Replace the literal `"3"` of the toolkit's stamp at lines 384, 397, 414 and 458 by
   `TOOLKIT_VERSION`. 2. In the test at lines 428 to 436 (a dump already at the last version is
@@ -248,7 +248,7 @@ in either layout. The pull request body says: no release before stage 3 (RISK-5)
   a dataset at the last version untouched. Lane: `unit`. Done when: the file is green at
   version 3.
 
-- [ ] 3.3 Add the optional slot to the step model (lead) · D-6 · DEC-4 · small 8
+- [x] 3.3 Add the optional slot to the step model (lead) · D-6 · DEC-4 · small 8
   Files: `rdf_persistence/model/technical/migrations/rp_migrations_services.yaml`, `tests/unit/migrations/test_migration_files.py`
   Steps: 1. Write the tests: a step with `insert_into_sibling: /comments` loads; `comments`,
   `/Comments` and `/a/b` are refused, naming the
@@ -259,7 +259,7 @@ in either layout. The pull request body says: no release before stage 3 (RISK-5)
   Keep: every other slot. Done when: the test file is green. This file is an input of a
   manifest: every pytest session in the worktree stops until `make generate` has run.
 
-- [ ] 3.4 Build the request of a step that names a sibling · D-6 · DEC-4 · small 28
+- [x] 3.4 Build the request of a step that names a sibling · D-6 · DEC-4 · small 28
   Files: `rdf_persistence/migrations/services/step_operations.py`, `tests/unit/migrations/test_step_sibling.py` (new), `tests/unit/migrations/golden/step_requests.json` (new)
   Steps: 1. Before the edit, write the request texts of `1__2.yaml` and `2__3.yaml` to the one
   golden file and a test that compares. 2. Write the tests on an in-memory dataset: a step with
@@ -272,11 +272,11 @@ in either layout. The pull request body says: no release before stage 3 (RISK-5)
   Keep: the request of a step without the slot, byte for byte; the rotation and the stamp move.
   Done when: both tests are green.
 
-- [ ] 3.5 Add the migration to version 4 (lead) · D-7 · DEC-6 · small 40
+- [x] 3.5 Add the migration to version 4 (lead) · D-7 · DEC-6 · small 40
   Files: `rdf_persistence/model/migrations/3__4.yaml` (new), `rdf_persistence/model/rp.yaml`, `tests/unit/migrations/test_toolkit_chain.py`
   Steps: 1. Change the chain test: the versions are 1 to 4 and the last migration moves 3 to 4
   with the steps of D-7, each of which `checked_group` accepts; the table of D-7 was brought to
-  D-33 to D-35 before the build (D-39). 2. Write `3__4.yaml` with the eleven
+  D-33 to D-35 before the build (D-39, then D-55). 2. Write `3__4.yaml` with the ten
   steps of D-7 in their order, full IRIs, `insert_into_sibling: /comments`, the same pattern to
   delete and insert. 3. Set `version: "4"` in `rp.yaml`. 4. The lead runs `make generate`, which
   writes the lock.
@@ -284,7 +284,7 @@ in either layout. The pull request body says: no release before stage 3 (RISK-5)
   Keep: `1__2.yaml` and `2__3.yaml`. Done when: the chain test and the files of tasks 3.1
   and 3.2 are green.
 
-- [ ] 3.6 Prove the migration on stored records · D-7 · DEC-6
+- [x] 3.6 Prove the migration on stored records · D-7 · DEC-6
   Files: `tests/unit/migrations/test_comment_activity_migration.py` (new), `tests/integration/store/test_migration_requests.py`
   Steps: 1. In the unit file, build in code the fixture at version 3, which the integration
   file imports: worked examples 1 to 5 kept whole in the provenance graph; a comment command
@@ -306,7 +306,7 @@ in either layout. The pull request body says: no release before stage 3 (RISK-5)
   Keep: what the existing cases of the integration file prove. Done when: the unit file is green and the
   lead's `make test-containers` is green.
 
-- [ ] 3.7 Ship the way back · D-8 · DEC-6
+- [x] 3.7 Ship the way back · D-8 · DEC-6
   Files: `docs/modules/ROOT/examples/merge-comment-activities.ru` (new), `docs/modules/ROOT/examples/stamp-toolkit-3.ru` (new), `tests/unit/migrations/test_comment_activity_way_back.py` (new)
   Steps: 1. Write the test: a system, an application and a tenant dataset stamped 3, the tenant
   holding the fixture of task 3.6; migrate all three; run the merge on the tenant and the stamp
@@ -316,7 +316,7 @@ in either layout. The pull request body says: no release before stage 3 (RISK-5)
   Reuses: `docs/modules/ROOT/examples/retype-abstract-part.rq`, as the form of a shipped query.
   Keep: no production code. Done when: the test is green.
 
-- [ ] 3.8 Write the user's and the operator's text · D-8 · D-9 · DEC-1
+- [x] 3.8 Write the user's and the operator's text · D-8 · D-9 · DEC-1
   Files: `docs/modules/ROOT/pages/howto/gated-sparql.adoc`, `docs/modules/ROOT/pages/reference/upgrade-notes.adoc`, `docs/modules/ROOT/pages/reference/migration-files.adoc`
   Steps: 1. In the how-to, put the two texts of D-9 and move `:page-checked:`. 2. In the upgrade
   notes, under *Unreleased*: the rule in one sentence; the five breaking points of `proposal.md`,
@@ -327,7 +327,7 @@ in either layout. The pull request body says: no release before stage 3 (RISK-5)
   Keep: every sentence says the rule as it is for a user; no sentence says what an earlier
   version did. Done when: `make check-docs` is green.
 
-- [ ] 3.9 Say where a record is kept in the architecture pages · D-2 · D-4
+- [x] 3.9 Say where a record is kept in the architecture pages · D-2 · D-4
   Files: `docs/modules/ROOT/pages/architecture/data-flows.adoc`, `docs/modules/ROOT/pages/howto/event-driven.adoc`
   Steps: 1. Where each page says that a commit writes its record to the provenance graph, add
   the placement rule in two sentences and a link to the how-to's section. 2. Move
@@ -335,7 +335,7 @@ in either layout. The pull request body says: no release before stage 3 (RISK-5)
   Reuses: the pages' present wording.
   Keep: no consumer term. Done when: `make check-docs` is green.
 
-- [ ] 3.10 Map the four scenarios of stage 1 that no test names · D-1 · D-23 · small 0
+- [x] 3.10 Map the four scenarios of stage 1 that no test names · D-1 · D-23 · small 0
   Files: `tests/unit/iris/test_iris_policy.py`, the test file of the start-up check of
   `ServiceKit`, one test file of `tests/unit/tenancy/`
   Steps: 1. Mark the tests at lines 142 to 178 of the first file with the scenarios of
@@ -346,7 +346,7 @@ in either layout. The pull request body says: no release before stage 3 (RISK-5)
   Reuses: the fixtures and the `spec` markers of the files.
   Keep: every assertion. Done when: `make check-map CHANGE=comment-activity-graph` is green.
 
-- [ ] 3.11 Say in the policy page what start-up refuses · D-1 · D-24 · D-25 · small 1
+- [x] 3.11 Say in the policy page what start-up refuses · D-1 · D-24 · D-25 · small 1
   Files: `docs/modules/ROOT/pages/howto/iri-policy.adoc`, `docs/modules/ROOT/pages/reference/upgrade-notes.adoc`,
   the docstring of `Iris.require_roots_apart`, the generated Python API page
   Steps: 1. In the how-to, lines 73 to 75: the comment activity graph, the `/comments` ending,
@@ -356,7 +356,7 @@ in either layout. The pull request body says: no release before stage 3 (RISK-5)
   Reuses: the present list of refusals, as the form.
   Keep: the wording rule of task 3.8. Done when: `make check-docs` is green.
 
-- [ ] 3.12 Correct the table of places in design.md D-1 (lead) · D-1 · D-23 · small 0
+- [x] 3.12 Correct the table of places in design.md D-1 (lead) · D-1 · D-23 · small 0
   Files: `openspec/changes/comment-activity-graph/design.md`
   Steps: 1. The row on key queries: say what holds for file keys (`key_reads.py:17`,
   `tenant_sweep.py:40`). 2. Add a row for `ApplicationDatabase.refuse_objects`.
