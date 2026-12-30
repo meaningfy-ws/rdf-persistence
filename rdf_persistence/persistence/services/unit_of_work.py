@@ -135,7 +135,13 @@ class UnitOfWork:
         **not atomic overall**: a failure leaves the earlier batches stored. The batch that fails
         raises its own exception, same type and fields, its message extended with how many batches
         were committed; the unit of work keeps the rest, so ``commit(batches=True)`` again (or a new
-        unit of work given the same roots) carries on.
+        unit of work given the same roots) carries on, unless a replace or a remove of the
+        failed batch is stored.
+
+        After a ``StoreUnavailable``, ``CommitUnconfirmed`` included, the changes may be stored. If
+        they are, committing again is refused against the caller's own write: ``Conflict`` for a
+        replace (without ``batches``, for an add too), ``NotFound`` for a remove. Read the roots
+        before committing again.
 
         A re-run converges for **adds** only: before a batch, a root to add whose stored graph already
         equals what this commit would write is taken as committed and left out. Equal means the same
@@ -164,6 +170,10 @@ class UnitOfWork:
             Conflict: A new root already exists, or a read one changed since it was read; nothing
                 was written (in batch mode: nothing of that batch) and the unit of work keeps the
                 roots not yet committed.
+            CommitUnconfirmed: (a ``StoreUnavailable``) The changes were sent and the store did not
+                confirm them, so they may be stored (in batch mode: those of that batch); the unit
+                of work still holds them as not committed. Any other ``StoreUnavailable`` raised
+                once the changes are sent leaves the same doubt.
         """
         if batches:
             self._refuse_batches(also)
