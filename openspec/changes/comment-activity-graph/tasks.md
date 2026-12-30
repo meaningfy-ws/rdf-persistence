@@ -113,7 +113,7 @@ in either layout. The pull request body says: no release before stage 3 (RISK-5)
   Keep: the golden files unchanged for the rest of the change. Done when: the test is green on
   the stage's base commit and stays green after each later task.
 
-- [ ] 2.2 Place the triples of a record · D-2 · D-3 · DEC-2 · small 35
+- [x] 2.2 Place the triples of a record · D-2 · D-3 · DEC-2 · small 35
   Files: `rdf_persistence/provenance/services/record_placement.py` (new), `tests/unit/provenance/test_record_placement.py` (new)
   Steps: 1. Write the tests: worked examples 1 to 3 of the design; a comment command served with a book's replacement leaves no `v.POST_COMMENT`,
   `v.POST_REPLY`, `v.REPLIES_TO` or `v.TRANSITION_COMMENT` statement in `kept`; a nested value of
@@ -164,7 +164,7 @@ in either layout. The pull request body says: no release before stage 3 (RISK-5)
   Keep: `commit_request.py`, `commit_refusals.py` and `outbox.py` unchanged by this task. Done
   when: the tests and `tests/unit/persistence/test_commit_refusals_unit.py` are green.
 
-- [ ] 2.7 Let the unit tests of comments and moves read a record from both graphs · D-5 · small 0
+- [x] 2.7 Let the unit tests of comments and moves read a record from both graphs · D-5 · small 0
   Files: `tests/unit/discussion/test_collaboration_discussion.py`, `tests/unit/discussion/test_comment_in_transaction.py`, `tests/unit/workflow/test_collaboration_workflow.py`
   Steps: 1. Where a test reads the stored provenance graph to find a record (`stored_graph(store,
   PROVENANCE)` at lines 235, 254, 271, 281 and 287 of the first file, the last two so that
@@ -175,7 +175,7 @@ in either layout. The pull request body says: no release before stage 3 (RISK-5)
   Keep: every assertion on what the record says. Lane: `unit`; each still proves what the record
   of a comment or a move states. Done when: the three files are green before and after task 2.9.
 
-- [ ] 2.8 Let the bus and the IRI policy tests read a record from both graphs · D-5 · small 0
+- [x] 2.8 Let the bus and the IRI policy tests read a record from both graphs · D-5 · small 0
   Files: `tests/unit/messaging/test_messagebus_wiring.py`, `tests/feature/test_iri_policy.py`
   Steps: 1. Change the helper `provenance` used at line 312 of the first file and `_provenance`
   at line 246 of the second to read the two graphs together.

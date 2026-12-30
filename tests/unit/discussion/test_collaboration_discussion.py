@@ -73,7 +73,7 @@ from tests.toy import (
     shelf_iri,
     toy_mapper,
 )
-from tests.unit.activity_helpers import stored_graph
+from tests.unit.activity_helpers import stored_graph, stored_records
 from tests.unit.collaboration.collaboration_data import has_entry
 
 pytestmark = pytest.mark.spec("rp-discussion", "A comment can be posted on any aggregate")
@@ -232,7 +232,7 @@ async def test_a_reader_may_not_comment_and_nothing_is_stored(rules, session, bo
 async def test_a_comment_is_recorded_as_a_post_comment(ada, books, store):  # TC-90
     comment = await ada.comment(B1, "hi")
 
-    graph = await stored_graph(store, PROVENANCE)
+    graph = await stored_records(store, PROVENANCE)
     [post] = graph.subjects(RDF.type, v.POST_COMMENT)
     assert set(graph.objects(post, RDF.type)) == {v.POST_COMMENT, v.ACTIVITY}, (
         "also a prov:Activity"
@@ -251,7 +251,7 @@ async def test_a_reply_is_recorded_as_a_post_reply(ada, books, store):  # TC-91
     first = await ada.comment(B1, "hi")
     reply = await ada.comment(B1, "hello", reply_to=first)
 
-    graph = await stored_graph(store, PROVENANCE)
+    graph = await stored_records(store, PROVENANCE)
     [post] = graph.subjects(RDF.type, v.POST_REPLY)
     assert set(graph.objects(post, RDF.type)) == {v.POST_REPLY, v.POST_COMMENT, v.ACTIVITY}, (
         "the reply is typed as a reply, a comment and an activity"
@@ -268,7 +268,7 @@ async def test_a_given_command_is_stored_with_the_target_it_is_for(ada, books, s
 
     await ada.comment(B1, "hi", command=forged)
 
-    graph = await stored_graph(store, PROVENANCE)
+    graph = await stored_records(store, PROVENANCE)
     assert list(graph.objects(URIRef(NEW_ACTIVITY), v.USED)) == [URIRef(B1)], (
         "the target is the one commented on, whatever the command said"
     )
@@ -278,13 +278,13 @@ async def test_a_given_command_is_stored_with_the_target_it_is_for(ada, books, s
 async def test_a_reply_command_without_a_parent_is_refused_and_nothing_is_stored(
     ada, books, store
 ):  # D-11 f
-    before = await stored_graph(store, PROVENANCE)
+    before = await stored_records(store, PROVENANCE)
     forged = PostReply(id=NEW_ACTIVITY, used_resource=B1, replies_to=B2)
 
     with pytest.raises(InvalidBody, match="reply"):
         await ada.comment(B1, "hi", command=forged)
 
-    assert len(await stored_graph(store, PROVENANCE)) == len(before), "nothing was stored"
+    assert len(await stored_records(store, PROVENANCE)) == len(before), "nothing was stored"
     assert await ada.thread(B1) == [], "no comment"
 
 
