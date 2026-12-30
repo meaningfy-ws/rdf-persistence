@@ -1,7 +1,6 @@
 """Where the statements of an activity record are kept (comment-activity-graph D-2)."""
 
 from collections.abc import Sequence, Set
-from dataclasses import dataclass
 
 from rdflib import RDF
 from rdflib.namespace import PROV
@@ -14,14 +13,16 @@ from rdf_persistence.schema.services import vocabulary as v
 COMMENT_STATEMENTS = frozenset((v.REPLIES_TO, v.TRANSITION_COMMENT, v.POST_COMMENT, v.POST_REPLY))
 
 
-@dataclass(frozen=True)
 class Placement:
     """A record divided: ``kept`` for the provenance graph, ``apart`` for the comment activity
-    graph; ``home_is_apart`` says that the latter holds the record's home."""
+    graph; ``home_is_apart`` says that the latter holds the record's home.
+    A plain class, as ``Served`` is: it holds the triples of one commit, which a generated model
+    does not."""
 
-    kept: list[Triple]
-    apart: list[Triple]
-    home_is_apart: bool
+    def __init__(self, kept: list[Triple], apart: list[Triple], home_is_apart: bool) -> None:
+        self.kept = kept
+        self.apart = apart
+        self.home_is_apart = home_is_apart
 
 
 def _subjects(triples: Sequence[Triple], predicate: Node, objects: Set[Node]) -> Set[Node]:

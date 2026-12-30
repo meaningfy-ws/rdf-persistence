@@ -247,7 +247,7 @@ async def test_a_dataset_without_the_comment_activity_graph_holds_no_statement_o
             timeout_seconds=30,
             max_bytes=10**6,
         )
-        return {row.s for row in Result.parse(BytesIO(body), format="json")}  # type: ignore[union-attr]
+        return {row[0] for row in Result.parse(BytesIO(body), format="json")}
 
     kept = set((await stored_graph(store, PROVENANCE, database)).subjects())
     assert await subjects("?s ?p ?o") == kept, "the default graph is the provenance graph"
