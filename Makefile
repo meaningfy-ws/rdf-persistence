@@ -49,8 +49,9 @@ GENERATOR_COV_FLAGS = --cov=$(GENERATOR_NAME) \
 BASE ?= $(if $(shell git rev-parse --verify --quiet refs/remotes/origin/develop 2>/dev/null),origin/develop,develop)
 
 # Shared checks (Semgrep rules, ls-lint, checkmake) fetched from skillery at one pin.
-# Raise the pin by hand; the tool versions move together with scripts/quality/tools.sha256.
-QUALITY_VERSION   = v5.5.2
+# Raise the pin by hand; the tool versions move together with scripts/quality/semgrep.lock and
+# scripts/quality/tools.sha256.
+QUALITY_VERSION   = v5.6.0
 # scripts/quality/external_sources.py assumes QUALITY_DIR is .quality.
 QUALITY_DIR       = .quality
 SEMGREP_VERSION   = 1.185.0
@@ -61,7 +62,9 @@ OPENSPEC_VERSION  = 2.4.2
 
 QUALITY_OS   = $(shell uname -s | tr '[:upper:]' '[:lower:]')
 QUALITY_ARCH = $(shell uname -m | sed -e 's/x86_64/amd64/' -e 's/aarch64/arm64/')
-SEMGREP      = "$(QUALITY_DIR)/venv/bin/semgrep" scan --metrics=off --quiet
+# Outside git Semgrep takes each scanned folder as the root, so a rule that includes or excludes tests/
+# never matches it. In git, --project-root would make Semgrep scan the git-ignored files.
+SEMGREP      = "$(QUALITY_DIR)/venv/bin/semgrep" scan --metrics=off --quiet $(if $(shell git rev-parse --show-toplevel 2>/dev/null),,--project-root .)
 LS_LINT      = "$(QUALITY_DIR)/bin/ls-lint-$(LS_LINT_VERSION)-$(QUALITY_OS)-$(QUALITY_ARCH)"
 CHECKMAKE    = "$(QUALITY_DIR)/bin/checkmake-$(CHECKMAKE_VERSION)-$(QUALITY_OS)-$(QUALITY_ARCH)"
 # Semgrep fails on these; on tests/ it only reports, into the file, so its findings stay out of the output.
@@ -602,9 +605,13 @@ quality-fetch: ## Fetch the shared checks at the pinned skillery release
 
 quality-tools: quality-fetch ## Install Semgrep, ls-lint and checkmake into .quality/ (checksum-verified)
 	@ echo -e "$(BUILD_PRINT)$(ICON_PROGRESS) Installing the shared check tools$(END_BUILD_PRINT)"
-	@ [ "$$("$(QUALITY_DIR)/venv/bin/semgrep" --version 2>/dev/null)" = "$(SEMGREP_VERSION)" ] \
+	@ grep -q "^semgrep==$(SEMGREP_VERSION) " scripts/quality/semgrep.lock \
+	    || { echo "$(ICON_ERROR) scripts/quality/semgrep.lock does not hold semgrep $(SEMGREP_VERSION)"; exit 1; }
+	@ { cmp -s scripts/quality/semgrep.lock "$(QUALITY_DIR)/venv/semgrep.lock" \
+	    && [ "$$("$(QUALITY_DIR)/venv/bin/semgrep" --version 2>/dev/null)" = "$(SEMGREP_VERSION)" ]; } \
 	    || { rm -rf "$(QUALITY_DIR)/venv" && python3 -m venv "$(QUALITY_DIR)/venv" \
-	    && "$(QUALITY_DIR)/venv/bin/pip" install --quiet semgrep==$(SEMGREP_VERSION); }
+	    && "$(QUALITY_DIR)/venv/bin/pip" install --quiet --require-hashes --only-binary :all: -r scripts/quality/semgrep.lock \
+	    && cp scripts/quality/semgrep.lock "$(QUALITY_DIR)/venv/semgrep.lock"; }
 	@ mkdir -p "$(QUALITY_DIR)/bin"
 	@ $(call get-tool,ls-lint,$(LS_LINT_VERSION),https://github.com/loeffel-io/ls-lint/releases/download/v$(LS_LINT_VERSION)/ls-lint-$(QUALITY_OS)-$(QUALITY_ARCH))
 	@ $(call get-tool,checkmake,$(CHECKMAKE_VERSION),https://github.com/checkmake/checkmake/releases/download/v$(CHECKMAKE_VERSION)/checkmake-v$(CHECKMAKE_VERSION).$(QUALITY_OS).$(QUALITY_ARCH))
@@ -646,7 +653,7 @@ check-makefile: quality-tools ## Check Makefile hygiene and required targets (ch
 
 check-integrity: ## Check that no test, scenario, contract or gate was weakened without a decision
 	@ echo -e "$(BUILD_PRINT)$(ICON_PROGRESS) Checking test integrity$(END_BUILD_PRINT)"
-	@ python3 scripts/quality/check_test_integrity.py $(BASE)
+	@ python3 scripts/quality/check_test_integrity.py $(BASE)$(if $(filter -%,$(BASE)),$(error BASE names a branch or commit, not an option: $(BASE)))
 	@ echo -e "$(BUILD_PRINT)$(ICON_DONE) No test, scenario, contract or gate was weakened$(END_BUILD_PRINT)"
 
 check-records: quality-fetch ## Check the architecture record tables against their schema
