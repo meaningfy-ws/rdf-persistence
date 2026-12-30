@@ -2,6 +2,7 @@ change:client-for-servers:rp-generation/spec.md:A TypeScript target may hold the
 change:client-for-servers:rp-testkit/spec.md:The testkit serves an application on a loopback port
 change:client-for-servers:rp-typescript-client/spec.md:A consumer fakes the service with a fake typed by its paths
 change:client-for-servers:rp-typescript-client/spec.md:A server may ask the client for a refusal instead of a network error or a call without a token
+change:file-hooks:rp-file-store/spec.md:A callback runs after a file commit
 spec:rp-discussion:A thread page carries what a screen needs to render it and its composer
 spec:rp-identity:Accounts are administered through the identity port
 spec:rp-service-api:The router serves a thread by its target's IRI
