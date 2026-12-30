@@ -3,7 +3,7 @@
 ``CommitRequest`` turns what a transaction collected into one update request, sends it, asks
 whether it took effect and, when it did, records the commit's activity and hands it to the
 session's hook (PD-2 to PD-10). A refused confirmation goes to ``CommitRefusals``. It takes the
-scope, the rules, the ledger, the cascade and the refusals, and the session only to hand it to the
+scope, the rules, the ledger, the cascade and the refusals, and the session for one read and the
 hook, so ``transaction`` imports this module and the import of ``session`` is for type checking alone.
 """
 
@@ -31,6 +31,7 @@ from rdf_persistence.persistence.services.generated.rp_persistence_services impo
     ChangeKind,
     CommitChange,
 )
+from rdf_persistence.persistence.services.named_comments import with_named_apart
 from rdf_persistence.persistence.services.referrers import dependent_records_query, referrer_guards
 from rdf_persistence.persistence.services.session_scope import (
     CommitRules,
@@ -134,7 +135,7 @@ class CommitRequest:
         done = self._completed()
         confirm = list(self._ledger.confirm)
         if done is not None and self._rules.record_activities:
-            operations.append(self._record(*done))
+            operations.append(await self._record(*done))
             id_term = term(URIRef(done[0].id))
             provenance = term(self._scope.provenance)
             confirm.append(
@@ -253,7 +254,7 @@ class CommitRequest:
             agent=self._scope.guard.agent if self._scope.guard else None,
         )
 
-    def _record(self, activity: Activity, types: list[URIRef]) -> str:
+    async def _record(self, activity: Activity, types: list[URIRef]) -> str:
         """The marked operation that stores ``activity`` in its two graphs, skolemised under provenance (PD-6)."""
         own = self._ledger.own_triples()
         marked = fragment(
@@ -264,7 +265,11 @@ class CommitRequest:
         )
         stated = activity_triples(activity, types, principal=self._scope.principal.id)
         provenance, comments = self._scope.provenance, self._scope.comment_activities
-        halves = placed(skolemised(provenance, [*stated, *own]))
+        triples = skolemised(provenance, [*stated, *own])
+        classes = self._rules.comment_classes
+        halves = await with_named_apart(  # its read comes before anything is sent
+            placed(triples, classes), self._ledger.named_outside(), self._scope, classes
+        )
         return fill(
             RECORD,
             kept_block=graph_block(provenance, halves.kept),

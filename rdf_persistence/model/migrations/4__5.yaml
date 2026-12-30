@@ -1,0 +1,124 @@
+schema_id: https://meaningfy.ws/ns/rdf-persistence
+from_version: '4'
+to_version: '5'
+description: >-
+  The activity of a comment is kept in the comment activity graph whatever class its root states.
+  The rule and the order of the steps are those of 3 to 4. Every IN (...) of one class below asks for
+  the class of a comment; when the service builds the chain it puts there every class but those its
+  schema knows as no comment's. A part with no class is a comment part too. What a comment command
+  says of itself is in the comment activity graph since version 4, so no step here moves it.
+steps:
+  # No step has a MINUS or a nested group but at its start: in an update rdflib compares every pair of
+  # rows for either, and an OPTIONAL is looked up. So a step finds a part or a record, decides in a
+  # BIND, which names <urn:none> for what stays, and an OPTIONAL reads what goes from the name.
+  # A step that looks up what names an aggregate starts from the distinct aggregates: from the parts,
+  # its work would grow with the square of the changes of one aggregate. A step that moves every
+  # statement of many like nodes selects them under one name first: rdflib gives rows that hold one
+  # IRI under two names the same hash, and compares them pair by pair.
+  # rdflib takes the patterns of an OPTIONAL by the names of their variables where all else is equal.
+  - title: Move the comment parts of another class, with their links
+    where_pattern: >-
+      { SELECT DISTINCT ?comment WHERE { ?other <https://meaningfy.ws/ns/rdf-persistence#entity> ?comment
+      OPTIONAL { ?other <https://meaningfy.ws/ns/rdf-persistence#entityClass> ?class }
+      FILTER (!BOUND(?class) || ?class IN (<http://www.w3.org/ns/oa#Annotation>)) } }
+      OPTIONAL { ?part <https://meaningfy.ws/ns/rdf-persistence#entity> ?comment
+      OPTIONAL { ?part <https://meaningfy.ws/ns/rdf-persistence#entityClass> ?other_class }
+      OPTIONAL { ?part <https://meaningfy.ws/ns/rdf-persistence#entityClass> ?comment_class
+      FILTER (?comment_class IN (<http://www.w3.org/ns/oa#Annotation>)) }
+      FILTER (BOUND(?other_class) && !BOUND(?comment_class)) }
+      BIND (IF(BOUND(?part), ?part, <urn:none>) AS ?moved)
+      OPTIONAL { ?activity <https://meaningfy.ws/ns/rdf-persistence#generation>|<https://meaningfy.ws/ns/rdf-persistence#invalidation> ?moved }
+      BIND (IF(BOUND(?activity), ?activity, <urn:none>) AS ?record)
+      OPTIONAL { ?record <https://meaningfy.ws/ns/rdf-persistence#generation>|<https://meaningfy.ws/ns/rdf-persistence#invalidation> ?self .
+      ?self <https://meaningfy.ws/ns/rdf-persistence#entity> ?comment
+      OPTIONAL { ?self <https://meaningfy.ws/ns/rdf-persistence#entityClass> ?own_class }
+      FILTER (!BOUND(?own_class) || ?own_class IN (<http://www.w3.org/ns/oa#Annotation>)) }
+      BIND (IF(BOUND(?self), ?moved, <urn:none>) AS ?goes)
+      OPTIONAL { ?record ?link ?goes .
+      ?goes ?p ?o }
+      FILTER (BOUND(?p) && ?link IN (<https://meaningfy.ws/ns/rdf-persistence#generation>,
+      <https://meaningfy.ws/ns/rdf-persistence#invalidation>))
+    delete_pattern: ?record ?link ?goes . ?goes ?p ?o
+    insert_pattern: ?record ?link ?goes . ?goes ?p ?o
+    insert_into_sibling: /comments
+  - title: Move the delegation of a comment-only record, with the link from its agent
+    where_pattern: >-
+      ?activity a <http://www.w3.org/ns/prov#Activity>
+      OPTIONAL { ?activity <https://meaningfy.ws/ns/rdf-persistence#generation>|<https://meaningfy.ws/ns/rdf-persistence#invalidation> ?kept
+      OPTIONAL { ?kept <https://meaningfy.ws/ns/rdf-persistence#entity> ?named
+      OPTIONAL { ?kept <https://meaningfy.ws/ns/rdf-persistence#entityClass> ?class }
+      FILTER (!BOUND(?class) || ?class IN (<http://www.w3.org/ns/oa#Annotation>)) }
+      FILTER (!BOUND(?named)) }
+      BIND (IF(BOUND(?kept), <urn:none>, ?activity) AS ?alone)
+      OPTIONAL { ?alone <https://meaningfy.ws/ns/rdf-persistence#generation>|<https://meaningfy.ws/ns/rdf-persistence#invalidation> ?any .
+      ?delegation <http://www.w3.org/ns/prov#hadActivity> ?alone ; ?p ?o .
+      ?agent <http://www.w3.org/ns/prov#qualifiedDelegation> ?delegation }
+      FILTER (BOUND(?p))
+    delete_pattern: ?agent <http://www.w3.org/ns/prov#qualifiedDelegation> ?delegation . ?delegation ?p ?o
+    insert_pattern: ?agent <http://www.w3.org/ns/prov#qualifiedDelegation> ?delegation . ?delegation ?p ?o
+    insert_into_sibling: /comments
+  - title: Move the statements that name a comment, of any record
+    where_pattern: >-
+      { SELECT DISTINCT ?comment WHERE { ?part <https://meaningfy.ws/ns/rdf-persistence#entity> ?comment
+      OPTIONAL { ?part <https://meaningfy.ws/ns/rdf-persistence#entityClass> ?class }
+      FILTER (!BOUND(?class) || ?class IN (<http://www.w3.org/ns/oa#Annotation>)) } }
+      OPTIONAL { ?s ?p ?comment }
+      FILTER (BOUND(?p) && ?p != <https://meaningfy.ws/ns/rdf-persistence#entity>)
+    delete_pattern: ?s ?p ?comment
+    insert_pattern: ?s ?p ?comment
+    insert_into_sibling: /comments
+  - title: Move the nested values of a comment-only record
+    where_pattern: >-
+      ?activity a <http://www.w3.org/ns/prov#Activity>
+      OPTIONAL { ?activity <https://meaningfy.ws/ns/rdf-persistence#generation>|<https://meaningfy.ws/ns/rdf-persistence#invalidation> ?kept
+      OPTIONAL { ?kept <https://meaningfy.ws/ns/rdf-persistence#entity> ?named
+      OPTIONAL { ?kept <https://meaningfy.ws/ns/rdf-persistence#entityClass> ?class }
+      FILTER (!BOUND(?class) || ?class IN (<http://www.w3.org/ns/oa#Annotation>)) }
+      FILTER (!BOUND(?named)) }
+      BIND (IF(BOUND(?kept), <urn:none>, ?activity) AS ?alone)
+      OPTIONAL { ?alone <https://meaningfy.ws/ns/rdf-persistence#generation>|<https://meaningfy.ws/ns/rdf-persistence#invalidation> ?any ;
+      ?slot ?node
+      OPTIONAL { ?whose <https://meaningfy.ws/ns/rdf-persistence#generation>|<https://meaningfy.ws/ns/rdf-persistence#invalidation>|<http://www.w3.org/ns/prov#qualifiedDelegation> ?node }
+      FILTER (CONTAINS(STR(?node), "/.well-known/genid/") && !BOUND(?whose)) }
+      BIND (IF(BOUND(?node), ?node, <urn:none>) AS ?value)
+      OPTIONAL { ?value ?p ?o }
+      FILTER (BOUND(?p))
+    delete_pattern: ?value ?p ?o
+    insert_pattern: ?value ?p ?o
+    insert_into_sibling: /comments
+  - title: Move the statements of a comment-only record, its relay mark and links included
+    where_pattern: >-
+      { SELECT ?alone WHERE { ?alone a <http://www.w3.org/ns/prov#Activity>
+      OPTIONAL { ?alone <https://meaningfy.ws/ns/rdf-persistence#generation>|<https://meaningfy.ws/ns/rdf-persistence#invalidation> ?kept
+      OPTIONAL { ?kept <https://meaningfy.ws/ns/rdf-persistence#entity> ?named
+      OPTIONAL { ?kept <https://meaningfy.ws/ns/rdf-persistence#entityClass> ?class }
+      FILTER (!BOUND(?class) || ?class IN (<http://www.w3.org/ns/oa#Annotation>)) }
+      FILTER (!BOUND(?named)) }
+      FILTER (!BOUND(?kept)) } }
+      OPTIONAL { ?alone <https://meaningfy.ws/ns/rdf-persistence#generation>|<https://meaningfy.ws/ns/rdf-persistence#invalidation> ?any ;
+      ?p ?o }
+      FILTER (BOUND(?p))
+    delete_pattern: ?alone ?p ?o
+    insert_pattern: ?alone ?p ?o
+    insert_into_sibling: /comments
+  - title: Move the remaining links to a comment part
+    where_pattern: >-
+      ?part <https://meaningfy.ws/ns/rdf-persistence#entity> ?any
+      OPTIONAL { ?part <https://meaningfy.ws/ns/rdf-persistence#entityClass> ?class }
+      BIND (IF(!BOUND(?class) || ?class IN (<http://www.w3.org/ns/oa#Annotation>), ?part, <urn:none>) AS ?own)
+      OPTIONAL { ?activity ?link ?own }
+      FILTER (BOUND(?link) && ?link IN (<https://meaningfy.ws/ns/rdf-persistence#generation>,
+      <https://meaningfy.ws/ns/rdf-persistence#invalidation>))
+    delete_pattern: ?activity ?link ?own
+    insert_pattern: ?activity ?link ?own
+    insert_into_sibling: /comments
+  - title: Move the comment parts
+    where_pattern: >-
+      { SELECT ?own WHERE { ?own <https://meaningfy.ws/ns/rdf-persistence#entity> ?any
+      OPTIONAL { ?own <https://meaningfy.ws/ns/rdf-persistence#entityClass> ?class }
+      FILTER (!BOUND(?class) || ?class IN (<http://www.w3.org/ns/oa#Annotation>)) } }
+      OPTIONAL { ?own ?p ?o }
+      FILTER (BOUND(?p))
+    delete_pattern: ?own ?p ?o
+    insert_pattern: ?own ?p ?o
+    insert_into_sibling: /comments

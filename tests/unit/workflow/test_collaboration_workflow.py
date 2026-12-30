@@ -311,7 +311,9 @@ async def test_a_book_added_again_shows_the_old_history(
     before_remove = await ada.transitions(B1)
     await session.remove(B1, await version(session, B1))
     await put(session, dune(B1, chapters=1))
-    assert await ada.transitions(B1) == before_remove, "the two old transitions"
+    # the comment went with the book, so no move names it
+    kept = [move.replaced(transition_comment=None) for move in before_remove]
+    assert await ada.transitions(B1) == kept, "the two old transitions"
 
 
 @pytest.mark.spec("rp-workflow", "Only defined and permitted transitions happen")

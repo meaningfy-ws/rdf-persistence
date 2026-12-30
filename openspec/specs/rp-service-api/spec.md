@@ -1605,12 +1605,24 @@ served root class under a workflow SHALL stop `install_service` with a `ValueErr
 - **WHEN** `declined_moves` names a class the schema does not serve, or a served class under no workflow
 - **THEN** `install_service` raises `ValueError` naming it
 
+### Requirement: The moves of an aggregate follow a comment's audience
+
+`Collaboration.transitions`, `GET {member}/transitions` and `rpTransitions` SHALL name the comment of
+a move only to a caller whose thread shows it when the moves are read. To any other caller, and to
+everyone once the comment is removed, the move SHALL be listed as one made without a comment, with
+its states, its time and who made it.
+
+#### Scenario: a move whose comment is limited or removed since
+- **GIVEN** a book moved with a comment, and the comment since limited to librarians, or removed
+- **WHEN** a librarian and a reader ask for the book's moves
+- **THEN** both are given the move, and it names the comment to whom its thread shows it only
+
 ### Requirement: The router serves an aggregate's moves
 
 For every served aggregate root whose class follows a workflow, service-written roots included,
 the router SHALL serve `GET /{tenant_segment}/{t}/{rp_path}/{id}/transitions`, answering a
 `TransitionPage`: one page (`limit`, `offset`, as a listing pages) of the `Transition` records that
-`Collaboration.transitions` lists for the aggregate, oldest first, each as the toolkit stores it,
+`Collaboration.transitions` lists for the aggregate, oldest first, each as the caller is told of it,
 and `total`, the number of records before the page is cut. It SHALL admit a caller who may read the
 aggregate, and SHALL refuse as the referrers route does: `400` for a query that holds anything but
 `limit` and `offset` in range, `403` when the caller sees the aggregate but may not read it, `404`
@@ -3199,6 +3211,42 @@ NOT be listed. An absent aggregate SHALL be answered 404, a limit or offset out 
   | a book that does not exist | no query | 404 |
   | a book | a limit of 201 | 400 |
   | a book | an offset of -1 | 400 |
+
+### Requirement: An aggregate's history follows a comment's audience
+
+When a command posted a comment that no thread shows the caller, or answers one, or a slot of it,
+`used_resource` included, names one, whichever commit stored it, `GET {member}/history` and `rpHistory`
+SHALL list the activity as a plain `Activity` without the command's own slots. No thread shows a
+comment no longer stored. A workflow move SHALL then be listed as one made without a comment. A page
+that tells of no comment and names no other aggregate SHALL cost no store query for this.
+
+#### Scenario: a comment saved with a book
+- **GIVEN** a commit that replaced a book and posted a comment or a reply, or whose command names a
+  comment it changed
+- **WHEN** a librarian and a reader ask for the book's history
+- **THEN** a caller whose thread shows the comment is given the command, and any other the book's
+  change as an `Activity`
+
+#### Scenario: a command that names a comment stored before
+- **GIVEN** a comment for librarians, and a later commit that replaced a book and whose command names
+  the comment in `used_resource` or a slot of its own
+- **WHEN** a librarian and a reader ask for the book's history
+- **THEN** the librarian is given the command, and the reader the book's change as an `Activity`
+
+#### Scenario: a command that names a record deleted since
+- **GIVEN** a commit that replaced a book, whose command names in a slot of its own a record deleted since
+- **WHEN** anyone asks for the book's history
+- **THEN** the book's change is listed as an `Activity` when the record was a comment, else as the command
+
+#### Scenario: a comment saved with a book, then deleted
+- **GIVEN** a commit that replaced a book and posted a comment for everyone, and the comment deleted since
+- **WHEN** anyone asks for the book's history
+- **THEN** the book's change is listed as an `Activity`
+
+#### Scenario: a move whose comment is limited or removed since
+- **GIVEN** a book moved with a comment, and the comment since limited to librarians, or removed
+- **WHEN** a librarian and a reader ask for the book's history
+- **THEN** both are given the move, and it names the comment to whom its thread shows it only
 
 ### Requirement: The access rules default from the creator role
 

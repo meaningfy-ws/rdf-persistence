@@ -1,7 +1,7 @@
 = Model to code: the generation workflow
 :description: How an application's own LinkML model becomes typed, persistable code with rdf-persistence.
 :page-quadrant: explanation
-:page-checked: 2026-12-24
+:page-checked: 2026-12-30
 
 An application using rdf-persistence writes its domain once, in LinkML. A deterministic, build-time
 toolchain turns it into domain classes and shapes; at run time the toolkit reads the same schema to
@@ -168,11 +168,12 @@ An arrow is an import; an import a module already gets through another one is no
 `rp.yaml` imports all ten modules (`rp_core`, `rp_annotations`, `rp_provenance`, `rp_access`,
 `rp_tenancy`, `rp_files`, `rp_collections`, `rp_discussion`, `rp_prefixes` and `rp_workflow`; the
 diagram leaves out `rp_prefixes`, which imports `rp_core` only); an application
-imports `rp.yaml`, or only the modules it uses. The toolkit's own schema is at version `"4"`;
+imports `rp.yaml`, or only the modules it uses. The toolkit's own schema is at version `"5"`;
 `rdf_persistence/model/migrations/1__2.yaml` is the step from version 1 and has no operations,
 `2__3.yaml` restates the members of every reference collection with `dcterms:hasPart` instead of
-`prov:hadMember` (collection-has-part), and `3__4.yaml` moves the stored comment activities to the
-comment activity graph (comment-activity-graph).
+`prov:hadMember` (collection-has-part), `3__4.yaml` moves the stored comment activities to the
+comment activity graph (comment-activity-graph), and `4__5.yaml` does so for every class of a comment:
+the service adds the classes its schema has below `Comment` when it builds the chain.
 
 `rp_provenance` holds the activity classes (`Activity`, `Generation`, `Invalidation`, `Add`,
 `Replace`, `Remove`). `rp_discussion` (`PostComment`, `PostReply`) and `rp_files` (`DeleteFile`)

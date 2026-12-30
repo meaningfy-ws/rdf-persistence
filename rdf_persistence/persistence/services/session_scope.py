@@ -216,3 +216,4 @@ class CommitRules:
     removals: RemovalRefusal | None  # none: no removal is refused for being referenced (PD-7)
     dependence: tuple[DependenceLink, ...]
     max_roots: int
+    comment_classes: frozenset[URIRef]  # beside oa:Annotation, whose activities are a comment's

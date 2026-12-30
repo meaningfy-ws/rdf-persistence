@@ -20,7 +20,7 @@ from tests.fixtures.library.domain.generated.library_access import LibraryAccess
 from tests.logs import attributes
 from tests.tenancy_world import CREATOR, FILE_KEY, book, make_world
 from tests.toy import SETTINGS, library_slots, toy_mapper, toy_rules
-from tests.unit.activity_helpers import stored_graph
+from tests.unit.activity_helpers import stored_records
 from tests.unit.api.file_scene import send, served, uploaded
 
 pytestmark = pytest.mark.spec("rp-tenancy", "A file aggregate can be removed with its blobs")
@@ -57,7 +57,7 @@ async def test_the_blob_goes_with_its_aggregate(world):
 async def test_the_removal_is_recorded_as_a_delete_file(world):  # TC-94
     await world.remove(world.scan, world.version)
 
-    graph = await stored_graph(
+    graph = await stored_records(
         world.store, URIRef(world.iris.provenance(world.tenant)), world.database
     )
     [deletion] = graph.subjects(RDF.type, v.DELETE_FILE)
@@ -82,7 +82,7 @@ async def test_without_a_mapper_the_removal_is_a_plain_remove(world):  # D-11 g
         guard=None,
     )
 
-    graph = await stored_graph(
+    graph = await stored_records(
         world.store, URIRef(world.iris.provenance(world.tenant)), world.database
     )
     assert list(graph.subjects(RDF.type, v.DELETE_FILE)) == [], "no file deletion"

@@ -15,15 +15,17 @@ from rdf_persistence.access.adapters.generated.callers.rp_access_callers import 
 from rdf_persistence.access.domain.generated.rp_access import Action
 from rdf_persistence.api.entrypoints.generated.settings.rp_api_settings import SseSettings
 from rdf_persistence.api.entrypoints.kit import ServiceKit
-from rdf_persistence.discussion.services.comment_fields import comment_class
-from rdf_persistence.discussion.services.comment_visibility import comment_iris, unseen
+from rdf_persistence.discussion.services.comment_visibility import (
+    as_told,
+    comment_test,
+    comments_of,
+    named_by,
+)
 from rdf_persistence.discussion.services.discussion import Discussion
 from rdf_persistence.events.services.event_stream import Shown, Signal, event_stream
-from rdf_persistence.persistence.services.typed_decoding import decode_typed
 from rdf_persistence.provenance.domain.generated.rp_provenance import Activity
 from rdf_persistence.provenance.services.activity_reads import decode_activity
 from rdf_persistence.provenance.services.visible_part import visible_part
-from rdf_persistence.schema.services import vocabulary as v
 
 ActivityFeed = Callable[
     [VerifiedCaller, CallerAccess, str | None], AsyncIterator[Activity | Signal]
@@ -34,18 +36,17 @@ async def part_shown(
     kit: ServiceKit, caller: VerifiedCaller, access: CallerAccess, activity: Activity
 ) -> Activity | None:
     """What of ``activity`` the caller is sent, on every surface: the aggregates it may read, a comment
-    only where its thread shows it; ``None`` when nothing is left.
+    only where its thread shows it (``as_told``); ``None`` when nothing is left.
 
-    The store is asked only for an activity that names a comment (``comment_iris``).
+    The store is asked only for an activity that tells of what may be a comment (``comments_of``) or
+    names an aggregate whose class it does not tell (``named_by``).
     """
-    may_read = kit.readable_by(caller, access)
+    may_read, may_be = kit.readable_by(caller, access), comment_test(kit.view)
     part = visible_part(activity, may_read)
     if part is None:
         return None
-    named = [*(part.generations or ()), *(part.invalidations or ())]
-    classes = comment_iris(kit.view, kit.models)
-    comments = {change.entity for change in named if change.entity_class in classes}
-    if not comments:
+    minted = partial(kit.iris.is_aggregate, access.tenant)
+    if not comments_of(activity, may_be) and not named_by(activity, may_be, minted):
         return part
     async with kit.checked_session(caller, access) as session:
         discussion = Discussion(
@@ -58,15 +59,14 @@ async def part_shown(
             caller=caller,
             access=access,
         )
-        model = comment_class(kit.view, kit.models)
-        hidden = await unseen(
-            session,
-            comments,
-            decode=partial(decode_typed, kit.mapper, model, v.ANNOTATION),
-            thread=discussion.thread,
-            may_read=may_read,
-        )
-    return visible_part(part, lambda iri: iri not in hidden)
+        hidden = await discussion._hidden_from_caller([activity])
+
+    def shown(iri: str) -> bool:
+        return iri not in hidden and may_read(iri)
+
+    if visible_part(activity, shown) is None:  # so too when it used a hidden comment
+        return None
+    return visible_part(as_told(activity, hidden), shown)
 
 
 def activity_feed(kit: ServiceKit, sse: SseSettings, clock: Callable[[], datetime]) -> ActivityFeed:
