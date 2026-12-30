@@ -90,10 +90,10 @@ class FileUpload:
         replacing: str | None = None,
         if_version: str | None = None,
         guard: ScopeGuard | None,
-    ) -> tuple[str, Stored]:
+    ) -> tuple[str, Stored, Stored | None]:
         """Store the multipart ``body`` (its bytes, or the chunks of it as they arrive) as a new aggregate of ``cls`` served at ``rp_path``, or, with ``replacing``, over that aggregate at ``if_version``.
 
-        Answers the aggregate's IRI and what was stored. The bytes are put in the tenant's bucket
+        Answers the aggregate's IRI, what was stored and the replaced aggregate (``None`` for a new one). The bytes are put in the tenant's bucket
         before the write; a refused or failed write deletes them again (best effort, logged), and a
         replacement deletes the blob it left once it is committed.
 
@@ -129,7 +129,7 @@ class FileUpload:
         replacing: str | None,
         if_version: str | None,
         guard: ScopeGuard | None,
-    ) -> tuple[str, Stored]:
+    ) -> tuple[str, Stored, Stored | None]:
         """Check the parsed ``parts`` (D-7 format, then D-6 validators), put the file and write the aggregate."""
         document, name, media_type = parts.document, parts.name, parts.media_type
         measured = (parts.size, parts.sha256)
@@ -152,21 +152,22 @@ class FileUpload:
         )
         key = checked_blob_key(secrets.token_hex(16))
         values = self._write.service_values(iri, principal, measured, name, media_type, key)
-        write: Callable[[], Awaitable[tuple[Stored, set[str]]]]
+        write: Callable[[], Awaitable[tuple[Stored, set[str], Stored | None]]]
         if if_version is None:
             triples, references = await self._write.new_triples(tenant, cls, iri, document, values)
             self._documents.require_form(triples, represented_as)
 
-            def write() -> Awaitable[tuple[Stored, set[str]]]:
-                return self._write.add(
+            async def write() -> tuple[Stored, set[str], Stored | None]:
+                added = await self._write.add(
                     tenant, principal, iri, triples, references, guard=guard, graph=graph
                 )
+                return (*added, None)
 
         else:
             version = if_version
 
-            def write() -> Awaitable[tuple[Stored, set[str]]]:
-                return self._write.replace(
+            async def write() -> tuple[Stored, set[str], Stored | None]:
+                return await self._write.replace(
                     tenant,
                     principal,
                     cls,
@@ -179,7 +180,7 @@ class FileUpload:
                     graph=graph,
                 )
 
-        return iri, await self._put_and_write(tenant, principal, key, parts.file, write)
+        return iri, *await self._put_and_write(tenant, principal, key, parts.file, write)
 
     async def change_document(  # noqa: PLR0913 -- what one document change names
         self,
@@ -192,8 +193,8 @@ class FileUpload:
         *,
         represented_as: str = JSON,
         guard: ScopeGuard | None,
-    ) -> Stored:
-        """Replace the document of the aggregate ``iri`` at ``if_version``, keeping its bytes and the values the service set; answers what was stored.
+    ) -> tuple[Stored, Stored]:
+        """Replace the document of the aggregate ``iri`` at ``if_version``, keeping its bytes and the values the service set; answers what was stored and the aggregate as it was before.
 
         Raises:
             InvalidBody: The document names a slot the service sets, or the aggregate is not valid.
@@ -241,14 +242,14 @@ class FileUpload:
         principal: Principal,
         key: str,
         content: BinaryIO,
-        write: Callable[[], Awaitable[tuple[Stored, set[str]]]],
-    ) -> Stored:
-        """Stream ``content`` (at its start) under ``key`` into the tenant's bucket, then ``write``; a failed write deletes it, a committed one the blobs it left."""
+        write: Callable[[], Awaitable[tuple[Stored, set[str], Stored | None]]],
+    ) -> tuple[Stored, Stored | None]:
+        """Stream ``content`` (at its start) under ``key`` into the tenant's bucket, then ``write``; a failed write deletes it, a committed one the blobs it left. Answers what was stored and the replaced aggregate."""
         access, _ = await self._tenancy.records.get(tenant)
         bucket = access.database_name
         await self._files.write_from(bucket, key, content)
         try:
-            stored, orphans = await write()
+            stored, orphans, earlier = await write()
         except BaseException:  # a cancelled upload leaves no blob either (D-11)
             with anyio.CancelScope(shield=True):
                 if not await self._is_named(tenant, principal, key):
@@ -256,7 +257,7 @@ class FileUpload:
             raise
         for stale in sorted(orphans):
             await delete_blob(self._files, bucket, tenant, stale, self._log)
-        return stored
+        return stored, earlier
 
     async def content(
         self,

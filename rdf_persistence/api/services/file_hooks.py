@@ -1,8 +1,8 @@
-"""The consumer's code a file passes through: its validators and its after-commit callbacks (file-routes-per-class D-6, D-8, DEC-3).
+"""The consumer's code a file passes through: its validators and its after-commit and after-removal callbacks (file-routes-per-class D-6, D-8, DEC-3).
 
-``FileHooks`` holds the ``file_validators`` and ``after_commit`` of ``install_service``, checked
-against the schema once; it runs the validators of a class before the bytes are put and its
-callbacks once the file is committed.
+``FileHooks`` holds the ``file_validators``, ``after_commit`` and ``after_removal`` of
+``install_service``, checked against the schema once; it runs the validators of a class before the
+bytes are put and names its callbacks once the change is committed.
 """
 
 import asyncio
@@ -28,8 +28,9 @@ class FileHooks:
         *,
         served: Iterable[str] = (),
         after_commit: Mapping[str, Sequence[Callable[..., object]]] = {},
+        after_removal: Mapping[str, Sequence[Callable[..., object]]] = {},
     ) -> None:
-        """Keep ``validators`` and ``after_commit``, each key a file class that is, or is an ancestor of, a ``served`` root class.
+        """Keep ``validators``, ``after_commit`` and ``after_removal``, each key a file class that is, or is an ancestor of, a ``served`` root class.
 
         Raises:
             ValueError: A key is no such class; the message names it.
@@ -37,7 +38,11 @@ class FileHooks:
         """
         self._view = view
         reachable = {name for root in served for name in view.class_ancestors(root)}
-        for argument, hooks in (("file_validators", validators), ("after_commit", after_commit)):
+        for argument, hooks in (
+            ("file_validators", validators),
+            ("after_commit", after_commit),
+            ("after_removal", after_removal),
+        ):
             for key, rules in hooks.items():
                 if not _is_file_class(view, key, reachable):
                     raise ValueError(
@@ -48,13 +53,23 @@ class FileHooks:
                     raise TypeError(f"{argument} of {key} holds a rule that is not callable")
         self._validators = validators
         self._after_commit = after_commit
+        self._after_removal = after_removal
 
     def callbacks_of(self, cls: str) -> list[Callable[..., object]]:
         """The ``after_commit`` callbacks of ``cls`` and its ancestors, the most general class's first."""
+        return self._of(cls, self._after_commit)
+
+    def removal_callbacks_of(self, cls: str) -> list[Callable[..., object]]:
+        """The ``after_removal`` callbacks of ``cls`` and its ancestors, the most general class's first."""
+        return self._of(cls, self._after_removal)
+
+    def _of(
+        self, cls: str, callbacks: Mapping[str, Sequence[Callable[..., object]]]
+    ) -> list[Callable[..., object]]:
         return [
             callback
             for owner in reversed(self._view.class_ancestors(cls))
-            for callback in self._after_commit.get(owner, ())
+            for callback in callbacks.get(owner, ())
         ]
 
     def has_validators(self, cls: str) -> bool:

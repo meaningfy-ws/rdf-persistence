@@ -10,6 +10,13 @@ What each version asks of you beyond regenerating is in the upgrade notes,
 
 ## [Unreleased]
 
+### Added
+- **A file callback learns what the change left behind, and a removal calls its own**
+  (`file-hooks`). `FileCommit.previous` is the file aggregate as it was before a replacement or a
+  document change. `install_service` takes `after_removal`, keyed as `after_commit`, whose callbacks
+  are called once a file's removal is committed, with the new change `remove` (`FileChange.REMOVE`)
+  and the removed aggregate as `previous`. See `howto/serve-collaboration-routes.adoc`.
+
 ## [0.44.0] - 2026-12-30
 
 ### Added

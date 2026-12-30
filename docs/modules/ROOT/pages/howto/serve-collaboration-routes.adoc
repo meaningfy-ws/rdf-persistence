@@ -1,7 +1,7 @@
 = Serve the collaboration routes
 :description: Which routes the service mounts for the comments, the assignees and the files of an aggregate and for the dump and restore of a tenant, what each takes and answers, and how a consumer declines a family of them to serve its own.
 :page-quadrant: how-to
-:page-checked: 2026-12-29
+:page-checked: 2026-12-30
 
 _Which routes does the service serve for comments, assignees, files and the dump of a tenant? What
 do they take and answer? How do I decline one and serve my own?_
@@ -532,7 +532,7 @@ it and its class refuses deletion, it answers `409` naming the referrers the cal
 [#file-checks]
 === Check, load and follow a file per class
 
-Three settings of a file class, and two arguments of `install_service`, shape what happens to a file
+Three settings of a file class, and three arguments of `install_service`, shape what happens to a file
 beyond storing it. Each applies to the file routes of the class and of the classes derived from it.
 
 *Validators.* `file_validators` maps a file class (`StoredFile`, or a class derived from it, that
@@ -592,8 +592,10 @@ graph as the aggregate's only loaded graph. A document change keeps the loaded g
 *After a commit.* `after_commit` maps a file class, keyed as `file_validators`, to callbacks called
 with a `FileCommit` once an upload, a bytes replacement or a document change is committed, the
 most general class's first, before the answer. `FileCommit` holds `tenant`, `aggregate` (the IRI),
-`version`, `principal` and `change`, a `FileChange`: `UPLOAD`, `REPLACE` or `DOCUMENT`. A removal
-calls none.
+`version`, `principal`, `change`, a `FileChange`: `UPLOAD`, `REPLACE` or `DOCUMENT`, and `previous`.
+`previous` is the file aggregate as it was before the change, as the model of its stored class. It is
+`None` after an upload, and when the earlier aggregate does not decode, which is logged at `warning`
+(step `previous-undecoded`).
 
 [source,python]
 ----
@@ -602,14 +604,41 @@ from rdf_persistence import FileChange, FileCommit
 async def tell_the_librarian(commit: FileCommit) -> None:
     if commit.change is FileChange.UPLOAD:
         ...  # for example, send a notice about commit.aggregate
+    elif commit.previous is not None:
+        ...  # a file moved to another edition: commit.previous.edition is the one it left
 
 kit = install_service(app, ..., after_commit={"CatalogueFile": [tell_the_librarian]})
 ----
 
-A callback that raises is logged at `warning` (step `after-commit-failed`) and changes nothing: the
-file is committed, the answer is the same and the next callback runs. It runs in the process that
-committed and is lost if that process stops first, so work that must not be lost goes through the
-relay (xref:howto/event-driven.adoc#file-follow-up[Follow a file commit]).
+*After a removal.* A removal calls no `after_commit` callback. `after_removal`, keyed the same, maps
+a file class to callbacks called with a `FileCommit` once a file's removal through the kit is
+committed and its blobs are deleted, before the answer. `change` is `FileChange.REMOVE`, `version`
+the version the file was removed at, `principal` who removed it and `previous` the removed aggregate.
+
+[source,python]
+----
+async def tell_the_edition(commit: FileCommit) -> None:
+    ...  # for example, mark the edition commit.previous.edition as having no file
+
+kit = install_service(app, ..., after_removal={"CatalogueFile": [tell_the_edition]})
+----
+
+A file that is removed with its referenced root (a cascade), with its tenant or through a session
+used directly calls no callback. `after_removal` differs from `after_commit` in two ways:
+
+* The callbacks are those of the most specific served class the removed file is of, while
+  `after_commit` uses the class of the route. They differ only for a served file class derived from
+  another served file class and written through the parent's route.
+* A callback runs while the session of the request is still open, so a slow one holds that session.
+  Hand long work on instead of doing it in the callback.
+
+*When a callback fails or is not called.* A callback of either kind that raises is logged at
+`warning` (step `after-commit-failed`) and changes nothing: the change is committed, the answer is
+the same and the next callback runs. The error is logged with its text, so that text must quote no
+value of the file or of `previous`. A callback runs in the process that committed and is lost if that
+process stops first, so work that must not be lost goes through the relay
+(xref:howto/event-driven.adoc#file-follow-up[Follow a file commit]). A write or a removal answered
+`503` because the store did not confirm its commit calls no callback, though the change may be stored.
 
 [#tenant-dump]
 == Dump and restore a tenant

@@ -2760,12 +2760,25 @@ tests/unit/access/test_zitadel.py::test_the_page_size_is_the_directory_settings_
 tests/unit/access/test_zitadel.py::test_the_service_token_is_not_in_the_error,requirement,rp-identity,Accounts are administered through the identity port,,medium,marker
 tests/unit/api/test_activity_root_routes.py::test_a_value_in_a_slot_the_toolkit_fills_is_refused_and_nothing_is_stored,requirement,rp-service-api,One generic router serves every aggregate type,,medium,marker
 tests/unit/api/test_activity_root_routes.py::test_s6_a_review_is_posted_and_read_back,requirement,rp-service-api,One generic router serves every aggregate type,,medium,marker
+tests/unit/api/test_after_commit.py::test_a_change_names_the_aggregate_it_left_behind,scenario,rp-file-store,A callback runs after a file commit,a change names what it left behind,high,marker
+tests/unit/api/test_after_commit.py::test_a_failing_callback_does_not_change_the_answer_of_a_change,scenario,rp-file-store,A callback runs after a file commit,a failing callback does not change the answer,high,marker
+tests/unit/api/test_after_commit.py::test_an_earlier_aggregate_that_does_not_decode_is_absent_and_logged,scenario,rp-file-store,A callback runs after a file commit,an earlier aggregate that does not decode,high,marker
+tests/unit/api/test_after_commit.py::test_each_callback_gets_its_own_copy_of_previous,requirement,rp-file-store,A callback runs after a file commit,,high,marker
 tests/unit/api/test_after_commit.py::test_each_callback_gets_its_own_copy_of_the_commit,scenario,rp-file-store,A callback runs after a file commit,an upload calls the callback once,high,marker
 tests/unit/api/test_after_commit.py::test_tc_2_5a_an_upload_a_bytes_replace_and_a_document_change_call_once_each,scenario,rp-file-store,A callback runs after a file commit,an upload calls the callback once,high,marker
 tests/unit/api/test_after_commit.py::test_tc_2_5b_a_refused_upload_calls_no_callback,scenario,rp-file-store,A callback runs after a file commit,a refused upload calls nothing,high,marker
 tests/unit/api/test_after_commit.py::test_tc_2_5c_a_failing_callback_is_logged_and_the_next_one_still_runs,scenario,rp-file-store,A callback runs after a file commit,a failing callback does not change the answer,high,marker
 tests/unit/api/test_after_commit.py::test_tc_2_5d_a_delete_calls_no_callback,requirement,rp-file-store,A callback runs after a file commit,,high,marker
 tests/unit/api/test_after_commit.py::test_tc_2_5e_a_key_or_callback_that_is_wrong_stops_the_start_up,requirement,rp-file-store,A callback runs after a file commit,,high,marker
+tests/unit/api/test_after_commit.py::test_the_record_names_a_removal,requirement,rp-file-store,A callback runs after a file commit,,high,marker
+tests/unit/api/test_after_commit.py::test_without_a_callback_nothing_is_decoded,requirement,rp-file-store,A callback runs after a file commit,,high,marker
+tests/unit/api/test_after_removal.py::test_a_failing_removal_callback_is_logged_and_the_next_one_still_runs,scenario,rp-file-store,A callback runs after a file is removed,a failing removal callback does not change the answer,high,marker
+tests/unit/api/test_after_removal.py::test_a_refused_removal_calls_nothing,scenario,rp-file-store,A callback runs after a file is removed,a refused removal calls nothing,high,marker
+tests/unit/api/test_after_removal.py::test_a_removal_calls_its_callback_with_the_removed_aggregate,scenario,rp-file-store,A callback runs after a file commit,a removal calls no after_commit callback,high,marker
+tests/unit/api/test_after_removal.py::test_a_removal_calls_its_callback_with_the_removed_aggregate,scenario,rp-file-store,A callback runs after a file is removed,a removal calls its callback,high,marker
+tests/unit/api/test_after_removal.py::test_a_removal_of_no_file_calls_nothing,requirement,rp-file-store,A callback runs after a file is removed,,high,marker
+tests/unit/api/test_after_removal.py::test_a_removal_over_graphql_calls_its_callback,scenario,rp-file-store,A callback runs after a file is removed,a removal over GraphQL,high,marker
+tests/unit/api/test_after_removal.py::test_a_wrong_key_or_callback_stops_the_start_up,scenario,rp-file-store,A callback runs after a file is removed,a key that is no file class,high,marker
 tests/unit/api/test_aggregate_validators_api.py::test_a_class_name_that_is_not_a_root_stops_the_start_up_naming_it,scenario,rp-service-api,A consumer enforces its own rules on the writes of any root,a class name that is not a root,high,marker
 tests/unit/api/test_aggregate_validators_api.py::test_a_delete_rule_answers_a_409_and_keeps_the_book,scenario,rp-service-api,A consumer refuses the delete of a root,a refused delete,high,marker
 tests/unit/api/test_aggregate_validators_api.py::test_a_delete_rule_key_that_is_not_a_root_stops_the_start_up_naming_it,scenario,rp-service-api,A consumer refuses the delete of a root,a bad key,high,marker

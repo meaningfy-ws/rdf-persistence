@@ -99,15 +99,15 @@ class FileWrite:
         represented_as: str,
         guard: ScopeGuard | None,
         graph: GraphLoad | None = None,
-    ) -> tuple[Stored, set[str]]:
+    ) -> tuple[Stored, set[str], Stored]:
         """Replace the aggregate ``iri`` at ``if_version`` by ``document`` and the service's ``values`` (given the stored graph), in one session checked for ``guard``.
 
         With ``graph`` (the file's bytes and format) the loaded graphs afterwards are the new one
         alone, so the earlier ones are emptied in the same commit; without it they are kept.
 
         The session reads the stored aggregate, checks its class, parses and validates the document
-        against the stored class, then writes. Answers what was stored and the blobs the replaced
-        aggregate named that no graph names now.
+        against the stored class, then writes. Answers what was stored, the blobs the replaced
+        aggregate named that no graph names now, and the replaced aggregate.
 
         Raises:
             NotFound: The aggregate has no graph or is not of ``cls``.
@@ -132,7 +132,7 @@ class FileWrite:
                 await tx.replace_graph(iri, [*triples, *kept], if_version, loaded)
                 if not tx.probe.is_stale(iri):  # a stale one is the commit's Conflict (#708)
                     await require_references(tx, tenant, references)
-            return await session.get_graph(iri), old - await session.named_file_keys(old)
+            return await session.get_graph(iri), old - await session.named_file_keys(old), found
 
     async def change_document(  # noqa: PLR0913 -- the aggregate's place, the document and the caller's guard
         self,
@@ -145,15 +145,15 @@ class FileWrite:
         *,
         represented_as: str,
         guard: ScopeGuard | None,
-    ) -> Stored:
-        """Replace the document of the aggregate ``iri`` at ``if_version``, keeping its bytes and every value the service set, in one session.
+    ) -> tuple[Stored, Stored]:
+        """Replace the document of the aggregate ``iri`` at ``if_version``, keeping its bytes and every value the service set, in one session; answers what was stored and the aggregate as it was before.
 
         Raises:
             NotFound: The aggregate has no graph or is not of ``cls``.
             InvalidBody: The aggregate is not valid.
             Conflict: The aggregate is not at ``if_version``; nothing changed.
         """
-        stored, _ = await self.replace(
+        stored, _, earlier = await self.replace(
             tenant,
             principal,
             cls,
@@ -164,7 +164,7 @@ class FileWrite:
             represented_as=represented_as,
             guard=guard,
         )
-        return stored
+        return stored, earlier
 
     async def _parsed(  # noqa: PLR0913 -- the aggregate's place, the document and the service's values
         self,

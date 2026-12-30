@@ -71,6 +71,7 @@ def install_service(
     declined_file_classes: Iterable[str] = (),
     file_validators: Mapping[str, Sequence[FileValidator]] = {},
     after_commit: Mapping[str, Sequence[AfterCommit]] = {},
+    after_removal: Mapping[str, Sequence[AfterCommit]] = {},
     publish_behaviour: bool = True,
 ) -> ServiceKit:
     """Serve the application's schema on ``app``: its routes, its problem responses, its start-up.
@@ -179,12 +180,10 @@ def install_service(
     error 500; a result other than ``None`` is a ``TypeError``. A key that is no such class is a
     ``ValueError`` naming it; a rule that is not callable, a ``TypeError``.
 
-    ``after_commit`` maps a file class, keyed as ``file_validators`` (same errors), to ``AfterCommit``
-    callbacks, called with a ``FileCommit`` (tenant, aggregate IRI, version, principal and ``change``:
-    ``upload``, ``replace`` or ``document``) once an upload, a bytes replacement or a document change
-    is committed, the most general class's first, before the answer. A callback that raises is logged
-    at ``warning`` (step ``after-commit-failed``) and the answer and the next callback are unchanged;
-    a removal calls none.
+    ``after_commit``, keyed as ``file_validators``, holds ``AfterCommit`` callbacks called with a
+    ``FileCommit`` once an upload, a bytes replacement or a document change is committed; one that raises
+    is logged, the answer unchanged. A removal calls none: ``after_removal``, keyed the same, is called
+    once a removal through the kit is, with the change ``remove`` and the removed file as ``previous``.
 
     ``publish_behaviour`` (default true) serves ``GET /shapes.ttl`` and ``GET /workflows.json``,
     public, beside the context; false mounts and describes neither.
@@ -264,6 +263,7 @@ def install_service(
         file_validators,
         served=(cls.name for cls in kit.documents.aggregates.values()),
         after_commit=after_commit,
+        after_removal=after_removal,
     )
     require_same_principals(kit, kit.verifier)
     install_problem_handlers(

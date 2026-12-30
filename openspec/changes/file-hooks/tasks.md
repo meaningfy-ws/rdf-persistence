@@ -47,7 +47,7 @@ plus one (182 at `86202132d`).
 
 Size: about 85 added lines outside tests and docs.
 
-- [ ] 1.1 Add `previous` and `remove` to the record, and give each callback a deep copy · D-1 · D-3 · DEC-5 · DEC-7 · small 25
+- [x] 1.1 Add `previous` and `remove` to the record, and give each callback a deep copy · D-1 · D-3 · DEC-5 · DEC-7 · small 25
   Files: `rdf_persistence/model/technical/api/rp_api_entrypoints.yaml`, `E/file_commit.py`,
   `E/kit_files.py`; test: `T/test_after_commit.py`; generated: `make generate` (the models, the
   manifests, the fixture library), `make refresh-snapshot` (`tests/fixtures/model-shape.yaml`),
@@ -74,7 +74,7 @@ Size: about 85 added lines outside tests and docs.
   Done when: `uv run pytest tests/unit/api/test_after_commit.py` passes and `make lint` is clean.
   Impact: `tell_committed` has one caller, `E/kit_files.py:69`. `FileCommit` is built there only.
 
-- [ ] 1.2 Hand the earlier aggregate from the write to the `after_commit` callbacks · D-2 · D-3 · DEC-5 · INV-4 · small 35 · after 1.1
+- [x] 1.2 Hand the earlier aggregate from the write to the `after_commit` callbacks · D-2 · D-3 · DEC-5 · INV-4 · small 35 · after 1.1
   Files: `S/file_write.py`, `S/file_upload.py`, `E/kit_files.py`; test: `T/test_after_commit.py`
   Steps:
   1. Add to the test file, each over `served(after_commit={"Scan": [recorder]})` as
@@ -117,7 +117,7 @@ Size: about 85 added lines outside tests and docs.
   only; `FileUpload.upload` and `change_document` by `E/kit_files.py:103` and `:144` only. Two
   tests replace `FileWrite.replace` and read no answer (D-2).
 
-- [ ] 1.3 Take `after_removal` at `install_service` · D-4 · DEC-6 · small 12 · after 1.2
+- [x] 1.3 Take `after_removal` at `install_service` · D-4 · DEC-6 · small 12 · after 1.2
   Files: `S/file_hooks.py`, `E/service.py`; tests: `T/test_after_removal.py` (new),
   `tests/toy_service.py`, `T/test_api_faces.py`; generated: `make docs-reference` (the reference
   partials and `llms.txt`)
@@ -142,7 +142,7 @@ Size: about 85 added lines outside tests and docs.
   `T/test_file_validators.py:173`; the new argument is optional. `install_service`'s face is
   pinned by `T/test_api_faces.py`.
 
-- [ ] 1.4 Call the removal callbacks after a file's removal · D-4 · DEC-6 · INV-4 · INV-5 · small 18 · after 1.3
+- [x] 1.4 Call the removal callbacks after a file's removal · D-4 · DEC-6 · INV-4 · INV-5 · small 18 · after 1.3
   Files: `S/file_removal.py`, `E/kit_files.py`; test: `T/test_after_removal.py`; generated:
   `make docs-reference` (`docs/modules/ROOT/partials/reference/python-api.adoc` prints the
   answer of `remove_with_files`)
@@ -177,7 +177,7 @@ Size: about 85 added lines outside tests and docs.
   `tests/integration/tenancy/test_tenant_sweep.py:133`, `tests/library_app.py:131`); it is public
   as `rdf_persistence.api.remove_with_files`.
 
-- [ ] 1.5 Say it on the page and in the records · D-1 · D-4 · DEC-6 · small 0 · after 1.4
+- [x] 1.5 Say it on the page and in the records · D-1 · D-4 · DEC-6 · small 0 · after 1.4
   Files: `docs/modules/ROOT/pages/howto/serve-collaboration-routes.adoc`, `CHANGELOG.md`;
   generated: `tests/audit/scenario-map.csv` (`make scenario-map`)
   Steps:

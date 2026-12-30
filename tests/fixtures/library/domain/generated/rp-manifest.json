@@ -87,7 +87,7 @@
     },
     {
       "path": "rdf_persistence/model/technical/api/rp_api_entrypoints.yaml",
-      "sha256": "0ce10002b39ad0ae5e4657ec5c1b04267a1b6cc9aec71fe0d30fe8bc5f0aa9b6"
+      "sha256": "044cb64e00ad98097a394c9c6d9e76a113cb561ec131354c1d93d641d469907a"
     },
     {
       "path": "rdf_persistence/model/technical/collaboration/rp_collaboration_services.yaml",
@@ -1289,7 +1289,7 @@
     },
     {
       "path": "web/src/domain/generated/rp_service.ts",
-      "sha256": "4cc04a828c135a08b9b9993ac96d226897027a522c6939caed30130795782743"
+      "sha256": "7abd239563f86d5516c06070cf2e1b0f44468a8fb67a5d7a6fcf800368cdf5d9"
     },
     {
       "path": "web/src/domain/generated/rp_tenancy.ts",

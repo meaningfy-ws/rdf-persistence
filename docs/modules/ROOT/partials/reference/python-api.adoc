@@ -699,7 +699,7 @@ FileChange(*values)
 ----
 
 ....
-The change of a stored file that an ``after_commit`` callback is told of.
+The change of a stored file that an ``after_commit`` or ``after_removal`` callback is told of.
 ....
 
 [#api-FileCommit]
@@ -712,10 +712,11 @@ class
 * `version`: `str`, required
 * `principal`: `str`, required
 * `change`: `FileChange`, required
+* `previous`: `Any | None`, none
 
 
 ....
-What a file commit tells an ``after_commit`` callback: the tenant, the IRI and the version the aggregate was committed at, the principal that stored it, and which change it was.
+What a file commit tells an ``after_commit`` or ``after_removal`` callback: the tenant, the IRI and the version of the aggregate, the principal that stored or removed it, which change it was, and the aggregate as it was before.
 ....
 
 [#api-FileValidator]
@@ -4542,6 +4543,7 @@ install_service(
     declined_file_classes: Iterable[str] = (),
     file_validators: Mapping[str, Sequence[Callable[[str | None, str, bytes], Awaitable[None] | None]]] = <dict>,
     after_commit: Mapping[str, Sequence[Callable[[FileCommit], Awaitable[None] | None]]] = <dict>,
+    after_removal: Mapping[str, Sequence[Callable[[FileCommit], Awaitable[None] | None]]] = <dict>,
     publish_behaviour: bool = True,
 ) -> ServiceKit
 ----
@@ -4653,12 +4655,10 @@ are put. A rule only refuses: ``InvalidBody`` is 422, ``RuleRefusal`` its own pr
 error 500; a result other than ``None`` is a ``TypeError``. A key that is no such class is a
 ``ValueError`` naming it; a rule that is not callable, a ``TypeError``.
 
-``after_commit`` maps a file class, keyed as ``file_validators`` (same errors), to ``AfterCommit``
-callbacks, called with a ``FileCommit`` (tenant, aggregate IRI, version, principal and ``change``:
-``upload``, ``replace`` or ``document``) once an upload, a bytes replacement or a document change
-is committed, the most general class's first, before the answer. A callback that raises is logged
-at ``warning`` (step ``after-commit-failed``) and the answer and the next callback are unchanged;
-a removal calls none.
+``after_commit``, keyed as ``file_validators``, holds ``AfterCommit`` callbacks called with a
+``FileCommit`` once an upload, a bytes replacement or a document change is committed; one that raises
+is logged, the answer unchanged. A removal calls none: ``after_removal``, keyed the same, is called
+once a removal through the kit is, with the change ``remove`` and the removed file as ``previous``.
 
 ``publish_behaviour`` (default true) serves ``GET /shapes.ttl`` and ``GET /workflows.json``,
 public, beside the context; false mounts and describes neither.
@@ -4832,7 +4832,7 @@ remove_with_files(
     *,
     readable: Callable[[str, Sequence[ReferrerRow]], Awaitable[set[str]]] | None = None,
     guard: ScopeGuard | None,
-) -> None
+) -> tuple[Graph, URIRef, str]
 ----
 
 ....
@@ -4843,7 +4843,8 @@ without one it is the standard ``Remove``. ``readable`` is what ``Session.remove
 consumer route passes its collaboration's ``readable_referrers`` to have the readable referrers
 of a refused removal named; without it the refusal is unfiltered and names nobody over HTTP.
 ``guard`` is the caller's check, so a delete rule's reader hides what the caller may not read
-(``None``: system reach, said outright); a route passes ``ServiceKit.guard``.
+(``None``: system reach, said outright); a route passes ``ServiceKit.guard``. Answers the removed
+aggregate as it was read before the removal.
 
 Raises:
     NotFound: The aggregate has no graph, or the tenant has no access record.
