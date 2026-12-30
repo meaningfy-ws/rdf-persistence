@@ -555,7 +555,7 @@
     },
     {
       "path": "rdf_persistence_generation/templates/typescript/rp_client.ts.jinja",
-      "sha256": "5c98dae4f3f37e868cbcd1536e623ef9c0285b47216eb666d4b8dbbf8c98050f"
+      "sha256": "446ca87367ce1e182b8133c4b4f3795525ab19f2be6a87207c0a983aa2d3ee4c"
     },
     {
       "path": "rdf_persistence_generation/templates/typescript/rp_client_fake.ts.jinja",
@@ -1197,7 +1197,7 @@
     },
     {
       "path": "web/src/domain/generated/rp_client.ts",
-      "sha256": "a02a117d0fc48f388b90941534740597013fa3a136ac98653cab1a5f23bd6f6e"
+      "sha256": "b098dbe9fa79bb866acc64fb6428b5e727afc0f067f15eb08d0ff134e4aca331"
     },
     {
       "path": "web/src/domain/generated/rp_client_fake.ts",
