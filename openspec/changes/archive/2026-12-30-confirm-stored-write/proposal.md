@@ -126,6 +126,20 @@ answer is 503, and a `GET` shows the new value.
 ## Impact
 
 `rdf_persistence/persistence/services/commit_request.py`, `rdf_persistence/core/domain/exceptions.py`
-(an input of the generated manifests, so `make generate` follows), `rdf_persistence/__init__.py`;
+(not an input of the generated manifests, as the plan had said: D-14), `rdf_persistence/__init__.py`;
 tests under `tests/unit/persistence/`, `tests/unit/api/`, `tests/unit/package/` and
-`tests/feature/`; three pages (one paragraph, two clauses) and the changelog. The HTTP status and problem type of every answer stay as they are.
+`tests/feature/`; three pages, the generated reference partials and the changelog. The HTTP status
+and problem type of every answer stay as they are.
+
+## As delivered
+
+| Stage | PR | Delivered | Differs from the shape |
+|---|---|---|---|
+| 1 the confirmation is read twice | #1383 | as shaped | more page corrections than planned (D-9, D-13); one test that asserted the fault is removed (D-6); relaying by the relay's own interval has no test (D-7) |
+| acceptance | #1385, #1387 | taken by the lead on the owner's standing words | the owner has not answered the report |
+| docs | none | none owed (`evidence/docs-owed.md`) | none |
+
+The success measure is met: both cases read as the target (`evidence/acceptance-report.md`,
+section 6). Left open: what section 7 of that report names, except issue #1384, which #1386 closed
+after the acceptance; issue #1324 stays open.
+Each D-n from D-6 on is in `evidence/decisions-log.md`, the earlier ones in `design.md`.
