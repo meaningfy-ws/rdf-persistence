@@ -38,9 +38,11 @@ Feature: Gated SPARQL shows nothing the HTTP API hides
     Then the first answer names Ada and Mia
     And the second answer holds nothing
 
-  Scenario: the provenance graph shows a reader what the event stream replays
+  Scenario: the provenance graph shows a reader the activities on books that the event stream replays
     Given Mia, a second librarian, created a book
-    And Ada left a comment "secret note" on a book for librarians only
+    And Ada left a comment "a note" on a book for everyone
     When Rita, a reader of the whole tenant, replays the tenant's events and asks gated SPARQL for the activities and the users of the books
-    Then SPARQL and the event stream name the same activities
-    And SPARQL and the event stream name the same users
+    Then SPARQL and the event stream name the same activities on books
+    And SPARQL names no activity on a comment
+    And the event stream names the comment's activity
+    And SPARQL and the event stream name the same users of the books

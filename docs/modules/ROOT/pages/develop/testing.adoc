@@ -1,7 +1,7 @@
 = Testing checklist
 :description: The rules every test in rdf-persistence follows, given to every builder and adversarial tester.
 :page-quadrant: reference
-:page-checked: 2026-12-21
+:page-checked: 2026-12-30
 
 These rules apply to every test written in this repository, by a person or an agent. Every
 builder and adversarial tester brief points to this page (see
@@ -56,7 +56,8 @@ entry.
 
 `make test-unit` and `make test-feature` leave out `tests/generator/` and measure the coverage of
 `rdf_persistence`. `make test-generator` runs only `tests/generator/` and measures the coverage of
-`rdf_persistence_generation`, with the same floor of 80 %. `make test` runs the three.
+`rdf_persistence_generation`. The floor is 80 % for the unit and generator lanes and 50 % for the
+feature lane. `make test` runs the three.
 
 The generator lane runs the generator's unit, feature and integration tiers, the `slow` tests
 included, and starts no container. The integration tier generates a library and runs `tsc` on the
@@ -161,7 +162,7 @@ xref:develop/index.adoc#how-long-the-checks-take[durations table]. A pull reques
 `docs/**`, `openspec/**` or Markdown files skips `ci.yaml`; the `docs` workflow (`docs.yaml`) then
 checks it, with `make check-spec` for the spine and `make check-docs`. Your local
 `make check-all` is the gate that runs every unit, feature and generator test, slow ones included,
-so run it before every PR. Every test lane runs once a day in the nightly workflow (`nightly.yaml`;
+so run it before every PR. These lanes run once a day in the nightly workflow (`nightly.yaml`;
 GitHub fires a schedule from the default branch, `develop`; run it
 by hand with `gh workflow run nightly.yaml --ref develop`): `make test-unit-ci` in 8 shards,
 balanced by the durations in `.test_durations`, `make coverage-combine` on their union, the feature
@@ -170,7 +171,9 @@ the Actions cache, falling back to the committed file) and `make coverage-combin
 50 % floor, `make test-generator`, `make test-client`, `make test-ui`, `make check-example` and the
 SonarCloud scan. `make test-feature-ci` without `GROUP` runs every feature test with the same
 floor. It leaves the slow tests out of the unit shards too. The generator job runs them, and it
-stops after 45 minutes.
+stops after 45 minutes; a unit or feature shard stops after 60. A test in a feature shard stops
+after 300 s instead of 120 s, since the runners are slower. In CI the unit, feature and generator
+lanes print each test's name as it ends, so a cancelled run still names the tests that failed.
 
 The nightly keeps the durations fresh. Its unit shards, feature shards and generator job run with
 `STORE_DURATIONS=<name>`, which records each lane's durations into `temp/durations/<name>.json`,
@@ -190,7 +193,7 @@ started from; if you interrupt it, copy `temp/durations.base` back yourself.
 xref:tutorials/toy-service.adoc[From a UML model to a running service] as a reader would: it syncs
 `examples/toy-library/` from its lock, generates the code, runs `try_it.py` and compares its output
 with `try_it.expected`, then signs a token with `sign_token.py` and has the service accept it. `make
-check-all` runs it, and CI runs it as the job "example" on every pull request. It then runs the
+check-all` runs it, and the nightly runs it as the job "example". It then runs the
 `examples/first-api/` example the same way, against this checkout. For an example that holds
 `web/package.json` (today only `examples/first-api/`), its step `web` then runs `npm ci`,
 `npm run gen` and `npm run typecheck` in `web/`, so `npm` must be on the PATH (without it the check stops
@@ -255,8 +258,9 @@ _What does the runner do to my test, and what do I do about a test that breaks o
   and the next test runs. (The `thread` method killed the worker, and under `--dist loadgroup`
   xdist never rescheduled its queued tests.) A test that legitimately takes longer carries
   `@pytest.mark.timeout(<seconds>)`. The mark is explicit and measured: a test marked `slow`
-  anywhere may carry one of at most 600 s, and a test above 600 s is not allowed. The test of the
-  `pyld` race is the one named exception. Use a smaller `--timeout=<seconds>` to hunt a hang.
+  anywhere may carry one of at most 600 s, and a test above 600 s is not allowed. Two named
+  exceptions carry a mark without being `slow`: the test of the `pyld` race, and the one in
+  `test_memory.py` that traces every allocation. Use a smaller `--timeout=<seconds>` to hunt a hang.
 * *Random order.* `pytest-randomly` shuffles the order of tests and reseeds the random generators
   before every test, so a test that depends on another's leftovers fails soon. The seed is
   printed in the header of a run's output (`Using --randomly-seed=<n>`); replay a failing order
@@ -278,7 +282,7 @@ _Several agent sessions share one machine: how do their test runs avoid slowing 
 The mechanisms, from `agent-test-control` and the changes after it:
 
 * *Runs share the machine's core slots.* Every parallel lane (`make test-unit`, `test-unit-ci`,
-  `test-feature`, `test-generator`, `test-fast`, `test-durations`, `profile-tests`), plus
+  `test-feature`, `test-feature-ci`, `test-generator`, `test-ui`, `test-fast`, `test-durations`, `profile-tests`), plus
   `make test-containers` and `make test-seed`, runs pytest through
   `test-control/rdf_persistence_test_control/run_queue.py` (the distribution
   `rdf-persistence-test-control`). That module shares the machine's slots among every
@@ -333,15 +337,17 @@ The mechanisms, from `agent-test-control` and the changes after it:
      changes select the same tests on every run.
   ** A changed `rp-manifest.json` selects no test and prints
      `<path>: make check-freshness covers it`: the generator's own check compares the manifest with
-     the files. An edit to a schema or to a generator input still falls back, as a shared file.
+     the files. An edit to a schema still falls back, as a shared file.
   ** Every other file selects by folder: a file of `rdf_persistence/<theme>/` selects
      `tests/unit/<theme>/`, a test under a folder of `tests/unit/` that folder, a file under `docs/`
      the docs check. A file of the generator selects `tests/generator/` as well, because its tests
      run the generator in subprocesses testmon cannot see.
   ** It runs `make test-fast` itself (queued; its module exits 75 to ask for it) only for shared
-     files: `pytest.ini`, `Makefile`,
+     files: `pytest.ini`, `Makefile`, `test-targets.mk`,
      `.coveragerc`, `pyproject.toml`, `uv.lock`, schemas under `rdf_persistence/model/`, anything
-     under `tests/fixtures/`, or a file no rule maps.
+     under `tests/fixtures/`, or a file no rule maps. Without selection data it also does so for
+     `rdf_persistence/core/`, which every theme imports, and for the helper modules directly under
+     `tests/` or in `tests/integration/` and `tests/e2e/`.
   ** A shared file the branch changed before the last seed no longer falls back. The seed records
      the commit it ran on (`.testmondata.commit`), and with sound data a shared file that does not
      differ from that commit prints `<path>: unchanged since the seed; its selection data covers it`
@@ -421,8 +427,8 @@ gates (xref:develop/agents.adoc#gates[The gates]).
 
 *Copying it to another repository.* The pieces are:
 
-* the testkit's `run_queue`, `selection_data` and `changed_tests` modules (a project uses them from
-  the installed package, see xref:howto/test.adoc#test-control[Test control for your
+* the `run_queue`, `selection_data` and `changed_tests` modules of `rdf-persistence-test-control` (a
+  project uses them from the installed package, see xref:howto/test.adoc#test-control[Test control for your
   project]); of `tests/changed.py` only the classifier and the layout are ours, `changed_tests`
   holds the planner and `main()`;
 * the Makefile's `PYTEST`, `PYTEST_N` and `PARALLEL` lines, the queued recipes, `test-changed` and

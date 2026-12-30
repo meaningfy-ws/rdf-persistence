@@ -1,7 +1,7 @@
 = Common questions
 :description: Short answers to the questions people ask about rdf-persistence, each with a link to the page that goes deeper.
 :page-quadrant: reference
-:page-checked: 2026-12-29
+:page-checked: 2026-12-30
 
 Each answer is one or two sentences and links to the page with the details. The questions follow
 the sections of the site: the tutorial, the how-to guides (including Build an application), the architecture,
@@ -425,7 +425,7 @@ xref:architecture/index.adoc#parts-together[How the parts work together].
 Yes: declare a class with `is_a: Comment`, `class_uri: oa:Annotation` and `rp_extends: Comment`,
 whose own slots are optional, and post the values as `fields` (`collab.comment(..., fields=...)`
 or the `fields` of the comment route's body). The generator checks the declaration (rules E1 to
-E8); a toolkit or unknown key is refused by name. See
+E10); a toolkit or unknown key is refused by name. See
 xref:howto/extend-a-toolkit-class.adoc[Add your own slots to the toolkit's comment].
 
 *Which routes does the service serve for comments and assignees, and how do I decline one?*::
@@ -525,9 +525,9 @@ a commit is stored only if each root it changes is still at the version it read.
 xref:architecture/commits.adoc[How commits and conflicts work].
 
 *Where is the record of who changed what?*::
-Every commit writes one activity into the tenant's provenance graph, in the same request as the
-change: its kind, times, principal and the versions of the aggregates it touched, never their
-content. See xref:architecture/data-flows.adoc#commit[Committing several aggregates at once] and
+Every commit writes one activity, in the same request as the change: its kind, times, principal and
+the versions of the aggregates it touched, never their content. It is kept in the tenant's
+provenance graph and, for what it says about the toolkit's own comments, in the comment activity graph. See xref:architecture/data-flows.adoc#commit[Committing several aggregates at once] and
 xref:howto/workflow.adoc#read-the-history[Read the history]. This history (lineage) is data in the
 store; the OpenTelemetry spans are not, see xref:reference/telemetry.adoc[Telemetry].
 

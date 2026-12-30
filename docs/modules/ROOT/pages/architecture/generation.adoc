@@ -168,10 +168,11 @@ An arrow is an import; an import a module already gets through another one is no
 `rp.yaml` imports all ten modules (`rp_core`, `rp_annotations`, `rp_provenance`, `rp_access`,
 `rp_tenancy`, `rp_files`, `rp_collections`, `rp_discussion`, `rp_prefixes` and `rp_workflow`; the
 diagram leaves out `rp_prefixes`, which imports `rp_core` only); an application
-imports `rp.yaml`, or only the modules it uses. The toolkit's own schema is at version `"3"`;
-`rdf_persistence/model/migrations/1__2.yaml` is the step from version 1 and has no operations, and
+imports `rp.yaml`, or only the modules it uses. The toolkit's own schema is at version `"4"`;
+`rdf_persistence/model/migrations/1__2.yaml` is the step from version 1 and has no operations,
 `2__3.yaml` restates the members of every reference collection with `dcterms:hasPart` instead of
-`prov:hadMember` (collection-has-part).
+`prov:hadMember` (collection-has-part), and `3__4.yaml` moves the stored comment activities to the
+comment activity graph (comment-activity-graph).
 
 `rp_provenance` holds the activity classes (`Activity`, `Generation`, `Invalidation`, `Add`,
 `Replace`, `Remove`). `rp_discussion` (`PostComment`, `PostReply`) and `rp_files` (`DeleteFile`)

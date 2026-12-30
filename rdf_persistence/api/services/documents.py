@@ -180,6 +180,10 @@ class Documents:
         """``stored``, the graph read for an aggregate of class ``cls``, as ``media_type`` text."""
         return await self._renderer.render(stored, graph_iri, cls, media_type)
 
+    def plain(self, framed: dict[str, Any], cls: ClassDefinition) -> dict[str, Any]:
+        """The plain JSON of ``framed``, the JSON-LD ``render`` gives for ``cls``, its parts not checked."""
+        return self._renderer.plain(framed, cls)
+
     @staticmethod
     def require_form(triples: Iterable[Triple], media_type: str) -> None:
         """Raise unless the aggregate ``triples`` can be served as ``media_type``; a write calls it before it stores."""

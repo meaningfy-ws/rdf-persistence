@@ -461,6 +461,8 @@ export interface MigrationStep {
   delete_pattern?: string;
   /** The group graph pattern, as text, of the triples a migration step adds. */
   insert_pattern?: string;
+  /** A suffix such as `/comments`: the step inserts into the graph whose IRI is the matched graph's IRI followed by it, and matches only graphs that the registry does not list and whose IRI does not end in it. Without it the step inserts into the graph it matched. */
+  insert_into_sibling?: string;
   /** Text saying what a draft step still needs from the developer; a step that has it does not load. */
   unresolved?: string;
 }

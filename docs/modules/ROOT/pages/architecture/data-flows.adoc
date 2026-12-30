@@ -1,7 +1,7 @@
 = Where data lives and what each operation does
 :description: The databases, graphs and buckets the toolkit writes, shown on the toy library, and what each operation does from the HTTP call or Python call down to the triple store.
 :page-quadrant: explanation
-:page-checked: 2026-12-23
+:page-checked: 2026-12-30
 
 _Where does the toolkit keep tenants, their data and its own bookkeeping? What happens, step by
 step, when an aggregate is created, read, listed, replaced or deleted, and when a tenant is?_
@@ -169,7 +169,7 @@ flowchart LR
   subgraph TDB["tenant database lib-t-…"]
     META["T/meta<br/>the tenant root (a Library)"]
     REG["T/registry<br/>entries and load markers"]
-    PROV["T/provenance<br/>one activity per commit"]
+    PROV["T/provenance, T/provenance/comments<br/>one activity per commit"]
     BG["B/graph<br/>book B, its parts,<br/>version and tracking"]
     LG["B/content/&lt;id&gt;<br/>a loaded RDF file"]
   end
@@ -229,7 +229,7 @@ both; a delete of `B` deletes the comments on it in the same request
 (xref:howto/discussion.adoc[Comments], xref:howto/prefix-registry.adoc[Prefix registry]).
 
 |
-|`T/provenance`
+|`T/provenance` and `T/provenance/comments`, the comment activity graph
 |One `prov:Activity` per commit, written in the same update request: who, when, and for each
 aggregate the version it generated or invalidated (an `rp:Add`, `rp:Replace` or `rp:Remove`, or a
 transition, an assignment or a posted comment). It stays when the aggregate is deleted, and it is the
@@ -302,7 +302,7 @@ flowchart LR
     direction TB
     A1["B/graph, B/content/…, T/meta<br/>application classes"]
     A2["T/access/graph<br/>application class on TenantAccess"]
-    A3["T/provenance<br/>toolkit activities + application subclasses"]
+    A3["T/provenance, T/provenance/comments<br/>toolkit activities + application subclasses"]
     A4["C/graph (comments, prefixes)<br/>toolkit classes"]
     A5["T/registry, schema-stamps,<br/>iri-policy (system database)<br/>toolkit only"]
   end
@@ -335,7 +335,7 @@ toolkit's (`rp_access`, `rp_tenancy`)
 |Data: the tenant's state, and the grants and prohibitions that say who may do what in it, changed at run time through the tenant routes
 |Yes, with `rp_mixins = TenantAccess`
 
-|`T/provenance`
+|`T/provenance` and `T/provenance/comments`
 |The toolkit's `Activity`, `Add`, `Replace` and `Remove` (`rp_provenance`), `Transition` and
 `Assignment` (`rp_workflow`) and `PostComment` (`rp_discussion`); an application may add `Activity` subclasses for its own commands
 (xref:howto/event-driven.adoc[Event-driven])
@@ -382,8 +382,10 @@ code (`api/entrypoints/auth.py`, `Gate`). Each failure answers at once.
   `administer`): 404 if the tenant is not `active` or the caller may do nothing there, 403 for a
   prohibition or a missing permission. See xref:architecture/access-control.adoc#check[the check].
 
-The route then answers `Allowed-Actions` with what the caller may do. Create a tenant and list
-tenants check only the token.
+A read of one aggregate or of the tenant root answers `Allowed-Actions` with what the caller may
+do. Create a tenant and list tenants skip the access and check steps above, which are for one
+tenant: at the gate, listing checks only the token, and its page holds only the tenants the caller
+may read; creating also checks the caller's global roles against `tenant_creator_roles`.
 
 A generic route answers only for an aggregate of its own class (or a class derived from it):
 `Aggregates.read`, `replace` and `remove` give 404, as for a missing aggregate, when the stored
@@ -506,7 +508,7 @@ sequenceDiagram
   Note over Cl,F: List: GET …/books?filters
   Cl->>G: token, access check (read on the tenant)
   G->>S: page(filters, sort, limit, offset)
-  S->>F: one CONSTRUCT through T/registry
+  S->>F: two SELECTs through T/registry
   S-->>Cl: 200, one page and the total
   end
   rect rgba(127,127,127,0.08)
@@ -525,8 +527,8 @@ sequenceDiagram
 
 |Create
 |`POST …/books` (action `modify` on the tenant); `UnitOfWork.add` + `commit`
-|Read the body (size limit, `Content-Type`); parse it (JSON with the generated context, or
-JSON-LD); mint `B` and the IRIs of new parts; refuse unknown, `internal` or stray statements;
+|Read the body (size limit, `Content-Type`); mint `B`; parse it (JSON with the generated context,
+or JSON-LD), minting the IRIs of new parts; refuse unknown, `internal` or stray statements;
 validate with the generated SHACL shapes (`Documents.parse`, `validate`). A body that names an
 `id` or a part is refused (422). `Session.add_graph` checks any loaded graphs named in the commit
 (minted for `B`, owned by nobody else).
@@ -545,8 +547,8 @@ Answered in one of seven media types (see xref:architecture/api.adoc#representat
 |`GET …/books?…` (`read` on the tenant)
 |The query string is parsed (`http_list_request` in `list_parameters.py` takes `id`, `fields` and
 `cursor`, `list_request` the filters, sort and paging) into a `ListPlan` (`Listings.plan`), which
-the Catalogue port runs. A full-body page is one `CONSTRUCT` (`Session.page`) that reads the
-registry for the books, their graphs and the total; a summary page is one SELECT of the summary
+the Catalogue port runs. A full-body page is two SELECTs (`SparqlCatalogue.page`: the page's
+roots with the total from the registry, then their graphs); a summary page is one SELECT of the summary
 values and the total; a stream (NDJSON) is one such SELECT per keyset page. Every step is in
 xref:architecture/api.adoc#anatomy-listing[A listing and a lookup].
 |Nothing.
@@ -579,7 +581,8 @@ activities stay; see <<commit>>, _Delete removes dependent records_). 409 if the
 
 *No content history is kept.* A replace overwrites; only the current version and the tracking
 statements remain. What was done, by whom and when is kept as the activity of the commit, in the
-provenance graph (<<commit>>, _The activity_), with version tokens and no content.
+provenance graph and the comment activity graph (<<commit>>, _The activity_), with version tokens
+and no content.
 
 *Some aggregates have no generic write routes.* A class annotated `rp_writes: service`, or a file
 aggregate whose service declines the `files` family or its class (`declined_file_classes`), gets only `GET` routes; a `POST`, `PUT` or
@@ -642,6 +645,10 @@ sequenceDiagram
   (the marker's time), its end, the principal, and one generation (new version token) or
   invalidation (old token) for each aggregate, each naming the aggregate's IRI and class and
   nothing of its content. It is marked like the others, so a refused commit records nothing. The
+  record is kept in `T/provenance` and, for what it says about comments (aggregates of the class
+  `oa:Annotation`), whoever writes them, in the comment activity graph, `T/provenance/comments`; a record of such
+  comments only is kept whole in the latter. The one `INSERT`
+  writes both (xref:howto/gated-sparql.adoc#dataset[What a query reaches]). The
   application database has a provenance graph of its own, and a session opened with
   `record_activities=False` (the system database's sessions are) writes none.
 . *The release.* `DELETE` of the marker's statements. The marker lives in `T/registry` for the
@@ -650,6 +657,9 @@ sequenceDiagram
 *The confirmation.* Fuseki answers 204 whether the guard matched or not, so one `ASK` tells
 which happened. It holds, for each added or replaced graph, `GRAPH G { G rp:version <new token> }`,
 and for each removed graph, that nothing is in it. True: done.
+
+When a store fault keeps the `ASK` from answering, it is asked once more; when it fails again, the
+commit raises `CommitUnconfirmed`.
 
 *The diagnosis.* A false `ASK` has two possible causes. Either nothing was written (a guard
 failed), or the commit applied and another writer changed one of its graphs before the `ASK` ran.
@@ -735,7 +745,8 @@ that answers only classes, checked against the caller's read access when a calle
 write. A refusal is `InvalidBody`; nothing is collected. With no rule for the class, nothing is
 decoded or read. See xref:howto/access.adoc#aggregate-validators[Enforce your own rules on aggregate writes]. The kit builds the write guards once and gives them to every
 session it opens; a session opened with `open_session` and no `guards` checks nothing. A `remove`
-has no write guard; what guards one is the referrer guard below.
+runs only the delete rules here (`WriteGuards.prepare_remove`); what guards it in the request is
+the referrer guard below.
 
 *A referrer guard.* A removal of an aggregate that other aggregates refer to is refused, for the
 root classes that refuse it (`removals`, a `RemovalRefusal` port of the session; the kit supplies
@@ -779,8 +790,8 @@ tenant with no comment pays next to nothing for it. A commit that adds or replac
 root it also removes is refused before anything is sent (`Conflict` naming both roots): the
 operation would drop the comment in the same request, or leave it dangling, depending on the
 order of the changes. The dependent records are comments only. A
-transition's activity is not one: it lives in the provenance graph, and a remove adds its own
-activity there and drops no other (<<commit>>, _The activity_).
+transition's activity is not one: it lives in the graphs of records, and a remove adds its own
+activity and drops no other (<<commit>>, _The activity_).
 
 *A presence guard.* Posting a comment (`Discussion.comment`) writes the comment's graph only and
 adds one guard on its target: the target must still have a version when the request is applied
@@ -818,7 +829,7 @@ second call for the same graph and version changes nothing. A write guard reache
 through the `GuardContext` the transaction hands it (`guard_context()` in `commit_state.py`);
 `_rely_on` itself is called by the cascade (DEC-2 of
 `guard-hardening`).
-|`NestingWalk` (`reference_collections/services/nesting_walk.py`) and `CollectionGuard` (`reference_collections/services/collection_guard.py`), for each collection the cycle walk reached; and `CollectionCascade.delete_cascade` (`reference_collections/services/collection_cascade.py`), for each nested collection whose member class it read
+|`NestingWalk` (`reference_collections/services/nesting_walk.py`) and `CollectionGuard` (`reference_collections/services/collection_guard.py`), for each collection the cycle walk reached; and `CollectionCascade.delete_cascade` (`reference_collections/services/collection_cascade.py`), for each nested collection whose member class it read; and `AggregateReader` (`collaboration/services/aggregate_reader.py`) and `file_reads.py`, for each aggregate or file an aggregate validator reads
 |`Conflict` whose `iris` names `iri`, when the graph changed or was removed. At once, a `Conflict`
 too, when the same graph is relied on at another version in one transaction.
 
@@ -891,7 +902,7 @@ sequenceDiagram
   S->>F: SELECT the loaded graphs B owns
   T->>S: add_graph(C, the comment), the Transition R as the served activity
   S->>F: one request of joined operations
-  Note over F: 1 guard: B at v7, C/graph empty → write the rp:CommitMarker<br/>2 the marked operations of B and C<br/>2b the marked insert of R into T/provenance<br/>3 release: delete the marker
+  Note over F: 1 guard: B at v7, C/graph empty → write the rp:CommitMarker<br/>2 the marked operations of B and C<br/>2b the marked insert of R into T/provenance and T/provenance/comments<br/>3 release: delete the marker
   S->>F: ASK B and C at their new tokens?
   alt true
     T-->>T: the new version of B
@@ -920,7 +931,8 @@ its class named a workflow).
   entered, the comment's IRI if any, and, filled by the session as for every commit, the start,
   the end and the principal. Its parts are one invalidation and one generation of `B` (the old
   and the new token) and, with a comment, one generation of `C`. It is inserted into
-  `T/provenance`, not stored as an aggregate.
+  `T/provenance`, what it says about `C` into `T/provenance/comments` (<<commit>>, _The activity_);
+  it is not stored as an aggregate.
 . *Add the comment `C`*, only when a comment that is not blank is given: an `oa:Annotation` with
   the path `rp-comments` that targets `B`, with the text, the motivation `oa:commenting`, the two
   states and no audience, so everyone who reads `B` sees it in the thread.
@@ -932,7 +944,7 @@ cannot both land: the second finds no `v7`. The comment is an aggregate of its o
 holds only its new state, and no route serves it (`rp_writes: toolkit`).
 
 *Reading it back.* `Collaboration.transitions(iri)` first checks that `B` is stored (it does not
-read its graph; an aggregate that is not stored is `NotFound`), then reads the activities of the provenance graph typed `rp:Transition`
+read its graph; an aggregate that is not stored is `NotFound`), then reads the activities typed `rp:Transition`, each from both graphs of records,
 that used `B` and generated a new version of it, oldest first, each with only the generations and
 invalidations of `B`. A delete of `B` leaves them where they are, so an aggregate added
 again at the same IRI shows the old history, and a record may name a comment that went with `B`.
@@ -997,10 +1009,10 @@ observers cannot send.
 
 The toolkit mounts an upload route for a `StoredFile` class (`api/entrypoints/file_routes.py`,
 `api/services/file_upload.py`), which does what the diagram shows: the bytes first, then the record,
-and the bytes deleted again when the write is refused. A service that declines the `files` family
-writes its own route instead, as the toy library's `POST /libraries/{t}/scan-files` does
-(`tests/library_app.py`), and the diagram and the table below follow that route, whose steps are the
-same in outline. The bytes go to the bucket first and the record second; removal goes the other way:
+and the bytes deleted again when the write is refused. A consumer may also write its own route, as
+the toy library's `POST /libraries/{t}/scan-files` does (`tests/library_app.py`), beside the
+toolkit's (a service that declines the `files` family has only its own), and the diagram and the
+table below follow that route, whose steps are the same in outline. The bytes go to the bucket first and the record second; removal goes the other way:
 
 [mermaid]
 ....
@@ -1115,8 +1127,8 @@ sequenceDiagram
   participant F as Fuseki
   participant O as S3
   Cl->>G: POST /libraries {label, root}
-  G->>T: create (token checked only)
-  T->>T: validate root, run root validators, mint T
+  G->>T: create (token and creator role checked)
+  T->>T: mint T, validate root, run root validators
   T->>F: create database lib-t-…
   T->>O: create bucket lib-t-…
   T->>F: lib-t-…: write the root into T/meta
@@ -1129,9 +1141,9 @@ sequenceDiagram
 |Operation |Call (action) |Steps, in order
 
 |Create
-|`POST /libraries` (token only)
-|Validate the label and the root's slots, and run the consumer's root validators. Mint `T`, unused by
-any database or record. Create the database `lib-t-…`; create the bucket; add the root to `T/meta`;
+|`POST /libraries` (token and `tenant_creator_roles`)
+|Mint `T`, unused by any database or record. Validate the label and the root's slots, and run the
+consumer's root validators. Create the database `lib-t-…`; create the bucket; add the root to `T/meta`;
 *last*, add the access record (state `active`, the creator as `librarian`) to `lib-system`. A crash
 before the last step leaves a database and bucket no record names; they stay until the next
 start, whose start-up sweep drops them.
@@ -1174,8 +1186,9 @@ including another `DELETE`; the next start-up sweep finishes it.
 == Dump and restore a tenant
 
 `kit.dump_tenant` and `kit.restore_tenant` (`tenancy/services/tenant_dump.py`; the dump's checks are in `dump_checks.py` and the restore of a tenant in `tenant_restore.py`) are Python calls with no
-route and no gate; the consumer decides who may call them (see
-xref:howto/dump-restore.adoc[Back up or copy a tenant]). A dump is one gzipped tar: `manifest.json`,
+gate of their own; a consumer that calls them decides who may. The routes
+`GET /libraries/{t}/dump` and `POST /libraries/restore` call them unless `declined_routes` names
+`tenant-dump` (see xref:howto/dump-restore.adoc[Back up or copy a tenant]). A dump is one gzipped tar: `manifest.json`,
 `graphs.nq`, then `blobs/<key>`, then an empty member `end` that shows the dump finished. A restore
 always creates a new tenant, in the same order as `create`: database, bucket, data, access record
 last.
@@ -1329,7 +1342,7 @@ before the application's own lifespan:
 . *Migrate the tenants*, each on its own store, in order of IRI, except those being deleted. A
   tenant whose migration fails is set aside (below); a tenant whose store is not wired stops the
   start with `StoreNotWired`.
-. *Release the assignees*, only when a migration of a shared database dropped a role
+. *Release the assignees*, only when a migration of the system database has `grant_roles` (renames or drops a role)
   (`ServiceKit.release_assignees_everywhere`): in each active tenant that is not set aside, the
   unreadable assignees are released, the toolkit's principal acting as their agent. A failure is
   logged and never stops the start.
@@ -1350,7 +1363,7 @@ second, and does this:
 . Find the pending migrations of the chain from that version. A stamp that is not a version of the
   chain, or two stamps for one schema, is a failure.
 . For the first pending migration, send *one* SPARQL update request to that database: every step
-  in order; when there is at least one step, the replacement of the version token of every graph
+  in order; when there is at least one step or grant operation, the replacement of the version token of every graph
   that has one; last, the move of the stamp from `from` to `to`. Every operation matches only under
   the `from` stamp, and the store applies the request atomically.
 . Read the stamp back. `to`, or a later version of the chain, means the migration is done, whoever

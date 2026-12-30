@@ -1,7 +1,7 @@
 = The rules for a change and the migration file
 :description: What each kind of schema change needs from a migration, and the fields and patterns of a migration file.
 :page-quadrant: reference
-:page-checked: 2026-12-05
+:page-checked: 2026-12-30
 
 _What does a schema change need, and what does a migration file hold?_
 
@@ -43,7 +43,7 @@ single-valued; the range of a slot changed; an enum value gone
 |A root class's IRI type (`rp_iri_type`), `rp_path` or database changed; a slot's `inlined`
 changed
 |not migratable
-|Fails. A step cannot change an IRI or move data between graphs or databases. See xref:howto/migrate.adoc#cannot[What cannot be migrated, and how to avoid it].
+|Fails. A step cannot change an IRI, or move data between databases or between graphs other than to a xref:#sibling[sibling graph]. See xref:howto/migrate.adoc#cannot[What cannot be migrated, and how to avoid it].
 
 |Any change that is not safe, version unchanged
 |refused
@@ -133,6 +133,11 @@ A step has one form:
 |`insert_pattern`
 |The triples to insert. A step needs at least one of `delete_pattern` and `insert_pattern`.
 
+|`insert_into_sibling`
+|Optional. A suffix such as `/comments`, matching `^/[a-z][a-z0-9-]*$`: the step inserts into the
+graph whose IRI is the matched graph's IRI followed by the suffix
+(xref:#sibling[Insert into a sibling graph]). It needs an `insert_pattern`.
+
 |`unresolved`
 |Text that `rp-generate` puts on a step it could not write for you. While a step has it, the file
 does not load: `rp-generate` and the service refuse it. To finish the step, delete the `unresolved`
@@ -154,7 +159,8 @@ WHERE { GRAPH <stamps> { <schema id> rp:dataSchemaVersion "<from>" }
 
 So a step:
 
-* works inside one graph at a time and never moves data between graphs;
+* matches and deletes in one graph at a time: its pattern sees one graph at a time;
+* writes only to that graph, unless it has `insert_into_sibling`;
 * never touches a loaded graph (loaded files follow their own vocabularies), a registry graph or
   the stamps graph;
 * does nothing once the database has moved past the `from` version.
@@ -196,3 +202,36 @@ steps:
 
 Never edit a migration that has been deployed. A database that is already stamped does not run it
 again. Add a new version and a new migration instead.
+
+[#sibling]
+=== Insert into a sibling graph
+
+A step with `insert_into_sibling` moves or copies statements from a graph into its sibling, the
+graph whose IRI is the same followed by the suffix. Its request differs in three places, the insert
+clause, the `BIND` with its `FILTER`, and the last line, which asks the database's own registry graph:
+
+[source,sparql]
+----
+DELETE { GRAPH ?rp_graph { <delete_pattern> } } INSERT { GRAPH ?rp_sibling { <insert_pattern> } }
+WHERE { GRAPH <stamps> { <schema id> rp:dataSchemaVersion "<from>" }
+        GRAPH ?rp_graph { <where_pattern> }
+        FILTER (?rp_graph != <stamps>)
+        BIND (IRI(CONCAT(STR(?rp_graph), "<suffix>")) AS ?rp_sibling)
+        FILTER (!STRENDS(STR(?rp_graph), "<suffix>"))
+        MINUS { GRAPH <registry> { ?rp_graph rp:kind ?rp_listed } } FILTER (?rp_graph != <registry>) }
+----
+
+It reads only the graphs that the registry does not list, such as the provenance graph, and never a
+graph whose IRI ends with the suffix. What `delete_pattern` matches is deleted from the graph that was
+read, and what `insert_pattern` gives is inserted into the sibling. To move statements, give both
+the same pattern.
+
+The service passes the registry itself. If you call `migration_request`, `migrate_database` or
+`migrate_dataset`, pass as `registry` the answer of `tenancy.registry_of(<tenant IRI>)` for a tenant's
+database, and of `tenancy.registry_of(tenancy.application)` for the application's. Without it, a graph
+that any graph of the database gives an `rp:kind`, a loaded file included, is left out: its statements
+are not moved, with no error, and the stamp moves all the same.
+
+In `where_pattern`, say "without" by `MINUS`, not by `FILTER NOT EXISTS`, and do not use `?rp_graph`
+in a `FILTER`. A restore runs the step in memory and a migration runs it in the store; the two can
+read those forms differently, and they must select the same statements.

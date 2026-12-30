@@ -45,7 +45,7 @@ from tests.toy import (
     role,
     toy_mapper,
 )
-from tests.unit.activity_helpers import stored_graph
+from tests.unit.activity_helpers import stored_records
 
 pytestmark = pytest.mark.spec(
     "rp-discussion", "A comment may be committed with the aggregate it comments on"
@@ -180,7 +180,7 @@ async def test_a_comment_on_a_stored_book_is_stored_under_the_transactions_comma
         posted = await ada.comment(B1, "x", transaction=transaction)
         assert await comments_on(session, B1) == [], "nothing is written before the block ends"
     assert await comments_on(session, B1) == [posted], "the comment is stored with the commit"
-    graph = await stored_graph(store, PROVENANCE)
+    graph = await stored_records(store, PROVENANCE)
     assert list(graph.subjects(RDF.type, v.POST_COMMENT)) == [URIRef(POST)], (
         "the one post is the transaction's served command, not a new one"
     )

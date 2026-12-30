@@ -46,6 +46,7 @@ from rdf_persistence.collaboration.services.referrer_naming import located
 from rdf_persistence.core.adapters.generated.rp_core_adapters import LogContext
 from rdf_persistence.core.adapters.telemetry import error_type, log_extra
 from rdf_persistence.core.domain.exceptions import BadQuery, RuleRefusal
+from rdf_persistence.persistence.services.decoding import quoting_cause, traceable
 from rdf_persistence.persistence.services.generated.rp_persistence_services import Page
 from rdf_persistence.persistence.services.list_parameters import CURSOR, FIELDS
 from rdf_persistence.schema.services.schema_families import LIMIT, OFFSET
@@ -210,8 +211,16 @@ def _problem_body(kit: ServiceKit, error: Exception) -> dict[str, Any]:
             refusal_problems=kit.refusal_problems,
         )
     else:
-        context = LogContext(step="mcp-read-after-write", error_type=error_type(error))
-        log.error("internal error answered", exc_info=error, extra=log_extra(context))
+        context = LogContext(
+            step="mcp-read-after-write",
+            error_type=error_type(error),
+            error_detail=quoting_cause(error),
+        )
+        log.error(
+            "internal error answered",
+            exc_info=traceable(error),
+            extra=log_extra(context),
+        )
         problem = problem_for(kit.settings.base, INTERNAL_ERROR)
     return problem.model_dump(mode="json", exclude_none=True)
 

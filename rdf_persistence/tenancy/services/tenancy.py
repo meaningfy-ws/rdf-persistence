@@ -85,12 +85,10 @@ class Tenancy:
         the unique keys are derived from ``mapper``, so ``invariants`` carries none or the schema's own.
 
         Raises:
-            ValueError: A name is ``default`` or one a record's ``store_name`` refuses, or one ``Store`` object
-                is wired under two names (the default one included); or ``invariants`` has other keys than
-                the mapper's.
+            ValueError: A name is ``default`` or one a record's ``store_name`` refuses, or one ``Store`` object is wired
+                under two names (the default one included); or ``invariants`` has other keys than the mapper's.
         """
-        # the tenants whose migration failed at start-up (PD-11)
-        self._behind: frozenset[str] = frozenset()
+        self._behind: frozenset[str] = frozenset()  # whose migration failed at start-up (PD-11)
         self._settings = settings
         parts = wire_parts(
             store,
@@ -128,8 +126,7 @@ class Tenancy:
 
         The session is on the store that holds the tenant's database, found on entry (``store_of``).
         ``may_read`` is kept on the session as ``Session.may_read`` (aggregate-validators PD-4).
-        ``guard`` is the caller's check; none: system reach, every read and write allowed. Give
-        ``guard`` or ``may_read``, not both.
+        ``guard`` is the caller's check; none: system reach, every read and write allowed. Give one, not both.
 
         Raises:
             TenantBehind: The tenant's migration failed at start-up (``behind``); raised here, at the call.
@@ -209,6 +206,10 @@ class Tenancy:
         """The name of the database of ``tenant``."""
         return self._iris.resource_name(tenant)
 
+    def registry_of(self, tenant: str) -> URIRef:
+        """The graph that lists the graphs of the database of ``tenant``, or of ``application``."""
+        return self._iris.registry(tenant)
+
     def stores(self) -> dict[str, Store]:
         """Every wired store by name, the ``default`` one first."""
         return self._routing.stores()
@@ -268,8 +269,7 @@ class Tenancy:
         store: str = DEFAULT_STORE,
     ) -> TenantSummary:
         """Create a new tenant out of a dump: its database holding the quads of ``parsed``, its bucket holding
-        ``blobs``, and last its access record, which grants ``creator`` the creator role (tenant-dump-restore PD-6, PD-13).
-        """
+        ``blobs``, and last its access record, which grants ``creator`` the creator role (tenant-dump-restore PD-6, PD-13)."""
         return await self._restore.restore(parsed, source_tenant_id, blobs, creator, store=store)
 
     async def rename(

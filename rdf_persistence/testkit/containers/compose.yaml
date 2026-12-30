@@ -70,7 +70,8 @@ services:
       POSTGRES_PASSWORD: postgres
       POSTGRES_DB: zitadel
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -d zitadel -U postgres"]
+      # Over TCP, as Zitadel connects: the first start's temporary server answers on the socket only.
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -d zitadel -U postgres"]
       interval: 2s
       timeout: 5s
       retries: 30

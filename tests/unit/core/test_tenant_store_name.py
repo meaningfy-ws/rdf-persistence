@@ -10,6 +10,7 @@ import pytest
 from pydantic import ValidationError
 
 from rdf_persistence import PersistenceError, StoreNotWired, TenantAccess
+from tests.dump_helpers import TOOLKIT_VERSION
 from tests.unit.builders import tenant_access
 
 pytestmark = pytest.mark.spec("rp-tenancy", "A tenant's database may live on another wired store")
@@ -33,11 +34,12 @@ def test_tc02_an_invalid_store_name_is_refused(name: str) -> None:
 
 
 @pytest.mark.spec("rp-schema-migrations", confidence="medium")
-def test_tc04_the_lock_is_at_the_toolkits_version_3_and_its_chain_holds_both_migrations() -> None:
+def test_tc04_the_lock_is_at_the_toolkits_version_and_its_chain_holds_every_migration() -> None:
     lock = json.loads((MIGRATIONS / "schema.lock.json").read_text("utf-8"))
-    assert str(lock["schema_version"]) == "3", "the lock is at version 3"
-    assert sorted(p.name for p in MIGRATIONS.glob("*.yaml")) == ["1__2.yaml", "2__3.yaml"], (
-        "the chain is 1 to 2 and 2 to 3"
+    assert str(lock["schema_version"]) == TOOLKIT_VERSION, "the lock is at the toolkit's version"
+    steps = {f"{n}__{n + 1}.yaml" for n in range(1, int(TOOLKIT_VERSION))}
+    assert {p.name for p in MIGRATIONS.glob("*.yaml")} == steps, (
+        "the chain has one file from each version to the next"
     )
 
 

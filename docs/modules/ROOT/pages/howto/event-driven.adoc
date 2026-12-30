@@ -1,7 +1,7 @@
 = React to changes with commands and observers
 :description: How to model a use case as a command, send it through the in-process message bus, write a handler that changes aggregates and an observer that reacts after the commit, test them with the real bus, the errors, the limits, and how the relay carries commits to other deployments over Redis and to browsers over server-sent events.
 :page-quadrant: how-to
-:page-checked: 2026-12-28
+:page-checked: 2026-12-30
 
 _What is a command? How do I make something happen after a book is approved? Where is the history of
 who did what? Why did my observer not run? Can an observer write? How do other deployments or a
@@ -41,12 +41,17 @@ A *handler* is an async function that carries a command out. It gets the command
 handler of its own class, or of the nearest ancestor class that has one.
 
 An *activity record* is what the toolkit stores for every commit, whether a command caused it or
-not: one `prov:Activity` in the tenant's provenance graph, with its start, its end, the principal
+not: one `prov:Activity` in the tenant's graphs of records, with its start, its end, the principal
 and, for each aggregate it touched, a *generation* (a new version) or an *invalidation* (a removed
 or replaced version). It names the aggregates and their version tokens and never holds their
 content. A commit made by a command is stored as an instance of the command's class; a commit made
 without one is a plain `Add`, `Replace` or `Remove`, or an `Activity` when its changes are of more
 than one kind. A record is never removed, not even with the aggregate it names.
+
+The records are kept in the tenant's provenance graph and, for what they say about comments
+(aggregates of the class `oa:Annotation`), whoever writes them, in the comment activity graph (the
+provenance graph's IRI followed by `/comments`). A record of such comments only is kept whole in the latter; a reader of the
+records gets both (xref:howto/gated-sparql.adoc#dataset[What a query reaches]).
 
 An *observer* is an async function called after the commit with the completed activity. It is
 registered for a class and also receives the activity of every subclass, so an observer of
@@ -324,7 +329,7 @@ when the thing to check is that it was called, and with what.
 
 * *At most once, in process.* An observer runs in the process that committed, after the commit. If
   the process stops between the commit and the observers, they never run, and nothing retries. The
-  record stays in the provenance graph, but nothing replays it. Durable delivery to other
+  record stays stored, but nothing replays it. Durable delivery to other
   deployments is the relay of <<relay>>; build nothing that needs it on this bus.
 * *One command, one commit.* A second commit with the same command is refused. A handler that
   must change things in steps sends a command for each.
@@ -578,7 +583,7 @@ applied the commits; nothing is promised across aggregates.
 
 |A receiver is down for longer than the stream's retention (`events.retention_seconds`, 7 days)
 |Lost
-|The broker trims entries older than that after each publish. A receiver that comes back later misses them, and nothing republishes them. Keep the outage shorter, or read the provenance graph.
+|The broker trims entries older than that after each publish. A receiver that comes back later misses them, and nothing republishes them. Keep the outage shorter, or read the records with `Session.outbox`.
 
 |Records from before 0.4.0
 |Lost
@@ -604,7 +609,7 @@ applied the commits; nothing is promised across aggregates.
 A change that applied but returned the false `Conflict` is relayed anyway (the change happened),
 though the in-process observers did not see it. If you need at-least-once for your own commits,
 observe them through another deployment (a second deployment on the same broker that receives what
-the first one commits), or read the provenance graph.
+the first one commits), or read the records with `Session.outbox`.
 
 *Loops across deployments.* An observer in deployment `catalogue` that commits on a message from
 `library` makes a message `library` may react to, and the message bus's limit counts inside one
@@ -664,6 +669,10 @@ data: {"id":"urn:uuid:3f2c0b6e-5a1d-4c7e-9b8a-1d2e3f4a5b6c",
   when nothing is left of it, or when its `used_resource` (the resource a command names) is one
   the reader cannot read. Their access is re-read at most once a second, and the stream ends when
   it is withdrawn.
+* *A comment follows its audience.* The reader gets the part about a comment only when the thread
+  shows them that comment (xref:howto/discussion.adoc[Discuss an aggregate]). A comment deleted
+  since reaches nobody, as nothing says any more who might see it, and neither does one of a class
+  below `Comment` with a class IRI of its own, which no thread shows.
 * *Resume with `Last-Event-ID`.* Send the `id` of the last event you got and the route sends what
   was relayed after it, then live events. The 7-day window is counted from the relay marks in the
   store (when the activity was relayed), so it holds with no broker and does not depend on the

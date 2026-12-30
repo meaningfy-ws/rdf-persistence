@@ -5,14 +5,15 @@ from types import SimpleNamespace
 import pytest
 from linkml_runtime.linkml_model.meta import SlotDefinition
 from linkml_runtime.utils.schemaview import SchemaView
-from pydantic import BaseModel, ValidationError
+from pydantic import BaseModel, ValidationError, field_validator
 from rdflib import Literal, URIRef
 
-from rdf_persistence.core.domain.exceptions import BadQuery, NotFound
+from rdf_persistence.core.domain.exceptions import BadQuery, NotFound, StoredDataInvalid
 from rdf_persistence.persistence.services.aggregate_reads import AggregateReads
-from rdf_persistence.persistence.services.decoding import error_text
+from rdf_persistence.persistence.services.decoding import error_text, traceable
 from rdf_persistence.persistence.services.generated.rp_persistence_services import Condition
 from rdf_persistence.persistence.services.generated_models import GeneratedModels
+from rdf_persistence.persistence.services.jsonld import RelativeIriRefused
 from rdf_persistence.persistence.services.schema_lookup import SchemaLookup
 from rdf_persistence.persistence.services.session import Session
 from rdf_persistence.persistence.services.typed_values import typed_value
@@ -196,6 +197,15 @@ class _Model(BaseModel):
     counts: dict[str, int]
 
 
+class _Checked(BaseModel):
+    code: str
+
+    @field_validator("code")
+    @classmethod
+    def _matches(cls, value: str) -> str:
+        raise ValueError(f"Invalid code format: {value}")
+
+
 @pytest.mark.parametrize(
     ("error", "text"),
     [
@@ -208,8 +218,9 @@ class _Model(BaseModel):
             "counts.a: Input should be a valid integer, unable to parse string as an integer; "
             "counts.b: Input should be a valid integer, unable to parse string as an integer",
         ),
+        (lambda: _Checked(code="x"), "code: value_error"),
     ],
-    ids=["one-fault", "two-faults"],
+    ids=["one-fault", "two-faults", "a-message-with-the-value"],
 )
 def test_the_log_text_of_a_validation_error_names_each_field_and_fault(error, text: str) -> None:
     with pytest.raises(ValidationError) as caught:
@@ -220,6 +231,25 @@ def test_the_log_text_of_a_validation_error_names_each_field_and_fault(error, te
 
 def test_the_log_text_of_another_error_is_its_message() -> None:
     assert error_text(RuntimeError("boom")) == "boom", "the message"
+
+
+@pytest.mark.spec(
+    "rp-observability", "Log records carry a constant message and conventional attributes"
+)
+@pytest.mark.parametrize(
+    ("cause", "kept"),
+    [
+        pytest.param(KeyError("boom"), True, id="quotes-no-value"),
+        pytest.param(StoredDataInvalid("holds a value"), False, id="can-quote-a-value"),
+        pytest.param(RelativeIriRefused("an-iri-sent"), False, id="quotes-an-iri-sent"),
+    ],
+)
+def test_an_error_is_traceable_only_if_none_it_came_from_can_quote_a_value(
+    cause: Exception, kept: bool
+) -> None:
+    error = RuntimeError("a read failed")
+    error.__cause__ = cause
+    assert traceable(error) is (error if kept else None), "what a record takes as its exc_info"
 
 
 def test_generated_models_lists_its_classes_by_name() -> None:

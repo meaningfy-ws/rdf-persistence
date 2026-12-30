@@ -499,6 +499,20 @@ def parsed(body: str, media_type: str) -> Dataset:
     return dataset
 
 
+@pytest.mark.parametrize("shown_as", [JSON, JSON_LD, "a summary"])
+async def test_a_stored_literal_that_does_not_parse_is_invalid_stored_data(
+    default_documents, book_class, stored, shown_as
+) -> None:
+    [(root, slot)] = stored.subject_predicates(Literal(dune(BOOK).description))
+    stored.set((root, slot, Literal("stored-tenant-text", datatype=RDF.JSON)))
+    with pytest.raises(StoredDataInvalid) as refused:
+        if shown_as == "a summary":
+            await default_documents.summaries([(root, stored)], book_class)
+        else:
+            await default_documents.render(stored, GRAPH, book_class, shown_as)
+    assert "stored-tenant-text" not in str(refused.value), "its text does not quote the value"
+
+
 @pytest.mark.spec(
     "rp-service-api",
     "Plain JSON by default, RDF serialisations on request",
@@ -938,6 +952,23 @@ async def test_a_string_an_integer_and_a_reference_are_left_as_they_were_by_the_
     assert [(o.datatype, str(o)) for o in numbers if isinstance(o, Literal)] == [
         (XSD.integer, "1")
     ], "an integer keeps its own datatype"
+
+
+@pytest.mark.spec("rp-service-api", "A read body goes back unchanged")
+@pytest.mark.parametrize("media_type", [JSON, JSON_LD], ids=["plain-json", "json-ld"])
+@pytest.mark.parametrize("number", [10**21 - 1, 10**21, -(10**21), 10**30 + 7])
+async def test_a_whole_number_of_any_size_is_stored_exactly_as_an_integer(
+    default_documents, book_class, number, media_type
+) -> None:  # JSON-LD reads a number from 1e21 on as a double (#1285)
+    body = book_json() | {"chapters": [{"type": "Chapter", "number": number}]}
+    if media_type == JSON_LD:
+        body = with_context(default_documents, body | {"type": "Book"})
+    graph, _ = await parse(
+        default_documents, encoded(body), media_type, book_class, BOOK, creating=False
+    )
+    (stored,) = graph.objects(None, URIRef(f"{BIBO}chapter"))
+    assert isinstance(stored, Literal)
+    assert (stored.datatype, str(stored)) == (XSD.integer, str(number))
 
 
 # --- a language string keeps its tag in every format (langstring-support PD-15, DEC-3) ------------

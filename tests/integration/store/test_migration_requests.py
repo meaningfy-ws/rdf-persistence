@@ -34,9 +34,12 @@ from rdf_persistence.migrations.services.migration_stamps import stamp_if_none, 
 from rdf_persistence.migrations.services.migrations import Chain, migration_request
 from rdf_persistence.migrations.services.migrations import chain_of as chain_of_schema
 from rdf_persistence.persistence.adapters.fuseki import FusekiStore
+from rdf_persistence.persistence.services.session_open import open_session
+from rdf_persistence.persistence.services.store import Store
 from rdf_persistence.schema.services import vocabulary as v
 from rdf_persistence.schema.services.vocabulary import TOOLKIT_MIGRATIONS, metamodel
 from rdf_persistence.tenancy.services.migration_runner import migrate_database
+from tests.dump_helpers import TOOLKIT_VERSION
 from tests.migration_helpers import (
     BOOK_GRAPH,
     ISBN,
@@ -55,11 +58,26 @@ from tests.migration_helpers import (
     rename,
     the_record,
 )
-from tests.toy import ADA, BOB
+from tests.toy import ADA, BOB, SETTINGS
 from tests.toy import TENANT as ACCESS_TENANT
+from tests.unit.activity_helpers import ADA_PRINCIPAL, PROVENANCE
+from tests.unit.migrations.comment_activity_fixture import REGISTRY as RECORDED_REGISTRY
+from tests.unit.migrations.comment_activity_fixture import (
+    STORED,
+    at_version_three,
+    every_activity,
+    expected_quads,
+    put_dataset,
+    quads_held,
+    shipped,
+)
 
 pytestmark = pytest.mark.spec(
     "rp-schema-migrations", "Migrations run once, in order, and leave a tenant usable"
+)
+TO_FOUR = (
+    "rp-schema-migrations",
+    "The toolkit's migration to version 4 moves stored comment activities",
 )
 
 TENANT = "https://example.org/tenant/t1"
@@ -334,7 +352,7 @@ SHELF_SEED = (
 
 @pytest.fixture
 def toolkit_chain() -> tuple[str, Chain]:
-    """The toolkit's own chain, as the service loads it: versions 1, 2 and 3."""
+    """The toolkit's own chain, as the service loads it."""
     return chain_of_schema(metamodel(), TOOLKIT_MIGRATIONS)
 
 
@@ -366,7 +384,7 @@ async def test_the_toolkits_two_to_three_restates_the_members_with_has_part(
         "both members are stated with dcterms:hasPart"
     )
     assert await values(store, database, SHELF, HAD_MEMBER) == [], "none with prov:hadMember"
-    assert await stamps(store, database, STAMPS) == {RP: "3"}, "the toolkit's stamp is 3"
+    assert await stamps(store, database, STAMPS) == {RP: TOOLKIT_VERSION}, "the stamp is the last"
     after = await tokens(store, database)
     assert set(after) == {str(SHELF)}, "the shelf keeps a token"
     assert after != shelved.token_before, "the version token was renewed"
@@ -383,7 +401,74 @@ async def test_a_second_run_of_the_toolkits_chain_changes_nothing(
     await migrate_database(store, database, [toolkit_chain], STAMPS)
     once = await quads(store, database)
     await migrate_database(store, database, [toolkit_chain], STAMPS)
-    assert await quads(store, database) == once, "same triples, same token, stamp 3"
+    assert await quads(store, database) == once, "same triples, same token, same stamp"
+
+
+# -- comment-activity-graph 3.6: the toolkit's own 3 to 4 on Fuseki and on Oxigraph ------------------------
+
+
+@pytest.fixture(params=["fuseki", "oxigraph"])
+def either_store(request: pytest.FixtureRequest) -> Store:
+    """Each supported store in turn."""
+    return request.getfixturevalue(f"{request.param}_store")
+
+
+@pytest.fixture
+async def recorded(either_store: Store) -> AsyncIterator[SimpleNamespace]:
+    """The tenant of the unit fixture at version 3."""
+    made = SimpleNamespace(store=either_store, database=f"t-{uuid.uuid4().hex}")
+    await made.store.create_dataset(made.database)
+    await put_dataset(made.store, made.database, at_version_three(STORED))
+    yield made
+    await made.store.drop_dataset(made.database)
+
+
+async def to_four(recorded: SimpleNamespace, chain: tuple[str, Chain]) -> None:
+    await migrate_database(
+        recorded.store, recorded.database, [chain], STAMPS, registry=RECORDED_REGISTRY
+    )
+
+
+async def activities_read(recorded: SimpleNamespace) -> list:
+    async with open_session(
+        recorded.store,
+        database=recorded.database,
+        tenant_iri=ACCESS_TENANT,
+        principal=ADA_PRINCIPAL,
+    ) as session:
+        return await every_activity(session)
+
+
+@pytest.mark.spec(*TO_FOUR)
+async def test_the_toolkits_three_to_four_divides_each_record_as_a_new_one(recorded, toolkit_chain):
+    before = await activities_read(recorded)
+    await to_four(recorded, toolkit_chain)
+
+    held = await quads_held(recorded.store, recorded.database)
+    assert held == expected_quads(STORED), "the two graphs, and all else as it was"  # INV-2, INV-6
+    assert await activities_read(recorded) == before, "the same activities are read"  # INV-3
+
+
+@pytest.mark.spec(*TO_FOUR, "a second run")
+async def test_a_second_run_of_three_to_four_changes_nothing(recorded, toolkit_chain):
+    await to_four(recorded, toolkit_chain)
+    once = await quads_held(recorded.store, recorded.database)
+    await to_four(recorded, toolkit_chain)
+    assert await quads_held(recorded.store, recorded.database) == once, "nothing changes"
+
+
+@pytest.mark.spec(*TO_FOUR, "the way back by update")
+async def test_the_two_shipped_updates_give_back_version_three(recorded, toolkit_chain):  # D-53
+    before = await quads_held(recorded.store, recorded.database)
+    await to_four(recorded, toolkit_chain)
+    assert await quads_held(recorded.store, recorded.database) != before, "it was at 4"
+
+    merge = shipped("merge-comment-activities.ru", "{PROVENANCE_GRAPH}", str(PROVENANCE))
+    await recorded.store.update(recorded.database, merge)
+    stamp = shipped("stamp-toolkit-3.ru", "{BASE}", SETTINGS.base)
+    await recorded.store.update(recorded.database, stamp)
+
+    assert await quads_held(recorded.store, recorded.database) == before, "each statement is back"
 
 
 # -- grant-roles T2, T3b on Fuseki: a migration renames or drops the roles of the stored grants -------------

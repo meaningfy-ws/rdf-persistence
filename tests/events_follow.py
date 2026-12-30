@@ -5,6 +5,7 @@ the end of a response, and these responses end only when the follower leaves.
 """
 
 import asyncio
+import json
 from collections.abc import Callable
 from datetime import UTC, datetime, timedelta
 from typing import Any
@@ -19,14 +20,22 @@ from rdf_persistence.events.services.event_hub import EventHub
 from rdf_persistence.iris.domain.layout import graph_iri
 from rdf_persistence.testkit import OpenedStream, open_event_stream, wait_until_async
 from tests.scene import Scene
-from tests.toy_service import DUNE_BODY, ToyService, principal_of
+from tests.toy_service import DUNE_BODY, RITA, ToyService, principal_of
 
-TIMEOUT = 3.0
+# A wait ends as soon as its condition holds, so the bound costs nothing when green; 3 s was too
+# short on a loaded CI runner.
+TIMEOUT = 30.0
 # The deadline of ``open_event_stream`` runs from the call, so it also covers the test's own commits; a
-# passing stream returns as soon as its events came, so the bound costs nothing when green.
-FOLLOW_TIMEOUT = 30.0
+# passing stream returns as soon as its events came, so the bound costs nothing when green. It stays
+# under the 120 s of pytest.ini, so a stream that stops is named before pytest stops the test.
+FOLLOW_TIMEOUT = 90.0
 WEEK = timedelta(days=7)
 KEEP_ALIVE = 0.05
+SSE = "text/event-stream"
+FOLLOW = (
+    "subscription { activities { kind changed { id version aggregate"
+    " { ... on Book { label } } } } }"
+)
 
 
 async def listening(hub: EventHub, tenant: str, n: int = 1) -> None:
@@ -91,6 +100,48 @@ def posting(app: Any, body: bytes, chunks: list[bytes]) -> Any:
         await app({**scope, "method": "POST"}, received, sending)
 
     return asgi
+
+
+async def follow(
+    streams: set[asyncio.Task],
+    scene: Scene,
+    query: str = FOLLOW,
+    *,
+    who: str = RITA,
+    events: int = 1,
+    chunks: list[bytes] | None = None,
+    wrap: Any = lambda app: app,
+    **given: Any,
+) -> "asyncio.Task[OpenedStream]":
+    """Post the GraphQL ``query`` as ``who``; returns once the stream follows. ``given`` is headers."""
+    hub = scene.service.kit.hub
+    before = hub.followers(scene.tenant_iri)
+    body = {"query": query}
+    app = posting(scene.service.app, json.dumps(body).encode(), [] if chunks is None else chunks)
+    headers = {**scene.headers(who), "Accept": SSE, "Content-Type": "application/json", **given}
+    task = asyncio.ensure_future(
+        open_event_stream(
+            wrap(app),
+            f"{scene.tenant}/rp-graphql",
+            headers=headers,
+            events=events,
+            timeout=FOLLOW_TIMEOUT,
+        )
+    )
+    streams.add(task)
+    await listening(hub, scene.tenant_iri, before + 1)
+    return task
+
+
+def bodies(opened: OpenedStream) -> list[Any]:
+    """The GraphQL answers of a stream ``follow`` opened."""
+    return [json.loads(event.data or "") for event in opened.events if event.event == "next"]
+
+
+def changes(body: Any) -> list[dict[str, Any]]:
+    """The changes of one GraphQL answer, which holds no error."""
+    assert "errors" not in body, body
+    return body["data"]["activities"]["changed"]
 
 
 def short_times(**changes) -> SseSettings:

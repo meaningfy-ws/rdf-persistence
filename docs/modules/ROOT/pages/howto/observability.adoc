@@ -1,7 +1,7 @@
 = See what the toolkit is doing
 :description: How an application turns on traces and structured logs for rdf-persistence: install the OpenTelemetry SDK and an exporter, enable FastAPI, httpx and Redis telemetry and the logging bridge, sample, and what never reaches telemetry.
 :page-quadrant: how-to
-:page-checked: 2026-12-05
+:page-checked: 2026-12-30
 
 _How do I see requests, store calls and background work in my tracing backend? How do I find a
 tenant's log records?_
@@ -84,6 +84,9 @@ def install_telemetry() -> None:
 
     # httpx, step 3: before any store is built, so every client the adapters create is traced
     HTTPXClientInstrumentor().instrument()
+
+    # the RDF library's warnings can quote a value, step 7
+    logging.getLogger("rdflib.term").setLevel(logging.ERROR)
 
     # the logging bridge, step 5
     logging.getLogger().addHandler(LoggingHandler(level=logging.INFO, logger_provider=logger_provider))
@@ -257,9 +260,10 @@ out of them:
 * *No tenant values in validation errors.* A pydantic `ValidationError` quotes its input, so
   where one comes from tenant data (an incoming event, a stored activity that cannot be decoded)
   the record carries `error.type` and `rp.error.detail`, which names the fields at fault and never
-  a value, and no `exc_info`. The record of a 500 answer (`internal error answered`) follows the
-  same rule: where the error, or the error it was raised from, is a `ValidationError` over a
-  stored value, it drops the traceback.
+  a value, and no `exc_info`. Every record of an error that can come from reading stored data (a 500
+  answer, a failed relay round, observer, hook or stream) follows the same rule: where the error, or
+  one it came from, is of a type whose text can quote a stored value (a `ValidationError`, a
+  `StoredDataInvalid`), it carries `error.type` and drops the traceback.
 * *No tenant data in a span.* Span names are fixed and attributes are identifiers (a tenant id,
   an activity id, a database name), never the data.
 * *No exception text in a span.* A span that an exception leaves is marked `ERROR` with no
@@ -268,12 +272,14 @@ out of them:
   store or a validator received.
 
 What the toolkit cannot guard: an exception that your own code raises, with data in its message,
-reaches the log records that keep `exc_info` (a mapped 500 whose cause is not a validation error,
-a failed observer or round) and so as `exception.message` and `exception.stacktrace`. This
+reaches the log records that keep `exc_info` (a 500 answer whose error is of no such type, a failed
+observer or round) and so as `exception.message` and `exception.stacktrace`. This
 includes the text of an exception your own validator raises on a tenant write
 (xref:howto/access.adoc#validators[Enforce your own rules on tenant writes]). Write those messages
 without values, or filter `exception.*` in your collector. FastAPI's own `logs` option (step 2) is
-outside the toolkit the same way.
+outside the toolkit the same way. So is the RDF library's logger `rdflib.term`, whose warnings can
+quote a value: `install_telemetry` (step 1) sets it to `ERROR`; do the same if you set up logging
+another way.
 
 [#verify]
 == 8. Check that it works

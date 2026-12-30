@@ -1,4 +1,4 @@
-"""The extension check (model-extension D-7, rules E1 to E8) and the project IRI exemption (TC-3.2-1 to 11).
+"""The extension check (model-extension D-7, rules E1 to E9) and the project IRI exemption (TC-3.2-1 to 11).
 
 Each row writes a small schema under ``tmp_path`` that imports the toolkit's discussion module and
 declares a class extending ``Comment``; the check reads it as a view.
@@ -107,6 +107,23 @@ def _not_extensible() -> dict:
     return module
 
 
+def _remark(name: str = "Remark", **fields: object) -> Callable[[], dict]:
+    """A comment class ``name`` of its own IRI and path beside a served ``Page`` and a pathless ``Middle``."""
+    middle = {"is_a": "Comment", "class_uri": "ex:Middle"}
+    page = {
+        "class_uri": "ex:Page",
+        "mixins": ["AggregateRoot"],
+        "annotations": {"rp_path": "pages"},
+    }
+    remark = {
+        "is_a": "Comment",
+        "class_uri": "ex:Remark",
+        "annotations": {"rp_path": "remarks"},
+        **fields,
+    }
+    return lambda: _module("rev", {"Middle": middle, "Page": page, name: remark})
+
+
 @pytest.mark.spec(
     "rp-generation", "A declared extension of a toolkit class is checked", "a valid extension"
 )
@@ -136,6 +153,29 @@ def test_tc_3_2_1_a_valid_extension_has_no_problem(tmp_path: Path) -> None:
             _with_class(annotations={}),
             [("ReviewComment", "E8")],
             id="TC-3.2-9-E8",
+        ),
+        pytest.param(_remark(), [("Remark", "E9")], id="E9-own-path"),
+        pytest.param(
+            _remark(annotations={"rp_path": "remarks", "database": "application"}),
+            [],
+            id="own-path-in-the-application-database-is-accepted",
+        ),
+        pytest.param(
+            _remark("Anchor"),
+            [("Anchor", "E9"), ("Comment", "E10")],
+            id="E9-name-of-a-toolkit-class",
+        ),
+        pytest.param(_remark(is_a="Middle"), [("Remark", "E9")], id="E9-own-path-at-depth-two"),
+        pytest.param(
+            _remark(is_a="Page", mixins=["Comment"], annotations={}),
+            [("Remark", "E9")],
+            id="E9-path-of-a-served-ancestor",
+        ),
+        pytest.param(_remark(annotations={}), [], id="own-iri-and-no-path-is-accepted"),
+        pytest.param(
+            _remark("Comment", is_a="Page"),
+            [],
+            id="own-class-named-comment-and-one-below-it-are-accepted",
         ),
     ],
 )

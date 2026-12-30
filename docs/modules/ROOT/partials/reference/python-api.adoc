@@ -1062,6 +1062,20 @@ CommitTooLarge(...)
 A unit of work holds more roots than its ``max_roots``; commit fewer, or in batches.
 ....
 
+[#api-CommitUnconfirmed]
+==== CommitUnconfirmed
+
+class
+
+[source,python]
+----
+CommitUnconfirmed(...)
+----
+
+....
+The update request of a commit was sent and the store did not confirm it, so the change may be stored.
+....
+
 [#api-Conflict]
 ==== Conflict
 
@@ -2209,7 +2223,7 @@ Iris(
 ----
 # True when the part template writes the class's ``{type}``, so a part of no known class has no IRI.
 part_needs_type() -> bool
-# Refuse an activity template that the IRI of a schema root falls inside (activity-iri-policy PD-3c).
+# Refuse a root whose IRIs can be the comment activity graph, or fall inside the activity template (activity-iri-policy PD-3c).
 require_roots_apart(roots: Iterable[tuple[str, str]]) -> None
 # A fresh tenant IRI.
 mint_tenant() -> URIRef
@@ -2644,7 +2658,8 @@ of the schema). With none, no key is enforced: a consumer opening sessions itsel
 ``(class IRI, predicate)`` pairs whose records a remove drops with the aggregate they point at
 (none: a remove drops only the aggregate). A root typed with one of ``refused_types``, or with
 none of ``allowed_types`` when that is set, is refused (app-level-data PD-6).
-``record_activities`` stores one activity per commit in the provenance graph; ``on_commit`` is
+``record_activities`` stores one activity per commit in the provenance graph, what it says about
+the toolkit's own comments in the comment activity graph; ``on_commit`` is
 awaited with the completed activity and the session after each commit, and its failure is logged
 (message-bus PD-9, PD-10). A hook that commits on the session it was given is called again for
 that commit. ``removals`` names the classes whose roots a removal refuses while another aggregate
@@ -2724,7 +2739,7 @@ max_roots  (property)
 guard  (property)
 # Whether the principal may read an aggregate IRI: the guard's when the session has one, else the predicate the caller gave (``None`` if none).
 may_read  (property)
-# The activities of the provenance graph and their relay marks.
+# The activities of the provenance and comment activity graphs and their relay marks.
 outbox  (property)
 # The time by this session's clock, the one its writes are stamped with.
 now() -> datetime
@@ -3272,6 +3287,8 @@ set_aside(tenants: Iterable[str]) -> None
 stamps_graph  (property)
 # The name of the database of ``tenant``.
 database_of(tenant: str) -> str
+# The graph that lists the graphs of the database of ``tenant``, or of ``application``.
+registry_of(tenant: str) -> URIRef
 # Every wired store by name, the ``default`` one first.
 stores() -> dict[str, Store]
 # The name of the store that holds the database of ``tenant``: from the cache, else from its record.
@@ -3420,7 +3437,7 @@ The metamodel class: xref:reference/models.adoc#rp_Transition[]
 
 
 ....
-One transition of an aggregate, as an activity: which aggregate it used, from which state to which, when, by whom and with which comment. The toolkit stores it as the activity of the commit that moves the aggregate, in the provenance graph, and keeps it when the aggregate is deleted. The payload slots belong to the command only: the stored record has none of them.
+One transition of an aggregate, as an activity: which aggregate it used, from which state to which, when, by whom and with which comment. The toolkit stores it as the activity of the commit that moves the aggregate, in the provenance graph, its comment in the comment activity graph, and keeps it when the aggregate is deleted. The payload slots belong to the command only: the stored record has none of them.
 ....
 
 [#api-UnderWorkflow]

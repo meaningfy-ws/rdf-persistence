@@ -14,19 +14,19 @@ from typing import TYPE_CHECKING
 from rdflib import Graph, URIRef
 
 from rdf_persistence.core.adapters.generated.rp_core_adapters import LogContext
-from rdf_persistence.core.adapters.telemetry import log_extra, traced
+from rdf_persistence.core.adapters.telemetry import error_type, log_extra, traced
+from rdf_persistence.core.domain.exceptions import CommitUnconfirmed, StoreUnavailable
 from rdf_persistence.core.domain.sparql import (
     SparqlTerm,
-    Triple,
     fill,
     fragment,
     join,
     term,
-    triples_block,
 )
 from rdf_persistence.persistence.services.cascade import Cascade
 from rdf_persistence.persistence.services.commit_refusals import CommitRefusals
 from rdf_persistence.persistence.services.commit_state import Ledger
+from rdf_persistence.persistence.services.decoding import traceable
 from rdf_persistence.persistence.services.generated.rp_persistence_services import (
     ChangeKind,
     CommitChange,
@@ -46,14 +46,21 @@ from rdf_persistence.persistence.services.write_request import (
     MARKED,
     RECORD,
     RECORDED,
+    graph_block,
     request_text,
 )
 from rdf_persistence.provenance.domain.generated.rp_provenance import Activity
 from rdf_persistence.provenance.services.provenance import activity_triples, completed
+from rdf_persistence.provenance.services.record_placement import placed
 from rdf_persistence.schema.services import vocabulary as v
 
 if TYPE_CHECKING:
     from rdf_persistence.persistence.services.session import Session
+
+UNCONFIRMED = (
+    "the change was sent, but the store did not confirm it: "
+    "it may be stored; read before sending it again"
+)
 
 
 class CommitRequest:
@@ -149,7 +156,7 @@ class CommitRequest:
             request_text(self._scope.registry, self._ledger.marker, guards, operations)
         )
         activity = None if done is None else done[0]
-        if await self._confirmed(confirm, activity) and activity is not None:
+        if await self._settled(confirm, activity) and activity is not None:
             await self._publish(activity)
 
     async def _changes(self) -> list[CommitChange]:
@@ -188,6 +195,20 @@ class CommitRequest:
         """One command, one commit: the served command is spent as the request is sent (PD-8)."""
         if self._ledger.served is not None:
             self._ledger.served.claim()
+
+    async def _settled(self, confirm: list[SparqlTerm], activity: Activity | None) -> bool:
+        """``_confirmed``, read once more after a store fault; a second one leaves the commit
+        unconfirmed (confirm-stored-write D-1)."""
+        try:
+            return await self._confirmed(confirm, activity)
+        except StoreUnavailable:
+            pass  # a fault at one moment: a reading only reads, so the second one answers
+        try:
+            return await self._confirmed(confirm, activity)
+        except StoreUnavailable as fault:
+            context = LogContext(step="commit-unconfirmed", activity_id=activity and activity.id)
+            self._log.warning("a commit was not confirmed", extra=log_extra(context))
+            raise CommitUnconfirmed(UNCONFIRMED) from fault
 
     async def _confirmed(self, confirm: list[SparqlTerm], activity: Activity | None) -> bool:
         """Whether the commit took effect and its ``activity`` is to be published; else it is
@@ -232,20 +253,9 @@ class CommitRequest:
             agent=self._scope.guard.agent if self._scope.guard else None,
         )
 
-    def _own_triples(self) -> list[Triple]:
-        """The served command's own statements, about the placed IRI instead of the command's id."""
-        served = self._ledger.served
-        if served is None:
-            return []
-        provisional, placed = URIRef(served.activity.id), URIRef(self._ledger.placed_activity())
-        return [
-            (placed if s == provisional else s, p, placed if o == provisional else o)
-            for s, p, o in served.triples
-        ]
-
     def _record(self, activity: Activity, types: list[URIRef]) -> str:
-        """The marked operation that stores ``activity``, its parts skolemised under the provenance graph (PD-6)."""
-        own = self._own_triples()
+        """The marked operation that stores ``activity`` in its two graphs, skolemised under provenance (PD-6)."""
+        own = self._ledger.own_triples()
         marked = fragment(
             MARKED,
             registry=term(self._scope.registry),
@@ -253,11 +263,13 @@ class CommitRequest:
             commit_marker=term(v.COMMIT_MARKER),
         )
         stated = activity_triples(activity, types, principal=self._scope.principal.id)
-        triples = skolemised(self._scope.provenance, [*stated, *own])
+        provenance, comments = self._scope.provenance, self._scope.comment_activities
+        halves = placed(skolemised(provenance, [*stated, *own]))
         return fill(
             RECORD,
-            provenance=term(self._scope.provenance),
-            triples=triples_block(triples),
+            kept_block=graph_block(provenance, halves.kept),
+            apart_block=graph_block(comments, halves.apart),
+            home=term(comments if halves.home_is_apart else provenance),
             id=term(URIRef(activity.id)),
             pending_since=term(v.PENDING_SINCE),
             marked=marked,
@@ -270,8 +282,8 @@ class CommitRequest:
             return
         try:
             await hook(activity, self._session)
-        except Exception:  # noqa: BLE001 -- logged below; ruff cannot see ``self._log`` is a logger
-            self._log.exception(
-                "on_commit failed",
-                extra=log_extra(LogContext(step="commit-hook-failed", activity_id=activity.id)),
+        except Exception as error:  # noqa: BLE001 -- logged below; ruff cannot see ``self._log`` is a logger
+            context = LogContext(
+                step="commit-hook-failed", activity_id=activity.id, error_type=error_type(error)
             )
+            self._log.error("on_commit failed", exc_info=traceable(error), extra=log_extra(context))

@@ -2143,6 +2143,10 @@
     required: false
     multivalued: false
     range: string
+  - name: insert_into_sibling
+    required: false
+    multivalued: false
+    range: string
   - name: insert_pattern
     required: false
     multivalued: false

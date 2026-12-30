@@ -27,7 +27,7 @@ from rdf_persistence.persistence.services.mapper import Mapper
 from rdf_persistence.persistence.services.session import Session
 from rdf_persistence.persistence.services.session_scope import SessionInvariants
 from rdf_persistence.persistence.services.store import Store
-from rdf_persistence.schema.services.served_structure import aggregate_keys
+from rdf_persistence.schema.services.served_structure import aggregate_keys, root_paths
 from rdf_persistence.tenancy.services.access_records import AccessRecords
 from rdf_persistence.tenancy.services.application_database import ApplicationDatabase
 from rdf_persistence.tenancy.services.store_wiring import checked_stores
@@ -92,6 +92,7 @@ def wire_parts(  # the arguments of ``Tenancy.__init__``, passed on by name (D-9
         )
     # not DEFAULT_IRIS: resource names need the settings' prefix, which DEFAULT_IRIS lacks (PD-12j)
     iris = iris or Iris(settings)
+    iris._require_comment_graph_apart(root_paths(mapper.view))
     system = system_database_name(settings.prefix)
     toolkit = Principal(id=str(toolkit_principal_iri(settings.base)))
     stamps_graph = stamps_graph_iri(settings.base)

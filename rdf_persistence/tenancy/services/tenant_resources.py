@@ -6,11 +6,12 @@ from collections.abc import Awaitable, Callable, Mapping, Sequence
 from rdflib import URIRef
 
 from rdf_persistence.core.adapters.generated.rp_core_adapters import LogContext
-from rdf_persistence.core.adapters.telemetry import log_extra
+from rdf_persistence.core.adapters.telemetry import error_type, log_extra
 from rdf_persistence.core.domain.exceptions import Conflict, NotFound, PersistenceError
 from rdf_persistence.files.services.files import FileStore
 from rdf_persistence.iris.services.iris import Iris
 from rdf_persistence.migrations.services.migration_stamps import stamp_if_none
+from rdf_persistence.persistence.services.decoding import traceable
 from rdf_persistence.persistence.services.store import Store
 
 MAX_TENANT_CLASH_DRAWS = 5  # PD-5
@@ -115,9 +116,16 @@ class TenantResources:
                 await drop(name)
             except NotFound:  # already dropped
                 pass
-            except Exception:  # noqa: BLE001 -- best-effort rollback: a failed drop is logged and left to the sweep
+            except Exception as error:  # noqa: BLE001 -- best-effort rollback: a failed drop is logged and left to the sweep
                 self._log.warning(
                     "a failed step could not drop what it made; left to the sweep",
-                    exc_info=True,
-                    extra=log_extra(LogContext(step=step, tenant_id=tenant, resource=name)),
+                    exc_info=traceable(error),
+                    extra=log_extra(
+                        LogContext(
+                            step=step,
+                            tenant_id=tenant,
+                            resource=name,
+                            error_type=error_type(error),
+                        )
+                    ),
                 )

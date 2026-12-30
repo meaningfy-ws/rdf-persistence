@@ -41,6 +41,7 @@ from tests.toy import (
     shelf,
     toy_mapper,
 )
+from tests.unit.activity_helpers import stored_records
 from tests.unit.collaboration.collaboration_data import (
     ACCEPTED,
     B1,
@@ -77,9 +78,8 @@ def rules(tmp_path_factory: pytest.TempPathFactory) -> AccessRules:
 
 
 async def provenance_of(store: FakeStore) -> Graph:
-    """The tenant's whole provenance graph."""
-    text = f"CONSTRUCT {{ ?s ?p ?o }} WHERE {{ GRAPH <{PROVENANCE}> {{ ?s ?p ?o }} }}"
-    return (await store.query(FAKE_DATABASE, text)).graph or Graph()
+    """The tenant's whole activity records."""
+    return await stored_records(store, PROVENANCE)
 
 
 def parts_of(graph: Graph, activity: str, link: URIRef) -> set[tuple[str, str]]:

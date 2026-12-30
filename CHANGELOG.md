@@ -10,6 +10,8 @@ What each version asks of you beyond regenerating is in the upgrade notes,
 
 ## [Unreleased]
 
+## [0.44.0] - 2026-12-30
+
 ### Added
 - **GraphQL writes files' documents, collections with their members and service-written classes**
   (`graphql-rest-coverage`). `delete<T>` of a collection class takes `cascade`, which deletes its
@@ -18,10 +20,7 @@ What each version asks of you beyond regenerating is in the upgrade notes,
   content, which grants no access by itself. A class the service writes itself gets its `move<T>`
   when it is under a workflow. See `howto/graphql.adoc`.
 - **Every aggregate answers `allowed_actions` and `held_roles` over GraphQL**
-  (`graphql-rest-coverage`), equal to the two headers of the HTTP API. With GraphQL on, the names
-  `allowed_actions`, `held_roles` and `content_url` are now reserved: a slot of a served aggregate
-  class whose GraphQL name is one of them stops the start-up. State another name for its field with
-  the annotation `rp_graphql_name`; see the upgrade notes.
+  (`graphql-rest-coverage`), equal to the two headers of the HTTP API.
 - **`rp-graphql-schema` takes `--declined-route` and `--declined-file-class`**
   (`graphql-rest-coverage`), each repeatable, so a service that declines a route family or a file
   class prints the schema it serves. The schema has no field for what is declined.
@@ -48,16 +47,69 @@ What each version asks of you beyond regenerating is in the upgrade notes,
   `howto/graphql.adoc`.
 - **`rp-assignable` and the thread pages carry `caller`**, the principal of who asks (#1273).
 - **The same pages carry `names_read`**, false when the identity provider could not be asked (#1274).
+- **A migration step can insert into a sibling graph** (`comment-activity-graph`), with the optional
+  field `insert_into_sibling`. `migration_request`, `migrate_database` and `migrate_dataset` take an
+  optional `registry`, the IRI of the database's registry graph, which `Tenancy.registry_of` gives. An
+  application that calls them itself for the database of a tenant or of the application should pass it.
+  See `reference/migration-files.adoc`.
 
 ### Changed
-- **GraphQL offers `move<T>` only where the HTTP API offers the move** (`graphql-rest-coverage`). A
-  class whose move the HTTP API does not offer loses its `move<T>`; see the upgrade notes.
+- **BREAKING: what an activity record says about the toolkit's comments is kept in a graph of its own**
+  (`comment-activity-graph`). The layout version is 4, and the service migrates each database at its
+  first start. Stop every old instance before you start a new one, and do not upgrade by a rolling
+  deployment: an earlier version must not write to a migrated database. An earlier version refuses a
+  dump made at 4. A custom IRI policy under which the new graph's IRI can meet another graph is refused
+  at start-up. Before you upgrade, count the parts that have no class, dump every tenant and copy the
+  triple store and the object store together. The upgrade notes have the count, the order of the steps
+  and the two ways back. The new graph is not in the dataset of gated SPARQL. Check saved queries that
+  ask for the activities on these comments, or for the comment of a move: such a query gets no row and
+  no error.
+- **A SPARQL file takes its registered media type from its extension** (#1277). On a file class with
+  `rp_media_type_from_extension: true`, an upload named `.rq` or `.sparql` is stored and served as
+  `application/sparql-query`, and one named `.ru` as `application/sparql-update`; both were
+  `application/octet-stream`. A file already stored keeps its type until its bytes are replaced. A
+  file validator of yours that compares the media type now sees the new one. See
+  `howto/serve-collaboration-routes.adoc`.
+- **BREAKING: with GraphQL on, `allowed_actions`, `held_roles` and `content_url` are reserved, and the
+  new `rp…` fields and `Rp…` types** (`graphql-rest-coverage`). A slot of a served aggregate class whose
+  GraphQL name is one of the first three stops the start-up, and so does a class whose GraphQL names
+  meet one of the others. State another name with the annotation `rp_graphql_name`, on the slot or on
+  the class. See the upgrade notes.
+- **BREAKING: GraphQL offers `move<T>` only where the HTTP API offers the move**
+  (`graphql-rest-coverage`). A class whose move the HTTP API does not offer loses its `move<T>`; see
+  the upgrade notes.
 - **BREAKING: an aggregate no longer has the fields `created`, `modified`, `creator` and `contributor`
   over GraphQL** (`graphql-rest-coverage`). They never had a value; a query that names one is refused.
   `rpHistory` answers who changed an aggregate and when, and `orderBy` still takes `created` and
   `modified`. See the upgrade notes.
+- **BREAKING: the generator refuses a comment class served at a path** (#1324). A model accepted before
+  may now be refused: `rp-generate` and `rp-generate --check` end with an error (rule E9) for a class
+  below the toolkit's `Comment`, at any depth or through a mixin, that has an `rp_path` or is below a
+  class that has one. Declare it with `rp_extends: Comment`, the class IRI `oa:Annotation` and no
+  `rp_path`, and use the comment routes. Only one class may extend `Comment`: put the slots of all your
+  comment classes in it, as optional slots. A class of the application database is not affected.
+  See the upgrade notes and `howto/extend-a-toolkit-class.adoc`.
+- **BREAKING: the generator refuses a served class, `Comment` or its extension that holds a comment in
+  its body** (#1324). A model accepted before may now be refused: `rp-generate` and
+  `rp-generate --check` end with an error (rule E10) when a class the tenant's routes serve, or
+  `Comment` or its extension, has an owned slot whose value is the toolkit's `Comment` or a class
+  below it, itself or in a part at any depth. Refer to the comment with a slot that is not owned, or
+  drop the slot and use the comment routes. A class of the application database is not affected. The
+  toolkit does not migrate stored data. See the upgrade notes and
+  `howto/extend-a-toolkit-class.adoc`.
+- **BREAKING: GraphQL refuses an update or a create whose document is larger than the HTTP API takes**
+  (#1324). An application with documents over `max_body_bytes` (1 MiB by default) sees new refusals: an
+  `update<T>` that leaves the document over it, however small the change, is refused with 413
+  (`payload-too-large`) and stores nothing. An update that brings the document back under the limit is
+  accepted. A `create<T>` is refused alike, which only a request that repeats a variable can meet. The
+  HTTP API and the MCP tools, which take whole documents, do not change. See the upgrade notes and
+  `howto/graphql.adoc`.
 
 ### Fixed
+- **A stored commit whose confirmation cannot be read is no longer reported as a store fault**
+  (`confirm-stored-write`). After a store fault the session reads the confirmation once more. When
+  that fails too, it raises `CommitUnconfirmed`, a `StoreUnavailable`: the change may be stored, so
+  read before sending it again. See `howto/store-and-read.adoc`.
 - **A stored move whose answer cannot be read is no longer reported as refused**
   (`graphql-rest-coverage`). GraphQL answers it as applied, with the id and the new version; the MCP
   move tool answers an error that says the move is stored, with both in its member `applied`.
@@ -70,6 +122,13 @@ What each version asks of you beyond regenerating is in the upgrade notes,
 - **An events stream ends at its lifetime while it sends what a follower missed, and hidden
   activities no longer hold back its keep-alives** (#1285). It sends one missed activity at least,
   if the follower may see any, and the follower resumes with its last id.
+- **The event stream follows a comment's audience**, in `rp-events` and in the GraphQL subscription:
+  a follower gets the part of an event about a comment when the comment's thread shows it to them, and
+  the rest of the event as usual. The removal of a comment reaches nobody, and neither does the part
+  about a class below `Comment` with a class IRI of its own. To let followers learn of a removal, see
+  `howto/discussion.adoc`.
+- **Whoever may modify an aggregate may assign it**, also when `modify` comes only from a role held
+  as an assignee.
 - **`rp-openapi` and `rp-graphql-schema` say in one line that the `--out` file cannot be written**
   (#1285) and exit 1. They stopped with a traceback.
 - **An assignee sees the comments addressed to a role it holds only as an assignee**
@@ -78,6 +137,40 @@ What each version asks of you beyond regenerating is in the upgrade notes,
 - **A refused GraphQL mutation can no longer make the service answer past `graphql.max_result_bytes`**
   (`graphql-rest-coverage`). Its problem repeated what the client sent, once for each field. When the
   answer of a mutation is over the limit, a refusal in it keeps its status and loses its detail.
+- **The record `internal error answered` carries no stored value, over REST, GraphQL and MCP**, and
+  neither do the records of an unexpected failure in an MCP call, of the relay, of an event received
+  or skipped, of a message-bus observer or queued command, of an `on_commit` hook or `after_commit`
+  callback, of a rule's refusal answered as an internal error, of a cut NDJSON stream, of the release
+  of assignees and of the start-up check of the grants. Where the text of the error, or of one it
+  came from, can quote one, the record has `error.type` and no traceback; a `StoredDataInvalid` is
+  now such an error. A cut stream then ends with a `StoredDataInvalid` that names no value.
+  `rp.error.detail`, here and in the record of an event that cannot be decoded, gives the type of a
+  validation fault where its message can quote the value; for an unexpected failure over MCP it
+  gives the type of the error behind the one named, if that is the one that can quote a value. For a
+  GraphQL error the toolkit does not map, it names the field that failed, or says that an argument
+  or a directive did. A stored literal that does not parse as its datatype is now a
+  `StoredDataInvalid`, answered and logged as other invalid stored data: over MCP, a read of such
+  data is a tool error with the problem, no longer a protocol error. For the RDF library's own
+  logger, see `howto/observability.adoc`.
+- **The testkit's Zitadel no longer starts before its Postgres accepts connections** (#1343). The
+  health check of Postgres asks over TCP, so it does not pass during the first start's set-up.
+- **A whole number of 10^21 or more, or of -10^21 or less, is accepted in an integer field** (#1285),
+  as a bare number in plain JSON and in JSON-LD, so a body read from the service can be sent back. It
+  was refused as not an integer. In JSON-LD this holds for a field written under its own name, not
+  under a full or compact IRI.
+- **The error that ends a GraphQL subscription names the field as the client did** (#1285): its `path`
+  holds the client's alias. It held the name of the field.
+- **An `id` of `null`, or one that is not text, is refused with a detail that says what to send**
+  (#1285), over the HTTP API, MCP and GraphQL. It is still 422 `invalid-body`; the detail was the
+  text of the JSON-LD library's error.
+- **`offsetPages` of `rp_client.ts` walks the tenant listing and the referrers of an aggregate**
+  (#1281), with no cast. The compiler refused both. It still refuses an aggregate listing, which takes
+  a cursor, and calls that compiled keep their types. Code that passes `offsetPages` around as a value,
+  instead of calling it, may need an arrow function: `(call) => offsetPages(call)`. The documentation
+  said that `pages` walks the tenant listing: it compiles, but stops after the first page, so use
+  `offsetPages` there. See `howto/typescript-client.adoc`.
+
+Every commit: [the GitHub release](https://github.com/meaningfy-ws/rdf-persistence/releases/tag/v0.44.0).
 
 ## [0.43.0] - 2026-12-28
 
@@ -3245,7 +3338,8 @@ capabilities in `openspec/specs/`.
 
 <!-- Release process: docs/modules/ROOT/pages/develop/index.adoc#release -->
 
-[Unreleased]: https://github.com/meaningfy-ws/rdf-persistence/compare/v0.43.0...HEAD
+[Unreleased]: https://github.com/meaningfy-ws/rdf-persistence/compare/v0.44.0...HEAD
+[0.44.0]: https://github.com/meaningfy-ws/rdf-persistence/compare/v0.43.0...v0.44.0
 [0.43.0]: https://github.com/meaningfy-ws/rdf-persistence/compare/v0.42.1...v0.43.0
 [0.42.1]: https://github.com/meaningfy-ws/rdf-persistence/compare/v0.42.0...v0.42.1
 [0.42.0]: https://github.com/meaningfy-ws/rdf-persistence/compare/v0.41.0...v0.42.0

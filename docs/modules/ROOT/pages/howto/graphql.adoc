@@ -921,6 +921,8 @@ API.
 of a file's document is stricter (<<file>>).
 * The whole aggregate is checked, so one stored before a model change may be refused for a slot you
 did not name; the problem names that slot.
+* If the document with your change is larger than the HTTP API takes, the update is refused (413),
+however small the change (<<document-size>>).
 * For a class with a write transformer (a hook that changes what is written), a language tag on a
 plain text slot is lost, as with a `PUT` of JSON-LD.
 
@@ -1162,8 +1164,8 @@ schema has `rpAssign` (<<writes-on>>).
 |===
 
 The service decides when you send the mutation, and can still refuse it with a 403: show the refusal
-when it comes. One such case: your `modify` comes only from a role you hold as an assignee, and you add or
-remove someone else.
+when it comes, for example because your grants changed since you read the aggregate. A `modify` that comes
+only from a role you hold as an assignee lets you add and remove others too.
 
 `rpAssign` makes `assigned_to` the whole set of assignees: whoever you leave out is removed, and an
 empty list clears it.
@@ -1398,7 +1400,8 @@ id: urn:uuid:d9a1e19e-...
 * Two more fields may be asked: `started_at`, when it started, and `service_agent`, the software
   agent that acted for the person in `who`, `null` when none did.
 * `changed` has one entry for each aggregate the commit changed. `version` is the version the change
-  made. A `null` `version` is the test for a removal, whatever `kind` says.
+  made. A `null` `version` is the test for a removal, whatever `kind` says. The removal of a comment
+  is not sent (xref:howto/discussion.adoc#one-comment[One comment: read, edit, delete]).
 * An entry has two more fields as well: `at`, when this aggregate was changed, and `ended_version`,
   the version the change replaced or removed, `null` for an aggregate that was added.
 * `aggregate` is read when the message is sent, so it may be newer than the change. Compare its
@@ -1406,8 +1409,9 @@ id: urn:uuid:d9a1e19e-...
 * `aggregate` is `null` for a removal, and for a class that no collection serves. If the aggregate
   has gone since, it is `null` with a 404 problem in `errors`, and the stream goes on. The same holds
   for any other refusal inside your selection (<<errors>>).
-* Each message holds only what you may read at that moment. A change with nothing you may read sends
-  no message.
+* Each message holds only what you may read at that moment, and a comment only when its thread shows
+  it to you. No thread shows a removed comment, or one of a class below `Comment` with a class IRI of
+  its own, so these reach nobody. A change with nothing left for you sends no message.
 * The depth limit counts `activities` as 1 (<<limits>>). With the default of 4, you can ask for the
   fields of `aggregate`, but not for the fields of what it refers to.
 
@@ -1761,6 +1765,23 @@ Past it the answer is `the query carries more than 50 contains texts`, and nothi
 With `allow_writes` or `allow_deletes` on, the request body may be as large as one of the HTTP API,
 so a document it takes fits in the `variables` of a mutation. A query or a subscription may still
 send at most `max_query_bytes` of `variables`, counted as compact JSON.
+
+[#document-size]
+*The size of a document.* An `update<T>` or a `create<T>` whose document is larger than
+`max_body_bytes` (1 MiB by default), the largest body of the HTTP API, is refused with 413 and stores
+nothing. The `detail` names the limit: `a body holds at most 1048576 bytes`. An update counts the whole
+document, not the change: what you read of it over the HTTP API as plain JSON, without the `id` and
+`type` of its root, with your change made. The count is in bytes of UTF-8, with no spaces and no
+escapes that JSON does not need. So a `PUT` of the same document in that form is accepted or refused
+alike. Two cases differ:
+
+* A `PUT` with spaces or needless escapes is larger, so the HTTP API may refuse what an update stores.
+A `PUT` that shortens what it read, such as a full IRI to a prefixed name, is smaller, so the HTTP API
+may store what an update refuses.
+* The service adds an `id` to each new part, and a write transformer may add more, after the count. A
+document just under the limit may then read back just over it, as after a `PUT`.
+
+To change a document that is already over the limit, bring it under the limit in one update.
 
 The queries on this page have a depth of at most 4. Introspection has its own depth limit, 15, which is not a
 setting; the standard introspection query is within it.

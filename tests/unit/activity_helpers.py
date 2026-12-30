@@ -13,6 +13,7 @@ from functools import cache
 from rdflib import RDF, Graph, Literal, URIRef
 
 from rdf_persistence.core.domain.generated.rp_core import Principal
+from rdf_persistence.iris.domain.layout import comment_activities
 from rdf_persistence.iris.services.iris import DEFAULT_IRIS
 from rdf_persistence.persistence.services.session import Session
 from rdf_persistence.provenance.domain.generated.rp_provenance import Activity, Add, Remove, Replace
@@ -61,11 +62,22 @@ async def stored_graph(store: FakeStore, graph: URIRef, database: str = FAKE_DAT
     return (await store.query(database, text)).graph or Graph()
 
 
+async def stored_records(
+    store: FakeStore, provenance: URIRef = PROVENANCE, database: str = FAKE_DATABASE
+) -> Graph:
+    """The stored activity records: the provenance and comment activity graphs as one graph."""
+    comments = comment_activities(provenance)
+    return await stored_graph(store, provenance, database) + await stored_graph(
+        store, comments, database
+    )
+
+
 async def activities(
     store: FakeStore, graph: URIRef = PROVENANCE, database: str = FAKE_DATABASE
 ) -> list[Activity]:
-    """The activities of a provenance graph, decoded through the mapper, in start order."""
-    stored = await stored_graph(store, graph, database)
+    """The activities of a provenance graph and its comment activity graph, decoded through the
+    mapper, in start order."""
+    stored = await stored_records(store, graph, database)
     found = []
     for subject in set(stored.subjects(RDF.type, v.ACTIVITY)):
         types = set(stored.objects(subject, RDF.type))

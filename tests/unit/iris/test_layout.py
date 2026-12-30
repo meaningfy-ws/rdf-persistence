@@ -10,6 +10,7 @@ from rdf_persistence.core.domain.exceptions import InvalidIri
 from rdf_persistence.iris.domain import layout
 from rdf_persistence.iris.domain.layout import (
     application_database_name,
+    comment_activities,
     graph_iri,
     is_canonical_uuid,
     is_inside_tenant,
@@ -96,6 +97,17 @@ def test_root_of_graph_is_the_inverse_of_graph_iri():
 def test_root_of_graph_refuses_what_is_not_a_graph_iri(iri):
     with pytest.raises(InvalidIri):
         root_of_graph(URIRef(iri))
+
+
+@pytest.mark.spec(
+    "rp-iri-policy",
+    "The comment activity graph is named from the provenance graph",
+    "the default policy",
+)
+def test_the_comment_activity_graph_is_the_provenance_graph_plus_comments():
+    assert comment_activities("https://e.org/t/provenance") == URIRef(
+        "https://e.org/t/provenance/comments"
+    ), "the provenance graph plus /comments"
 
 
 @pytest.mark.spec("rp-iri-policy")

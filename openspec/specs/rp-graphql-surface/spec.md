@@ -140,7 +140,8 @@ SHALL stop the start-up, naming the class or slot and how to state another name.
 #### Scenario: a name with a hyphen
 - **GIVEN** a model with a slot whose name has a hyphen
 - **WHEN** a reader queries it with an underscore in its place
-- **THEN** the response holds the value the HTTP API answers under the hyphenated name
+- **THEN** the response holds the value the HTTP API answers for that slot, whose JSON key also has an
+  underscore
 
 #### Scenario: a clash stops the start-up
 - **GIVEN** a model with two slots of a class that would have one GraphQL name
@@ -151,9 +152,9 @@ SHALL stop the start-up, naming the class or slot and how to state another name.
 
 With writing switched on, the endpoint SHALL offer create, update and, for a class under a workflow,
 move, for each concrete class a client may write over the HTTP API; with deleting switched on, delete.
-Both are off by default. Each SHALL pass the checks of the HTTP API's write and store what it stores,
-with one activity. A class the service writes itself SHALL have only its move, when it is under a
-workflow.
+Both are off by default; with either on, a request body may be as large as the HTTP API's.
+Each SHALL pass the checks of the HTTP API's write and store what it stores, with one activity. A
+class the service writes itself SHALL have only its move, when it is under a workflow.
 
 #### Scenario: a write is the HTTP API's write
 - **GIVEN** a librarian and two tenants with the same data, writes and deletes switched on
@@ -238,6 +239,36 @@ value.
 - **GIVEN** an update that has read a book, which another writer then changes
 - **WHEN** the update carries the version that writer made
 - **THEN** it is refused with a conflict, and the other writer's change stands
+
+### Requirement: GraphQL stores no document too large for the HTTP API
+
+An update or a create SHALL be refused with the HTTP API's problem for a body that is too large, which
+names the limit, when its document is larger than the largest body the HTTP API takes. The size SHALL be
+that of the compact JSON a client would send to the HTTP API for the same change: for an update, the
+document as the caller reads it there, without the root's `id` and `type`, with the change made. An
+update on an outdated version SHALL be a conflict, whatever the size.
+
+#### Scenario: a document grown past the limit
+- **GIVEN** a book whose document is under the limit
+- **WHEN** an update with a small request would make the document one byte larger than the limit
+- **THEN** it is refused as the HTTP API refuses the whole document, and nothing is stored
+
+#### Scenario: a document brought back under the limit
+- **GIVEN** a stored book whose document is over the limit
+- **WHEN** one update leaves it over the limit, and the next brings it under
+- **THEN** the first is refused, and the second is stored
+
+#### Scenario: a document the HTTP API cannot read
+- **GIVEN** a stored book under the limit whose format is stored only as the abstract class, so that no
+  plain JSON read answers it
+- **WHEN** one update changes its title, and the next drops its formats
+- **THEN** the first is refused with the problem that names the classes to choose from, and the second
+  is stored
+
+#### Scenario: a create that repeats a variable
+- **GIVEN** a create that uses one variable for two slots
+- **WHEN** the request is under the limit and the document it makes is over it
+- **THEN** it is refused, and nothing is stored
 
 ### Requirement: A client follows a tenant's changes over GraphQL
 

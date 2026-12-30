@@ -4,6 +4,7 @@ Each test enters the service's lifespan itself and calls through the endpoint, a
 The moves under an agent's ceiling are ``tests/unit/workflow/test_move_ceiling.py``'s.
 """
 
+import logging
 from typing import Any
 
 import pytest
@@ -11,7 +12,13 @@ from mcp import MCPError
 from mcp.types import INVALID_PARAMS
 
 from rdf_persistence.api.entrypoints.generated.rp_api_entrypoints import AggregateRead
-from rdf_persistence.core.domain.exceptions import InvalidBody, StoreUnavailable
+from rdf_persistence.core.domain.exceptions import (
+    InvalidBody,
+    StoredDataInvalid,
+    StoreUnavailable,
+)
+from rdf_persistence.persistence.services.jsonld import INVALID_ID
+from tests.logs import attributes, records_of
 from tests.scene import Scene
 from tests.toy_mcp import (
     EDITING,
@@ -49,6 +56,20 @@ async def book_etag(scene: Scene) -> str:
     """The ETag REST answers for the book now: unchanged means nothing was written."""
     read = await scene.http.get(scene.book, headers=scene.headers("ada"))
     return read.headers["etag"]
+
+
+@pytest.mark.spec("rp-mcp-surface", "A refused MCP call carries REST's problem")
+async def test_a_null_id_is_refused_in_rest_s_words() -> None:
+    async with mcp_scene(EDITING, settings=WRITES) as scene:
+        version = await version_of(scene, scene.book_iri)
+        body = {**DUNE_BODY, "id": None}
+        created = {"tenant": tenant_of(scene), "class_name": "Book", "document": body}
+        for tool, arguments in (
+            ("create_aggregate", created),
+            ("replace_aggregate", replace_arguments(scene, version, body)),
+        ):
+            problem = problem_of(await call_tool(scene, tool, arguments))
+            assert (problem["status"], problem["detail"]) == (422, INVALID_ID), tool
 
 
 @pytest.mark.spec("rp-mcp-surface", SWITCHED, "the default")
@@ -180,3 +201,37 @@ async def test_a_stored_move_whose_read_fails_is_a_tool_error_that_says_applied(
         version = now.headers["etag"].strip('"')
         assert version != before, "a new version"
         assert problem["applied"] == {"id": scene.book_iri, "version": version}
+
+
+@pytest.mark.spec(
+    "rp-observability", "Log records carry a constant message and conventional attributes"
+)
+@pytest.mark.parametrize(
+    ("cause", "traced"),
+    [
+        pytest.param(StoredDataInvalid("holds stored-tenant-text"), False, id="can-quote-a-value"),
+        pytest.param(None, True, id="quotes-no-value"),
+    ],
+)
+async def test_the_failed_read_after_a_move_is_logged_without_a_stored_value(
+    cause: Exception | None, traced: bool, caplog: pytest.LogCaptureFixture
+) -> None:
+    error = RuntimeError("a read failed")
+    error.__cause__ = cause
+    async with mcp_scene(EDITING, settings=WRITES) as scene:
+        arguments = {
+            "tenant": tenant_of(scene),
+            "iri": scene.book_iri,
+            "version": await version_of(scene, scene.book_iri),
+            "target_state": "in_review",
+        }
+        with caplog.at_level(logging.DEBUG):
+            async with unread_after_write(scene, error):
+                problem_of(await call_tool(scene, "move_aggregate", arguments))
+    [record] = records_of(caplog, "mcp-read-after-write")
+    logged = caplog.text + "".join(str(vars(r)) for r in caplog.records)
+    assert "stored-tenant-text" not in logged, "no message, attribute or traceback quotes it"
+    assert attributes(record)["error.type"] == "builtins.RuntimeError", "the error's type"
+    assert bool(record.exc_info) is traced, "a traceback only where no value can be in it"
+    named = None if traced else "rdf_persistence.core.domain.exceptions.StoredDataInvalid"
+    assert attributes(record).get("rp.error.detail") == named, "the cause the traceback would show"

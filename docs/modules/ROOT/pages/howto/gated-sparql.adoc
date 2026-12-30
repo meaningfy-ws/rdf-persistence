@@ -1,7 +1,7 @@
 = Let an administrator query your data in SPARQL
 :description: Switch on the gated SPARQL endpoint of a tenant: who is admitted, which graphs a query reaches, the subset of SPARQL it runs and the message of each refusal, the limits, and what to keep off in the store.
 :page-quadrant: how-to
-:page-checked: 2026-12-22
+:page-checked: 2026-12-30
 
 _How do I let an administrator query my data in SPARQL?_
 
@@ -11,9 +11,9 @@ that match. The endpoint is for the person who needs to ask what no list or filt
 asks: an administrator auditing who changed what, or a data steward checking a rule across every
 aggregate (one stored document, such as a book with its parts). It is off until you switch it on.
 
-The endpoint shows nothing the HTTP API hides. A query runs only over the graphs the caller may
-read, and only a checked subset of SPARQL is run, so a query cannot reach a hidden aggregate or a
-value that the HTTP API never shows. The rest of this page says how.
+A query runs only over the graphs the caller may read (<<dataset>>), and only a checked subset of
+SPARQL is run (<<subset>>). The toolkit's comments, and the comment activity graph, which holds what
+the activity records say about comments, are not among those graphs.
 
 *Before you start:* a composition root that calls `install_service`, as in
 xref:howto/serve.adoc[Serve the application], with a policy file
@@ -120,6 +120,17 @@ may not read. With one aggregate hidden, a query on it finds no row. This is wha
 PREFIX prov: <http://www.w3.org/ns/prov#>
 SELECT ?activity ?user WHERE { GRAPH ?g { ?activity prov:wasAssociatedWith ?user } }
 ----
+
+A query on the provenance graph finds who created or moved a book. What an activity record says about
+comments (aggregates of the class `oa:Annotation`), whoever writes them, is kept in the *comment
+activity graph*, which gated SPARQL does not offer. So is the comment of a move. The event stream sends
+the activities on a comment to those who may see it, for the last 7 days, and never its removal.
+
+If you build an application and a command of your own carries something about a comment, make it
+extend a comment command of the toolkit: what the record says of the command itself is then kept in
+the comment activity graph too. Otherwise a slot of your command that names a comment of another
+record, or repeats a comment's audience, references or text, stays in the provenance graph, where
+gated SPARQL shows it.
 
 The statements the toolkit makes about each aggregate's own graph IRI (`dcterms:created`,
 `dcterms:modified`, `dcterms:creator`, `dcterms:contributor`) are in the dataset too. They say who

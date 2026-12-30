@@ -1,0 +1,155 @@
+schema_id: https://meaningfy.ws/ns/rdf-persistence
+from_version: '3'
+to_version: '4'
+description: >-
+  Comment activities are kept in a graph of their own, beside the provenance graph
+  (comment-activity-graph D-2, D-7). A comment part is a generation or an invalidation whose class is
+  oa:Annotation, or whose entity another part of the same record gives that class. A record whose
+  parts are all comment parts moves whole; of any other, what is about its comments moves, and what a
+  comment command says of itself. The order matters: each step reads what the earlier ones left, and
+  the comment parts go last. A nested value moves with its record one level deep; a part or a
+  delegation that a record names in a slot of its own is not one, and stays with its record.
+steps:
+  - title: Move the comment parts of another class, with their links
+    where_pattern: >-
+      ?activity ?link ?part ;
+      <https://meaningfy.ws/ns/rdf-persistence#generation>|<https://meaningfy.ws/ns/rdf-persistence#invalidation> ?other .
+      ?other <https://meaningfy.ws/ns/rdf-persistence#entity> ?comment ;
+      <https://meaningfy.ws/ns/rdf-persistence#entityClass> <http://www.w3.org/ns/oa#Annotation> .
+      ?part <https://meaningfy.ws/ns/rdf-persistence#entity> ?comment ; ?p ?o
+      FILTER (?link IN (<https://meaningfy.ws/ns/rdf-persistence#generation>,
+      <https://meaningfy.ws/ns/rdf-persistence#invalidation>))
+      MINUS { ?part <https://meaningfy.ws/ns/rdf-persistence#entityClass>
+      <http://www.w3.org/ns/oa#Annotation> }
+    delete_pattern: ?activity ?link ?part . ?part ?p ?o
+    insert_pattern: ?activity ?link ?part . ?part ?p ?o
+    insert_into_sibling: /comments
+  - title: Move the delegation of a comment-only record, with the link from its agent
+    where_pattern: >-
+      ?agent <http://www.w3.org/ns/prov#qualifiedDelegation> ?delegation .
+      ?delegation <http://www.w3.org/ns/prov#hadActivity> ?activity ; ?p ?o .
+      ?activity <https://meaningfy.ws/ns/rdf-persistence#generation>|<https://meaningfy.ws/ns/rdf-persistence#invalidation> ?any .
+      ?any <https://meaningfy.ws/ns/rdf-persistence#entityClass> <http://www.w3.org/ns/oa#Annotation>
+      MINUS {
+      ?activity <https://meaningfy.ws/ns/rdf-persistence#generation>|<https://meaningfy.ws/ns/rdf-persistence#invalidation> ?mine , ?part .
+      ?mine <https://meaningfy.ws/ns/rdf-persistence#entityClass> <http://www.w3.org/ns/oa#Annotation>
+      OPTIONAL { ?part <https://meaningfy.ws/ns/rdf-persistence#entityClass> ?comment_class
+      FILTER (?comment_class = <http://www.w3.org/ns/oa#Annotation>) }
+      FILTER (!BOUND(?comment_class)) }
+    delete_pattern: ?agent <http://www.w3.org/ns/prov#qualifiedDelegation> ?delegation . ?delegation ?p ?o
+    insert_pattern: ?agent <http://www.w3.org/ns/prov#qualifiedDelegation> ?delegation . ?delegation ?p ?o
+    insert_into_sibling: /comments
+  - title: Move the statements that name a comment, of any record
+    where_pattern: >-
+      ?part <https://meaningfy.ws/ns/rdf-persistence#entityClass> <http://www.w3.org/ns/oa#Annotation> ;
+      <https://meaningfy.ws/ns/rdf-persistence#entity> ?comment .
+      ?s ?p ?comment
+      FILTER (?p != <https://meaningfy.ws/ns/rdf-persistence#entity>)
+    delete_pattern: ?s ?p ?comment
+    insert_pattern: ?s ?p ?comment
+    insert_into_sibling: /comments
+  - title: Move the nested values of a comment-only record
+    where_pattern: >-
+      ?activity <https://meaningfy.ws/ns/rdf-persistence#generation>|<https://meaningfy.ws/ns/rdf-persistence#invalidation> ?any .
+      ?any <https://meaningfy.ws/ns/rdf-persistence#entityClass> <http://www.w3.org/ns/oa#Annotation> .
+      ?activity ?slot ?node .
+      ?node ?p ?o
+      FILTER (?slot NOT IN (<https://meaningfy.ws/ns/rdf-persistence#generation>,
+      <https://meaningfy.ws/ns/rdf-persistence#invalidation>)
+      && CONTAINS(STR(?node), "/.well-known/genid/"))
+      MINUS {
+      ?activity <https://meaningfy.ws/ns/rdf-persistence#generation>|<https://meaningfy.ws/ns/rdf-persistence#invalidation> ?mine , ?part .
+      ?mine <https://meaningfy.ws/ns/rdf-persistence#entityClass> <http://www.w3.org/ns/oa#Annotation>
+      OPTIONAL { ?part <https://meaningfy.ws/ns/rdf-persistence#entityClass> ?comment_class
+      FILTER (?comment_class = <http://www.w3.org/ns/oa#Annotation>) }
+      FILTER (!BOUND(?comment_class)) }
+      MINUS {
+      ?whose <https://meaningfy.ws/ns/rdf-persistence#generation>|<https://meaningfy.ws/ns/rdf-persistence#invalidation>|<http://www.w3.org/ns/prov#qualifiedDelegation> ?node .
+      ?activity ?slot ?node
+      FILTER (?slot NOT IN (<https://meaningfy.ws/ns/rdf-persistence#generation>,
+      <https://meaningfy.ws/ns/rdf-persistence#invalidation>,
+      <http://www.w3.org/ns/prov#qualifiedDelegation>)) }
+    delete_pattern: ?node ?p ?o
+    insert_pattern: ?node ?p ?o
+    insert_into_sibling: /comments
+  - title: Move the statements of a comment-only record, its relay mark and links included
+    where_pattern: >-
+      ?activity <https://meaningfy.ws/ns/rdf-persistence#generation>|<https://meaningfy.ws/ns/rdf-persistence#invalidation> ?any .
+      ?any <https://meaningfy.ws/ns/rdf-persistence#entityClass> <http://www.w3.org/ns/oa#Annotation> .
+      ?activity ?p ?o
+      MINUS {
+      ?activity <https://meaningfy.ws/ns/rdf-persistence#generation>|<https://meaningfy.ws/ns/rdf-persistence#invalidation> ?mine , ?part .
+      ?mine <https://meaningfy.ws/ns/rdf-persistence#entityClass> <http://www.w3.org/ns/oa#Annotation>
+      OPTIONAL { ?part <https://meaningfy.ws/ns/rdf-persistence#entityClass> ?comment_class
+      FILTER (?comment_class = <http://www.w3.org/ns/oa#Annotation>) }
+      FILTER (!BOUND(?comment_class)) }
+    delete_pattern: ?activity ?p ?o
+    insert_pattern: ?activity ?p ?o
+    insert_into_sibling: /comments
+  - title: Move the nested values of what the record of a comment command says of the command
+    where_pattern: >-
+      ?activity a <http://www.w3.org/ns/prov#Activity> , ?command ; ?slot ?node .
+      ?node ?p ?o
+      FILTER (?command IN (<https://meaningfy.ws/ns/rdf-persistence#PostComment>,
+      <https://meaningfy.ws/ns/rdf-persistence#PostReply>)
+      && ?slot NOT IN (<http://www.w3.org/ns/prov#startedAtTime>,
+      <http://www.w3.org/ns/prov#endedAtTime>,
+      <http://www.w3.org/ns/prov#wasAssociatedWith>,
+      <https://meaningfy.ws/ns/rdf-persistence#serviceAgent>,
+      <https://meaningfy.ws/ns/rdf-persistence#generation>,
+      <https://meaningfy.ws/ns/rdf-persistence#invalidation>,
+      <https://meaningfy.ws/ns/rdf-persistence#pendingSince>,
+      <https://meaningfy.ws/ns/rdf-persistence#relayedAt>,
+      <https://meaningfy.ws/ns/rdf-persistence#publicationFailed>)
+      && CONTAINS(STR(?node), "/.well-known/genid/"))
+      MINUS {
+      ?whose <https://meaningfy.ws/ns/rdf-persistence#generation>|<https://meaningfy.ws/ns/rdf-persistence#invalidation>|<http://www.w3.org/ns/prov#qualifiedDelegation> ?node .
+      ?activity ?slot ?node
+      FILTER (?slot NOT IN (<https://meaningfy.ws/ns/rdf-persistence#generation>,
+      <https://meaningfy.ws/ns/rdf-persistence#invalidation>,
+      <http://www.w3.org/ns/prov#qualifiedDelegation>)) }
+    delete_pattern: ?node ?p ?o
+    insert_pattern: ?node ?p ?o
+    insert_into_sibling: /comments
+  - title: Move what the record of a comment command says of the command
+    where_pattern: >-
+      ?activity a ?command ; ?p ?o
+      FILTER (?command IN (<https://meaningfy.ws/ns/rdf-persistence#PostComment>,
+      <https://meaningfy.ws/ns/rdf-persistence#PostReply>)
+      && ?p NOT IN (<http://www.w3.org/ns/prov#startedAtTime>,
+      <http://www.w3.org/ns/prov#endedAtTime>,
+      <http://www.w3.org/ns/prov#wasAssociatedWith>,
+      <https://meaningfy.ws/ns/rdf-persistence#serviceAgent>,
+      <https://meaningfy.ws/ns/rdf-persistence#generation>,
+      <https://meaningfy.ws/ns/rdf-persistence#invalidation>,
+      <https://meaningfy.ws/ns/rdf-persistence#pendingSince>,
+      <https://meaningfy.ws/ns/rdf-persistence#relayedAt>,
+      <https://meaningfy.ws/ns/rdf-persistence#publicationFailed>)
+      && !(?p = <http://www.w3.org/1999/02/22-rdf-syntax-ns#type>
+      && ?o = <http://www.w3.org/ns/prov#Activity>))
+    delete_pattern: ?activity ?p ?o
+    insert_pattern: ?activity ?p ?o
+    insert_into_sibling: /comments
+  - title: Move the remaining statements of a reply and of a comment on a transition
+    where_pattern: >-
+      ?s ?p ?o
+      FILTER (?p IN (<https://meaningfy.ws/ns/rdf-persistence#repliesTo>,
+      <https://meaningfy.ws/ns/rdf-persistence#transitionComment>))
+    delete_pattern: ?s ?p ?o
+    insert_pattern: ?s ?p ?o
+    insert_into_sibling: /comments
+  - title: Move the remaining links to a comment part
+    where_pattern: >-
+      ?activity ?link ?part .
+      ?part <https://meaningfy.ws/ns/rdf-persistence#entityClass> <http://www.w3.org/ns/oa#Annotation>
+      FILTER (?link IN (<https://meaningfy.ws/ns/rdf-persistence#generation>,
+      <https://meaningfy.ws/ns/rdf-persistence#invalidation>))
+    delete_pattern: ?activity ?link ?part
+    insert_pattern: ?activity ?link ?part
+    insert_into_sibling: /comments
+  - title: Move the comment parts
+    where_pattern: >-
+      ?part <https://meaningfy.ws/ns/rdf-persistence#entityClass> <http://www.w3.org/ns/oa#Annotation> ; ?p ?o
+    delete_pattern: ?part ?p ?o
+    insert_pattern: ?part ?p ?o
+    insert_into_sibling: /comments

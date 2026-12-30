@@ -23,6 +23,7 @@ from tests.dump_helpers import (
     LIBRARY_SCHEMA,
     RESTORER,
     TOOLKIT_SCHEMA,
+    TOOLKIT_VERSION,
     TOY_CHAINS,
     VIEW,
     dumped,
@@ -58,7 +59,6 @@ pytestmark = pytest.mark.spec(
 HAD_MEMBER = URIRef("http://www.w3.org/ns/prov#hadMember")
 HAS_PART = URIRef("http://purl.org/dc/terms/hasPart")
 VERSION_TWO = "2"
-RUNNING_TOOLKIT_VERSION = "3"
 
 
 @pytest.fixture
@@ -85,7 +85,7 @@ async def world_at_toolkit_two() -> SimpleNamespace:
     world.running = Tenancy(
         world.store, world.files, SETTINGS, mapper=toy_mapper(), root_class=Library,
         access_class=LibraryAccess, rules=toy_rules(), iris=iris,
-        stamps=((TOOLKIT_SCHEMA, RUNNING_TOOLKIT_VERSION), (LIBRARY_SCHEMA, "1")),
+        stamps=((TOOLKIT_SCHEMA, TOOLKIT_VERSION), (LIBRARY_SCHEMA, "1")),
     )  # fmt: skip
     return world
 
@@ -98,9 +98,9 @@ async def test_a_dump_at_toolkit_version_two_is_restored_with_the_members_of_its
     assert manifest_of(data).schema_version == "1", "the manifest carries the library's stamp"
     summary = await restored(world, data, tenancy=world.running, view=VIEW, chains=TOY_CHAINS)
     assert await stamps_held(world, summary.id) == {
-        TOOLKIT_SCHEMA: RUNNING_TOOLKIT_VERSION,
+        TOOLKIT_SCHEMA: TOOLKIT_VERSION,
         LIBRARY_SCHEMA: "1",
-    }, "the restored tenant is at toolkit version 3"
+    }, "the restored tenant is at the version the toolkit runs"
     new_shelf = moved(world, world.shelf, summary.id)
     members = {URIRef(moved(world, b, summary.id)) for b in (world.b1, world.b2)}
     async with world.tenancy.tenant_session(summary.id, RESTORER) as opened:

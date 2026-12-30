@@ -55,6 +55,9 @@
          "@type": "@id",
          "@id": "graph"
       },
+      "insert_into_sibling": {
+         "@id": "insertIntoSibling"
+      },
       "insert_pattern": {
          "@id": "insertPattern"
       },

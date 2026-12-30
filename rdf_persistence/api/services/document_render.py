@@ -27,6 +27,7 @@ from rdf_persistence.api.services.document_scope import (
 )
 from rdf_persistence.core.domain.exceptions import (
     NotAcceptable,
+    StoredDataInvalid,
 )
 from rdf_persistence.core.domain.generated.rp_core import RpAnnotation
 from rdf_persistence.core.domain.media import DATASET_REPRESENTATIONS, JSON, JSON_LD, RDF_XML
@@ -38,6 +39,7 @@ from rdf_persistence.iris.domain.layout import unskolemised
 from rdf_persistence.persistence.services import jsonld
 from rdf_persistence.persistence.services.jsonld import (
     LOADER,
+    JsonLdError,
     dataset_of,
 )
 from rdf_persistence.schema.services.schema_annotations import annotation_text
@@ -83,6 +85,12 @@ class Renderer:
             return json.dumps(self._without_languages(framed, cls.name), ensure_ascii=False)
         return json.dumps(framed, ensure_ascii=False)
 
+    def plain(self, framed: dict[str, Any], cls: ClassDefinition) -> dict[str, Any]:
+        """The plain JSON of ``framed``, the JSON-LD ``render`` gives for ``cls``; an ill-typed part is no refusal here."""
+        content = {key: value for key, value in framed.items() if key != CONTEXT_KEY}
+        plain: dict[str, Any] = self._without_languages(content, cls.name)
+        return plain
+
     def _without_languages(self, value: Any, class_name: str) -> Any:
         """``value``, a framed node of class ``class_name``, with each value object ``{"@value": v, "@language": l}`` replaced by ``v``, at any depth.
 
@@ -121,7 +129,7 @@ class Renderer:
     def frame(self, graph: Graph, cls: ClassDefinition) -> dict[str, Any]:
         """The aggregate of class ``cls`` in ``graph``, framed with the generated frame and compacted with the generated context."""
         frame = {**self._classes._frame_of(cls.name), CONTEXT_KEY: self._scope.context}
-        expanded = jsonld.from_rdf(dataset_of(graph), NATIVE)
+        expanded = _expanded(graph)
         framed: dict[str, Any] = jsonld.frame(expanded, frame, LOADER)
         return framed
 
@@ -177,12 +185,24 @@ class Renderer:
                 self._classes._frame_of(cls.name)
             )
         frame = {**self._scope.summary_frames[cls.name], CONTEXT_KEY: self._scope.context}
-        expanded = jsonld.from_rdf(dataset_of(page), NATIVE)
+        expanded = _expanded(page)
         framed = jsonld.frame(expanded, frame, {**LOADER, **summary_items.FRAME_OPTIONS})
         return {
             self._classes.expand_iri(node[PLAIN_ID]): self._without_languages(node, cls.name)
             for node in framed.get(GRAPH_KEY, [])
         }
+
+
+def _expanded(stored: Graph) -> Any:
+    """``stored`` as an expanded JSON-LD document.
+
+    Raises:
+        StoredDataInvalid: A stored literal does not parse as its datatype; the text does not quote it.
+    """
+    try:
+        return jsonld.from_rdf(dataset_of(stored), NATIVE)
+    except JsonLdError as error:
+        raise StoredDataInvalid("a stored literal does not parse as its datatype") from error
 
 
 def _serialised(rdf: Graph, media_type: str) -> str:

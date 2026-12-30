@@ -4,8 +4,10 @@ from collections.abc import AsyncIterator
 
 import pytest
 
+from rdf_persistence import GrantSet
 from rdf_persistence.access.domain.generated.rp_access import (
     Action,
+    Prohibition,
     RelationCondition,
     RoleDefinition,
     RoleLevel,
@@ -14,9 +16,9 @@ from rdf_persistence.access.services.policy_file import load_role_definitions
 from rdf_persistence.api.entrypoints.generated.rp_api_entrypoints import WriteBatch, WriteOperation
 from rdf_persistence.persistence.services.generated.rp_persistence_services import WriteMethod
 from tests.scene import Scene, grant_role, use_roles
-from tests.toy import ROLES
+from tests.toy import ROLES, graph_of
 from tests.toy_service import DUNE_BODY, principal_of
-from tests.unit.api.transition_scene import served
+from tests.unit.api.transition_scene import assign, served
 
 pytestmark = pytest.mark.spec("rp-access", "A role may hold only for the aggregate's assignees")
 
@@ -121,6 +123,46 @@ SITES = [
     pytest.param(lambda s, w: in_transaction(s, w, WriteMethod.PUT), id="transaction-put"),
     pytest.param(lambda s, w: in_transaction(s, w, WriteMethod.DELETE), id="transaction-delete"),
 ]
+
+
+ASSIGNS = pytest.mark.spec(
+    "rp-workflow",
+    "Whoever may modify an aggregate sets its assignees; a mover takes it for itself",
+    "an assignee whose role lets it modify assigns someone else",
+)
+
+
+@ASSIGNS
+async def test_an_assignee_who_may_modify_assigns_and_unassigns_others(custodial: Scene) -> None:
+    pat, quin = principal_of("pat"), principal_of("quin")
+    early = await assign(custodial, "quin", [quin, pat], await book_version(custodial))
+    assert early.status_code == 403, "quin holds the role and is not assigned: it may not modify"
+    for principals in ([pat, quin], [pat]):  # quin added, then removed
+        done = await assign(custodial, "pat", principals, await book_version(custodial))
+        assert done.status_code == 200, done.text
+        assert sorted(done.json()["assigned_to"]) == principals
+    handed = await assign(custodial, "pat", [quin], await book_version(custodial))
+    assert handed.status_code == 200, "pat hands the work over"
+    after = await assign(custodial, "pat", [pat, quin], await book_version(custodial))
+    assert after.status_code == 403, "pat is no longer an assignee, so it may not modify"
+
+
+@ASSIGNS
+async def test_an_assignee_barred_from_modifying_assigns_nobody(custodial: Scene) -> None:
+    held = GrantSet.model_validate(
+        (
+            await custodial.http.get(f"{custodial.tenant}/grants", headers=custodial.headers("ada"))
+        ).json()
+    )
+    ban = Prohibition(
+        assignee=principal_of("pat"), target=graph_of(custodial.book_iri), action=Action.MODIFY
+    )
+    custodial.access_etag = await custodial.set_grants(
+        GrantSet(grants=held.grants, prohibitions=[ban])
+    )
+    both = [principal_of("pat"), principal_of("quin")]
+    refused = await assign(custodial, "pat", both, await book_version(custodial))
+    assert refused.status_code == 403, refused.text
 
 
 @pytest.mark.parametrize(

@@ -1,7 +1,7 @@
 = Let a user's assistant use your service over MCP
 :description: Serve your schema over the Model Context Protocol with install_mcp: the extra, the settings, the verifier for the MCP audience, the agent's ceiling, the install call, the identity provider's part, the read, write and delete tools, prompt injection and the audit.
 :page-quadrant: how-to
-:page-checked: 2026-12-28
+:page-checked: 2026-12-29
 
 _How do I let a user's assistant use my service over MCP?_
 
@@ -241,6 +241,11 @@ ceiling, and `annotate` too when the move carries a comment. The core decides th
 (`AccessPolicy.decide_verb`, see xref:architecture/access-control.adoc#policy[One decision point]), so
 REST's `POST …/transitions` with the agent's token answers 403 for the same ceiling: both surfaces
 agree. A ceiling of `[read]` therefore lets the assistant read and nothing else.
+
+*How large a document may be.* No tool changes only some slots: `create_aggregate` and
+`replace_aggregate` send the whole document. The endpoint refuses a request over `max_body_bytes`
+(1 MiB by default), the largest body of the HTTP API, with HTTP 413, before any tool runs. So no tool
+stores a document larger than `POST` or `PUT` takes.
 
 *Classes the service writes itself.* A class the service writes itself (a stored file such as a
 scan, or a class written by a service route) has no generic write on REST, so `create_aggregate`

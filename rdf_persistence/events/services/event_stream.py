@@ -18,9 +18,9 @@ from rdf_persistence.core.domain.exceptions import Forbidden, NotFound
 from rdf_persistence.events.services.event_hub import CLOSED, EventHub
 from rdf_persistence.provenance.domain.generated.rp_provenance import Activity
 from rdf_persistence.provenance.services.activity_ids import is_activity_id
-from rdf_persistence.provenance.services.visible_part import visible_part
 
-MayRead = Callable[[str], bool]
+# what of an activity the caller is sent by one read of its access, or None when nothing is
+Shown = Callable[[Activity], Awaitable[Activity | None]]
 
 
 RESET: Final = (
@@ -51,8 +51,8 @@ async def event_stream(
     hub: EventHub,
     tenant: str,
     *,
-    may_read: MayRead,
-    refresh: Callable[[], Awaitable[MayRead]],
+    shown: Shown,
+    refresh: Callable[[], Awaitable[Shown]],
     open_session: Callable[[], AbstractAsyncContextManager[Reader]],
     decode: Callable[[str, Graph], Activity],
     last_event_id: str | None,
@@ -65,8 +65,8 @@ async def event_stream(
 ) -> AsyncIterator[Activity | Signal]:
     """What the follower of ``tenant`` is sent, until the hub closes its queue or its access is gone.
 
-    ``may_read`` is what the caller may read now; ``refresh`` reads the access again (and checks the
-    caller may still read the tenant) and answers the new predicate. It is called before an event or
+    ``shown`` cuts an activity to what the caller is sent by its access now; ``refresh`` reads the access
+    again (and checks the caller may still read the tenant) and answers the new cut. It is called before an event or
     a keep-alive when the last read is ``access_ttl`` old or older; if it raises ``Forbidden`` or
     ``NotFound`` the stream ends. ``last_event_id`` is the activity IRI to resume after, if any; one
     that ``is_activity`` does not accept (by default, a ``urn:uuid:`` id; the route passes the
@@ -75,7 +75,7 @@ async def event_stream(
     the follower resumes with its last id. A stream that resumes may outlive its lifetime until its
     first visible activity: ended before it, the follower would resume from the same id for ever.
     """
-    access = _Access(may_read, refresh, access_ttl, clock)
+    access = _Access(shown, refresh, access_ttl, clock)
     deadline = clock() + max_lifetime
     over = False
 
@@ -132,7 +132,8 @@ async def _resumed(
         if progressed and expired():
             return
         sent.add(iri)
-        if (seen := visible_part(decode(iri, graph), await access.current())) is not None:
+        shown = await access.current()
+        if (seen := await shown(decode(iri, graph))) is not None:
             yield seen
             progressed = True
 
@@ -163,26 +164,26 @@ async def _live(
             continue
         if item is CLOSED or expired():
             return
-        if item.id not in sent and (seen := visible_part(item, await access.current())):
+        if item.id not in sent and (seen := await (await access.current())(item)):
             yield seen
             due = now() + keep_alive
 
 
 class _Access:
-    """What the caller may read, as of the last read of its access, which it renews when it is old."""
+    """What the caller is sent, as of the last read of its access, which it renews when it is old."""
 
     def __init__(
         self,
-        may_read: MayRead,
-        refresh: Callable[[], Awaitable[MayRead]],
+        shown: Shown,
+        refresh: Callable[[], Awaitable[Shown]],
         ttl: timedelta,
         clock: Callable[[], datetime],
     ) -> None:
-        self._may_read, self._refresh, self._ttl, self._clock = may_read, refresh, ttl, clock
+        self._shown, self._refresh, self._ttl, self._clock = shown, refresh, ttl, clock
         self._read_at = clock()
 
-    async def current(self) -> MayRead:
+    async def current(self) -> Shown:
         if self._clock() - self._read_at >= self._ttl:
-            self._may_read = await self._refresh()
+            self._shown = await self._refresh()
             self._read_at = self._clock()
-        return self._may_read
+        return self._shown

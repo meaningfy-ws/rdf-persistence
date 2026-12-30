@@ -160,6 +160,8 @@ tests/feature/test_comment_extension.py::test_a_toolkit_field_sent_as_an_extensi
 tests/feature/test_concurrent_reads.py::test_parallel_creates_written_as_jsonld_all_succeed,scenario,rp-service-api,Concurrent requests never fail on the JSON-LD processor,parallel JSON-LD writes all succeed,high,marker
 tests/feature/test_concurrent_reads.py::test_parallel_pages_of_a_listing_all_answer,scenario,rp-service-api,Concurrent requests never fail on the JSON-LD processor,parallel pages of a listing all answer,high,marker
 tests/feature/test_concurrent_reads.py::test_parallel_reads_of_one_book_all_answer_the_same_book,scenario,rp-service-api,Concurrent requests never fail on the JSON-LD processor,parallel reads of one book all answer,high,marker
+tests/feature/test_confirm_stored_write.py::test_the_store_fails_once_after_the_write,scenario,rp-aggregate-store,A commit that cannot be confirmed is not reported as a store fault,a fault at one moment,high,marker
+tests/feature/test_confirm_stored_write.py::test_the_store_keeps_failing_after_the_write,scenario,rp-aggregate-store,A commit that cannot be confirmed is not reported as a store fault,over the HTTP API,high,marker
 tests/feature/test_consumer_write_rules.py::test_a_holder_in_another_tenant_is_not_found,scenario,rp-service-api,A consumer rule finds the aggregates that hold a value,another tenant holds the value,high,marker
 tests/feature/test_consumer_write_rules.py::test_a_holder_the_writer_may_not_read_is_not_named,scenario,rp-service-api,A consumer rule finds the aggregates that hold a value,the writer may not read the holder,high,marker
 tests/feature/test_consumer_write_rules.py::test_a_rule_refuses_with_the_consumers_problem_and_names_the_holder,scenario,rp-service-api,A consumer rule finds the aggregates that hold a value,another aggregate holds the value,high,marker
@@ -364,6 +366,7 @@ tests/feature/test_read_body_round_trip.py::test_a_read_body_goes_back_in_a_batc
 tests/feature/test_read_body_round_trip.py::test_every_kind_of_aggregate_a_client_writes_goes_back,scenario,rp-service-api,A read body goes back unchanged,every class written by clients,high,marker
 tests/feature/test_read_body_round_trip.py::test_the_generated_class_takes_what_a_read_gave,scenario,rp-service-api,A read body goes back unchanged,the generated class takes a read body,high,marker
 tests/feature/test_read_body_round_trip.py::test_the_librarys_own_record_goes_back,scenario,rp-service-api,A read body goes back unchanged,the tenant root,high,marker
+tests/feature/test_record_parity.py::test_each_reader_gives_the_activities_of_its_golden_file,scenario,rp-messages,A record reads the same wherever its statements are kept,the same activities for a consumer,high,marker
 tests/feature/test_referrer_labels.py::test_a_comment_that_names_the_author_has_no_label,scenario,rp-service-api,The router serves an aggregate's referrers,a referrer with no label,high,marker
 tests/feature/test_referrer_labels.py::test_a_referrer_the_reader_may_not_read_is_counted_never_named,scenario,rp-service-api,The router serves an aggregate's referrers,a hidden referrer is never labelled,high,marker
 tests/feature/test_referrer_labels.py::test_an_option_the_route_does_not_take_is_refused,scenario,rp-service-api,The router serves an aggregate's referrers,a bad option,high,marker
@@ -388,7 +391,7 @@ tests/feature/test_subclass_holders.py::test_a_referring_shelf_says_where_to_rea
 tests/feature/test_surface_parity.py::test_every_predicate_a_query_can_reach_may_be_asked_for_or_is_kept_back_on_purpose,requirement,rp-sparql-surface,Gated SPARQL shows nothing the HTTP API hides,,high,marker
 tests/feature/test_surface_parity.py::test_the_audit_names_the_users_who_changed_books_until_a_book_is_hidden,scenario,rp-sparql-surface,A gated SPARQL endpoint answers from the graphs the caller may read,the audit while a book is hidden,high,marker
 tests/feature/test_surface_parity.py::test_the_audit_names_the_users_who_changed_books_until_a_book_is_hidden,scenario,rp-sparql-surface,A gated SPARQL endpoint answers from the graphs the caller may read,the audit while nothing is hidden,high,marker
-tests/feature/test_surface_parity.py::test_the_provenance_graph_shows_a_reader_what_the_event_stream_replays,requirement,rp-sparql-surface,Gated SPARQL shows nothing the HTTP API hides,,high,marker
+tests/feature/test_surface_parity.py::test_the_provenance_graph_shows_a_reader_the_activities_on_books_that_the_event_stream_replays,scenario,rp-sparql-surface,Gated SPARQL offers no comment activity,a posted comment,high,marker
 tests/feature/test_surface_parity.py::test_the_same_books_as_the_http_api,scenario,rp-graphql-surface,GraphQL reads pass the same access check as the HTTP API,the same books as the HTTP API,high,marker
 tests/feature/test_surface_parity.py::test_the_same_books_as_the_http_api,scenario,rp-sparql-surface,Gated SPARQL shows nothing the HTTP API hides,the same books as the HTTP API,high,marker
 tests/feature/test_surface_parity.py::test_what_is_stored_beyond_the_http_apis_rendering_is_refused_or_about_the_graph_itself,requirement,rp-sparql-surface,Gated SPARQL shows nothing the HTTP API hides,,high,marker
@@ -677,6 +680,11 @@ tests/generator/unit/test_boundary_check.py::test_the_toolkit_targets_pass_the_b
 tests/generator/unit/test_boundary_check.py::test_the_toolkits_own_schemas_pass,requirement,rp-generation,Generation fails on boundary violations,,high,marker
 tests/generator/unit/test_boundary_check.py::test_the_toy_generates_a_frame_for_each_activity_class,capability,rp-generation,,,medium,marker
 tests/generator/unit/test_boundary_check.py::test_the_toy_library_passes,requirement,rp-generation,Generation fails on boundary violations,,high,marker
+tests/generator/unit/test_check_comment_holder.py::test_a_model_that_holds_no_comment_in_a_served_body_is_accepted,scenario,rp-generation,A served class holds no comment in its body,a slot that refers to a comment,high,marker
+tests/generator/unit/test_check_comment_holder.py::test_a_served_class_that_holds_a_comment_is_refused,scenario,rp-generation,A served class holds no comment in its body,a served class that holds a comment,high,marker
+tests/generator/unit/test_check_comment_holder.py::test_an_extension_of_comment_that_holds_a_comment_is_refused,scenario,rp-generation,A served class holds no comment in its body,a comment class that holds a comment,high,marker
+tests/generator/unit/test_check_comment_holder.py::test_an_own_part_of_the_toolkits_comment_that_holds_a_comment_is_refused,scenario,rp-generation,A served class holds no comment in its body,a comment class that holds a comment,high,marker
+tests/generator/unit/test_check_comment_holder.py::test_the_toy_library_is_accepted,scenario,rp-generation,A served class holds no comment in its body,a slot that refers to a comment,high,marker
 tests/generator/unit/test_check_extension.py::test_an_extension_that_breaks_a_rule_is_refused_naming_class_and_rule,scenario,rp-generation,A declared extension of a toolkit class is checked,an extension the generator refuses,high,marker
 tests/generator/unit/test_check_extension.py::test_tc_3_2_10_a_toolkit_class_and_its_extension_on_one_iri_are_no_clash,scenario,rp-generation,One IRI names one element across a project's targets,a module shared by two targets,high,marker
 tests/generator/unit/test_check_extension.py::test_tc_3_2_11_a_third_class_on_the_iri_still_clashes_naming_the_three,scenario,rp-generation,One IRI names one element across a project's targets,a module shared by two targets,high,marker
@@ -1132,6 +1140,7 @@ tests/generator/unit/test_generation_shape.py::test_generated_classes_match_the_
 tests/generator/unit/test_hard_check.py::test_a_bad_iri_type_pattern_is_refused_when_the_schema_does_not_import_the_metamodel,requirement,rp-iri-policy,Policies are checked when settings are made,,high,marker
 tests/generator/unit/test_hard_check.py::test_a_class_named_like_a_reserved_word_is_refused,requirement,rp-iri-policy,Policies are checked when settings are made,,high,marker
 tests/generator/unit/test_hard_check.py::test_a_class_that_refuses_a_referenced_delete_passes,requirement,rp-reverse-references,A class may refuse deletion while referenced,,high,marker
+tests/generator/unit/test_hard_check.py::test_a_comment_class_served_at_a_path_of_its_own_ends_the_run_with_an_error,scenario,rp-generation,A comment class is served by the comment routes only,a comment class at a path of its own,high,marker
 tests/generator/unit/test_hard_check.py::test_a_comment_subclass_that_narrows_a_state_slot_is_refused,requirement,rp-generation,A consumer does not redefine what the toolkit fills,,high,marker
 tests/generator/unit/test_hard_check.py::test_a_fault_names_only_the_broken_element,requirement,rp-generation,"Generation fails on missing IRIs, labels or definitions",,high,marker
 tests/generator/unit/test_hard_check.py::test_a_field_name_annotation_other_than_slot_is_refused_naming_the_slot,requirement,rp-generation,A target's kind is derived from its modules,,medium,marker
@@ -1153,6 +1162,7 @@ tests/generator/unit/test_hard_check.py::test_a_run_with_a_default_instance_over
 tests/generator/unit/test_hard_check.py::test_a_run_with_a_missing_description_exits_1_and_writes_nothing,scenario,rp-generation,"Generation fails on missing IRIs, labels or definitions",a slot without a description,high,marker
 tests/generator/unit/test_hard_check.py::test_a_schema_with_no_source_file_gives_a_problem,capability,rp-generation,,,medium,marker
 tests/generator/unit/test_hard_check.py::test_a_scope_other_than_tenant_is_refused_naming_the_value_and_the_allowed_one,requirement,rp-generation,A unique key across aggregates is declared with its scope,,high,marker
+tests/generator/unit/test_hard_check.py::test_a_served_class_that_holds_a_comment_ends_the_run_with_an_error,scenario,rp-generation,A served class holds no comment in its body,a served class that holds a comment,high,marker
 tests/generator/unit/test_hard_check.py::test_a_slot_group_that_is_not_a_url_segment_is_refused_naming_slot_and_group,scenario,rp-generation,The shapes carry form hints,a group name,high,marker
 tests/generator/unit/test_hard_check.py::test_a_slot_that_aliases_a_toolkit_filled_slot_is_refused,scenario,rp-generation,A consumer does not redefine what the toolkit fills,a slot that aliases a toolkit-filled slot,high,marker
 tests/generator/unit/test_hard_check.py::test_a_subclass_of_an_annotated_root_inherits_the_annotation,capability,rp-generation,,,medium,marker
@@ -2158,6 +2168,14 @@ tests/integration/store/test_collaboration.py::test_root_texts_answers_the_label
 tests/integration/store/test_collaboration.py::test_the_collections_of_a_book_among_fifty_rule_shelves,requirement,rp-reference-collections,A collaboration lists the collections a resource belongs to,,high,marker
 tests/integration/store/test_collaboration.py::test_two_principals_move_a_book_and_each_move_is_recorded,scenario,rp-workflow,Every transition is recorded as provenance,the history of a book,high,marker
 tests/integration/store/test_collaboration.py::test_two_saves_that_together_close_a_cycle_commit_one_and_conflict_the_other,scenario,rp-reference-collections,A collection may nest collections of its own kind,racing saves,high,marker
+tests/integration/store/test_comment_activity_graph.py::test_a_commit_under_an_id_taken_in_the_comment_activity_graph_is_refused,scenario,rp-messages,A record reads the same wherever its statements are kept,an id taken in the comment activity graph,high,marker
+tests/integration/store/test_comment_activity_graph.py::test_a_dataset_without_the_comment_activity_graph_holds_no_statement_of_it,scenario,rp-sparql-surface,Gated SPARQL offers no comment activity,the graph named in a query,high,marker; part
+tests/integration/store/test_comment_activity_graph.py::test_a_mark_is_replaced_once_in_the_home_graph,scenario,rp-messages,A record reads the same wherever its statements are kept,a mark relayed twice,high,marker
+tests/integration/store/test_comment_activity_graph.py::test_each_commit_places_its_record_in_the_two_graphs,scenario,rp-messages,The record of a commit is kept across the provenance graph and the comment activity graph,a comment-only record,high,marker
+tests/integration/store/test_comment_activity_graph.py::test_each_commit_places_its_record_in_the_two_graphs,scenario,rp-messages,The record of a commit is kept across the provenance graph and the comment activity graph,a mixed record,high,marker
+tests/integration/store/test_comment_activity_graph.py::test_each_commit_places_its_record_in_the_two_graphs,scenario,rp-messages,The record of a commit is kept across the provenance graph and the comment activity graph,a record with no comment,high,marker
+tests/integration/store/test_comment_activity_graph.py::test_every_read_gives_the_records_as_if_kept_whole,scenario,rp-messages,A record reads the same wherever its statements are kept,the same activities for a consumer,high,marker; part
+tests/integration/store/test_comment_activity_graph.py::test_reading_two_graphs_costs_at_most_three_times_reading_one,scenario,rp-messages,A record reads the same wherever its statements are kept,the same activities for a consumer,high,marker; part
 tests/integration/store/test_dependent_aggregates.py::test_it_a_record_reached_by_pointer_and_by_mark_goes_once,requirement,rp-aggregate-store,A dependent part is written only while its whole exists,,medium,marker
 tests/integration/store/test_dependent_aggregates.py::test_it_d1_removing_a_whole_removes_three_levels_and_a_loaded_graph,scenario,rp-aggregate-store,Deleting a whole deletes its dependent parts,a whole with parts on two levels,high,marker
 tests/integration/store/test_dependent_aggregates.py::test_it_d2_concurrent_part_writes_and_the_whole_delete_leave_no_part_without_its_whole,requirement,rp-aggregate-store,A dependent part is written only while its whole exists,,medium,marker
@@ -2226,6 +2244,7 @@ tests/integration/store/test_migration_requests.py::test_a_merge_leaves_one_gran
 tests/integration/store/test_migration_requests.py::test_a_request_whose_last_operation_fails_when_run_changes_nothing,requirement,rp-schema-migrations,"Migrations run once, in order, and leave a tenant usable",,high,marker
 tests/integration/store/test_migration_requests.py::test_a_second_run_changes_nothing,scenario,rp-schema-migrations,"Migrations run once, in order, and leave a tenant usable",a second start,high,marker
 tests/integration/store/test_migration_requests.py::test_a_second_run_of_the_toolkits_chain_changes_nothing,scenario,rp-reference-collections,Collections state their members with dct:hasPart,stored collections are migrated,high,marker
+tests/integration/store/test_migration_requests.py::test_a_second_run_of_three_to_four_changes_nothing,scenario,rp-schema-migrations,The toolkit's migration to version 4 moves stored comment activities,a second run,high,marker
 tests/integration/store/test_migration_requests.py::test_an_owned_part_is_migrated_with_its_aggregate,scenario,rp-schema-migrations,"Migrations run once, in order, and leave a tenant usable",what a migration leaves alone,high,marker
 tests/integration/store/test_migration_requests.py::test_the_first_two_operations_alone_do_change_the_data,requirement,rp-schema-migrations,"Migrations run once, in order, and leave a tenant usable",,medium,marker
 tests/integration/store/test_migration_requests.py::test_the_loaded_graph_and_the_registry_graph_are_untouched,scenario,rp-schema-migrations,"Migrations run once, in order, and leave a tenant usable",what a migration leaves alone,high,marker
@@ -2233,7 +2252,9 @@ tests/integration/store/test_migration_requests.py::test_the_modified_date_stays
 tests/integration/store/test_migration_requests.py::test_the_same_request_sent_again_changes_nothing,scenario,rp-schema-migrations,"Migrations run once, in order, and leave a tenant usable",a second start,high,marker
 tests/integration/store/test_migration_requests.py::test_the_stamp_moves_to_the_new_version,scenario,rp-schema-migrations,"Migrations run once, in order, and leave a tenant usable",a renamed slot,high,marker
 tests/integration/store/test_migration_requests.py::test_the_token_of_each_graph_is_renewed_and_differs_from_the_other,requirement,rp-schema-migrations,"Migrations run once, in order, and leave a tenant usable",,high,marker
+tests/integration/store/test_migration_requests.py::test_the_toolkits_three_to_four_divides_each_record_as_a_new_one,requirement,rp-schema-migrations,The toolkit's migration to version 4 moves stored comment activities,,high,marker
 tests/integration/store/test_migration_requests.py::test_the_toolkits_two_to_three_restates_the_members_with_has_part,scenario,rp-reference-collections,Collections state their members with dct:hasPart,stored collections are migrated,high,marker
+tests/integration/store/test_migration_requests.py::test_the_two_shipped_updates_give_back_version_three,scenario,rp-schema-migrations,The toolkit's migration to version 4 moves stored comment activities,the way back by update,high,marker
 tests/integration/store/test_migration_requests.py::test_the_value_moves_to_the_new_predicate,scenario,rp-schema-migrations,"Migrations run once, in order, and leave a tenant usable",a renamed slot,high,marker
 tests/integration/store/test_migration_requests.py::test_two_conditional_first_stamps_at_once_leave_one_stamp,requirement,rp-schema-migrations,Each database records the schema version its data follows,,high,marker
 tests/integration/store/test_migration_requests.py::test_two_runners_at_once_migrate_a_database_exactly_once,scenario,rp-schema-migrations,"Migrations run once, in order, and leave a tenant usable",a second start,high,marker
@@ -2830,6 +2851,8 @@ tests/unit/api/test_assignable_models.py::test_assignable_principal_refuses_an_e
 tests/unit/api/test_assignable_models.py::test_in_user_ids_query_keeps_the_user_id_pattern,scenario,rp-identity,Accounts are administered through the identity port,display names in one call,high,marker
 tests/unit/api/test_assignable_models.py::test_zitadel_user_decodes_the_display_name_and_the_machine_name,scenario,rp-identity,Accounts are administered through the identity port,display names in one call,high,marker
 tests/unit/api/test_assignee_comments.py::test_a_write_follows_the_relation_role_at_every_check,requirement,rp-access,A role may hold only for the aggregate's assignees,,high,marker
+tests/unit/api/test_assignee_comments.py::test_an_assignee_barred_from_modifying_assigns_nobody,scenario,rp-workflow,Whoever may modify an aggregate sets its assignees; a mover takes it for itself,an assignee whose role lets it modify assigns someone else,high,marker
+tests/unit/api/test_assignee_comments.py::test_an_assignee_who_may_modify_assigns_and_unassigns_others,scenario,rp-workflow,Whoever may modify an aggregate sets its assignees; a mover takes it for itself,an assignee whose role lets it modify assigns someone else,high,marker
 tests/unit/api/test_assignee_comments.py::test_comment_follows_the_relation_role_the_read_reports,requirement,rp-access,A role may hold only for the aggregate's assignees,,high,marker
 tests/unit/api/test_assignee_comments.py::test_the_librarian_may_comment_as_before,requirement,rp-access,A role may hold only for the aggregate's assignees,,high,marker
 tests/unit/api/test_assignee_release.py::test_a_deleting_tenant_is_left_alone,requirement,rp-workflow,Losing read access releases an assignment,,high,marker
@@ -2941,12 +2964,22 @@ tests/unit/api/test_collections_route.py::test_a_service_written_class_has_the_r
 tests/unit/api/test_collections_route.py::test_collection_items_name_the_heads_and_leave_out_the_rest,requirement,rp-service-api,The router serves the collections that hold an aggregate,,high,marker
 tests/unit/api/test_collections_route.py::test_the_queries_of_a_request_grow_by_one_for_each_ruled_collection_of_the_class,requirement,rp-service-api,The router serves the collections that hold an aggregate,,high,marker
 tests/unit/api/test_collections_route.py::test_the_read_right_on_the_aggregate,requirement,rp-service-api,The router serves the collections that hold an aggregate,,high,marker
+tests/unit/api/test_comment_class_followed.py::test_a_follower_outside_the_audience_is_sent_no_text_audience_or_target,requirement,rp-discussion,A thread shows only what the caller's roles may see,,high,marker
+tests/unit/api/test_comment_events.py::test_a_comment_for_everyone_is_sent_when_changed_and_not_when_deleted,requirement,rp-events,The event stream follows a comment's audience,,high,marker
+tests/unit/api/test_comment_events.py::test_a_comment_with_a_second_type_follows_its_audience,requirement,rp-events,The event stream follows a comment's audience,,high,marker
+tests/unit/api/test_comment_events.py::test_a_hidden_comment_changed_or_deleted_is_not_sent,scenario,rp-events,The event stream follows a comment's audience,a comment changed and deleted,high,marker
+tests/unit/api/test_comment_events.py::test_a_hidden_comment_leaves_the_rest_of_an_event,scenario,rp-events,The event stream follows a comment's audience,a comment among other parts,high,marker
+tests/unit/api/test_comment_events.py::test_an_annotation_the_application_wrote_is_sent_as_any_aggregate,requirement,rp-events,The event stream follows a comment's audience,,high,marker
+tests/unit/api/test_comment_events.py::test_an_application_s_own_class_named_comment_is_no_comment,requirement,rp-events,The event stream follows a comment's audience,,high,marker
+tests/unit/api/test_comment_events.py::test_an_event_without_a_comment_asks_the_store_nothing,requirement,rp-events,The event stream follows a comment's audience,,high,marker
+tests/unit/api/test_comment_events.py::test_each_follower_is_sent_the_comments_its_thread_shows,scenario,rp-events,The event stream follows a comment's audience,each follower and its thread,high,marker
 tests/unit/api/test_comment_fields_adversarial.py::test_a_deeply_nested_fields_is_refused_not_a_crash,scenario,rp-discussion,A declared extension of the comment adds the consumer's slots,a toolkit field sent as an extension value,high,marker
 tests/unit/api/test_comment_fields_adversarial.py::test_a_good_value_or_a_null_one_is_answered_and_listed,scenario,rp-discussion,A declared extension of the comment adds the consumer's slots,a toolkit field sent as an extension value,high,marker
 tests/unit/api/test_comment_fields_adversarial.py::test_a_hostile_fields_is_answered_422_and_stores_nothing,scenario,rp-discussion,A declared extension of the comment adds the consumer's slots,a toolkit field sent as an extension value,high,marker
 tests/unit/api/test_comment_fields_adversarial.py::test_a_nonstandard_json_constant_in_fields_is_refused,scenario,rp-discussion,A declared extension of the comment adds the consumer's slots,a toolkit field sent as an extension value,high,marker
 tests/unit/api/test_comment_fields_adversarial.py::test_a_null_or_empty_fields_is_a_plain_comment,scenario,rp-discussion,A declared extension of the comment adds the consumer's slots,a toolkit field sent as an extension value,high,marker
 tests/unit/api/test_comment_fields_adversarial.py::test_hostile_text_sent_with_a_value_reads_back_as_sent,scenario,rp-discussion,A declared extension of the comment adds the consumer's slots,a toolkit field sent as an extension value,high,marker
+tests/unit/api/test_comment_reference.py::test_a_slot_that_refers_to_a_comment_is_served_as_its_iri,scenario,rp-generation,A served class holds no comment in its body,a slot that refers to a comment,high,marker
 tests/unit/api/test_comment_routes_adversarial.py::test_the_generic_router_has_no_route_for_comments_whatever_the_method,requirement,rp-discussion,A thread shows only what the caller's roles may see,,high,marker
 tests/unit/api/test_comment_routes_adversarial.py::test_the_kit_remove_with_files_drops_the_comments,requirement,rp-discussion,Comments are found through what they reference,,high,marker
 tests/unit/api/test_components_folder.py::test_the_toolkit_components_files_are_found_under_the_generated_service_models,capability,rp-service-api,,,medium,marker
@@ -3046,6 +3079,7 @@ tests/unit/api/test_documents.py::test_a_part_without_an_iri_gets_one_under_its_
 tests/unit/api/test_documents.py::test_a_plain_body_is_a_json_object_within_the_bound,requirement,rp-service-api,A write body is a bounded JSON object that sets no internal slot,,medium,marker
 tests/unit/api/test_documents.py::test_a_remote_context_is_not_fetched,capability,rp-service-api,,,medium,marker
 tests/unit/api/test_documents.py::test_a_replace_with_another_id_is_refused,requirement,rp-service-api,One generic router serves every aggregate type,,medium,marker
+tests/unit/api/test_documents.py::test_a_stored_literal_that_does_not_parse_is_invalid_stored_data,requirement,rp-service-api,"Plain JSON by default, RDF serialisations on request",,high,marker
 tests/unit/api/test_documents.py::test_a_string_an_integer_and_a_reference_are_left_as_they_were_by_the_double_helper,requirement,rp-generation,A decimal number has one form in JSON and TypeScript,,medium,marker
 tests/unit/api/test_documents.py::test_a_string_slot_of_another_class_with_a_double_name_stays_a_string_in_json_ld,requirement,rp-generation,A decimal number has one form in JSON and TypeScript,,high,marker
 tests/unit/api/test_documents.py::test_a_tagged_label_is_plain_in_json_and_tagged_in_json_ld,requirement,rp-service-api,"Plain JSON by default, RDF serialisations on request",,high,marker
@@ -3054,6 +3088,7 @@ tests/unit/api/test_documents.py::test_a_type_derived_from_double_is_stored_as_a
 tests/unit/api/test_documents.py::test_a_valid_body_passes_the_shapes,requirement,rp-service-api,One generic router serves every aggregate type,,medium,marker
 tests/unit/api/test_documents.py::test_a_value_object_in_another_slot_of_plain_json_is_still_refused,requirement,rp-service-api,A language tag is never dropped,,medium,marker
 tests/unit/api/test_documents.py::test_a_value_object_on_a_double_term_is_left_as_json_ld_gives_it,requirement,rp-generation,A decimal number has one form in JSON and TypeScript,,medium,marker
+tests/unit/api/test_documents.py::test_a_whole_number_of_any_size_is_stored_exactly_as_an_integer,requirement,rp-service-api,A read body goes back unchanged,,high,marker
 tests/unit/api/test_documents.py::test_a_write_of_value_objects_stores_tagged_literals,scenario,rp-service-api,A language tag is never dropped,a plain-JSON write of value objects,high,marker
 tests/unit/api/test_documents.py::test_an_rdf_representation_is_written_off_the_event_loop,requirement,rp-service-api,"Plain JSON by default, RDF serialisations on request",,medium,marker
 tests/unit/api/test_documents.py::test_an_rdf_xml_predicate_without_a_local_name_is_not_acceptable,requirement,rp-service-api,"Plain JSON by default, RDF serialisations on request",,high,marker
@@ -3098,6 +3133,7 @@ tests/unit/api/test_documents_slot_of_class.py::test_a_note_part_with_a_margin_n
 tests/unit/api/test_documents_slot_of_class.py::test_a_special_issue_node_with_its_own_slot_is_kept,requirement,rp-service-api,One generic router serves every aggregate type,,medium,marker
 tests/unit/api/test_documents_stored_parts.py::test_a_plain_json_read_refuses_what_the_mapper_refuses,scenario,rp-service-api,A plain JSON part is typed by the class it names,a plain JSON read of a part stored as the abstract class,high,marker
 tests/unit/api/test_documents_stored_parts.py::test_json_ld_shows_a_part_stored_as_the_abstract_class,scenario,rp-service-api,A plain JSON part is typed by the class it names,a plain JSON read of a part stored as the abstract class,high,marker
+tests/unit/api/test_documents_stored_parts.py::test_plain_makes_of_the_json_ld_what_a_plain_json_read_answers,scenario,rp-service-api,A plain JSON part is typed by the class it names,a plain JSON read of a part stored as the abstract class,high,marker
 tests/unit/api/test_documents_strict.py::test_a_body_nested_beyond_what_the_parser_reads_is_refused_not_a_server_error,requirement,rp-service-api,One generic router serves every aggregate type,,medium,marker
 tests/unit/api/test_documents_strict.py::test_a_body_of_too_many_list_items_is_refused,requirement,rp-service-api,One generic router serves every aggregate type,,medium,marker
 tests/unit/api/test_documents_strict.py::test_a_body_of_too_many_nodes_is_refused_before_it_is_expanded,requirement,rp-service-api,One generic router serves every aggregate type,,medium,marker
@@ -3222,6 +3258,7 @@ tests/unit/api/test_file_upload.py::test_a_document_without_such_a_slot_is_left_
 tests/unit/api/test_file_upload.py::test_a_file_part_without_a_type_or_name_is_an_octet_stream_with_no_name,requirement,rp-service-api,The router serves a file's content,,high,marker
 tests/unit/api/test_file_upload.py::test_a_name_that_is_only_a_path_is_no_name,requirement,rp-service-api,The router serves a file's content,,high,marker
 tests/unit/api/test_file_upload.py::test_a_part_over_its_bound_is_too_large,requirement,rp-service-api,The router serves a file's content,,high,marker
+tests/unit/api/test_file_upload.py::test_a_sparql_query_file_is_stored_and_downloaded_with_its_media_type,scenario,rp-file-store,A file class takes the media type from the extension,a SPARQL query file,high,marker
 tests/unit/api/test_file_upload.py::test_a_valid_body_gives_its_two_parts_byte_for_byte,requirement,rp-service-api,The router serves a file's content,,high,marker
 tests/unit/api/test_file_upload.py::test_tc_1_5g_a_replacement_and_a_document_change_each_open_one_tenant_session,scenario,rp-file-store,A file replacement takes one session,one session per replacement,high,marker
 tests/unit/api/test_file_upload.py::test_tc_2_2d_e_the_tag_decides_whether_the_extension_wins,scenario,rp-file-store,A file class takes the media type from the extension,the extension wins over the client's type,high,marker
@@ -3245,7 +3282,11 @@ tests/unit/api/test_fixed_sub_paths.py::test_a_literal_sibling_of_a_root_activit
 tests/unit/api/test_fixed_sub_paths.py::test_a_route_is_lifted_ahead_of_the_toolkit_only_where_it_is_more_specific,scenario,rp-service-api,A route that repeats a toolkit route stops the start,routes that do not clash,high,marker
 tests/unit/api/test_fixed_sub_paths.py::test_a_route_repeating_a_toolkit_route_still_stops_the_start,scenario,rp-service-api,A route that repeats a toolkit route stops the start,routes that do not clash,high,marker
 tests/unit/api/test_fixed_sub_paths.py::test_an_equal_consumer_route_keeps_its_place_and_the_lift_precedes_the_toolkits_first,scenario,rp-service-api,The toolkit finds its own routes by identity,an equal consumer route,high,marker
+tests/unit/api/test_gated_sparql.py::test_a_count_of_activities_counts_no_activity_on_a_comment,scenario,rp-sparql-surface,Gated SPARQL offers no comment activity,a posted comment,high,marker
+tests/unit/api/test_gated_sparql.py::test_a_migrated_tenant_answers_as_one_whose_records_are_new,scenario,rp-sparql-surface,Gated SPARQL shows nothing the HTTP API hides,no answer names a comment,high,marker
+tests/unit/api/test_gated_sparql.py::test_a_move_is_found_without_its_comment,scenario,rp-sparql-surface,Gated SPARQL offers no comment activity,a move stored with a comment,high,marker
 tests/unit/api/test_gated_sparql.py::test_a_refused_query_never_reaches_the_store,scenario,rp-sparql-surface,Gated SPARQL runs only a checked subset of queries,a refused query,high,marker
+tests/unit/api/test_gated_sparql.py::test_a_reply_that_joins_a_replacement_is_found_by_neither_type_nor_book,scenario,rp-sparql-surface,Gated SPARQL offers no comment activity,a reply,high,marker
 tests/unit/api/test_gated_sparql.py::test_a_second_query_while_one_parses_is_unavailable_unparsed,scenario,rp-sparql-surface,Gated SPARQL bounds what a query costs,a limit,high,marker
 tests/unit/api/test_gated_sparql.py::test_a_second_query_while_one_waits_on_the_store_is_unavailable,scenario,rp-sparql-surface,Gated SPARQL bounds what a query costs,a limit,high,marker
 tests/unit/api/test_gated_sparql.py::test_admit,scenario,rp-sparql-surface,Gated SPARQL admits only a caller who may read the whole tenant,who is admitted,high,marker
@@ -3257,6 +3298,14 @@ tests/unit/api/test_gated_sparql.py::test_dataset_leaves_out_the_second_graph_of
 tests/unit/api/test_gated_sparql.py::test_dataset_of_an_empty_tenant_is_the_no_graph,scenario,rp-sparql-surface,A gated SPARQL endpoint answers from the graphs the caller may read,an editor queries every book,high,marker
 tests/unit/api/test_gated_sparql.py::test_dataset_past_max_graphs_is_refused,scenario,rp-sparql-surface,Gated SPARQL bounds what a query costs,a limit,high,marker
 tests/unit/api/test_gated_sparql.py::test_dataset_text_is_built_from_terms_only,scenario,rp-sparql-surface,A gated SPARQL endpoint answers from the graphs the caller may read,an editor queries every book,high,marker
+tests/unit/api/test_gated_sparql.py::test_from_the_comment_activity_graph_is_refused,scenario,rp-sparql-surface,Gated SPARQL offers no comment activity,the graph named with FROM,high,marker
+tests/unit/api/test_gated_sparql.py::test_no_answer_names_a_comment_or_an_activity_on_one,scenario,rp-sparql-surface,Gated SPARQL offers no comment activity,a posted comment,high,marker
+tests/unit/api/test_gated_sparql.py::test_no_answer_names_a_comment_or_an_activity_on_one,scenario,rp-sparql-surface,Gated SPARQL offers no comment activity,a removed comment,high,marker
+tests/unit/api/test_gated_sparql.py::test_no_answer_names_a_comment_or_an_activity_on_one,scenario,rp-sparql-surface,Gated SPARQL offers no comment activity,a reply,high,marker
+tests/unit/api/test_gated_sparql.py::test_no_answer_names_a_comment_or_an_activity_on_one,scenario,rp-sparql-surface,Gated SPARQL shows nothing the HTTP API hides,no answer names a comment,high,marker
+tests/unit/api/test_gated_sparql.py::test_no_caller_is_offered_the_comment_activity_graph,scenario,rp-sparql-surface,Gated SPARQL offers no comment activity,the graph named in a query,high,marker
+tests/unit/api/test_gated_sparql.py::test_no_pattern_reaches_what_only_the_comment_activity_graph_holds,scenario,rp-sparql-surface,Gated SPARQL offers no comment activity,a posted comment,high,marker
+tests/unit/api/test_gated_sparql.py::test_the_dataset_never_holds_the_comment_activity_graph,scenario,rp-sparql-surface,Gated SPARQL offers no comment activity,the graph named in a query,high,marker
 tests/unit/api/test_gated_sparql.py::test_the_kit_serves_no_internal_or_relay_predicate,scenario,rp-sparql-surface,Gated SPARQL runs only a checked subset of queries,a refused query,high,marker
 tests/unit/api/test_gated_sparql.py::test_the_served_predicates_are_those_of_the_served_classes_and_the_activities,scenario,rp-sparql-surface,Gated SPARQL runs only a checked subset of queries,a refused query,high,marker
 tests/unit/api/test_gated_sparql.py::test_the_store_reads_the_query_the_toolkit_wrote,scenario,rp-sparql-surface,Gated SPARQL runs only a checked subset of queries,a refused query,high,marker
@@ -3330,6 +3379,7 @@ tests/unit/api/test_graphql_assignee_attacks.py::test_a_principal_who_cannot_be_
 tests/unit/api/test_graphql_assignee_attacks.py::test_a_right_lost_after_a_take_refuses_the_rest_of_the_request,requirement,rp-graphql-surface,GraphQL writes comments and assignments,,high,marker
 tests/unit/api/test_graphql_assignee_attacks.py::test_a_set_is_stored_once_and_an_empty_one_clears_it,requirement,rp-graphql-surface,GraphQL writes comments and assignments,,high,marker
 tests/unit/api/test_graphql_assignee_attacks.py::test_a_version_the_book_has_not_is_rest_s_conflict,scenario,rp-graphql-surface,GraphQL writes comments and assignments,an assignment on an old version,high,marker
+tests/unit/api/test_graphql_assignee_attacks.py::test_an_assignee_who_may_modify_assigns_others_as_over_rest,requirement,rp-graphql-surface,GraphQL writes comments and assignments,,high,marker
 tests/unit/api/test_graphql_assignee_attacks.py::test_each_answer_of_one_request_says_what_rest_s_headers_say_after_the_same_steps,scenario,rp-graphql-surface,An aggregate says what its caller may do,after a write in the same request,high,marker
 tests/unit/api/test_graphql_assignee_attacks.py::test_no_list_shows_a_comment_to_a_caller_outside_its_audience,scenario,rp-graphql-surface,GraphQL reads what hangs on an aggregate,a comment for another role,high,marker
 tests/unit/api/test_graphql_assignee_attacks.py::test_past_a_limit_each_stored_one_is_answered_as_applied_and_no_refused_one,scenario,rp-graphql-surface,An applied mutation is answered as applied,an applied mutation whose answer fails,high,marker
@@ -3497,6 +3547,7 @@ tests/unit/api/test_graphql_mutations.py::test_a_member_the_caller_may_not_delet
 tests/unit/api/test_graphql_mutations.py::test_a_move_rest_refuses_is_refused_with_its_problem,scenario,rp-graphql-surface,A refused mutation carries the HTTP API's problem,a refusal is the HTTP API's refusal,high,marker
 tests/unit/api/test_graphql_mutations.py::test_a_move_with_a_comment_answers_the_new_state,requirement,rp-graphql-surface,GraphQL writes aggregates as the HTTP API does,,high,marker
 tests/unit/api/test_graphql_mutations.py::test_a_mutation_over_the_request_s_reads_asks_the_store_nothing,requirement,rp-graphql-surface,GraphQL writes aggregates as the HTTP API does,,high,marker
+tests/unit/api/test_graphql_mutations.py::test_a_null_id_of_a_part_is_refused_in_our_words,requirement,rp-graphql-surface,A refused mutation carries the HTTP API's problem,,high,marker
 tests/unit/api/test_graphql_mutations.py::test_a_shelf_is_deleted_with_its_books_only_on_request,scenario,rp-graphql-surface,GraphQL deletes a collection with its members,a shelf deleted with its books,high,marker
 tests/unit/api/test_graphql_mutations.py::test_a_stale_update_does_not_stop_the_create_beside_it,scenario,rp-graphql-surface,A refused mutation carries the HTTP API's problem,one refused mutation beside one that succeeds,high,marker
 tests/unit/api/test_graphql_mutations.py::test_a_sub_class_is_created_and_updated_with_its_own_fields,scenario,rp-graphql-surface,GraphQL writes aggregates as the HTTP API does,a write is the HTTP API's write,high,marker
@@ -3546,12 +3597,15 @@ tests/unit/api/test_graphql_route.py::test_a_get_is_405,requirement,rp-graphql-s
 tests/unit/api/test_graphql_route.py::test_a_query_is_answered_as_json_that_is_not_cached,requirement,rp-graphql-surface,A GraphQL endpoint serves the schema's aggregates,,high,marker
 tests/unit/api/test_graphql_route.py::test_a_request_error_keeps_graphql_s_message_and_has_no_data,requirement,rp-graphql-surface,A GraphQL endpoint serves the schema's aggregates,,high,marker
 tests/unit/api/test_graphql_route.py::test_a_right_on_one_book_alone_reads_that_book,requirement,rp-graphql-surface,GraphQL reads pass the same access check as the HTTP API,,high,marker
+tests/unit/api/test_graphql_route.py::test_a_stored_value_of_another_datatype_is_not_in_the_log,requirement,rp-observability,Log records carry a constant message and conventional attributes,,high,marker
 tests/unit/api/test_graphql_route.py::test_a_tenant_hidden_from_the_caller_is_404_as_an_absent_one,requirement,rp-graphql-surface,A GraphQL endpoint serves the schema's aggregates,,high,marker
 tests/unit/api/test_graphql_route.py::test_a_write_past_the_service_s_body_limit_is_413_and_runs_nothing,requirement,rp-graphql-surface,A GraphQL endpoint serves the schema's aggregates,,high,marker
+tests/unit/api/test_graphql_route.py::test_an_error_of_no_field_is_logged_without_the_caller_s_names,requirement,rp-observability,Log records carry a constant message and conventional attributes,,high,marker
 tests/unit/api/test_graphql_route.py::test_an_inactive_tenant_answers_as_rest_s_listing,requirement,rp-graphql-surface,A GraphQL endpoint serves the schema's aggregates,,high,marker
 tests/unit/api/test_graphql_route.py::test_an_unexpected_error_says_nothing_and_is_logged_once,requirement,rp-graphql-surface,A GraphQL endpoint serves the schema's aggregates,,high,marker
 tests/unit/api/test_graphql_route.py::test_enabled_without_the_extra_stops_the_start_up,requirement,rp-graphql-surface,A GraphQL endpoint serves the schema's aggregates,,high,marker
 tests/unit/api/test_graphql_route.py::test_no_token_is_401_before_the_body_is_read,requirement,rp-graphql-surface,A GraphQL endpoint serves the schema's aggregates,,high,marker
+tests/unit/api/test_graphql_route.py::test_the_cause_of_a_failed_answer_puts_no_stored_value_in_the_log,requirement,rp-observability,Log records carry a constant message and conventional attributes,,high,marker
 tests/unit/api/test_graphql_route.py::test_the_context_is_not_in_the_openapi_document,requirement,rp-graphql-surface,The service publishes a JSON-LD context for the GraphQL names,,high,marker
 tests/unit/api/test_graphql_route.py::test_the_context_is_served_without_a_token,requirement,rp-graphql-surface,The service publishes a JSON-LD context for the GraphQL names,,high,marker
 tests/unit/api/test_graphql_route.py::test_the_route_is_not_in_the_openapi_document,requirement,rp-graphql-surface,A GraphQL endpoint serves the schema's aggregates,,high,marker
@@ -3622,6 +3676,7 @@ tests/unit/api/test_graphql_sse.py::test_an_unknown_last_event_id_sends_a_reset_
 tests/unit/api/test_graphql_sse.py::test_each_next_has_the_activity_as_id_and_a_resume_gets_what_was_missed_once,scenario,rp-graphql-surface,A client follows a tenant's changes over GraphQL,a client comes back,high,marker
 tests/unit/api/test_graphql_sse.py::test_lost_access_is_one_next_with_the_problem_and_a_complete,scenario,rp-graphql-surface,A client follows a tenant's changes over GraphQL,access lost while subscribed,high,marker
 tests/unit/api/test_graphql_sse.py::test_silence_sends_the_keep_alive_comment,requirement,rp-graphql-surface,A client follows a tenant's changes over GraphQL,,high,marker
+tests/unit/api/test_graphql_sse.py::test_the_error_that_ends_a_stream_has_the_client_s_alias_as_its_path,requirement,rp-graphql-surface,A client follows a tenant's changes over GraphQL,,high,marker
 tests/unit/api/test_graphql_sse.py::test_the_headers_are_those_of_rp_events,requirement,rp-graphql-surface,A client follows a tenant's changes over GraphQL,,high,marker
 tests/unit/api/test_graphql_sse.py::test_the_lifetime_closes_the_stream_without_complete,requirement,rp-graphql-surface,A client follows a tenant's changes over GraphQL,,high,marker
 tests/unit/api/test_graphql_stage_attacks.py::test_a_closed_book_does_not_say_what_its_caller_may_do,scenario,rp-graphql-surface,GraphQL reads pass the same access check as the HTTP API,a prohibited book,high,marker
@@ -3659,6 +3714,14 @@ tests/unit/api/test_graphql_subscription_attacks.py::test_each_operation_of_a_do
 tests/unit/api/test_graphql_subscription_attacks.py::test_max_aggregates_refuses_in_a_message_as_it_refuses_a_query,requirement,rp-graphql-surface,A client follows a tenant's changes over GraphQL,,high,marker
 tests/unit/api/test_graphql_subscription_attacks.py::test_no_activity_kind_on_an_unreadable_book_is_a_message,requirement,rp-graphql-surface,A client follows a tenant's changes over GraphQL,,high,marker
 tests/unit/api/test_graphql_subscription_attacks.py::test_one_transaction_names_only_the_readable_book,requirement,rp-graphql-surface,A client follows a tenant's changes over GraphQL,,high,marker
+tests/unit/api/test_graphql_update_limit.py::test_a_class_without_a_path_is_bounded_alike,scenario,rp-graphql-surface,GraphQL stores no document too large for the HTTP API,a document grown past the limit,high,marker
+tests/unit/api/test_graphql_update_limit.py::test_a_create_that_uses_one_variable_twice_is_bounded,scenario,rp-graphql-surface,GraphQL stores no document too large for the HTTP API,a create that repeats a variable,high,marker
+tests/unit/api/test_graphql_update_limit.py::test_a_document_already_too_large_can_only_be_brought_back_under,scenario,rp-graphql-surface,GraphQL stores no document too large for the HTTP API,a document brought back under the limit,high,marker
+tests/unit/api/test_graphql_update_limit.py::test_a_part_stored_as_the_abstract_class_can_still_be_repaired,scenario,rp-graphql-surface,GraphQL stores no document too large for the HTTP API,a document the HTTP API cannot read,high,marker
+tests/unit/api/test_graphql_update_limit.py::test_a_stale_update_of_a_document_grown_too_large_is_a_conflict,scenario,rp-graphql-surface,GraphQL stores no document too large for the HTTP API,a document grown past the limit,high,marker
+tests/unit/api/test_graphql_update_limit.py::test_a_version_newer_than_the_one_measured_is_a_conflict,scenario,rp-graphql-surface,GraphQL stores no document too large for the HTTP API,a document grown past the limit,high,marker
+tests/unit/api/test_graphql_update_limit.py::test_an_update_is_bounded_as_the_replacement_of_the_read_document,scenario,rp-graphql-surface,GraphQL stores no document too large for the HTTP API,a document grown past the limit,high,marker
+tests/unit/api/test_graphql_update_limit.py::test_the_size_counts_and_tells_nothing_of_a_hidden_slot,scenario,rp-graphql-surface,GraphQL stores no document too large for the HTTP API,a document grown past the limit,high,marker
 tests/unit/api/test_graphql_where.py::test_a_class_named_like_an_input_type_stops_the_build,scenario,rp-graphql-surface,The model can state a GraphQL name,a clash stops the start-up,high,marker
 tests/unit/api/test_graphql_where.py::test_a_class_with_no_condition_has_no_where,requirement,rp-graphql-surface,A GraphQL endpoint serves the schema's aggregates,,high,marker
 tests/unit/api/test_graphql_where.py::test_a_condition_and_an_order_keep_the_listing_s_name_of_a_slot,requirement,rp-graphql-surface,A GraphQL endpoint serves the schema's aggregates,,high,marker
@@ -3745,6 +3808,8 @@ tests/unit/api/test_iri_policy_wiring.py::test_start_up_refuses_a_changed_policy
 tests/unit/api/test_iri_policy_wiring.py::test_the_kit_hands_one_policy_to_every_service_it_wires,capability,rp-iri-policy,,,high,marker
 tests/unit/api/test_iri_policy_wiring.py::test_with_iris_keeps_the_permits_and_changes_the_policy,capability,rp-iri-policy,,,medium,marker
 tests/unit/api/test_kit_activity_template.py::test_a_kit_whose_activity_segment_no_root_uses_starts,requirement,rp-iri-policy,The activity template is checked,,high,marker
+tests/unit/api/test_kit_activity_template.py::test_a_kit_whose_policy_meets_the_comment_activity_graph_does_not_start,scenario,rp-iri-policy,The comment activity graph is named from the provenance graph,a name that meets another graph,high,marker
+tests/unit/api/test_kit_activity_template.py::test_a_kit_whose_policy_meets_the_comment_activity_graph_does_not_start,scenario,rp-iri-policy,The comment activity graph is named from the provenance graph,a provenance template ending in the suffix,high,marker
 tests/unit/api/test_kit_activity_template.py::test_a_kit_whose_schema_root_is_minted_inside_the_activity_template_does_not_start,scenario,rp-iri-policy,The activity template is checked,an aggregate path inside the activity template,high,marker
 tests/unit/api/test_kit_aggregates_with.py::test_a_book_a_prohibition_hides_is_left_out,scenario,rp-catalogue,Aggregates are read by slot value,a hidden book is left out,high,marker
 tests/unit/api/test_kit_aggregates_with.py::test_a_caller_without_read_on_the_tenant_is_refused_and_given_no_book,scenario,rp-catalogue,Aggregates are read by slot value,an outsider is refused,high,marker
@@ -3974,6 +4039,7 @@ tests/unit/api/test_mcp_calls.py::test_a_tool_that_is_off_is_a_protocol_error_th
 tests/unit/api/test_mcp_calls.py::test_an_agent_the_policy_does_not_name_lists_nothing_and_still_describes,requirement,rp-mcp-surface,Every MCP call is checked as REST checks it,,high,marker
 tests/unit/api/test_mcp_calls.py::test_an_agent_the_policy_does_not_name_may_not_look_up,requirement,rp-mcp-surface,Every MCP call is checked as REST checks it,,high,marker
 tests/unit/api/test_mcp_calls.py::test_an_unexpected_failure_is_a_protocol_error_logged_once,requirement,rp-mcp-surface,A refused MCP call carries REST's problem,,medium,marker
+tests/unit/api/test_mcp_calls.py::test_an_unexpected_failure_over_stored_data_is_logged_without_the_value,requirement,rp-observability,Log records carry a constant message and conventional attributes,,high,marker
 tests/unit/api/test_mcp_calls.py::test_describing_an_unknown_class_is_a_bad_query_tool_error,requirement,rp-mcp-surface,Every MCP call is checked as REST checks it,,high,marker
 tests/unit/api/test_mcp_calls.py::test_the_agent_ceiling_cuts_the_actions_listed_and_rest_keeps_its_own,requirement,rp-mcp-surface,Every MCP call is checked as REST checks it,,high,marker
 tests/unit/api/test_mcp_calls.py::test_the_agent_the_token_names_brings_its_own_ceiling,requirement,rp-mcp-surface,A refused MCP call carries REST's problem,,medium,marker
@@ -4036,12 +4102,14 @@ tests/unit/api/test_mcp_write_attacks.py::test_the_version_of_another_aggregate_
 tests/unit/api/test_mcp_write_attacks.py::test_two_replaces_at_one_version_let_exactly_one_win,requirement,rp-mcp-surface,Every MCP call is checked as REST checks it,,medium,marker
 tests/unit/api/test_mcp_writes.py::test_a_body_that_breaks_the_shapes_is_an_invalid_body_naming_the_slot,scenario,rp-mcp-surface,A refused MCP call carries REST's problem,a body that breaks the shapes,high,marker
 tests/unit/api/test_mcp_writes.py::test_a_class_the_service_writes_is_refused_as_a_bad_query,requirement,rp-mcp-surface,Every MCP call is checked as REST checks it,,medium,marker
+tests/unit/api/test_mcp_writes.py::test_a_null_id_is_refused_in_rest_s_words,requirement,rp-mcp-surface,A refused MCP call carries REST's problem,,high,marker
 tests/unit/api/test_mcp_writes.py::test_a_replace_naming_a_stale_version_is_a_conflict,scenario,rp-mcp-surface,Read-only unless the service allows more,a stale version,high,marker
 tests/unit/api/test_mcp_writes.py::test_a_replace_under_a_read_only_ceiling_is_forbidden_and_writes_nothing,scenario,rp-mcp-surface,Every MCP call is checked as REST checks it,"allowed to the user, not to the agent",high,marker
 tests/unit/api/test_mcp_writes.py::test_a_stored_move_whose_read_fails_is_a_tool_error_that_says_applied,requirement,rp-mcp-surface,Every MCP call is checked as REST checks it,,medium,marker
 tests/unit/api/test_mcp_writes.py::test_an_editor_creates_a_book_under_its_tenant,requirement,rp-mcp-surface,Every MCP call is checked as REST checks it,,medium,marker
 tests/unit/api/test_mcp_writes.py::test_an_editor_replaces_a_book_through_an_agent_that_may_modify,requirement,rp-mcp-surface,Every MCP call is checked as REST checks it,,medium,marker
 tests/unit/api/test_mcp_writes.py::test_no_write_tool_is_listed_or_served_unless_writes_are_on,scenario,rp-mcp-surface,Read-only unless the service allows more,the default,high,marker
+tests/unit/api/test_mcp_writes.py::test_the_failed_read_after_a_move_is_logged_without_a_stored_value,requirement,rp-observability,Log records carry a constant message and conventional attributes,,high,marker
 tests/unit/api/test_mcp_writes.py::test_the_write_tools_are_listed_when_writes_are_on,requirement,rp-mcp-surface,Every MCP call is checked as REST checks it,,medium,marker
 tests/unit/api/test_member_page.py::test_a_member_page_pages_by_offset_and_is_not_a_cursor_page,requirement,rp-service-api,The router serves a collection's members,,medium,marker
 tests/unit/api/test_member_page.py::test_a_member_page_with_a_hidden_count_is_valid,requirement,rp-service-api,The router serves a collection's members,,medium,marker
@@ -4239,6 +4307,7 @@ tests/unit/api/test_prefix_routes.py::test_the_tenant_gate_answers_before_the_bo
 tests/unit/api/test_problem_of.py::test_a_not_found_is_the_not_found_problem,none,,,,none,"tooling; the error mapping as a function, a move (mcp-surface D-8); marker"
 tests/unit/api/test_problem_of.py::test_a_registered_refusal_is_the_problem_as_built,none,,,,none,"tooling; the error mapping as a function, a move (mcp-surface D-8); marker"
 tests/unit/api/test_problem_of.py::test_a_stored_data_fault_is_an_internal_error_with_one_record,none,,,,none,"tooling; the error mapping as a function, a move (mcp-surface D-8); marker"
+tests/unit/api/test_problem_of.py::test_an_application_s_own_graphql_module_does_not_stop_the_answer,none,,,,none,"tooling; the error mapping as a function, a move (mcp-surface D-8); marker"
 tests/unit/api/test_problem_of.py::test_an_unregistered_refusal_is_an_internal_error_with_one_record,none,,,,none,"tooling; the error mapping as a function, a move (mcp-surface D-8); marker"
 tests/unit/api/test_problems.py::test_a_500_from_stored_data_the_schema_refuses_logs_no_traceback_and_no_value,requirement,rp-observability,Log records carry a constant message and conventional attributes,,high,marker
 tests/unit/api/test_problems.py::test_a_fault_of_the_service_hides_its_text,capability,rp-service-api,,,medium,marker
@@ -4277,6 +4346,7 @@ tests/unit/api/test_query_surfaces_reach.py::test_the_planted_cases,none,,,,none
 tests/unit/api/test_read_body_round_trip.py::test_a_body_typed_as_an_unrelated_class_is_refused,scenario,rp-service-api,A read body goes back unchanged,a type of another class,high,marker
 tests/unit/api/test_read_body_round_trip.py::test_a_read_body_is_accepted_as_the_only_operation_of_a_batch,scenario,rp-service-api,A read body goes back unchanged,in a batch,high,marker
 tests/unit/api/test_read_body_round_trip.py::test_a_read_body_put_back_is_accepted_and_stores_the_same_triples,scenario,rp-service-api,A read body goes back unchanged,every class written by clients,high,marker
+tests/unit/api/test_read_body_round_trip.py::test_a_read_body_with_a_large_whole_number_is_accepted_back,requirement,rp-service-api,A read body goes back unchanged,,high,marker
 tests/unit/api/test_read_body_round_trip.py::test_the_tenant_root_read_body_put_back_is_accepted_and_stores_the_same_triples,scenario,rp-service-api,A read body goes back unchanged,the tenant root,high,marker
 tests/unit/api/test_receive.py::test_a_body_that_does_not_validate_is_logged_without_its_values,requirement,rp-events,Incoming events reach the message bus,,high,marker
 tests/unit/api/test_receive.py::test_a_commit_of_another_deployment_reaches_the_observer_once_with_the_toolkits_session,scenario,rp-events,Incoming events reach the message bus,another deployment's commit,high,marker
@@ -4341,6 +4411,7 @@ tests/unit/api/test_referrers_route.py::test_refused_queries,scenario,rp-service
 tests/unit/api/test_referrers_route.py::test_the_read_right_on_the_aggregate,requirement,rp-service-api,The router serves an aggregate's referrers,,high,marker
 tests/unit/api/test_referrers_route.py::test_the_route_asks_for_its_page,scenario,rp-service-api,A referrers page builds only its own items,a middle page,high,marker; part
 tests/unit/api/test_remove_with_files.py::test_a_blob_another_aggregate_names_stays,scenario,rp-tenancy,A file aggregate can be removed with its blobs,a shared blob stays,high,marker
+tests/unit/api/test_remove_with_files.py::test_a_blob_left_by_a_write_that_stored_data_fails_is_logged_without_the_value,requirement,rp-observability,Log records carry a constant message and conventional attributes,,high,marker
 tests/unit/api/test_remove_with_files.py::test_a_deleted_blob_is_logged,requirement,rp-tenancy,A file aggregate can be removed with its blobs,,high,marker
 tests/unit/api/test_remove_with_files.py::test_a_failing_blob_delete_still_removes_the_aggregate_and_logs,scenario,rp-tenancy,A file aggregate can be removed with its blobs,the object store fails,high,marker
 tests/unit/api/test_remove_with_files.py::test_a_missing_aggregate_is_not_found,requirement,rp-tenancy,A file aggregate can be removed with its blobs,,high,marker
@@ -4386,6 +4457,7 @@ tests/unit/api/test_router.py::test_a_label_that_fails_the_pattern_is_a_422,requ
 tests/unit/api/test_router.py::test_a_listing_cannot_be_asked_for_in_n_quads,scenario,rp-service-api,"Plain JSON by default, RDF serialisations on request",a listing in N-Quads,high,marker
 tests/unit/api/test_router.py::test_a_listing_filters_the_books_by_their_state,requirement,rp-service-api,Listings are filtered and paged,,high,marker
 tests/unit/api/test_router.py::test_a_member_may_delete_a_book_but_not_the_tenant,scenario,rp-access,Deleting a tenant is an administrative act,a member tries to delete the tenant,high,marker
+tests/unit/api/test_router.py::test_a_null_id_is_refused_in_our_words,requirement,rp-service-api,One generic router serves every aggregate type,,high,marker
 tests/unit/api/test_router.py::test_a_prohibition_beats_a_role,requirement,rp-access,Access is decided per tenant and per aggregate,,high,marker
 tests/unit/api/test_router.py::test_a_prohibition_of_administer_keeps_the_tenant,scenario,rp-access,Deleting a tenant is an administrative act,a Prohibition of delete no longer guards the tenant,high,marker
 tests/unit/api/test_router.py::test_a_prohibition_of_delete_leaves_the_tenant_deletable,scenario,rp-access,Deleting a tenant is an administrative act,a Prohibition of delete no longer guards the tenant,high,marker
@@ -4460,9 +4532,11 @@ tests/unit/api/test_router_hardening.py::test_a_declared_length_over_the_bound_i
 tests/unit/api/test_router_hardening.py::test_a_method_the_route_lacks_is_a_405_problem_with_the_allowed_methods,capability,rp-service-api,,,medium,marker
 tests/unit/api/test_router_hardening.py::test_a_model_body_over_the_bound_is_a_413_too,capability,rp-service-api,,,medium,marker
 tests/unit/api/test_router_hardening.py::test_a_query_the_store_refuses_is_a_500_without_detail,capability,rp-service-api,,,medium,marker
+tests/unit/api/test_router_hardening.py::test_a_read_of_invalid_stored_data_is_a_problem_logged_once_without_the_value,requirement,rp-observability,Log records carry a constant message and conventional attributes,,high,marker
 tests/unit/api/test_router_hardening.py::test_a_record_the_service_cannot_decode_is_a_500_without_detail,capability,rp-service-api,,,medium,marker
 tests/unit/api/test_router_hardening.py::test_a_sparql_error_from_a_template_is_a_500_without_detail,capability,rp-service-api,,,medium,marker
 tests/unit/api/test_router_hardening.py::test_a_stored_file_key_is_in_no_representation_and_no_listing,capability,rp-service-api,,,medium,marker
+tests/unit/api/test_router_hardening.py::test_a_stream_that_invalid_stored_data_stops_hands_no_value_to_the_log_or_the_server,requirement,rp-observability,Log records carry a constant message and conventional attributes,,high,marker
 tests/unit/api/test_router_hardening.py::test_a_streamed_body_stops_at_the_bound,capability,rp-service-api,,,medium,marker
 tests/unit/api/test_router_hardening.py::test_a_tenant_id_that_is_no_uuid_is_a_404_before_any_store_call,requirement,rp-iri-policy,Only IRIs the policy would mint are accepted,,high,marker
 tests/unit/api/test_router_hardening.py::test_an_aggregate_id_that_is_no_uuid_is_a_404_before_any_store_call,requirement,rp-iri-policy,Only IRIs the policy would mint are accepted,,high,marker
@@ -5423,7 +5497,7 @@ tests/unit/core/test_telemetry.py::test_traced_with_root_starts_a_new_trace_and_
 tests/unit/core/test_tenant_store_name.py::test_store_not_wired_is_a_value_error_of_the_toolkit,requirement,rp-tenancy,A tenant's database may live on another wired store,,medium,marker
 tests/unit/core/test_tenant_store_name.py::test_tc01_a_valid_store_name_is_accepted,requirement,rp-tenancy,A tenant's database may live on another wired store,,high,marker
 tests/unit/core/test_tenant_store_name.py::test_tc02_an_invalid_store_name_is_refused,requirement,rp-tenancy,A tenant's database may live on another wired store,,high,marker
-tests/unit/core/test_tenant_store_name.py::test_tc04_the_lock_is_at_the_toolkits_version_3_and_its_chain_holds_both_migrations,capability,rp-schema-migrations,,,medium,marker
+tests/unit/core/test_tenant_store_name.py::test_tc04_the_lock_is_at_the_toolkits_version_and_its_chain_holds_every_migration,capability,rp-schema-migrations,,,medium,marker
 tests/unit/discussion/test_collaboration_discussion.py::test_a_cascade_removes_the_comments_on_its_members,requirement,rp-discussion,Comments are found through what they reference,,high,marker
 tests/unit/discussion/test_collaboration_discussion.py::test_a_comment_command_for_a_reply_is_refused,capability,rp-messages,,,medium,marker
 tests/unit/discussion/test_collaboration_discussion.py::test_a_comment_is_in_the_thread_if_and_only_if_its_audience_meets_the_roles_held,scenario,rp-access,A caller learns the roles it holds on an aggregate,roles held decide the audience,high,marker
@@ -5615,6 +5689,8 @@ tests/unit/events/test_relay.py::test_a_hub_is_offered_each_published_tenant_act
 tests/unit/events/test_relay.py::test_a_long_chain_in_reverse_is_ordered_without_recursion,requirement,rp-events,"Events reach the bus at least once, in order per aggregate",,high,marker
 tests/unit/events/test_relay.py::test_a_paused_block_that_raises_releases_the_relay,scenario,rp-events,The relay can be held still,a block that raises releases the relay,high,marker
 tests/unit/events/test_relay.py::test_a_round_started_without_pausing_finishes_within_the_yields,scenario,rp-events,The relay can be held still,commits stay pending while the relay is held,high,marker
+tests/unit/events/test_relay.py::test_a_round_that_stored_data_fails_is_logged_without_the_value,requirement,rp-observability,Log records carry a constant message and conventional attributes,,high,marker
+tests/unit/events/test_relay.py::test_an_activity_the_mapper_refuses_is_logged_without_its_stored_value,requirement,rp-observability,Log records carry a constant message and conventional attributes,,high,marker
 tests/unit/events/test_relay.py::test_an_application_activity_is_published_under_the_application_and_never_offered,requirement,rp-events,"Events reach the bus at least once, in order per aggregate",,high,marker
 tests/unit/events/test_relay.py::test_d18_a_publish_that_hangs_times_out_and_stops_that_database_only,requirement,rp-events,"Events reach the bus at least once, in order per aggregate",,high,marker
 tests/unit/events/test_relay.py::test_rounds_never_overlap,requirement,rp-events,"Events reach the bus at least once, in order per aggregate",,high,marker
@@ -5658,6 +5734,7 @@ tests/unit/events/test_relay_adversarial.py::test_the_system_database_is_listed_
 tests/unit/events/test_relay_adversarial.py::test_wake_from_inside_a_publish_makes_exactly_one_more_round,requirement,rp-events,"Events reach the bus at least once, in order per aggregate",,high,marker
 tests/unit/files/test_blob_keys.py::test_a_key_that_climbs_is_empty_or_holds_a_control_or_non_utf8_character_is_refused,capability,rp-tenancy,,,high,marker
 tests/unit/files/test_blob_keys.py::test_an_ordinary_key_is_returned_unchanged,capability,rp-tenancy,,,high,marker
+tests/unit/files/test_file_classes.py::test_a_sparql_name_takes_the_registered_media_type,scenario,rp-file-store,A file class takes the media type from the extension,a SPARQL query file,high,marker
 tests/unit/files/test_file_classes.py::test_tc_1_3a_a_class_limit_below_the_setting_is_the_limit,scenario,rp-file-store,A file class sets its own byte limit,a per-class limit,high,marker
 tests/unit/files/test_file_classes.py::test_tc_1_3b_a_class_limit_above_the_setting_is_capped_by_it,scenario,rp-file-store,A file class sets its own byte limit,a class limit above the setting,high,marker
 tests/unit/files/test_file_classes.py::test_tc_1_3c_a_class_without_a_tag_takes_its_is_a_parent_limit,scenario,rp-file-store,A file class sets its own byte limit,a per-class limit,high,marker
@@ -5857,6 +5934,7 @@ tests/unit/iris/test_iris_follow_schema.py::test_the_prefix_rule_is_the_pattern_
 tests/unit/iris/test_iris_follow_schema.py::test_the_segment_rule_is_the_pattern_of_url_segment,capability,rp-iri-policy,,,medium,marker
 tests/unit/iris/test_iris_follow_schema.py::test_the_tenant_segment_of_the_settings_repeats_the_pattern_of_url_segment,capability,rp-iri-policy,,,medium,marker
 tests/unit/iris/test_iris_policy.py::test_a_commit_through_the_fake_session_under_the_default_policy_records_urn_uuid,requirement,rp-iri-policy,Activities follow the activity template,,high,marker
+tests/unit/iris/test_iris_policy.py::test_a_custom_provenance_template_is_judged_against_the_roots,scenario,rp-iri-policy,The comment activity graph is named from the provenance graph,a custom provenance template,high,marker
 tests/unit/iris/test_iris_policy.py::test_a_default_part_template_needs_no_type,requirement,rp-iri-policy,Each kind of IRI follows its configured template,,high,marker
 tests/unit/iris/test_iris_policy.py::test_a_default_policy_accepts_the_tenant_its_access_record_and_minted_roots,requirement,rp-iri-policy,Only IRIs the policy would mint are accepted,,high,marker
 tests/unit/iris/test_iris_policy.py::test_a_default_policy_mints_todays_shapes,scenario,rp-iri-policy,"Without a policy, IRIs are today's",an application that sets nothing,high,marker
@@ -5865,12 +5943,17 @@ tests/unit/iris/test_iris_policy.py::test_a_flat_object_is_not_nested_under_anot
 tests/unit/iris/test_iris_policy.py::test_a_loaded_graph_is_only_what_the_policy_mints,requirement,rp-iri-policy,Only IRIs the policy would mint are accepted,,high,marker
 tests/unit/iris/test_iris_policy.py::test_a_nested_loaded_graph_belongs_to_the_named_root,requirement,rp-iri-policy,Only IRIs the policy would mint are accepted,,medium,marker
 tests/unit/iris/test_iris_policy.py::test_a_part_template_that_writes_the_type_needs_one,requirement,rp-iri-policy,Each kind of IRI follows its configured template,,high,marker
+tests/unit/iris/test_iris_policy.py::test_a_policy_under_which_the_comment_activity_graph_meets_another_is_refused,scenario,rp-iri-policy,The comment activity graph is named from the provenance graph,a name that meets another graph,high,marker
+tests/unit/iris/test_iris_policy.py::test_a_policy_under_which_the_comment_activity_graph_meets_another_is_refused,scenario,rp-iri-policy,The comment activity graph is named from the provenance graph,a provenance template ending in the suffix,high,marker
+tests/unit/iris/test_iris_policy.py::test_a_policy_under_which_the_comment_activity_graph_meets_another_is_refused,scenario,rp-iri-policy,The comment activity graph is named from the provenance graph,what the name is checked against,high,marker
 tests/unit/iris/test_iris_policy.py::test_a_principal_is_the_issuer_and_the_subject_in_one_segment,requirement,rp-iri-policy,Principals are minted by the service's policy,,high,marker
 tests/unit/iris/test_iris_policy.py::test_a_principal_is_written_by_the_template_with_the_base,requirement,rp-iri-policy,Principals are minted by the service's policy,,high,marker
 tests/unit/iris/test_iris_policy.py::test_a_provenance_template_equal_to_the_registry_template_is_refused,scenario,rp-iri-policy,Policies are checked when settings are made,a provenance graph that collides,high,marker
 tests/unit/iris/test_iris_policy.py::test_a_provenance_template_of_its_own_is_accepted,requirement,rp-iri-policy,Each kind of IRI follows its configured template,,high,marker
 tests/unit/iris/test_iris_policy.py::test_a_reserved_id_is_drawn_again,scenario,rp-iri-policy,"Ids are random, short when configured, and never reserved",a reserved id,high,marker
+tests/unit/iris/test_iris_policy.py::test_a_root_is_accepted_when_the_suffix_word_is_a_reserved_type,requirement,rp-iri-policy,The comment activity graph is named from the provenance graph,,high,marker
 tests/unit/iris/test_iris_policy.py::test_a_root_minted_inside_the_activity_template_is_refused,requirement,rp-iri-policy,The activity template is checked,,high,marker
+tests/unit/iris/test_iris_policy.py::test_a_root_whose_iri_is_the_comment_activity_graph_is_refused,requirement,rp-iri-policy,The comment activity graph is named from the provenance graph,,high,marker
 tests/unit/iris/test_iris_policy.py::test_a_short_tenant_id_names_the_database_and_bucket,requirement,rp-iri-policy,Each kind of IRI follows its configured template,,high,marker
 tests/unit/iris/test_iris_policy.py::test_a_template_without_a_root_variable_still_mints_a_loaded_graph_for_the_root,requirement,rp-aggregate-store,The tenant root's loaded graphs are registered,,medium,marker
 tests/unit/iris/test_iris_policy.py::test_a_tenant_id_of_the_wrong_form_names_itself_in_the_refusal,requirement,rp-iri-policy,Only IRIs the policy would mint are accepted,,high,marker
@@ -5898,6 +5981,7 @@ tests/unit/iris/test_iris_policy.py::test_an_iris_is_frozen,scenario,rp-iri-poli
 tests/unit/iris/test_iris_policy.py::test_an_rp_path_that_is_not_a_segment_is_invalid,capability,rp-iri-policy,,,medium,marker
 tests/unit/iris/test_iris_policy.py::test_changing_the_settings_after_building_changes_nothing_that_is_minted,requirement,rp-iri-policy,Each kind of IRI follows its configured template,,high,marker
 tests/unit/iris/test_iris_policy.py::test_ids_have_the_configured_length_and_alphabet,requirement,rp-iri-policy,"Ids are random, short when configured, and never reserved",,high,marker
+tests/unit/iris/test_iris_policy.py::test_inv_1_the_comment_activity_graph_is_no_other_graph_of_a_tenant,scenario,rp-iri-policy,The comment activity graph is named from the provenance graph,a custom provenance template,high,marker
 tests/unit/iris/test_iris_policy.py::test_no_id_that_is_not_reserved_is_refused_after_many_draws,requirement,rp-iri-policy,"Ids are random, short when configured, and never reserved",,high,marker
 tests/unit/iris/test_iris_policy.py::test_parts_are_nested_under_their_root_only_when_the_part_template_starts_with_it,requirement,rp-iri-policy,Only IRIs the policy would mint are accepted,,medium,marker
 tests/unit/iris/test_iris_policy.py::test_settings_the_schema_cannot_refuse_alone_are_refused_when_iris_is_built,requirement,rp-iri-policy,Policies are checked when settings are made,,high,marker
@@ -5906,7 +5990,9 @@ tests/unit/iris/test_iris_policy.py::test_the_application_has_activities_under_a
 tests/unit/iris/test_iris_policy.py::test_the_consumers_tenant_is_the_project_path_and_a_short_id,scenario,rp-iri-policy,Each kind of IRI follows its configured template,the consumer's tenant,high,marker
 tests/unit/iris/test_iris_policy.py::test_the_default_activity_template_checks_no_root,requirement,rp-iri-policy,The activity template is checked,,medium,marker
 tests/unit/iris/test_iris_policy.py::test_the_default_activity_template_reserves_no_word,requirement,rp-iri-policy,The activity template is checked,,high,marker
+tests/unit/iris/test_iris_policy.py::test_the_default_templates_with_ids_as_long_as_the_suffix_word_are_accepted,scenario,rp-iri-policy,The comment activity graph is named from the provenance graph,the default policy,high,marker
 tests/unit/iris/test_iris_policy.py::test_the_provenance_graph_is_minted_and_is_not_an_aggregate_or_a_loaded_graph,requirement,rp-iri-policy,Each kind of IRI follows its configured template,,high,marker
+tests/unit/iris/test_iris_policy.py::test_the_same_root_is_accepted_when_no_id_reads_as_the_suffix_word,requirement,rp-iri-policy,The comment activity graph is named from the provenance graph,,high,marker
 tests/unit/iris/test_iris_policy.py::test_the_slashes_at_the_end_of_an_issuer_are_dropped_and_no_other_character,requirement,rp-iri-policy,Principals are minted by the service's policy,,high,marker
 tests/unit/iris/test_iris_policy.py::test_the_tenant_of_a_default_access_record_is_the_iri_above_it,requirement,rp-iri-policy,"Without a policy, IRIs are today's",,medium,marker
 tests/unit/iris/test_iris_policy.py::test_the_tenant_of_an_access_record_comes_back_through_the_templates,requirement,rp-iri-policy,Each kind of IRI follows its configured template,,high,marker
@@ -5924,6 +6010,7 @@ tests/unit/iris/test_layout.py::test_is_skolem_of_tells_the_skolem_iris_of_a_gra
 tests/unit/iris/test_layout.py::test_only_a_lower_case_hyphenated_uuid_is_canonical,requirement,rp-iri-policy,Only IRIs the policy would mint are accepted,,medium,marker
 tests/unit/iris/test_layout.py::test_root_of_graph_is_the_inverse_of_graph_iri,requirement,rp-aggregate-store,"One named graph per aggregate, at a derived IRI",,high,marker
 tests/unit/iris/test_layout.py::test_root_of_graph_refuses_what_is_not_a_graph_iri,requirement,rp-aggregate-store,"One named graph per aggregate, at a derived IRI",,medium,marker
+tests/unit/iris/test_layout.py::test_the_comment_activity_graph_is_the_provenance_graph_plus_comments,scenario,rp-iri-policy,The comment activity graph is named from the provenance graph,the default policy,high,marker
 tests/unit/iris/test_layout.py::test_the_layout_module_defines_the_twelve_policy_free_functions,capability,rp-iri-policy,,,medium,marker
 tests/unit/iris/test_layout.py::test_the_layout_module_imports_no_generated_package,requirement,rp-generation,Technical models are generated apart from domain models,,high,marker
 tests/unit/iris/test_layout.py::test_the_layout_module_imports_only_the_core_domain_of_the_toolkit,requirement,rp-package-boundaries,Layers import downward only,,medium,marker
@@ -6014,6 +6101,7 @@ tests/unit/messaging/test_messagebus_wiring.py::test_a_file_deletion_has_no_tool
 tests/unit/messaging/test_messagebus_wiring.py::test_a_handler_gets_the_dependency_its_signature_names,capability,rp-messages,,,medium,marker
 tests/unit/messaging/test_messagebus_wiring.py::test_a_handlers_unit_of_work_commits_one_activity_of_the_command,requirement,rp-messages,Every commit records one activity with its PROV events,,high,marker
 tests/unit/messaging/test_messagebus_wiring.py::test_a_parameter_with_a_default_needs_no_dependency,capability,rp-messages,,,medium,marker
+tests/unit/messaging/test_messagebus_wiring.py::test_a_queued_command_that_stored_data_fails_is_logged_without_the_value,requirement,rp-observability,Log records carry a constant message and conventional attributes,,high,marker
 tests/unit/messaging/test_messagebus_wiring.py::test_a_required_parameter_no_dependency_provides_fails_at_bootstrap,capability,rp-messages,,,medium,marker
 tests/unit/messaging/test_messagebus_wiring.py::test_a_second_commit_with_the_same_command_is_refused_and_the_first_stands,requirement,rp-messages,A command goes to the nearest handler,,high,marker
 tests/unit/messaging/test_messagebus_wiring.py::test_a_stored_consumer_activity_round_trips_through_json_ld,capability,rp-messages,,,medium,marker
@@ -6025,6 +6113,33 @@ tests/unit/messaging/test_messagebus_wiring.py::test_an_observer_of_posts_gets_t
 tests/unit/messaging/test_messagebus_wiring.py::test_the_observers_get_the_command_as_it_was_stored,requirement,rp-messages,One message per commit reaches observers along the class hierarchy,,high,marker
 tests/unit/messaging/test_messagebus_wiring.py::test_the_toolkit_handler_moves_a_book_and_records_a_transition,requirement,rp-messages,A command goes to the nearest handler,,high,marker
 tests/unit/messaging/test_messagebus_wiring.py::test_the_toolkit_handler_posts_a_comment_and_returns_its_iri,requirement,rp-messages,A command goes to the nearest handler,,high,marker
+tests/unit/migrations/test_comment_activity_migration.py::test_a_comment_is_recognised_by_the_class_in_its_part,scenario,rp-schema-migrations,The toolkit's migration to version 4 moves stored comment activities,a comment recognised by the class in its part,high,marker
+tests/unit/migrations/test_comment_activity_migration.py::test_a_comment_only_record_moves_with_its_mark_and_delegation,scenario,rp-schema-migrations,The toolkit's migration to version 4 moves stored comment activities,a comment-only record,high,marker
+tests/unit/migrations/test_comment_activity_migration.py::test_a_dump_at_version_three_is_restored_divided_and_moves_on_so,scenario,rp-schema-migrations,The toolkit's migration to version 4 moves stored comment activities,a dump at version 3 is restored,high,marker
+tests/unit/migrations/test_comment_activity_migration.py::test_a_mixed_record_keeps_the_move_and_the_parts_of_the_book,scenario,rp-schema-migrations,The toolkit's migration to version 4 moves stored comment activities,a mixed record,high,marker
+tests/unit/migrations/test_comment_activity_migration.py::test_a_part_with_no_class_stays,requirement,rp-schema-migrations,The toolkit's migration to version 4 moves stored comment activities,,high,marker
+tests/unit/migrations/test_comment_activity_migration.py::test_a_second_run_changes_nothing,scenario,rp-schema-migrations,The toolkit's migration to version 4 moves stored comment activities,a second run,high,marker
+tests/unit/migrations/test_comment_activity_migration.py::test_a_statement_naming_a_comment_moves_out_of_any_record,scenario,rp-schema-migrations,The toolkit's migration to version 4 moves stored comment activities,a statement naming a comment in another record,high,marker
+tests/unit/migrations/test_comment_activity_migration.py::test_any_stored_records_are_divided_as_new_ones,requirement,rp-schema-migrations,The toolkit's migration to version 4 moves stored comment activities,,high,marker
+tests/unit/migrations/test_comment_activity_migration.py::test_each_record_has_one_mark_in_its_home_graph,requirement,rp-schema-migrations,The toolkit's migration to version 4 moves stored comment activities,,high,marker
+tests/unit/migrations/test_comment_activity_migration.py::test_in_a_store_each_stored_record_is_divided_as_a_new_one,requirement,rp-schema-migrations,The toolkit's migration to version 4 moves stored comment activities,,high,marker
+tests/unit/migrations/test_comment_activity_migration.py::test_in_memory_each_stored_record_is_divided_as_a_new_one,requirement,rp-schema-migrations,The toolkit's migration to version 4 moves stored comment activities,,high,marker
+tests/unit/migrations/test_comment_activity_migration.py::test_no_comment_part_is_left_in_the_provenance_graph,requirement,rp-schema-migrations,The toolkit's migration to version 4 moves stored comment activities,,high,marker
+tests/unit/migrations/test_comment_activity_migration.py::test_one_level_of_nested_values_moves_with_a_comment_only_record,scenario,rp-schema-migrations,The toolkit's migration to version 4 moves stored comment activities,nested values of a comment-only record,high,marker
+tests/unit/migrations/test_comment_activity_migration.py::test_the_activities_read_are_those_read_before,requirement,rp-schema-migrations,The toolkit's migration to version 4 moves stored comment activities,,high,marker
+tests/unit/migrations/test_comment_activity_migration.py::test_the_record_of_a_reply_that_replaced_a_book_leaves_its_command_apart,scenario,rp-schema-migrations,The toolkit's migration to version 4 moves stored comment activities,the comment statements of a mixed record,high,marker
+tests/unit/migrations/test_comment_activity_migration_adversarial.py::test_a_foreign_graph_that_the_steps_empty_is_still_refused,requirement,rp-tenancy,A restore refuses a dump it cannot trust,,high,marker
+tests/unit/migrations/test_comment_activity_migration_adversarial.py::test_a_nested_value_naming_a_comment_only_activity_stays_with_its_record,requirement,rp-schema-migrations,The toolkit's migration to version 4 moves stored comment activities,,high,marker
+tests/unit/migrations/test_comment_activity_migration_adversarial.py::test_a_restore_goes_by_the_stamp_of_the_dump_and_not_by_its_layout,requirement,rp-tenancy,A restore refuses a dump it cannot trust,,high,marker
+tests/unit/migrations/test_comment_activity_migration_adversarial.py::test_a_slot_naming_a_delegation_of_another_record_leaves_it_in_place,requirement,rp-schema-migrations,The toolkit's migration to version 4 moves stored comment activities,,high,marker
+tests/unit/migrations/test_comment_activity_migration_adversarial.py::test_a_slot_naming_a_part_of_another_record_leaves_that_part_in_place,requirement,rp-schema-migrations,The toolkit's migration to version 4 moves stored comment activities,,high,marker
+tests/unit/migrations/test_comment_activity_migration_adversarial.py::test_any_stored_records_read_as_before_the_migration,requirement,rp-schema-migrations,The toolkit's migration to version 4 moves stored comment activities,,high,marker
+tests/unit/migrations/test_comment_activity_migration_adversarial.py::test_odd_records_are_divided_as_placed_divides_them,requirement,rp-schema-migrations,The toolkit's migration to version 4 moves stored comment activities,,high,marker
+tests/unit/migrations/test_comment_activity_migration_adversarial.py::test_only_a_registry_says_that_a_graph_is_listed,requirement,rp-schema-migrations,The toolkit's migration to version 4 moves stored comment activities,,high,marker
+tests/unit/migrations/test_comment_activity_migration_adversarial.py::test_the_library_names_the_registry_of_each_database_it_migrates,requirement,rp-schema-migrations,The toolkit's migration to version 4 moves stored comment activities,,high,marker
+tests/unit/migrations/test_comment_activity_migration_adversarial.py::test_the_records_of_a_policy_of_its_own_are_divided_alike,requirement,rp-schema-migrations,The toolkit's migration to version 4 moves stored comment activities,,high,marker
+tests/unit/migrations/test_comment_activity_way_back.py::test_a_dump_taken_before_the_upgrade_is_restored_as_it_was_at_version_three,scenario,rp-schema-migrations,The toolkit's migration to version 4 moves stored comment activities,the way back by restore,high,marker
+tests/unit/migrations/test_comment_activity_way_back.py::test_the_two_updates_give_back_every_database_of_version_three,scenario,rp-schema-migrations,The toolkit's migration to version 4 moves stored comment activities,the way back by update,high,marker
 tests/unit/migrations/test_grant_roles.py::test_a_file_that_contradicts_itself_is_refused_naming_the_file,scenario,rp-schema-migrations,A migration renames or drops a role in the stored grants,a contradictory file,high,marker
 tests/unit/migrations/test_grant_roles.py::test_a_file_with_only_grant_roles_loads_and_its_request_parses,requirement,rp-schema-migrations,A migration renames or drops a role in the stored grants,,high,marker
 tests/unit/migrations/test_grant_roles.py::test_a_grant_only_migration_with_the_flag_rotates_the_tokens,requirement,rp-schema-migrations,A migration renames or drops a role in the stored grants,,high,marker
@@ -6103,9 +6218,11 @@ tests/unit/migrations/test_migration_files.py::test_a_prefixed_name_is_refused_b
 tests/unit/migrations/test_migration_files.py::test_a_request_with_the_wrong_number_of_operations_is_refused,requirement,rp-schema-migrations,"Migrations run once, in order, and leave a tenant usable",,high,marker
 tests/unit/migrations/test_migration_files.py::test_a_reserved_variable_is_refused,requirement,rp-schema-migrations,"Migrations run once, in order, and leave a tenant usable",,high,marker
 tests/unit/migrations/test_migration_files.py::test_a_schema_id_that_is_no_iri_is_refused,requirement,rp-schema-migrations,"Migrations run once, in order, and leave a tenant usable",,high,marker
+tests/unit/migrations/test_migration_files.py::test_a_sibling_that_breaks_the_pattern_never_reaches_a_request,scenario,rp-schema-migrations,A step may insert into a sibling graph,a refused field,high,marker
 tests/unit/migrations/test_migration_files.py::test_a_step_leaves_loaded_graphs_alone,scenario,rp-schema-migrations,"Migrations run once, in order, and leave a tenant usable",what a migration leaves alone,high,marker
 tests/unit/migrations/test_migration_files.py::test_a_step_leaves_registry_graphs_alone,scenario,rp-schema-migrations,"Migrations run once, in order, and leave a tenant usable",what a migration leaves alone,high,marker
 tests/unit/migrations/test_migration_files.py::test_a_step_leaves_the_stamps_graph_alone,requirement,rp-schema-migrations,"Migrations run once, in order, and leave a tenant usable",,high,marker
+tests/unit/migrations/test_migration_files.py::test_a_step_may_name_the_sibling_it_inserts_into,requirement,rp-schema-migrations,A step may insert into a sibling graph,,high,marker
 tests/unit/migrations/test_migration_files.py::test_a_step_may_use_the_graph_variable_in_where_and_insert,requirement,rp-schema-migrations,"Migrations run once, in order, and leave a tenant usable",,high,marker
 tests/unit/migrations/test_migration_files.py::test_a_step_with_neither_delete_nor_insert_is_refused,requirement,rp-schema-migrations,"Migrations run once, in order, and leave a tenant usable",,high,marker
 tests/unit/migrations/test_migration_files.py::test_a_step_without_a_where_pattern_is_refused,requirement,rp-schema-migrations,"Migrations run once, in order, and leave a tenant usable",,high,marker
@@ -6177,6 +6294,12 @@ tests/unit/migrations/test_migration_files_adversarial.py::test_the_richer_const
 tests/unit/migrations/test_migration_files_adversarial.py::test_the_stamp_of_another_schema_or_another_graph_does_not_arm_the_request,requirement,rp-schema-migrations,"Migrations run once, in order, and leave a tenant usable",,high,marker
 tests/unit/migrations/test_migration_files_adversarial.py::test_the_walk_finds_a_graph_service_or_reserved_variable_in_any_nested_pattern,requirement,rp-schema-migrations,"Migrations run once, in order, and leave a tenant usable",,high,marker
 tests/unit/migrations/test_migration_files_adversarial.py::test_two_requests_in_a_row_move_the_data_once,requirement,rp-schema-migrations,"Migrations run once, in order, and leave a tenant usable",,high,marker
+tests/unit/migrations/test_step_sibling.py::test_a_dump_is_migrated_with_a_sibling_in_memory,scenario,rp-schema-migrations,A step may insert into a sibling graph,a statement moved to the sibling,high,marker
+tests/unit/migrations/test_step_sibling.py::test_a_matched_statement_moves_to_the_sibling,scenario,rp-schema-migrations,A step may insert into a sibling graph,a statement moved to the sibling,high,marker
+tests/unit/migrations/test_step_sibling.py::test_a_sibling_without_an_insert_pattern_is_refused,scenario,rp-schema-migrations,A step may insert into a sibling graph,a refused field,high,marker
+tests/unit/migrations/test_step_sibling.py::test_a_step_never_matches_in_the_sibling_it_writes_to,scenario,rp-schema-migrations,A step may insert into a sibling graph,the sibling is never matched,high,marker
+tests/unit/migrations/test_step_sibling.py::test_a_step_with_a_sibling_matches_nothing_in,scenario,rp-schema-migrations,A step may insert into a sibling graph,a book's graph is left alone,high,marker
+tests/unit/migrations/test_step_sibling.py::test_a_step_without_the_field_makes_the_request_it_made,scenario,rp-schema-migrations,A step may insert into a sibling graph,a step without the field,high,marker
 tests/unit/migrations/test_term_models.py::test_a_term_model_refuses_a_raw_string,scenario,rp-generation,A generated field can hold a toolkit type,a raw string in a SPARQL term field,high,marker
 tests/unit/migrations/test_term_models.py::test_an_iri_that_could_change_the_querys_meaning_is_refused_before_a_model_exists,requirement,rp-aggregate-store,SPARQL is never built by concatenating input,,high,marker
 tests/unit/migrations/test_term_models.py::test_key_branch_terms_add_the_index_to_the_key_held_terms,requirement,rp-aggregate-store,SPARQL is never built by concatenating input,,high,marker
@@ -6189,8 +6312,9 @@ tests/unit/migrations/test_term_models.py::test_owner_terms_hold_the_root_and_th
 tests/unit/migrations/test_term_models.py::test_stamp_guard_terms_hold_the_stamps_the_schema_and_the_version_stamped,requirement,rp-aggregate-store,SPARQL is never built by concatenating input,,high,marker
 tests/unit/migrations/test_term_models.py::test_the_placeholder_check_finds_a_dict_it_should,requirement,rp-aggregate-store,SPARQL is never built by concatenating input,,high,marker
 tests/unit/migrations/test_term_models.py::test_the_query_text_is_what_it_was_before_the_term_models,requirement,rp-aggregate-store,SPARQL is never built by concatenating input,,high,marker
+tests/unit/migrations/test_toolkit_chain.py::test_the_migration_from_three_to_four_moves_what_it_matches_to_the_sibling,requirement,rp-schema-migrations,The toolkit's migration to version 4 moves stored comment activities,,high,marker
 tests/unit/migrations/test_toolkit_chain.py::test_the_migration_from_two_to_three_is_one_step_that_loads_and_makes_a_request,scenario,rp-reference-collections,Collections state their members with dct:hasPart,stored collections are migrated,high,marker
-tests/unit/migrations/test_toolkit_chain.py::test_the_toolkits_chain_runs_from_version_one_to_three,scenario,rp-reference-collections,Collections state their members with dct:hasPart,stored collections are migrated,high,marker
+tests/unit/migrations/test_toolkit_chain.py::test_the_toolkits_chain_runs_from_version_one_to_four,requirement,rp-schema-migrations,The toolkit's migration to version 4 moves stored comment activities,,high,marker
 tests/unit/package/test_combined_artefacts.py::test_no_frame_is_added_or_lost,scenario,rp-generation,Each domain module is generated in its theme,the combined shapes,high,marker
 tests/unit/package/test_combined_artefacts.py::test_the_combined_set_holds_the_four_artefact_kinds_in_core,scenario,rp-generation,Each domain module is generated in its theme,the combined shapes,medium,marker
 tests/unit/package/test_deprecated_paths_removed.py::test_a_removed_shim_path_cannot_be_imported,scenario,rp-package-boundaries,"The public names survive the move, the old deep paths do not",a consumer's generated code before it regenerates,high,marker
@@ -6411,6 +6535,8 @@ tests/unit/persistence/test_catalogue_summary.py::test_a_root_of_two_family_type
 tests/unit/persistence/test_catalogue_summary.py::test_a_summary_item_holds_its_types_and_the_summary_predicates_and_nothing_else,requirement,rp-catalogue,Reads that find aggregates go through the Catalogue,,medium,marker
 tests/unit/persistence/test_catalogue_summary.py::test_a_summary_page_holds_the_roots_in_the_stores_order_and_counts_the_whole_listing,requirement,rp-catalogue,Reads that find aggregates go through the Catalogue,,medium,marker
 tests/unit/persistence/test_catalogue_summary.py::test_walking_the_cursors_gives_the_order_of_one_page_with_no_repeat_or_skip,requirement,rp-catalogue,A cursor walks a listing without repeating or skipping,,high,marker
+tests/unit/persistence/test_comment_activity_graph_kept.py::test_the_record_of_a_comment_of_an_extension_class_is_kept_apart,scenario,rp-messages,The record of a commit is kept across the provenance graph and the comment activity graph,the class in the part decides,high,marker
+tests/unit/persistence/test_comment_activity_graph_kept.py::test_the_record_of_a_comment_stays_when_its_book_is_removed,scenario,rp-messages,The record of a commit is kept across the provenance graph and the comment activity graph,the comment activity graph is kept,high,marker
 tests/unit/persistence/test_commit_ledger.py::test_a_removal_drops_the_cached_read_of_its_root,requirement,rp-package-boundaries,A session's concerns live in their own modules behind one face,,high,marker
 tests/unit/persistence/test_commit_ledger.py::test_a_second_claim_is_refused_once_a_change_on_the_graph_is_collected,requirement,rp-package-boundaries,A session's concerns live in their own modules behind one face,,high,marker
 tests/unit/persistence/test_commit_ledger.py::test_no_guard_is_taken_after_the_block_ends,requirement,rp-package-boundaries,A session's concerns live in their own modules behind one face,,high,marker
@@ -6424,6 +6550,11 @@ tests/unit/persistence/test_commit_refusals_unit.py::test_an_add_whose_graph_now
 tests/unit/persistence/test_commit_slots.py::test_a_delete_is_refused_while_a_hidden_link_still_refers_to_the_root,requirement,rp-access,Protected slots are hidden from callers without access,,high,marker
 tests/unit/persistence/test_commit_slots.py::test_a_part_keeps_its_whole_though_the_pointer_is_hidden,requirement,rp-access,Protected slots are hidden from callers without access,,high,marker
 tests/unit/persistence/test_commit_triples.py::test_a_change_carries_the_triples_it_writes_unless_it_removes,requirement,rp-access,Protected slots are hidden from callers without access,,high,marker
+tests/unit/persistence/test_commit_unconfirmed.py::test_a_refused_commit_still_conflicts,scenario,rp-aggregate-store,A commit that cannot be confirmed is not reported as a store fault,a refused commit with a fault at one moment,high,marker
+tests/unit/persistence/test_commit_unconfirmed.py::test_an_unconfirmed_batch_counts_what_went_before,scenario,rp-aggregate-store,A commit that cannot be confirmed is not reported as a store fault,the store keeps failing,high,marker
+tests/unit/persistence/test_commit_unconfirmed.py::test_another_error_is_not_read_again,requirement,rp-aggregate-store,A commit that cannot be confirmed is not reported as a store fault,,high,marker
+tests/unit/persistence/test_commit_unconfirmed.py::test_one_failed_read_still_commits,scenario,rp-aggregate-store,A commit that cannot be confirmed is not reported as a store fault,a fault at one moment,high,marker
+tests/unit/persistence/test_commit_unconfirmed.py::test_two_failed_reads_are_named_unconfirmed,scenario,rp-aggregate-store,A commit that cannot be confirmed is not reported as a store fault,the store keeps failing,high,marker
 tests/unit/persistence/test_cursor.py::test_a_cursor_decodes_to_the_one_that_was_encoded,requirement,rp-service-api,A listing pages by cursor,,high,marker
 tests/unit/persistence/test_cursor.py::test_a_cursor_given_back_to_its_own_listing_resumes_after_its_position,requirement,rp-service-api,A listing pages by cursor,,high,marker
 tests/unit/persistence/test_cursor.py::test_a_cursor_of_another_listing_is_refused_naming_it,scenario,rp-service-api,A listing pages by cursor,a cursor from another query,high,marker
@@ -6806,6 +6937,13 @@ tests/unit/persistence/test_mapper_values.py::test_expanded_reaches_owned_parts_
 tests/unit/persistence/test_mapper_values.py::test_nested_values_come_back_in_a_fixed_order_and_duplicates_stay,scenario,rp-aggregate-store,A value maps to and from a graph,a list comes back in one order,high,marker
 tests/unit/persistence/test_mapper_values.py::test_two_equal_literals_in_a_list_come_back_as_one_value,scenario,rp-aggregate-store,An aggregate's slots map to and from its graph,equal values of a list come back as one,high,marker
 tests/unit/persistence/test_mapper_values.py::test_two_values_in_one_graph_are_read_one_root_at_a_time,scenario,rp-aggregate-store,A value maps to and from a graph,two values in one graph,high,marker
+tests/unit/persistence/test_outbox_two_graphs.py::test_a_mark_is_replaced_in_the_home_graph_only,scenario,rp-messages,A record reads the same wherever its statements are kept,a mark relayed twice,high,marker
+tests/unit/persistence/test_outbox_two_graphs.py::test_a_page_of_the_history_counts_whole_records,scenario,rp-messages,A record reads the same wherever its statements are kept,the same activities for a consumer,high,marker; part
+tests/unit/persistence/test_outbox_two_graphs.py::test_activities_gives_each_record_whole,scenario,rp-messages,A record reads the same wherever its statements are kept,the same activities for a consumer,high,marker; part
+tests/unit/persistence/test_outbox_two_graphs.py::test_every_read_gives_the_same_whether_the_records_are_whole_or_divided,scenario,rp-messages,A record reads the same wherever its statements are kept,the same activities for a consumer,high,marker; part
+tests/unit/persistence/test_outbox_two_graphs.py::test_pending_activities_gives_each_record_once_and_whole,scenario,rp-messages,A record reads the same wherever its statements are kept,the same activities for a consumer,high,marker; part
+tests/unit/persistence/test_outbox_two_graphs.py::test_relayed_since_gives_each_record_once_and_whole,scenario,rp-messages,A record reads the same wherever its statements are kept,the same activities for a consumer,high,marker; part
+tests/unit/persistence/test_outbox_two_graphs.py::test_the_time_a_comment_only_record_was_relayed_reads_back,scenario,rp-messages,A record reads the same wherever its statements are kept,the same activities for a consumer,high,marker; part
 tests/unit/persistence/test_outbox_unit.py::test_an_empty_tenant_has_no_pending_activity,requirement,rp-package-boundaries,A session's concerns live in their own modules behind one face,,high,marker
 tests/unit/persistence/test_page_request.py::test_anything_but_paging_is_refused,requirement,rp-service-api,Listings are filtered and paged,,medium,marker
 tests/unit/persistence/test_page_request.py::test_paging_is_taken,requirement,rp-service-api,Listings are filtered and paged,,medium,marker
@@ -6863,6 +7001,7 @@ tests/unit/persistence/test_persistence_mutants_read_session.py::test_a_predicat
 tests/unit/persistence/test_persistence_mutants_read_session.py::test_a_referrer_is_judged_by_the_class_of_the_statements_subject,requirement,rp-catalogue,Reads that find aggregates go through the Catalogue,,medium,marker
 tests/unit/persistence/test_persistence_mutants_read_session.py::test_a_term_no_permissible_value_means_is_read_as_its_text,requirement,rp-catalogue,Reads that find aggregates go through the Catalogue,,medium,marker
 tests/unit/persistence/test_persistence_mutants_read_session.py::test_a_value_outside_an_enum_is_named_in_the_refusal,requirement,rp-catalogue,Reads that find aggregates go through the Catalogue,,medium,marker
+tests/unit/persistence/test_persistence_mutants_read_session.py::test_an_error_is_traceable_only_if_none_it_came_from_can_quote_a_value,requirement,rp-observability,Log records carry a constant message and conventional attributes,,high,marker
 tests/unit/persistence/test_persistence_mutants_read_session.py::test_find_graphs_yields_each_match_but_the_hidden,requirement,rp-catalogue,Reads that find aggregates go through the Catalogue,,medium,marker
 tests/unit/persistence/test_persistence_mutants_read_session.py::test_generated_models_lists_its_classes_by_name,requirement,rp-catalogue,Reads that find aggregates go through the Catalogue,,medium,marker
 tests/unit/persistence/test_persistence_mutants_read_session.py::test_matches_asks_the_condition_of_the_root_alone,requirement,rp-catalogue,Reads that find aggregates go through the Catalogue,,medium,marker
@@ -6947,6 +7086,16 @@ tests/unit/persistence/test_query_within.py::test_the_dataset_restricts_what_a_q
 tests/unit/persistence/test_query_within.py::test_the_fake_raises_as_the_store_does,capability,rp-sparql-surface,,,medium,marker
 tests/unit/persistence/test_query_within.py::test_the_toolkit_store_passes_a_bad_query_through_unwrapped,capability,rp-sparql-surface,,,medium,marker
 tests/unit/persistence/test_query_within.py::test_the_traced_store_counts_the_graphs_and_never_names_them,capability,rp-sparql-surface,,,medium,marker
+tests/unit/persistence/test_record_two_graphs.py::test_a_commit_under_an_id_named_in_another_graph_is_recorded,scenario,rp-messages,A record reads the same wherever its statements are kept,an id taken in the comment activity graph,high,marker
+tests/unit/persistence/test_record_two_graphs.py::test_a_commit_under_an_id_taken_in_the_comment_activity_graph_is_refused,scenario,rp-messages,A record reads the same wherever its statements are kept,an id taken in the comment activity graph,high,marker
+tests/unit/persistence/test_record_two_graphs.py::test_a_refused_move_leaves_its_record_in_neither_graph,scenario,rp-messages,The record of a commit is kept across the provenance graph and the comment activity graph,a refused commit,high,marker
+tests/unit/persistence/test_record_two_graphs.py::test_a_replacement_that_changes_the_class_reads_back_whole,scenario,rp-messages,A record reads the same wherever its statements are kept,the same activities for a consumer,high,marker; part
+tests/unit/persistence/test_record_two_graphs.py::test_an_id_is_looked_for_in_the_two_graphs_of_records,scenario,rp-messages,A record reads the same wherever its statements are kept,an id taken in the comment activity graph,high,marker
+tests/unit/persistence/test_record_two_graphs.py::test_the_record_of_a_comment_is_kept_in_the_comment_activity_graph,scenario,rp-messages,The record of a commit is kept across the provenance graph and the comment activity graph,a comment-only record,high,marker
+tests/unit/persistence/test_record_two_graphs.py::test_the_record_of_a_move_with_a_comment_is_divided,scenario,rp-messages,The record of a commit is kept across the provenance graph and the comment activity graph,a mixed record,high,marker
+tests/unit/persistence/test_record_two_graphs.py::test_the_record_of_a_replacement_is_kept_in_the_provenance_graph,scenario,rp-messages,The record of a commit is kept across the provenance graph and the comment activity graph,a record with no comment,high,marker
+tests/unit/persistence/test_record_two_graphs.py::test_the_record_of_a_reply_that_joins_a_replacement_is_divided,scenario,rp-messages,The record of a commit is kept across the provenance graph and the comment activity graph,a comment command in a transaction that replaces a book,high,marker
+tests/unit/persistence/test_record_two_graphs.py::test_the_record_of_a_reply_that_joins_a_replacement_is_divided,scenario,rp-messages,The record of a commit is kept across the provenance graph and the comment activity graph,a comment command whose transaction stores no comment,high,marker
 tests/unit/persistence/test_schema_structure_databases.py::test_a_root_is_served_by_one_database_only,requirement,rp-tenancy,The application keeps its own aggregates outside any tenant,,high,marker
 tests/unit/persistence/test_schema_structure_databases.py::test_a_subclass_of_an_application_class_is_committed_by_the_application_session_only,scenario,rp-tenancy,The application keeps its own aggregates outside any tenant,a subclass of an application class,high,marker
 tests/unit/persistence/test_schema_structure_databases.py::test_a_subclass_of_an_application_class_is_listed_for_the_application,scenario,rp-tenancy,The application keeps its own aggregates outside any tenant,a subclass of an application class,high,marker
@@ -7246,6 +7395,7 @@ tests/unit/persistence/test_session_scope_unit.py::test_rows_keeps_only_result_r
 tests/unit/persistence/test_session_scope_unit.py::test_the_graph_of_a_foreign_iri_is_refused,requirement,rp-aggregate-store,A session reaches its store through one scope,,high,marker
 tests/unit/persistence/test_session_scope_unit.py::test_the_graph_of_an_iri,requirement,rp-aggregate-store,A session reaches its store through one scope,,high,marker
 tests/unit/persistence/test_session_scope_unit.py::test_the_scope_is_frozen,requirement,rp-aggregate-store,A session reaches its store through one scope,,high,marker
+tests/unit/persistence/test_session_scope_unit.py::test_the_scope_names_the_comment_activity_graph,requirement,rp-aggregate-store,A session reaches its store through one scope,,high,marker
 tests/unit/persistence/test_session_spans.py::test_tc29_a_commit_is_one_span_with_the_tenant_database_and_the_store_update_inside,scenario,rp-observability,Store calls are traced with database conventions,a commit's store call,high,marker
 tests/unit/persistence/test_session_spans.py::test_tc30_a_commit_with_no_roots_opens_no_span,requirement,rp-observability,The toolkit's own work is traced,,high,marker
 tests/unit/persistence/test_session_spans.py::test_tc31_a_commit_that_raises_conflict_marks_its_span_with_the_error_type,scenario,rp-observability,Store calls are traced with database conventions,a failing store call,medium,marker
@@ -7270,7 +7420,6 @@ tests/unit/persistence/test_session_transaction.py::test_a_remove_asks_the_guard
 tests/unit/persistence/test_session_transaction.py::test_a_remove_drops_the_graph_and_entry_of_each_dependent_and_nothing_else,capability,rp-aggregate-store,,,medium,marker
 tests/unit/persistence/test_session_transaction.py::test_a_remove_without_pairs_is_the_request_it_always_was,capability,rp-aggregate-store,,,medium,marker
 tests/unit/persistence/test_session_transaction.py::test_a_removed_root_that_another_writer_removed_meanwhile_is_named_with_a_second_change,requirement,rp-aggregate-store,Several aggregates of one tenant commit atomically,,high,marker
-tests/unit/persistence/test_session_transaction.py::test_a_store_failure_during_the_confirming_ask_propagates_though_the_commit_applied,requirement,rp-aggregate-store,Several aggregates of one tenant commit atomically,,high,marker
 tests/unit/persistence/test_session_transaction.py::test_a_transaction_used_after_its_block_committed_raises_instead_of_dropping_the_change,requirement,rp-aggregate-store,Several aggregates of one tenant commit atomically,,high,marker
 tests/unit/persistence/test_session_transaction.py::test_a_transaction_used_after_its_block_raised_raises_too,requirement,rp-aggregate-store,Several aggregates of one tenant commit atomically,,high,marker
 tests/unit/persistence/test_session_transaction.py::test_many_dependents_go_in_the_one_request_of_the_remove,capability,rp-aggregate-store,,,medium,marker
@@ -7463,6 +7612,16 @@ tests/unit/provenance/test_activity_shape.py::test_tc13_the_framed_graph_compact
 tests/unit/provenance/test_activity_shape.py::test_tc14_the_mapper_reads_the_stored_graph_and_ignores_the_ancestor_type,requirement,rp-messages,Every commit records one activity with its PROV events,,high,marker
 tests/unit/provenance/test_activity_shape.py::test_tc17_a_generation_without_an_entity_class_has_no_such_triple,requirement,rp-messages,Every commit records one activity with its PROV events,,high,marker
 tests/unit/provenance/test_activity_shape.py::test_the_vocabulary_names_the_pd3_terms,requirement,rp-messages,Every commit records one activity with its PROV events,,medium,marker
+tests/unit/provenance/test_record_placement.py::test_a_comment_command_with_a_replaced_book_leaves_no_comment_statement,scenario,rp-messages,The record of a commit is kept across the provenance graph and the comment activity graph,a comment command in a transaction that replaces a book,high,marker
+tests/unit/provenance/test_record_placement.py::test_a_comment_command_with_no_comment_part_goes_apart,scenario,rp-messages,The record of a commit is kept across the provenance graph and the comment activity graph,a comment command whose transaction stores no comment,high,marker
+tests/unit/provenance/test_record_placement.py::test_a_comment_only_record_is_placed_whole_apart,scenario,rp-messages,The record of a commit is kept across the provenance graph and the comment activity graph,a comment-only record,high,marker
+tests/unit/provenance/test_record_placement.py::test_a_mixed_record_keeps_the_activity_and_the_book_parts,scenario,rp-messages,The record of a commit is kept across the provenance graph and the comment activity graph,a mixed record,high,marker
+tests/unit/provenance/test_record_placement.py::test_a_nested_value_goes_only_with_a_comment_only_record,requirement,rp-messages,The record of a commit is kept across the provenance graph and the comment activity graph,,high,marker
+tests/unit/provenance/test_record_placement.py::test_a_record_with_no_comment_part_stays_whole,scenario,rp-messages,The record of a commit is kept across the provenance graph and the comment activity graph,a record with no comment,high,marker
+tests/unit/provenance/test_record_placement.py::test_both_parts_of_an_entity_whose_class_changes_go_apart,scenario,rp-messages,The record of a commit is kept across the provenance graph and the comment activity graph,an entity that becomes or stops being a comment,high,marker
+tests/unit/provenance/test_record_placement.py::test_the_class_in_the_part_decides,scenario,rp-messages,The record of a commit is kept across the provenance graph and the comment activity graph,the class in the part decides,high,marker
+tests/unit/provenance/test_record_placement.py::test_the_two_halves_partition_the_record,requirement,rp-messages,The record of a commit is kept across the provenance graph and the comment activity graph,,high,marker
+tests/unit/provenance/test_record_placement.py::test_what_an_application_adds_to_a_comment_command_goes_apart,scenario,rp-messages,The record of a commit is kept across the provenance graph and the comment activity graph,a comment command in a transaction that replaces a book,high,marker
 tests/unit/provenance/test_service_agent.py::test_tc_3_1_1_completed_names_the_agent_beside_the_principal,requirement,rp-messages,A commit made through a service agent names the agent,,high,marker
 tests/unit/provenance/test_service_agent.py::test_tc_3_1_2_the_agent_acts_on_behalf_of_the_principal_for_this_activity,requirement,rp-messages,A commit made through a service agent names the agent,,high,marker
 tests/unit/provenance/test_service_agent.py::test_tc_3_1_3_completed_without_an_agent_is_as_before,requirement,rp-messages,A commit made through a service agent names the agent,,high,marker
@@ -7902,8 +8061,11 @@ tests/unit/tenancy/test_application_session.py::test_the_tenancy_refuses_an_appl
 tests/unit/tenancy/test_application_session.py::test_the_tenant_session_reads_and_removes_a_stray_application_graph,scenario,rp-tenancy,The application keeps its own aggregates outside any tenant,a class moved to the application after it had data,high,marker
 tests/unit/tenancy/test_application_session.py::test_the_tenant_session_refuses_to_replace_a_stray_application_graph,scenario,rp-tenancy,The application keeps its own aggregates outside any tenant,a class moved to the application after it had data,high,marker
 tests/unit/tenancy/test_application_session.py::test_two_units_of_work_on_one_application_aggregate_conflict,scenario,rp-tenancy,The application keeps its own aggregates outside any tenant,application writes are versioned,high,marker
+tests/unit/tenancy/test_comment_activity_graph_places.py::test_statements_in_the_comment_activity_graph_change_no_listing_referrer_or_orphan,scenario,rp-iri-policy,The comment activity graph is named from the provenance graph,the default policy,high,marker
+tests/unit/tenancy/test_comment_activity_graph_places.py::test_statements_in_the_comment_activity_graph_change_no_listing_referrer_or_orphan,scenario,rp-messages,The record of a commit is kept across the provenance graph and the comment activity graph,the comment activity graph is kept,high,marker
 tests/unit/tenancy/test_grant_report.py::test_a_clean_store_logs_nothing,requirement,rp-access,Start-up reports grants that name undefined roles,,medium,marker
 tests/unit/tenancy/test_grant_report.py::test_a_failed_read_is_logged_at_error_and_never_raised,requirement,rp-access,Start-up reports grants that name undefined roles,,high,marker
+tests/unit/tenancy/test_grant_report.py::test_a_record_that_does_not_decode_is_logged_at_error_without_its_value,requirement,rp-observability,Log records carry a constant message and conventional attributes,,high,marker
 tests/unit/tenancy/test_grant_report.py::test_a_role_the_definitions_lack_is_reported_with_its_tenant_and_pair,scenario,rp-access,Start-up reports grants that name undefined roles,a stale grant,high,marker
 tests/unit/tenancy/test_grant_report.py::test_a_tenant_no_grant_administers_is_reported_and_one_that_is_administered_is_not,scenario,rp-access,Start-up reports grants that name undefined roles,a tenant nobody administers,high,marker
 tests/unit/tenancy/test_guarded_sessions.py::test_a_guarded_listing_is_the_tenants_readers_only,requirement,rp-access,Access is checked below every surface,,high,marker
@@ -7917,6 +8079,10 @@ tests/unit/tenancy/test_guarded_sessions.py::test_tc237_a_rename_through_a_refus
 tests/unit/tenancy/test_guarded_sessions.py::test_tc238_the_assignees_reader_is_checked_by_the_sessions_guard,requirement,rp-access,Access is checked below every surface,,high,marker
 tests/unit/tenancy/test_guarded_sessions.py::test_tc238_the_assignees_reader_reads_the_root_in_one_query,requirement,rp-access,Access is checked below every surface,,high,marker
 tests/unit/tenancy/test_inv_4_restore.py::test_a_moved_dump_is_refused_or_holds_only_the_new_tenants_graphs,requirement,rp-tenancy,A restore refuses a dump it cannot trust,,high,marker
+tests/unit/tenancy/test_inv_4_restore.py::test_a_restore_accepts_the_comment_activity_graph_and_drops_its_relay_marks,scenario,rp-tenancy,"A tenant's dump, restore and move carry its comment activity graph",a dump and a restore,high,marker
+tests/unit/tenancy/test_inv_4_restore.py::test_a_restore_accepts_the_comment_activity_graph_by_its_exact_name_only,requirement,rp-tenancy,"A tenant's dump, restore and move carry its comment activity graph",,high,marker
+tests/unit/tenancy/test_inv_4_restore.py::test_a_restore_refuses_a_graph_with_the_suffix_that_is_not_its_own,scenario,rp-tenancy,"A tenant's dump, restore and move carry its comment activity graph",a comment activity graph of another tenant,high,marker
+tests/unit/tenancy/test_inv_4_restore.py::test_a_restore_refuses_a_graph_with_the_suffix_that_is_not_its_own,scenario,rp-tenancy,"A tenant's dump, restore and move carry its comment activity graph",the suffix under another graph,high,marker
 tests/unit/tenancy/test_inv_4_restore.py::test_a_restore_that_fails_at_any_step_leaves_no_tenant,requirement,rp-tenancy,A restore that fails leaves no tenant,,high,marker
 tests/unit/tenancy/test_iri_policy_guard.py::test_a_changed_activity_template_refuses_start_up_naming_it,scenario,rp-iri-policy,Activities follow the activity template,a changed activity template,high,marker
 tests/unit/tenancy/test_iri_policy_guard.py::test_a_changed_template_names_the_differing_field_and_mints_nothing,scenario,rp-iri-policy,The policy is fixed once a deployment has data,a changed template,high,marker
@@ -7967,13 +8133,15 @@ tests/unit/tenancy/test_iri_policy_redraw_adversarial.py::test_five_clashes_fail
 tests/unit/tenancy/test_iri_policy_redraw_adversarial.py::test_reserved_words_do_not_use_up_the_draws_of_the_clash_budget,requirement,rp-iri-policy,"Ids are random, short when configured, and never reserved",,high,marker
 tests/unit/tenancy/test_iri_policy_redraw_adversarial.py::test_the_last_permitted_draw_may_be_the_free_one,requirement,rp-iri-policy,"Ids are random, short when configured, and never reserved",,high,marker
 tests/unit/tenancy/test_iri_policy_tenancy.py::test_a_callers_access_is_found_at_the_policys_access_iri,requirement,rp-iri-policy,Each kind of IRI follows its configured template,,high,marker
+tests/unit/tenancy/test_iri_policy_tenancy.py::test_a_tenancy_is_built_when_no_id_reads_as_the_suffix_word,requirement,rp-iri-policy,The comment activity graph is named from the provenance graph,,high,marker
+tests/unit/tenancy/test_iri_policy_tenancy.py::test_a_tenancy_refuses_a_root_whose_iri_is_the_comment_activity_graph,requirement,rp-iri-policy,The comment activity graph is named from the provenance graph,,high,marker
 tests/unit/tenancy/test_iri_policy_tenancy.py::test_the_consumers_tenant_is_created_read_listed_and_deleted_by_the_policy,scenario,rp-iri-policy,Each kind of IRI follows its configured template,the consumer's tenant,high,marker
 tests/unit/tenancy/test_iri_policy_tenancy.py::test_the_root_and_the_registry_sit_in_the_graphs_the_policy_names,requirement,rp-iri-policy,Each kind of IRI follows its configured template,,high,marker
 tests/unit/tenancy/test_migrate_dataset.py::test_a_chain_of_two_pending_migrations_applies_both_in_order,requirement,rp-schema-migrations,A dump carries the version of its data and a restore migrates it,,high,marker
 tests/unit/tenancy/test_migrate_dataset.py::test_a_collection_of_collections_is_restated_like_any_other,scenario,rp-reference-collections,Collections state their members with dct:hasPart,stored collections are migrated,high,marker
 tests/unit/tenancy/test_migrate_dataset.py::test_a_collection_with_a_rule_and_no_member_gets_no_has_part_and_keeps_its_rule,scenario,rp-reference-collections,Collections state their members with dct:hasPart,stored collections are migrated,high,marker
 tests/unit/tenancy/test_migrate_dataset.py::test_a_defect_in_our_own_request_text_escapes_and_is_not_blamed_on_the_dump,capability,rp-schema-migrations,,,medium,marker
-tests/unit/tenancy/test_migrate_dataset.py::test_a_dump_already_at_version_three_is_left_as_it_is_even_with_a_had_member,scenario,rp-reference-collections,Collections state their members with dct:hasPart,stored collections are migrated,high,marker
+tests/unit/tenancy/test_migrate_dataset.py::test_a_dump_already_at_the_last_version_is_left_as_it_is_even_with_a_had_member,scenario,rp-reference-collections,Collections state their members with dct:hasPart,stored collections are migrated,high,marker
 tests/unit/tenancy/test_migrate_dataset.py::test_a_dump_at_the_running_versions_is_left_as_it_is,requirement,rp-schema-migrations,A dump carries the version of its data and a restore migrates it,,high,marker
 tests/unit/tenancy/test_migrate_dataset.py::test_a_graph_that_is_not_a_collection_keeps_its_had_member,scenario,rp-reference-collections,Collections state their members with dct:hasPart,stored collections are migrated,high,marker
 tests/unit/tenancy/test_migrate_dataset.py::test_a_long_value_from_the_dump_is_cut_in_the_reason,capability,rp-schema-migrations,,,medium,marker
@@ -8220,6 +8388,7 @@ tests/unit/tenancy/test_tenancy.py::test_create_grants_the_creator_role_on_the_t
 tests/unit/tenancy/test_tenancy.py::test_create_makes_a_database_and_a_bucket_named_after_the_tenant,requirement,rp-tenancy,Each tenant has its own database,,high,marker
 tests/unit/tenancy/test_tenancy.py::test_create_stamps_the_new_database_before_it_writes_the_root,scenario,rp-schema-migrations,Each database records the schema version its data follows,a new tenant,high,marker
 tests/unit/tenancy/test_tenancy.py::test_create_stores_the_root_object_under_the_tenant_iri,capability,rp-tenancy,,,medium,marker
+tests/unit/tenancy/test_tenancy.py::test_delete_drops_the_comment_activity_graph_with_the_database,scenario,rp-tenancy,"A tenant's dump, restore and move carry its comment activity graph",a tenant is deleted,high,marker
 tests/unit/tenancy/test_tenancy.py::test_delete_drops_the_database_and_bucket_the_record_names_and_not_a_derived_name,requirement,rp-tenancy,Each tenant has its own database,,high,marker
 tests/unit/tenancy/test_tenancy.py::test_delete_drops_the_database_the_bucket_and_the_record,scenario,rp-tenancy,Each tenant has its own database,create then delete,high,marker
 tests/unit/tenancy/test_tenancy.py::test_delete_finishes_when_the_database_or_the_bucket_is_already_gone,requirement,rp-tenancy,Each tenant has its own database,,medium,marker
@@ -8321,6 +8490,7 @@ tests/unit/tenancy/test_tenant_dump.py::test_a_budget_the_graphs_overflow_is_ref
 tests/unit/tenancy/test_tenant_dump.py::test_a_dump_and_a_restore_each_log_one_line_without_content,capability,rp-tenancy,,,medium,marker
 tests/unit/tenancy/test_tenant_dump.py::test_a_dump_at_the_running_version_restores_exactly_as_before,requirement,rp-schema-migrations,A dump carries the version of its data and a restore migrates it,,medium,marker
 tests/unit/tenancy/test_tenant_dump.py::test_a_dump_changes_nothing_in_the_tenant,requirement,rp-tenancy,Dumping a tenant needs it active,,high,marker
+tests/unit/tenancy/test_tenant_dump.py::test_a_dump_holds_the_comment_activity_graph,scenario,rp-tenancy,"A tenant's dump, restore and move carry its comment activity graph",a dump and a restore,high,marker
 tests/unit/tenancy/test_tenant_dump.py::test_a_dump_holds_the_manifest_the_graphs_the_blobs_and_the_end_marker_in_that_order,requirement,rp-tenancy,A tenant can be dumped and restored into a new tenant,,high,marker
 tests/unit/tenancy/test_tenant_dump.py::test_a_dump_manifest_names_the_source_the_policy_and_the_schema,requirement,rp-tenancy,A tenant can be dumped and restored into a new tenant,,high,marker
 tests/unit/tenancy/test_tenant_dump.py::test_a_dump_of_a_tenant_with_no_blob_still_ends_with_an_empty_regular_end_member,requirement,rp-tenancy,A tenant can be dumped and restored into a new tenant,,high,marker
@@ -8459,12 +8629,14 @@ tests/unit/tenancy/test_tenant_move.py::test_a_quad_in_the_default_graph_is_refu
 tests/unit/tenancy/test_tenant_move.py::test_a_quad_in_the_provenance_graph_passes_the_check,requirement,rp-tenancy,A restore refuses a dump it cannot trust,,high,marker
 tests/unit/tenancy/test_tenant_move.py::test_a_quad_in_the_stamps_graph_passes_the_check,requirement,rp-tenancy,A restore refuses a dump it cannot trust,,high,marker
 tests/unit/tenancy/test_tenant_move.py::test_a_stamps_graph_quad_holding_the_old_id_is_copied_unchanged,requirement,rp-tenancy,A tenant can be dumped and restored into a new tenant,,high,marker
+tests/unit/tenancy/test_tenant_move.py::test_a_tenant_move_carries_the_comment_activity_graph,scenario,rp-tenancy,"A tenant's dump, restore and move carry its comment activity graph",a tenant move,high,marker
 tests/unit/tenancy/test_tenant_move.py::test_an_aggregate_under_the_users_path_moves_as_graph_subject_and_object,requirement,rp-tenancy,A tenant can be dumped and restored into a new tenant,,high,marker
 tests/unit/tenancy/test_tenant_move.py::test_an_id_glued_to_a_letter_or_digit_is_unchanged,requirement,rp-tenancy,A tenant can be dumped and restored into a new tenant,,high,marker
 tests/unit/tenancy/test_tenant_move.py::test_an_id_next_to_a_dash_or_a_dot_is_rewritten_and_the_policy_accepts_the_result,requirement,rp-tenancy,A tenant can be dumped and restored into a new tenant,,high,marker
 tests/unit/tenancy/test_tenant_move.py::test_an_iri_outside_the_base_holding_the_old_id_is_unchanged,requirement,rp-tenancy,A tenant can be dumped and restored into a new tenant,,high,marker
 tests/unit/tenancy/test_tenant_move.py::test_every_graph_the_policy_mints_for_the_tenant_passes_the_check,requirement,rp-tenancy,A restore refuses a dump it cannot trust,,high,marker
 tests/unit/tenancy/test_tenant_move.py::test_glued_templates_names_the_templates_that_glue_the_tenant_id,requirement,rp-tenancy,A restore refuses a dump it cannot trust,,high,marker
+tests/unit/tenancy/test_tenant_move.py::test_the_comment_suffix_under_an_aggregate_graph_is_refused,requirement,rp-tenancy,A restore refuses a dump it cannot trust,,high,marker
 tests/unit/tenancy/test_tenant_move.py::test_the_six_terms_of_the_worked_example_are_rewritten_or_kept,requirement,rp-tenancy,A tenant can be dumped and restored into a new tenant,,high,marker
 tests/unit/tenancy/test_tenant_move.py::test_under_the_flat_policy_the_aggregate_part_and_loaded_graph_take_the_new_id,scenario,rp-tenancy,A tenant can be dumped and restored into a new tenant,a flat IRI policy,high,marker
 tests/unit/tenancy/test_tenant_stores_adversarial.py::test_a_caller_that_changes_the_stores_it_was_given_does_not_change_the_wiring,requirement,rp-tenancy,A tenant's database may live on another wired store,,medium,marker
@@ -8660,6 +8832,7 @@ tests/unit/testkit/test_changed_tests.py::test_the_selection_data_outcome_decide
 tests/unit/testkit/test_changed_tests.py::test_the_testmon_run_takes_the_lock_of_the_repository_root_after_the_check,requirement,rp-testkit,A project queues and selects its tests with the testkit,,medium,marker
 tests/unit/testkit/test_changed_tests.py::test_the_workers_of_the_plan_are_a_parameter,requirement,rp-testkit,A project queues and selects its tests with the testkit,,medium,marker
 tests/unit/testkit/test_compose_images.py::test_compose_file_images_are_pinned_by_digest,requirement,rp-developer-checks,The checks give the same answer on every run,,high,marker
+tests/unit/testkit/test_compose_images.py::test_postgres_health_check_asks_over_tcp,requirement,rp-developer-checks,The checks give the same answer on every run,,high,marker
 tests/unit/testkit/test_compose_images.py::test_unpinned_services,requirement,rp-developer-checks,The checks give the same answer on every run,,medium,marker
 tests/unit/testkit/test_container_records.py::test_a_command_result_keeps_its_output_and_exit_code,capability,rp-testkit,,,medium,marker
 tests/unit/testkit/test_container_records.py::test_a_secret_field_does_not_appear_in_repr_or_str,capability,rp-testkit,,,medium,marker
@@ -9218,6 +9391,7 @@ tests/unit/tooling/test_ci_workflows.py::test_every_run_step_of_the_nightly_is_a
 tests/unit/tooling/test_ci_workflows.py::test_every_run_step_of_the_pr_gate_is_a_make_target,requirement,rp-developer-checks,"CI runs the static checks and the tests in parallel jobs, without containers",,high,marker
 tests/unit/tooling/test_ci_workflows.py::test_every_sharded_job_restores_the_newest_durations_before_it_splits,scenario,rp-developer-checks,Shards are balanced on durations the nightly keeps fresh,no saved durations,medium,marker
 tests/unit/tooling/test_ci_workflows.py::test_nightly_yaml_shards_the_feature_tests_by_the_makefile_splits,scenario,rp-developer-checks,"CI runs the static checks and the tests in parallel jobs, without containers",the feature tests in shards,high,marker
+tests/unit/tooling/test_ci_workflows.py::test_only_the_nightly_feature_lane_gives_a_test_longer_than_pytest_ini,scenario,rp-developer-checks,A test cannot hang the checks,a feature test on a slow nightly runner,high,marker
 tests/unit/tooling/test_ci_workflows.py::test_the_combine_job_waits_for_the_shards_and_checks_the_floor_once,scenario,rp-developer-checks,"CI runs the static checks and the tests in parallel jobs, without containers",the feature tests in shards,high,marker
 tests/unit/tooling/test_ci_workflows.py::test_the_durations_job_merges_after_every_lane_and_saves,scenario,rp-developer-checks,Shards are balanced on durations the nightly keeps fresh,a failed shard,high,marker
 tests/unit/tooling/test_ci_workflows.py::test_the_nightly_shards_every_lane_and_records_each_one,scenario,rp-developer-checks,Shards are balanced on durations the nightly keeps fresh,the nightly refreshes the durations,high,marker

@@ -38,7 +38,7 @@ from rdf_persistence.core.adapters.generated.rp_core_adapters import LogContext
 from rdf_persistence.core.adapters.telemetry import error_type, log_extra
 from rdf_persistence.core.domain import exceptions as errors
 from rdf_persistence.core.domain.media import PROBLEM_JSON
-from rdf_persistence.persistence.services.decoding import error_text
+from rdf_persistence.persistence.services.decoding import error_text, traceable
 
 WWW_AUTHENTICATE = "WWW-Authenticate"
 BEARER = BEARER_SCHEME.capitalize()
@@ -183,7 +183,7 @@ def refusal_problem(
     reason = "unregistered class" if type(problem) not in refusal_problems else f"status {status!r}"
     log.error(
         "rule refusal answered as internal error",
-        exc_info=error,
+        exc_info=traceable(error),
         extra=log_extra(
             LogContext(
                 step="answer-rule-refusal",
@@ -212,7 +212,7 @@ def problem_of(
     kind = kind_of(error)
     assert kind is not None, "a handler is registered only for mapped errors"
     if kind.status == HTTPStatus.INTERNAL_SERVER_ERROR:
-        # A stored value can be quoted by the error or its cause (D-11): no traceback then.
+        # A stored value can be quoted by the error or one it came from (D-11): no traceback then.
         refusal = next(
             (e for e in (error, error.__cause__) if isinstance(e, ValidationError)), None
         )
@@ -223,7 +223,7 @@ def problem_of(
         )
         log.error(
             "internal error answered",
-            exc_info=error if refusal is None else None,
+            exc_info=traceable(error),
             extra=log_extra(context),
         )
     return structured_problem(base, error, locate) or problem_for(base, kind, str(error))

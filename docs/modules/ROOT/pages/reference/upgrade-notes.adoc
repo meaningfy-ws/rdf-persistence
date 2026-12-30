@@ -1,7 +1,7 @@
 = Upgrade notes
 :description: What each toolkit version asks of you beyond regenerating, newest first.
 :page-quadrant: reference
-:page-checked: 2026-12-29
+:page-checked: 2026-12-30
 
 _What must I do beyond regenerating when I upgrade the toolkit?_
 
@@ -16,6 +16,129 @@ changes. From 0.15.0 on, a version with no note needs nothing beyond regeneratin
 [#unreleased]
 == Unreleased
 
+[#v0-44-0]
+== 0.44.0
+
+*What an activity record says about the toolkit's comments is kept in a graph of its own.* This is the
+comment activity graph, the provenance graph's IRI followed by `/comments`. It covers comments
+(aggregates of the class `oa:Annotation`), whoever writes them: what a record says about such a
+comment, the comment of a move, and what the comment command says of itself
+(xref:howto/gated-sparql.adoc#dataset[What a query reaches]).
+
+*Check your saved SPARQL queries.* The comment activity graph is not in the dataset of gated SPARQL. A
+query that asks for the activities on these comments, or for the comment of a move, gets no row and no
+error.
+
+*What breaks:*
+
+* *Stored data.* The layout version is 4. A commit writes its record across the two graphs, and the
+  outbox reads and marks across both.
+* *Dumps.* A dump made after the upgrade has the stamp 4, and an earlier service refuses it. It holds
+  one more graph if the tenant has a comment activity graph.
+* *A custom IRI policy.* If the comment activity graph's IRI meets another graph under your policy,
+  or your provenance graph's IRI ends with `/comments`, the service refuses to start and names what
+  meets.
+* *Migration files.* The format changes by addition only: a step has one optional field,
+  `insert_into_sibling` (xref:reference/migration-files.adoc#sibling[Insert into a sibling graph]).
+  In Python, `migration_request`, `migrate_database` and `migrate_dataset` take an optional
+  `registry`, the IRI of the database's registry graph. Existing calls work; an application that
+  calls them itself for the database of a tenant or of the application should pass it
+  (`Tenancy.registry_of` gives it).
+
+*Before you upgrade, count the parts that have no class.* The migration finds a comment by the
+class stored on its part of a record. Run this on each tenant database, and on the application
+database if you have one, with that database's provenance graph IRI in place of
+`{PROVENANCE_GRAPH}`. By default that is the tenant's IRI followed by `/provenance`; a policy of your
+own may say otherwise (xref:howto/iri-policy.adoc[Configure the IRI policy]). The application's provenance
+graph follows the same template, with the application's IRI in place of a tenant's. A tenant's database
+is named `{prefix}-t-{tenant id}`, the id without hyphens (xref:howto/tenants.adoc[Create tenants]).
+
+A wrong IRI gives no error, and the count is then 0. So first list the graphs of the database that hold
+activity records. Before the upgrade, count in the provenance graph. If you count again after it, count
+in the comment activity graph too, if the list has it. The first update of the way back always takes the
+IRI of the provenance graph. The list:
+
+[source,sparql]
+----
+PREFIX rp: <https://meaningfy.ws/ns/rdf-persistence#>
+SELECT DISTINCT ?graph WHERE { GRAPH ?graph { ?activity rp:generation|rp:invalidation ?part } }
+----
+
+Then count:
+
+[source,sparql]
+----
+PREFIX rp: <https://meaningfy.ws/ns/rdf-persistence#>
+SELECT (COUNT(?part) AS ?n) WHERE { GRAPH <{PROVENANCE_GRAPH}> {
+  ?activity rp:generation|rp:invalidation ?part .
+  FILTER NOT EXISTS { ?part rp:entityClass ?class } } }
+----
+
+If the count is above zero, tell the toolkit's maintainers, and do not upgrade until they have
+answered. The count does not say which parts are about a comment.
+
+*How to upgrade.* Dump every tenant while the service still runs. Then stop every old instance
+before you start a new one, and do not upgrade by a rolling deployment, because an instance of the
+earlier version must not write once a database is at 4. Copy every triple store the service
+wires and your object store together, each with its own tool, install the version and start it: the migration runs at start-up, as for every schema version, and a tenant that is not
+migrated is not served (xref:howto/migrate.adoc#deploy[Deploying a migration],
+xref:howto/migrate.adoc#behind[A tenant set aside]). The service migrates the tenants one by one and answers no request until all are done; a tenant that
+fails is set aside. Give your start-up probe enough time. How long it takes
+was not measured, and a large provenance graph runs long in one request: try it on a copy and plan
+the time. The copy must reach no live store, neither a triple store nor the object store: at start-up a
+service migrates every tenant its triple stores hold, and deletes each tenant database and bucket that
+its own records do not name. If the request outlasts the store
+timeout, a tenant is set aside, and for the application database the service does not start. The store
+may still finish the request (xref:howto/migrate.adoc#startup[What it costs]), so wait until it has
+finished or stopped it before you start a way back. A restore of a dump at version 3 runs the same steps in memory, which costs more: 1,600
+records with no comment took about 3 seconds, 1,200 records of comments about 14, and one commit of
+200 comments about 19, as the time for comments grows faster than their number. So upgrade a large
+tenant in the store rather than restore its old dump. Every migrated graph has a new version token, so clients read again before they save
+(xref:howto/migrate.adoc#startup[What happens at start-up]). In a record that the migration moves, a
+value nested more than one level deep stays in the provenance graph.
+
+*How to go back.* There are two ways.
+
+. Install the earlier version on an empty triple store, with an empty object store of its own, and
+  restore into it the dumps you took before the upgrade. Never give it the live object store: once a
+  tenant is restored, the next start deletes the live buckets. Writes made after the dump are lost. A dump holds one tenant, and a restore creates a new tenant,
+  with a new id and new IRIs (xref:howto/migrate.adoc#deploy[Deploying a migration]). You do not get
+  back the grants and prohibitions on each tenant, as only `creator` is granted, nor a tenant's state,
+  as every restored tenant is active, nor the data in the application database. The copy of every
+  triple store and of the object store, taken before the upgrade, or way 2, keeps them. Put all the
+  copies back together: an old triple store beside the live object store deletes the bucket of every tenant created
+  since, at the next start.
+. Stop the service, not the triple store, run the two updates below, then start the earlier version. Leave
+  the object store as it is. This way works only if your own schema has the same `version` in both
+  releases (xref:howto/migrate.adoc#behind[A tenant set aside]). Nothing is lost, as
+  the two graphs together hold each record once. The version tokens that the migration replaced stay
+  replaced.
+
+The first update puts the comment activity graph back into the provenance graph. Run it on each
+tenant database, and on the application database if you have one, with the same IRI as in the count.
+With a wrong IRI it moves nothing and gives no error. So list the graphs that hold activity records
+again, with the query above, in each of these databases. Run the second update only when none of them
+shows a graph whose IRI ends with `/comments`:
+
+[source,sparql]
+----
+include::example$merge-comment-activities.ru[]
+----
+
+The second sets the toolkit's stamp back to 3. Run it on every database the toolkit stamps: the
+system database, the application database and each tenant database:
+
+[source,sparql]
+----
+include::example$stamp-toolkit-3.ru[]
+----
+
+*Two IRI policies are refused at start-up although no IRI meets in practice.* Both can read the
+comment activity graph's IRI as an IRI your data could have, because the word `comments` has eight
+characters, as a random id of length 8 does. The first has a loaded graph template such as `{root}/{id}` and random ids of length 8. The second
+has an aggregate template `{tenant}/{type}/{id}`, random ids of length 8, and a provenance template
+ending in the type of a root that has no path. Change the id length, or the template.
+
 *With GraphQL on, three field names of an aggregate are reserved:* `allowed_actions`, `held_roles`
 and `content_url`. A slot of a served aggregate class whose GraphQL name is one of them now stops the
 start-up, and the message names the slot. State another name for its field with the annotation
@@ -25,7 +148,8 @@ change.
 *With GraphQL on, more names of the schema are reserved:* the root fields `rpTransitions`,
 `rpAssignments`, `rpHistory`, `rpReferrers`, `rpCollections`, `rpMembers`, `rpComments`,
 `rpAssignable`, `rpLookup` and `rpSearch`, the mutations `rpComment`, `rpAssign`, `rpTake` and `rpDrop`, and the `Rp…` types
-they take and answer. A service with `graphql.allow_writes` on offers these mutations after the
+they take and answer. A clash stops the start-up; give the class another name with
+`rp_graphql_name`. A service with `graphql.allow_writes` on offers these mutations after the
 upgrade, wherever the HTTP API has the route. xref:howto/graphql.adoc#names[The names of the schema] lists them all.
 
 *With GraphQL on, the service has one more public address:* `GET /graphql-context.jsonld`, which needs no
@@ -40,6 +164,51 @@ over GraphQL that the HTTP API does not let it move, that `move<T>` is gone from
 A query that names one of the four is refused: take them out of your queries. They never had a value.
 `rpHistory` answers who changed an aggregate and when. A slot of your own model with such a name keeps
 its field, the fields of a comment stay, and `orderBy` still takes `created` and `modified`.
+
+*A comment class of your own that is served at a path is refused.* `rp-generate` and
+`rp-generate --check` end with an error (rule E9) for a class below the toolkit's `Comment`, at any
+depth or through a mixin, that has an `rp_path` or is below a class that has one. A class of the
+application database is not affected. Declare the class with `rp_extends: Comment`, `is_a: Comment`
+and `class_uri: oa:Annotation`, without an `rp_path`, and read and post it through the comment routes
+(xref:howto/extend-a-toolkit-class.adoc[Add your own slots to the toolkit's comment]). Only one class
+of a model may extend `Comment`, so if you have several comment classes, or an extension already, put
+the slots of all of them in that one extension, as optional slots. The toolkit
+does not migrate comments already stored with the old class IRI.
+
+*A served class, `Comment` or its extension that holds a comment in its body is refused.*
+`rp-generate` and `rp-generate --check` end with an error (rule E10) when a class the tenant's routes
+serve, or `Comment` or its extension, has an owned slot whose value is the toolkit's `Comment` or a
+class below it, itself or in a part at any depth. A class of yours below `Anchor` or `Selector` is
+such a part of `Comment`. A slot that only refers to a comment, and a class of the application
+database, are not affected. Make the slot a reference (not `owned`), or drop it and post and read the
+comment through the comment routes (xref:howto/discussion.adoc[Comment on a resource without editing it]). The toolkit
+does not migrate comments already stored inside another document or comment.
+
+*GraphQL refuses an update or a create whose document is larger than the HTTP API takes.* If your
+application has documents over `max_body_bytes` (1 MiB by default), an `update<T>` that leaves such a
+document over the limit is now refused with 413 and stores nothing, however small the change. Raise
+`max_body_bytes` in the service's settings, or make the document smaller in one update, which is
+accepted (xref:howto/graphql.adoc#document-size[The size of a document]).
+
+*A stored change can be reported as unconfirmed.* `CommitUnconfirmed` is a `StoreUnavailable`: the
+change may be stored. If your code sends a change again after a `StoreUnavailable`, read first
+(xref:howto/store-and-read.adoc[Store and read]).
+
+*A SPARQL file has a new media type.* On a file class with `rp_media_type_from_extension: true`, `.rq`
+and `.sparql` are `application/sparql-query` and `.ru` is `application/sparql-update`. Change a file
+validator of yours that expects `application/octet-stream`. A file already stored keeps its type until
+its bytes are replaced (xref:howto/serve-collaboration-routes.adoc[Serve the collaboration routes]).
+
+*The event stream sends the removal of a comment to nobody.* If a client of yours waits for that event,
+replace the comment's text instead of removing the comment
+(xref:howto/discussion.adoc[Comment on a resource without editing it]).
+
+*In TypeScript, `offsetPages` passed around as a value may need an arrow function:*
+`(call) => offsetPages(call)`. A call of it does not change.
+
+*Some error records in the log have no traceback.* Where the error, or one it came from, is of a type
+whose text can quote a stored value, the record has `error.type` and no traceback. Change an alert that
+reads the traceback (xref:howto/observability.adoc#never[What never reaches telemetry]).
 
 [#v0-43-0]
 == 0.43.0

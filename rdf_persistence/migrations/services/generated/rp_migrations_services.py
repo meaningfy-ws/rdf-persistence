@@ -66,7 +66,21 @@ class MigrationStep(ConfiguredBaseModel):
     where_pattern: _Optional[str] = _Field(default=None, title="Where pattern", description="The group graph pattern, as text, that selects what a migration step changes.")
     delete_pattern: _Optional[str] = _Field(default=None, title="Delete pattern", description="The group graph pattern, as text, of the triples a migration step removes.")
     insert_pattern: _Optional[str] = _Field(default=None, title="Insert pattern", description="The group graph pattern, as text, of the triples a migration step adds.")
+    insert_into_sibling: _Optional[str] = _Field(default=None, title="Insert into sibling", description="A suffix such as `/comments`: the step inserts into the graph whose IRI is the matched graph\u0027s IRI followed by it, and matches only graphs that the registry does not list and whose IRI does not end in it. Without it the step inserts into the graph it matched.")
     unresolved: _Optional[str] = _Field(default=None, title="Unresolved", description="Text saying what a draft step still needs from the developer; a step that has it does not load.")
+
+    @field_validator("insert_into_sibling")
+    def pattern_insert_into_sibling(cls, v):
+        pattern=re.compile("^/[a-z][a-z0-9-]*$")
+        if isinstance(v, list):
+            for element in v:
+                if isinstance(element, str) and not pattern.fullmatch(element):
+                    err_msg = "Invalid insert_into_sibling format: " + str(element)
+                    raise ValueError(err_msg)
+        elif isinstance(v, str) and not pattern.fullmatch(v):
+            err_msg = "Invalid insert_into_sibling format: " + str(v)
+            raise ValueError(err_msg)
+        return v
 
 
 class RoleRename(ConfiguredBaseModel):

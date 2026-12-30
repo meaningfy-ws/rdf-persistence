@@ -230,7 +230,8 @@ async def restore(
         manifest, parsed = head.manifest, head.parsed
         assert manifest is not None, "the head step sets the manifest"
         assert parsed is not None, "the head step sets the graphs"
-        await anyio.to_thread.run_sync(_migrated, parsed, chains, tenancy.stamps_graph)
+        registry = iris.registry(manifest.source_tenant)  # the quads still have the source's names
+        await anyio.to_thread.run_sync(_migrated, parsed, chains, tenancy.stamps_graph, registry)
         async with aclosing(blobs_async(head, budget)) as blobs:
             summary = await tenancy.restore(
                 parsed, manifest.source_tenant_id, blobs, creator, store=store
@@ -274,9 +275,11 @@ def _head(
     check_stamp_agrees(manifest, parsed, view, stamps_graph)
 
 
-def _migrated(parsed: Dataset, chains: Sequence[SchemaChain], stamps_graph: URIRef) -> None:
+def _migrated(
+    parsed: Dataset, chains: Sequence[SchemaChain], stamps_graph: URIRef, registry: URIRef
+) -> None:
     """Migrate the graphs to the last versions, then drop the relay plumbing; runs in a worker thread."""
-    migrate_dataset(parsed, chains, stamps_graph)
+    migrate_dataset(parsed, chains, stamps_graph, registry=registry)
     # a restore never re-publishes the source's activities (PD-14); after the migration, as before
     for plumbing in v.RELAY_PLUMBING:
         for s, p, o, _graph in list(parsed.quads((None, plumbing, None, None))):

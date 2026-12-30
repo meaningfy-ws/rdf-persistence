@@ -35,7 +35,7 @@ jobs:
   unit-shard:
     name: Unit tests ${{ matrix.group }}/8
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 60
     strategy:
       fail-fast: false
       matrix:
@@ -77,7 +77,7 @@ jobs:
   feature-shard:
     name: Feature tests ${{ matrix.group }}/3
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 60
     strategy:
       fail-fast: false
       matrix:

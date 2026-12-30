@@ -12,7 +12,6 @@ from collections.abc import AsyncIterator, Callable
 from contextlib import AbstractAsyncContextManager
 
 from linkml_runtime.utils.schemaview import SchemaView
-from pydantic import ValidationError
 from rdflib import Graph
 
 from rdf_persistence.access.domain.generated.rp_tenancy import TenantState
@@ -23,7 +22,7 @@ from rdf_persistence.events.adapters.generated.rp_events_adapters import EventEn
 from rdf_persistence.events.adapters.generated.settings.rp_events_settings import EventSettings
 from rdf_persistence.events.services.event_hub import Offer
 from rdf_persistence.events.services.events import EventBus
-from rdf_persistence.persistence.services.decoding import error_text
+from rdf_persistence.persistence.services.decoding import error_text, traceable
 from rdf_persistence.persistence.services.mapper import GeneratedModels, Mapper
 from rdf_persistence.persistence.services.session import Session
 from rdf_persistence.provenance.domain.generated.rp_provenance import Activity
@@ -119,9 +118,13 @@ class Relay:
             self._wake.clear()
             try:
                 await self.run_once()
-            except Exception:
-                log.exception(
-                    "a relay round failed", extra=log_extra(LogContext(step="relay-round-failed"))
+            except Exception as error:
+                log.error(
+                    "a relay round failed",
+                    exc_info=traceable(error),
+                    extra=log_extra(
+                        LogContext(step="relay-round-failed", error_type=error_type(error))
+                    ),
                 )
 
     async def run_once(self) -> None:
@@ -171,20 +174,25 @@ class Relay:
                 "the database of a tenant is gone; skipped this round",
                 extra=log_extra(LogContext(step="relay-database-gone", tenant_id=tenant)),
             )
-        except Exception:
-            log.exception(
+        except Exception as error:
+            log.error(
                 "the relay failed on the database of a tenant; skipped this round",
-                extra=log_extra(LogContext(step="relay-database-failed", tenant_id=tenant)),
+                exc_info=traceable(error),
+                extra=log_extra(
+                    LogContext(
+                        step="relay-database-failed",
+                        tenant_id=tenant,
+                        error_type=error_type(error),
+                    )
+                ),
             )
 
     async def _drain(self, session: Session, tenant: str, offers: bool) -> None:
         for iri, activity in chain_order(self._decoded(await session.outbox.pending_activities())):
             if isinstance(activity, Exception):
-                # a validation error's traceback would print the record's values
-                trace = None if isinstance(activity, ValidationError) else activity
                 log.error(
                     "a pending activity cannot be decoded; marked failed",
-                    exc_info=trace,
+                    exc_info=traceable(activity),
                     extra=log_extra(
                         LogContext(
                             step="relay-undecodable",
@@ -228,13 +236,16 @@ class Relay:
                 self._publish_timeout
             ):  # a hung broker must not freeze the relay (D-18)
                 await self._bus.publish(envelope, activity)
-        except Exception:  # noqa: BLE001 -- the relay must outlive a failed publish: logged, retried next round
+        except Exception as error:  # noqa: BLE001 -- the relay must outlive a failed publish: logged, retried next round
             log.warning(
                 "publishing an activity failed; retried next round",
-                exc_info=True,
+                exc_info=traceable(error),
                 extra=log_extra(
                     LogContext(
-                        step="relay-publish-failed", activity_id=activity.id, tenant_id=tenant
+                        step="relay-publish-failed",
+                        activity_id=activity.id,
+                        tenant_id=tenant,
+                        error_type=error_type(error),
                     )
                 ),
             )

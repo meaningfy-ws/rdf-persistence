@@ -12,14 +12,20 @@ pytestmark = pytest.mark.spec(
 )
 
 MAX_TIMEOUT = 600
-# The one test that carries a timeout mark without being `slow` (D-12): the race's own watchdog,
-# RACE_TIMEOUT, must report a stuck thread before pytest stops it.
+# The tests that carry a timeout mark without being `slow` (D-12), each with its reason.
 NOT_SLOW_EXCEPTIONS = frozenset(
     {
+        # the race's own watchdog, RACE_TIMEOUT, must report a stuck thread before pytest stops it
         (
             "unit/api/test_documents_threads.py",
             "test_threads_framing_at_once_do_not_break_pyld_s_caches",
-        )
+        ),
+        # it traces every allocation, so it runs far slower on a slow runner; `slow` would take it
+        # out of the nightly
+        (
+            "unit/testkit/test_memory.py",
+            "test_a_dropped_kit_keeps_no_memory_once_fastapi_caches_are_cleared",
+        ),
     }
 )
 
