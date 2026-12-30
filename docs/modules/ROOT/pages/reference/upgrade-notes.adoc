@@ -20,15 +20,17 @@ changes. From 0.15.0 on, a version with no note needs nothing beyond regeneratin
 == 0.44.0
 
 *What an activity record says about the toolkit's comments is kept in a graph of its own.* This is the
-comment activity graph, the provenance graph's IRI followed by `/comments`. It covers the toolkit's own
-comments, written by its comment commands: what a record says about such a comment, the comment of a
-move, and what the comment command says of itself
+comment activity graph, the provenance graph's IRI followed by `/comments`. It covers comments
+(aggregates of the class `oa:Annotation`), whoever writes them: what a record says about such a
+comment, the comment of a move, and what the comment command says of itself
 (xref:howto/gated-sparql.adoc#dataset[What a query reaches]).
 
 *What breaks:*
 
 * *Stored data.* The layout version is 4. A commit writes its record across the two graphs, and the
   outbox reads and marks across both.
+* *SPARQL queries.* Gated SPARQL no longer finds the activities on these comments (who commented, when
+  or on what), nor the comment of a move. A query that asks for them gets no row and no error.
 * *Dumps.* A dump made after the upgrade has the stamp 4, and an earlier service refuses it. It holds
   one more graph if the tenant has a comment activity graph.
 * *A custom IRI policy.* If the comment activity graph's IRI meets another graph under your policy,
@@ -78,7 +80,8 @@ before you start a new one, and do not upgrade by a rolling deployment, because 
 earlier version must not write once a database is at 4. Copy every triple store the service
 wires and your object store together, each with its own tool, install the version and start it: the migration runs at start-up, as for every schema version, and a tenant that is not
 migrated is not served (xref:howto/migrate.adoc#deploy[Deploying a migration],
-xref:howto/migrate.adoc#behind[A tenant set aside]). It takes the tenants one by one, and each is served only when it is done. How long it takes
+xref:howto/migrate.adoc#behind[A tenant set aside]). It migrates the tenants one by one and answers no request until all are done; a tenant that
+fails is set aside. Give your start-up probe enough time. How long it takes
 was not measured, and a large provenance graph runs long in one request: try it on a copy and plan
 the time. The copy must reach no live store, neither a triple store nor the object store: at start-up a
 service migrates every tenant its triple stores hold, and deletes each tenant database and bucket that
@@ -143,7 +146,8 @@ change.
 *With GraphQL on, more names of the schema are reserved:* the root fields `rpTransitions`,
 `rpAssignments`, `rpHistory`, `rpReferrers`, `rpCollections`, `rpMembers`, `rpComments`,
 `rpAssignable`, `rpLookup` and `rpSearch`, the mutations `rpComment`, `rpAssign`, `rpTake` and `rpDrop`, and the `Rp…` types
-they take and answer. A service with `graphql.allow_writes` on offers these mutations after the
+they take and answer. A clash stops the start-up; give the class another name with
+`rp_graphql_name`. A service with `graphql.allow_writes` on offers these mutations after the
 upgrade, wherever the HTTP API has the route. xref:howto/graphql.adoc#names[The names of the schema] lists them all.
 
 *With GraphQL on, the service has one more public address:* `GET /graphql-context.jsonld`, which needs no

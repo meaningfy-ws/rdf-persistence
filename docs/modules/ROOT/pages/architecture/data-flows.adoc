@@ -645,8 +645,8 @@ sequenceDiagram
   (the marker's time), its end, the principal, and one generation (new version token) or
   invalidation (old token) for each aggregate, each naming the aggregate's IRI and class and
   nothing of its content. It is marked like the others, so a refused commit records nothing. The
-  record is kept in `T/provenance` and, for what it says about the toolkit's own comments, written by
-  its comment commands, in the comment activity graph, `T/provenance/comments`; a record of such
+  record is kept in `T/provenance` and, for what it says about comments (aggregates of the class
+  `oa:Annotation`), whoever writes them, in the comment activity graph, `T/provenance/comments`; a record of such
   comments only is kept whole in the latter. The one `INSERT`
   writes both (xref:howto/gated-sparql.adoc#dataset[What a query reaches]). The
   application database has a provenance graph of its own, and a session opened with

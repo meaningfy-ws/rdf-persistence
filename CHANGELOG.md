@@ -58,8 +58,9 @@ What each version asks of you beyond regenerating is in the upgrade notes,
   (`comment-activity-graph`). The layout version is 4, and the service migrates each database at its
   first start. Stop every old instance before you start a new one, and do not upgrade by a rolling
   deployment: an earlier version must not write to a migrated database. An earlier version refuses a
-  dump made at 4. A custom IRI policy under which the new graph's IRI can meet another graph is refused
-  at start-up. Before you upgrade, count the parts that have no class, dump every tenant and copy the
+  dump made at 4. Gated SPARQL no longer finds the activities on these comments (who commented, when or
+  on what), nor the comment of a move: a query that asks for them gets no row and no error. A custom
+  IRI policy under which the new graph's IRI can meet another graph is refused at start-up. Before you upgrade, count the parts that have no class, dump every tenant and copy the
   triple store and the object store together. The upgrade notes have the count, the order of the steps
   and the two ways back.
 - **A SPARQL file takes its registered media type from its extension** (#1277). On a file class with
@@ -68,10 +69,11 @@ What each version asks of you beyond regenerating is in the upgrade notes,
   `application/octet-stream`. A file already stored keeps its type until its bytes are replaced. A
   file validator of yours that compares the media type now sees the new one. See
   `howto/serve-collaboration-routes.adoc`.
-- **BREAKING: with GraphQL on, `allowed_actions`, `held_roles` and `content_url` are reserved**
-  (`graphql-rest-coverage`). A slot of a served aggregate class whose GraphQL name is one of them stops
-  the start-up. State another name for its field with the annotation `rp_graphql_name`. See the upgrade
-  notes.
+- **BREAKING: with GraphQL on, `allowed_actions`, `held_roles` and `content_url` are reserved, and the
+  new `rp…` fields and `Rp…` types** (`graphql-rest-coverage`). A slot of a served aggregate class whose
+  GraphQL name is one of the first three stops the start-up, and so does a class whose GraphQL names
+  meet one of the others. State another name with the annotation `rp_graphql_name`, on the slot or on
+  the class. See the upgrade notes.
 - **BREAKING: GraphQL offers `move<T>` only where the HTTP API offers the move**
   (`graphql-rest-coverage`). A class whose move the HTTP API does not offer loses its `move<T>`; see
   the upgrade notes.
