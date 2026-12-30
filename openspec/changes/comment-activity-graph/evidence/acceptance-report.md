@@ -50,8 +50,8 @@ Full text in the [decisions log](decisions-log.md). The recommendation is to kee
   makes such values.
 - **Form and process (the other entries from D-11 on).** No consequence for users.
 
-Your answer of 30 December on the architecture overview is carried out here: the two new modules are in its
-list (D-60).
+Your answer of 30 December on the architecture overview (D-60) is not carried out here: a development change
+may not edit the architecture source, so the two lines need a change of their own (D-63).
 
 ## 5. Demo and assessment
 
@@ -83,8 +83,7 @@ activities. It then restored a dump made with the version before the upgrade. Th
   ([#1211](https://github.com/meaningfy-ws/rdf-persistence/pull/1211)). It is older than this change.
 - In the store itself, a query over a set of graphs without the comment graph gives nothing from it.
 
-So no answer on Oxigraph held a comment, but nobody can yet see there the activities on books without those
-on comments. Recommendation: accept, and repeat this one demo step when the Oxigraph work goes on.
+So this part of criterion 2 is not shown on Oxigraph. Recommendation: accept, and repeat this one demo step when the Oxigraph work goes on.
 
 **The gate.** `make check-all` passed for the last stage at `7ad0c26ac`, and the container tests at
 `acb4715`; no library code changed after that. The full gate runs once more before this report is merged.
@@ -104,8 +103,8 @@ store was not measured; the upgrade notes say to try it on a copy.
 - The demo step on Oxigraph, as above.
 - [#1389](https://github.com/meaningfy-ws/rdf-persistence/issues/1389) holds the minor findings of the
   reviews.
-- The architecture overview was not checked as a whole when the two modules were added, so its "checked"
-  date did not move. The documentation step does that check.
+- The architecture overview does not name the two new modules yet. A change of its own adds them, checks the
+  whole page and moves its "checked" date (D-63).
 - Nothing is released. A release needs your separate yes.
 
 ## 8. Your answer
