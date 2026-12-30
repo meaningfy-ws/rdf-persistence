@@ -32,7 +32,7 @@ under `/home/lps/.cache/agent-tmp`; a full gate starts only with at least 8 GB o
 
 ## 1. A commit reads its confirmation twice and names what it cannot read
 
-- [ ] 1.1 Name the outcome: the error class, its export and its row · D-2 · DEC-2 · small 6
+- [x] 1.1 Name the outcome: the error class, its export and its row · D-2 · DEC-2 · small 6
   Files: `rdf_persistence/core/domain/exceptions.py`, `rdf_persistence/__init__.py`,
   `tests/unit/api/test_problems.py`, `tests/unit/package/test_public_surface.py`; generated:
   the manifests (`make generate`), `tests/fixtures/public-surface.json` (`make refresh-surface`),
@@ -56,7 +56,7 @@ under `/home/lps/.cache/agent-tmp`; a full gate starts only with at least 8 GB o
   `from rdf_persistence import CommitUnconfirmed` works.
   Impact: a new symbol, no caller. `StoreUnavailable` is not edited.
 
-- [ ] 1.2 Read the confirmation twice in `send` · D-1 · D-3 · D-4 · DEC-1 · DEC-3 · DEC-4 · INV-1 · INV-2 · small 25 · after 1.1
+- [x] 1.2 Read the confirmation twice in `send` · D-1 · D-3 · D-4 · DEC-1 · DEC-3 · DEC-4 · INV-1 · INV-2 · small 25 · after 1.1
   Files: `P/commit_request.py`, `tests/unit/persistence/test_commit_unconfirmed.py` (new),
   `tests/unit/persistence/test_session_transaction.py` (one test removed)
   Steps:
@@ -119,7 +119,7 @@ under `/home/lps/.cache/agent-tmp`; a full gate starts only with at least 8 GB o
   by text at `develop` 8d6b51b0a: the same one caller of each, at the same line, and
   `P/commit_request.py` is unchanged.
 
-- [ ] 1.3 Prove both answers over the HTTP API · D-2 · DEC-2 · small 0 · after 1.2
+- [x] 1.3 Prove both answers over the HTTP API · D-2 · DEC-2 · small 0 · after 1.2
   Files: `tests/feature/confirm_stored_write.feature` (new),
   `tests/feature/test_confirm_stored_write.py` (new); generated: `tests/audit/scenario-map.csv`
   (`make scenario-map`)
@@ -145,7 +145,7 @@ under `/home/lps/.cache/agent-tmp`; a full gate starts only with at least 8 GB o
   version and the new label for the first scenario; 503 `unavailable`, then the new label at a new
   version, then the activity relayed, for the second.
 
-- [ ] 1.4 Say it on the page and in the changelog · D-5 · small 0 · after 1.2
+- [x] 1.4 Say it on the page and in the changelog · D-5 · small 0 · after 1.2
   Files: `D/howto/store-and-read.adoc`, `D/architecture/commits.adoc`,
   `D/architecture/data-flows.adoc`, `CHANGELOG.md`
   Steps: add the paragraph, the two clauses and the entry of D-5; check each edited page against
@@ -155,7 +155,7 @@ under `/home/lps/.cache/agent-tmp`; a full gate starts only with at least 8 GB o
   Keep: the code example of the page as it is; no new page, so no row in `docs/pages-owed.toml`.
   Done when: `make check-docs` passes and the page names `CommitUnconfirmed` once in that section.
 
-- [ ] 1.5 Close the stage (lead) · D-1 to D-5 · DEC-1 to DEC-4 · INV-1 · INV-2 · after 1.1 to 1.4
+- [x] 1.5 Close the stage (lead) · D-1 to D-5 · DEC-1 to DEC-4 · INV-1 · INV-2 · after 1.1 to 1.4
   Reuses: the gates of `AGENTS.md`, "Working here"; nothing new is built in this task.
   Steps:
   1. Run `make lint check-quality` once, in the background.
