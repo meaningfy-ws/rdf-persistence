@@ -93,6 +93,7 @@ graph TB
         TR["Transitions"]
         RC["Reference<br/>collections"]
         DIS["Discussion"]
+        AS["Assignments"]
         WF["Workflows"]
     end
     WG["Write guards"]
@@ -107,11 +108,14 @@ graph TB
     KIT --> WG
     KIT --> RR
     KIT --> EB
+    KIT --> FP
     COL --> TR
     COL --> RC
     COL --> DIS
+    COL --> AS
     TR --> DIS
     TR --> WF
+    AS --> WF
     WG --> RC
     WG --> WF
     WG --> SES
@@ -124,6 +128,7 @@ graph TB
     TEN --> UOW
     TEN --> SES
     TEN --> FP
+    TEN --> SP
     UOW --> SES
     UOW --> MAP
     SES --> LOAD
@@ -132,7 +137,7 @@ graph TB
 
 Ports (rounded) are interfaces owned by the toolkit (`Store`, `FileStore`, `Identity`,
 `TokenVerifier`, `EventBus`); each names the adapter the toolkit ships, chosen by the consumer's
-composition root (the event bus is optional). The service
+composition root (the identity provider and the event bus are optional). The service
 kit reaches the store through the session and tenancy, and the access check reads the system
 database directly (one `CONSTRUCT` per request). Graph loading is `Session.load_graph`. The
 consumer calls only the public API (<<public-api>>): `install_service` and the `ServiceKit` it
@@ -204,8 +209,8 @@ xref:ROOT:architecture/access-control.adoc[Access control and identity].
 
 *History, or lineage,* is data. Every commit writes one PROV activity into the tenant's provenance
 graph in the same request: who, when, and which version of each aggregate it generated or
-invalidated. Transitions, assignments and comment posts are activities too, which is where an
-aggregate's history comes from. The same graph is the outbox the event relay publishes from. See
+invalidated. What the activity says of comments, and of records with no class, goes into the comment activity graph beside it. Transitions, assignments and comment posts are activities too, which is where an
+aggregate's history comes from. The two graphs together are the outbox the event relay publishes from. See
 xref:ROOT:architecture/data-flows.adoc#commit[Commit] and xref:ROOT:howto/event-driven.adoc[Event-driven].
 
 *Tracing* is not data. The toolkit starts OpenTelemetry spans around its steps (store, commit,
@@ -255,7 +260,7 @@ class it names; an abstract class is refused.
 
 |Tenancy
 |built
-|`Tenancy` (`tenancy/services/tenancy.py`), the face over parts in the same folder (`tenant_sessions.py`, `tenant_routing.py`, `access_records.py`, `application_database.py`, `tenant_roots.py`, `tenant_resources.py`, `tenant_lifecycle.py`, `tenant_restore.py`). A system database (one per deployment) holding one *tenant access record* per tenant (`{tenant}/access`): label, database name, the name of the store that holds the database (absent means `default`), state (`active`, `deleting`) and owned *grants* (ODRL Permissions: assignee, target, role or action; one per assignee, target and role-or-action), and prohibitions. The tenant's root object lives in the designated `meta` graph (`graph: meta`); the `registry` graph comes into being with its first entry. *Create* writes the access record last, directly `active`; *delete* marks it `deleting` first and removes it last. Tenant databases may live on several named triple stores wired beside the `default` one; a tenant stays on the store its record names, and the system and application databases stay on `default`. A *start-up sweep*, run by the consumer's single instance before it serves, covers every wired store: it stops if a record names a store that is not wired, finishes `deleting` tenants on their own store and drops tenant databases (on any wired store) and buckets that no record names; it never touches anything inside a live tenant. *Restore* (`Tenancy.restore`) creates a new tenant from a dump in the same order, record last: it draws a free tenant, rewrites the IRIs, checks the graphs and the root, writes the data, then the record with the restorer as the only grantee; a refusal or failure after the database exists drops the new database and bucket. `ServiceKit.dump_tenant` and `ServiceKit.restore_tenant` are its Python calls, with no route (see xref:ROOT:architecture/data-flows.adoc#dump-restore[Dump and restore a tenant]). It also keeps the application database, one per deployment, for the classes the schema marks `database: application` (see xref:ROOT:howto/application-data.adoc[Keep data that belongs to no tenant]).
+|`Tenancy` (`tenancy/services/tenancy.py`), the face over parts in the same folder (`tenant_sessions.py`, `tenant_routing.py`, `access_records.py`, `application_database.py`, `tenant_roots.py`, `tenant_resources.py`, `tenant_lifecycle.py`, `tenant_restore.py`). A system database (one per deployment) holding one *tenant access record* per tenant (`{tenant}/access`): label, database name, the name of the store that holds the database (absent means `default`), state (`active`, `deleting`) and owned *grants* (ODRL Permissions: assignee, target, role or action; one per assignee, target and role-or-action), and prohibitions. The tenant's root object lives in the designated `meta` graph (`graph: meta`); the `registry` graph comes into being with its first entry. *Create* writes the access record last, directly `active`; *delete* marks it `deleting` first and removes it last. Tenant databases may live on several named triple stores wired beside the `default` one; a tenant stays on the store its record names, and the system and application databases stay on `default`. A *start-up sweep*, run by the consumer's single instance before it serves, covers every wired store: it stops if a record names a store that is not wired, finishes `deleting` tenants on their own store and drops tenant databases (on any wired store) and buckets that no record names; it never touches anything inside a live tenant. *Restore* (`Tenancy.restore`) creates a new tenant from a dump in the same order, record last: it draws a free tenant, rewrites the IRIs, checks the graphs and the root, writes the data, then the record with the restorer as the only grantee; a refusal or failure after the database exists and before the record is written drops the new database and bucket, and if writing the record fails both stay for the start-up sweep. `ServiceKit.dump_tenant` and `ServiceKit.restore_tenant` are its Python calls, and `GET /{tenant_segment}/{t}/dump` and `POST /{tenant_segment}/restore` its routes, unless `declined_routes` names `tenant-dump` (seexref:ROOT:architecture/data-flows.adoc#dump-restore[Dump and restore a tenant]). It also keeps the application database, one per deployment, for the classes the schema marks `database: application` (see xref:ROOT:howto/application-data.adoc[Keep data that belongs to no tenant]).
 |N-3, N-4, N-11
 
 |Schema migrations
@@ -285,7 +290,7 @@ and buckets, and the sweep inside a live tenant is the next building block (belo
 
 |Token validation, identity port and Zitadel adapter
 |built
-|`TokenVerifier` and `JwksTokenVerifier`: validate JWT access tokens (signature, issuer, audience, expiry) against the provider's cached published keys; read global roles from the `roles_claim`. `Identity` and `ZitadelIdentity`: find an account by exact email, list accounts, disable and re-enable, grant and remove a global role.
+|`TokenVerifier` and `JwksTokenVerifier`: validate JWT access tokens (signature, issuer, audience, expiry) against the provider's cached published keys; read global roles from the `roles_claim`. `Identity` and `ZitadelIdentity`: find an account by exact email, list accounts, read their display names, disable and re-enable, grant and remove a global role.
 |N-7
 
 |Access check
@@ -295,22 +300,22 @@ and buckets, and the sweep inside a live tenant is the next building block (belo
 
 |Collaboration
 |built
-|`Collaboration` (`collaboration/services/collaboration.py`), opened with `kit.collaboration(authorised)` for a caller the gate has authorised; it checks access itself on every call. Seventeen public methods; the generic router serves most of them over HTTP, comments and assignments included (referrers, members, collections, comments, transitions, assignees and history) (`comment`, `transition` and `assign` take `command=`, the command whose class and slots the record keeps): `referrers`, `referrer_page` and `readable_referrers` (itself, over `collaboration/services/referrer_reads.py`); `members`, `member_source`, `collections_of` and `delete_cascade` (`reference_collections/services/reference_collections.py`; the cascade itself is `reference_collections/services/collection_cascade.py`, the reads of members and holders `collection_reads.py`, the join a listing filters its members by `member_sources.py`); `comment` and `thread` (`discussion/services/discussion.py`; who sees a comment is `comment_visibility.py`, applied for one caller by `seen_comments.py`, its checks `comment_checks.py`); `transition` and `transitions` (`workflow/services/transitions.py`); `history`; `assign`, `take`, `drop`, `assignments` and `roles_held` (`workflow/services/assignments.py`; the release of an unreadable assignee is `assignee_release.py`). `Workflows` (`workflow/services/workflows.py`, `kit.workflows`) loads the workflow files given to `install_service(workflows=…)` and refuses a bad one before the service serves (`InvalidWorkflow`); the stored states of a workflow and the state of a root are read in `workflow_states.py`, what a plain write may keep or change is in `workflow_guard.py`, and a definition is checked in `workflow_checks.py`. `WriteGuards` (`collaboration/services/write_guards.py`) composes the rules of a write; the keyed registry that the three rule registries extend is `rule_registry.py`. `ReferencedRemovals` (`collaboration/services/referenced_removals.py`) names the classes that refuse deletion while referred to and builds the `InUse` that names the referrers; it implements the session's `RemovalRefusal` port, and the kit passes it to `Tenancy`. What a caller may not read is counted and never named (xref:ROOT:architecture/access-control.adoc#collaboration[access control]). The session gained only generic reads for them (`referrer_rows`, `heads`, `matches`, `graphs_with`, `root_values`, `root_texts`, `not_aggregates`, and `outbox.activities`), `principal`, `now()`, optional `guards` and `dependent_records`, and six pieces of a transaction, five private methods and `GuardContext.rely_on_absent` (xref:ROOT:architecture/data-flows.adoc#private-pieces[the six, side by side]). A comment is an aggregate the toolkit writes itself, and a delete through the kit takes it with its aggregate. A transition is a `Transition` activity in the tenant's provenance graph (`iris.provenance(tenant)`), kept when its aggregate is deleted; `transitions` reads it only for a stored aggregate. How to use each: xref:ROOT:howto/reverse-references.adoc[reverse references], xref:ROOT:howto/reference-collections.adoc[reference collections], xref:ROOT:howto/discussion.adoc[discussion], xref:ROOT:howto/workflow.adoc[workflow].
+|`Collaboration` (`collaboration/services/collaboration.py`), opened with `kit.collaboration(authorised)` for a caller the gate has authorised; it checks access itself on every call. Seventeen public methods; the generic router serves most of them over HTTP, comments and assignments included (referrers, members, collections, comments, transitions, assignees and history) (`comment`, `transition` and `assign` take `command=`, the command whose class and slots the record keeps): `referrers`, `referrer_page` and `readable_referrers` (itself, over `collaboration/services/referrer_reads.py`); `members`, `member_source`, `collections_of` and `delete_cascade` (`reference_collections/services/reference_collections.py`; the cascade itself is `reference_collections/services/collection_cascade.py`, the reads of members and holders `collection_reads.py`, the join a listing filters its members by `member_sources.py`); `comment` and `thread` (`discussion/services/discussion.py`; who sees a comment is `comment_visibility.py`, applied for one caller by `seen_comments.py`, its checks `comment_checks.py`); `transition` and `transitions` (`workflow/services/transitions.py`); `history`; `assign`, `take`, `drop`, `assignments` and `roles_held` (`workflow/services/assignments.py`; the release of an unreadable assignee is `assignee_release.py`). `Workflows` (`workflow/services/workflows.py`, `kit.workflows`) loads the workflow files given to `install_service(workflows=…)` and refuses a bad one before the service serves (`InvalidWorkflow`); the stored states of a workflow and the state of a root are read in `workflow_states.py`, what a plain write may keep or change is in `workflow_guard.py`, and a definition is checked in `workflow_checks.py`. `WriteGuards` (`collaboration/services/write_guards.py`) composes the rules of a write; the keyed registry that the three rule registries extend is `rule_registry.py`. `ReferencedRemovals` (`collaboration/services/referenced_removals.py`) names the classes that refuse deletion while referred to and builds the `InUse` that names the referrers; it implements the session's `RemovalRefusal` port, and the kit passes it to `Tenancy`. What a caller may not read is counted and never named (xref:ROOT:architecture/access-control.adoc#collaboration[access control]). The session gained only generic reads for them (`referrer_rows`, `heads`, `head_graph`, `matches`, `graphs_with`, `root_values`, `root_texts`, `not_aggregates`, `outbox.activities` and `outbox.history`), `principal`, `now()`, optional `guards` and `dependent_records`, and six pieces of a transaction, five private methods and `GuardContext.rely_on_absent` (xref:ROOT:architecture/data-flows.adoc#private-pieces[the six, side by side]). A comment is an aggregate the toolkit writes itself, and a delete through the kit takes it with its aggregate. A transition is a `Transition` activity in the tenant's provenance graph (`iris.provenance(tenant)`), with what it says of its comment in the comment activity graph, kept when its aggregate is deleted; `transitions` reads it only for a stored aggregate. How to use each: xref:ROOT:howto/reverse-references.adoc[reverse references], xref:ROOT:howto/reference-collections.adoc[reference collections], xref:ROOT:howto/discussion.adoc[discussion], xref:ROOT:howto/workflow.adoc[workflow].
 |
 
 |Message bus
 |built
-|`MessageBus` (`messaging/services/messagebus.py`; `Work`, what a handler or an observer works with, and the run it belongs to are in `bus_work.py`), in process and built by `bootstrap`. A *command* is a subclass of the toolkit's `Activity` (modelled in a sibling `<domain>_activities.yaml`); `handle(command, collaboration)` runs the handler of its nearest class, and the handler changes aggregates through a unit of work, one command and one commit. Every commit of a tenant database or of the application database records one activity in the provenance graph (its class is the command's, with a generation or invalidation per aggregate and references only, never content); after a commit that held, the kit hands that activity to `bus.publish`, which calls the observers of its class and of each ancestor. An observer's error is logged and does not undo the commit; commands an observer sends are queued and bounded by a limit per `handle` call. Delivery in process is at most once; the relay (the outbox block below) carries each commit to other deployments at least once. See xref:ROOT:howto/event-driven.adoc[React to changes with commands and observers] and xref:ROOT:architecture/data-flows.adoc#command[A command through the bus].
+|`MessageBus` (`messaging/services/messagebus.py`; `Work`, what a handler or an observer works with, and the run it belongs to are in `bus_work.py`), in process and built by `bootstrap`. A *command* is a subclass of the toolkit's `Activity` (modelled in a sibling `<domain>_activities.yaml`); `handle(command, collaboration)` runs the handler of its nearest class, and the handler changes aggregates through a unit of work, one command and one commit. Every commit of a tenant database or of the application database records one activity in the provenance graph, with what it says of comments, and of records with no class, in the comment activity graph (its class is the command's, with a generation or invalidation per aggregate and references only, never content); after a commit that held, the kit hands that activity to `bus.publish`, which calls the observers of its class and of each ancestor. An observer's error is logged and does not undo the commit; commands an observer sends are queued and bounded by a limit per `handle` call. Delivery in process is at most once; the relay (the outbox block below) carries each commit to other deployments at least once. See xref:ROOT:howto/event-driven.adoc[React to changes with commands and observers] and xref:ROOT:architecture/data-flows.adoc#command[A command through the bus].
 |N-9
 
 |Service kit
 |built
-|FastAPI helpers and one *generic router* driven by the schema at run time (tenant-scoped: `/{tenant_segment}/{t}/{rp_path}` and `…/{id}`; IRIs minted on create): RFC 9457 problem responses, the aggregate version as `ETag` with `If-Match` required on updates and deletes (428 when missing, 409 on conflict), token validation and access check as dependencies, bodies validated with the generated shapes, listings with equality filters and paging, an OpenAPI document from a hook over the schema. Plain JSON with an `id` holding the IRI by default, and six more media types by content negotiation: JSON-LD, Turtle, N-Triples, N-Quads, TriG and RDF/XML (O-2; xref:ROOT:architecture/api.adoc#representations[Representations]). See xref:ROOT:architecture/api.adoc[API].
+|FastAPI helpers and one *generic router* driven by the schema at run time (tenant-scoped: `/{tenant_segment}/{t}/{rp_path}` and `…/{id}`; IRIs minted on create): RFC 9457 problem responses, the aggregate version as `ETag` with `If-Match` required on updates and deletes (428 when missing, 409 on conflict), token validation and access check as dependencies, bodies validated with the generated shapes, listings with filters and paging, an OpenAPI document from a hook over the schema. Plain JSON with an `id` holding the IRI by default, and six more media types by content negotiation: JSON-LD, Turtle, N-Triples, N-Quads, TriG and RDF/XML (O-2; xref:ROOT:architecture/api.adoc#representations[Representations]). See xref:ROOT:architecture/api.adoc[API].
 |N-9
 
 |Test kit
 |built
-|`rdf_persistence.testkit`: `FakeStore`, `FakeFileStore`, `FakeIdentity` and `fake_session` (pure Python) for consumers' unit tests; `TokenSigner` for test tokens; four conformance suites, for a store, a file store, an identity adapter and an event bus, run on the fakes and on Fuseki, Garage, Zitadel and Redis in containers; the model guards; the freshness plugin lives in `rdf_persistence_generation.testkit.freshness`. The toolkit's own tests use a toy domain.
+|`rdf_persistence.testkit`: `FakeStore`, `FakeFileStore`, `FakeIdentity` and `fake_session` (pure Python) for consumers' unit tests; `TokenSigner` for test tokens; six conformance suites: for a store, a file store, an identity adapter and an event bus, run on the fakes and on Fuseki, Garage, Zitadel and Redis in containers; for the catalogue search, run on the fake store and on Fuseki; and for an aggregate reader, run on the fake and on the toolkit's own reader (the store suite also runs on the Oxigraph adapter, a store not supported yet); the model guards; the freshness plugin lives in `rdf_persistence_generation.testkit.freshness`. The toolkit's own tests use a toy domain.
 |N-10
 
 |Model to code
@@ -320,7 +325,7 @@ and buckets, and the sweep inside a live tenant is the next building block (belo
 
 |Typed query builder
 |deferred
-|The router lists by class with equality and contains filters, from templates with escaped terms, never by concatenating input.
+|The router lists by class with equality, any-of, contains and absent-value filters, from templates with escaped terms, never by concatenating input.
 |
 
 |Unique keys across aggregates (e.g. a name unique within a kind)
@@ -340,7 +345,7 @@ and buckets, and the sweep inside a live tenant is the next building block (belo
 
 |Second store (Oxigraph, Virtuoso) and a capability descriptor
 |deferred
-|Needs an adapter mapping a database to a set of graphs; the descriptor arrives with it.
+|An Oxigraph adapter exists in the code (`OxigraphStore`, `persistence/adapters/oxigraph.py`), but the store is not supported yet. There is no Virtuoso adapter and no descriptor.
 |
 
 |Outbox, event bus and relay
@@ -360,17 +365,17 @@ and buckets, and the sweep inside a live tenant is the next building block (belo
 
 |GraphQL, the second API beside REST, over the same schema and context
 |built
-|The endpoint is built, off by default; xref:ROOT:howto/graphql.adoc[Read aggregates over GraphQL] says what it serves today. xref:decisions/adr-020-graphql-second-contract.adoc[ADR-020] decides the contract: a full API beside REST.
+|The endpoint is built, off by default; xref:ROOT:howto/graphql.adoc[Read and write over GraphQL] says what it serves today. xref:decisions/adr-020-graphql-second-contract.adoc[ADR-020] decides the contract: a full API beside REST.
 |N-9
 
 |Server-sent events
 |built
-|`GET /tenants/{tenant}/rp-events`, filtered to what the reader may read, resumable with `Last-Event-ID`. See xref:ROOT:howto/event-driven.adoc#sse[Follow a tenant in the browser].
+|`GET /{tenant_segment}/{t}/rp-events`, filtered to what the reader may read, resumable with `Last-Event-ID`. See xref:ROOT:howto/event-driven.adoc#sse[Follow a tenant in the browser].
 |
 
-|Annotation sets, forms from shapes
+|Annotation sets
 |deferred
-|No need yet.
+|No need yet. Forms from shapes, once deferred with them, are built: the generated React layer draws a class's form from its shapes (xref:ROOT:reference/react-layer.adoc#form[ResourceForm]).
 |
 |===
 
@@ -386,7 +391,7 @@ pick one class uses the same function, `most_specific` in
 the validators never disagree about what a node is.
 
 The rule: of the node's class names, keep the leaves, those with no other name's class IRI in their
-family (`is_a` and mixins, compared by class IRI as the routes read a stored aggregate); of several
+family (`is_a` and mixins, compared by class IRI as the routes read a stored aggregate; a declared extension, `rp_extends`, is the leaf of the class whose IRI it shares); of several
 leaves, take the first by name. Given `Shelf` and `StudyShelf`, the answer is `StudyShelf`. A caller
 that already holds the "descends from" relation passes it as `family_iris`, and the rule uses it
 instead of computing the family.
@@ -466,7 +471,7 @@ statement. The archived changes keep their text; this table is the record.
 |`generator-package` DEC-9
 |The `test-generator` job runs on every PR, with no path filter.
 |`ci-minimal-gate` DEC-2
-|The PR gate runs the static checks only; every test lane runs in the nightly run and in the local `make check-all`.
+|The PR gate runs the static checks only; every test lane but the container one runs in the nightly run and in the local `make check-all`; the container tests run locally only, with `make test-containers`.
 
 |`test-lanes` DEC-3 and its no-go on `pytest-testmon`
 |Changed tests are selected by a small mapping script; `pytest-testmon` is rejected.
@@ -502,6 +507,16 @@ statement. The archived changes keep their text; this table is the record.
 |A restore refuses a dump whose schema version differs from the running one.
 |Narrowed by `schema-migrations` (its `rp-tenancy` delta)
 |A restore accepts a dump of any version of the migration chain and migrates it.
+
+|`tenant-dump-restore` DEC-6
+|Dump and restore are Python calls only; the consumer routes them. A generic HTTP route is rejected.
+|`split-the-api-kit` DEC-6 (and DEC-15 for who may restore)
+|The generic router serves both, unless `declined_routes` names `tenant-dump`; only a caller with a role of `tenant_restorer_roles` may restore over HTTP. The Python calls stay.
+
+|`message-bus` DEC-10
+|Activity records live in one provenance graph per tenant, and are kept with no pruning.
+|Narrowed by `comment-activity-graph` DEC-2, DEC-3
+|A record is divided: what it says of comments, and of records with no class, is in the comment activity graph, the rest in the provenance graph. Both are kept with no pruning.
 
 |`technical-models` DEC-4
 |A target may declare `kind = "technical"` or `"domain"`, checked by `rp-generate`.
@@ -572,9 +587,9 @@ root picks the adapter for each:
 [cols="2,3",options="header"]
 |===
 |Port |Adapter shipped
-|`Store` (triple store) |`FusekiStore` (Fuseki, one TDB2 dataset per database); several named stores are possible, all Fuseki (xref:ROOT:howto/tenant-stores.adoc[Put tenants on several stores])
+|`Store` (triple store) |`FusekiStore` (Fuseki, one TDB2 dataset per database); several named stores are possible, all Fuseki (xref:ROOT:howto/tenant-stores.adoc[Put tenants on several stores]). An Oxigraph adapter exists in the code, but the store is not supported yet
 |`FileStore` |`S3FileStore` (any S3-compatible store)
-|`Identity` |`ZitadelIdentity` (Zitadel)
+|`Identity` (optional) |`ZitadelIdentity` (Zitadel)
 |`TokenVerifier` |`JwksTokenVerifier` (the published keys of an OpenID Connect issuer)
 |`EventBus` (optional) |`RedisEventBus` (Redis Streams, `rdf_persistence.events.adapters.redis_events`)
 |===
@@ -586,7 +601,9 @@ xref:ROOT:howto/test.adoc#check-an-adapter-of-your-own[Check an adapter of your 
 *What is not there yet.* Each is a candidate change in `openspec/changes/`, not planned (the list
 of xref:ROOT:questions.adoc#what-could-strengthen-it-in-the-future[possible future work]):
 
-* another triple-store product (Oxigraph, Virtuoso) with a capability descriptor (`second-store`);
+* another supported triple store (`second-store`, on hold): an Oxigraph adapter exists in the code,
+  but the store is not supported yet;
+* a capability descriptor (`graphdb-store`);
 * triple-level access and OpenFGA (`openfga-role-source`); today access is per tenant,
   per aggregate and per slot.
 
@@ -617,9 +634,9 @@ same row import neither the other.
 |1 |`core` |`base` (`RpModel`), `exceptions`, `lang_string`, `media`, `sparql`, `sparql_parsing`, `sparql_patterns`, `sparql_check`, `client_query`, `client_query_text`, `lifespan`; `rp_core`, `rp_annotations` and the combined artefacts (`generated/`) |`artifacts`, `yaml_files` |`_http`, `telemetry` |
 |2 |`iris` |`layout` |`iris`, `iri_policy`, `iri_templates`, `iri_minter`, `iri_reader`, `iri_checks` | |
 |2 |`schema` | |`schema`, `schema_structure`, `schema_annotations`, `schema_slots`, `schema_roots`, `schema_families`, `service_views`, `template_terms`, `served_structure`, `comment_classes`, `vocabulary`, `shacl`, `specificity` | |
-|3 |`provenance` |`rp_provenance` (`generated/`) |`provenance`, `visible_part`, `activity_ids`, `activity_reads` | |
+|3 |`provenance` |`rp_provenance` (`generated/`) |`provenance`, `visible_part`, `activity_ids`, `activity_reads`, `record_placement` | |
 |4 |`files` |`blob_keys`; `rp_files` (`generated/`) |`files` (port), `file_classes` |`s3` |
-|5 |`persistence` | |`store` (port), `scope_guard` (port), `guard_port` (port), `session`, `session_open`, `session_scope`, `aggregate_reads`, `key_reads`, `head_reads`, `loaded_graphs`,`find_filters`, `transaction`, `session_parts`, `commit_state`, `ledger_guards`, `commit_request`, `commit_refusals`, `write_request`, `stored_triples`, `outbox`, `mapper`, `graph_writer`, `graph_reader`, `schema_lookup`, `generated_models`, `unit_of_work`, `part_class`, `listing`, `list_request`, `listing_query`, `listing_conditions`, `any_of_patterns`, `typed_values`, `keyset_query`, `list_parameters`, `cursor`, `loading`, `jsonld`, `decoding`, `unique_keys`, `referrers`, `cascade`, `dependence`, `lookup_query`, `search_query`, `catalogue` (port), `sparql_catalogue`, `catalogue_queries`, `toolkit_writes`, `typed_decoding`, `commit_types`, `text_match` |`sparql_protocol`, `fuseki`, `oxigraph`, `oxigraph_query` |
+|5 |`persistence` | |`store` (port), `scope_guard` (port), `guard_port` (port), `session`, `session_open`, `session_scope`, `aggregate_reads`, `key_reads`, `head_reads`, `loaded_graphs`,`find_filters`, `transaction`, `session_parts`, `commit_state`, `ledger_guards`, `commit_request`, `commit_refusals`, `write_request`, `stored_triples`, `outbox`, `outbox_queries`, `mapper`, `graph_writer`, `graph_reader`, `schema_lookup`, `generated_models`, `unit_of_work`, `part_class`, `listing`, `list_request`, `listing_query`, `listing_conditions`, `any_of_patterns`, `typed_values`, `keyset_query`, `list_parameters`, `cursor`, `loading`, `jsonld`, `decoding`, `unique_keys`, `referrers`, `cascade`, `dependence`, `lookup_query`, `search_query`, `catalogue` (port), `sparql_catalogue`, `catalogue_queries`, `toolkit_writes`, `typed_decoding`, `commit_types`, `text_match` |`sparql_protocol`, `fuseki`, `oxigraph`, `oxigraph_query` |
 |6 |`access` |`relations`; `rp_access`, `rp_tenancy` (`generated/`) |`access`, `caller_access`, `role_permissions`, `policy_file`, `identity` (port), `tokens` (port), `access_contracts`, `agent_ceilings`, `body_completion`, `commit_slots`, `guard`, `guard_slots`, `hidden_statements`, `policy`, `policy_contracts`, `relations`, `role_questions`, `slot_policy`, `slot_questions`, `slot_rules` |`jwks`, `zitadel`, `jwt_claims`, `ports` |
 |6 |`migrations` | |`migrations`, `migration_stamps`, `grant_operations`, `step_operations` | |
 |7 |`tenancy` | |`tenancy`, `tenancy_wiring`, `store_wiring`, `tenant_sessions`, `tenant_routing`, `access_records`, `application_database`, `tenant_roots`, `tenant_resources`, `tenant_lifecycle`, `tenant_restore`, `sweep`, `tenant_sweep`, `tenant_dump`, `tenant_archive`, `dump_checks`, `tenant_move`, `migration_runner`, `database_migration`, `iri_policy_guard`, `grant_report` | |
@@ -630,7 +647,7 @@ same row import neither the other.
 |10 |`collaboration` | |`collaboration`,`write_guards`, `referenced_removals`, `aggregate_activities`, `aggregate_validators`, `rule_registry`, `rule_types`, `rule_runs`, `aggregate_reader`, `write_transformers`, `file_reads`,`referrer_reads`, `referrer_naming`, `hidden_referrers`, `find_checks`, `schema_sessions` | |
 |10 |`events` | |`events` (port), `event_hub`, `event_stream`, `relay` |`redis_events`, `ports` |
 |11 |`messaging` | |`messagebus`, `bus_work`, `binding` | |
-|12 |`api` | |`aggregates`, `stored_classes`, `write_transforms`, `written_triples`, `write_planning`, `documents`, `file_removal`, `components`, `create_guard`, `lookup`, `part_types`, `stored_parts`, `summaries`, `body_parsing`, `document_classes`, `document_render`, `document_scope`, `double_values`, `file_hooks`, `file_upload`, `file_write`, `gated_sparql`, `multipart_stream`, `multipart_upload`, `paging`, `part_settling`, `plain_bodies`, `reference_check`, `search` | |`kit`, `kit_wiring`, `kit_parts`, `service`, `router`, `auth`, `negotiation`, `responses`, `problems`, `problem_kinds`, `openapi`, `sse`, `environment`, `catalogue_openapi`, `catalogue_routes`, `create_body`, `prefix_routes`, `aggregate_openapi`, `aggregate_routes`, `assignable_routes`, `assignee_release`, `assignee_routes`, `caller_sessions`, `catalogue_assembly`, `document_api`, `file_commit`, `file_openapi`, `file_routes`, `filter_openapi`, `graphql_bounds`, `graphql_calls`, `graphql_routes`, `graphql_schema`, `history_routes`, `kit_access`, `kit_arguments`, `kit_collaboration`, `kit_events`, `kit_files`, `kit_lookup`, `kit_sparql`, `kit_tenants`, `kit_writes`, `listing_membership`, `mcp_calls`, `mcp_catalogue`, `mcp_edge`, `mcp_server`, `mcp_writes`, `need`, `openapi_components`, `openapi_dump`, `reach_api`, `reach_queries`, `route_assembly`, `route_checks`, `route_doc_constants`, `route_docs`, `search_routes`, `service_startup`, `sparql_routes`, `surface_reads`, `tenant_dump_routes`, `tenant_openapi`, `tenant_routes`, `text_match_openapi`, `thread_routes`, `transaction_routes`, `workflow_routes`
+|12 |`api` | |`aggregates`, `stored_classes`, `write_transforms`, `written_triples`, `write_planning`, `documents`, `file_removal`, `components`, `create_guard`, `lookup`, `part_types`, `stored_parts`, `summaries`, `body_parsing`, `document_classes`, `document_render`, `document_scope`, `double_values`, `file_hooks`, `file_upload`, `file_write`, `gated_sparql`, `multipart_stream`, `multipart_upload`, `paging`, `part_settling`, `plain_bodies`, `reference_check`, `search`, `body_merge`, `document_size` | |`kit`, `kit_wiring`, `kit_parts`, `service`, `router`, `auth`, `negotiation`, `responses`, `problems`, `problem_kinds`, `openapi`, `sse`, `environment`, `catalogue_openapi`, `catalogue_routes`, `create_body`, `prefix_routes`, `aggregate_openapi`, `aggregate_routes`, `assignable_routes`, `assignee_release`, `assignee_routes`, `caller_sessions`, `catalogue_assembly`, `document_api`, `file_commit`, `file_openapi`, `file_routes`, `filter_openapi`, `graphql_bounds`, `graphql_calls`, `graphql_routes`, `graphql_schema`, `history_routes`, `kit_access`, `kit_arguments`, `kit_collaboration`, `kit_events`, `kit_files`, `kit_lookup`, `kit_sparql`, `kit_tenants`, `kit_writes`, `listing_membership`, `mcp_calls`, `mcp_catalogue`, `mcp_edge`, `mcp_server`, `mcp_writes`, `need`, `openapi_components`, `openapi_dump`, `reach_api`, `reach_queries`, `route_assembly`, `route_checks`, `route_doc_constants`, `route_docs`, `search_routes`, `service_startup`, `sparql_routes`, `surface_reads`, `tenant_dump_routes`, `tenant_openapi`, `tenant_routes`, `text_match_openapi`, `thread_routes`, `transaction_routes`, `workflow_routes`, `activity_feed`, `exceptions`, `graphql_answers`, `graphql_around`, `graphql_collaboration`, `graphql_context`, `graphql_dump`, `graphql_inputs`, `graphql_messages`, `graphql_mutations`, `graphql_names`, `graphql_rest_types`, `graphql_scope`, `graphql_search`, `graphql_sse`, `graphql_subscription`, `graphql_types`, `graphql_where`, `own_models`, `surface_around`, `surface_collaboration`, `surface_files`, `surface_writes`
 |===
 
 Each theme that owns domain concepts has its own domain package, `<theme>.domain.generated`:
