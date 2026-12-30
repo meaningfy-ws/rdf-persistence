@@ -108,18 +108,20 @@ def test_a_gate_with_no_check_at_all_does_not_pass(tmp_path: Path) -> None:
 # --- hostile make variables ----------------------------------------------------------------------
 
 
-@pytest.mark.xfail(  # #1235
+UNQUOTED = pytest.mark.xfail(  # #1235
     strict=True,
     raises=AssertionError,
     reason="under the floor, architecture-records-adoption D-40, #1235: variables reach the shell unquoted",
 )
+
+
 @pytest.mark.spec(none="tooling")
 @pytest.mark.parametrize(
     ("target", "variable", "value"),
     [
         ("check-integrity", "BASE", "develop; touch pwned"),
-        ("check-fit", "CHANGE", "x; touch pwned"),
-        ("records-flip", "CHANGE", "$$(touch pwned)"),
+        pytest.param("check-fit", "CHANGE", "x; touch pwned", marks=UNQUOTED),
+        pytest.param("records-flip", "CHANGE", "$$(touch pwned)", marks=UNQUOTED),
     ],
 )
 def test_a_hostile_variable_is_not_run_by_the_shell(
