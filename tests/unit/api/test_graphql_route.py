@@ -321,14 +321,14 @@ STORED = "stored-tenant-text"
 
 
 def assert_logged_without_the_value(
-    caplog: pytest.LogCaptureFixture, error: str, field: str
+    caplog: pytest.LogCaptureFixture, error: str, field: str | None
 ) -> None:
-    """One record names the ``error`` and the ``field`` that failed; no record quotes ``STORED`` anywhere."""
+    """One error record names the ``error`` and the ``field`` that failed (None: a mapped error); no record quotes ``STORED``."""
     logged = caplog.text + "".join(str(vars(r)) for r in caplog.records)
     assert STORED not in logged, "no message, attribute or traceback quotes it"
-    (record,) = [r for r in caplog.records if r.name == LOGGER]
+    (record,) = [r for r in caplog.records if r.levelno >= logging.ERROR]
     assert vars(record)["error.type"] == error, "the error's type"
-    assert vars(record)["rp.error.detail"] == field, "where to look, by the schema's name"
+    assert vars(record).get("rp.error.detail") == field, "where to look, by the schema's name"
 
 
 @NO_VALUE
@@ -336,11 +336,15 @@ def assert_logged_without_the_value(
     ("datatype", "error", "field"),
     [
         pytest.param(XSD.token, "graphql.error.graphql_error.GraphQLError", "description"),
-        pytest.param(RDF.JSON, "pyld.jsonld.JsonLdError", "book"),
+        pytest.param(RDF.JSON, "rdf_persistence.core.domain.exceptions.StoredDataInvalid", None),
     ],
 )
 async def test_a_stored_value_of_another_datatype_is_not_in_the_log(
-    served: Served, caplog: pytest.LogCaptureFixture, datatype: URIRef, error: str, field: str
+    served: Served,
+    caplog: pytest.LogCaptureFixture,
+    datatype: URIRef,
+    error: str,
+    field: str | None,
 ) -> None:
     store = served.scene.service.store
     graph, old = term(graph_iri(served.scene.book_iri)), Literal(DUNE_BODY["description"]).n3()

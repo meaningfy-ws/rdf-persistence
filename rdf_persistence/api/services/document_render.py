@@ -27,6 +27,7 @@ from rdf_persistence.api.services.document_scope import (
 )
 from rdf_persistence.core.domain.exceptions import (
     NotAcceptable,
+    StoredDataInvalid,
 )
 from rdf_persistence.core.domain.generated.rp_core import RpAnnotation
 from rdf_persistence.core.domain.media import DATASET_REPRESENTATIONS, JSON, JSON_LD, RDF_XML
@@ -38,6 +39,7 @@ from rdf_persistence.iris.domain.layout import unskolemised
 from rdf_persistence.persistence.services import jsonld
 from rdf_persistence.persistence.services.jsonld import (
     LOADER,
+    JsonLdError,
     dataset_of,
 )
 from rdf_persistence.schema.services.schema_annotations import annotation_text
@@ -127,7 +129,7 @@ class Renderer:
     def frame(self, graph: Graph, cls: ClassDefinition) -> dict[str, Any]:
         """The aggregate of class ``cls`` in ``graph``, framed with the generated frame and compacted with the generated context."""
         frame = {**self._classes._frame_of(cls.name), CONTEXT_KEY: self._scope.context}
-        expanded = jsonld.from_rdf(dataset_of(graph), NATIVE)
+        expanded = _expanded(graph)
         framed: dict[str, Any] = jsonld.frame(expanded, frame, LOADER)
         return framed
 
@@ -183,12 +185,24 @@ class Renderer:
                 self._classes._frame_of(cls.name)
             )
         frame = {**self._scope.summary_frames[cls.name], CONTEXT_KEY: self._scope.context}
-        expanded = jsonld.from_rdf(dataset_of(page), NATIVE)
+        expanded = _expanded(page)
         framed = jsonld.frame(expanded, frame, {**LOADER, **summary_items.FRAME_OPTIONS})
         return {
             self._classes.expand_iri(node[PLAIN_ID]): self._without_languages(node, cls.name)
             for node in framed.get(GRAPH_KEY, [])
         }
+
+
+def _expanded(stored: Graph) -> Any:
+    """``stored`` as an expanded JSON-LD document.
+
+    Raises:
+        StoredDataInvalid: A stored literal does not parse as its datatype; the text does not quote it.
+    """
+    try:
+        return jsonld.from_rdf(dataset_of(stored), NATIVE)
+    except JsonLdError as error:
+        raise StoredDataInvalid("a stored literal does not parse as its datatype") from error
 
 
 def _serialised(rdf: Graph, media_type: str) -> str:

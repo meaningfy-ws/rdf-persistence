@@ -3,11 +3,12 @@
 import logging
 
 from rdf_persistence.core.adapters.generated.rp_core_adapters import LogContext
-from rdf_persistence.core.adapters.telemetry import log_extra
+from rdf_persistence.core.adapters.telemetry import error_type, log_extra
 from rdf_persistence.core.domain.exceptions import PersistenceError
 from rdf_persistence.core.domain.generated.rp_core import Principal
 from rdf_persistence.files.domain.generated.rp_files import DeleteFile
 from rdf_persistence.files.services.files import FileStore
+from rdf_persistence.persistence.services.decoding import traceable
 from rdf_persistence.persistence.services.mapper import Mapper
 from rdf_persistence.persistence.services.referrers import Readable
 from rdf_persistence.persistence.services.scope_guard import ScopeGuard
@@ -64,11 +65,18 @@ async def delete_blob(
     """Delete a blob, best effort: a failure is logged to ``log`` and the live-tenant sweep removes it later."""
     try:
         await files.delete(bucket, key)
-    except (PersistenceError, ValueError):
+    except (PersistenceError, ValueError) as error:
         log.warning(
             "a blob could not be deleted; the live-tenant sweep removes it later",
-            extra=log_extra(LogContext(step="remove-blob-failed", tenant_id=tenant, resource=key)),
-            exc_info=True,
+            extra=log_extra(
+                LogContext(
+                    step="remove-blob-failed",
+                    tenant_id=tenant,
+                    resource=key,
+                    error_type=error_type(error),
+                )
+            ),
+            exc_info=traceable(error),
         )
     else:
         log.info(
