@@ -17,6 +17,10 @@ import type { components } from "../paths.js";
 
 type Book = components["schemas"]["Book"];
 type BookSummary = components["schemas"]["BookSummary"];
+type TenantSummary = components["schemas"]["TenantSummary"];
+type Referrer = components["schemas"]["Referrer"];
+/** `true` when the two types are the same one, `any` and `unknown` told apart. */
+type Same<A, B> = (<T>() => T extends A ? 1 : 2) extends <T>() => T extends B ? 1 : 2 ? true : false;
 
 // tag::client[]
 const api = createRpClient<paths>({ baseUrl: "http://localhost", token: () => "token" });
@@ -97,6 +101,32 @@ export async function bookLabels(t: string): Promise<string[]> {
   return labels;
 }
 // end::pages[]
+
+// tag::offset-pages[]
+/** The labels of every tenant the caller may read, read page by page. */
+export async function tenantLabels(): Promise<string[]> {
+  const labels: string[] = [];
+  for await (const tenants of offsetPages((offset) =>
+    api.GET("/libraries", { params: { query: { offset } } }),
+  )) {
+    labels.push(...tenants.map((tenant) => tenant.label));
+  }
+  return labels;
+}
+
+/** The IRIs of what refers to the book `aggregate_id` of the tenant `t`, read page by page. */
+export async function bookReferrers(t: string, aggregate_id: string): Promise<string[]> {
+  const iris: string[] = [];
+  for await (const referrers of offsetPages((offset) =>
+    api.GET("/libraries/{t}/books/{aggregate_id}/referrers", {
+      params: { path: { t, aggregate_id }, query: { offset } },
+    }),
+  )) {
+    iris.push(...referrers.map((item) => item.referrer));
+  }
+  return iris;
+}
+// end::offset-pages[]
 
 // tag::upload[]
 /** Uploads a scan of the book `bookIri` (the `id` of a book read), replaces its file, reads it back. */
@@ -247,6 +277,54 @@ export async function refusedCalls(): Promise<void> {
   )) {
     void items;
   }
+
+  // #1281: the walk yields the arrays of the document's own types; a member page's is as it was
+  type Answer<P> = Promise<{ data?: P; error?: unknown; response: Response }>;
+  type Position = { offset: number; limit: number; total: number };
+  const tenantWalk = offsetPages((offset) => api.GET("/libraries", { params: { query: { offset } } }));
+  const tenantItems: Same<typeof tenantWalk, AsyncGenerator<TenantSummary[]>> = true;
+  const referrerWalk = offsetPages((offset) =>
+    api.GET("/libraries/{t}/books/{aggregate_id}/referrers", {
+      params: { path: { ...path, aggregate_id: "b1" }, query: { offset } },
+    }),
+  );
+  const referrerItems: Same<typeof referrerWalk, AsyncGenerator<Referrer[]>> = true;
+  const memberWalk = offsetPages(null as unknown as (offset: number) => Answer<Position & { items: Book[] }>);
+  const memberItems: Same<typeof memberWalk, AsyncGenerator<Book[]>> = true;
+  void [tenantItems, referrerItems, memberItems];
+
+  // #1281: a page with a cursor stays refused, unless its items are tenant summaries
+  type CursorPageOf<I> = Position & { items?: I[]; next_cursor?: string };
+  type CursorCallOf<I> = (offset: number) => Answer<CursorPageOf<I>>;
+  // @ts-expect-error whole items
+  offsetPages(null as unknown as CursorCallOf<Book>);
+  // @ts-expect-error summaries
+  offsetPages(null as unknown as CursorCallOf<BookSummary>);
+  // @ts-expect-error items of no known type
+  offsetPages(null as unknown as CursorCallOf<unknown>);
+  // @ts-expect-error untyped items
+  offsetPages(null as unknown as CursorCallOf<any>);
+  // @ts-expect-error an aggregate that has the slots of a tenant summary, and one more
+  offsetPages(null as unknown as CursorCallOf<TenantSummary & { genre?: string }>);
+  type TenantLike = TenantSummary & { genre: string };
+  // @ts-expect-error tenant summaries, some with one more key
+  offsetPages(null as unknown as CursorCallOf<TenantSummary | TenantLike>);
+  // @ts-expect-error a page of tenant summaries or a page of those with one more key
+  offsetPages(null as unknown as (offset: number) => Answer<CursorPageOf<TenantSummary> | CursorPageOf<TenantLike>>);
+  // @ts-expect-error tenant summaries among other items
+  offsetPages(null as unknown as CursorCallOf<TenantSummary | Book>);
+  // @ts-expect-error a page of tenant summaries or a page of others
+  offsetPages(null as unknown as (offset: number) => ReturnType<CursorCallOf<TenantSummary>> | ReturnType<CursorCallOf<Book>>);
+  // @ts-expect-error a page whose array has another name
+  offsetPages(null as unknown as (offset: number) => Answer<components["schemas"]["CollectionPage"]>);
+  // @ts-expect-error an untyped page
+  offsetPages(null as unknown as (offset: number) => Answer<any>);
+  type CursorReferrers = Position & { referrers: Referrer[]; next_cursor?: string };
+  // @ts-expect-error referrers with a cursor
+  offsetPages(null as unknown as (offset: number) => Answer<CursorReferrers>);
+  type EitherPage = (Position & { referrers: Referrer[] }) | (Position & { items: Book[]; next_cursor?: string });
+  // @ts-expect-error a page of referrers or a page with a cursor
+  offsetPages(null as unknown as (offset: number) => Answer<EitherPage>);
 
   // TC-1.4-11: an offset-paged page (`items` and `next_offset`, as a search page) is refused (DD-2)
   type OffsetPage = { items: BookSummary[]; next_offset?: number };

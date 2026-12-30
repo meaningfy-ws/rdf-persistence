@@ -129,6 +129,12 @@ What each version asks of you beyond regenerating is in the upgrade notes,
 - **An `id` of `null`, or one that is not text, is refused with a detail that says what to send**
   (#1285), over the HTTP API, MCP and GraphQL. It is still 422 `invalid-body`; the detail was the
   text of the JSON-LD library's error.
+- **`offsetPages` of `rp_client.ts` walks the tenant listing and the referrers of an aggregate**
+  (#1281), with no cast. The compiler refused both. It still refuses an aggregate listing, which takes
+  a cursor, and calls that compiled keep their types. Code that passes `offsetPages` around as a value,
+  instead of calling it, may need an arrow function: `(call) => offsetPages(call)`. The documentation
+  said that `pages` walks the tenant listing: it compiles, but stops after the first page, so use
+  `offsetPages` there. See `howto/typescript-client.adoc`.
 
 ## [0.43.0] - 2026-12-28
 
