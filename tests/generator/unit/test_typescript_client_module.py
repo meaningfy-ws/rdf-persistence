@@ -183,7 +183,7 @@ def test_a_folder_gets_the_runtime_importing_the_service_by_a_relative_path(
 ) -> None:  # TC-1.2a
     staged = _staged(tmp_path, client=CLIENT_FOLDER, folder=TYPES_FOLDER)
     assert staged[f"{CLIENT_FOLDER}/{CLIENT_FILE}"].splitlines()[2] == (
-        'import type { Problem } from "../../../domain/generated/rp_service";'
+        'import type { Problem, TenantSummary } from "../../../domain/generated/rp_service";'
     ), "line 3 imports the service types from the TypeScript folder"
     assert f"{TYPES_FOLDER}/{CLIENT_FILE}" not in staged, "the TypeScript folder holds no client"
     assert f"{CLIENT_FOLDER}/{FAKE_FILE}" in staged, "the fake is beside the client"  # TC-2.1g

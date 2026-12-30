@@ -561,10 +561,13 @@ class stops `install_service` with `ValueError` naming it, and a rule that is no
 file class makes an upload take its stored `media_type` from the last suffix of the file name, case
 ignored, and not from the `Content-Type` of the `file` part. `ttl`, `nt`, `rdf`, `owl`, `jsonld` and
 `json-ld` give the media types of `RdfFormat` (`text/turtle`, `application/n-triples`,
-`application/rdf+xml`, `application/ld+json`); other suffixes give the standard library's built-in
+`application/rdf+xml`, `application/ld+json`); `rq` and `sparql` give `application/sparql-query`, and
+`ru` gives `application/sparql-update`; other suffixes give the standard library's built-in
 table; no name, no suffix or an unknown one gives `application/octet-stream`. The nearest
 annotation up the `is_a` chain counts, and a class with none keeps the `Content-Type` of the part.
-Validators see the media type the class stores.
+Validators see the media type the class stores. A file already stored keeps its media type until its
+bytes are replaced: a SPARQL file uploaded before the toolkit knew these suffixes stays
+`application/octet-stream`, and nothing migrates it.
 
 *Load as a graph.* The class annotation `rp_load_as_graph: true` makes an upload or a bytes
 replacement also load the file as an RDF graph of the aggregate (xref:howto/files.adoc#load-an-rdf-file-into-a-graph[Load an RDF file into a graph]

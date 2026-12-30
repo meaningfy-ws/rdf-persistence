@@ -9,9 +9,11 @@ import json
 
 import pytest
 
+from rdf_persistence.core.domain.media import JSON, JSON_LD
 from rdf_persistence.testkit import assert_isomorphic
 from tests.read_bodies import CLASSES, Reads
 from tests.scene import Scene
+from tests.toy_service import DUNE_BODY
 
 pytestmark = pytest.mark.spec(
     "rp-service-api", "A read body goes back unchanged", "a type of another class"
@@ -37,6 +39,28 @@ async def test_a_read_body_put_back_is_accepted_and_stores_the_same_triples(
 
     assert answer.status_code == 200, f"{cls}: {answer.text}"
     assert_isomorphic(await reads.turtle(url), before)
+
+
+@pytest.mark.spec("rp-service-api", "A read body goes back unchanged")
+@pytest.mark.parametrize("media_type", [JSON, JSON_LD])
+@pytest.mark.parametrize("number", [10**21, -(10**21)])
+async def test_a_read_body_with_a_large_whole_number_is_accepted_back(
+    scene: Scene, number: int, media_type: str
+) -> None:
+    headers = scene.headers("ada", **{"Accept": media_type, "Content-Type": media_type})
+    body = {**DUNE_BODY, "chapters": [{"number": number}]}
+    made = await scene.http.post(f"{scene.tenant}/books", json=body, headers=scene.headers("ada"))
+    assert made.status_code == 201, made.text
+    url = made.headers["location"]
+    read = await scene.http.get(url, headers=headers)
+
+    answer = await scene.http.put(
+        url, content=read.content, headers={**headers, "If-Match": read.headers["etag"]}
+    )
+
+    assert answer.status_code == 200, answer.text
+    again = await scene.http.get(url, headers=scene.headers("ada"))
+    assert again.json()["chapters"][0]["number"] == number
 
 
 @pytest.mark.spec("rp-service-api", "A read body goes back unchanged", "in a batch")

@@ -20,6 +20,7 @@
   "Comment": "rdf_persistence.core.domain.generated.rp_discussion",
   "CommitMarker": "rdf_persistence.domain.generated.rp_core",
   "CommitTooLarge": "rdf_persistence.domain.exceptions",
+  "CommitUnconfirmed": "rdf_persistence.domain.exceptions",
   "Conflict": "rdf_persistence.domain.exceptions",
   "Contains": "rdf_persistence.persistence.services.generated.rp_persistence_services",
   "DEFAULT_IRIS": "rdf_persistence.services.iris",

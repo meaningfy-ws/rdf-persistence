@@ -2,7 +2,7 @@
 :page-aliases: howto/commits.adoc
 :description: What a commit guarantees, what a version token is, when a commit raises Conflict and what to do then, why one commit holds at most 500 roots, and what batch mode does and does not promise.
 :page-quadrant: explanation
-:page-checked: 2026-12-05
+:page-checked: 2026-12-30
 
 _What happens when two people edit the same thing? Why did my commit raise `Conflict`? Is a commit
 of several books all or nothing? Why does it refuse 600 books? What is batch mode, and is it safe to
@@ -21,12 +21,12 @@ guarantees and why. It is one of three views of the same commit:
 
 The rules it explains are those of the capability `rp-aggregate-store`
 (xref:reference/capabilities.adoc[Capabilities]). It describes
-`develop` as of 2026-11-13 (the change `atomic-commit`).
+`develop` as of 2026-12-30.
 
 A *root* is the root object of an aggregate: one book with its chapters is one root, stored and
 versioned as a whole. The running example is a small library of books A, B, C and D. A, B and D are
 stored; C is new. The snippets run inside `async with kit.session(tenant, principal) as session:`
-(see xref:howto/store-and-read.adoc[step 8]) after `from rdf_persistence import Conflict, UnitOfWork`.
+(see xref:howto/store-and-read.adoc[Store and read aggregates]) after `from rdf_persistence import Conflict, UnitOfWork`.
 
 == A commit is all or nothing
 
@@ -150,7 +150,7 @@ written, and the unit of work is unchanged:
 ----
 work = UnitOfWork(session, mapper)           # the mapper's limit: 500 roots by default
 for row in rows:                             # 600 rows
-    work.add(Book(id=book_iri(row), label=row.title, description=row.text, author=row.author))
+    work.add(Book(id=book_iri(row), label=row.title, description=row.text, authors=row.authors))
 await work.commit()
 # CommitTooLarge: 600 roots to commit, more than the limit of 500
 ----
@@ -175,6 +175,7 @@ except Conflict as conflict:
 ----
 
 Read it as "N of M batches committed before it". A failing batch writes nothing of itself.
+The one exception is a batch that raised `CommitUnconfirmed`: it may be stored.
 
 === Two ways to carry on after a failed batch
 

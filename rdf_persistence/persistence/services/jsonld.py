@@ -13,6 +13,7 @@ from typing import Any
 
 from pyld import jsonld
 from pyld.jsonld import KEYWORDS, JsonLdProcessor
+from pyld.jsonld import JsonLdError as JsonLdError  # for importers: only this module imports pyld
 from rdflib import RDF, XSD, BNode, Dataset, Graph, Literal, URIRef
 from rdflib.term import Node
 
@@ -29,6 +30,7 @@ NO_BASE = "https://no-base.invalid/"
 # what each caller tells its client
 ABSOLUTE_IRIS = "a JSON-LD document must use absolute IRIs"
 INVALID_IRI = "a JSON-LD document holds an IRI that is not valid"
+INVALID_ID = "an id is an IRI, written as text; for a new object, leave the id out"
 OBJECT_OR_ARRAY = "a JSON-LD document is an object or an array"
 _SCHEME = re.compile(r"[A-Za-z][A-Za-z0-9+.-]*:")
 _CONTEXT, _VALUE, _JSON, _COLON = "@context", "@value", "@json", ":"

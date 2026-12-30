@@ -50,6 +50,12 @@ What each version asks of you beyond regenerating is in the upgrade notes,
 - **The same pages carry `names_read`**, false when the identity provider could not be asked (#1274).
 
 ### Changed
+- **A SPARQL file takes its registered media type from its extension** (#1277). On a file class with
+  `rp_media_type_from_extension: true`, an upload named `.rq` or `.sparql` is stored and served as
+  `application/sparql-query`, and one named `.ru` as `application/sparql-update`; both were
+  `application/octet-stream`. A file already stored keeps its type until its bytes are replaced. A
+  file validator of yours that compares the media type now sees the new one. See
+  `howto/serve-collaboration-routes.adoc`.
 - **GraphQL offers `move<T>` only where the HTTP API offers the move** (`graphql-rest-coverage`). A
   class whose move the HTTP API does not offer loses its `move<T>`; see the upgrade notes.
 - **BREAKING: an aggregate no longer has the fields `created`, `modified`, `creator` and `contributor`
@@ -63,8 +69,27 @@ What each version asks of you beyond regenerating is in the upgrade notes,
   `rp_path`, and use the comment routes. Only one class may extend `Comment`: put the slots of all your
   comment classes in it, as optional slots. A class of the application database is not affected.
   See the upgrade notes and `howto/extend-a-toolkit-class.adoc`.
+- **BREAKING: the generator refuses a served class, `Comment` or its extension that holds a comment in
+  its body** (#1324). A model accepted before may now be refused: `rp-generate` and
+  `rp-generate --check` end with an error (rule E10) when a class the tenant's routes serve, or
+  `Comment` or its extension, has an owned slot whose value is the toolkit's `Comment` or a class
+  below it, itself or in a part at any depth. Refer to the comment with a slot that is not owned, or
+  drop the slot and use the comment routes. A class of the application database is not affected. The
+  toolkit does not migrate stored data. See the upgrade notes and
+  `howto/extend-a-toolkit-class.adoc`.
+- **BREAKING: GraphQL refuses an update or a create whose document is larger than the HTTP API takes**
+  (#1324). An application with documents over `max_body_bytes` (1 MiB by default) sees new refusals: an
+  `update<T>` that leaves the document over it, however small the change, is refused with 413
+  (`payload-too-large`) and stores nothing. An update that brings the document back under the limit is
+  accepted. A `create<T>` is refused alike, which only a request that repeats a variable can meet. The
+  HTTP API and the MCP tools, which take whole documents, do not change. See the upgrade notes and
+  `howto/graphql.adoc`.
 
 ### Fixed
+- **A stored commit whose confirmation cannot be read is no longer reported as a store fault**
+  (`confirm-stored-write`). After a store fault the session reads the confirmation once more. When
+  that fails too, it raises `CommitUnconfirmed`, a `StoreUnavailable`: the change may be stored, so
+  read before sending it again. See `howto/store-and-read.adoc`.
 - **A stored move whose answer cannot be read is no longer reported as refused**
   (`graphql-rest-coverage`). GraphQL answers it as applied, with the id and the new version; the MCP
   move tool answers an error that says the move is stored, with both in its member `applied`.
@@ -91,6 +116,29 @@ What each version asks of you beyond regenerating is in the upgrade notes,
 - **A refused GraphQL mutation can no longer make the service answer past `graphql.max_result_bytes`**
   (`graphql-rest-coverage`). Its problem repeated what the client sent, once for each field. When the
   answer of a mutation is over the limit, a refusal in it keeps its status and loses its detail.
+- **The record `internal error answered` carries no stored value, over REST and GraphQL.** Where the
+  text of the error, or of one it came from, can quote one, the record has no traceback; a
+  `StoredDataInvalid` is now such an error. `rp.error.detail`, here and in the record of an event
+  that cannot be decoded, gives the type of a validation fault where its message can quote the
+  value. For a GraphQL error the toolkit does not map, it names the field that failed, or
+  says that an argument or a directive did.
+- **The testkit's Zitadel no longer starts before its Postgres accepts connections** (#1343). The
+  health check of Postgres asks over TCP, so it does not pass during the first start's set-up.
+- **A whole number of 10^21 or more, or of -10^21 or less, is accepted in an integer field** (#1285),
+  as a bare number in plain JSON and in JSON-LD, so a body read from the service can be sent back. It
+  was refused as not an integer. In JSON-LD this holds for a field written under its own name, not
+  under a full or compact IRI.
+- **The error that ends a GraphQL subscription names the field as the client did** (#1285): its `path`
+  holds the client's alias. It held the name of the field.
+- **An `id` of `null`, or one that is not text, is refused with a detail that says what to send**
+  (#1285), over the HTTP API, MCP and GraphQL. It is still 422 `invalid-body`; the detail was the
+  text of the JSON-LD library's error.
+- **`offsetPages` of `rp_client.ts` walks the tenant listing and the referrers of an aggregate**
+  (#1281), with no cast. The compiler refused both. It still refuses an aggregate listing, which takes
+  a cursor, and calls that compiled keep their types. Code that passes `offsetPages` around as a value,
+  instead of calling it, may need an arrow function: `(call) => offsetPages(call)`. The documentation
+  said that `pages` walks the tenant listing: it compiles, but stops after the first page, so use
+  `offsetPages` there. See `howto/typescript-client.adoc`.
 
 ## [0.43.0] - 2026-12-28
 

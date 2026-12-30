@@ -92,8 +92,10 @@ def opening(
     prefix: str = "",
     **given: Any,
 ) -> "asyncio.Task[OpenedStream]":
-    """Post ``query`` as ``who`` and read the events; ``given`` is ``variables`` and headers."""
-    body = {"query": query, "variables": given.pop("variables", None)}
+    """Post ``query`` as ``who`` and read the events; ``given`` is ``variables``, ``operationName`` and headers."""
+    body = {"query": query} | {
+        key: given.pop(key) for key in ("variables", "operationName") if key in given
+    }
     headers = {"Accept": SSE, "Content-Type": "application/json", **given}
     task = asyncio.ensure_future(
         open_event_stream(
@@ -424,6 +426,43 @@ async def test_an_unexpected_error_is_the_internal_error_without_its_text(
         assert error["message"] == "Internal error"
         assert error["extensions"]["problem"]["status"] == 500
         assert "secret" not in (opened.events[0].data or "")
+
+
+@pytest.mark.parametrize("ending", ["lost-access", "unexpected-error"])
+@pytest.mark.parametrize(
+    ("query", "given"),
+    [
+        ("subscription { mine: activities { id } }", {}),
+        ("subscription { ...F } fragment F on Subscription { mine: activities { id } }", {}),
+        (
+            "subscription A { a: activities { id } } subscription B { mine: activities { id } }",
+            {"operationName": "B"},
+        ),
+    ],
+    ids=["alias", "alias-in-a-fragment", "second-operation"],
+)
+async def test_the_error_that_ends_a_stream_has_the_client_s_alias_as_its_path(
+    query: str,
+    given: dict[str, str],
+    ending: str,
+    streams: set[asyncio.Task],
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    async with library(sse={"access_ttl_seconds": 0.001, "keep_alive_seconds": 0.05}) as scene:
+
+        def broken(*_: Any) -> Any:
+            raise RuntimeError("secret")
+
+        stream = opening(streams, scene, query, who=RITA, **given)
+        await following(scene)
+        if ending == "lost-access":
+            await reshape_grants(scene, without_rita)
+        else:
+            monkeypatch.setattr(scene.service.kit, "checked_session", broken)  # X2
+        await replace(scene, scene.book, scene.book_etag, "Dune Messiah")
+        (error,) = bodies(await stream)[0]["errors"]
+        status = error["extensions"]["problem"]["status"]
+        assert (error["path"], status) == (["mine"], 404 if ending == "lost-access" else 500)
 
 
 async def test_a_selection_s_error_is_that_message_s_and_the_stream_goes_on(

@@ -36,6 +36,7 @@ from rdf_persistence.core.domain.media import (
 )
 from rdf_persistence.iris.domain.layout import graph_iri
 from rdf_persistence.iris.services.iris import DEFAULT_IRIS
+from rdf_persistence.persistence.services.jsonld import INVALID_ID
 from rdf_persistence.provenance.domain.generated.rp_provenance import Replace
 from rdf_persistence.schema.services import vocabulary
 from rdf_persistence.testkit import assert_isomorphic
@@ -764,6 +765,24 @@ async def test_a_replace_may_repeat_the_id_of_the_book(scene) -> None:
         scene.book, json=current, headers=scene.headers("ada", **{"If-Match": scene.book_etag})
     )
     assert response.status_code == 200, "what a read returns, a replace takes back"
+
+
+@pytest.mark.spec("rp-service-api", "One generic router serves every aggregate type")
+@pytest.mark.parametrize(
+    "body", [{"id": None}, {"chapters": [{"id": None, "number": 1}]}], ids=["root", "part"]
+)
+@pytest.mark.parametrize("method", ["POST", "PUT"])
+async def test_a_null_id_is_refused_in_our_words(scene, method: str, body: dict) -> None:
+    url = scene.book if method == "PUT" else f"{scene.tenant}/books"
+    response = await scene.http.request(
+        method,
+        url,
+        json={**DUNE_BODY, **body},
+        headers=scene.headers("ada", **{"If-Match": scene.book_etag} if method == "PUT" else {}),
+    )
+    problem = problem_of(response)
+    assert (response.status_code, problem.type) == (422, f"{PROBLEMS}invalid-body")
+    assert problem.detail == INVALID_ID
 
 
 @pytest.mark.spec("rp-service-api", "One generic router serves every aggregate type")

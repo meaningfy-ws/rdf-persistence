@@ -7,6 +7,7 @@ from linkml_runtime.linkml_model.meta import ClassDefinition
 from rdflib import RDF, Graph, Literal, URIRef
 
 from rdf_persistence.api.services.body_merge import merged
+from rdf_persistence.api.services.document_size import changed_document, require_sendable
 from rdf_persistence.api.services.documents import Documents
 from rdf_persistence.core.domain.exceptions import InvalidBody
 from rdf_persistence.core.domain.media import JSON_LD
@@ -53,6 +54,7 @@ class WrittenTriples:
         kind: ClassDefinition,
         stored: Stored,
         patch: dict[str, Any],
+        max_bytes: int | None = None,
     ) -> tuple[bytes, list[Reference]]:
         """The JSON-LD body of a partial update, and the references its caller already sees (graphql-read-write D-8).
 
@@ -60,6 +62,7 @@ class WrittenTriples:
 
         Raises:
             Forbidden: ``patch`` names a hidden slot, whether or not it holds a value.
+            PayloadTooLarge: The body a REST client would send for the change is over ``max_bytes`` (#1324).
             InvalidBody: See ``merged``.
         """
         graph, graph_iri, _ = stored
@@ -74,6 +77,9 @@ class WrittenTriples:
             guard.completed(iri, probe, None)
             graph = guard.visible(iri, graph)
         visible = json.loads(await self._documents.render(graph, graph_iri, kind, JSON_LD))
+        if max_bytes is not None:
+            seen = self._documents.plain(visible, kind)
+            require_sendable(changed_document(seen, patch), max_bytes)
         body = merged(self._documents, visible, patch, kind)
         return json.dumps(body).encode(), self._documents.references_in(graph)
 

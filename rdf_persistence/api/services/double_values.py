@@ -1,6 +1,6 @@
-"""The double values and the class of a part, below the plain bodies (split-the-api-kit D-1's fallback).
+"""The double and large integer values and the class of a part, below the plain bodies (split-the-api-kit D-1's fallback).
 
-``DoubleValues`` types the values of the ``xsd:double`` slots of a JSON-LD body, and names the class
+``DoubleValues`` types the double and large integer values of a JSON-LD body, and names the class
 a node or a part of a body is. ``_type_of`` and ``_part_class`` live here, not in ``plain_bodies``,
 because walking the parts of a JSON-LD body needs them and the chain of ``document-parts`` runs one
 way (D-4).
@@ -23,6 +23,8 @@ from rdf_persistence.api.services.part_types import named_part_class
 from rdf_persistence.core.domain.exceptions import InvalidBody
 from rdf_persistence.core.services.artifacts import TYPE_KEY
 from rdf_persistence.schema.services.schema_slots import holds_lang_string, holds_owned_part
+
+_JSON_LD_DOUBLE_FROM = 10**21  # JSON-LD 1.1 reads a whole number of this size or more as a double
 
 
 class DoubleValues:
@@ -53,6 +55,10 @@ class DoubleValues:
         """
         return self._nearest_uri(slot) == XSD.double
 
+    def _is_integer(self, slot: SlotDefinition) -> bool:
+        """Whether ``slot`` takes ``xsd:integer``, or a type derived from it without a URI of its own."""
+        return self._nearest_uri(slot) == XSD.integer
+
     def _nearest_uri(self, slot: SlotDefinition) -> URIRef | None:
         """The expanded ``uri`` of the type ``slot`` ranges over, or the nearest of its ancestors that has one."""
         range_name = str(slot.range) if slot.range else None
@@ -65,10 +71,11 @@ class DoubleValues:
         return None
 
     def _double_values(self, node: Any, class_name: str) -> Any:
-        """``node``, a JSON-LD body of class ``class_name``, with the values of its double slots typed (PD-9).
+        """``node``, a JSON-LD body of class ``class_name``, with its double and large integer values typed (PD-9).
 
         Per class, as a plain JSON body is: a key is looked up in the slots of the node's class, and an
         owned part is walked as its own class. ``@context`` and any key that is no slot stay as written.
+        Known limit, for both: a slot is found by its name, whatever the body's own ``@context`` says.
         """
         if isinstance(node, list):
             return [self._double_values(item, class_name) for item in node]
@@ -84,7 +91,7 @@ class DoubleValues:
     def _double_value(
         self, slot: SlotDefinition | None, key: str, value: Any, class_name: str
     ) -> Any:
-        """One entry of a JSON-LD node: typed if ``slot`` is a double, walked if it holds a part or is ``@graph``."""
+        """One entry of a JSON-LD node: typed if ``slot`` is a double or an integer, walked if it holds a part or is ``@graph``."""
         if key == GRAPH_KEY and isinstance(value, list):  # each node of the graph is its own class
             return [
                 self._double_values(
@@ -100,6 +107,8 @@ class DoubleValues:
             return self._double_parts(value, str(slot.range))
         if self._is_double(slot):
             return _typed_doubles(value, key)
+        if self._is_integer(slot):
+            return _typed_integers(value)
         return _tagged(value, key) if holds_lang_string(self._scope.view, slot) else value
 
     def _double_parts(self, value: Any, range_name: str) -> Any:
@@ -141,4 +150,13 @@ def _typed_doubles(value: Any, term: str) -> Any:
         raise InvalidBody(f"{term} must be a number, not a boolean")
     if isinstance(value, int | float | str):
         return {VALUE_KEY: value, TYPE_KEY: str(XSD.double)}
+    return value
+
+
+def _typed_integers(value: Any) -> Any:
+    """``value`` of an integer slot, each whole number JSON-LD would read as a double as typed text."""
+    if isinstance(value, list):
+        return [_typed_integers(item) for item in value]
+    if isinstance(value, int) and abs(value) >= _JSON_LD_DOUBLE_FROM:
+        return {VALUE_KEY: str(value), TYPE_KEY: str(XSD.integer)}
     return value

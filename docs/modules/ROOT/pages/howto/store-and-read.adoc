@@ -2,7 +2,7 @@
 :description: Store and read aggregates in a domain service with a session and a unit of work; commit several at once; handle conflicts.
 :page-aliases: user-manual/store-and-read.adoc
 :page-quadrant: how-to
-:page-checked: 2026-12-21
+:page-checked: 2026-12-30
 
 _How do I store and read an aggregate?_
 
@@ -129,9 +129,9 @@ _I have no FastAPI app yet. Where does the kit come from?_ Construct `ServiceKit
 the keyword arguments `install_service` passes it: the root schema, the generated package, the
 store, the file store, the identity provider, a token verifier, the access rules, the settings and
 the migrations folder (each as in xref:howto/serve.adoc[Serve the application]). The
-call below, from xref:tutorials/first-api.adoc[Your first API], passes them over the testkit's
-in-memory fakes; pass the same keywords, without `app`, to `ServiceKit`, with
-`rules=AccessRules(load_role_definitions(path))` in place of the roles file's path:
+call below, from xref:tutorials/first-api.adoc[Your first API], passes them, but for the access
+rules, over the testkit's in-memory fakes; pass the same keywords, without `app`, to `ServiceKit`,
+and add `rules=AccessRules(load_role_definitions(path))`, which `ServiceKit` requires:
 
 [source,python]
 ----
@@ -226,7 +226,8 @@ What to expect:
 * *`Conflict.iris`* lists the root IRIs whose guard failed, sorted. Use it to tell the user which
   objects moved, but do not treat it as exact: it is worked out after the refusal and can miss a
   root, name one too many, or be empty (xref:architecture/commits.adoc#diagnosis[The diagnosis can
-  be incomplete]). A `Conflict` raised elsewhere has an empty `iris`.
+  be incomplete]). A `Conflict` that is about no root, such as an unknown workflow state, has an
+  empty `iris`.
 * *`UnitOfWork.version(iri)`* returns the version token of a root this unit of work read, or
   after a commit the new token (the same token `Session.get_graph` returns and the HTTP API sends
   as `ETag`). Record it to know which version a process used. A root it neither read nor
@@ -692,6 +693,14 @@ except StoreUnavailable as outage:       # the store did not answer
     await work.commit(batches=True)
 ----
 
+You may get a `CommitUnconfirmed` there. It is a `StoreUnavailable` raised when the change was sent
+and the store did not confirm it: the change may be stored, so read the roots before you write them
+again. The example above commits the same unit of work again for any `StoreUnavailable`. After this
+one, that still skips the added roots stored as written. A replaced root of the unconfirmed batch,
+if stored, is then refused with a `Conflict` against your own write, because the unit of work still
+holds the version from before. A removed root, if stored, raises `NotFound`, because it is gone.
+Read the root and compare before you take either for someone else's change.
+
 *Retry with a fresh run*, when the process crashed or you start the import again. Build a new unit
 of work from the same source and commit in batches. Roots already stored exactly as you would write
 them are skipped, so a second run after a full success sends no update at all. This holds only if
@@ -727,7 +736,6 @@ await import_books(kit, mapper, tenant, principal, rows)   # crashes after batch
 await import_books(kit, mapper, tenant, principal, rows)   # skips what is stored, writes the rest
 ----
 
-[#dependent-parts]
 [#file-content]
 == Read a stored file in a rule
 
@@ -760,6 +768,7 @@ async def scan_names_isbn(
 * To test a rule, seed the bytes: `FakeAggregateReader(..., files={iri: b"..."})`
   (xref:howto/access.adoc#test-a-rule[Unit-test a rule with `FakeAggregateReader`]).
 
+[#dependent-parts]
 == Store a part apart from its whole
 
 _An audit has results, and each result has findings. Each is stored in its own graph. How do I write

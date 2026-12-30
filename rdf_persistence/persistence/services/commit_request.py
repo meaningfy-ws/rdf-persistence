@@ -15,6 +15,7 @@ from rdflib import Graph, URIRef
 
 from rdf_persistence.core.adapters.generated.rp_core_adapters import LogContext
 from rdf_persistence.core.adapters.telemetry import log_extra, traced
+from rdf_persistence.core.domain.exceptions import CommitUnconfirmed, StoreUnavailable
 from rdf_persistence.core.domain.sparql import (
     SparqlTerm,
     Triple,
@@ -54,6 +55,11 @@ from rdf_persistence.schema.services import vocabulary as v
 
 if TYPE_CHECKING:
     from rdf_persistence.persistence.services.session import Session
+
+UNCONFIRMED = (
+    "the change was sent, but the store did not confirm it: "
+    "it may be stored; read before sending it again"
+)
 
 
 class CommitRequest:
@@ -149,7 +155,7 @@ class CommitRequest:
             request_text(self._scope.registry, self._ledger.marker, guards, operations)
         )
         activity = None if done is None else done[0]
-        if await self._confirmed(confirm, activity) and activity is not None:
+        if await self._settled(confirm, activity) and activity is not None:
             await self._publish(activity)
 
     async def _changes(self) -> list[CommitChange]:
@@ -188,6 +194,20 @@ class CommitRequest:
         """One command, one commit: the served command is spent as the request is sent (PD-8)."""
         if self._ledger.served is not None:
             self._ledger.served.claim()
+
+    async def _settled(self, confirm: list[SparqlTerm], activity: Activity | None) -> bool:
+        """``_confirmed``, read once more after a store fault; a second one leaves the commit
+        unconfirmed (confirm-stored-write D-1)."""
+        try:
+            return await self._confirmed(confirm, activity)
+        except StoreUnavailable:
+            pass  # a fault at one moment: a reading only reads, so the second one answers
+        try:
+            return await self._confirmed(confirm, activity)
+        except StoreUnavailable as fault:
+            context = LogContext(step="commit-unconfirmed", activity_id=activity and activity.id)
+            self._log.warning("a commit was not confirmed", extra=log_extra(context))
+            raise CommitUnconfirmed(UNCONFIRMED) from fault
 
     async def _confirmed(self, confirm: list[SparqlTerm], activity: Activity | None) -> bool:
         """Whether the commit took effect and its ``activity`` is to be published; else it is

@@ -12,6 +12,7 @@ from mcp.types import INVALID_PARAMS
 
 from rdf_persistence.api.entrypoints.generated.rp_api_entrypoints import AggregateRead
 from rdf_persistence.core.domain.exceptions import InvalidBody, StoreUnavailable
+from rdf_persistence.persistence.services.jsonld import INVALID_ID
 from tests.scene import Scene
 from tests.toy_mcp import (
     EDITING,
@@ -49,6 +50,20 @@ async def book_etag(scene: Scene) -> str:
     """The ETag REST answers for the book now: unchanged means nothing was written."""
     read = await scene.http.get(scene.book, headers=scene.headers("ada"))
     return read.headers["etag"]
+
+
+@pytest.mark.spec("rp-mcp-surface", "A refused MCP call carries REST's problem")
+async def test_a_null_id_is_refused_in_rest_s_words() -> None:
+    async with mcp_scene(EDITING, settings=WRITES) as scene:
+        version = await version_of(scene, scene.book_iri)
+        body = {**DUNE_BODY, "id": None}
+        created = {"tenant": tenant_of(scene), "class_name": "Book", "document": body}
+        for tool, arguments in (
+            ("create_aggregate", created),
+            ("replace_aggregate", replace_arguments(scene, version, body)),
+        ):
+            problem = problem_of(await call_tool(scene, tool, arguments))
+            assert (problem["status"], problem["detail"]) == (422, INVALID_ID), tool
 
 
 @pytest.mark.spec("rp-mcp-surface", SWITCHED, "the default")

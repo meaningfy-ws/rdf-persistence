@@ -160,6 +160,8 @@ tests/feature/test_comment_extension.py::test_a_toolkit_field_sent_as_an_extensi
 tests/feature/test_concurrent_reads.py::test_parallel_creates_written_as_jsonld_all_succeed,scenario,rp-service-api,Concurrent requests never fail on the JSON-LD processor,parallel JSON-LD writes all succeed,high,marker
 tests/feature/test_concurrent_reads.py::test_parallel_pages_of_a_listing_all_answer,scenario,rp-service-api,Concurrent requests never fail on the JSON-LD processor,parallel pages of a listing all answer,high,marker
 tests/feature/test_concurrent_reads.py::test_parallel_reads_of_one_book_all_answer_the_same_book,scenario,rp-service-api,Concurrent requests never fail on the JSON-LD processor,parallel reads of one book all answer,high,marker
+tests/feature/test_confirm_stored_write.py::test_the_store_fails_once_after_the_write,scenario,rp-aggregate-store,A commit that cannot be confirmed is not reported as a store fault,a fault at one moment,high,marker
+tests/feature/test_confirm_stored_write.py::test_the_store_keeps_failing_after_the_write,scenario,rp-aggregate-store,A commit that cannot be confirmed is not reported as a store fault,over the HTTP API,high,marker
 tests/feature/test_consumer_write_rules.py::test_a_holder_in_another_tenant_is_not_found,scenario,rp-service-api,A consumer rule finds the aggregates that hold a value,another tenant holds the value,high,marker
 tests/feature/test_consumer_write_rules.py::test_a_holder_the_writer_may_not_read_is_not_named,scenario,rp-service-api,A consumer rule finds the aggregates that hold a value,the writer may not read the holder,high,marker
 tests/feature/test_consumer_write_rules.py::test_a_rule_refuses_with_the_consumers_problem_and_names_the_holder,scenario,rp-service-api,A consumer rule finds the aggregates that hold a value,another aggregate holds the value,high,marker
@@ -677,6 +679,11 @@ tests/generator/unit/test_boundary_check.py::test_the_toolkit_targets_pass_the_b
 tests/generator/unit/test_boundary_check.py::test_the_toolkits_own_schemas_pass,requirement,rp-generation,Generation fails on boundary violations,,high,marker
 tests/generator/unit/test_boundary_check.py::test_the_toy_generates_a_frame_for_each_activity_class,capability,rp-generation,,,medium,marker
 tests/generator/unit/test_boundary_check.py::test_the_toy_library_passes,requirement,rp-generation,Generation fails on boundary violations,,high,marker
+tests/generator/unit/test_check_comment_holder.py::test_a_model_that_holds_no_comment_in_a_served_body_is_accepted,scenario,rp-generation,A served class holds no comment in its body,a slot that refers to a comment,high,marker
+tests/generator/unit/test_check_comment_holder.py::test_a_served_class_that_holds_a_comment_is_refused,scenario,rp-generation,A served class holds no comment in its body,a served class that holds a comment,high,marker
+tests/generator/unit/test_check_comment_holder.py::test_an_extension_of_comment_that_holds_a_comment_is_refused,scenario,rp-generation,A served class holds no comment in its body,a comment class that holds a comment,high,marker
+tests/generator/unit/test_check_comment_holder.py::test_an_own_part_of_the_toolkits_comment_that_holds_a_comment_is_refused,scenario,rp-generation,A served class holds no comment in its body,a comment class that holds a comment,high,marker
+tests/generator/unit/test_check_comment_holder.py::test_the_toy_library_is_accepted,scenario,rp-generation,A served class holds no comment in its body,a slot that refers to a comment,high,marker
 tests/generator/unit/test_check_extension.py::test_an_extension_that_breaks_a_rule_is_refused_naming_class_and_rule,scenario,rp-generation,A declared extension of a toolkit class is checked,an extension the generator refuses,high,marker
 tests/generator/unit/test_check_extension.py::test_tc_3_2_10_a_toolkit_class_and_its_extension_on_one_iri_are_no_clash,scenario,rp-generation,One IRI names one element across a project's targets,a module shared by two targets,high,marker
 tests/generator/unit/test_check_extension.py::test_tc_3_2_11_a_third_class_on_the_iri_still_clashes_naming_the_three,scenario,rp-generation,One IRI names one element across a project's targets,a module shared by two targets,high,marker
@@ -1154,6 +1161,7 @@ tests/generator/unit/test_hard_check.py::test_a_run_with_a_default_instance_over
 tests/generator/unit/test_hard_check.py::test_a_run_with_a_missing_description_exits_1_and_writes_nothing,scenario,rp-generation,"Generation fails on missing IRIs, labels or definitions",a slot without a description,high,marker
 tests/generator/unit/test_hard_check.py::test_a_schema_with_no_source_file_gives_a_problem,capability,rp-generation,,,medium,marker
 tests/generator/unit/test_hard_check.py::test_a_scope_other_than_tenant_is_refused_naming_the_value_and_the_allowed_one,requirement,rp-generation,A unique key across aggregates is declared with its scope,,high,marker
+tests/generator/unit/test_hard_check.py::test_a_served_class_that_holds_a_comment_ends_the_run_with_an_error,scenario,rp-generation,A served class holds no comment in its body,a served class that holds a comment,high,marker
 tests/generator/unit/test_hard_check.py::test_a_slot_group_that_is_not_a_url_segment_is_refused_naming_slot_and_group,scenario,rp-generation,The shapes carry form hints,a group name,high,marker
 tests/generator/unit/test_hard_check.py::test_a_slot_that_aliases_a_toolkit_filled_slot_is_refused,scenario,rp-generation,A consumer does not redefine what the toolkit fills,a slot that aliases a toolkit-filled slot,high,marker
 tests/generator/unit/test_hard_check.py::test_a_subclass_of_an_annotated_root_inherits_the_annotation,capability,rp-generation,,,medium,marker
@@ -2959,6 +2967,7 @@ tests/unit/api/test_comment_fields_adversarial.py::test_a_hostile_fields_is_answ
 tests/unit/api/test_comment_fields_adversarial.py::test_a_nonstandard_json_constant_in_fields_is_refused,scenario,rp-discussion,A declared extension of the comment adds the consumer's slots,a toolkit field sent as an extension value,high,marker
 tests/unit/api/test_comment_fields_adversarial.py::test_a_null_or_empty_fields_is_a_plain_comment,scenario,rp-discussion,A declared extension of the comment adds the consumer's slots,a toolkit field sent as an extension value,high,marker
 tests/unit/api/test_comment_fields_adversarial.py::test_hostile_text_sent_with_a_value_reads_back_as_sent,scenario,rp-discussion,A declared extension of the comment adds the consumer's slots,a toolkit field sent as an extension value,high,marker
+tests/unit/api/test_comment_reference.py::test_a_slot_that_refers_to_a_comment_is_served_as_its_iri,scenario,rp-generation,A served class holds no comment in its body,a slot that refers to a comment,high,marker
 tests/unit/api/test_comment_routes_adversarial.py::test_the_generic_router_has_no_route_for_comments_whatever_the_method,requirement,rp-discussion,A thread shows only what the caller's roles may see,,high,marker
 tests/unit/api/test_comment_routes_adversarial.py::test_the_kit_remove_with_files_drops_the_comments,requirement,rp-discussion,Comments are found through what they reference,,high,marker
 tests/unit/api/test_components_folder.py::test_the_toolkit_components_files_are_found_under_the_generated_service_models,capability,rp-service-api,,,medium,marker
@@ -3066,6 +3075,7 @@ tests/unit/api/test_documents.py::test_a_type_derived_from_double_is_stored_as_a
 tests/unit/api/test_documents.py::test_a_valid_body_passes_the_shapes,requirement,rp-service-api,One generic router serves every aggregate type,,medium,marker
 tests/unit/api/test_documents.py::test_a_value_object_in_another_slot_of_plain_json_is_still_refused,requirement,rp-service-api,A language tag is never dropped,,medium,marker
 tests/unit/api/test_documents.py::test_a_value_object_on_a_double_term_is_left_as_json_ld_gives_it,requirement,rp-generation,A decimal number has one form in JSON and TypeScript,,medium,marker
+tests/unit/api/test_documents.py::test_a_whole_number_of_any_size_is_stored_exactly_as_an_integer,requirement,rp-service-api,A read body goes back unchanged,,high,marker
 tests/unit/api/test_documents.py::test_a_write_of_value_objects_stores_tagged_literals,scenario,rp-service-api,A language tag is never dropped,a plain-JSON write of value objects,high,marker
 tests/unit/api/test_documents.py::test_an_rdf_representation_is_written_off_the_event_loop,requirement,rp-service-api,"Plain JSON by default, RDF serialisations on request",,medium,marker
 tests/unit/api/test_documents.py::test_an_rdf_xml_predicate_without_a_local_name_is_not_acceptable,requirement,rp-service-api,"Plain JSON by default, RDF serialisations on request",,high,marker
@@ -3110,6 +3120,7 @@ tests/unit/api/test_documents_slot_of_class.py::test_a_note_part_with_a_margin_n
 tests/unit/api/test_documents_slot_of_class.py::test_a_special_issue_node_with_its_own_slot_is_kept,requirement,rp-service-api,One generic router serves every aggregate type,,medium,marker
 tests/unit/api/test_documents_stored_parts.py::test_a_plain_json_read_refuses_what_the_mapper_refuses,scenario,rp-service-api,A plain JSON part is typed by the class it names,a plain JSON read of a part stored as the abstract class,high,marker
 tests/unit/api/test_documents_stored_parts.py::test_json_ld_shows_a_part_stored_as_the_abstract_class,scenario,rp-service-api,A plain JSON part is typed by the class it names,a plain JSON read of a part stored as the abstract class,high,marker
+tests/unit/api/test_documents_stored_parts.py::test_plain_makes_of_the_json_ld_what_a_plain_json_read_answers,scenario,rp-service-api,A plain JSON part is typed by the class it names,a plain JSON read of a part stored as the abstract class,high,marker
 tests/unit/api/test_documents_strict.py::test_a_body_nested_beyond_what_the_parser_reads_is_refused_not_a_server_error,requirement,rp-service-api,One generic router serves every aggregate type,,medium,marker
 tests/unit/api/test_documents_strict.py::test_a_body_of_too_many_list_items_is_refused,requirement,rp-service-api,One generic router serves every aggregate type,,medium,marker
 tests/unit/api/test_documents_strict.py::test_a_body_of_too_many_nodes_is_refused_before_it_is_expanded,requirement,rp-service-api,One generic router serves every aggregate type,,medium,marker
@@ -3234,6 +3245,7 @@ tests/unit/api/test_file_upload.py::test_a_document_without_such_a_slot_is_left_
 tests/unit/api/test_file_upload.py::test_a_file_part_without_a_type_or_name_is_an_octet_stream_with_no_name,requirement,rp-service-api,The router serves a file's content,,high,marker
 tests/unit/api/test_file_upload.py::test_a_name_that_is_only_a_path_is_no_name,requirement,rp-service-api,The router serves a file's content,,high,marker
 tests/unit/api/test_file_upload.py::test_a_part_over_its_bound_is_too_large,requirement,rp-service-api,The router serves a file's content,,high,marker
+tests/unit/api/test_file_upload.py::test_a_sparql_query_file_is_stored_and_downloaded_with_its_media_type,scenario,rp-file-store,A file class takes the media type from the extension,a SPARQL query file,high,marker
 tests/unit/api/test_file_upload.py::test_a_valid_body_gives_its_two_parts_byte_for_byte,requirement,rp-service-api,The router serves a file's content,,high,marker
 tests/unit/api/test_file_upload.py::test_tc_1_5g_a_replacement_and_a_document_change_each_open_one_tenant_session,scenario,rp-file-store,A file replacement takes one session,one session per replacement,high,marker
 tests/unit/api/test_file_upload.py::test_tc_2_2d_e_the_tag_decides_whether_the_extension_wins,scenario,rp-file-store,A file class takes the media type from the extension,the extension wins over the client's type,high,marker
@@ -3510,6 +3522,7 @@ tests/unit/api/test_graphql_mutations.py::test_a_member_the_caller_may_not_delet
 tests/unit/api/test_graphql_mutations.py::test_a_move_rest_refuses_is_refused_with_its_problem,scenario,rp-graphql-surface,A refused mutation carries the HTTP API's problem,a refusal is the HTTP API's refusal,high,marker
 tests/unit/api/test_graphql_mutations.py::test_a_move_with_a_comment_answers_the_new_state,requirement,rp-graphql-surface,GraphQL writes aggregates as the HTTP API does,,high,marker
 tests/unit/api/test_graphql_mutations.py::test_a_mutation_over_the_request_s_reads_asks_the_store_nothing,requirement,rp-graphql-surface,GraphQL writes aggregates as the HTTP API does,,high,marker
+tests/unit/api/test_graphql_mutations.py::test_a_null_id_of_a_part_is_refused_in_our_words,requirement,rp-graphql-surface,A refused mutation carries the HTTP API's problem,,high,marker
 tests/unit/api/test_graphql_mutations.py::test_a_shelf_is_deleted_with_its_books_only_on_request,scenario,rp-graphql-surface,GraphQL deletes a collection with its members,a shelf deleted with its books,high,marker
 tests/unit/api/test_graphql_mutations.py::test_a_stale_update_does_not_stop_the_create_beside_it,scenario,rp-graphql-surface,A refused mutation carries the HTTP API's problem,one refused mutation beside one that succeeds,high,marker
 tests/unit/api/test_graphql_mutations.py::test_a_sub_class_is_created_and_updated_with_its_own_fields,scenario,rp-graphql-surface,GraphQL writes aggregates as the HTTP API does,a write is the HTTP API's write,high,marker
@@ -3559,12 +3572,15 @@ tests/unit/api/test_graphql_route.py::test_a_get_is_405,requirement,rp-graphql-s
 tests/unit/api/test_graphql_route.py::test_a_query_is_answered_as_json_that_is_not_cached,requirement,rp-graphql-surface,A GraphQL endpoint serves the schema's aggregates,,high,marker
 tests/unit/api/test_graphql_route.py::test_a_request_error_keeps_graphql_s_message_and_has_no_data,requirement,rp-graphql-surface,A GraphQL endpoint serves the schema's aggregates,,high,marker
 tests/unit/api/test_graphql_route.py::test_a_right_on_one_book_alone_reads_that_book,requirement,rp-graphql-surface,GraphQL reads pass the same access check as the HTTP API,,high,marker
+tests/unit/api/test_graphql_route.py::test_a_stored_value_of_another_datatype_is_not_in_the_log,requirement,rp-observability,Log records carry a constant message and conventional attributes,,high,marker
 tests/unit/api/test_graphql_route.py::test_a_tenant_hidden_from_the_caller_is_404_as_an_absent_one,requirement,rp-graphql-surface,A GraphQL endpoint serves the schema's aggregates,,high,marker
 tests/unit/api/test_graphql_route.py::test_a_write_past_the_service_s_body_limit_is_413_and_runs_nothing,requirement,rp-graphql-surface,A GraphQL endpoint serves the schema's aggregates,,high,marker
+tests/unit/api/test_graphql_route.py::test_an_error_of_no_field_is_logged_without_the_caller_s_names,requirement,rp-observability,Log records carry a constant message and conventional attributes,,high,marker
 tests/unit/api/test_graphql_route.py::test_an_inactive_tenant_answers_as_rest_s_listing,requirement,rp-graphql-surface,A GraphQL endpoint serves the schema's aggregates,,high,marker
 tests/unit/api/test_graphql_route.py::test_an_unexpected_error_says_nothing_and_is_logged_once,requirement,rp-graphql-surface,A GraphQL endpoint serves the schema's aggregates,,high,marker
 tests/unit/api/test_graphql_route.py::test_enabled_without_the_extra_stops_the_start_up,requirement,rp-graphql-surface,A GraphQL endpoint serves the schema's aggregates,,high,marker
 tests/unit/api/test_graphql_route.py::test_no_token_is_401_before_the_body_is_read,requirement,rp-graphql-surface,A GraphQL endpoint serves the schema's aggregates,,high,marker
+tests/unit/api/test_graphql_route.py::test_the_cause_of_a_failed_answer_puts_no_stored_value_in_the_log,requirement,rp-observability,Log records carry a constant message and conventional attributes,,high,marker
 tests/unit/api/test_graphql_route.py::test_the_context_is_not_in_the_openapi_document,requirement,rp-graphql-surface,The service publishes a JSON-LD context for the GraphQL names,,high,marker
 tests/unit/api/test_graphql_route.py::test_the_context_is_served_without_a_token,requirement,rp-graphql-surface,The service publishes a JSON-LD context for the GraphQL names,,high,marker
 tests/unit/api/test_graphql_route.py::test_the_route_is_not_in_the_openapi_document,requirement,rp-graphql-surface,A GraphQL endpoint serves the schema's aggregates,,high,marker
@@ -3635,6 +3651,7 @@ tests/unit/api/test_graphql_sse.py::test_an_unknown_last_event_id_sends_a_reset_
 tests/unit/api/test_graphql_sse.py::test_each_next_has_the_activity_as_id_and_a_resume_gets_what_was_missed_once,scenario,rp-graphql-surface,A client follows a tenant's changes over GraphQL,a client comes back,high,marker
 tests/unit/api/test_graphql_sse.py::test_lost_access_is_one_next_with_the_problem_and_a_complete,scenario,rp-graphql-surface,A client follows a tenant's changes over GraphQL,access lost while subscribed,high,marker
 tests/unit/api/test_graphql_sse.py::test_silence_sends_the_keep_alive_comment,requirement,rp-graphql-surface,A client follows a tenant's changes over GraphQL,,high,marker
+tests/unit/api/test_graphql_sse.py::test_the_error_that_ends_a_stream_has_the_client_s_alias_as_its_path,requirement,rp-graphql-surface,A client follows a tenant's changes over GraphQL,,high,marker
 tests/unit/api/test_graphql_sse.py::test_the_headers_are_those_of_rp_events,requirement,rp-graphql-surface,A client follows a tenant's changes over GraphQL,,high,marker
 tests/unit/api/test_graphql_sse.py::test_the_lifetime_closes_the_stream_without_complete,requirement,rp-graphql-surface,A client follows a tenant's changes over GraphQL,,high,marker
 tests/unit/api/test_graphql_stage_attacks.py::test_a_closed_book_does_not_say_what_its_caller_may_do,scenario,rp-graphql-surface,GraphQL reads pass the same access check as the HTTP API,a prohibited book,high,marker
@@ -3672,6 +3689,14 @@ tests/unit/api/test_graphql_subscription_attacks.py::test_each_operation_of_a_do
 tests/unit/api/test_graphql_subscription_attacks.py::test_max_aggregates_refuses_in_a_message_as_it_refuses_a_query,requirement,rp-graphql-surface,A client follows a tenant's changes over GraphQL,,high,marker
 tests/unit/api/test_graphql_subscription_attacks.py::test_no_activity_kind_on_an_unreadable_book_is_a_message,requirement,rp-graphql-surface,A client follows a tenant's changes over GraphQL,,high,marker
 tests/unit/api/test_graphql_subscription_attacks.py::test_one_transaction_names_only_the_readable_book,requirement,rp-graphql-surface,A client follows a tenant's changes over GraphQL,,high,marker
+tests/unit/api/test_graphql_update_limit.py::test_a_class_without_a_path_is_bounded_alike,scenario,rp-graphql-surface,GraphQL stores no document too large for the HTTP API,a document grown past the limit,high,marker
+tests/unit/api/test_graphql_update_limit.py::test_a_create_that_uses_one_variable_twice_is_bounded,scenario,rp-graphql-surface,GraphQL stores no document too large for the HTTP API,a create that repeats a variable,high,marker
+tests/unit/api/test_graphql_update_limit.py::test_a_document_already_too_large_can_only_be_brought_back_under,scenario,rp-graphql-surface,GraphQL stores no document too large for the HTTP API,a document brought back under the limit,high,marker
+tests/unit/api/test_graphql_update_limit.py::test_a_part_stored_as_the_abstract_class_can_still_be_repaired,scenario,rp-graphql-surface,GraphQL stores no document too large for the HTTP API,a document the HTTP API cannot read,high,marker
+tests/unit/api/test_graphql_update_limit.py::test_a_stale_update_of_a_document_grown_too_large_is_a_conflict,scenario,rp-graphql-surface,GraphQL stores no document too large for the HTTP API,a document grown past the limit,high,marker
+tests/unit/api/test_graphql_update_limit.py::test_a_version_newer_than_the_one_measured_is_a_conflict,scenario,rp-graphql-surface,GraphQL stores no document too large for the HTTP API,a document grown past the limit,high,marker
+tests/unit/api/test_graphql_update_limit.py::test_an_update_is_bounded_as_the_replacement_of_the_read_document,scenario,rp-graphql-surface,GraphQL stores no document too large for the HTTP API,a document grown past the limit,high,marker
+tests/unit/api/test_graphql_update_limit.py::test_the_size_counts_and_tells_nothing_of_a_hidden_slot,scenario,rp-graphql-surface,GraphQL stores no document too large for the HTTP API,a document grown past the limit,high,marker
 tests/unit/api/test_graphql_where.py::test_a_class_named_like_an_input_type_stops_the_build,scenario,rp-graphql-surface,The model can state a GraphQL name,a clash stops the start-up,high,marker
 tests/unit/api/test_graphql_where.py::test_a_class_with_no_condition_has_no_where,requirement,rp-graphql-surface,A GraphQL endpoint serves the schema's aggregates,,high,marker
 tests/unit/api/test_graphql_where.py::test_a_condition_and_an_order_keep_the_listing_s_name_of_a_slot,requirement,rp-graphql-surface,A GraphQL endpoint serves the schema's aggregates,,high,marker
@@ -4049,6 +4074,7 @@ tests/unit/api/test_mcp_write_attacks.py::test_the_version_of_another_aggregate_
 tests/unit/api/test_mcp_write_attacks.py::test_two_replaces_at_one_version_let_exactly_one_win,requirement,rp-mcp-surface,Every MCP call is checked as REST checks it,,medium,marker
 tests/unit/api/test_mcp_writes.py::test_a_body_that_breaks_the_shapes_is_an_invalid_body_naming_the_slot,scenario,rp-mcp-surface,A refused MCP call carries REST's problem,a body that breaks the shapes,high,marker
 tests/unit/api/test_mcp_writes.py::test_a_class_the_service_writes_is_refused_as_a_bad_query,requirement,rp-mcp-surface,Every MCP call is checked as REST checks it,,medium,marker
+tests/unit/api/test_mcp_writes.py::test_a_null_id_is_refused_in_rest_s_words,requirement,rp-mcp-surface,A refused MCP call carries REST's problem,,high,marker
 tests/unit/api/test_mcp_writes.py::test_a_replace_naming_a_stale_version_is_a_conflict,scenario,rp-mcp-surface,Read-only unless the service allows more,a stale version,high,marker
 tests/unit/api/test_mcp_writes.py::test_a_replace_under_a_read_only_ceiling_is_forbidden_and_writes_nothing,scenario,rp-mcp-surface,Every MCP call is checked as REST checks it,"allowed to the user, not to the agent",high,marker
 tests/unit/api/test_mcp_writes.py::test_a_stored_move_whose_read_fails_is_a_tool_error_that_says_applied,requirement,rp-mcp-surface,Every MCP call is checked as REST checks it,,medium,marker
@@ -4252,6 +4278,7 @@ tests/unit/api/test_prefix_routes.py::test_the_tenant_gate_answers_before_the_bo
 tests/unit/api/test_problem_of.py::test_a_not_found_is_the_not_found_problem,none,,,,none,"tooling; the error mapping as a function, a move (mcp-surface D-8); marker"
 tests/unit/api/test_problem_of.py::test_a_registered_refusal_is_the_problem_as_built,none,,,,none,"tooling; the error mapping as a function, a move (mcp-surface D-8); marker"
 tests/unit/api/test_problem_of.py::test_a_stored_data_fault_is_an_internal_error_with_one_record,none,,,,none,"tooling; the error mapping as a function, a move (mcp-surface D-8); marker"
+tests/unit/api/test_problem_of.py::test_an_application_s_own_graphql_module_does_not_stop_the_answer,none,,,,none,"tooling; the error mapping as a function, a move (mcp-surface D-8); marker"
 tests/unit/api/test_problem_of.py::test_an_unregistered_refusal_is_an_internal_error_with_one_record,none,,,,none,"tooling; the error mapping as a function, a move (mcp-surface D-8); marker"
 tests/unit/api/test_problems.py::test_a_500_from_stored_data_the_schema_refuses_logs_no_traceback_and_no_value,requirement,rp-observability,Log records carry a constant message and conventional attributes,,high,marker
 tests/unit/api/test_problems.py::test_a_fault_of_the_service_hides_its_text,capability,rp-service-api,,,medium,marker
@@ -4290,6 +4317,7 @@ tests/unit/api/test_query_surfaces_reach.py::test_the_planted_cases,none,,,,none
 tests/unit/api/test_read_body_round_trip.py::test_a_body_typed_as_an_unrelated_class_is_refused,scenario,rp-service-api,A read body goes back unchanged,a type of another class,high,marker
 tests/unit/api/test_read_body_round_trip.py::test_a_read_body_is_accepted_as_the_only_operation_of_a_batch,scenario,rp-service-api,A read body goes back unchanged,in a batch,high,marker
 tests/unit/api/test_read_body_round_trip.py::test_a_read_body_put_back_is_accepted_and_stores_the_same_triples,scenario,rp-service-api,A read body goes back unchanged,every class written by clients,high,marker
+tests/unit/api/test_read_body_round_trip.py::test_a_read_body_with_a_large_whole_number_is_accepted_back,requirement,rp-service-api,A read body goes back unchanged,,high,marker
 tests/unit/api/test_read_body_round_trip.py::test_the_tenant_root_read_body_put_back_is_accepted_and_stores_the_same_triples,scenario,rp-service-api,A read body goes back unchanged,the tenant root,high,marker
 tests/unit/api/test_receive.py::test_a_body_that_does_not_validate_is_logged_without_its_values,requirement,rp-events,Incoming events reach the message bus,,high,marker
 tests/unit/api/test_receive.py::test_a_commit_of_another_deployment_reaches_the_observer_once_with_the_toolkits_session,scenario,rp-events,Incoming events reach the message bus,another deployment's commit,high,marker
@@ -4399,6 +4427,7 @@ tests/unit/api/test_router.py::test_a_label_that_fails_the_pattern_is_a_422,requ
 tests/unit/api/test_router.py::test_a_listing_cannot_be_asked_for_in_n_quads,scenario,rp-service-api,"Plain JSON by default, RDF serialisations on request",a listing in N-Quads,high,marker
 tests/unit/api/test_router.py::test_a_listing_filters_the_books_by_their_state,requirement,rp-service-api,Listings are filtered and paged,,high,marker
 tests/unit/api/test_router.py::test_a_member_may_delete_a_book_but_not_the_tenant,scenario,rp-access,Deleting a tenant is an administrative act,a member tries to delete the tenant,high,marker
+tests/unit/api/test_router.py::test_a_null_id_is_refused_in_our_words,requirement,rp-service-api,One generic router serves every aggregate type,,high,marker
 tests/unit/api/test_router.py::test_a_prohibition_beats_a_role,requirement,rp-access,Access is decided per tenant and per aggregate,,high,marker
 tests/unit/api/test_router.py::test_a_prohibition_of_administer_keeps_the_tenant,scenario,rp-access,Deleting a tenant is an administrative act,a Prohibition of delete no longer guards the tenant,high,marker
 tests/unit/api/test_router.py::test_a_prohibition_of_delete_leaves_the_tenant_deletable,scenario,rp-access,Deleting a tenant is an administrative act,a Prohibition of delete no longer guards the tenant,high,marker
@@ -5671,6 +5700,7 @@ tests/unit/events/test_relay_adversarial.py::test_the_system_database_is_listed_
 tests/unit/events/test_relay_adversarial.py::test_wake_from_inside_a_publish_makes_exactly_one_more_round,requirement,rp-events,"Events reach the bus at least once, in order per aggregate",,high,marker
 tests/unit/files/test_blob_keys.py::test_a_key_that_climbs_is_empty_or_holds_a_control_or_non_utf8_character_is_refused,capability,rp-tenancy,,,high,marker
 tests/unit/files/test_blob_keys.py::test_an_ordinary_key_is_returned_unchanged,capability,rp-tenancy,,,high,marker
+tests/unit/files/test_file_classes.py::test_a_sparql_name_takes_the_registered_media_type,scenario,rp-file-store,A file class takes the media type from the extension,a SPARQL query file,high,marker
 tests/unit/files/test_file_classes.py::test_tc_1_3a_a_class_limit_below_the_setting_is_the_limit,scenario,rp-file-store,A file class sets its own byte limit,a per-class limit,high,marker
 tests/unit/files/test_file_classes.py::test_tc_1_3b_a_class_limit_above_the_setting_is_capped_by_it,scenario,rp-file-store,A file class sets its own byte limit,a class limit above the setting,high,marker
 tests/unit/files/test_file_classes.py::test_tc_1_3c_a_class_without_a_tag_takes_its_is_a_parent_limit,scenario,rp-file-store,A file class sets its own byte limit,a per-class limit,high,marker
@@ -6437,6 +6467,11 @@ tests/unit/persistence/test_commit_refusals_unit.py::test_an_add_whose_graph_now
 tests/unit/persistence/test_commit_slots.py::test_a_delete_is_refused_while_a_hidden_link_still_refers_to_the_root,requirement,rp-access,Protected slots are hidden from callers without access,,high,marker
 tests/unit/persistence/test_commit_slots.py::test_a_part_keeps_its_whole_though_the_pointer_is_hidden,requirement,rp-access,Protected slots are hidden from callers without access,,high,marker
 tests/unit/persistence/test_commit_triples.py::test_a_change_carries_the_triples_it_writes_unless_it_removes,requirement,rp-access,Protected slots are hidden from callers without access,,high,marker
+tests/unit/persistence/test_commit_unconfirmed.py::test_a_refused_commit_still_conflicts,scenario,rp-aggregate-store,A commit that cannot be confirmed is not reported as a store fault,a refused commit with a fault at one moment,high,marker
+tests/unit/persistence/test_commit_unconfirmed.py::test_an_unconfirmed_batch_counts_what_went_before,scenario,rp-aggregate-store,A commit that cannot be confirmed is not reported as a store fault,the store keeps failing,high,marker
+tests/unit/persistence/test_commit_unconfirmed.py::test_another_error_is_not_read_again,requirement,rp-aggregate-store,A commit that cannot be confirmed is not reported as a store fault,,high,marker
+tests/unit/persistence/test_commit_unconfirmed.py::test_one_failed_read_still_commits,scenario,rp-aggregate-store,A commit that cannot be confirmed is not reported as a store fault,a fault at one moment,high,marker
+tests/unit/persistence/test_commit_unconfirmed.py::test_two_failed_reads_are_named_unconfirmed,scenario,rp-aggregate-store,A commit that cannot be confirmed is not reported as a store fault,the store keeps failing,high,marker
 tests/unit/persistence/test_cursor.py::test_a_cursor_decodes_to_the_one_that_was_encoded,requirement,rp-service-api,A listing pages by cursor,,high,marker
 tests/unit/persistence/test_cursor.py::test_a_cursor_given_back_to_its_own_listing_resumes_after_its_position,requirement,rp-service-api,A listing pages by cursor,,high,marker
 tests/unit/persistence/test_cursor.py::test_a_cursor_of_another_listing_is_refused_naming_it,scenario,rp-service-api,A listing pages by cursor,a cursor from another query,high,marker
@@ -7283,7 +7318,6 @@ tests/unit/persistence/test_session_transaction.py::test_a_remove_asks_the_guard
 tests/unit/persistence/test_session_transaction.py::test_a_remove_drops_the_graph_and_entry_of_each_dependent_and_nothing_else,capability,rp-aggregate-store,,,medium,marker
 tests/unit/persistence/test_session_transaction.py::test_a_remove_without_pairs_is_the_request_it_always_was,capability,rp-aggregate-store,,,medium,marker
 tests/unit/persistence/test_session_transaction.py::test_a_removed_root_that_another_writer_removed_meanwhile_is_named_with_a_second_change,requirement,rp-aggregate-store,Several aggregates of one tenant commit atomically,,high,marker
-tests/unit/persistence/test_session_transaction.py::test_a_store_failure_during_the_confirming_ask_propagates_though_the_commit_applied,requirement,rp-aggregate-store,Several aggregates of one tenant commit atomically,,high,marker
 tests/unit/persistence/test_session_transaction.py::test_a_transaction_used_after_its_block_committed_raises_instead_of_dropping_the_change,requirement,rp-aggregate-store,Several aggregates of one tenant commit atomically,,high,marker
 tests/unit/persistence/test_session_transaction.py::test_a_transaction_used_after_its_block_raised_raises_too,requirement,rp-aggregate-store,Several aggregates of one tenant commit atomically,,high,marker
 tests/unit/persistence/test_session_transaction.py::test_many_dependents_go_in_the_one_request_of_the_remove,capability,rp-aggregate-store,,,medium,marker
@@ -8673,6 +8707,7 @@ tests/unit/testkit/test_changed_tests.py::test_the_selection_data_outcome_decide
 tests/unit/testkit/test_changed_tests.py::test_the_testmon_run_takes_the_lock_of_the_repository_root_after_the_check,requirement,rp-testkit,A project queues and selects its tests with the testkit,,medium,marker
 tests/unit/testkit/test_changed_tests.py::test_the_workers_of_the_plan_are_a_parameter,requirement,rp-testkit,A project queues and selects its tests with the testkit,,medium,marker
 tests/unit/testkit/test_compose_images.py::test_compose_file_images_are_pinned_by_digest,requirement,rp-developer-checks,The checks give the same answer on every run,,high,marker
+tests/unit/testkit/test_compose_images.py::test_postgres_health_check_asks_over_tcp,requirement,rp-developer-checks,The checks give the same answer on every run,,high,marker
 tests/unit/testkit/test_compose_images.py::test_unpinned_services,requirement,rp-developer-checks,The checks give the same answer on every run,,medium,marker
 tests/unit/testkit/test_container_records.py::test_a_command_result_keeps_its_output_and_exit_code,capability,rp-testkit,,,medium,marker
 tests/unit/testkit/test_container_records.py::test_a_secret_field_does_not_appear_in_repr_or_str,capability,rp-testkit,,,medium,marker

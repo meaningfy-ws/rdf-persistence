@@ -1,7 +1,7 @@
 = Call the service from TypeScript
 :description: Generate the typed TypeScript client, dump the served OpenAPI document, type the calls with openapi-typescript, and create, read, replace, refuse, page through aggregates and upload files.
 :page-quadrant: how-to
-:page-checked: 2026-12-28
+:page-checked: 2026-12-30
 
 _How do I call the service from TypeScript with typed calls?_
 
@@ -307,10 +307,20 @@ Only an absent `next_cursor` ends the walk. A page may hold fewer items than `li
 carry a `next_cursor`, such as when an aggregate was deleted while the page was read; `pages`
 follows it. A loop of your own must stop on the cursor too, never on a short page.
 
-`pages` walks any aggregate or tenant listing. A listing whose page has no `next_cursor` is
-refused at compile time instead of stopping after the first page. A collection's members page by
-`offset` and carry no cursor: walk them with `offsetPages`, which asks for the next page at
-`offset + limit` until it reaches `total`:
+`pages` walks any aggregate listing. A listing whose page has no `next_cursor` is refused at compile
+time instead of stopping after the first page. Do not walk the tenant listing with `pages`: it
+compiles, because the page's type has a `next_cursor`, but the service never sends one there, so the
+walk stops after the first page.
+
+The tenant listing, the referrers of an aggregate and a collection's members page by `offset`: walk
+them with `offsetPages`, which asks for the next page at `offset + limit` until it reaches `total`:
+
+[source,typescript]
+----
+include::example$client-types/misuse.ts[tag=offset-pages,indent=0]
+----
+
+A collection's members are walked the same way:
 
 [source,typescript]
 ----
@@ -323,9 +333,12 @@ for await (const members of offsetPages((offset) =>
 }
 ----
 
-`offsetPages` refuses a cursor-paged listing at compile time. A page whose items have another name
-(a comment thread, an assignment history, the referrers) is read call by call with `limit` and
-`offset`.
+When something is deleted during the walk, the walk still ends, but it may miss an item that moved to
+a page already read.
+
+`offsetPages` refuses an aggregate listing, which takes a cursor, at compile time. Any other page
+whose items have another name (such as a comment thread or an assignment history) is read call by call
+with `limit` and `offset`.
 
 [#upload]
 == Upload a file
