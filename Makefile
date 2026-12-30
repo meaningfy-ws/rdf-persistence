@@ -713,7 +713,7 @@ check-models: ## Check that $(MODEL_DIR)/generated/ is what the generators give 
 	    echo "$(ICON_DONE) The generated model files match the schema"; \
 	  fi
 
-check-profile: ## Check that the enforced checks are in CHECKS and the config floors hold (quality-profile.toml)
+check-profile: ## Check that the enforced checks are in CHECKS and the config floors hold (skillery-conf.toml)
 	@ echo -e "$(BUILD_PRINT)$(ICON_PROGRESS) Checking the quality profile$(END_BUILD_PRINT)"
 	@ python3 scripts/quality/check_profile.py
 	@ echo -e "$(BUILD_PRINT)$(ICON_DONE) The profile is honoured$(END_BUILD_PRINT)"
@@ -754,7 +754,7 @@ check-example-release: ## The first-api example runs against its pinned release,
 	@ echo -e "$(BUILD_PRINT)$(ICON_DONE) The first-api example passed against its release$(END_BUILD_PRINT)"
 
 
-# The profile's checks (quality-profile.toml; `make check-profile` reads this one literal line), cheapest
+# The profile's checks (skillery-conf.toml; `make check-profile` reads this one literal line), cheapest
 # first, `test` last. -k reports every failure, -O keeps each target's output together.
 CHECKS = lint check-bindings check-profile check-architecture check-specs check-records check-integrity check-fit check-models check-layout check-makefile check-features validate-spine typecheck check-semgrep test
 ADVISORY =
