@@ -412,9 +412,10 @@ silent (`DROP SILENT`).
 - **RISK-4** A stored part of a comment without `rp:entity_class` would stay in the provenance
   graph. Likelihood: low (the commit writes the class of what it stores); impact: medium.
   Mitigation: the upgrade note gives the operator this query, to run on each tenant database of
-  the store before the upgrade, with the provenance graph's IRI filled in:
-  `SELECT (COUNT(?part) AS ?n) WHERE { GRAPH <provenance> { ?a rp:generations|rp:invalidations
-  ?part . FILTER NOT EXISTS { ?part rp:entity_class ?class } } }`. A count above zero goes to the
+  the store, and on the application database if there is one (D-46), before the upgrade, with the
+  provenance graph's IRI filled in:
+  `SELECT (COUNT(?part) AS ?n) WHERE { GRAPH <provenance> { ?a rp:generation|rp:invalidation
+  ?part . FILTER NOT EXISTS { ?part rp:entityClass ?class } } }`. A count above zero goes to the
   maintainers before upgrading. The query counts parts with no class; it cannot say which of
   them are about a comment.
 - **RISK-5** A release cut between stage 2 and stage 3 would write the new layout with no
