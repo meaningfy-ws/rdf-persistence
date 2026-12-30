@@ -178,6 +178,31 @@ def test_a_policy_under_which_the_comment_activity_graph_meets_another_is_refuse
         Iris(_settings(policy))
 
 
+_SHORT_IDS = IriPolicy(object_id=IdSpec(kind=IdKind.RANDOM, length=8))
+
+
+@pytest.mark.spec(
+    "rp-iri-policy",
+    "The comment activity graph is named from the provenance graph",
+    "the default policy",
+)
+def test_the_default_templates_with_ids_as_long_as_the_suffix_word_are_accepted():
+    Iris(_settings(_SHORT_IDS))
+
+
+@pytest.mark.spec("rp-iri-policy", "The comment activity graph is named from the provenance graph")
+def test_a_root_whose_iri_is_the_comment_activity_graph_is_refused():
+    iris = Iris(_settings(_SHORT_IDS))
+    with pytest.raises(InvalidIri, match="comment activity graph") as caught:
+        iris.require_roots_apart([("provenance-note", "provenance")])
+    assert "provenance-note" in str(caught.value), "names the root"
+
+
+@pytest.mark.spec("rp-iri-policy", "The comment activity graph is named from the provenance graph")
+def test_the_same_root_is_accepted_when_no_id_reads_as_the_suffix_word():
+    Iris(_settings()).require_roots_apart([("provenance-note", "provenance")])
+
+
 _ACCEPTED = {
     "default": (None, st.uuids(version=4).map(str)),
     "example": (_example_policy(), st.from_regex("[a-z0-9]{7}", fullmatch=True)),

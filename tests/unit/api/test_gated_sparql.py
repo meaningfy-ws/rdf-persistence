@@ -253,6 +253,27 @@ async def test_from_the_comment_activity_graph_is_refused(world: World, who: str
         await world.sparql.answer(world.access, visibility_of(world, who), text, None)
 
 
+@pytest.mark.spec("rp-sparql-surface", NO_ACTIVITY, "the graph named in a query")
+async def test_the_dataset_never_holds_the_comment_activity_graph(world: World) -> None:
+    kit, tenant = world.toy.kit, world.scene.tenant_iri
+    graph = URIRef(str(comment_activities(world.provenance)))
+    book = URIRef(world.books[0])
+    registry = URIRef(str(kit.iris.registry(tenant)))
+    kind = URIRef(str(v.REGISTRY_KIND_IRIS[RegistryKind.AGGREGATE]))
+    quads = Dataset()
+    for cls in sorted(world.sparql.targets):
+        quads.add((book, RDF.type, URIRef(cls), quads.graph(graph)))
+    quads.add((graph, v.REGISTRY_KIND, kind, quads.graph(registry)))
+    quads.add((graph, v.REGISTRY_OWNED_BY, book, quads.graph(registry)))
+    await world.store.import_quads(
+        kit.tenancy.database_of(tenant), quads.serialize(format="nquads").encode()
+    )
+    graphs = await world.sparql.dataset(tenant, everything(world))
+    assert graphs == sorted([*world.graphs(*world.books), world.provenance]), (
+        "the book graphs and provenance, whatever the registry lists"
+    )
+
+
 async def test_dataset_text_is_built_from_terms_only(world: World) -> None:  # TC-1.5-13
     await world.sparql.dataset(
         world.scene.tenant_iri, Visibility(tenant_readable=True, hidden=["urn:x:h"])

@@ -33,7 +33,7 @@ from rdf_persistence.core.domain.exceptions import (
 from rdf_persistence.core.domain.generated.rp_core import RegistryKind
 from rdf_persistence.core.domain.media import TURTLE
 from rdf_persistence.core.domain.sparql import count, fill_terms, join, term, term_list
-from rdf_persistence.iris.domain.layout import GRAPH_SUFFIX
+from rdf_persistence.iris.domain.layout import GRAPH_SUFFIX, comment_activities
 from rdf_persistence.iris.services.iris import Iris
 from rdf_persistence.provenance.services.provenance import DELEGATION_PREDICATES
 from rdf_persistence.schema.services import template_terms
@@ -55,7 +55,8 @@ _DATASET = """
 SELECT DISTINCT ?graph WHERE {
   GRAPH $registry { ?graph $p_kind $aggregate ; $p_owned_by ?root }
   GRAPH ?graph { ?root a ?type . VALUES ?type { $targets } }
-  FILTER (?graph NOT IN ($hidden) && IRI(CONCAT(STR(?root), $suffix)) NOT IN ($hidden)) }
+  FILTER (?graph != $comments && ?graph NOT IN ($hidden)
+    && IRI(CONCAT(STR(?root), $suffix)) NOT IN ($hidden)) }
 ORDER BY ?graph LIMIT $cap
 """
 _BUSY = "gated SPARQL is answering its most queries at once; retry"
@@ -170,7 +171,8 @@ class GatedSparql:
     async def dataset(self, tenant: str, visibility: Visibility) -> list[str]:
         """The graph IRIs ``visibility`` lets a query reach, sorted; ``[EMPTY_GRAPH]`` when none.
 
-        The aggregates' graphs, then the provenance graph when nothing is hidden (DEC-3).
+        The aggregates' graphs, then the provenance graph when nothing is hidden (DEC-3); never the
+        comment activity graph.
 
         Raises:
             QueryRefused: The tenant holds more readable aggregates than ``max_graphs``.
@@ -183,6 +185,7 @@ class GatedSparql:
             targets=join(term(URIRef(iri)) for iri in sorted(self.targets)),
             hidden=term_list(map(URIRef, hidden)),
             suffix=term(Literal(GRAPH_SUFFIX)),
+            comments=term(comment_activities(self._iris.provenance(tenant))),
             cap=count(cap + 1),
         )
         store = await self._tenancy.store_of(tenant)

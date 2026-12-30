@@ -3283,6 +3283,7 @@ tests/unit/api/test_gated_sparql.py::test_dataset_past_max_graphs_is_refused,sce
 tests/unit/api/test_gated_sparql.py::test_dataset_text_is_built_from_terms_only,scenario,rp-sparql-surface,A gated SPARQL endpoint answers from the graphs the caller may read,an editor queries every book,high,marker
 tests/unit/api/test_gated_sparql.py::test_from_the_comment_activity_graph_is_refused,scenario,rp-sparql-surface,Gated SPARQL offers no comment activity,the graph named with FROM,high,marker
 tests/unit/api/test_gated_sparql.py::test_no_caller_is_offered_the_comment_activity_graph,scenario,rp-sparql-surface,Gated SPARQL offers no comment activity,the graph named in a query,high,marker
+tests/unit/api/test_gated_sparql.py::test_the_dataset_never_holds_the_comment_activity_graph,scenario,rp-sparql-surface,Gated SPARQL offers no comment activity,the graph named in a query,high,marker
 tests/unit/api/test_gated_sparql.py::test_the_kit_serves_no_internal_or_relay_predicate,scenario,rp-sparql-surface,Gated SPARQL runs only a checked subset of queries,a refused query,high,marker
 tests/unit/api/test_gated_sparql.py::test_the_served_predicates_are_those_of_the_served_classes_and_the_activities,scenario,rp-sparql-surface,Gated SPARQL runs only a checked subset of queries,a refused query,high,marker
 tests/unit/api/test_gated_sparql.py::test_the_store_reads_the_query_the_toolkit_wrote,scenario,rp-sparql-surface,Gated SPARQL runs only a checked subset of queries,a refused query,high,marker
@@ -5917,6 +5918,7 @@ tests/unit/iris/test_iris_policy.py::test_a_provenance_template_equal_to_the_reg
 tests/unit/iris/test_iris_policy.py::test_a_provenance_template_of_its_own_is_accepted,requirement,rp-iri-policy,Each kind of IRI follows its configured template,,high,marker
 tests/unit/iris/test_iris_policy.py::test_a_reserved_id_is_drawn_again,scenario,rp-iri-policy,"Ids are random, short when configured, and never reserved",a reserved id,high,marker
 tests/unit/iris/test_iris_policy.py::test_a_root_minted_inside_the_activity_template_is_refused,requirement,rp-iri-policy,The activity template is checked,,high,marker
+tests/unit/iris/test_iris_policy.py::test_a_root_whose_iri_is_the_comment_activity_graph_is_refused,requirement,rp-iri-policy,The comment activity graph is named from the provenance graph,,high,marker
 tests/unit/iris/test_iris_policy.py::test_a_short_tenant_id_names_the_database_and_bucket,requirement,rp-iri-policy,Each kind of IRI follows its configured template,,high,marker
 tests/unit/iris/test_iris_policy.py::test_a_template_without_a_root_variable_still_mints_a_loaded_graph_for_the_root,requirement,rp-aggregate-store,The tenant root's loaded graphs are registered,,medium,marker
 tests/unit/iris/test_iris_policy.py::test_a_tenant_id_of_the_wrong_form_names_itself_in_the_refusal,requirement,rp-iri-policy,Only IRIs the policy would mint are accepted,,high,marker
@@ -5953,7 +5955,9 @@ tests/unit/iris/test_iris_policy.py::test_the_application_has_activities_under_a
 tests/unit/iris/test_iris_policy.py::test_the_consumers_tenant_is_the_project_path_and_a_short_id,scenario,rp-iri-policy,Each kind of IRI follows its configured template,the consumer's tenant,high,marker
 tests/unit/iris/test_iris_policy.py::test_the_default_activity_template_checks_no_root,requirement,rp-iri-policy,The activity template is checked,,medium,marker
 tests/unit/iris/test_iris_policy.py::test_the_default_activity_template_reserves_no_word,requirement,rp-iri-policy,The activity template is checked,,high,marker
+tests/unit/iris/test_iris_policy.py::test_the_default_templates_with_ids_as_long_as_the_suffix_word_are_accepted,scenario,rp-iri-policy,The comment activity graph is named from the provenance graph,the default policy,high,marker
 tests/unit/iris/test_iris_policy.py::test_the_provenance_graph_is_minted_and_is_not_an_aggregate_or_a_loaded_graph,requirement,rp-iri-policy,Each kind of IRI follows its configured template,,high,marker
+tests/unit/iris/test_iris_policy.py::test_the_same_root_is_accepted_when_no_id_reads_as_the_suffix_word,requirement,rp-iri-policy,The comment activity graph is named from the provenance graph,,high,marker
 tests/unit/iris/test_iris_policy.py::test_the_slashes_at_the_end_of_an_issuer_are_dropped_and_no_other_character,requirement,rp-iri-policy,Principals are minted by the service's policy,,high,marker
 tests/unit/iris/test_iris_policy.py::test_the_tenant_of_a_default_access_record_is_the_iri_above_it,requirement,rp-iri-policy,"Without a policy, IRIs are today's",,medium,marker
 tests/unit/iris/test_iris_policy.py::test_the_tenant_of_an_access_record_comes_back_through_the_templates,requirement,rp-iri-policy,Each kind of IRI follows its configured template,,high,marker
@@ -8025,6 +8029,8 @@ tests/unit/tenancy/test_iri_policy_redraw_adversarial.py::test_five_clashes_fail
 tests/unit/tenancy/test_iri_policy_redraw_adversarial.py::test_reserved_words_do_not_use_up_the_draws_of_the_clash_budget,requirement,rp-iri-policy,"Ids are random, short when configured, and never reserved",,high,marker
 tests/unit/tenancy/test_iri_policy_redraw_adversarial.py::test_the_last_permitted_draw_may_be_the_free_one,requirement,rp-iri-policy,"Ids are random, short when configured, and never reserved",,high,marker
 tests/unit/tenancy/test_iri_policy_tenancy.py::test_a_callers_access_is_found_at_the_policys_access_iri,requirement,rp-iri-policy,Each kind of IRI follows its configured template,,high,marker
+tests/unit/tenancy/test_iri_policy_tenancy.py::test_a_tenancy_is_built_when_no_id_reads_as_the_suffix_word,requirement,rp-iri-policy,The comment activity graph is named from the provenance graph,,high,marker
+tests/unit/tenancy/test_iri_policy_tenancy.py::test_a_tenancy_refuses_a_root_whose_iri_is_the_comment_activity_graph,requirement,rp-iri-policy,The comment activity graph is named from the provenance graph,,high,marker
 tests/unit/tenancy/test_iri_policy_tenancy.py::test_the_consumers_tenant_is_created_read_listed_and_deleted_by_the_policy,scenario,rp-iri-policy,Each kind of IRI follows its configured template,the consumer's tenant,high,marker
 tests/unit/tenancy/test_iri_policy_tenancy.py::test_the_root_and_the_registry_sit_in_the_graphs_the_policy_names,requirement,rp-iri-policy,Each kind of IRI follows its configured template,,high,marker
 tests/unit/tenancy/test_migrate_dataset.py::test_a_chain_of_two_pending_migrations_applies_both_in_order,requirement,rp-schema-migrations,A dump carries the version of its data and a restore migrates it,,high,marker
