@@ -68,9 +68,11 @@ one function is the single source for the scope, the checks and the migration (w
 
 It cannot be another graph's name, for three reasons, each tested (INV-1):
 
-1. Under the default policy the provenance graph is `{tenant}/provenance` and `provenance` is a
-   layout word, so `{tenant}/provenance/comments` is no aggregate, no aggregate graph and no
-   loaded graph (`is_aggregate`, `is_aggregate_graph`, `is_loaded_graph` all answer no).
+1. Under the default policy the provenance graph is `{tenant}/provenance`, and
+   `{tenant}/provenance/comments` is the IRI of an aggregate only for a root whose path is
+   `provenance` and whose ids can read as `comments`. The default ids cannot. For any other ids
+   the check compares the name with the IRIs of the schema's own roots and refuses to start on a
+   meeting, in `ServiceKit` and in a `Tenancy` built directly (D-21, D-22 of the decisions log).
 2. Under a custom policy `_require_distinct_graphs_of` probes it as a fifth graph beside access,
    meta, registry and provenance, and the service refuses to start, naming the two that meet. Every
    check of `iri_checks.py` that names the provenance graph names this graph too, so it is
@@ -85,7 +87,7 @@ Every place that lists, dumps, moves, deletes or offers graphs, and what it does
 
 | Place | Treatment | Proof |
 |---|---|---|
-| The dataset of gated SPARQL (`GatedSparql.dataset`) | never in it, for any caller; `GRAPH <it>` finds no row because `query_within` enforces the dataset; `FROM <it>` is refused as every `FROM` is | task 1.6, task 2.10, INV-4 |
+| The dataset of gated SPARQL (`GatedSparql.dataset`) | never in it, for any caller, left out by its name whatever the registry lists (D-20 of the decisions log); `GRAPH <it>` finds no row because `query_within` enforces the dataset; `FROM <it>` is refused as every `FROM` is | task 1.6, task 2.10, INV-4 |
 | The registry, listings, referrer and key queries | not registered, so none of them sees it | task 1.7 |
 | The dump (`tenant_dump.py`) | exported with every named graph; no code change | task 1.7 |
 | The restore (`_only_minted_graphs`) | accepted for the restored tenant; relay marks dropped from every graph as today | task 1.5 |
@@ -344,7 +346,7 @@ silent (`DROP SILENT`).
 | INV-1 | For every tenant under an accepted policy, the comment activity graph's IRI differs from the tenant's access, meta, registry, provenance and stamps graphs and is no aggregate IRI, aggregate graph or loaded graph the policy mints | state | `{t}/provenance/comments` beside `{t}/provenance`; a policy whose meta template is `{tenant}/provenance/comments` | create: none (settings are checked at start) · update: none · replace: none · delete: none · import: a dump naming it for another tenant · internal: a changed policy | `iris/services/iri_checks.py`, `tenancy` graph sets | property over generated policies and tenants (task 1.2); refused dump (task 1.5) |
 | INV-2 | For every record, `kept` and `apart` are disjoint and together equal the record; `kept` has no triple whose subject or object is a comment part or a comment of the record and no comment statement of D-2; for a comment-only record `kept` is empty | state | example 2 above; `<act> rp:transition_comment <c3>` left in the provenance graph | create: the commit · update: none (a record is written once) · replace: none · delete: none · import: restore and move carry what is stored · internal: the migration | `provenance/services/record_placement.py` | property over generated records (task 2.2); the commit (task 2.9); the migration, then restore and move of the divided tenant (task 3.6) |
 | INV-3 | The activities decoded through `Outbox` from the two graphs equal the activities decoded from the same records kept whole in one graph | history | example 2 decodes with two generations; a link in one graph and its part unread in the other | create: the commit · update: a relay mark · replace: none · delete: none · import: restore, move · internal: the migration | `persistence/services/outbox.py` | golden files of the baseline over stream, subscription, history and bus (task 2.1); both stores (task 2.11); a relay mark (task 2.5); after migration, restore and move (task 3.6) |
-| INV-4 | No dataset of gated SPARQL holds the comment activity graph, and no answer holds a statement of it | state | a reader of the whole tenant gets the book activities only; the graph appended beside the provenance graph | create: none · update: none · replace: none · delete: none · import: none · internal: a change to `GatedSparql.dataset` | `api/services/gated_sparql.py` | every kind of caller, `GRAPH` and `FROM` naming it (tasks 1.6, 2.10) |
+| INV-4 | No dataset of gated SPARQL holds the comment activity graph, and no answer holds a statement of it | state | a reader of the whole tenant gets the book activities only; the graph appended beside the provenance graph | create: none · update: none · replace: none · delete: none · import: none (the dataset goes by the graph's name) · internal: a change to `GatedSparql.dataset` | `api/services/gated_sparql.py` | every kind of caller, `GRAPH` and `FROM` naming it (tasks 1.6, 2.10) |
 | INV-5 | An activity IRI belongs to at most one record across the two graphs, and a record has at most one relay mark, in its home graph | state | a second commit with a taken id is refused whichever graph holds the first; a mark written in both graphs | create: the commit's id guard · update: `mark_relayed`, `mark_failed` · replace: none · delete: none · import: restore drops marks in every graph · internal: the migration moves a mark with its record | `write_request.py`, `outbox.py` | id taken in the second graph (task 2.6); marks (task 2.5); marks dropped on restore (task 1.5); one mark in the home graph after the migration (task 3.6) |
 | INV-6 | In a tenant at version 4 the provenance graph has no comment part, no link to one and no statement whose object is a comment named by one; migrating twice equals migrating once | state | the fixture after `3__4`; a comment part left behind by a step run out of order | create: the commit (INV-2) · update: none · replace: none · delete: none · import: a restore of a dump at 3 migrates first · internal: the migration | `model/migrations/3__4.yaml` | task 3.6, on `FakeStore`, Fuseki and Oxigraph and through `migrate_dataset` |
 

@@ -6,10 +6,12 @@ from rdflib import URIRef
 
 from rdf_persistence.core.domain.exceptions import InvalidIri
 from rdf_persistence.iris.domain.layout import (
+    COMMENT_ACTIVITIES_SUFFIX,
     ID_GLUED_AFTER,
     ID_GLUED_BEFORE,
     LOADED_GRAPH_TYPE,
     _segment,
+    comment_activities,
     toolkit_principal_iri,
 )
 from rdf_persistence.iris.services.generated.rp_iris_services import IdKind
@@ -54,10 +56,11 @@ def _require_application_iri(templates: IriTemplates) -> None:
 
 
 def _require_distinct_graphs(templates: IriTemplates, minter: IriMinter, reader: IriReader) -> None:
-    """Refuse templates under which the access, meta, registry or provenance IRI of a tenant or of the application is another, its owner's, or an aggregate's (PD-14d).
+    """Refuse templates under which the access, meta, registry, provenance or comment activity IRI of a tenant or of the application is another, its owner's, or an aggregate's (PD-14d).
 
     Raises:
-        InvalidIri: two of the IRIs coincide, or one reads as an aggregate or a loaded graph.
+        InvalidIri: two of the IRIs coincide, one reads as an aggregate or a loaded graph, or the
+            provenance IRI ends with the comment activity graph's suffix.
     """
     tenant = _probe_tenant(templates, minter)
     if tenant is not None:  # else no id can be drawn: minting a tenant fails on its own, loudly
@@ -68,23 +71,33 @@ def _require_distinct_graphs(templates: IriTemplates, minter: IriMinter, reader:
 def _require_distinct_graphs_of(
     templates: IriTemplates, minter: IriMinter, reader: IriReader, tenant: URIRef
 ) -> None:
+    provenance = str(minter.provenance(tenant))
+    # the suffix marks the comment activity graph: the provenance graph may not end with it
+    if provenance.endswith(COMMENT_ACTIVITIES_SUFFIX):
+        raise InvalidIri(
+            f"the provenance_template mints a graph that ends with {COMMENT_ACTIVITIES_SUFFIX!r},"
+            f" the suffix of the comment activity graph: {provenance!r}"
+        )
     taken = {str(tenant): "tenant"}
-    for name, make in (
-        ("access", minter.access),
-        ("meta", minter.meta),
-        ("registry", minter.registry),
-        ("provenance", minter.provenance),
+    for name, subject, graph in (
+        ("access", "the access template mints", minter.access(tenant)),
+        ("meta", "the meta template mints", minter.meta(tenant)),
+        ("registry", "the registry template mints", minter.registry(tenant)),
+        ("provenance", "the provenance template mints", provenance),
+        ("comment activity", "the comment activity graph has", comment_activities(provenance)),
     ):
-        iri = str(make(tenant))
+        iri = str(graph)
         if iri in taken:
-            raise InvalidIri(f"the {name} template mints the same IRI as the {taken[iri]}: {iri!r}")
+            raise InvalidIri(f"{subject} the same IRI as the {taken[iri]}: {iri!r}")
         taken[iri] = name
         for pattern in (templates.aggregate_re, templates.loaded_re):
             found = pattern.fullmatch(iri)
-            if found is not None and reader.belongs(parts(found), str(tenant)):
-                raise InvalidIri(
-                    f"the {name} template mints an IRI that reads as an aggregate: {iri!r}"
-                )
+            if found is None or not reader.belongs(parts(found), str(tenant)):
+                continue
+            # a match with a path: ``require_comment_graph_apart`` checks it against the real roots
+            if iri == str(comment_activities(provenance)) and parts(found).rp_path is not None:
+                continue
+            raise InvalidIri(f"{subject} an IRI that reads as an aggregate: {iri!r}")
 
 
 def _require_application_apart(
@@ -145,15 +158,18 @@ def _require_activity_apart(templates: IriTemplates, reader: IriReader) -> None:
 def require_roots_apart(
     templates: IriTemplates, reader: IriReader, roots: Iterable[tuple[str, str]]
 ) -> None:
-    """Refuse an activity template that the IRI of a schema root falls inside (activity-iri-policy PD-3c).
+    """Refuse a schema root whose IRI is the comment activity graph's, or falls inside the activity template (activity-iri-policy PD-3c).
 
     ``roots`` are the (``{type}``, ``rp_path``) of the concrete aggregate roots (``schema_structure.root_paths``).
-    Each is minted for the application with a UUID, as a UUID object id would be; random ids never read as
-    one, so they are never refused. The default activity template checks nothing.
+    For the activity template each is minted for the application with a UUID, as a UUID object id would be;
+    random ids never read as one, so they are never refused. The default activity template checks no root.
 
     Raises:
-        InvalidIri: the IRI of a root reads as an activity; the message names the type and ``activity_template``.
+        InvalidIri: the IRI of a root is the comment activity graph's (``require_comment_graph_apart``) or
+            reads as an activity; the message names the type.
     """
+    roots = list(roots)
+    require_comment_graph_apart(templates, reader, roots)
     if (
         templates.template(ACTIVITY_SLOT) == getattr(DEFAULT_POLICY, ACTIVITY_SLOT)
         or templates.object_spec.kind != IdKind.UUID4
@@ -172,6 +188,47 @@ def require_roots_apart(
             raise InvalidIri(
                 f"the IRIs of {cls_type!r} fall inside the activity_template: {str(probe)!r}"
             )
+
+
+def require_comment_graph_apart(
+    templates: IriTemplates, reader: IriReader, roots: Iterable[tuple[str, str]]
+) -> None:
+    """Refuse a root of which an aggregate IRI, of a tenant or of the application, is the comment activity graph.
+
+    ``roots`` are as ``require_roots_apart`` takes them; ``templates`` and ``reader`` are those of the
+    ``Iris`` in use, whose reserved words are never ids.
+
+    Raises:
+        InvalidIri: a root's IRIs include the comment activity graph's; the message names its type.
+    """
+    graphs = _comment_graphs(templates)
+    aggregate = templates.template("aggregate_template")
+    for cls_type, rp_path in roots:
+        own = aggregate.replace(TYPE_PLACEHOLDER, cls_type).replace(
+            RP_PATH_PLACEHOLDER, _segment(rp_path)
+        )
+        pattern = templates.pattern(own, application=True)
+        for tenant, graph in graphs:
+            found = pattern.fullmatch(graph)
+            if found is not None and reader.belongs(parts(found), tenant):
+                raise InvalidIri(
+                    f"an IRI of the root {cls_type!r} would be the comment activity graph: {graph!r}"
+                )
+
+
+def _comment_graphs(templates: IriTemplates) -> list[tuple[str, str]]:
+    """The application, and a tenant of a drawn id when one can be drawn, each with its comment activity graph."""
+    tenants = [templates.application]
+    for _ in range(MAX_RESERVED_REDRAWS):
+        candidate = draw_id(templates.tenant_spec)
+        if candidate not in templates.reserved:
+            tenants.append(templates.tenant(candidate))
+            break
+    template = templates.template("provenance_template")
+    return [
+        (str(tenant), str(comment_activities(templates.fill(template, tenant=str(tenant)))))
+        for tenant in tenants
+    ]
 
 
 def _application_probes(templates: IriTemplates, minter: IriMinter) -> list[str]:

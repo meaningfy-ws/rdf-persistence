@@ -4,10 +4,13 @@ import re
 from collections.abc import Callable, Iterator
 
 import pytest
+from hypothesis import assume, given
+from hypothesis import strategies as st
 from rdflib import URIRef
 
 from rdf_persistence import UnitOfWork
 from rdf_persistence.core.domain.exceptions import InvalidIri, NotFound
+from rdf_persistence.iris.domain.layout import comment_activities, stamps_graph_iri
 from rdf_persistence.iris.services.generated.rp_iris_services import (
     IdKind,
     IdSpec,
@@ -134,6 +137,132 @@ def test_a_provenance_template_of_its_own_is_accepted():
     assert iris.provenance(DEFAULT_TENANT) == URIRef(f"{DEFAULT_TENANT}/prov"), (
         "the configured template"
     )
+
+
+@pytest.mark.spec("rp-iri-policy", "The comment activity graph is named from the provenance graph")
+@pytest.mark.parametrize(
+    ("policy", "named"),
+    [
+        pytest.param(
+            IriPolicy(meta_template="{tenant}/provenance/comments"),
+            "comment activity graph has the same IRI as the meta",
+            id="another-graph",
+        ),
+        pytest.param(
+            IriPolicy(
+                aggregate_template="{tenant}/provenance/{id}",
+                object_id=IdSpec(kind=IdKind.RANDOM, length=8),
+            ),
+            "comment activity graph has an IRI that reads as an aggregate",
+            id="an-aggregate",
+        ),
+        pytest.param(
+            IriPolicy(
+                aggregate_template="{tenant}/{type}/items/{id}",
+                loaded_graph_template="{tenant}/{type}/{id}",
+                provenance_template="{tenant}/content",
+                object_id=IdSpec(kind=IdKind.RANDOM, length=8),
+            ),
+            "comment activity graph has an IRI that reads as an aggregate",
+            id="a-loaded-graph",
+        ),
+        pytest.param(
+            IriPolicy(provenance_template="{tenant}/comments"),
+            "provenance_template",
+            id="provenance-ends-with-the-suffix",
+        ),
+    ],
+)
+def test_a_policy_under_which_the_comment_activity_graph_meets_another_is_refused(policy, named):
+    with pytest.raises(InvalidIri, match=named):
+        Iris(_settings(policy))
+
+
+_SHORT_IDS = IriPolicy(object_id=IdSpec(kind=IdKind.RANDOM, length=8))
+
+
+@pytest.mark.spec(
+    "rp-iri-policy",
+    "The comment activity graph is named from the provenance graph",
+    "the default policy",
+)
+def test_the_default_templates_with_ids_as_long_as_the_suffix_word_are_accepted():
+    Iris(_settings(_SHORT_IDS))
+
+
+@pytest.mark.spec("rp-iri-policy", "The comment activity graph is named from the provenance graph")
+def test_a_root_whose_iri_is_the_comment_activity_graph_is_refused():
+    iris = Iris(_settings(_SHORT_IDS))
+    with pytest.raises(InvalidIri, match="comment activity graph") as caught:
+        iris.require_roots_apart([("provenance-note", "provenance")])
+    assert "provenance-note" in str(caught.value), "names the root"
+
+
+@pytest.mark.spec("rp-iri-policy", "The comment activity graph is named from the provenance graph")
+def test_the_same_root_is_accepted_when_no_id_reads_as_the_suffix_word():
+    Iris(_settings()).require_roots_apart([("provenance-note", "provenance")])
+
+
+@pytest.mark.spec("rp-iri-policy", "The comment activity graph is named from the provenance graph")
+def test_a_root_is_accepted_when_the_suffix_word_is_a_reserved_type():
+    iris = Iris(_settings(_SHORT_IDS), frozenset({"note"}), frozenset({"comments"}))
+    iris.require_roots_apart([("note", "provenance")])
+
+
+@pytest.mark.spec(
+    "rp-iri-policy",
+    "The comment activity graph is named from the provenance graph",
+    "a custom provenance template",
+)
+@pytest.mark.parametrize(
+    ("rp_path", "refused"),
+    [pytest.param("notes", False, id="apart"), pytest.param("prov", True, id="meets")],
+)
+def test_a_custom_provenance_template_is_judged_against_the_roots(rp_path, refused):
+    short_under_prov = IriPolicy(
+        provenance_template="{tenant}/prov", object_id=_SHORT_IDS.object_id
+    )
+    iris = Iris(_settings(short_under_prov))
+    if refused:
+        with pytest.raises(InvalidIri, match="comment activity graph"):
+            iris.require_roots_apart([("note", rp_path)])
+    else:
+        iris.require_roots_apart([("note", rp_path)])
+
+
+_ACCEPTED = {
+    "default": (None, st.uuids(version=4).map(str)),
+    "example": (_example_policy(), st.from_regex("[a-z0-9]{7}", fullmatch=True)),
+    "own-provenance": (
+        IriPolicy(provenance_template="{tenant}/prov"),
+        st.uuids(version=4).map(str),
+    ),
+    # ends in the word, not in the suffix "/comments": accepted
+    "provenance-near-the-suffix": (
+        IriPolicy(provenance_template="{tenant}/all-comments"),
+        st.uuids(version=4).map(str),
+    ),
+}
+
+
+@pytest.mark.spec(
+    "rp-iri-policy",
+    "The comment activity graph is named from the provenance graph",
+    "a custom provenance template",
+)
+@given(data=st.data(), name=st.sampled_from(sorted(_ACCEPTED)))
+def test_inv_1_the_comment_activity_graph_is_no_other_graph_of_a_tenant(data, name):
+    policy, ids = _ACCEPTED[name]
+    iris = Iris(_settings(policy, deployment="k3f9a2x"), ROOT_TYPES, OWNED_TYPES)
+    tenant_id = data.draw(ids)
+    assume(tenant_id not in iris._templates.reserved)
+    tenant = str(iris.tenant(tenant_id))
+    graph = comment_activities(iris.provenance(tenant))
+    others = {make(tenant) for make in (iris.access, iris.meta, iris.registry, iris.provenance)}
+    assert graph not in others | {stamps_graph_iri(BASE)}, "no other graph of the tenant"
+    assert not iris.is_aggregate(tenant, str(graph)), "not an aggregate"
+    assert not iris.is_aggregate_graph(tenant, str(graph)), "not an aggregate graph"
+    assert not iris.is_loaded_graph(tenant, str(graph)), "not a loaded graph"
 
 
 def test_a_default_policy_accepts_the_tenant_its_access_record_and_minted_roots(default):

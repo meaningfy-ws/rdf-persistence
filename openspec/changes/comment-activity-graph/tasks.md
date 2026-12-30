@@ -34,7 +34,7 @@ For all stages:
 
 ## 1. Stage 1: the graph has a name and every place treats it (`feature/comment-activity-graph-1`)
 
-- [ ] 1.1 Name the comment activity graph · D-1 · DEC-3 · small 6
+- [x] 1.1 Name the comment activity graph · D-1 · DEC-3 · small 6
   Files: `rdf_persistence/iris/domain/layout.py`, `tests/unit/iris/test_layout.py`
   Steps: 1. Write the test: `comment_activities("https://e.org/t/provenance")` is
   `…/provenance/comments`; under the default policy the result for a minted tenant is no
@@ -43,7 +43,7 @@ For all stages:
   Reuses: `GRAPH_SUFFIX` and `skolem_iri` in the same module, as the form to follow.
   Keep: `LAYOUT_WORDS` and every existing function. Done when: the test file is green.
 
-- [ ] 1.2 Refuse a policy under which the name meets another · D-1 · DEC-3 · small 8
+- [x] 1.2 Refuse a policy under which the name meets another · D-1 · DEC-3 · small 8
   Files: `rdf_persistence/iris/services/iri_checks.py`, `tests/unit/iris/test_iris_policy.py`
   Steps: 1. Write the tests: a policy whose meta template gives `{tenant}/provenance/comments` is
   refused and the message names both graphs; a policy whose provenance template gives a graph
@@ -54,14 +54,14 @@ For all stages:
   Reuses: `_require_distinct_graphs_of`.
   Keep: the wording of the existing refusals. Done when: the test file is green.
 
-- [ ] 1.3 Carry the name in the session scope · D-1 · small 4
+- [x] 1.3 Carry the name in the session scope · D-1 · small 4
   Files: `rdf_persistence/persistence/services/session_scope.py`, `tests/unit/persistence/test_session_scope_unit.py`
   Steps: 1. Write the test: `SessionScope.of(…).comment_activities` equals
   `comment_activities(scope.provenance)`. 2. Add the field, filled in `SessionScope.of`.
   Reuses: the `provenance` field, as the form.
   Keep: every other field. Done when: the test is green.
 
-- [ ] 1.4 Let a tenant move carry the graph · D-1 · small 3
+- [x] 1.4 Let a tenant move carry the graph · D-1 · small 3
   Files: `rdf_persistence/tenancy/services/tenant_move.py`, `tests/unit/tenancy/test_tenant_move.py`
   Steps: 1. Write the tests: a dataset with statements in the tenant's comment activity graph
   passes `check_graphs`; after `rewrite` the graph and the IRIs in it carry the new tenant; a
@@ -69,7 +69,7 @@ For all stages:
   Reuses: `check_graphs`.
   Keep: the refusals of the default graph and of foreign graphs. Done when: the tests are green.
 
-- [ ] 1.5 Let a restore accept the graph · D-1 · small 3
+- [x] 1.5 Let a restore accept the graph · D-1 · small 3
   Files: `rdf_persistence/tenancy/services/tenant_restore.py`, `tests/unit/tenancy/test_inv_4_restore.py`
   Steps: 1. Write the tests: a dump with the restored tenant's comment activity graph is
   accepted; one with the comment activity graph of another tenant is refused with `InvalidBody`
@@ -78,7 +78,7 @@ For all stages:
   Reuses: `_only_minted_graphs`; the mark drop of `tenant_dump._migrated`, unchanged.
   Keep: the icontract of INV-4 of the restore. Done when: the tests are green.
 
-- [ ] 1.6 Pin that gated SPARQL never offers the graph · D-1 · DEC-1 · small 0
+- [x] 1.6 Pin that gated SPARQL never offers the graph · D-1 · DEC-1 · small 0
   Files: `tests/unit/api/test_gated_sparql.py`
   Steps: 1. Seed statements in the comment activity graph of the test tenant. 2. Assert, for each
   kind of caller the file already has (nothing hidden, one aggregate hidden, a reader of one
@@ -87,7 +87,7 @@ For all stages:
   Reuses: the callers and helpers of the file.
   Keep: `gated_sparql.py` unchanged. Done when: the new tests are green with no production edit.
 
-- [ ] 1.7 Pin the places that carry or ignore the graph · D-1 · small 0
+- [x] 1.7 Pin the places that carry or ignore the graph · D-1 · small 0
   Files: `tests/unit/tenancy/test_tenant_dump.py`, `tests/unit/tenancy/test_comment_activity_graph_places.py` (new)
   Steps: 1. In the dump test: a dump of a tenant with statements in the graph holds them. 2. In
   the new file: a listing of every served class, the referrers of an aggregate and the orphan

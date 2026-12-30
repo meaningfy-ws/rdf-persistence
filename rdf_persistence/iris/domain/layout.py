@@ -27,6 +27,8 @@ STAMPS_SEGMENT = f"{TOOLKIT_SEGMENT}/schema-stamps"
 GENID = "/.well-known/genid/"
 # What follows an aggregate's root IRI in its named graph's IRI (PD-4); a query computes the graph with it.
 GRAPH_SUFFIX = "/graph"
+# What follows the provenance graph's IRI in the comment activity graph's.
+COMMENT_ACTIVITIES_SUFFIX = "/comments"
 LOADED_GRAPH_TYPE = "content"
 # The words the IRI layout owns; they are never an id (PD-5) and no class may take one as its type (PD-8).
 LAYOUT_WORDS = (LOADED_GRAPH_TYPE, "graph", "parts", "access", "meta", "registry", "provenance")
@@ -68,6 +70,11 @@ def root_of_graph(graph: str) -> URIRef:
 def skolem_iri(graph: str) -> URIRef:
     """A fresh skolem IRI under ``graph`` for a blank node (PD-8a)."""
     return URIRef(f"{graph}{GENID}{uuid4()}")
+
+
+def comment_activities(provenance: str) -> URIRef:
+    """The graph a tenant keeps its comment activities in, named from its provenance graph."""
+    return URIRef(f"{provenance}{COMMENT_ACTIVITIES_SUFFIX}")
 
 
 def is_skolem_of(graph: str, term: object) -> bool:

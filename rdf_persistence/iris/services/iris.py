@@ -15,7 +15,11 @@ from rdf_persistence.iris.services.generated.rp_iris_services import (
     IriPolicy,
     ServiceSettings,
 )
-from rdf_persistence.iris.services.iri_checks import require_policy_holds, require_roots_apart
+from rdf_persistence.iris.services.iri_checks import (
+    require_comment_graph_apart,
+    require_policy_holds,
+    require_roots_apart,
+)
 from rdf_persistence.iris.services.iri_minter import IriMinter
 from rdf_persistence.iris.services.iri_policy import IdSource, check_iri_policy, draw_id
 from rdf_persistence.iris.services.iri_reader import IriReader
@@ -90,6 +94,10 @@ class Iris:
     def require_roots_apart(self, roots: Iterable[tuple[str, str]]) -> None:
         """Refuse an activity template that the IRI of a schema root falls inside (activity-iri-policy PD-3c)."""
         require_roots_apart(self._templates, self._reader, roots)
+
+    def _require_comment_graph_apart(self, roots: Iterable[tuple[str, str]]) -> None:
+        """The comment activity graph's part of ``require_roots_apart``, which a ``Tenancy`` runs."""
+        require_comment_graph_apart(self._templates, self._reader, roots)
 
     def mint_tenant(self) -> URIRef:
         """A fresh tenant IRI. A clash with a stored tenant is the caller's to check (PD-5)."""

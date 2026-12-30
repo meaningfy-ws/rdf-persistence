@@ -9,7 +9,7 @@ from rdflib.query import ResultRow
 
 from rdf_persistence.core.domain.exceptions import InvalidIri
 from rdf_persistence.core.domain.generated.rp_core import Principal
-from rdf_persistence.iris.domain.layout import graph_iri
+from rdf_persistence.iris.domain.layout import comment_activities, graph_iri
 from rdf_persistence.iris.services.iris import DEFAULT_IRIS
 from rdf_persistence.persistence.services.session_scope import SessionScope
 from rdf_persistence.testkit import FakeStore
@@ -56,6 +56,13 @@ class MixedRowsStore:
 )
 def test_the_graph_of_an_iri(store: FakeStore, iri: str, expected: URIRef) -> None:
     assert scope_over(store).graph(iri) == expected, "the tenant root is in the meta graph"
+
+
+def test_the_scope_names_the_comment_activity_graph(store: FakeStore) -> None:
+    scope = scope_over(store)
+    assert scope.comment_activities == comment_activities(scope.provenance), (
+        "named from the provenance graph"
+    )
 
 
 def test_the_graph_of_a_foreign_iri_is_refused(store: FakeStore) -> None:
