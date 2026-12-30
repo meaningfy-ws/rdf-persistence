@@ -38,7 +38,7 @@ from rdf_persistence.core.adapters.generated.rp_core_adapters import LogContext
 from rdf_persistence.core.adapters.telemetry import error_type, log_extra
 from rdf_persistence.core.domain import exceptions as errors
 from rdf_persistence.core.domain.media import PROBLEM_JSON
-from rdf_persistence.persistence.services.decoding import error_text, quotes_a_value
+from rdf_persistence.persistence.services.decoding import error_text, traceable
 
 WWW_AUTHENTICATE = "WWW-Authenticate"
 BEARER = BEARER_SCHEME.capitalize()
@@ -183,7 +183,7 @@ def refusal_problem(
     reason = "unregistered class" if type(problem) not in refusal_problems else f"status {status!r}"
     log.error(
         "rule refusal answered as internal error",
-        exc_info=error,
+        exc_info=traceable(error),
         extra=log_extra(
             LogContext(
                 step="answer-rule-refusal",
@@ -223,7 +223,7 @@ def problem_of(
         )
         log.error(
             "internal error answered",
-            exc_info=None if quotes_a_value(error) else error,
+            exc_info=traceable(error),
             extra=log_extra(context),
         )
     return structured_problem(base, error, locate) or problem_for(base, kind, str(error))

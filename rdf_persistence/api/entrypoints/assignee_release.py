@@ -7,6 +7,7 @@ from rdf_persistence.access.adapters.generated.callers.rp_access_callers import 
 from rdf_persistence.access.domain.generated.rp_tenancy import TenantState
 from rdf_persistence.core.adapters.generated.rp_core_adapters import LogContext
 from rdf_persistence.core.adapters.telemetry import error_type, log_extra
+from rdf_persistence.persistence.services.decoding import traceable
 from rdf_persistence.tenancy.services.tenancy import Tenancy
 
 log = logging.getLogger(__name__)
@@ -27,7 +28,7 @@ async def release_everywhere(
     except Exception as error:  # the start-up goes on without the release
         log.error(
             "could not list the tenants to release their assignees",
-            exc_info=True,
+            exc_info=traceable(error),
             extra=log_extra(
                 LogContext(step="release-assignees-at-start-up", error_type=error_type(error))
             ),
@@ -52,7 +53,7 @@ async def release_after_grants(
     except Exception as error:
         log.error(
             "could not release the assignees after a change of grants",
-            exc_info=True,
+            exc_info=traceable(error),
             extra=log_extra(
                 LogContext(
                     step="release-assignees-after-grants",
@@ -73,7 +74,7 @@ async def _release_one(
     except Exception as error:  # one tenant must not stop the others
         log.error(
             "could not release the assignees at start-up",
-            exc_info=True,
+            exc_info=traceable(error),
             extra=log_extra(
                 LogContext(
                     step="release-assignees-at-start-up",

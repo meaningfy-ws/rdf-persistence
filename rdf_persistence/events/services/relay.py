@@ -22,7 +22,7 @@ from rdf_persistence.events.adapters.generated.rp_events_adapters import EventEn
 from rdf_persistence.events.adapters.generated.settings.rp_events_settings import EventSettings
 from rdf_persistence.events.services.event_hub import Offer
 from rdf_persistence.events.services.events import EventBus
-from rdf_persistence.persistence.services.decoding import error_text, quotes_a_value
+from rdf_persistence.persistence.services.decoding import error_text, traceable
 from rdf_persistence.persistence.services.mapper import GeneratedModels, Mapper
 from rdf_persistence.persistence.services.session import Session
 from rdf_persistence.provenance.domain.generated.rp_provenance import Activity
@@ -121,7 +121,7 @@ class Relay:
             except Exception as error:
                 log.error(
                     "a relay round failed",
-                    exc_info=None if quotes_a_value(error) else error,
+                    exc_info=traceable(error),
                     extra=log_extra(
                         LogContext(step="relay-round-failed", error_type=error_type(error))
                     ),
@@ -174,10 +174,17 @@ class Relay:
                 "the database of a tenant is gone; skipped this round",
                 extra=log_extra(LogContext(step="relay-database-gone", tenant_id=tenant)),
             )
-        except Exception:
-            log.exception(
+        except Exception as error:
+            log.error(
                 "the relay failed on the database of a tenant; skipped this round",
-                extra=log_extra(LogContext(step="relay-database-failed", tenant_id=tenant)),
+                exc_info=traceable(error),
+                extra=log_extra(
+                    LogContext(
+                        step="relay-database-failed",
+                        tenant_id=tenant,
+                        error_type=error_type(error),
+                    )
+                ),
             )
 
     async def _drain(self, session: Session, tenant: str, offers: bool) -> None:
@@ -185,7 +192,7 @@ class Relay:
             if isinstance(activity, Exception):
                 log.error(
                     "a pending activity cannot be decoded; marked failed",
-                    exc_info=None if quotes_a_value(activity) else activity,
+                    exc_info=traceable(activity),
                     extra=log_extra(
                         LogContext(
                             step="relay-undecodable",
@@ -229,13 +236,16 @@ class Relay:
                 self._publish_timeout
             ):  # a hung broker must not freeze the relay (D-18)
                 await self._bus.publish(envelope, activity)
-        except Exception:  # noqa: BLE001 -- the relay must outlive a failed publish: logged, retried next round
+        except Exception as error:  # noqa: BLE001 -- the relay must outlive a failed publish: logged, retried next round
             log.warning(
                 "publishing an activity failed; retried next round",
-                exc_info=True,
+                exc_info=traceable(error),
                 extra=log_extra(
                     LogContext(
-                        step="relay-publish-failed", activity_id=activity.id, tenant_id=tenant
+                        step="relay-publish-failed",
+                        activity_id=activity.id,
+                        tenant_id=tenant,
+                        error_type=error_type(error),
                     )
                 ),
             )

@@ -233,3 +233,5 @@ async def test_the_failed_read_after_a_move_is_logged_without_a_stored_value(
     assert "stored-tenant-text" not in logged, "no message, attribute or traceback quotes it"
     assert attributes(record)["error.type"] == "builtins.RuntimeError", "the error's type"
     assert bool(record.exc_info) is traced, "a traceback only where no value can be in it"
+    named = None if traced else "rdf_persistence.core.domain.exceptions.StoredDataInvalid"
+    assert attributes(record).get("rp.error.detail") == named, "the cause the traceback would show"

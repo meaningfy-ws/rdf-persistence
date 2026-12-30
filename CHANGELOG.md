@@ -117,15 +117,20 @@ What each version asks of you beyond regenerating is in the upgrade notes,
   (`graphql-rest-coverage`). Its problem repeated what the client sent, once for each field. When the
   answer of a mutation is over the limit, a refusal in it keeps its status and loses its detail.
 - **The record `internal error answered` carries no stored value, over REST, GraphQL and MCP**, and
-  neither do the records of an unexpected failure in an MCP call, of a failed relay round and of a
-  pending activity that cannot be decoded. Where the text of the error, or of one it came from, can
-  quote one, the record has `error.type` and no traceback; a `StoredDataInvalid` is now such an
-  error. `rp.error.detail`, here and in the record of an event that cannot be decoded, gives the
-  type of a validation fault where its message can quote the value. For a GraphQL error the toolkit
-  does not map, it names the field that failed, or says that an argument or a directive did. A
-  stored literal that does not parse as its datatype is now a `StoredDataInvalid`, answered and
-  logged as other invalid stored data. For the RDF library's own logger, see
-  `howto/observability.adoc`.
+  neither do the records of an unexpected failure in an MCP call, of the relay, of an event received
+  or skipped, of a message-bus observer or queued command, of an `on_commit` hook or `after_commit`
+  callback, of a rule's refusal answered as an internal error, of a cut NDJSON stream, of the release
+  of assignees and of the start-up check of the grants. Where the text of the error, or of one it
+  came from, can quote one, the record has `error.type` and no traceback; a `StoredDataInvalid` is
+  now such an error. A cut stream then ends with a `StoredDataInvalid` that names no value.
+  `rp.error.detail`, here and in the record of an event that cannot be decoded, gives the type of a
+  validation fault where its message can quote the value; for an unexpected failure over MCP it
+  gives the type of the error behind the one named, if that is the one that can quote a value. For a
+  GraphQL error the toolkit does not map, it names the field that failed, or says that an argument
+  or a directive did. A stored literal that does not parse as its datatype is now a
+  `StoredDataInvalid`, answered and logged as other invalid stored data: over MCP, a read of such
+  data is a tool error with the problem, no longer a protocol error. For the RDF library's own
+  logger, see `howto/observability.adoc`.
 - **The testkit's Zitadel no longer starts before its Postgres accepts connections** (#1343). The
   health check of Postgres asks over TCP, so it does not pass during the first start's set-up.
 - **A whole number of 10^21 or more, or of -10^21 or less, is accepted in an integer field** (#1285),

@@ -29,7 +29,7 @@ from rdf_persistence.core.adapters.telemetry import error_type, log_extra
 from rdf_persistence.core.domain.exceptions import NotAcceptable, PayloadTooLarge
 from rdf_persistence.core.domain.media import JSON, JSON_LD
 from rdf_persistence.core.services.artifacts import CONTEXT_KEY
-from rdf_persistence.persistence.services.decoding import quotes_a_value
+from rdf_persistence.persistence.services.decoding import traceable
 from rdf_persistence.persistence.services.session_scope import utc_now
 
 if TYPE_CHECKING:  # the library is an extra: its names are read by the type checker only
@@ -77,7 +77,7 @@ def _answered(kit: ServiceKit, error: "GraphQLError") -> dict[str, Any]:
         )
         log.error(
             "internal error answered",
-            exc_info=None if quotes_a_value(original) else original,
+            exc_info=traceable(original),
             extra=log_extra(context),
         )
         problem = problem_for(kit.settings.base, INTERNAL_ERROR)

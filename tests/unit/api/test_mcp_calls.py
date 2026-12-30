@@ -136,6 +136,7 @@ async def test_an_unexpected_failure_over_stored_data_is_logged_without_the_valu
     logged = caplog.text + "".join(str(vars(r)) for r in caplog.records)
     assert "stored-tenant-text" not in logged, "no message, attribute or traceback quotes it"
     assert vars(record)["error.type"] == "builtins.RuntimeError", "the error's type"
+    assert vars(record)["rp.error.detail"].endswith(".StoredDataInvalid"), "its cause's type"
 
 
 async def test_a_tool_that_is_off_is_a_protocol_error_through_the_client() -> None:
