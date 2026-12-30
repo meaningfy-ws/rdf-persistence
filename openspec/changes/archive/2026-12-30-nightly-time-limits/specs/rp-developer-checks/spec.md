@@ -7,7 +7,7 @@ the nightly feature shards), fail it naming it, and run the next test (the worke
 marked `slow` MAY carry its own `pytest.mark.timeout`, set from its measured time and at most 600 s;
 no other test SHALL carry one, except a test the tooling test names with its reason (a race whose own
 watchdog must report before pytest stops it). Every CI job SHALL stop after 30 minutes, except the
-nightly unit shards, feature shards and generator job, which SHALL stop after 45 minutes.
+nightly generator job (45 minutes) and the nightly unit and feature shards (60 minutes).
 
 #### Scenario: a test that never returns, in a parallel lane
 - **GIVEN** a unit test that awaits an event nobody sets

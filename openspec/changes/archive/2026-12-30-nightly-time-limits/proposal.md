@@ -18,19 +18,20 @@ Measured in the hand-run nightlies 52782080354 and 52788659918:
 
 | What | Longest measured | Limit before | Limit now |
 |---|---|---|---|
-| Unit shard | cancelled at 30 min with 78 % run, so about 39 min | 30 min | 45 min |
-| Feature shard | 29.7 min | 30 min | 45 min |
+| Unit shard | cancelled at 30 min with 78 % run, so about 39 min | 30 min | 60 min |
+| Feature shard | 29.7 min | 30 min | 60 min |
 | Generator job | 28 min | 45 min | 45 min |
 | Feature test | 128 s passed; two stopped at 120 s | 120 s | 300 s, nightly only |
 
 ## Solution outline
 
-The unit and feature shards get the limit the generator job has. The nightly feature lane passes its
-own limit per test to pytest; every other run keeps the one in `pytest.ini`.
+The unit and feature shards get a longer job limit. The nightly feature lane passes its own limit per
+test to pytest; every other run keeps the one in `pytest.ini`.
 
 ## Key decisions
 
-- **DEC-1:** the nightly unit and feature shards stop after 45 minutes, as the generator job does.
+- **DEC-1:** the nightly unit and feature shards stop after 60 minutes, since the speed of the
+  runners differs by up to 50 %. The generator job keeps its 45.
 - **DEC-2:** a feature test stops after 300 s in the nightly, and after 120 s everywhere else.
 
 ## Rabbit-holes
@@ -47,7 +48,7 @@ own limit per test to pytest; every other run keeps the one in `pytest.ini`.
 
 ## What Changes
 
-- The nightly unit and feature shards stop after 45 minutes instead of 30.
+- The nightly unit and feature shards stop after 60 minutes instead of 30.
 - A feature test in the nightly stops after 300 s instead of 120 s.
 
 ## Capabilities

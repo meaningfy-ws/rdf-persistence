@@ -4,7 +4,7 @@
 
 ## Decisions
 
-- **PD-1 Job limits.** `timeout-minutes: 45` on `unit-shard` and `feature-shard` in `nightly.yaml`.
+- **PD-1 Job limits.** `timeout-minutes: 60` on `unit-shard` and `feature-shard` in `nightly.yaml`.
 - **PD-2 Test limit.** `make test-feature-ci` adds `--timeout=300` when `CI` is set. The command line
   wins over `pytest.ini`, and a test's own mark wins over both, so `pytest.ini` stays as it is.
 
