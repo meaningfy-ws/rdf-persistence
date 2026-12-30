@@ -226,6 +226,12 @@ graph whose IRI ends with the suffix. What `delete_pattern` matches is deleted f
 read, and what `insert_pattern` gives is inserted into the sibling. To move statements, give both
 the same pattern.
 
+The service passes the registry itself. If you call `migration_request`, `migrate_database` or
+`migrate_dataset`, pass as `registry` the answer of `tenancy.registry_of(<tenant IRI>)` for a tenant's
+database, and of `tenancy.registry_of(tenancy.application)` for the application's. Without it, a graph
+that any graph of the database gives an `rp:kind`, a loaded file included, is left out: its statements
+are not moved, with no error, and the stamp moves all the same.
+
 In `where_pattern`, say "without" by `MINUS`, not by `FILTER NOT EXISTS`, and do not use `?rp_graph`
 in a `FILTER`. A restore runs the step in memory and a migration runs it in the store; the two can
 read those forms differently, and they must select the same statements.
