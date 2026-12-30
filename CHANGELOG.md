@@ -86,6 +86,10 @@ What each version asks of you beyond regenerating is in the upgrade notes,
   `howto/graphql.adoc`.
 
 ### Fixed
+- **A stored commit whose confirmation cannot be read is no longer reported as a store fault**
+  (`confirm-stored-write`). After a store fault the session reads the confirmation once more. When
+  that fails too, it raises `CommitUnconfirmed`, a `StoreUnavailable`: the change may be stored, so
+  read before sending it again. See `howto/store-and-read.adoc`.
 - **A stored move whose answer cannot be read is no longer reported as refused**
   (`graphql-rest-coverage`). GraphQL answers it as applied, with the id and the new version; the MCP
   move tool answers an error that says the move is stored, with both in its member `applied`.

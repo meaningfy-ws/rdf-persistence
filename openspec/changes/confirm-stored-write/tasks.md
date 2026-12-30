@@ -145,7 +145,7 @@ under `/home/lps/.cache/agent-tmp`; a full gate starts only with at least 8 GB o
   version and the new label for the first scenario; 503 `unavailable`, then the new label at a new
   version, then the activity relayed, for the second.
 
-- [ ] 1.4 Say it on the page and in the changelog · D-5 · small 0 · after 1.2
+- [x] 1.4 Say it on the page and in the changelog · D-5 · small 0 · after 1.2
   Files: `D/howto/store-and-read.adoc`, `D/architecture/commits.adoc`,
   `D/architecture/data-flows.adoc`, `CHANGELOG.md`
   Steps: add the paragraph, the two clauses and the entry of D-5; check each edited page against
