@@ -1,7 +1,7 @@
 = Upgrade notes
 :description: What each toolkit version asks of you beyond regenerating, newest first.
 :page-quadrant: reference
-:page-checked: 2026-12-29
+:page-checked: 2026-12-30
 
 _What must I do beyond regenerating when I upgrade the toolkit?_
 
@@ -15,6 +15,111 @@ changes. From 0.15.0 on, a version with no note needs nothing beyond regeneratin
 
 [#unreleased]
 == Unreleased
+
+*Comment activities are kept in a graph of their own.* Every statement about a comment in an
+activity record is kept in the comment activity graph, the provenance graph's IRI followed by
+`/comments`, and the rest of the record stays in the provenance graph. The rule goes by the
+toolkit's own comment classes, commands and fields, and by the comments of the record itself
+(xref:howto/gated-sparql.adoc#dataset[What a query reaches]).
+
+*What breaks:*
+
+* *Stored data.* The layout version is 4. A commit writes its record across the two graphs, and the
+  outbox reads and marks across both.
+* *Dumps.* A dump made after the upgrade holds one more graph and the stamp 4, and an earlier
+  service refuses it.
+* *A custom IRI policy.* If the comment activity graph's IRI meets another graph under your policy,
+  or your provenance graph's IRI ends with `/comments`, the service refuses to start and names what
+  meets.
+* *Migration files.* The format changes by addition only: a step has one optional field,
+  `insert_into_sibling` (xref:reference/migration-files.adoc#sibling[Insert into a sibling graph]).
+  In Python, `migration_request`, `migrate_database` and `migrate_dataset` take an optional
+  `registry`, the IRI of the database's registry graph. Existing calls work; an application that
+  calls them itself on a tenant database should pass it (`Tenancy.registry_of` gives it).
+
+*Before you upgrade, count the parts that have no class.* The migration finds a comment by the
+class stored on its part of a record. Run this on each tenant database, and on the application
+database if you have one, with that database's provenance graph IRI in place of
+`{PROVENANCE_GRAPH}`. By default that is the tenant's IRI followed by `/provenance`; a policy of your
+own may say otherwise (xref:howto/iri-policy.adoc[Configure the IRI policy]). The application's provenance
+graph follows the same template, with the application's IRI in place of a tenant's. A tenant's database
+is named `{prefix}-t-{tenant id}`, the id without hyphens (xref:howto/tenants.adoc[Create tenants]).
+
+A wrong IRI gives no error, and the count is then 0. So first list the graphs of the database that hold
+activity records. Before the upgrade that is the provenance graph, and after it also the comment
+activity graph, if there is a comment:
+
+[source,sparql]
+----
+PREFIX rp: <https://meaningfy.ws/ns/rdf-persistence#>
+SELECT DISTINCT ?graph WHERE { GRAPH ?graph { ?activity rp:generation|rp:invalidation ?part } }
+----
+
+Then count:
+
+[source,sparql]
+----
+PREFIX rp: <https://meaningfy.ws/ns/rdf-persistence#>
+SELECT (COUNT(?part) AS ?n) WHERE { GRAPH <{PROVENANCE_GRAPH}> {
+  ?activity rp:generation|rp:invalidation ?part .
+  FILTER NOT EXISTS { ?part rp:entityClass ?class } } }
+----
+
+If the count is above zero, tell the toolkit's maintainers before you upgrade. The count does not
+say which parts are about a comment.
+
+*How to upgrade.* Dump every tenant while the service still runs. Then stop every old instance
+before you start a new one, and do not upgrade by a rolling deployment, because an instance of the
+earlier version must not write once a database is at 4. Copy your triple store with its own tool,
+install the version and start it: the migration runs at start-up, as for every schema version, and a tenant that is not
+migrated is not served (xref:howto/migrate.adoc#deploy[Deploying a migration],
+xref:howto/migrate.adoc#behind[A tenant set aside]). It takes the tenants one by one, and each is served only when it is done. How long it takes
+was not measured, and a large provenance graph runs long in one request: try it on a copy and plan
+the time. A restore of a dump at version 3 runs the same steps in memory, which costs more: 1,600
+records with no comment took about 3 seconds, 1,200 records of comments about 14, and one commit of
+200 comments about 19, as the time for comments grows faster than their number. So upgrade a large
+tenant in the store rather than restore its old dump. Every migrated graph has a new version token, so clients read again before they save
+(xref:howto/migrate.adoc#startup[What happens at start-up]). In a record that the migration moves, a
+value nested more than one level deep stays in the provenance graph.
+
+*How to go back.* There are two ways.
+
+. Install the earlier version on an empty store and restore into it the dumps you took before the
+  upgrade. Writes made since are lost. A dump holds one tenant, and a restore creates a new tenant,
+  with a new id and new IRIs (xref:howto/migrate.adoc#deploy[Deploying a migration]). You do not get
+  back the grants and prohibitions on each tenant, as only `creator` is granted, nor a tenant's state,
+  as every restored tenant is active, nor the data in the application database. A copy of your whole
+  triple store, taken with the store's own tool before the upgrade, or way 2, keeps them.
+. Stop the service, not the triple store, run the two updates below, then start the earlier version. Nothing is lost, as
+  the two graphs together hold each record once. The version tokens that the migration replaced stay
+  replaced.
+
+The first update puts the comment activity graph back into the provenance graph. Run it on each
+tenant database, and on the application database if you have one, with the same IRI as in the count.
+With a wrong IRI it moves nothing and gives no error. So list the graphs that hold activity records
+again, with the query above, in each of these databases. Run the second update only when none of them
+shows a graph whose IRI ends with `/comments`:
+
+[source,sparql]
+----
+include::example$merge-comment-activities.ru[]
+----
+
+The second sets the toolkit's stamp back to 3. Run it on every database the toolkit stamps: the
+system database, the application database and each tenant database:
+
+[source,sparql]
+----
+include::example$stamp-toolkit-3.ru[]
+----
+
+An earlier service refuses a dump made at 4, by its stamp.
+
+*Two IRI policies are refused at start-up although no IRI meets in practice.* Both can read the
+comment activity graph's IRI as an IRI your data could have, because the word `comments` has eight
+characters, as a random id of length 8 does. The first has a loaded graph template such as `{root}/{id}` and random ids of length 8. The second
+has an aggregate template `{tenant}/{type}/{id}`, random ids of length 8, and a provenance template
+ending in the type of a root that has no path. Change the id length, or the template.
 
 *With GraphQL on, three field names of an aggregate are reserved:* `allowed_actions`, `held_roles`
 and `content_url`. A slot of a served aggregate class whose GraphQL name is one of them now stops the

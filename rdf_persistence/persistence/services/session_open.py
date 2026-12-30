@@ -62,7 +62,8 @@ async def open_session(
     ``(class IRI, predicate)`` pairs whose records a remove drops with the aggregate they point at
     (none: a remove drops only the aggregate). A root typed with one of ``refused_types``, or with
     none of ``allowed_types`` when that is set, is refused (app-level-data PD-6).
-    ``record_activities`` stores one activity per commit in the provenance graph; ``on_commit`` is
+    ``record_activities`` stores one activity per commit in the provenance graph, what is about a
+    comment in the comment activity graph; ``on_commit`` is
     awaited with the completed activity and the session after each commit, and its failure is logged
     (message-bus PD-9, PD-10). A hook that commits on the session it was given is called again for
     that commit. ``removals`` names the classes whose roots a removal refuses while another aggregate

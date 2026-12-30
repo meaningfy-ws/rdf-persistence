@@ -168,7 +168,7 @@ class Session:
 
     @property
     def outbox(self) -> Outbox:
-        """The activities of the provenance graph and their relay marks."""
+        """The activities of the provenance and comment activity graphs and their relay marks."""
         return self._outbox
 
     def now(self) -> datetime:

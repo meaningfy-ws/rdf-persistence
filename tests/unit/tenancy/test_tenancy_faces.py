@@ -67,6 +67,7 @@ TENANCY_FACE = {
     "ensure_system_database": ("async method", (SELF,)),
     "finish_deletion": ("async method", (SELF, *_req("tenant"))),
     "has_access_records": ("async method", (SELF,)),
+    "registry_of": ("method", (SELF, *_req("tenant"))),
     "rename": (
         "async method",
         (
@@ -166,11 +167,18 @@ MIGRATION_RUNNER_FACE = {
     "log": ("logger", "rdf_persistence.tenancy.services.migration_runner"),
     "migrate_database": (
         "async method",
-        (*_req("store", "database", "chains", "stamps_graph"), ("grants", K, "False")),
+        (
+            *_req("store", "database", "chains", "stamps_graph"),
+            ("grants", K, "False"),
+            ("registry", K, "None"),
+        ),
     ),
     "migrate_shared": ("async method", _req("tenancy", "store", "chains")),
     "migrate_tenants": ("async method", _req("tenancy", "store", "chains")),
-    "migrate_dataset": ("method", _req("dataset", "chains", "stamps_graph")),
+    "migrate_dataset": (
+        "method",
+        (*_req("dataset", "chains", "stamps_graph"), ("registry", K, "None")),
+    ),
 }
 MIGRATIONS_FACE = {
     "load_migration": ("method", _req("path")),
@@ -183,7 +191,10 @@ MIGRATIONS_FACE = {
     "first_version": ("method", _req("chain")),
     "current_version": ("method", _req("chain")),
     "pending_from": ("method", _req("chain", "version")),
-    "migration_request": ("method", (*_req("migration", "stamps"), ("grants", K, "False"))),
+    "migration_request": (
+        "method",
+        (*_req("migration", "stamps"), ("grants", K, "False"), ("registry", K, "None")),
+    ),
     "stamp_problems": ("method", _req("graph", "wanted")),
     "SELECT_STAMPS": (
         "constant",

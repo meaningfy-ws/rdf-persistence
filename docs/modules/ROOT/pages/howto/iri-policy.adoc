@@ -1,7 +1,7 @@
 = Configure the IRI policy
 :description: Choose how the toolkit mints the IRIs of tenants, aggregates, parts and graphs.
 :page-quadrant: how-to
-:page-checked: 2026-12-20
+:page-checked: 2026-12-30
 :page-aliases: user-manual/iri-policy.adoc
 
 _How do I make my own IRIs?_
@@ -71,8 +71,11 @@ belongs to, `{tenant_id}` and `{id}` the ids, and `{base}`, `{deployment}` and `
 the settings of the same name. `deployment` (lower case letters and digits) is needed only when a
 template uses `{deployment}`. A template that uses another variable, does not end as
 xref:reference/settings.adoc#the-fields[the table] says, or names no tenant is refused when the settings are built. So are templates under which a
-tenant's access, meta, registry or provenance IRI equals another of them, the tenant's, or reads as
-an aggregate or a loaded graph. The access record is not an aggregate: no session reads or commits
+tenant's access, meta, registry, provenance or comment activity IRI equals another of them, the
+tenant's, or reads as an aggregate or a loaded graph. The comment activity graph is the provenance
+graph's IRI followed by `/comments`; a provenance template that itself ends in `/comments` is refused
+too. A service also refuses to start when an IRI of one of your aggregate roots could be the comment
+activity graph. The access record is not an aggregate: no session reads or commits
 its graph, but a grant may still target it.
 
 *The principal.* The verifier mints the principal, and you build it before the kit: with a

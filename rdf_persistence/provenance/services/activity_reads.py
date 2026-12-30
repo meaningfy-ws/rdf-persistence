@@ -1,4 +1,4 @@
-"""The activities of one kind that used an aggregate, read from the provenance graph (PD-15, D-3).
+"""The activities of one kind that used an aggregate, read from the graphs of records (PD-15, D-3).
 
 One read for every kind of activity that is about an aggregate (a ``Transition``, an ``Assignment``):
 the caller checks who may read the aggregate and that it is stored; this module finds, decodes,

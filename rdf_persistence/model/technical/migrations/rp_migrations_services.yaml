@@ -33,6 +33,7 @@ classes:
       - where_pattern
       - delete_pattern
       - insert_pattern
+      - insert_into_sibling
       - unresolved
     slot_usage:
       title:
@@ -107,6 +108,15 @@ slots:
     description: The group graph pattern, as text, of the triples a migration step adds.
     slot_uri: rp:insertPattern
     range: string
+  insert_into_sibling:
+    title: Insert into sibling
+    description: >-
+      A suffix such as `/comments`: the step inserts into the graph whose IRI is the matched graph's
+      IRI followed by it, and matches only graphs that the registry does not list and whose IRI does
+      not end in it. Without it the step inserts into the graph it matched.
+    slot_uri: rp:insertIntoSibling
+    range: string
+    pattern: "^/[a-z][a-z0-9-]*$"
   unresolved:
     title: Unresolved
     description: Text saying what a draft step still needs from the developer; a step that has it does not load.

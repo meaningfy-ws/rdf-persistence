@@ -51,10 +51,14 @@ async def migrate_database(
     stamps_graph: URIRef,
     *,
     grants: bool = False,
+    registry: URIRef | None = None,
 ) -> list[Migration]:
     """Bring ``database`` to the last version of every chain, in the order given.
 
     ``grants`` is true for the system database: a migration's ``grant_roles`` apply there and nowhere else.
+    ``registry`` is the registry graph of ``database`` (``Tenancy.registry_of``), where a step that names a
+    sibling graph reads which graphs are listed. None means that the database has no registry graph (the
+    system database); a caller that migrates a tenant's or the application's database passes it.
 
     Returns:
         The migrations this call applied, in order; empty when nothing was pending.
@@ -70,7 +74,7 @@ async def migrate_database(
     with traced("rp.migration.database", context):
         for schema_id, chain in chains:
             applied += await migration.migrate_schema(
-                store, database, schema_id, chain, stamps_graph, grants=grants
+                store, database, schema_id, chain, stamps_graph, grants=grants, registry=registry
             )
     return applied
 
@@ -89,15 +93,17 @@ async def migrate_shared(tenancy: Tenancy, store: Store, chains: Sequence[Schema
     granted = False
     with traced("rp.migration.shared", LogContext(step="migrate-shared")):
         for database in await _shared_databases(tenancy, store):
+            is_system = database == tenancy.system_database
             try:
                 applied = await migrate_database(
                     store,
                     database,
                     chains,
                     tenancy.stamps_graph,
-                    grants=database == tenancy.system_database,
+                    grants=is_system,
+                    registry=None if is_system else tenancy.registry_of(tenancy.application),
                 )
-                if database == tenancy.system_database:
+                if is_system:
                     granted = any(step.grant_roles for step in applied)
             except MigrationFailed as error:
                 log.error(
@@ -141,7 +147,11 @@ async def migrate_tenants(
             home = await tenancy.store_of(tenant.id)
             try:
                 await migrate_database(
-                    home, tenancy.database_of(tenant.id), chains, tenancy.stamps_graph
+                    home,
+                    tenancy.database_of(tenant.id),
+                    chains,
+                    tenancy.stamps_graph,
+                    registry=tenancy.registry_of(tenant.id),
                 )
             except MigrationFailed as error:
                 log.error(
@@ -161,12 +171,19 @@ async def migrate_tenants(
     return failed
 
 
-def migrate_dataset(dataset: Dataset, chains: Sequence[SchemaChain], stamps_graph: URIRef) -> None:
+def migrate_dataset(
+    dataset: Dataset,
+    chains: Sequence[SchemaChain],
+    stamps_graph: URIRef,
+    *,
+    registry: URIRef | None = None,
+) -> None:
     """Bring a parsed dump to the last version of every chain, in memory, in the order given (PD-15).
 
     The migrations are the store's: each is ``migration_request``'s text, applied through ``Dataset.update``,
     and the stamp read back must have moved forward as it must in the store. ``dataset`` is changed in place;
-    on a refusal it may be half migrated, so a caller drops it.
+    on a refusal it may be half migrated, so a caller drops it. ``registry`` is the registry graph of the
+    dumped database, as in ``migrate_database``; None means that it has none, and the dump of a tenant has one.
 
     Raises:
         InvalidBody: The stamps graph is not one stamp per schema of ``chains``, each a version of its chain
@@ -177,17 +194,22 @@ def migrate_dataset(dataset: Dataset, chains: Sequence[SchemaChain], stamps_grap
     if problems := stamp_problems(dataset.graph(stamps_graph), wanted):
         raise InvalidBody(f"the dump's stamps graph is not a version of each schema: {problems}")
     for schema_id, chain in chains:
-        _migrate_in_memory(dataset, schema_id, chain, stamps_graph)
+        _migrate_in_memory(dataset, schema_id, chain, stamps_graph, registry)
 
 
 def _migrate_in_memory(
-    dataset: Dataset, schema_id: str, chain: Chain, stamps_graph: URIRef
+    dataset: Dataset,
+    schema_id: str,
+    chain: Chain,
+    stamps_graph: URIRef,
+    registry: URIRef | None,
 ) -> None:
     version = _held(dataset, schema_id, stamps_graph)
     # a later version each round, as in the store (PD-23); the stamp is a version of the chain, checked above
     while version is not None and (pending := pending_from(chain, version)):
         migration = pending[0]
-        request = migration_request(migration, stamps_graph)  # a defect in our own text escapes
+        # a defect in our own text escapes
+        request = migration_request(migration, stamps_graph, registry=registry)
         try:
             # parsed under the lock (a worker thread, from tenant_dump), evaluated outside it
             dataset.update(prepare_update(request, dict(dataset.namespaces())))

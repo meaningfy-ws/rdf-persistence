@@ -92,7 +92,7 @@ class Iris:
         return self._templates.part_needs_type()
 
     def require_roots_apart(self, roots: Iterable[tuple[str, str]]) -> None:
-        """Refuse an activity template that the IRI of a schema root falls inside (activity-iri-policy PD-3c)."""
+        """Refuse a root whose IRIs can be the comment activity graph, or fall inside the activity template (activity-iri-policy PD-3c)."""
         require_roots_apart(self._templates, self._reader, roots)
 
     def _require_comment_graph_apart(self, roots: Iterable[tuple[str, str]]) -> None:

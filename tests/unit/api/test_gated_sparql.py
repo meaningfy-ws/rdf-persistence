@@ -37,11 +37,15 @@ from rdf_persistence.discussion.domain.generated.rp_discussion import PostReply
 from rdf_persistence.iris.domain.layout import comment_activities
 from rdf_persistence.provenance.services.activity_ids import new_activity_id
 from rdf_persistence.schema.services import vocabulary as v
+from rdf_persistence.tenancy.services.migration_runner import migrate_database
 from rdf_persistence.testkit import FakeStore
 from tests.scene import Scene
-from tests.toy import dune, graph_of, toy_mapper
+from tests.toy import TENANT, dune, graph_of, toy_mapper
 from tests.toy_service import ADA, DUNE_BODY, TENANT_BODY, ToyService, principal_of
+from tests.unit.activity_helpers import PROVENANCE
+from tests.unit.activity_records import ADD, C1, C2, C3, MOVE, REMOVAL, REPLY
 from tests.unit.collaboration.collaboration_data import OA, RP, annotation, stored, version
+from tests.unit.migrations.comment_activity_fixture import STORED, TOOLKIT, at_version_three
 
 ANSWERS = "A gated SPARQL endpoint answers from the graphs the caller may read"
 CHECKED = "Gated SPARQL runs only a checked subset of queries"
@@ -248,11 +252,12 @@ async def test_no_caller_is_offered_the_comment_activity_graph(world: World, who
 
 
 @pytest.mark.spec("rp-sparql-surface", NO_ACTIVITY, "the graph named with FROM")
-async def test_from_the_comment_activity_graph_is_refused(world: World) -> None:
+@pytest.mark.parametrize("who", CALLERS)
+async def test_from_the_comment_activity_graph_is_refused(world: World, who: str) -> None:
     graph = await seeded_comment_activities(world)
     text = f"SELECT ?s FROM <{graph}> WHERE {{ ?s a ?o }}"
     with pytest.raises(QueryRefused, match="the service names the dataset"):
-        await world.sparql.answer(world.access, everything(world), text, None)
+        await world.sparql.answer(world.access, visibility_of(world, who), text, None)
 
 
 @dataclass
@@ -330,6 +335,30 @@ async def test_no_answer_names_a_comment_or_an_activity_on_one(world: World, who
     assert found & set(world.books), "the answers hold the books this caller reads"
     assert not found & done.comments, "no answer holds a comment's IRI"
     assert not found & done.activities, "nor an activity on comments alone"
+
+
+@pytest.mark.spec("rp-sparql-surface", SHOWS_NOTHING_HIDDEN, "no answer names a comment")
+async def test_a_migrated_tenant_answers_as_one_whose_records_are_new(world: World) -> None:
+    """Probe of D-7 (INV-4): the stored records of the migration's fixture, brought from 3 to 4."""
+    kit, tenant = world.toy.kit, world.scene.tenant_iri
+    database, stamps = kit.tenancy.database_of(tenant), kit.tenancy.stamps_graph
+    quads = Dataset()
+    for triple in at_version_three(STORED).graph(PROVENANCE):
+        moved = (URIRef(t.replace(TENANT, tenant)) if isinstance(t, URIRef) else t for t in triple)
+        quads.graph(URIRef(world.provenance)).add(tuple(moved))
+    await world.store.import_quads(database, quads.serialize(format="nquads").encode())
+    schema, version = f"<{TOOLKIT[0][0]}>", f"<{v.DATA_SCHEMA_VERSION}>"
+    await world.store.update(
+        database,
+        f"DELETE WHERE {{ GRAPH <{stamps}> {{ {schema} {version} ?any }} }} ; "
+        f'INSERT DATA {{ GRAPH <{stamps}> {{ {schema} {version} "3" }} }}',
+    )
+    assert await migrate_database(world.store, database, TOOLKIT, stamps), "it was at version 3"
+
+    found = await answered(world, everything(world))
+    assert {ADD, MOVE} <= found, "the activities on books are answered"
+    assert not found & {C1, C2, C3}, "no answer holds a comment's IRI"
+    assert not found & {REPLY, REMOVAL}, "nor an activity on comments alone"
 
 
 @pytest.mark.spec("rp-sparql-surface", NO_ACTIVITY, "a move stored with a comment")

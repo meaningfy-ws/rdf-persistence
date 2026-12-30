@@ -169,7 +169,7 @@ flowchart LR
   subgraph TDB["tenant database lib-t-…"]
     META["T/meta<br/>the tenant root (a Library)"]
     REG["T/registry<br/>entries and load markers"]
-    PROV["T/provenance<br/>one activity per commit"]
+    PROV["T/provenance, T/provenance/comments<br/>one activity per commit"]
     BG["B/graph<br/>book B, its parts,<br/>version and tracking"]
     LG["B/content/&lt;id&gt;<br/>a loaded RDF file"]
   end
@@ -229,7 +229,7 @@ both; a delete of `B` deletes the comments on it in the same request
 (xref:howto/discussion.adoc[Comments], xref:howto/prefix-registry.adoc[Prefix registry]).
 
 |
-|`T/provenance`
+|`T/provenance` and `T/provenance/comments`, the comment activity graph
 |One `prov:Activity` per commit, written in the same update request: who, when, and for each
 aggregate the version it generated or invalidated (an `rp:Add`, `rp:Replace` or `rp:Remove`, or a
 transition, an assignment or a posted comment). It stays when the aggregate is deleted, and it is the
@@ -302,7 +302,7 @@ flowchart LR
     direction TB
     A1["B/graph, B/content/…, T/meta<br/>application classes"]
     A2["T/access/graph<br/>application class on TenantAccess"]
-    A3["T/provenance<br/>toolkit activities + application subclasses"]
+    A3["T/provenance, T/provenance/comments<br/>toolkit activities + application subclasses"]
     A4["C/graph (comments, prefixes)<br/>toolkit classes"]
     A5["T/registry, schema-stamps,<br/>iri-policy (system database)<br/>toolkit only"]
   end
@@ -335,7 +335,7 @@ toolkit's (`rp_access`, `rp_tenancy`)
 |Data: the tenant's state, and the grants and prohibitions that say who may do what in it, changed at run time through the tenant routes
 |Yes, with `rp_mixins = TenantAccess`
 
-|`T/provenance`
+|`T/provenance` and `T/provenance/comments`
 |The toolkit's `Activity`, `Add`, `Replace` and `Remove` (`rp_provenance`), `Transition` and
 `Assignment` (`rp_workflow`) and `PostComment` (`rp_discussion`); an application may add `Activity` subclasses for its own commands
 (xref:howto/event-driven.adoc[Event-driven])
@@ -581,7 +581,8 @@ activities stay; see <<commit>>, _Delete removes dependent records_). 409 if the
 
 *No content history is kept.* A replace overwrites; only the current version and the tracking
 statements remain. What was done, by whom and when is kept as the activity of the commit, in the
-provenance graph (<<commit>>, _The activity_), with version tokens and no content.
+provenance graph and the comment activity graph (<<commit>>, _The activity_), with version tokens
+and no content.
 
 *Some aggregates have no generic write routes.* A class annotated `rp_writes: service`, or a file
 aggregate whose service declines the `files` family or its class (`declined_file_classes`), gets only `GET` routes; a `POST`, `PUT` or
@@ -643,7 +644,10 @@ sequenceDiagram
   change is of that kind, else `Activity`; the class of the command when one is served), its start
   (the marker's time), its end, the principal, and one generation (new version token) or
   invalidation (old token) for each aggregate, each naming the aggregate's IRI and class and
-  nothing of its content. It is marked like the others, so a refused commit records nothing. The
+  nothing of its content. It is marked like the others, so a refused commit records nothing. Every
+  statement about a comment is kept in the comment activity graph, `T/provenance/comments`, and the
+  rest in `T/provenance`; a record of comments only is kept whole in the former. The one `INSERT`
+  writes both (xref:howto/gated-sparql.adoc#dataset[What a query reaches]). The
   application database has a provenance graph of its own, and a session opened with
   `record_activities=False` (the system database's sessions are) writes none.
 . *The release.* `DELETE` of the marker's statements. The marker lives in `T/registry` for the
@@ -785,8 +789,8 @@ tenant with no comment pays next to nothing for it. A commit that adds or replac
 root it also removes is refused before anything is sent (`Conflict` naming both roots): the
 operation would drop the comment in the same request, or leave it dangling, depending on the
 order of the changes. The dependent records are comments only. A
-transition's activity is not one: it lives in the provenance graph, and a remove adds its own
-activity there and drops no other (<<commit>>, _The activity_).
+transition's activity is not one: it lives in the graphs of records, and a remove adds its own
+activity and drops no other (<<commit>>, _The activity_).
 
 *A presence guard.* Posting a comment (`Discussion.comment`) writes the comment's graph only and
 adds one guard on its target: the target must still have a version when the request is applied
@@ -897,7 +901,7 @@ sequenceDiagram
   S->>F: SELECT the loaded graphs B owns
   T->>S: add_graph(C, the comment), the Transition R as the served activity
   S->>F: one request of joined operations
-  Note over F: 1 guard: B at v7, C/graph empty → write the rp:CommitMarker<br/>2 the marked operations of B and C<br/>2b the marked insert of R into T/provenance<br/>3 release: delete the marker
+  Note over F: 1 guard: B at v7, C/graph empty → write the rp:CommitMarker<br/>2 the marked operations of B and C<br/>2b the marked insert of R into T/provenance and T/provenance/comments<br/>3 release: delete the marker
   S->>F: ASK B and C at their new tokens?
   alt true
     T-->>T: the new version of B
@@ -926,7 +930,8 @@ its class named a workflow).
   entered, the comment's IRI if any, and, filled by the session as for every commit, the start,
   the end and the principal. Its parts are one invalidation and one generation of `B` (the old
   and the new token) and, with a comment, one generation of `C`. It is inserted into
-  `T/provenance`, not stored as an aggregate.
+  `T/provenance`, what it says about `C` into `T/provenance/comments` (<<commit>>, _The activity_);
+  it is not stored as an aggregate.
 . *Add the comment `C`*, only when a comment that is not blank is given: an `oa:Annotation` with
   the path `rp-comments` that targets `B`, with the text, the motivation `oa:commenting`, the two
   states and no audience, so everyone who reads `B` sees it in the thread.
@@ -938,7 +943,7 @@ cannot both land: the second finds no `v7`. The comment is an aggregate of its o
 holds only its new state, and no route serves it (`rp_writes: toolkit`).
 
 *Reading it back.* `Collaboration.transitions(iri)` first checks that `B` is stored (it does not
-read its graph; an aggregate that is not stored is `NotFound`), then reads the activities of the provenance graph typed `rp:Transition`
+read its graph; an aggregate that is not stored is `NotFound`), then reads the activities typed `rp:Transition`, each from both graphs of records,
 that used `B` and generated a new version of it, oldest first, each with only the generations and
 invalidations of `B`. A delete of `B` leaves them where they are, so an aggregate added
 again at the same IRI shows the old history, and a record may name a comment that went with `B`.

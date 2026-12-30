@@ -31,7 +31,7 @@
     },
     {
       "path": "rdf_persistence/model/rp_workflow.yaml",
-      "sha256": "9e770980c73ce1120dc79390d6cda96a8ea5c243a52e9b7823ba4fd79e41c758"
+      "sha256": "f8a2605adabb4cc5ed8f1e6e60e929330855e60798b3729e1910906a79f2fc9a"
     },
     {
       "path": "rdf_persistence/persistence/services/list_parameters.py",
@@ -845,11 +845,11 @@
     },
     {
       "path": "rdf_persistence/workflow/domain/generated/rp_workflow.py",
-      "sha256": "66576ed628d5b040d304b5ad571de691e3cefb73595238c411348412d95ef73c"
+      "sha256": "9f9b713ffbdf3cb378f5851f6be182140840beaed3326b95de67ff5dc15fd53b"
     },
     {
       "path": "rdf_persistence/workflow/domain/generated/shapes.ttl",
-      "sha256": "d323801062b569c0c72798d1f6347272cb0bba4370f79703bfdc88a68d65420f"
+      "sha256": "2c2eb0ae0eb53711ae9eba01613933c1c5d74c921d024c97222121bc754dd46a"
     }
   ]
 }
