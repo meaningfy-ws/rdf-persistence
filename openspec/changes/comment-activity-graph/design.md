@@ -28,12 +28,15 @@ Terms used below, each defined once:
 - *mixed record*: a record with a comment part and another part.
 - *home graph* of a record: the graph that holds the statement `a rp:Activity` and the relay mark.
 
-How the code stands on `develop` at `589e1bde6` (checked again when the plan is merged, because
-other changes land before it is built; `tasks.md`):
+How the code stands on `develop` at `d3df8c7c2`, where the facts first read at `589e1bde6` were
+checked again on 2026-12-30 (`evidence/decisions-log.md`):
 
 - `CommitRequest._record` (`persistence/services/commit_request.py`) skolemises the record under
   the provenance graph and fills `RECORD` (`write_request.py`), one marked `INSERT` in the commit's
   single update request. `ID_FREE`, `RECORDED` and `ID_TAKEN` look in the provenance graph.
+- `CommitRequest._settled` reads the confirmation (`_confirmed`) once more after a store fault and
+  raises `CommitUnconfirmed` after a second one. The confirmation asks `RECORDED` and, for an
+  overtaken commit, `ID_TAKEN`: the same two templates, through the same call sites.
 - `Outbox` (`persistence/services/outbox.py`) reads records with `READ_ACTIVITIES`,
   `READ_HISTORY`, `READ_PENDING`, `READ_RELAYED_AT`, `READ_RELAYED` and marks them with
   `MARK_ACTIVITY`; every pattern is inside `GRAPH $provenance`.
@@ -353,6 +356,7 @@ silent (`DROP SILENT`).
 | A policy whose provenance graph ends with `/comments` | the same check | the service refuses to start; the message names the template |
 | The store fails during a commit | the update request fails | one request, one transaction: neither graph is written; the caller's error is as today |
 | A commit whose answer is lost | `RECORDED` in either graph | confirmed as today |
+| The store fails while the confirmation is read | `_settled` reads it once more, with the same patterns, so in either graph | as today: the second reading answers, or `CommitUnconfirmed` |
 | An activity id already used by a record in either graph | `ID_FREE` in the guard, `ID_TAKEN` after | refused as today |
 | Marking a record whose home is the comment activity graph | `MARK_ACTIVITY` binds the home | the mark is replaced there; a second run changes nothing |
 | A record with a part that has no class | D-2 | not a comment part: it stays (RISK-4) |

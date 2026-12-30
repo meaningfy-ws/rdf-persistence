@@ -8,8 +8,9 @@ task.
 For all stages:
 
 - The facts of the code in `design.md` (Context) and in the tasks were read on `develop` at
-  `589e1bde6`. Other changes land before this plan is built, so the lead checks each named file,
-  symbol and line again when the plan is merged, and corrects the plan before stage 1 starts.
+  `589e1bde6` and checked again at `d3df8c7c2` on 2026-12-30 (`evidence/decisions-log.md`). If
+  other changes land before stage 1 starts, the lead checks each named file, symbol and line
+  again and corrects the plan first.
 - The next release waits for this change: no release is cut before stage 3 is merged (D-10).
 
 - Tests first, red then green, by `uv run pytest <file>`; `make lint`. Tests follow
@@ -194,7 +195,8 @@ in either layout. The pull request body says: no release before stage 3 (RISK-5)
   one `INSERT` for the record. 2. Change `RECORD` to the form of D-4. 3. In `_record`, skolemise
   once, call `placed`, fill the blocks.
   Reuses: `skolemised`, `triples_block`, `placed` (task 2.2).
-  Keep: one update request per commit; `_own_triples`; the marker. Done when: the tests, task
+  Keep: one update request per commit; `_own_triples`; the marker; `_settled` and `_confirmed`,
+  which read the record through the templates of task 2.6. Done when: the tests, task
   2.1's golden test, `tests/unit/discussion/`, `tests/unit/workflow/` and
   `tests/unit/messaging/` are green. Tasks 2.9 and 2.10 are one commit: the scenario of task 2.10
   is red between them.
