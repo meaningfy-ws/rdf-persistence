@@ -1,7 +1,7 @@
 = Upgrade notes
 :description: What each toolkit version asks of you beyond regenerating, newest first.
 :page-quadrant: reference
-:page-checked: 2026-12-29
+:page-checked: 2026-12-30
 
 _What must I do beyond regenerating when I upgrade the toolkit?_
 
@@ -15,6 +15,13 @@ changes. From 0.15.0 on, a version with no note needs nothing beyond regeneratin
 
 [#unreleased]
 == Unreleased
+
+*Two IRI policies are refused at start-up although no IRI meets in practice.* Both can read the
+comment activity graph's IRI (the provenance graph's IRI followed by `/comments`) as an IRI your
+data could have, because the word `comments` has eight characters, as a random id of length 8 does.
+The first has a loaded graph template such as `{root}/{id}` and random ids of length 8. The second
+has an aggregate template `{tenant}/{type}/{id}`, random ids of length 8, and a provenance template
+ending in the type of a root that has no path. Change the id length, or the template.
 
 *With GraphQL on, three field names of an aggregate are reserved:* `allowed_actions`, `held_roles`
 and `content_url`. A slot of a served aggregate class whose GraphQL name is one of them now stops the

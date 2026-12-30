@@ -2223,7 +2223,7 @@ Iris(
 ----
 # True when the part template writes the class's ``{type}``, so a part of no known class has no IRI.
 part_needs_type() -> bool
-# Refuse an activity template that the IRI of a schema root falls inside (activity-iri-policy PD-3c).
+# Refuse a root whose IRIs can be the comment activity graph, or fall inside the activity template (activity-iri-policy PD-3c).
 require_roots_apart(roots: Iterable[tuple[str, str]]) -> None
 # A fresh tenant IRI.
 mint_tenant() -> URIRef
