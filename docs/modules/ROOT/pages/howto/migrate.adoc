@@ -342,8 +342,9 @@ successor instead, and drop only roles that nobody needs to administer with.
 [#cannot]
 == 3. What cannot be migrated, and how to avoid it
 
-A step cannot change an IRI and cannot move data between graphs or databases. `rp-generate` fails
-on these changes, naming them:
+A step cannot change an IRI and cannot move data between databases. Between graphs, it can move data
+only to a xref:reference/migration-files.adoc#sibling[sibling graph]. `rp-generate` fails on these
+changes, naming them:
 
 * *A root class's IRI type or `rp_path`.* The IRI of a stored book contains both, so every stored
   IRI would change.

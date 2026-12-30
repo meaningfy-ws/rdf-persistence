@@ -525,9 +525,9 @@ a commit is stored only if each root it changes is still at the version it read.
 xref:architecture/commits.adoc[How commits and conflicts work].
 
 *Where is the record of who changed what?*::
-Every commit writes one activity into the tenant's provenance graph, in the same request as the
-change: its kind, times, principal and the versions of the aggregates it touched, never their
-content. See xref:architecture/data-flows.adoc#commit[Committing several aggregates at once] and
+Every commit writes one activity, in the same request as the change: its kind, times, principal and
+the versions of the aggregates it touched, never their content. It is kept in the tenant's
+provenance graph and, for what is about a comment, in the comment activity graph. See xref:architecture/data-flows.adoc#commit[Committing several aggregates at once] and
 xref:howto/workflow.adoc#read-the-history[Read the history]. This history (lineage) is data in the
 store; the OpenTelemetry spans are not, see xref:reference/telemetry.adoc[Telemetry].
 

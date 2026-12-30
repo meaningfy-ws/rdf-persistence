@@ -35,6 +35,9 @@ toolkit's own comment classes, commands and fields, and by the comments of the r
   meets.
 * *Migration files.* The format changes by addition only: a step has one optional field,
   `insert_into_sibling` (xref:reference/migration-files.adoc#sibling[Insert into a sibling graph]).
+  In Python, `migration_request`, `migrate_database` and `migrate_dataset` take an optional
+  `registry`, the IRI of the database's registry graph. Existing calls work; an application that
+  calls them itself on a tenant database should pass it (`Tenancy.registry_of` gives it).
 
 *Before you upgrade, count the parts that have no class.* The migration finds a comment by the
 class stored on its part of a record. Run this on each tenant database, and on the application
@@ -53,12 +56,17 @@ SELECT (COUNT(?part) AS ?n) WHERE { GRAPH <{PROVENANCE_GRAPH}> {
 If the count is above zero, tell the toolkit's maintainers before you upgrade. The count does not
 say which parts are about a comment.
 
-*How to upgrade.* Dump every tenant, copy your triple store with its own tool, install the version
-and start it: the migration runs at start-up, as for every schema version, and a tenant that is not
+*How to upgrade.* Dump every tenant while the service still runs. Then stop every old instance
+before you start a new one, and do not upgrade by a rolling deployment, because an instance of the
+earlier version must not write once a database is at 4. Copy your triple store with its own tool,
+install the version and start it: the migration runs at start-up, as for every schema version, and a tenant that is not
 migrated is not served (xref:howto/migrate.adoc#deploy[Deploying a migration],
 xref:howto/migrate.adoc#behind[A tenant set aside]). It takes the tenants one by one, and each is served only when it is done. How long it takes
 was not measured, and a large provenance graph runs long in one request: try it on a copy and plan
-the time. Every migrated graph has a new version token, so clients read again before they save
+the time. A restore of a dump at version 3 runs the same steps in memory, which costs more: 1,600
+records with no comment took about 3 seconds, 1,200 records of comments about 14, and one commit of
+200 comments about 19, as the time for comments grows faster than their number. So upgrade a large
+tenant in the store rather than restore its old dump. Every migrated graph has a new version token, so clients read again before they save
 (xref:howto/migrate.adoc#startup[What happens at start-up]). In a record that the migration moves, a
 value nested more than one level deep stays in the provenance graph.
 
