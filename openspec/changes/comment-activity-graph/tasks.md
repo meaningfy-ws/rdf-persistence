@@ -125,7 +125,7 @@ in either layout. The pull request body says: no release before stage 3 (RISK-5)
   Keep: `activity_triples` and `_delegation_triples` unchanged; the module imports no adapter.
   Done when: the test file is green.
 
-- [ ] 2.3 Read records by statement, pending and relayed from both graphs · D-5 · DEC-5 · small 30
+- [x] 2.3 Read records by statement, pending and relayed from both graphs · D-5 · DEC-5 · small 30
   Files: `rdf_persistence/persistence/services/outbox.py`, `tests/unit/persistence/test_outbox_two_graphs.py` (new)
   Steps: 1. Write the tests on `FakeStore`: seed worked examples 1 and 2 already divided, and
   example 3; `activities`, `pending_activities` and `relayed_since` return the same graphs as for
@@ -138,7 +138,7 @@ in either layout. The pull request body says: no release before stage 3 (RISK-5)
   `tests/unit/persistence/` are green. A different answer of `FakeStore` for `VALUES` with
   `GRAPH ?g` stops the stage (RISK-3).
 
-- [ ] 2.4 Read the history from both graphs · D-5 · small 12
+- [x] 2.4 Read the history from both graphs · D-5 · small 12
   Files: `rdf_persistence/persistence/services/outbox.py`, `tests/unit/persistence/test_outbox_two_graphs.py`
   Steps: 1. Write the tests: the history of the book holds the mixed record with both
   generations; the history of the comment holds its comment-only records and the mixed record;
@@ -146,7 +146,7 @@ in either layout. The pull request body says: no release before stage 3 (RISK-5)
   Reuses: task 2.3's form.
   Keep: the order by start then IRI, with an unbound start first. Done when: the tests are green.
 
-- [ ] 2.5 Mark a record in its home graph · D-5 · small 10
+- [x] 2.5 Mark a record in its home graph · D-5 · small 10
   Files: `rdf_persistence/persistence/services/outbox.py`, `tests/unit/persistence/test_outbox_two_graphs.py`
   Steps: 1. Write the tests: `mark_relayed` and `mark_failed` on a comment-only record replace
   the mark in the comment activity graph and write none in the provenance graph; a second call
@@ -154,7 +154,7 @@ in either layout. The pull request body says: no release before stage 3 (RISK-5)
   Reuses: task 2.3's form.
   Keep: nothing happens for a record that is not pending. Done when: the tests are green.
 
-- [ ] 2.6 Look for an activity id in both graphs · D-4 · small 8
+- [x] 2.6 Look for an activity id in both graphs · D-4 · small 8
   Files: `rdf_persistence/persistence/services/write_request.py`, `tests/unit/persistence/test_record_two_graphs.py` (new)
   Steps: 1. Write the tests: with a comment-only record stored, a commit under the same id is
   refused by the guard, `ID_TAKEN` answers yes and `RECORDED` confirms; with no record, as

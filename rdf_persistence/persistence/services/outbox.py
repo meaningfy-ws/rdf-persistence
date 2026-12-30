@@ -1,4 +1,4 @@
-"""The session's outbox: the activities of the provenance graph and their relay marks (split-the-session D-1).
+"""The session's outbox: the tenant's activity records and their relay marks (split-the-session D-1).
 
 ``Outbox`` is built by ``Session`` with the scope and is its public ``outbox``.
 """
@@ -9,76 +9,19 @@ from rdflib import Graph, Literal, URIRef
 from rdflib.query import ResultRow
 
 from rdf_persistence.core.domain.sparql import SparqlTerm, count, fill, fragment, term, term_list
+from rdf_persistence.persistence.services.outbox_queries import (
+    MARK_ACTIVITY,
+    OF_ENTITY,
+    READ_ACTIVITIES,
+    READ_HISTORY,
+    READ_PENDING,
+    READ_RELAYED,
+    READ_RELAYED_AT,
+)
 from rdf_persistence.persistence.services.session_scope import SessionScope
 from rdf_persistence.persistence.services.write_request import ID_TAKEN
 from rdf_persistence.provenance.services.activity_ids import is_activity_id
 from rdf_persistence.schema.services import vocabulary as v
-
-# Every activity of the provenance graph typed $type that has the statement ($predicate $object): its own
-# statements and those of its generations and invalidations, one row per triple and activity (PD-11).
-# The selective statement ($predicate $object) comes first, then the type, so the store starts from the
-# few activities that hold the statement; the parts are read through $generation and $invalidation.
-# $of_entity is empty, or requires a generation of one entity (D-6 b).
-READ_ACTIVITIES = """
-SELECT DISTINCT ?activity ?s ?p ?o WHERE {
-  GRAPH $provenance {
-    ?activity $predicate $object ; a $type .
-    $of_entity
-    { ?activity ?p ?o . BIND (?activity AS ?s) }
-    UNION { VALUES ?link { $generation $invalidation } ?activity ?link ?s . ?s ?p ?o }
-    FILTER (?p NOT IN ($plumbing))
-  }
-}
-"""
-# One page of the activities that generated or invalidated a version of $entity, oldest start first (an
-# unbound start sorts first), ties by IRI: the inner query pages, the outer takes each selected activity's
-# own statements and its parts', as READ_ACTIVITIES does. The outer result is unordered (model-extension D-6).
-READ_HISTORY = """
-SELECT DISTINCT ?activity ?s ?p ?o WHERE {
-  GRAPH $provenance {
-    { SELECT DISTINCT ?activity ?start WHERE {
-        ?activity ($generation|$invalidation) ?of_part . ?of_part $p_entity $entity .
-        OPTIONAL { ?activity $started ?start }
-      } ORDER BY ?start ?activity LIMIT $limit OFFSET $offset }
-    { ?activity ?p ?o . BIND (?activity AS ?s) }
-    UNION { VALUES ?link { $generation $invalidation } ?activity ?link ?s . ?s ?p ?o }
-    FILTER (?p NOT IN ($plumbing))
-  }
-}
-"""
-# Every activity with a pending mark, of any type: its own statements, its parts' and the mark's value.
-READ_PENDING = """
-SELECT DISTINCT ?activity ?since ?s ?p ?o WHERE {
-  GRAPH $provenance {
-    ?activity $pending_since ?since .
-    { ?activity ?p ?o . BIND (?activity AS ?s) }
-    UNION { VALUES ?link { $generation $invalidation } ?activity ?link ?s . ?s ?p ?o }
-    FILTER (?p NOT IN ($plumbing))
-  }
-}
-"""
-# When the activity $id was relayed.
-READ_RELAYED_AT = "SELECT ?at WHERE { GRAPH $provenance { $id $relayed_at ?at } }"
-# Every activity relayed at or after $since (a mark that is no timestamp does not compare, so it drops
-# out), except $id: its own statements, its parts' and the mark's value, as READ_PENDING (PD-12).
-READ_RELAYED = """
-SELECT DISTINCT ?activity ?at ?s ?p ?o WHERE {
-  GRAPH $provenance {
-    ?activity $relayed_at ?at .
-    FILTER (?at >= $since && ?activity != $id)
-    { ?activity ?p ?o . BIND (?activity AS ?s) }
-    UNION { VALUES ?link { $generation $invalidation } ?activity ?link ?s . ?s ?p ?o }
-    FILTER (?p NOT IN ($plumbing))
-  }
-}
-"""
-# Replace the pending mark of $id by $mark at the store's clock; nothing happens when it is not pending.
-MARK_ACTIVITY = (
-    "DELETE { GRAPH $provenance { $id $pending_since ?since } } "
-    "INSERT { GRAPH $provenance { $id $mark ?now } } "
-    "WHERE { GRAPH $provenance { $id $pending_since ?since } BIND (NOW() AS ?now) }"
-)
-_OF_ENTITY = "?activity $generation ?of_part . ?of_part $p_entity $entity ."
 
 
 def _grouped(
@@ -104,7 +47,7 @@ def _mark_key(mark: object, iri: str) -> tuple[int, datetime, str]:
 
 
 class Outbox:
-    """The activities of the provenance graph: read them, mark them relayed or failed."""
+    """The tenant's activity records: read them, mark them relayed or failed."""
 
     def __init__(self, scope: SessionScope) -> None:
         self._scope = scope
@@ -127,7 +70,9 @@ class Outbox:
             SparqlTerm("")
             if entity is None
             else fragment(
-                _OF_ENTITY,
+                OF_ENTITY,
+                provenance=term(self._scope.provenance),
+                comments=term(self._scope.comment_activities),
                 generation=term(v.HAS_GENERATION),
                 p_entity=term(v.ENTITY),
                 entity=term(entity),
@@ -136,6 +81,7 @@ class Outbox:
         text = fill(
             READ_ACTIVITIES,
             provenance=term(self._scope.provenance),
+            comments=term(self._scope.comment_activities),
             type=term(type_iri),
             predicate=term(predicate),
             object=term(obj),
@@ -162,6 +108,7 @@ class Outbox:
         text = fill(
             READ_HISTORY,
             provenance=term(self._scope.provenance),
+            comments=term(self._scope.comment_activities),
             entity=term(URIRef(iri)),
             p_entity=term(v.ENTITY),
             started=term(v.ACTIVITY_STARTED),
@@ -186,6 +133,7 @@ class Outbox:
         text = fill(
             READ_PENDING,
             provenance=term(self._scope.provenance),
+            comments=term(self._scope.comment_activities),
             pending_since=term(v.PENDING_SINCE),
             generation=term(v.HAS_GENERATION),
             invalidation=term(v.HAS_INVALIDATION),
@@ -214,6 +162,7 @@ class Outbox:
                 fill(
                     READ_RELAYED_AT,
                     provenance=term(self._scope.provenance),
+                    comments=term(self._scope.comment_activities),
                     id=term(named),
                     relayed_at=term(v.RELAYED_AT),
                 ),
@@ -225,6 +174,7 @@ class Outbox:
         text = fill(
             READ_RELAYED,
             provenance=term(self._scope.provenance),
+            comments=term(self._scope.comment_activities),
             id=term(named),
             relayed_at=term(v.RELAYED_AT),
             since=term(Literal(at)),
@@ -253,6 +203,7 @@ class Outbox:
         text = fill(
             MARK_ACTIVITY,
             provenance=term(self._scope.provenance),
+            comments=term(self._scope.comment_activities),
             id=term(URIRef(iri)),
             pending_since=term(v.PENDING_SINCE),
             mark=term(mark),

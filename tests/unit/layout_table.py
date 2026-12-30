@@ -168,6 +168,7 @@ LAYOUT: tuple[Move, ...] = (
             "find_filters",
             "aggregate_reads",
             "outbox",
+            "outbox_queries",  # comment-activity-graph D-30
             "loaded_graphs",
             "commit_state",
             "ledger_guards",
