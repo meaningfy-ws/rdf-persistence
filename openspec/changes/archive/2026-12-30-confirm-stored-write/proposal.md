@@ -140,5 +140,6 @@ and problem type of every answer stay as they are.
 | docs | none | none owed (`evidence/docs-owed.md`) | none |
 
 The success measure is met: both cases read as the target (`evidence/acceptance-report.md`,
-section 6). Left open: what section 7 of that report names; issues #1384 and #1324 stay open.
+section 6). Left open: what section 7 of that report names, except issue #1384, which #1386 closed
+after the acceptance; issue #1324 stays open.
 Each D-n from D-6 on is in `evidence/decisions-log.md`, the earlier ones in `design.md`.

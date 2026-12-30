@@ -150,6 +150,9 @@ initiatives:
       - id: second-store
         summary: Oxigraph, embedded through pyoxigraph, as the second store, one directory per database; MEDIUM, stage 1 delivered, stage 2 held by the owner.
         starts_after: []
+      - id: comment-activity-graph
+        summary: Comment activities are kept in a graph of their own, which gated SPARQL does not offer; LARGE, planned, three stages.
+        starts_after: []
       - id: streamed-dump-restore
         group: pool
         summary: A tenant's dump and restore stream their quads through the Store port (#1051); parked 2026-12-22.
