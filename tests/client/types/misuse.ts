@@ -294,7 +294,8 @@ export async function refusedCalls(): Promise<void> {
   void [tenantItems, referrerItems, memberItems];
 
   // #1281: a page with a cursor stays refused, unless its items are tenant summaries
-  type CursorCallOf<I> = (offset: number) => Answer<Position & { items?: I[]; next_cursor?: string }>;
+  type CursorPageOf<I> = Position & { items?: I[]; next_cursor?: string };
+  type CursorCallOf<I> = (offset: number) => Answer<CursorPageOf<I>>;
   // @ts-expect-error whole items
   offsetPages(null as unknown as CursorCallOf<Book>);
   // @ts-expect-error summaries
@@ -305,6 +306,11 @@ export async function refusedCalls(): Promise<void> {
   offsetPages(null as unknown as CursorCallOf<any>);
   // @ts-expect-error an aggregate that has the slots of a tenant summary, and one more
   offsetPages(null as unknown as CursorCallOf<TenantSummary & { genre?: string }>);
+  type TenantLike = TenantSummary & { genre: string };
+  // @ts-expect-error tenant summaries, some with one more key
+  offsetPages(null as unknown as CursorCallOf<TenantSummary | TenantLike>);
+  // @ts-expect-error a page of tenant summaries or a page of those with one more key
+  offsetPages(null as unknown as (offset: number) => Answer<CursorPageOf<TenantSummary> | CursorPageOf<TenantLike>>);
   // @ts-expect-error tenant summaries among other items
   offsetPages(null as unknown as CursorCallOf<TenantSummary | Book>);
   // @ts-expect-error a page of tenant summaries or a page of others

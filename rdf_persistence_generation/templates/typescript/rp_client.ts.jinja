@@ -186,13 +186,16 @@ type OffsetCall<P, Guard = "next_cursor" extends keyof P ? never : unknown> = ((
 ) => Promise<{ data?: P; error?: unknown; response: Response }>) &
   Guard;
 
+/** The keys of every member of the union `I`; `keyof I` holds only those they share. */
+type KeyOfEach<I> = I extends unknown ? keyof I : never;
+
 /**
  * Lets in the tenant listing alone of the pages with `next_cursor`: its route takes no cursor. An
  * item with a key a tenant summary has not (an aggregate, `any`) is refused; `type` is the one key
  * the served document adds to every component.
  */
 type TenantGuard<P extends { items?: readonly unknown[] }> = "items" extends keyof P
-  ? [keyof NonNullable<P["items"]>[number]] extends [keyof TenantSummary | "type"]
+  ? [KeyOfEach<NonNullable<P["items"]>[number]>] extends [keyof TenantSummary | "type"]
     ? unknown
     : never
   : never;
