@@ -60,7 +60,8 @@ What each version asks of you beyond regenerating is in the upgrade notes,
   deployment: an earlier version must not write to a migrated database. An earlier version refuses a
   dump made at 4. A custom IRI policy under which the new graph's IRI can meet another graph is refused
   at start-up. Before you upgrade, count the parts that have no class, dump every tenant and copy the
-  store. The upgrade notes have the count, the order of the steps and the two ways back.
+  triple store and the object store together. The upgrade notes have the count, the order of the steps
+  and the two ways back.
 - **A SPARQL file takes its registered media type from its extension** (#1277). On a file class with
   `rp_media_type_from_extension: true`, an upload named `.rq` or `.sparql` is stored and served as
   `application/sparql-query`, and one named `.ru` as `application/sparql-update`; both were

@@ -577,11 +577,14 @@ tenant it sets the tenant aside, and for the system or application database it s
 `MigrationFailed`. The same holds for the tenants the new release migrated: their stamp is new, and
 the older release sets them aside. A restore of dumps does not undo this: it makes new tenants and
 does not change the stamps of the shared databases. So roll back only with a backup of the store
-taken before the deployment, or do not roll back.
+taken before the deployment, or do not roll back, unless the
+xref:reference/upgrade-notes.adoc[upgrade notes] of the version give a way back.
 The toolkit has no dump of the system database or of the application database. If a migration
 of your schema changes data there, or you may want to roll back, back up the store itself before
 you deploy, with the store's own backup (Fuseki's, for example), and restore that backup to roll
-back. Without such a backup, fix forward: release a corrected migration.
+back. With the service stopped, back up the object store together with every triple store the service
+wires, and put all the backups back together: an old triple store beside the live object store deletes the bucket of every tenant created since, at the next
+start. Without such a backup, fix forward: release a corrected migration.
 
 [#see]
 === See which version a database is at
@@ -622,6 +625,6 @@ dump whose migration fails.
 [#no-down]
 == 9. No down-migrations
 
-A migration has no reverse. If it failed, the tenant stays at its old data and stamp (see <<behind>>
+A migration has no reverse, unless the upgrade notes of the version give one. If it failed, the tenant stays at its old data and stamp (see <<behind>>
 for what a rollback needs). If it succeeded and was wrong, restore a dump taken before it, which is
 why <<deploy>> asks for one. The restore makes a new tenant; the wrong one is deleted by you.
