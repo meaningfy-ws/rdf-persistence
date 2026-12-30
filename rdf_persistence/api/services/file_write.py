@@ -6,7 +6,7 @@ document-only change read the stored aggregate, check its class, validate and wr
 session.
 """
 
-from collections.abc import Callable
+from collections.abc import Callable, Sequence
 from typing import cast
 
 from linkml_runtime.linkml_model.meta import ClassDefinition
@@ -143,10 +143,11 @@ class FileWrite:
         document: bytes,
         if_version: str,
         *,
+        keeping: Sequence[URIRef] = (),
         represented_as: str,
         guard: ScopeGuard | None,
     ) -> tuple[Stored, Stored]:
-        """Replace the document of the aggregate ``iri`` at ``if_version``, keeping its bytes and every value the service set, in one session; answers what was stored and the aggregate as it was before.
+        """Replace the document of the aggregate ``iri`` at ``if_version``, keeping its bytes, every value the service set and those of the predicates ``keeping``, in one session; answers what was stored and the aggregate as it was before.
 
         Raises:
             NotFound: The aggregate has no graph or is not of ``cls``.
@@ -159,7 +160,7 @@ class FileWrite:
             cls,
             iri,
             document,
-            lambda found: self._kept_values(found, iri),
+            lambda found: self._kept_values(found, iri, keeping),
             if_version=if_version,
             represented_as=represented_as,
             guard=guard,
@@ -206,10 +207,10 @@ class FileWrite:
         return self._documents.stored_class(cls, types)
 
     @staticmethod
-    def _kept_values(stored: Graph, iri: str) -> list[Triple]:
-        """The statements the service made about the aggregate ``iri``, as ``stored`` holds them: the slots it sets and the file key."""
+    def _kept_values(stored: Graph, iri: str, keeping: Sequence[URIRef]) -> list[Triple]:
+        """The statements the service made about the aggregate ``iri``, as ``stored`` holds them: the slots it sets, the file key and the predicates ``keeping``."""
         root = URIRef(iri)
-        kept = [*(v.predicate(slot) for slot in SERVICE_SLOTS), v.FILE_KEY]
+        kept = [*(v.predicate(slot) for slot in SERVICE_SLOTS), v.FILE_KEY, *keeping]
         return cast(list[Triple], [(root, p, o) for p in kept for o in stored.objects(root, p)])
 
     def service_values(  # noqa: PLR0913 -- the six values the service sets

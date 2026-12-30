@@ -356,6 +356,7 @@ INSTALL_SERVICE_FACE = {
             ("file_validators", K, "{}"),
             ("after_commit", K, "{}"),
             ("after_removal", K, "{}"),
+            ("file_fills", K, "{}"),
             ("publish_behaviour", K, "True"),
         ),
     ),

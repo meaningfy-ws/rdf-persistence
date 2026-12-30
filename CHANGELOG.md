@@ -16,6 +16,13 @@ What each version asks of you beyond regenerating is in the upgrade notes,
   document change. `install_service` takes `after_removal`, keyed as `after_commit`, whose callbacks
   are called once a file's removal is committed, with the new change `remove` (`FileChange.REMOVE`)
   and the removed aggregate as `previous`. See `howto/serve-collaboration-routes.adoc`.
+- **A fill hook fills a file's fields from its bytes** (`file-hooks`). `rp_derived` on a file class
+  names the filled slots, and `install_service` takes `file_fills`, one `FileFill` for each such
+  class, whose answer is stored in the upload's own commit. A document that names a filled slot is
+  refused with `422`, so a client that sends back a whole document must drop these slots first; the
+  typed client does not say so. A served file class that already inherits `rp_derived` from an
+  ancestor it shares with a client-written root does not start until it has a hook; the error names
+  the class and the slots. See `howto/serve-collaboration-routes.adoc` and the upgrade notes.
 
 ## [0.44.0] - 2026-12-30
 

@@ -77,7 +77,8 @@ async def change_file_document(  # noqa: PLR0913 -- plain arguments (graphql-rea
     types = map(str, stored.objects(URIRef(iri), RDF.type))
     kind = kit.documents.rendered_class(types, cls)
     seen = json.loads(await kit.documents.render(stored, graph, kind, JSON))
-    document = changed_document(seen, body, _NOT_SENT)
+    filled = kit.file_hooks.filled(str(cls.name))
+    document = changed_document(seen, body, _NOT_SENT | frozenset(filled))
     # a stale version is a conflict, whatever the size of a document its caller has not read
     if version == read:
         require_sendable(document, kit.max_body_bytes)

@@ -1,12 +1,11 @@
 """Storing an uploaded file with its aggregate, and reading its content back (split-the-api-kit D-9 steps 2 to 5).
 
-``FileUpload.upload`` parses the multipart body (``multipart_upload``), reads the document as
-``Aggregates.create`` does, adds the values only the service may set, puts the bytes in the tenant's
-bucket and writes the aggregate in a session checked for the caller; a refused write deletes the
-bytes again. The write session is ``FileWrite``'s. The kit builds one ``FileUpload`` at each call
-from its public attributes.
+``FileUpload.upload`` parses the multipart body, reads the document as ``Aggregates.create`` does,
+adds what the fill hook answers and the service sets, puts the bytes in the tenant's bucket and
+writes the aggregate in ``FileWrite``'s session; a refused write deletes the bytes again.
 """
 
+import json
 import logging
 import secrets
 from collections.abc import AsyncIterable, AsyncIterator, Awaitable, Callable
@@ -33,6 +32,7 @@ from rdf_persistence.files.services.files import FileStore
 from rdf_persistence.iris.services.iris import Iris
 from rdf_persistence.persistence.services.aggregate_reads import Stored
 from rdf_persistence.persistence.services.decoding import traceable
+from rdf_persistence.persistence.services.loading import parse_graph
 from rdf_persistence.persistence.services.scope_guard import ScopeGuard
 from rdf_persistence.persistence.services.session_scope import Clock, utc_now
 from rdf_persistence.schema.services import vocabulary as v
@@ -130,21 +130,25 @@ class FileUpload:
         if_version: str | None,
         guard: ScopeGuard | None,
     ) -> tuple[str, Stored, Stored | None]:
-        """Check the parsed ``parts`` (D-7 format, then D-6 validators), put the file and write the aggregate."""
+        """Check the parsed ``parts`` (D-7 format, then D-6 validators), run the fill hook, put the file and write the aggregate."""
+        kind, hooks = str(cls.name), self._file_hooks
         document, name, media_type = parts.document, parts.name, parts.media_type
         measured = (parts.size, parts.sha256)
         if self._file_classes.takes_extension(cls):
             media_type = media_type_of(name)
         rdf_format = rdf_format_of(media_type) if self._file_classes.loads_graph(cls) else None
         content = b""
-        if rdf_format or self._file_hooks.has_validators(str(cls.name)):
-            content = (
-                parts.file.read()
-            )  # the one time the file is held whole, at most the class limit
+        if rdf_format or hooks.reads_bytes(kind):
+            content = parts.file.read()  # the one time it is held whole, at most the class limit
             parts.file.seek(0)
-        await self._file_hooks.validate(str(cls.name), name, media_type, content)
+        await hooks.validate(kind, name, media_type, content)
         graph = None if rdf_format is None else (content, rdf_format)
-        refuse_service_slots(document)
+        refuse_service_slots(document, hooks.filled(kind))
+        if hooks.has_fill(kind):  # before anything is put: a hook that fails stores nothing
+            body = self._documents.plain_body(document)
+            parsed = await parse_graph(content, rdf_format) if rdf_format else None
+            answer = await hooks.fill(kind, name, media_type, content, parsed)
+            document = json.dumps({**body, **answer}).encode()
         iri = (
             str(self._iris.mint_aggregate(tenant, iri_type_of(cls), rp_path))
             if replacing is None
@@ -194,14 +198,15 @@ class FileUpload:
         represented_as: str = JSON,
         guard: ScopeGuard | None,
     ) -> tuple[Stored, Stored]:
-        """Replace the document of the aggregate ``iri`` at ``if_version``, keeping its bytes and the values the service set; answers what was stored and the aggregate as it was before.
+        """Replace the document of the aggregate ``iri`` at ``if_version``, keeping its bytes, the values the service set and its filled slots; answers what was stored and the aggregate as it was before.
 
         Raises:
-            InvalidBody: The document names a slot the service sets, or the aggregate is not valid.
+            InvalidBody: The document names a slot the service sets or a filled one, or the aggregate is not valid.
             NotFound: ``iri`` has no graph or is not of ``cls``.
             Conflict: ``iri`` is not at ``if_version``; nothing changed.
         """
-        refuse_service_slots(document)
+        filled = self._file_hooks.filled(str(cls.name))
+        refuse_service_slots(document, filled)
         return await self._write.change_document(
             tenant,
             principal,
@@ -209,6 +214,7 @@ class FileUpload:
             iri,
             document,
             if_version,
+            keeping=self._documents.slot_predicates(cls, filled),
             represented_as=represented_as,
             guard=guard,
         )

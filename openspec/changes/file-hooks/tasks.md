@@ -208,7 +208,7 @@ copy of D-10, built by a fixture `filled_schema` in the new `T/test_file_fills.p
 and the hook `counts(name, media_type, content, graph)`, which answers
 `{"label": f"{len(graph)} statements", "description": name}`.
 
-- [ ] 2.1 Let a file class carry `rp_derived` · D-5 · DEC-2 · small 12
+- [x] 2.1 Let a file class carry `rp_derived` · D-5 · DEC-2 · small 12
   Files: `rdf_persistence/model/rp_core.yaml`, `G/checks/hard/classes.py`; test:
   `tests/generator/unit/test_hard_check.py`; generated: `make generate`
   Steps:
@@ -228,7 +228,7 @@ and the hook `counts(name, media_type, content, graph)`, which answers
   Done when: `uv run pytest tests/generator/unit/test_hard_check.py` passes, `make lint` is clean.
   Impact: `_derived_problems` is called by the class check of the same module only.
 
-- [ ] 2.2 Show a filled slot read-only in the API description · D-5 · DEC-2 · small 5 · after 2.1
+- [x] 2.2 Show a filled slot read-only in the API description · D-5 · DEC-2 · small 5 · after 2.1
   Files: `G/components/properties.py`; tests: `tests/generator/unit/test_openapi_components.py`,
   `tests/generator/unit/test_ext_form_hints.py`; generated: `make generate` (hashes only: no
   committed schema names a filled slot)
@@ -357,7 +357,7 @@ and the hook `counts(name, media_type, content, graph)`, which answers
   Impact: `refuse_service_slots` is called at `S/file_upload.py:147` and `:203` and by
   `T/test_file_upload.py`; the new argument is optional.
 
-- [ ] 2.5 Keep the filled slots on a document change · D-8 · DEC-2 · INV-2 · small 10 · after 2.4
+- [x] 2.5 Keep the filled slots on a document change · D-8 · DEC-2 · INV-2 · small 10 · after 2.4
   Files: `S/file_upload.py`, `S/file_write.py`; test: `T/test_file_fills.py`
   Steps:
   1. Add, over the service of task 2.4 with a counter in the hook:
@@ -375,7 +375,7 @@ and the hook `counts(name, media_type, content, graph)`, which answers
   Impact: `FileWrite.change_document` is called by `FileUpload.change_document` only;
   `_kept_values` by `FileWrite.change_document` only.
 
-- [ ] 2.6 Leave the filled slots out of GraphQL's file update · D-9 · DEC-2 · INV-2 · small 8 · after 2.5
+- [x] 2.6 Leave the filled slots out of GraphQL's file update · D-9 · DEC-2 · INV-2 · small 8 · after 2.5
   Files: `E/graphql_mutations.py`, `E/surface_files.py`; test: `T/test_graphql_file_fills.py` (new)
   Steps:
   1. Write, with the helpers of `T/graphql_files.py`, GraphQL switched on as
@@ -414,7 +414,7 @@ and the hook `counts(name, media_type, content, graph)`, which answers
   Impact: `_file_patch` is called by `_file_writes_of` only, `_file_writes_of` at
   `E/graphql_mutations.py:97` only; `change_file_document` by `_change_file` only.
 
-- [ ] 2.7 Say it on the pages and in the records · D-5 to D-9 · DEC-2 · DEC-4 · small 0 · after 2.6
+- [x] 2.7 Say it on the pages and in the records · D-5 to D-9 · DEC-2 · DEC-4 · small 0 · after 2.6
   Files (pages and records, no source file): `docs/modules/ROOT/pages/howto/serve-collaboration-routes.adoc`,
   `howto/files.adoc`, `howto/model.adoc`, `architecture/generation.adoc`,
   `reference/upgrade-notes.adoc`, `CHANGELOG.md`;

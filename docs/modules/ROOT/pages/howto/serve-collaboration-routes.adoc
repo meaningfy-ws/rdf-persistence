@@ -532,8 +532,9 @@ it and its class refuses deletion, it answers `409` naming the referrers the cal
 [#file-checks]
 === Check, load and follow a file per class
 
-Three settings of a file class, and three arguments of `install_service`, shape what happens to a file
-beyond storing it. Each applies to the file routes of the class and of the classes derived from it.
+Four settings of a file class, and four arguments of `install_service`, shape what happens to a file
+beyond storing it. Each applies to the file routes of the class and of the classes derived from it,
+but a fill hook is given for each served class.
 
 *Validators.* `file_validators` maps a file class (`StoredFile`, or a class derived from it, that
 is or is an ancestor of a served root class) to rules called with `(file_name, media_type, content)`
@@ -588,6 +589,73 @@ graph as the aggregate's only loaded graph. A document change keeps the loaded g
 ----
 
 `rp-generate` refuses the two annotations on a class that is not a `StoredFile`.
+
+*Fill fields from the bytes.* The class annotation `rp_derived` on a file class names its _filled
+slots_: the slots your code fills from the file's bytes, one space apart. `file_fills` maps the class
+to its one fill hook, a function or a coroutine called with `(file_name, media_type, content, graph)`.
+`graph` is the parsed file when the class has `rp_load_as_graph`, else `None`.
+
+[source,yaml]
+----
+  CatalogueFile:
+    annotations:
+      rp_load_as_graph: true
+      rp_derived: label description
+----
+
+[source,python]
+----
+from rdflib import Graph
+
+def count_statements(
+    name: str | None, media_type: str, content: bytes, graph: Graph | None
+) -> dict[str, object]:
+    return {"label": f"{len(graph)} statements", "description": name}
+
+kit = install_service(app, ..., file_fills={"CatalogueFile": count_statements})
+----
+
+The hook runs on every upload and bytes replacement, after the validators and before the bytes are
+put. Its answer is stored in the same commit as the file. It answers JSON values by the slots' JSON
+names, as a client's document would hold them: a date is its ISO text. A filled slot that the answer
+leaves out, or gives as `None`, is empty after the write. A document change sends no bytes, so no hook
+runs and the filled slots keep their values.
+
+A `document` may not name a filled slot: an upload, a replacement and a document change are refused
+with `422`, naming it.
+
+WARNING: A client that reads a document and sends the whole of it back must drop the filled slots
+first. The OpenAPI component marks them `readOnly`, but the typed client sends an untyped document and
+does not say so. GraphQL's `update<T>` has no field for them.
+
+When the hook does not answer well, neither a blob nor an aggregate is stored, and a replacement
+leaves the earlier file as it was:
+
+[cols="3,2",options="header"]
+|===
+|The hook |The answer
+|raises `InvalidBody` |`422`
+|raises `RuleRefusal` |the refusal's own problem
+|raises anything else, or answers no mapping, a slot that is not filled or a value JSON cannot hold |`500`
+|answers a value the shapes refuse, or leaves out a required slot |`422`, naming the slot, though the client did not send it
+|answers so much that the document passes the limit on objects and values |`413`
+|answers a slot that a slot rule of the access policy does not let the uploader write |`403`
+|===
+
+The hook's values are written with the uploader's rights, which is why the last row is a refusal. An
+error of the hook is logged with its text, so that text must quote no content of the file.
+
+`install_service` raises `ValueError`, naming the class, when:
+
+* a served file class names filled slots and has no hook. A class inherits `rp_derived` from its `is_a`
+  ancestors, and a served file class derived from another one needs a hook under its own key;
+* a key of `file_fills` is no served file class that names filled slots;
+* a filled slot is one the service sets (`sha256`, for example) or holds its values (an owned or
+  inlined slot);
+* a class derived from a served file class has other filled slots than it.
+
+A hook that is not callable is a `TypeError`. Files stored before the class named its filled slots
+keep their values until their bytes are replaced.
 
 *After a commit.* `after_commit` maps a file class, keyed as `file_validators`, to callbacks called
 with a `FileCommit` once an upload, a bytes replacement or a document change is committed, the

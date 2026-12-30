@@ -16,6 +16,17 @@ changes. From 0.15.0 on, a version with no note needs nothing beyond regeneratin
 [#unreleased]
 == Unreleased
 
+*A file class that already inherits `rp_derived` needs a fill hook.* This concerns a served file class
+whose `is_a` ancestor carries `rp_derived` for a client-written root. Until now the annotation only set
+the form hint of the file class. Now it names slots a fill hook fills, and `install_service` stops with
+`<Class>: no fill hook fills <slots>`. Give the class a hook in `file_fills`, or move the annotation off
+the shared ancestor
+(xref:howto/serve-collaboration-routes.adoc#file-checks[Fill fields from the bytes]).
+
+*Before you name filled slots on a file class, check its clients.* A document that names a filled slot
+is refused with `422`. A client that sends back the whole document it read must drop these slots first,
+and the typed client does not say so.
+
 [#v0-44-0]
 == 0.44.0
 
