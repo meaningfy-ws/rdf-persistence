@@ -46,8 +46,8 @@ graph follows the same template, with the application's IRI in place of a tenant
 is named `{prefix}-t-{tenant id}`, the id without hyphens (xref:howto/tenants.adoc[Create tenants]).
 
 A wrong IRI gives no error, and the count is then 0. So first list the graphs of the database that hold
-activity records. Before the upgrade that is the provenance graph, and after it also the comment
-activity graph, if there is a comment:
+activity records. Before the upgrade, act on the provenance graph. After the upgrade, act on the
+provenance graph and, if the list has it, on the comment activity graph:
 
 [source,sparql]
 ----
@@ -112,8 +112,6 @@ system database, the application database and each tenant database:
 ----
 include::example$stamp-toolkit-3.ru[]
 ----
-
-An earlier service refuses a dump made at 4, by its stamp.
 
 *Two IRI policies are refused at start-up although no IRI meets in practice.* Both can read the
 comment activity graph's IRI as an IRI your data could have, because the word `comments` has eight

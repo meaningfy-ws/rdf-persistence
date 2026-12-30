@@ -48,8 +48,20 @@ What each version asks of you beyond regenerating is in the upgrade notes,
   `howto/graphql.adoc`.
 - **`rp-assignable` and the thread pages carry `caller`**, the principal of who asks (#1273).
 - **The same pages carry `names_read`**, false when the identity provider could not be asked (#1274).
+- **A migration step can insert into a sibling graph** (`comment-activity-graph`), with the optional
+  field `insert_into_sibling`. `migration_request`, `migrate_database` and `migrate_dataset` take an
+  optional `registry`, the IRI of the database's registry graph, which `Tenancy.registry_of` gives. An
+  application that calls them itself for the database of a tenant or of the application should pass it.
+  See `reference/migration-files.adoc`.
 
 ### Changed
+- **BREAKING: the statements about comments in activity records are kept in a graph of their own**
+  (`comment-activity-graph`). The layout version is 4, and the service migrates each database at its
+  first start. Stop every old instance before you start a new one, and do not upgrade by a rolling
+  deployment: an earlier version must not write to a migrated database. An earlier version refuses a
+  dump made at 4. A custom IRI policy under which the new graph's IRI can meet another graph is refused
+  at start-up. Before you upgrade, count the parts that have no class, dump every tenant and copy the
+  store. The upgrade notes have the count, the order of the steps and the two ways back.
 - **A SPARQL file takes its registered media type from its extension** (#1277). On a file class with
   `rp_media_type_from_extension: true`, an upload named `.rq` or `.sparql` is stored and served as
   `application/sparql-query`, and one named `.ru` as `application/sparql-update`; both were
