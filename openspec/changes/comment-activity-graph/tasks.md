@@ -100,7 +100,7 @@ For all stages:
 The reads (2.3 to 2.8) come before the write (2.9), so every commit of the branch reads a tenant
 in either layout. The pull request body says: no release before stage 3 (RISK-5).
 
-- [ ] 2.1 Take the golden files of the baseline · D-5 · DEC-5
+- [x] 2.1 Take the golden files of the baseline · D-5 · DEC-5
   Files: `tests/feature/test_record_parity.py` (new), `tests/feature/golden/record_parity/` (new, written by the test's first run)
   Steps: 1. Before any production edit of the stage, write a test that, on the toy library,
   posts a comment, a reply and a removal, moves a book with a comment, lets a comment join
