@@ -43,8 +43,19 @@ database if you have one, with that database's provenance graph IRI in place of
 `{PROVENANCE_GRAPH}`. By default that is the tenant's IRI followed by `/provenance`; a policy of your
 own may say otherwise (xref:howto/iri-policy.adoc[Configure the IRI policy]). The application's provenance
 graph follows the same template, with the application's IRI in place of a tenant's. A tenant's database
-is named `{prefix}-t-{tenant id}`, the id without hyphens (xref:howto/tenants.adoc[Create tenants]). Check
-the IRI first, as a wrong one gives no error: the count is then 0.
+is named `{prefix}-t-{tenant id}`, the id without hyphens (xref:howto/tenants.adoc[Create tenants]).
+
+A wrong IRI gives no error, and the count is then 0. So first list the graphs of the database that hold
+activity records. Before the upgrade that is the provenance graph, and after it also the comment
+activity graph, if there is a comment:
+
+[source,sparql]
+----
+PREFIX rp: <https://meaningfy.ws/ns/rdf-persistence#>
+SELECT DISTINCT ?graph WHERE { GRAPH ?graph { ?activity rp:generation|rp:invalidation ?part } }
+----
+
+Then count:
 
 [source,sparql]
 ----
@@ -79,14 +90,15 @@ value nested more than one level deep stays in the provenance graph.
   back the grants and prohibitions on each tenant, as only `creator` is granted, nor a tenant's state,
   as every restored tenant is active, nor the data in the application database. A copy of your whole
   triple store, taken with the store's own tool before the upgrade, or way 2, keeps them.
-. Stop the service, run the two updates below, then start the earlier version. Nothing is lost, as
+. Stop the service, not the triple store, run the two updates below, then start the earlier version. Nothing is lost, as
   the two graphs together hold each record once. The version tokens that the migration replaced stay
   replaced.
 
 The first update puts the comment activity graph back into the provenance graph. Run it on each
 tenant database, and on the application database if you have one, with the same IRI as in the count.
-With a wrong IRI it moves nothing and gives no error, so check that the comment activity graph is gone
-before you run the second:
+With a wrong IRI it moves nothing and gives no error. So list the graphs that hold activity records
+again, with the query above, in each of these databases. Run the second update only when none of them
+shows a graph whose IRI ends with `/comments`:
 
 [source,sparql]
 ----
