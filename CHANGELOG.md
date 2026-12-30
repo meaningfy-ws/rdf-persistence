@@ -54,7 +54,7 @@ What each version asks of you beyond regenerating is in the upgrade notes,
   See `reference/migration-files.adoc`.
 
 ### Changed
-- **BREAKING: the statements about comments in activity records are kept in a graph of their own**
+- **BREAKING: what an activity record says about the toolkit's comments is kept in a graph of its own**
   (`comment-activity-graph`). The layout version is 4, and the service migrates each database at its
   first start. Stop every old instance before you start a new one, and do not upgrade by a rolling
   deployment: an earlier version must not write to a migrated database. An earlier version refuses a
@@ -119,9 +119,10 @@ What each version asks of you beyond regenerating is in the upgrade notes,
   activities no longer hold back its keep-alives** (#1285). It sends one missed activity at least,
   if the follower may see any, and the follower resumes with its last id.
 - **The event stream follows a comment's audience**, in `rp-events` and in the GraphQL subscription:
-  a follower gets an event about a comment when the comment's thread shows it to them. The removal of
-  a comment reaches nobody, and neither does an event of a class below `Comment` with a class IRI of
-  its own. To let followers learn of a removal, see `howto/discussion.adoc`.
+  a follower gets the part of an event about a comment when the comment's thread shows it to them, and
+  the rest of the event as usual. The removal of a comment reaches nobody, and neither does the part
+  about a class below `Comment` with a class IRI of its own. To let followers learn of a removal, see
+  `howto/discussion.adoc`.
 - **Whoever may modify an aggregate may assign it**, also when `modify` comes only from a role held
   as an assignee.
 - **`rp-openapi` and `rp-graphql-schema` say in one line that the `--out` file cannot be written**

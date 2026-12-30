@@ -19,10 +19,11 @@ changes. From 0.15.0 on, a version with no note needs nothing beyond regeneratin
 [#v0-44-0]
 == 0.44.0
 
-*Comment activities are kept in a graph of their own.* Every statement about a comment in an
-activity record is kept in the comment activity graph, the provenance graph's IRI followed by
-`/comments`, and the rest of the record stays in the provenance graph. The rule goes by the
-toolkit's own comment classes, commands and fields, and by the comments of the record itself
+*What an activity record says about the toolkit's comments is kept in a graph of its own.* This is the
+comment activity graph, the provenance graph's IRI followed by `/comments`. It takes the parts of a
+record whose entity has the class IRI `oa:Annotation`, as the toolkit's `Comment` has, the statements
+of the record that name such an entity, the comment of a move, and what a comment command of the
+toolkit says of itself. The rest of the record stays in the provenance graph
 (xref:howto/gated-sparql.adoc#dataset[What a query reaches]).
 
 *What breaks:*
