@@ -582,8 +582,8 @@ xref:reference/upgrade-notes.adoc[upgrade notes] of the version give a way back.
 The toolkit has no dump of the system database or of the application database. If a migration
 of your schema changes data there, or you may want to roll back, back up the store itself before
 you deploy, with the store's own backup (Fuseki's, for example), and restore that backup to roll
-back. Back up the object store at the same time, and put both backups back together: an old triple
-store beside the live object store deletes the bucket of every tenant created since, at the next
+back. With the service stopped, back up the object store together with every triple store the service
+wires, and put all the backups back together: an old triple store beside the live object store deletes the bucket of every tenant created since, at the next
 start. Without such a backup, fix forward: release a corrected migration.
 
 [#see]
