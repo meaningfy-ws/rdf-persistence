@@ -100,7 +100,7 @@ For all stages:
 The reads (2.3 to 2.8) come before the write (2.9), so every commit of the branch reads a tenant
 in either layout. The pull request body says: no release before stage 3 (RISK-5).
 
-- [ ] 2.1 Take the golden files of the baseline · D-5 · DEC-5
+- [x] 2.1 Take the golden files of the baseline · D-5 · DEC-5
   Files: `tests/feature/test_record_parity.py` (new), `tests/feature/golden/record_parity/` (new, written by the test's first run)
   Steps: 1. Before any production edit of the stage, write a test that, on the toy library,
   posts a comment, a reply and a removal, moves a book with a comment, lets a comment join
@@ -113,7 +113,7 @@ in either layout. The pull request body says: no release before stage 3 (RISK-5)
   Keep: the golden files unchanged for the rest of the change. Done when: the test is green on
   the stage's base commit and stays green after each later task.
 
-- [ ] 2.2 Place the triples of a record · D-2 · D-3 · DEC-2 · small 35
+- [x] 2.2 Place the triples of a record · D-2 · D-3 · DEC-2 · small 35
   Files: `rdf_persistence/provenance/services/record_placement.py` (new), `tests/unit/provenance/test_record_placement.py` (new)
   Steps: 1. Write the tests: worked examples 1 to 3 of the design; a comment command served with a book's replacement leaves no `v.POST_COMMENT`,
   `v.POST_REPLY`, `v.REPLIES_TO` or `v.TRANSITION_COMMENT` statement in `kept`; a nested value of
@@ -125,7 +125,7 @@ in either layout. The pull request body says: no release before stage 3 (RISK-5)
   Keep: `activity_triples` and `_delegation_triples` unchanged; the module imports no adapter.
   Done when: the test file is green.
 
-- [ ] 2.3 Read records by statement, pending and relayed from both graphs · D-5 · DEC-5 · small 30
+- [x] 2.3 Read records by statement, pending and relayed from both graphs · D-5 · DEC-5 · small 30
   Files: `rdf_persistence/persistence/services/outbox.py`, `tests/unit/persistence/test_outbox_two_graphs.py` (new)
   Steps: 1. Write the tests on `FakeStore`: seed worked examples 1 and 2 already divided, and
   example 3; `activities`, `pending_activities` and `relayed_since` return the same graphs as for
@@ -138,7 +138,7 @@ in either layout. The pull request body says: no release before stage 3 (RISK-5)
   `tests/unit/persistence/` are green. A different answer of `FakeStore` for `VALUES` with
   `GRAPH ?g` stops the stage (RISK-3).
 
-- [ ] 2.4 Read the history from both graphs · D-5 · small 12
+- [x] 2.4 Read the history from both graphs · D-5 · small 12
   Files: `rdf_persistence/persistence/services/outbox.py`, `tests/unit/persistence/test_outbox_two_graphs.py`
   Steps: 1. Write the tests: the history of the book holds the mixed record with both
   generations; the history of the comment holds its comment-only records and the mixed record;
@@ -146,7 +146,7 @@ in either layout. The pull request body says: no release before stage 3 (RISK-5)
   Reuses: task 2.3's form.
   Keep: the order by start then IRI, with an unbound start first. Done when: the tests are green.
 
-- [ ] 2.5 Mark a record in its home graph · D-5 · small 10
+- [x] 2.5 Mark a record in its home graph · D-5 · small 10
   Files: `rdf_persistence/persistence/services/outbox.py`, `tests/unit/persistence/test_outbox_two_graphs.py`
   Steps: 1. Write the tests: `mark_relayed` and `mark_failed` on a comment-only record replace
   the mark in the comment activity graph and write none in the provenance graph; a second call
@@ -154,7 +154,7 @@ in either layout. The pull request body says: no release before stage 3 (RISK-5)
   Reuses: task 2.3's form.
   Keep: nothing happens for a record that is not pending. Done when: the tests are green.
 
-- [ ] 2.6 Look for an activity id in both graphs · D-4 · small 8
+- [x] 2.6 Look for an activity id in both graphs · D-4 · small 8
   Files: `rdf_persistence/persistence/services/write_request.py`, `tests/unit/persistence/test_record_two_graphs.py` (new)
   Steps: 1. Write the tests: with a comment-only record stored, a commit under the same id is
   refused by the guard, `ID_TAKEN` answers yes and `RECORDED` confirms; with no record, as
@@ -164,7 +164,7 @@ in either layout. The pull request body says: no release before stage 3 (RISK-5)
   Keep: `commit_request.py`, `commit_refusals.py` and `outbox.py` unchanged by this task. Done
   when: the tests and `tests/unit/persistence/test_commit_refusals_unit.py` are green.
 
-- [ ] 2.7 Let the unit tests of comments and moves read a record from both graphs · D-5 · small 0
+- [x] 2.7 Let the unit tests of comments and moves read a record from both graphs · D-5 · small 0
   Files: `tests/unit/discussion/test_collaboration_discussion.py`, `tests/unit/discussion/test_comment_in_transaction.py`, `tests/unit/workflow/test_collaboration_workflow.py`
   Steps: 1. Where a test reads the stored provenance graph to find a record (`stored_graph(store,
   PROVENANCE)` at lines 235, 254, 271, 281 and 287 of the first file, the last two so that
@@ -175,7 +175,7 @@ in either layout. The pull request body says: no release before stage 3 (RISK-5)
   Keep: every assertion on what the record says. Lane: `unit`; each still proves what the record
   of a comment or a move states. Done when: the three files are green before and after task 2.9.
 
-- [ ] 2.8 Let the bus and the IRI policy tests read a record from both graphs · D-5 · small 0
+- [x] 2.8 Let the bus and the IRI policy tests read a record from both graphs · D-5 · small 0
   Files: `tests/unit/messaging/test_messagebus_wiring.py`, `tests/feature/test_iri_policy.py`
   Steps: 1. Change the helper `provenance` used at line 312 of the first file and `_provenance`
   at line 246 of the second to read the two graphs together.
@@ -184,7 +184,7 @@ in either layout. The pull request body says: no release before stage 3 (RISK-5)
   still prove the bus wiring and that each activity IRI follows the policy. Done when: both
   files are green before and after task 2.9.
 
-- [ ] 2.9 Write a record across the two graphs · D-2 · D-3 · D-4 · DEC-2
+- [x] 2.9 Write a record across the two graphs · D-2 · D-3 · D-4 · DEC-2
   Files: `rdf_persistence/persistence/services/write_request.py`, `rdf_persistence/persistence/services/commit_request.py`, `tests/unit/persistence/test_record_two_graphs.py`
   Steps: 1. Write the tests: after posting a comment the provenance graph has no statement of
   the record and the comment activity graph has all, the pending mark included; after a move
@@ -202,7 +202,7 @@ in either layout. The pull request body says: no release before stage 3 (RISK-5)
   is red between them.
   About 30 added lines; not small: it is the riskiest task.
 
-- [ ] 2.10 State the rule in the surface feature · D-9 · DEC-1
+- [x] 2.10 State the rule in the surface feature · D-9 · DEC-1
   Files: `tests/feature/surface_parity.feature`, its step file `tests/feature/test_surface_parity.py`, `tests/unit/api/test_gated_sparql.py`
   Steps: 1. Rename and rewrite the scenario as D-9 gives it. 2. Add the steps. 3. In the unit
   test, with records written by task 2.9 (a comment for everyone, a reply, a removal, a move
@@ -212,7 +212,7 @@ in either layout. The pull request body says: no release before stage 3 (RISK-5)
   Keep: the feature's title and its other scenarios. Done when: both files are green, in the
   commit of task 2.9.
 
-- [ ] 2.11 Prove the layout on Fuseki and Oxigraph · D-4 · D-5 · DEC-5
+- [x] 2.11 Prove the layout on Fuseki and Oxigraph · D-4 · D-5 · DEC-5
   Files: `tests/integration/store/test_comment_activity_graph.py` (new)
   Steps: 1. Under the shared store fixture's ids `fuseki` and `oxigraph`: commit worked examples
   1 to 3 through a session; assert the placement in the two graphs, the read back through
@@ -275,7 +275,9 @@ in either layout. The pull request body says: no release before stage 3 (RISK-5)
 - [ ] 3.5 Add the migration to version 4 (lead) · D-7 · DEC-6 · small 40
   Files: `rdf_persistence/model/migrations/3__4.yaml` (new), `rdf_persistence/model/rp.yaml`, `tests/unit/migrations/test_toolkit_chain.py`
   Steps: 1. Change the chain test: the versions are 1 to 4 and the last migration moves 3 to 4
-  with nine steps, each of which `checked_group` accepts. 2. Write `3__4.yaml` with the nine
+  with the steps of D-7, each of which `checked_group` accepts; first bring the table of D-7 to
+  D-33 to D-35 (a part whose entity is a comment; a comment command's own types and slots), adding
+  a step where one pattern cannot say it. 2. Write `3__4.yaml` with the nine
   steps of D-7 in their order, full IRIs, `insert_into_sibling: /comments`, the same pattern to
   delete and insert. 3. Set `version: "4"` in `rp.yaml`. 4. The lead runs `make generate`, which
   writes the lock.
@@ -286,7 +288,7 @@ in either layout. The pull request body says: no release before stage 3 (RISK-5)
 - [ ] 3.6 Prove the migration on stored records · D-7 · DEC-6
   Files: `tests/unit/migrations/test_comment_activity_migration.py` (new), `tests/integration/store/test_migration_requests.py`
   Steps: 1. In the unit file, build in code the fixture at version 3, which the integration
-  file imports: worked examples 1 to 3 kept whole in the provenance graph; a comment command
+  file imports: worked examples 1 to 5 kept whole in the provenance graph; a comment command
   served with a book's replacement, with `rp:replies_to`; a comment-only record with a nested
   value; a removed comment (an invalidation whose class is `oa:Annotation` and whose graph is
   gone); a comment of an application class that extends the comment class; a record relayed and
@@ -294,7 +296,7 @@ in either layout. The pull request body says: no release before stage 3 (RISK-5)
   statements. 2. Assert after the migration: INV-6; no comment statement of D-2 in the
   provenance graph; the registered aggregate is unchanged; the part with no class stays; the
   activities decoded through `Outbox` equal those decoded before (INV-3); each record of
-  examples 1 to 3 is divided as `placed` divides it; a second run changes nothing; the same
+  examples 1 to 5 is divided as `placed` divides it; a second run changes nothing; the same
   through `migrate_dataset` and through a restore of a dump at 3. 3. In the integration file:
   the same fixture and assertions on `fuseki` and `oxigraph`; its line 369 compares the stamp
   with `TOOLKIT_VERSION`. 4. Paths of the invariants: each record has one relay mark, in its
@@ -333,6 +335,33 @@ in either layout. The pull request body says: no release before stage 3 (RISK-5)
   `:page-checked:`.
   Reuses: the pages' present wording.
   Keep: no consumer term. Done when: `make check-docs` is green.
+
+- [ ] 3.10 Map the four scenarios of stage 1 that no test names · D-1 · D-23 · small 0
+  Files: `tests/unit/iris/test_iris_policy.py`, the test file of the start-up check of
+  `ServiceKit`, one test file of `tests/unit/tenancy/`
+  Steps: 1. Mark the tests at lines 142 to 178 of the first file with the scenarios of
+  `rp-iri-policy` they prove: "a name that meets another graph", "a provenance template ending in
+  the suffix", "what the name is checked against". 2. Add the missing case: a service with such a
+  policy refuses to start. 3. Add one small test for "a tenant is deleted" of `rp-tenancy`, and
+  name it in the table of design.md D-1 in place of "none". 4. Run `make scenario-map`.
+  Reuses: the fixtures and the `spec` markers of the files.
+  Keep: every assertion. Done when: `make check-map CHANGE=comment-activity-graph` is green.
+
+- [ ] 3.11 Say in the policy page what start-up refuses · D-1 · D-24 · D-25 · small 1
+  Files: `docs/modules/ROOT/pages/howto/iri-policy.adoc`, `docs/modules/ROOT/pages/reference/upgrade-notes.adoc`,
+  the docstring of `Iris.require_roots_apart`, the generated Python API page
+  Steps: 1. In the how-to, lines 73 to 75: the comment activity graph, the `/comments` ending,
+  the refusal of a root whose IRIs can meet the graph. 2. In the upgrade notes: the two policies
+  of D-24 and D-25 that are refused at start though nothing meets. 3. Name the comment activity
+  graph in the first line of the docstring and regenerate the page.
+  Reuses: the present list of refusals, as the form.
+  Keep: the wording rule of task 3.8. Done when: `make check-docs` is green.
+
+- [ ] 3.12 Correct the table of places in design.md D-1 (lead) · D-1 · D-23 · small 0
+  Files: `openspec/changes/comment-activity-graph/design.md`
+  Steps: 1. The row on key queries: say what holds for file keys (`key_reads.py:17`,
+  `tenant_sweep.py:40`). 2. Add a row for `ApplicationDatabase.refuse_objects`.
+  Keep: every other row. Done when: each row agrees with the code.
 
 ## Verification
 

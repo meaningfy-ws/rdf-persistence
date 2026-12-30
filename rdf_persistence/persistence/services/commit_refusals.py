@@ -174,7 +174,7 @@ class CommitRefusals:
         return dict(sorted(reasons.items()))
 
     async def _taken_activity(self) -> str | None:
-        """The IRI of this commit's served activity if the provenance graph holds it already (PD-8)."""
+        """The IRI of this commit's served activity if either graph of records holds it already (PD-8)."""
         served = self._ledger.served
         if served is None or not self._rules.record_activities:
             return None

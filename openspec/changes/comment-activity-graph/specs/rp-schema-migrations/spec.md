@@ -69,8 +69,8 @@ version 3.
 - **GIVEN** a tenant at version 3 holding the record of a reply posted in a transaction that also
   replaced a book
 - **WHEN** the migration runs
-- **THEN** its `rp:replies_to` statement and its type `rp:PostReply` are in the comment activity
-  graph, and the book's parts stay in the provenance graph
+- **THEN** its `rp:replies_to` and `rp:used_resource` statements and its type `rp:PostReply` are in
+  the comment activity graph, and the book's parts stay in the provenance graph
 
 #### Scenario: nested values of a comment-only record
 - **GIVEN** a tenant at version 3 with a comment-only record that holds a nested value

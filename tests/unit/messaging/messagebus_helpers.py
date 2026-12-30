@@ -43,7 +43,7 @@ from tests.toy import (
     role,
     toy_mapper,
 )
-from tests.unit.activity_helpers import stored_graph
+from tests.unit.activity_helpers import stored_records
 
 B1, B2, B3 = book_iri(1), book_iri(2), book_iri(3)
 VIEW = load_schema(TOY_SCHEMA)
@@ -154,7 +154,7 @@ async def version_of(world: World, iri: str = B1) -> str:
 
 
 async def provenance(world: World) -> Graph:
-    return await stored_graph(world.store, PROVENANCE, FAKE_DATABASE)
+    return await stored_records(world.store, PROVENANCE, FAKE_DATABASE)
 
 
 def types_of(graph: Graph, iri: str) -> set[URIRef]:

@@ -16,6 +16,7 @@ from rdf_persistence.iris.services.generated.rp_iris_services import IriPolicy
 from rdf_persistence.iris.services.iri_policy import draw_id
 from rdf_persistence.schema.services import vocabulary as v
 from tests.toy_service import DUNE_BODY, EXAMPLE_POLICY, TENANT_BODY, ToyService, principal_of
+from tests.unit.activity_helpers import stored_records
 
 pytestmark = pytest.mark.spec("rp-iri-policy", "Each kind of IRI follows its configured template")
 SPEC_SCENARIOS = {
@@ -244,12 +245,12 @@ def _with_collaboration(run: Run, work) -> object:
 
 
 def _provenance(run: Run) -> Graph:
-    """The provenance graph of the library of the scenario."""
+    """The activity records of the library of the scenario."""
     assert run.tenant is not None, "the library was created"
     tenant = run.tenant.json()["id"]
-    text = f"CONSTRUCT {{ ?s ?p ?o }} WHERE {{ GRAPH <{run.toy.kit.iris.provenance(tenant)}> {{ ?s ?p ?o }} }}"
-    found = asyncio.run(run.toy.store.query(run.toy.kit.tenancy.database_of(tenant), text))
-    return found.graph or Graph()
+    provenance = URIRef(run.toy.kit.iris.provenance(tenant))
+    database = run.toy.kit.tenancy.database_of(tenant)
+    return asyncio.run(stored_records(run.toy.store, provenance, database))
 
 
 def _generating(graph: Graph, entity: str, kind: URIRef | None = None) -> str:
