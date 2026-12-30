@@ -16,7 +16,7 @@ Read first: `proposal.md` (the success measure), `features/confirm-stored-write.
 For the lead:
 - D-7: relaying an unconfirmed commit's activity by the interval alone is not exercised by a test; say so in the report.
 - D-14, S3: the PLAN calls `exceptions.py` a manifest input, which is false.
-- Issue #1384 holds the follow-ups under the floor. Issue #1324 stays open: its D-30 entry also names a comment stored when the read of its thread fails, which this change does not touch.
+- Issue #1384 holds the follow-ups under the floor. Issue #1324 stays open: its entry on a stored but unconfirmed commit also names a comment stored when the read of its thread fails, which this change does not touch.
 - The next steps after the answer: the docs stage or "no docs owed", the archive, the close-out. No release.
 
 ## Prompt
