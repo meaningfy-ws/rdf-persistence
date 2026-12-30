@@ -153,6 +153,8 @@ NOT_QUARANTINE = and not quarantine
 MAXFAIL_FLAGS = $(if $(MAXFAIL),--maxfail=$(MAXFAIL))
 # In CI the nightly lanes print each test's name as it ends, so a cancelled job still names its failures.
 NAME_FLAGS = $(if $(CI),-vv)
+# A parity test takes up to 128 s on a slow CI runner; everywhere else pytest.ini's 120 s holds.
+FEATURE_TIMEOUT = $(if $(CI),--timeout=300)
 # The structural guards: cheap tests that catch a layout or size mistake in seconds. check-guards
 # runs them first; the unit lane runs them again. Add a file here when it guards the tree's shape.
 GUARD_TESTS = $(addprefix $(TEST_PATH)/unit/, \
@@ -479,7 +481,7 @@ test-feature: ## Run the library's BDD feature tests in parallel, with a 50 % co
 
 test-feature-ci: ## Run the feature tests; GROUP=i runs shard i of FEATURE_SPLITS without the floor, no GROUP keeps the 50 % floor (nightly workflow "feature-shard")
 	@ echo -e "$(BUILD_PRINT)$(ICON_PROGRESS) Running feature tests $(GROUP)$(END_BUILD_PRINT)"
-	@ $(RECORD_START)COVERAGE_FILE=.coverage.feature$(if $(GROUP),.$(GROUP)) TEST_QUEUE_LABEL=$@ $(PYTEST) $(TEST_PATH) $(LIBRARY_LANE) $(PARALLEL) -m "feature $(NOT_QUARANTINE)" $(COV_FLAGS) --cov-report=xml:$(REPO_ROOT)/coverage-feature.xml $(if $(GROUP),--splits $(FEATURE_SPLITS) --group $(GROUP) --splitting-algorithm least_duration --cov-fail-under=0,--cov-fail-under=50) $(RECORD_FLAGS) $(NAME_FLAGS) --junitxml=$(REPO_ROOT)/test-results-feature$(if $(GROUP),-$(GROUP)).xml$(RECORD_COPY)
+	@ $(RECORD_START)COVERAGE_FILE=.coverage.feature$(if $(GROUP),.$(GROUP)) TEST_QUEUE_LABEL=$@ $(PYTEST) $(TEST_PATH) $(LIBRARY_LANE) $(PARALLEL) -m "feature $(NOT_QUARANTINE)" $(COV_FLAGS) --cov-report=xml:$(REPO_ROOT)/coverage-feature.xml $(if $(GROUP),--splits $(FEATURE_SPLITS) --group $(GROUP) --splitting-algorithm least_duration --cov-fail-under=0,--cov-fail-under=50) $(RECORD_FLAGS) $(NAME_FLAGS) $(FEATURE_TIMEOUT) --junitxml=$(REPO_ROOT)/test-results-feature$(if $(GROUP),-$(GROUP)).xml$(RECORD_COPY)
 	@ echo -e "$(BUILD_PRINT)$(ICON_DONE) Feature tests passed$(END_BUILD_PRINT)"
 
 coverage-combine-feature: ## Combine the coverage data of the feature shards and check the 50 % floor over rdf_persistence

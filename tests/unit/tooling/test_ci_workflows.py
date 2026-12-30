@@ -113,12 +113,34 @@ def test_nightly_yaml_shards_the_feature_tests_by_the_makefile_splits() -> None:
     )
     shard = workflow["jobs"][SHARD_JOB]
     assert shard["strategy"]["fail-fast"] is False, "a failing shard must not cancel the others"
-    assert shard["timeout-minutes"] == 30, "a shard stops after 30 minutes"
+    assert shard["timeout-minutes"] == 45, "a shard stops after 45 minutes"
     assert shard["name"] == "Feature tests ${{ matrix.group }}/3", "the shard's check name"
     assert any(
         step.get("run", "").startswith("make test-feature-ci GROUP=${{ matrix.group }}")
         for step in steps_of(workflow, SHARD_JOB)
     ), "a shard runs its group"
+
+
+@pytest.mark.spec(
+    "rp-developer-checks",
+    "A test cannot hang the checks",
+    "a feature test on a slow nightly runner",
+)
+def test_only_the_nightly_feature_lane_gives_a_test_longer_than_pytest_ini() -> None:
+    def limited(lane: str, ci: str) -> bool:
+        printed = subprocess.run(
+            ["make", "-n", "--no-print-directory", lane, "GROUP=1", "PYTEST_N=2", f"CI={ci}"],
+            cwd=ROOT,
+            capture_output=True,
+            text=True,
+            check=True,
+        ).stdout
+        return "--timeout=300" in printed
+
+    assert limited("test-feature-ci", "true"), "the nightly feature lane allows 300 s"
+    assert not limited("test-feature-ci", ""), "the same lane run locally keeps 120 s"
+    assert not limited("test-unit-ci", "true"), "the unit lane keeps 120 s"
+    assert not limited("test-generator", "true"), "the generator lane keeps 120 s"
 
 
 @pytest.mark.spec(
