@@ -206,7 +206,7 @@ class CommitRequest:
             return await self._confirmed(confirm, activity)
         except StoreUnavailable as fault:
             context = LogContext(step="commit-unconfirmed", activity_id=activity and activity.id)
-            self._log.warning(UNCONFIRMED, extra=log_extra(context))
+            self._log.warning("a commit was not confirmed", extra=log_extra(context))
             raise CommitUnconfirmed(UNCONFIRMED) from fault
 
     async def _confirmed(self, confirm: list[SparqlTerm], activity: Activity | None) -> bool:

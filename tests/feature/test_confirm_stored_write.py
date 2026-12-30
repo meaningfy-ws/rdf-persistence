@@ -1,7 +1,7 @@
 """Steps of ``confirm_stored_write.feature``: a replacement whose confirming read meets a store fault,
 over the toy service (confirm-stored-write 1.3).
 
-The world and the relay's waiting are those of ``test_testkit_faults``.
+The world and the relay's waiting are those of ``faults_steps``.
 """
 
 import pytest
@@ -9,7 +9,7 @@ from pytest_bdd import given, scenarios, then, when
 
 from rdf_persistence.core.domain.exceptions import StoreUnavailable
 from rdf_persistence.testkit import wait_until_async
-from tests.feature.test_testkit_faults import RELAY_TIMEOUT, Faults
+from tests.feature.faults_steps import RELAY_TIMEOUT, Faults
 from tests.toy_service import ADA, DUNE_BODY, assert_problem
 
 REQUIREMENT = (
