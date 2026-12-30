@@ -212,7 +212,7 @@ in either layout. The pull request body says: no release before stage 3 (RISK-5)
   Keep: the feature's title and its other scenarios. Done when: both files are green, in the
   commit of task 2.9.
 
-- [ ] 2.11 Prove the layout on Fuseki and Oxigraph · D-4 · D-5 · DEC-5
+- [x] 2.11 Prove the layout on Fuseki and Oxigraph · D-4 · D-5 · DEC-5
   Files: `tests/integration/store/test_comment_activity_graph.py` (new)
   Steps: 1. Under the shared store fixture's ids `fuseki` and `oxigraph`: commit worked examples
   1 to 3 through a session; assert the placement in the two graphs, the read back through
