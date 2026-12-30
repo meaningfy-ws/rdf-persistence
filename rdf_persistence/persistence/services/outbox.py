@@ -237,7 +237,7 @@ class Outbox:
         )
 
     async def is_recorded(self, activity_iri: str) -> bool:
-        """Whether the provenance graph holds a statement about ``activity_iri``.
+        """Whether the provenance or the comment activity graph holds a statement about ``activity_iri``.
 
         One cheap ``ASK`` that also shows the tenant database is there and the store answers.
         No access is checked.

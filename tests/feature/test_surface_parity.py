@@ -37,6 +37,7 @@ from tests.toy_service import (
 CAPABILITY = "rp-sparql-surface"
 SHOWS_NOTHING_HIDDEN = "Gated SPARQL shows nothing the HTTP API hides"
 READS = "A gated SPARQL endpoint answers from the graphs the caller may read"
+NO_ACTIVITY = "Gated SPARQL offers no comment activity"
 pytestmark = pytest.mark.spec(CAPABILITY, SHOWS_NOTHING_HIDDEN)
 SPEC_SCENARIOS = {
     "the same books as the HTTP API": [
@@ -51,6 +52,9 @@ SPEC_SCENARIOS = {
         pytest.mark.spec(CAPABILITY, READS, "the audit while nothing is hidden"),
         pytest.mark.spec(CAPABILITY, READS, "the audit while a book is hidden"),
     ],
+    "the provenance graph shows a reader the activities on books that the event stream replays": (
+        pytest.mark.spec(CAPABILITY, NO_ACTIVITY, "a posted comment")
+    ),
 }
 
 scenarios("surface_parity.feature")
@@ -69,10 +73,17 @@ FIRST_ACTIVITY = (
 BOOK_USERS = f"SELECT DISTINCT ?u WHERE {{ GRAPH ?g {{ ?g (<{DCTERMS}creator>|<{DCTERMS}contributor>) ?u }} }}"
 
 
-class Doers(BaseModel):
+class Made(BaseModel):
+    """What the test reads of a generation in an event's activity."""
+
+    entity: str
+
+
+class Did(BaseModel):
     """What the test reads of an event's activity (each class of activity has more)."""
 
     was_associated_with: list[str] = []
+    generations: list[Made] = []
 
 
 @dataclass
@@ -83,8 +94,10 @@ class Seen:
     listed: set[str] = field(default_factory=set)
     found: set[str] = field(default_factory=set)
     aggregates: dict[str, tuple[str, str]] = field(default_factory=dict)  # class: (IRI, path)
+    comment: str = ""
     sparql_activities: set[str] = field(default_factory=set)
-    streamed_activities: set[str] = field(default_factory=set)
+    streamed_activities: set[str] = field(default_factory=set)  # those on books
+    streamed_on_comment: set[str] = field(default_factory=set)
     sparql_users: set[str] = field(default_factory=set)
     streamed_users: set[str] = field(default_factory=set)
 
@@ -153,12 +166,13 @@ def _scan_and_shelf(world: World, seen: Seen) -> None:
         r'Ada left a comment "(?P<text>[^"]+)" on a book for (?P<who>librarians only|everyone)$'
     )
 )
-def _comment(world: World, text: str, who: str) -> None:
+def _comment(world: World, seen: Seen, text: str, who: str) -> None:
     body = {"body_value": text, "comment_audience": [] if who == "everyone" else ["librarian"]}
     made = world.run(
         world.http.post(f"{world.scene.book}/comments", json=body, headers=world.scene.headers(ADA))
     )
     assert made.status_code == 201, made.text
+    seen.comment = made.json()["id"]
 
 
 @given("Mia, a second librarian, created a book")
@@ -234,15 +248,16 @@ async def _replay(world: World, seen: Seen) -> None:
         world.service.app,
         events_of(scene, mount(world.service, "/fast")),
         headers={**rita, "Last-Event-ID": first},
-        events=len(seen.sparql_activities),
+        events=len(seen.sparql_activities) + 1,  # and the comment's, which SPARQL does not name
         timeout=5.0,
     )
-    seen.streamed_activities = {event.id for event in opened.events if event.id}
-    seen.streamed_users = {
-        user
-        for event in opened.events
-        for user in Doers.model_validate_json(event.data).was_associated_with
-    }
+    for event in opened.events:
+        did = Did.model_validate_json(event.data)
+        if seen.comment in {made.entity for made in did.generations}:
+            seen.streamed_on_comment.add(event.id)
+        else:
+            seen.streamed_activities.add(event.id)
+            seen.streamed_users.update(did.was_associated_with)
 
 
 @when(
@@ -340,15 +355,24 @@ def _second_nothing(world: World) -> None:
     assert world.rows(world.answers[1], "w") == set(), "no row while a book is hidden"
 
 
-@then("SPARQL and the event stream name the same activities")
+@then("SPARQL and the event stream name the same activities on books")
 def _same_activities(seen: Seen) -> None:
     assert seen.sparql_activities, "the history holds activities"
-    assert seen.streamed_activities == seen.sparql_activities, (
-        "the stream replays what SPARQL lists"
-    )
+    on_books = seen.sparql_activities - seen.streamed_on_comment
+    assert seen.streamed_activities == on_books, "the stream replays what SPARQL lists"
 
 
-@then("SPARQL and the event stream name the same users")
+@then("SPARQL names no activity on a comment")
+def _no_comment_activity(seen: Seen) -> None:
+    assert not seen.sparql_activities & seen.streamed_on_comment, "SPARQL lists none of them"
+
+
+@then("the event stream names the comment's activity")
+def _streams_comment(seen: Seen) -> None:
+    assert len(seen.streamed_on_comment) == 1, "the stream replays the posting of the comment"
+
+
+@then("SPARQL and the event stream name the same users of the books")
 def _same_users(seen: Seen) -> None:
     assert seen.sparql_users == seen.streamed_users, (
         "the users of the books are those the stream names"

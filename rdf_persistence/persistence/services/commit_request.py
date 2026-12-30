@@ -23,7 +23,6 @@ from rdf_persistence.core.domain.sparql import (
     fragment,
     join,
     term,
-    triples_block,
 )
 from rdf_persistence.persistence.services.cascade import Cascade
 from rdf_persistence.persistence.services.commit_refusals import CommitRefusals
@@ -47,10 +46,12 @@ from rdf_persistence.persistence.services.write_request import (
     MARKED,
     RECORD,
     RECORDED,
+    graph_block,
     request_text,
 )
 from rdf_persistence.provenance.domain.generated.rp_provenance import Activity
 from rdf_persistence.provenance.services.provenance import activity_triples, completed
+from rdf_persistence.provenance.services.record_placement import placed
 from rdf_persistence.schema.services import vocabulary as v
 
 if TYPE_CHECKING:
@@ -264,7 +265,7 @@ class CommitRequest:
         ]
 
     def _record(self, activity: Activity, types: list[URIRef]) -> str:
-        """The marked operation that stores ``activity``, its parts skolemised under the provenance graph (PD-6)."""
+        """The marked operation that stores ``activity`` in its two graphs, skolemised under provenance (PD-6)."""
         own = self._own_triples()
         marked = fragment(
             MARKED,
@@ -273,11 +274,13 @@ class CommitRequest:
             commit_marker=term(v.COMMIT_MARKER),
         )
         stated = activity_triples(activity, types, principal=self._scope.principal.id)
-        triples = skolemised(self._scope.provenance, [*stated, *own])
+        provenance, comments = self._scope.provenance, self._scope.comment_activities
+        halves = placed(skolemised(provenance, [*stated, *own]))
         return fill(
             RECORD,
-            provenance=term(self._scope.provenance),
-            triples=triples_block(triples),
+            kept_block=graph_block(provenance, halves.kept),
+            apart_block=graph_block(comments, halves.apart),
+            home=term(comments if halves.home_is_apart else provenance),
             id=term(URIRef(activity.id)),
             pending_since=term(v.PENDING_SINCE),
             marked=marked,

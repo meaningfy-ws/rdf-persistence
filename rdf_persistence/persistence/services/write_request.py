@@ -42,8 +42,10 @@ MARKED = "GRAPH $registry { $marker a $commit_marker }"
 # The commit's activity (message-bus PD-6, PD-8, D-5 a): one more marked operation of the request,
 # the guard that no statement is made of its IRI yet, what confirms it is stored, and the question
 # about an IRI that is taken.
+# Each half of the record has a block, empty or a whole GRAPH; the pending mark goes to its home graph
+# (comment-activity-graph D-4).
 RECORD = (
-    "INSERT { GRAPH $provenance { $triples $id $pending_since ?now } } "
+    "INSERT { $kept_block $apart_block GRAPH $home { $id $pending_since ?now } } "
     "WHERE { $marked BIND (NOW() AS ?now) }"
 )
 # The two graphs a record may be in: the provenance graph and the comment activity graph beside it
@@ -118,6 +120,13 @@ READ_VERSIONS = (
 
 def _entries_block(entries: Iterable[RegistryEntry]) -> SparqlTerm:
     return triples_block(t for entry in entries for t in registry_triples(entry))
+
+
+def graph_block(graph: URIRef, triples: Sequence[Triple]) -> SparqlTerm:
+    """The ``GRAPH`` block of ``triples`` in an insert template; empty for no triple."""
+    if not triples:
+        return join(())
+    return fragment("GRAPH $graph { $triples }", graph=term(graph), triples=triples_block(triples))
 
 
 def request_text(

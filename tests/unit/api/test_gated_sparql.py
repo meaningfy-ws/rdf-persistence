@@ -33,13 +33,15 @@ from rdf_persistence.core.domain.exceptions import (
 )
 from rdf_persistence.core.domain.generated.rp_core import RegistryKind
 from rdf_persistence.core.domain.media import TURTLE
+from rdf_persistence.discussion.domain.generated.rp_discussion import PostReply
 from rdf_persistence.iris.domain.layout import comment_activities
+from rdf_persistence.provenance.services.activity_ids import new_activity_id
 from rdf_persistence.schema.services import vocabulary as v
 from rdf_persistence.testkit import FakeStore
 from tests.scene import Scene
-from tests.toy import graph_of
+from tests.toy import dune, graph_of, toy_mapper
 from tests.toy_service import ADA, DUNE_BODY, TENANT_BODY, ToyService, principal_of
-from tests.unit.collaboration.collaboration_data import OA, RP, annotation, stored
+from tests.unit.collaboration.collaboration_data import OA, RP, annotation, stored, version
 
 ANSWERS = "A gated SPARQL endpoint answers from the graphs the caller may read"
 CHECKED = "Gated SPARQL runs only a checked subset of queries"
@@ -206,6 +208,7 @@ async def test_dataset_leaves_out_comments_and_a_reply(world: World) -> None:  #
 
 
 NO_ACTIVITY = "Gated SPARQL offers no comment activity"
+SHOWS_NOTHING_HIDDEN = "Gated SPARQL shows nothing the HTTP API hides"
 
 
 async def seeded_comment_activities(world: World) -> str:
@@ -245,12 +248,105 @@ async def test_no_caller_is_offered_the_comment_activity_graph(world: World, who
 
 
 @pytest.mark.spec("rp-sparql-surface", NO_ACTIVITY, "the graph named with FROM")
-@pytest.mark.parametrize("who", CALLERS)
-async def test_from_the_comment_activity_graph_is_refused(world: World, who: str) -> None:
+async def test_from_the_comment_activity_graph_is_refused(world: World) -> None:
     graph = await seeded_comment_activities(world)
     text = f"SELECT ?s FROM <{graph}> WHERE {{ ?s a ?o }}"
     with pytest.raises(QueryRefused, match="the service names the dataset"):
-        await world.sparql.answer(world.access, visibility_of(world, who), text, None)
+        await world.sparql.answer(world.access, everything(world), text, None)
+
+
+@dataclass
+class Discussed:
+    """The commits of ``discussed``: each comment, each comment-only activity, and the move."""
+
+    comments: set[str]
+    activities: set[str]
+    move: str
+
+
+async def discussed(world: World) -> Discussed:
+    """Post a comment for everyone and a reply, remove a comment, move a book with a comment, and
+    reply in a transaction that also replaces a book."""
+    scene, kit = world.scene, world.toy.kit
+    ada, book = scene.headers(ADA), scene.book_iri
+
+    async def post(text: str, **slots: str) -> str:
+        body = {"body_value": text, **slots}
+        made = await scene.http.post(f"{scene.book}/comments", json=body, headers=ada)
+        assert made.status_code == 201, made.text
+        return made.json()["id"]
+
+    first = await post("one")
+    comments = {first, await post("two", replies_to=first), removed := await post("three")}
+    tenant_id = scene.tenant.rsplit("/", 1)[1]
+    checked = await kit.require(ada["Authorization"], tenant_id, Action.MODIFY)
+    async with kit.collaboration(checked) as collaboration:
+        session = collaboration.session
+        await session.remove(removed, await version(session, removed))
+        reply = PostReply(id=new_activity_id(), used_resource=book, replies_to=first)
+        async with session.transaction(served=toy_mapper().served(reply)) as transaction:
+            triples = toy_mapper().to_triples(dune(book))
+            await transaction.replace_graph(book, triples, await version(session, book))
+            await collaboration.comment(book, "four", reply_to=first, transaction=transaction)
+        await collaboration.transition(
+            book, "in_review", if_version=await version(session, book), comment="five"
+        )
+        comments |= {comment.id for comment in await collaboration.thread(book)}
+        [move] = await session.outbox.activities(v.TRANSITION, v.USED, URIRef(book))
+        waiting = await session.outbox.pending_activities()
+    assert len(comments) == 5, "five comments were posted"
+    on_comments = {
+        iri
+        for iri, record in waiting
+        if {str(e) for e in record.objects(None, v.ENTITY)} <= comments
+    }
+    assert len(on_comments) == 4, "three posts and a removal are about comments alone"
+    return Discussed(comments, on_comments, str(move))
+
+
+async def answered(world: World, visibility: Visibility) -> set[str]:
+    """Every subject and object that a query over any one stored and served predicate finds."""
+    database = world.toy.kit.tenancy.database_of(world.scene.tenant_iri)
+    quads = Dataset()
+    quads.parse(data=await world.store.export_quads(database), format="nquads")
+    stored_predicates = {str(p) for _, p, _, _ in quads.quads()}
+    found = set()
+    for predicate in sorted(stored_predicates & world.sparql.served_predicates):
+        text = f"SELECT ?s ?o WHERE {{ ?s <{predicate}> ?o }}"
+        body, _ = await world.sparql.answer(world.access, visibility, text, None)
+        for row in json.loads(body)["results"]["bindings"]:
+            found |= {row["s"]["value"], row["o"]["value"]}
+    return found
+
+
+@pytest.mark.spec("rp-sparql-surface", SHOWS_NOTHING_HIDDEN, "no answer names a comment")
+@pytest.mark.spec("rp-sparql-surface", NO_ACTIVITY, "a posted comment")
+@pytest.mark.spec("rp-sparql-surface", NO_ACTIVITY, "a reply")
+@pytest.mark.spec("rp-sparql-surface", NO_ACTIVITY, "a removed comment")
+@pytest.mark.parametrize("who", CALLERS)
+async def test_no_answer_names_a_comment_or_an_activity_on_one(world: World, who: str) -> None:
+    done = await discussed(world)
+    found = await answered(world, visibility_of(world, who))
+    assert found & set(world.books), "the answers hold the books this caller reads"
+    assert not found & done.comments, "no answer holds a comment's IRI"
+    assert not found & done.activities, "nor an activity on comments alone"
+
+
+@pytest.mark.spec("rp-sparql-surface", NO_ACTIVITY, "a move stored with a comment")
+async def test_a_move_is_found_without_its_comment(world: World) -> None:
+    done = await discussed(world)
+
+    async def objects(predicate: URIRef) -> list[str]:
+        text = f"SELECT ?e WHERE {{ <{done.move}> <{predicate}> ?part . ?part <{v.ENTITY}> ?e }}"
+        body, _ = await world.sparql.answer(world.access, everything(world), text, None)
+        return [row["e"]["value"] for row in json.loads(body)["results"]["bindings"]]
+
+    book = [world.scene.book_iri]
+    assert await objects(v.HAS_GENERATION) == book, "the book's generation alone"
+    assert await objects(v.HAS_INVALIDATION) == book, "the book's invalidation"
+    text = f"SELECT ?c WHERE {{ <{done.move}> <{v.TRANSITION_COMMENT}> ?c }}"
+    body, _ = await world.sparql.answer(world.access, everything(world), text, None)
+    assert json.loads(body)["results"]["bindings"] == [], "the move names no comment"
 
 
 @pytest.mark.spec("rp-sparql-surface", NO_ACTIVITY, "the graph named in a query")

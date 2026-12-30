@@ -184,7 +184,7 @@ in either layout. The pull request body says: no release before stage 3 (RISK-5)
   still prove the bus wiring and that each activity IRI follows the policy. Done when: both
   files are green before and after task 2.9.
 
-- [ ] 2.9 Write a record across the two graphs · D-2 · D-3 · D-4 · DEC-2
+- [x] 2.9 Write a record across the two graphs · D-2 · D-3 · D-4 · DEC-2
   Files: `rdf_persistence/persistence/services/write_request.py`, `rdf_persistence/persistence/services/commit_request.py`, `tests/unit/persistence/test_record_two_graphs.py`
   Steps: 1. Write the tests: after posting a comment the provenance graph has no statement of
   the record and the comment activity graph has all, the pending mark included; after a move
@@ -202,7 +202,7 @@ in either layout. The pull request body says: no release before stage 3 (RISK-5)
   is red between them.
   About 30 added lines; not small: it is the riskiest task.
 
-- [ ] 2.10 State the rule in the surface feature · D-9 · DEC-1
+- [x] 2.10 State the rule in the surface feature · D-9 · DEC-1
   Files: `tests/feature/surface_parity.feature`, its step file `tests/feature/test_surface_parity.py`, `tests/unit/api/test_gated_sparql.py`
   Steps: 1. Rename and rewrite the scenario as D-9 gives it. 2. Add the steps. 3. In the unit
   test, with records written by task 2.9 (a comment for everyone, a reply, a removal, a move
