@@ -114,6 +114,7 @@ def test_nightly_yaml_shards_the_feature_tests_by_the_makefile_splits() -> None:
     shard = workflow["jobs"][SHARD_JOB]
     assert shard["strategy"]["fail-fast"] is False, "a failing shard must not cancel the others"
     assert shard["timeout-minutes"] == 60, "a shard stops after 60 minutes"
+    assert workflow["jobs"]["unit-shard"]["timeout-minutes"] == 60, "so does a unit shard"
     assert shard["name"] == "Feature tests ${{ matrix.group }}/3", "the shard's check name"
     assert any(
         step.get("run", "").startswith("make test-feature-ci GROUP=${{ matrix.group }}")
