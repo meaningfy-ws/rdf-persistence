@@ -26,3 +26,8 @@
 2026-12-30 · re-read · every fact of the PLAN read again at `develop` `86202132d` (0.44.0); no decision, scope or public interface changed, and the three living requirements the deltas touch are unchanged · what went first is merged: the queued fixes, `confirm-stored-write`, `comment-activity-graph`; corrected: moved lines, `NAMES`, D-9 (the size is counted without the filled slots)
 2026-12-30 · D-3, D-6 · the toolkit's own texts quote no stored or answered value: the warning of `previous-undecoded` uses `traceable`, and the errors of `fill` name the hook, the slots and the kind of fault · the rule 0.44.0 set for log records; status codes and rows unchanged
 2026-12-30 · row 23 · an unconfirmed commit calls no callback, though the change may be stored · follows from `CommitUnconfirmed` and the No-go on a delivery guarantee; stated on the how-to page
+
+## Delivery decisions
+
+2026-12-30 · D-11 (stage 1) · one builder does tasks 1.1 to 1.5, one after another, and they are one commit · the tasks share `E/kit_files.py`, `T/test_after_commit.py` and the generated files, and the plan sizes the stage at 90 added lines, within the small-stage limit; undo: none needed
+2026-12-30 · D-12 (stage 1) · no re-index and no impact run at the start of the stage; the impact lines of `tasks.md` are used · they were read at `86202132d` the same day and no source file has changed since; the re-index slot was not granted; undo: run `make reindex-graph` before the full gate
