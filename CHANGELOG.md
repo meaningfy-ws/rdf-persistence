@@ -10,6 +10,8 @@ What each version asks of you beyond regenerating is in the upgrade notes,
 
 ## [Unreleased]
 
+## [0.44.0] - 2026-12-30
+
 ### Added
 - **GraphQL writes files' documents, collections with their members and service-written classes**
   (`graphql-rest-coverage`). `delete<T>` of a collection class takes `cascade`, which deletes its
@@ -18,10 +20,7 @@ What each version asks of you beyond regenerating is in the upgrade notes,
   content, which grants no access by itself. A class the service writes itself gets its `move<T>`
   when it is under a workflow. See `howto/graphql.adoc`.
 - **Every aggregate answers `allowed_actions` and `held_roles` over GraphQL**
-  (`graphql-rest-coverage`), equal to the two headers of the HTTP API. With GraphQL on, the names
-  `allowed_actions`, `held_roles` and `content_url` are now reserved: a slot of a served aggregate
-  class whose GraphQL name is one of them stops the start-up. State another name for its field with
-  the annotation `rp_graphql_name`; see the upgrade notes.
+  (`graphql-rest-coverage`), equal to the two headers of the HTTP API.
 - **`rp-graphql-schema` takes `--declined-route` and `--declined-file-class`**
   (`graphql-rest-coverage`), each repeatable, so a service that declines a route family or a file
   class prints the schema it serves. The schema has no field for what is declined.
@@ -68,8 +67,13 @@ What each version asks of you beyond regenerating is in the upgrade notes,
   `application/octet-stream`. A file already stored keeps its type until its bytes are replaced. A
   file validator of yours that compares the media type now sees the new one. See
   `howto/serve-collaboration-routes.adoc`.
-- **GraphQL offers `move<T>` only where the HTTP API offers the move** (`graphql-rest-coverage`). A
-  class whose move the HTTP API does not offer loses its `move<T>`; see the upgrade notes.
+- **BREAKING: with GraphQL on, `allowed_actions`, `held_roles` and `content_url` are reserved**
+  (`graphql-rest-coverage`). A slot of a served aggregate class whose GraphQL name is one of them stops
+  the start-up. State another name for its field with the annotation `rp_graphql_name`. See the upgrade
+  notes.
+- **BREAKING: GraphQL offers `move<T>` only where the HTTP API offers the move**
+  (`graphql-rest-coverage`). A class whose move the HTTP API does not offer loses its `move<T>`; see
+  the upgrade notes.
 - **BREAKING: an aggregate no longer has the fields `created`, `modified`, `creator` and `contributor`
   over GraphQL** (`graphql-rest-coverage`). They never had a value; a query that names one is refused.
   `rpHistory` answers who changed an aggregate and when, and `orderBy` still takes `created` and
@@ -160,6 +164,8 @@ What each version asks of you beyond regenerating is in the upgrade notes,
   instead of calling it, may need an arrow function: `(call) => offsetPages(call)`. The documentation
   said that `pages` walks the tenant listing: it compiles, but stops after the first page, so use
   `offsetPages` there. See `howto/typescript-client.adoc`.
+
+Every commit: [the GitHub release](https://github.com/meaningfy-ws/rdf-persistence/releases/tag/v0.44.0).
 
 ## [0.43.0] - 2026-12-28
 
@@ -3327,7 +3333,8 @@ capabilities in `openspec/specs/`.
 
 <!-- Release process: docs/modules/ROOT/pages/develop/index.adoc#release -->
 
-[Unreleased]: https://github.com/meaningfy-ws/rdf-persistence/compare/v0.43.0...HEAD
+[Unreleased]: https://github.com/meaningfy-ws/rdf-persistence/compare/v0.44.0...HEAD
+[0.44.0]: https://github.com/meaningfy-ws/rdf-persistence/compare/v0.43.0...v0.44.0
 [0.43.0]: https://github.com/meaningfy-ws/rdf-persistence/compare/v0.42.1...v0.43.0
 [0.42.1]: https://github.com/meaningfy-ws/rdf-persistence/compare/v0.42.0...v0.42.1
 [0.42.0]: https://github.com/meaningfy-ws/rdf-persistence/compare/v0.41.0...v0.42.0

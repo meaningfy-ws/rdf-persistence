@@ -16,6 +16,9 @@ changes. From 0.15.0 on, a version with no note needs nothing beyond regeneratin
 [#unreleased]
 == Unreleased
 
+[#v0-44-0]
+== 0.44.0
+
 *Comment activities are kept in a graph of their own.* Every statement about a comment in an
 activity record is kept in the comment activity graph, the provenance graph's IRI followed by
 `/comments`, and the rest of the record stays in the provenance graph. The rule goes by the
@@ -168,6 +171,26 @@ application has documents over `max_body_bytes` (1 MiB by default), an `update<T
 document over the limit is now refused with 413 and stores nothing, however small the change. Raise
 `max_body_bytes` in the service's settings, or make the document smaller in one update, which is
 accepted (xref:howto/graphql.adoc#document-size[The size of a document]).
+
+*A stored change can be reported as unconfirmed.* `CommitUnconfirmed` is a `StoreUnavailable`: the
+change may be stored. If your code sends a change again after a `StoreUnavailable`, read first
+(xref:howto/store-and-read.adoc[Store and read]).
+
+*A SPARQL file has a new media type.* On a file class with `rp_media_type_from_extension: true`, `.rq`
+and `.sparql` are `application/sparql-query` and `.ru` is `application/sparql-update`. Change a file
+validator of yours that expects `application/octet-stream`. A file already stored keeps its type until
+its bytes are replaced (xref:howto/serve-collaboration-routes.adoc[Serve the collaboration routes]).
+
+*The event stream sends the removal of a comment to nobody.* If a client of yours waits for that event,
+replace the comment's text instead of removing the comment
+(xref:howto/discussion.adoc[Comment on a resource without editing it]).
+
+*In TypeScript, `offsetPages` passed around as a value may need an arrow function:*
+`(call) => offsetPages(call)`. A call of it does not change.
+
+*Some error records in the log have no traceback.* Where the error, or one it came from, is of a type
+whose text can quote a stored value, the record has `error.type` and no traceback. Change an alert that
+reads the traceback (xref:howto/observability.adoc#never[What never reaches telemetry]).
 
 [#v0-43-0]
 == 0.43.0
