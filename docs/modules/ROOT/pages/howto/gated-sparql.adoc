@@ -11,10 +11,9 @@ that match. The endpoint is for the person who needs to ask what no list or filt
 asks: an administrator auditing who changed what, or a data steward checking a rule across every
 aggregate (one stored document, such as a book with its parts). It is off until you switch it on.
 
-The endpoint shows nothing the HTTP API hides. A query runs only over the graphs the caller may
-read, and only a checked subset of SPARQL is run, so a query cannot reach a hidden aggregate or a
-value that the HTTP API never shows. The rest of this page says how. Comments, and the activities on
-them, are not offered at all.
+A query runs only over the graphs the caller may read (<<dataset>>), and only a checked subset of
+SPARQL is run (<<subset>>). The toolkit's own comments, written by its comment commands, and the comment
+activity graph, which holds what the activity records say about them, are not among those graphs.
 
 *Before you start:* a composition root that calls `install_service`, as in
 xref:howto/serve.adoc[Serve the application], with a policy file

@@ -48,10 +48,10 @@ content. A commit made by a command is stored as an instance of the command's cl
 without one is a plain `Add`, `Replace` or `Remove`, or an `Activity` when its changes are of more
 than one kind. A record is never removed, not even with the aggregate it names.
 
-Every statement about a comment is kept in the tenant's comment activity graph (the provenance
-graph's IRI followed by `/comments`), and the rest of a record in the provenance graph. A record of
-comments only is kept whole in the former; a reader of the records gets both
-(xref:howto/gated-sparql.adoc#dataset[What a query reaches]).
+The records are kept in the tenant's provenance graph and, for what they say about the toolkit's own
+comments, written by its comment commands, in the comment activity graph (the provenance graph's IRI
+followed by `/comments`). A record of such comments only is kept whole in the latter; a reader of the
+records gets both (xref:howto/gated-sparql.adoc#dataset[What a query reaches]).
 
 An *observer* is an async function called after the commit with the completed activity. It is
 registered for a class and also receives the activity of every subclass, so an observer of

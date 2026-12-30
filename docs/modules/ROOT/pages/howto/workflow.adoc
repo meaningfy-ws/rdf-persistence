@@ -370,7 +370,7 @@ One transition stores, in one request, all or nothing:
 
 * the new state of the aggregate;
 * a `Transition`, a PROV activity that the toolkit writes into the tenant's provenance graph (what
-  it says about a comment into the comment activity graph,
+  it says about the comment of the move into the comment activity graph,
   xref:howto/gated-sparql.adoc#dataset[What a query reaches]), and that stays when the aggregate is
   deleted;
 * with a comment, a comment in the aggregate's thread
