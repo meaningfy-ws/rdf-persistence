@@ -49,9 +49,12 @@ from tests.unit.migrations.comment_activity_fixture import (
     at_version_three,
     every_activity,
     expected_quads,
+    in_the_two_graphs,
     put_dataset,
+    put_records,
     quads_held,
     quads_of,
+    renamed,
 )
 
 REQUIREMENT = (
@@ -235,23 +238,6 @@ async def test_a_second_run_changes_nothing(store):
     assert await quads_held(store, FAKE_DATABASE) == once, "nothing changes"
 
 
-def renamed(quads, *names: tuple[str, str]) -> frozenset[tuple]:
-    """``quads`` with each ``(old, new)`` name replaced in every term, in the order given."""
-
-    def spelt(term: object) -> object:
-        for old, new in names:
-            term = term.replace(old, new) if isinstance(term, str) else term
-        return term
-
-    return frozenset(tuple(spelt(t) for t in quad) for quad in quads)
-
-
-def in_the_two_graphs(quads) -> frozenset[tuple]:
-    """The activity records among ``quads``, without the marks: a restore drops them."""
-    marks = {str(p) for p in v.RELAY_PLUMBING}
-    return frozenset(q for q in quads if "/provenance" in q[0] and q[2] not in marks)
-
-
 async def activities_of(world, tenant: str) -> list:
     """The three histories of ``every_activity`` in a restored tenant, in the fixture's names."""
     database = (await world.tenancy.records.get(tenant))[0].database_name
@@ -268,16 +254,7 @@ async def activities_of(world, tenant: str) -> list:
 async def test_a_dump_at_version_three_is_restored_divided_and_moves_on_so(store):  # INV-2, INV-3
     iris = iris_of(SETTINGS)
     old = await make_world(iris, SETTINGS, ((TOOLKIT_SCHEMA, "3"), (LIBRARY_SCHEMA, "1")))
-    data = at_version_three(STORED).graph(PROVENANCE)
-    held = Dataset().graph(iris.provenance(old.tenant))
-    for triple in data:
-        held.add(
-            tuple(
-                URIRef(t.replace(TENANT, old.tenant)) if isinstance(t, URIRef) else t
-                for t in triple
-            )
-        )
-    await old.store.put_graph(old.database, held.identifier, held)
+    await put_records(old.store, old.database, old.tenant)
     async with opened(store) as session:
         before = (await every_activity(session))[2:]
     new = await make_world(iris, SETTINGS)

@@ -165,9 +165,36 @@ async def put_dataset(store: Store, database: str, data: Dataset) -> None:
             await store.put_graph(database, URIRef(str(graph.identifier)), graph)
 
 
+async def put_records(store: Store, database: str, tenant: str) -> None:
+    """Store the records of ``STORED`` as version 3 keeps them, whole in the provenance graph of ``tenant``."""
+    held = Graph()
+    for triple in at_version_three(STORED).graph(PROVENANCE):
+        held.add(
+            tuple(URIRef(t.replace(TENANT, tenant)) if isinstance(t, URIRef) else t for t in triple)
+        )
+    await store.put_graph(database, URIRef(PROVENANCE.replace(TENANT, tenant)), held)
+
+
 async def quads_held(store: Store, database: str) -> Quads:
     rows = await store.query(database, ALL)
     return frozenset(comparable(g, (s, p, o)) for g, s, p, o in rows)
+
+
+def renamed(quads: Quads, *names: tuple[str, str]) -> Quads:
+    """``quads`` with each ``(old, new)`` name replaced in every term, in the order given."""
+
+    def spelt(term: object) -> object:
+        for old, new in names:
+            term = term.replace(old, new) if isinstance(term, str) else term
+        return term
+
+    return frozenset(tuple(spelt(t) for t in quad) for quad in quads)
+
+
+def in_the_two_graphs(quads: Quads) -> Quads:
+    """The activity records among ``quads``, without the marks: a restore drops them."""
+    marks = {str(p) for p in v.RELAY_PLUMBING}
+    return frozenset(q for q in quads if "/provenance" in q[0] and q[2] not in marks)
 
 
 async def every_activity(session: Session, book: str = B1) -> list:
