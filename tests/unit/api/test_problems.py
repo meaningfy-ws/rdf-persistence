@@ -62,6 +62,7 @@ ROWS = [
     (exceptions.PayloadTooLarge, 413, "payload-too-large"),
     (exceptions.CommitTooLarge, 413, "payload-too-large"),
     (exceptions.StoreUnavailable, 503, "unavailable"),
+    (exceptions.CommitUnconfirmed, 503, "unavailable"),
     (exceptions.IdentityUnavailable, 503, "unavailable"),
     (exceptions.InvalidRoleDefinition, 503, "unavailable"),
     (exceptions.InvalidWorkflow, 503, "unavailable"),

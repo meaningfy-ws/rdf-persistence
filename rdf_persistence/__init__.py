@@ -63,6 +63,9 @@ from rdf_persistence.core.domain.exceptions import (
     CommitTooLarge as CommitTooLarge,
 )
 from rdf_persistence.core.domain.exceptions import (
+    CommitUnconfirmed as CommitUnconfirmed,
+)
+from rdf_persistence.core.domain.exceptions import (
     Conflict as Conflict,
 )
 from rdf_persistence.core.domain.exceptions import (

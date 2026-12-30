@@ -1062,6 +1062,20 @@ CommitTooLarge(...)
 A unit of work holds more roots than its ``max_roots``; commit fewer, or in batches.
 ....
 
+[#api-CommitUnconfirmed]
+==== CommitUnconfirmed
+
+class
+
+[source,python]
+----
+CommitUnconfirmed(...)
+----
+
+....
+The update request of a commit was sent and the store did not confirm it, so the change may be stored.
+....
+
 [#api-Conflict]
 ==== Conflict
 

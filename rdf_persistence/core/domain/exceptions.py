@@ -11,6 +11,10 @@ class StoreUnavailable(PersistenceError):
     """The triple store or the file store cannot be reached, or answered with a server error."""
 
 
+class CommitUnconfirmed(StoreUnavailable):
+    """The update request of a commit was sent and the store did not confirm it, so the change may be stored."""
+
+
 class DatabaseGone(PersistenceError):
     """The dataset a request names does not exist (it was dropped, or never created)."""
 
