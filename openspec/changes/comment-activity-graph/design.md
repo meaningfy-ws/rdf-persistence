@@ -88,11 +88,13 @@ Every place that lists, dumps, moves, deletes or offers graphs, and what it does
 | Place | Treatment | Proof |
 |---|---|---|
 | The dataset of gated SPARQL (`GatedSparql.dataset`) | never in it, for any caller, left out by its name whatever the registry lists (D-20 of the decisions log); `GRAPH <it>` finds no row because `query_within` enforces the dataset; `FROM <it>` is refused as every `FROM` is | task 1.6, task 2.10, INV-4 |
-| The registry, listings, referrer and key queries | not registered, so none of them sees it | task 1.7 |
+| The registry, listings, referrer and unique-key queries | not registered, so none of them sees it | task 1.7 |
+| The file-key queries (`key_reads.py:17`, `tenant_sweep.py:40`) | range over every graph, this one included; no record of the toolkit states `rp:fileKey`, so it names no blob | none: code reading |
+| `ApplicationDatabase.refuse_objects`, on a restore | reads every graph of the dump, this one included; it refuses a subject typed with an application-database class, and a part names its class by `rp:entity_class`, not as a type | none: code reading |
 | The dump (`tenant_dump.py`) | exported with every named graph; no code change | task 1.7 |
 | The restore (`_only_minted_graphs`) | accepted for the restored tenant; relay marks dropped from every graph as today | task 1.5 |
 | The tenant move (`check_graphs`, `rewrite`) | accepted; its IRI and the IRIs in it move with the tenant token | task 1.4 |
-| The tenant's deletion | the database is dropped | none: no graph survives a dropped database |
+| The tenant's deletion | the database is dropped | `test_delete_drops_the_comment_activity_graph_with_the_database` (task 3.10) |
 | The orphan sweep (`tenant_sweep.py`) | candidates are loaded graphs only | task 1.7 |
 | Migration steps | range over it as over the provenance graph (unregistered) | task 3.6 |
 | The policy check | D-1 item 2 | task 1.2 |
