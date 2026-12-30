@@ -1,18 +1,18 @@
 <!-- Seeds and questions: inputs/qa.md, inputs/seeds/. PLAN: design.md and tasks.md. The owner said
-     yes to the build on 2026-12-29: after the queued fixes and the build of
-     confirm-stored-write. -->
+     yes to the build on 2026-12-29. What had to go first is in develop since 2026-12-30: the build
+     starts with the merge of this plan (handover.md). -->
 
 # EPIC: a file's hooks fill fields from its bytes and learn what a write left behind
 
 **Parents:** issues 1278 and 1279; `openspec/specs/rp-file-store` ("A file validator sees the bytes before they are stored", "A callback runs after a file commit"); drivers DR-5 and DR-6; the archived change `file-routes-per-class` DEC-3; the owner's decision of 2026-12-28 to shape it
-**Starts after:** the queued fixes and the build of `confirm-stored-write` (the owner, 2026-12-29; `tasks.md`, Shared files)
+**Starts after:** `confirm-stored-write` archived, `comment-activity-graph` archived (both on 2026-12-30)
 **Extends:** `rdf_persistence/api/services/file_hooks.py` (`FileHooks`), `rdf_persistence/api/entrypoints/file_commit.py` (`tell_committed`) and the class annotation `rp_derived` (`rdf_persistence/schema/services/schema_families.py`, `derived_slots`)
 
 ## Why
 
 An application that serves files has two places for its own code: a file validator, which may only
 refuse, and an `after_commit` callback, which is told that a file was stored. Two needs fall
-between them (`develop` at `1090b104f`, `inputs/qa.md`):
+between them (`develop` at `1090b104f`, `inputs/qa.md`; the same at `86202132d`, release 0.44.0):
 
 1. **Fields that come from the file's content.** A list of files should show, for each, what its
    content says about it (for an ontology file: how many classes it declares, its IRI, what it
@@ -74,7 +74,7 @@ bytes. *Fill hook*: that code, registered per file class.
 Measured: for a file class with a fill hook, the number of commits an upload makes and whether the
 version it answers is the stored one; for a callback, whether it can name what a change left
 behind. Inputs: the toy service of the tests with a file class that declares two filled slots, over
-the HTTP API and GraphQL, on the fake store. Baseline, `develop` `1090b104f`: filling takes two
+the HTTP API and GraphQL, on the fake store. Baseline, `develop` `86202132d`: filling takes two
 commits and the answered version is stale; a document may set or clear the fields; a callback
 receives no earlier state; a removal calls nothing. Target: one commit and the answered version is
 the stored one; a document naming a filled slot is 422 and a document change keeps them; the
@@ -182,8 +182,8 @@ to do"). A filled slot the access policy forbids the uploader to write refuses t
   `components/properties.py` (read-only in the API description). The TypeScript generator and the
   typed client template are not changed: the upload's document is untyped there.
 - Pages changed, none new: `howto/serve-collaboration-routes.adoc` (the section on checking,
-  loading and following a file), `howto/files.adoc`, `howto/model.adoc` and
-  `architecture/generation.adoc` (where `rp_derived` may sit).
+  loading and following a file), `howto/files.adoc`, `howto/model.adoc`,
+  `architecture/generation.adoc` (where `rp_derived` may sit) and `reference/upgrade-notes.adoc`.
 
 ## Capabilities
 
@@ -206,7 +206,7 @@ None.
 - Applications: nothing changes until one names filled slots or registers a new hook.
 - The generator: a file class has no write form and may not carry `rp_derived` today; two small
   edits let it (`design.md` C-7, D-5).
-- `confirm-stored-write` (planned, pull request 1337): no shared source file; it shares the count
-  of public names and the generated records (`tasks.md`, Shared files).
+- `confirm-stored-write` (archived 2026-12-30, in 0.44.0): a write whose commit stays unconfirmed
+  raises `CommitUnconfirmed`, so its callbacks are not called (`design.md` row 23).
 - Size: two stages; about 85 added lines outside tests and docs for stage 1 and 115 for stage 2,
   the PLAN's count from its tasks.

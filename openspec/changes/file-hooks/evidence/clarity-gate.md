@@ -42,8 +42,10 @@ left the generated reference stale; (5) two pages and the hard check's message g
 fixes: task 1.2 d); task 2.4 b), h) and j); `make docs-reference` in task 1.4; D-5's message and
 the pages of task 2.7; the `is_held` patch of task 2.3; error row 22, RISK-13 and Q-4.
 
-run 1, 2026-12-29, gap check of 8.6/10: 6 of 8 gaps closed, fail
-The independent reader scored the revised PLAN 8.9/10. Open: gap 1, which only the owner closes
+run 1, 2026-12-29, gap check: the reader scored the revised PLAN 8.9/10, pass since the owner closed gap 1 on 2026-12-29 (below); at the reading itself 6 of 8 gaps were closed and the verdict was fail
+(the line above was reworded on 2026-12-30 to one line the roadmap reads; the score, the verdicts
+and the reading are the same, and no further reading was run)
+Open at the gap check: gap 1, which only the owner closes
 (Q-1; the precondition of `tasks.md`), and the rest of gap 5 with three small faults of the
 revision (a wrong reason for the missing test of row 22, the proposal's list of pages, two
 red-or-green expectations in task 2.4). Those were corrected after the gap check and have not
@@ -55,3 +57,5 @@ and no further reading was run: 8.9 is above the 8.7 the owner accepts. pass
 changed after the gap check, without a further reading: the owner's answers to Q-2 to Q-4 are
 recorded as decisions (`design.md`, Risks and Open Questions), and row 22 has its test, task
 2.6 d), as the owner asked.
+changed on 2026-12-30, without a further reading: the facts were read again at `develop`
+`86202132d` (0.44.0) and corrected; no decision changed (`evidence/decisions-log.md`).

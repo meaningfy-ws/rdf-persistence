@@ -9,11 +9,11 @@ task is 2.4 (it holds INV-1 to INV-3).
 A task's `Files:` line names at most three source files; its test files and the files a `make`
 target regenerates are listed after them.
 
-**Precondition, checked by the lead before task 1.1:** the queued fixes and the build of
-`confirm-stored-write` are merged into `develop` (the order below). The owner said yes to the
-build on 2026-12-29, after those, and confirmed INV-1 to INV-5 as `design.md` words them
-(`inputs/qa.md`, second round). The coordinating session releases the stage when its turn comes;
-a merged plan is not that release.
+**Precondition: met.** The owner said yes to the build on 2026-12-29 and confirmed INV-1 to INV-5
+as `design.md` words them (`inputs/qa.md`, second round). What had to go first (the queued fixes,
+`confirm-stored-write`, `comment-activity-graph`) is in `develop` at `86202132d`. Task 1.1 starts
+with the merge of this plan. What a full gate and a stage's merge wait for is under "Gates of each
+stage".
 
 **The builder's worktree.** Tasks 1.1, 2.1 and 2.2 edit an input of generated manifests
 (`rp_api_entrypoints.yaml`; `rp_core.yaml` and two modules of `G/`; RISK-7). The builder of each
@@ -28,27 +28,20 @@ only.
 
 ## Shared files, and the order that follows
 
-Read on 2026-12-29: pull request 1373 by its file list; the queued work by the names the
-coordinating session gave (their file lists were not available to this session, marked *named*);
-`confirm-stored-write` by its `tasks.md` on `origin/feature/confirm-stored-write`.
+Read on 2026-12-30: the work this plan had to wait for is in `develop` (0.44.0), and the tasks below
+are written against it. Two jobs are still open; their file lists were not available to this
+session.
 
 | Other work | Files it shares with the tasks below | What follows |
 |---|---|---|
-| Pull request 1373 (`feature/comment-class-check`) | `tests/generator/unit/test_hard_check.py` (task 2.1); the records: every `rp-manifest.json`, `CHANGELOG.md`, `tests/audit/scenario-map.csv`, `llms.txt` and the reference partials | It merges first. Task 2.1 edits the `Derived` rows of the test file, which 1373 does not touch by intent (it adds rows for the comment class); a textual conflict is resolved by keeping both |
-| The two small jobs on the event stream and the assignment routes (*named*) | None of the source files below, by their names; the records | Any order; the later one regenerates the records |
-| The fix in `surface_writes.py` (*named*) | Not edited here. `E/surface_files.py` (task 2.6) imports `Written` and `_served_class` from it | The fix goes first; task 2.6 follows a renamed import |
-| The fixes of the GraphQL subscription and of number handling (*named*) | Possibly `E/graphql_mutations.py` (task 2.6, two lines in `_file_patch` and `_file_writes_of`) | The fixes go first |
-| The media type of uploaded SPARQL files, `rdf_persistence/files/services/file_classes.py` | Not edited here (D-6 reads the filled slots through `FileHooks`, on purpose). `FileUpload._store` (task 2.4) calls its `media_type_of` and `rdf_format_of` | The fix goes first; the hook's media type and graph follow what it decides |
-| The typed client template (*named*) | Not edited here (D-5) | None |
-| The build of `confirm-stored-write` | `rdf_persistence/__init__.py`, `tests/unit/package/test_public_surface.py` (`NAMES`, 181 to 182), `tests/fixtures/public-surface.json` (task 2.3); the records | It merges before task 2.3. Task 2.3 sets `NAMES` to the value on `develop` at its start plus one |
+| Repairs from another chat | Not known; the records at least: every `rp-manifest.json`, `CHANGELOG.md`, `tests/audit/scenario-map.csv`, `llms.txt` and the reference partials | They merge before a stage does. The lead merges `develop` into the stage branch and reads the tasks' files again where they changed |
+| The move of this repository to skillery 5.6.0 | None of the source files, by its name; it changes the check scripts | It merges before a stage does; the full gate runs with its scripts |
 
-The order: pull request 1373, the small jobs and the fixes, the build of `confirm-stored-write`,
-then stage 1, then stage 2. That is also the owner's order (2026-12-29): the build starts after
-the queued fixes and the build of `confirm-stored-write`, both stages. `openspec/roadmap.yaml`
-says it in the entry's summary; its `starts_after` edge is added when the entry of
-`confirm-stored-write` is on `develop` (the roadmap check refuses an unknown id). Whichever branch merges
-second takes `develop`'s copy of the scenario map and the manifests, runs `make generate` and
-`make scenario-map` again, and keeps both entries of the changelog.
+The order: stage 1, then stage 2. Building and narrow tests do not wait for the two jobs; the full
+gate and the merge of a stage do. When `develop` is merged into a stage branch, take `develop`'s
+copy of the scenario map and the manifests, run `make generate` and `make scenario-map` again, and
+keep both entries of the changelog. Task 2.3 sets `NAMES` to the value on `develop` at its start
+plus one (182 at `86202132d`).
 
 ## 1. A callback learns the earlier aggregate, and a removal calls its own (issue 1279)
 
@@ -77,7 +70,7 @@ Size: about 85 added lines outside tests and docs.
   4. Run the file: green, with every test that was there unchanged.
   Reuses: `Any` of the same schema (the slot `label`, line 277).
   Keep: the five slots of `FileCommit` required, their ranges, and the three values of
-  `FileChange`; the log step `after-commit-failed`.
+  `FileChange`; the log step `after-commit-failed`, its `exc_info=traceable(error)` and `error_type`.
   Done when: `uv run pytest tests/unit/api/test_after_commit.py` passes and `make lint` is clean.
   Impact: `tell_committed` has one caller, `E/kit_files.py:69`. `FileCommit` is built there only.
 
@@ -93,7 +86,9 @@ Size: about 85 added lines outside tests and docs.
        generated `Scan` model.
      - b) row 3: with `monkeypatch.setattr(scene.service.kit.mapper, "from_graph", raises)` where
        `raises` raises `ValueError("x")`, a document change answers 200, the record's `previous`
-       is `None`, and one log record at `WARNING` has `rp.step == "previous-undecoded"`.
+       is `None`, and one log record at `WARNING` has `rp.step == "previous-undecoded"`. A second
+       case raises a pydantic `ValidationError` over the stored label: the record has its
+       `error.type` and no `exc_info`, and the label is not in `caplog.text`.
      - c) INV-4: with no `after_commit`, `kit.mapper.from_graph` replaced by a function that fails
        the test is not called by an upload, a replacement and a document change.
      - d) INV-5 on the two other paths: with a callback that raises and a second one, a
@@ -113,8 +108,8 @@ Size: about 85 added lines outside tests and docs.
   4. Run the file, then `T/test_file_upload.py`, `T/test_file_document_change.py` and
      `T/test_api_faces.py`: green, unchanged.
   Reuses: `Documents.stored_class`; `Mapper.from_graph` with `kit.models.named`, as
-  `WriteTransformers.decode_stored` decodes; `log_extra` and `LogContext` as `E/file_commit.py`
-  uses them.
+  `WriteTransformers.decode_stored` decodes; `log_extra`, `LogContext`, `error_type` and
+  `traceable` as `E/file_commit.py` uses them.
   Keep: the signatures and answers of `ServiceKit.upload` and `change_document`; `FileWrite.add`;
   no read after the commit.
   Done when: the four test files pass and `make lint` is clean.
@@ -191,9 +186,12 @@ Size: about 85 added lines outside tests and docs.
      example of a file moved from one edition to another; `after_removal`, its record, and what
      calls none (a cascade, a tenant's deletion, a session used directly), and the two
      differences D-4 names (which class's callbacks run; a removal callback runs inside the
-     caller's open session, so it hands long work on, RISK-11). Move the page's
-     `:page-checked:` to the day of the edit.
-  2. `CHANGELOG.md`, `[Unreleased]`, under the existing `### Added`: one entry naming
+     caller's open session, so it hands long work on, RISK-11). Also: a write answered 503 because
+     its commit stayed unconfirmed calls no callback, though the change may be stored (row 23);
+     and a callback's error is logged with its text, so that text quotes no value of the file or of
+     `previous` (D-3). Move the page's `:page-checked:` to the day of the edit.
+  2. `CHANGELOG.md`, `[Unreleased]`, under `### Added` (add the heading when the section has
+     none; it is empty at 0.44.0): one entry naming
      `file-hooks`, `FileCommit.previous`, `FileChange.remove` and `after_removal`.
   3. Run `make scenario-map`, then `make check-docs`.
   Reuses: the wording of the docstring of task 1.3.
@@ -285,7 +283,9 @@ and the hook `counts(name, media_type, content, graph)`, which answers
        `filled("Book") == ()`;
      - row 12: `fill` with a hook that answers `{"label": "x", "title": "y"}`, with one that
        answers `["x"]` and with one that answers `{"label": date(2026, 1, 1)}` raises
-       `TypeError` naming the hook;
+       `TypeError` naming the hook, and one that raises `ValueError("secret")` a `RuntimeError`
+       naming the hook and `ValueError`; the messages quote neither the answered values nor
+       `secret`;
      - `fill` with a hook that answers `{"label": None, "description": "d"}` gives
        `{"description": "d"}`.
      Add `file_fills` to `ToyService` and to the face in `T/test_api_faces.py`, after
@@ -294,7 +294,7 @@ and the hook `counts(name, media_type, content, graph)`, which answers
      `fill` to `S/file_hooks.py` as D-6 says.
   3. `install_service` gains `file_fills` after `after_removal`, passes it as `fills`, and its
      docstring gains a paragraph on it. Export `FileFill` from `rdf_persistence/__init__.py` in
-     the two places `FileValidator` is (lines 356 and 598).
+     the two places `FileValidator` is (lines 359 and 601).
   4. Set `NAMES` in `tests/unit/package/test_public_surface.py` to its value plus one and add
      "file-hooks' FileFill" to its comment; run `make refresh-surface` and `make docs-reference`.
   5. Run the test files of this task: green.
@@ -354,7 +354,7 @@ and the hook `counts(name, media_type, content, graph)`, which answers
   Keep: the order format check, validators, refusal of the document; nothing is put before the
   hook has answered; `FileWrite` unchanged in this task.
   Done when: the five test files pass and `make lint` is clean.
-  Impact: `refuse_service_slots` is called at `S/file_upload.py:146` and `:202` and by
+  Impact: `refuse_service_slots` is called at `S/file_upload.py:147` and `:203` and by
   `T/test_file_upload.py`; the new argument is optional.
 
 - [ ] 2.5 Keep the filled slots on a document change · D-8 · DEC-2 · INV-2 · small 10 · after 2.4
@@ -405,17 +405,19 @@ and the hook `counts(name, media_type, content, graph)`, which answers
      would be wrong, and that is the owner's decision.
   2. Change `_file_patch`, `_file_writes_of` and `change_file_document` as D-9 says.
   3. Run the file, `T/test_graphql_files.py` and `T/test_graphql_file_attacks.py`: green.
-  Reuses: `FileHooks.filled` of task 2.3 (`kit.file_hooks`); for d), `load_policy`,
+  Reuses: `FileHooks.filled` of task 2.3 (`kit.file_hooks`); the argument `not_sent` of
+  `changed_document` (`S/document_size.py`); for d), `load_policy`,
   `SLOTS_POLICY`, `load_role_definitions`, `ROLES`, `grant_role` and `library` as
   `T/test_graphql_files.py` imports them.
-  Keep: `_NOT_SENT`; the update and delete of a class with no filled slot.
+  Keep: `_NOT_SENT`; the size check `require_sendable`; the update and delete of a class with no filled slot.
   Done when: the three test files pass and `make lint check-quality` is clean.
   Impact: `_file_patch` is called by `_file_writes_of` only, `_file_writes_of` at
   `E/graphql_mutations.py:97` only; `change_file_document` by `_change_file` only.
 
 - [ ] 2.7 Say it on the pages and in the records · D-5 to D-9 · DEC-2 · DEC-4 · small 0 · after 2.6
   Files (pages and records, no source file): `docs/modules/ROOT/pages/howto/serve-collaboration-routes.adoc`,
-  `howto/files.adoc`, `howto/model.adoc`, `architecture/generation.adoc`, `CHANGELOG.md`;
+  `howto/files.adoc`, `howto/model.adoc`, `architecture/generation.adoc`,
+  `reference/upgrade-notes.adoc`, `CHANGELOG.md`;
   generated: `tests/audit/scenario-map.csv` (`make scenario-map`)
   Steps:
   1. Mark the tests of tasks 2.1 to 2.6 with the `spec` markers of the scenarios named in
@@ -425,7 +427,8 @@ and the hook `counts(name, media_type, content, graph)`, which answers
      when not, that it answers JSON values, what a refusal or a failure answers (rows 11 to 13
      and 19), the start-up errors (rows 9, 20 and 21), and the warning of RISK-2 (a client that
      sends back a whole document must drop the filled slots; the typed client does not say so)
-     and RISK-1 (files stored before). `howto/files.adoc`: one sentence and a link where the document
+     and RISK-1 (files stored before), and that the text of a hook's error quotes no content of the
+     file (D-6). `howto/files.adoc`: one sentence and a link where the document
      of an upload is described. `howto/model.adoc`, section `[#derived-slots]` (lines 341-398): one
      paragraph that the annotation on a file class names the slots a fill hook fills, with a
      link to `[#file-checks]`; the sentence of lines 357-359 (not on a service-written root)
@@ -436,6 +439,8 @@ and the hook `counts(name, media_type, content, graph)`, which answers
      goes into the part of `[#file-checks]`. Move the four pages' `:page-checked:`.
   3. `CHANGELOG.md`, `[Unreleased]`, `### Added`: one entry naming `file-hooks`, `file_fills`,
      `FileFill` and `rp_derived` on a file class, with the sentences of RISK-2 and RISK-12.
+     `reference/upgrade-notes.adoc`, `[#unreleased]`: the notes of RISK-2 and RISK-12, because
+     that page keeps one for each breaking entry of the changelog.
   4. Run `make scenario-map`, then `make check-docs`.
   Reuses: the docstring of task 2.3.
   Keep: no new page; no consumer term (the example is an RDF file whose statements are counted).
@@ -447,4 +452,13 @@ and the hook `counts(name, media_type, content, graph)`, which answers
 
 `make reindex-graph` and `impact` on the symbols of the stage's `Impact:` lines at the stage's
 start (RISK-9); `make check-all` once before the pull request and once after the fix pass. No
-adapter changes, so no `make test-containers`.
+adapter changes in this plan, so no `make test-containers`; if one does change, run it too.
+
+- **Waits for two jobs.** No full gate is run and no stage is merged until the repairs from another
+  chat and the move to skillery 5.6.0 are in `develop`. The coordinating chat tells the lead when
+  both are in; the lead then merges `develop` into the stage branch before its full gate.
+- **The machine.** One full gate on this repository at a time, with `TMPDIR` under
+  `/home/lps/.cache/agent-tmp` and at least 8 GB of memory free. `make check-all` took up to 41
+  minutes on a busy machine: a limit of 30 minutes is too short.
+- **Before every merge** an independent review. No release is part of this change.
+- **Models.** Opus for the lead, reviewers and testers; Opus or Sonnet for builders. No Fable.

@@ -4,8 +4,8 @@
 
 ## Context
 
-Read at `develop` `1090b104f` on 2026-12-29; nothing was run. Short names used here and in
-`tasks.md`:
+Read at `develop` `1090b104f` on 2026-12-29 and again, every fact and line number, at `86202132d`
+(release 0.44.0) on 2026-12-30; nothing was run. Short names used here and in `tasks.md`:
 
 - `S/` is `rdf_persistence/api/services/`, `E/` is `rdf_persistence/api/entrypoints/`, `T/` is
   `tests/unit/api/`, `G/` is `rdf_persistence_generation/`.
@@ -34,7 +34,7 @@ What the code does today:
   and answers `(stored, orphans)`; `found` is dropped. `FileWrite.add` answers `(stored, set())`.
   `file_removal.remove_with_files` (`S/file_removal.py`) reads `graph, _, _ = await
   session.stored_graph(iri)` and answers `None`.
-- **C-3** `FileUpload._store` (`S/file_upload.py:120-181`) decides the media type, reads the file
+- **C-3** `FileUpload._store` (`S/file_upload.py:121-182`) decides the media type, reads the file
   whole only when the class loads a graph or has validators, runs the validators, refuses a
   document that names a service slot (`refuse_service_slots`), then builds the write. The document
   is plain JSON bytes, parsed later by `Documents.parse` inside `FileWrite._parsed`. The service
@@ -52,14 +52,14 @@ What the code does today:
   - The generator's hard check refuses it: `_derived_problems` (`G/checks/hard/classes.py:195-210`)
     yields "is on a class that is neither a client-written served root nor an ancestor of one",
     pinned by the `Derived("scans.yaml", …, "neither")` row of
-    `tests/generator/unit/test_hard_check.py:972`.
+    `tests/generator/unit/test_hard_check.py:1026`.
   - A file class has no write form: `write_set` starts at `client_written_roots`, which leaves out
     a service-written root. The OpenAPI `document` schema of a file route is the read component
     (`#/components/schemas/Scan`), in which only `id` is `readOnly`; the service slots are not.
   - The SHACL form hints do follow it, for any class: `G/extensions/form_hints.py:99` adds
     `shui:readOnly` for `derived_slots(sv, cls.name)` with no condition.
   - GraphQL's file update (`_file_patch`, `E/graphql_mutations.py:118`) and its document change
-    (`_NOT_SENT`, `E/surface_files.py:28`) leave out the service slots only.
+    (`_NOT_SENT`, `E/surface_files.py:31`) leave out, of the slots, the service slots only.
   - The typed client's `upload(file, fileName, document?: object)` takes an untyped document.
   - The start-up check for a write transformer (`E/kit_arguments.py:112-130`) loops over the
     client-written roots only, so it asks nothing of a file class.
@@ -67,8 +67,24 @@ What the code does today:
   (`T/test_after_commit.py`), "a delete calls no callback" (`test_tc_2_5d`, same file), the faces
   of `install_service`, `upload`, `change_document` and `remove_with_files`
   (`T/test_api_faces.py`), the slots of `FileCommit` (`tests/fixtures/model-shape.yaml`, the served
-  TypeScript golden), the public names (`tests/unit/package/test_public_surface.py`, `NAMES = 181`).
+  TypeScript golden), the public names (`tests/unit/package/test_public_surface.py`, `NAMES = 182`).
   `tests/toy_service.py` passes `file_validators` and `after_commit` on to `install_service`.
+- **C-9, what 0.44.0 changed around the hooks.**
+  - An update request the store does not confirm is checked once more; when that fails too the
+    commit raises `CommitUnconfirmed`, a `StoreUnavailable`, and the change may be stored. It leaves
+    `KitFiles` before `_committed` (row 23).
+  - A log record carries no stored value: `tell_committed` passes `exc_info=traceable(error)`
+    (`rdf_persistence/persistence/services/decoding.py`), which drops the traceback of an error of a
+    type that quotes one, and `error_type=error_type(error)`. An error of the application's own
+    type keeps its text (D-3, D-6).
+  - GraphQL refuses an update larger than the HTTP API accepts: `change_file_document` builds the
+    document with `changed_document(seen, body, not_sent)` (`S/document_size.py`) and measures it
+    with `require_sendable` (D-9). MCP writes no file.
+  - A SPARQL file of a class with `rp_media_type_from_extension` has its own media type
+    (`application/sparql-query`, `application/sparql-update`): a fill hook gets that one. It is no
+    RDF format, so a class that loads a graph refuses the file with 415, before the hook, as before.
+  - The storage layout (version 4) and the graph of comment activities touch none of the hooks:
+    they read the file's own graph.
 
 ## Options compared
 
@@ -78,7 +94,7 @@ What the code does today:
 | How the fill hook's values are stored | Merged into the JSON document before `Documents.parse` | Triples built from the answer: new value-to-triple code beside the parser's |
 | How the hook gets the parsed graph | The upload parses once more before the write, for a class with both a fill hook and `rp_load_as_graph` | Passing the parsed graph into `Session.load_graph`: a change to the persistence session's public call for a saving no application has measured (RISK-3) |
 | Which class a fill hook is registered for | The served file class, by its own name | The ancestor chain the validators use: a fill hook is one function per class, and "the nearest ancestor's" needs a rule nobody asked for |
-| Where the filled slots are checked beyond their placement | At start-up, in `FileHooks` | In the generator's hard check: its test file is shared with pull request 1373, and the start-up check needs the same facts anyway |
+| Where the filled slots are checked beyond their placement | At start-up, in `FileHooks` | In the generator's hard check: the start-up check needs the same facts anyway |
 
 ## Decisions
 
@@ -146,11 +162,15 @@ def _previous(self, tenant: str, iri: str, kind: ClassDefinition, earlier: Store
         types = [str(t) for t in graph.objects(URIRef(iri), RDF.type)]
         name = str(kit.documents.stored_class(kind, types).name)
         return kit.mapper.from_graph(kit.models.named(name), iri, graph, tracked_in)
-    except Exception:  # noqa: BLE001 -- the write is committed; a callback still runs (RISK-5)
-        self._log.warning("the earlier aggregate does not decode", exc_info=True,
-            extra=log_extra(LogContext(step="previous-undecoded", tenant_id=tenant, resource=iri)))
+    except Exception as error:  # noqa: BLE001 -- the write is committed; a callback still runs (RISK-5)
+        self._log.warning("the earlier aggregate does not decode", exc_info=traceable(error),
+            extra=log_extra(LogContext(step="previous-undecoded", tenant_id=tenant, resource=iri,
+                error_type=error_type(error))))
         return None
 ```
+
+Trap: `exc_info=True` would log a `ValidationError`, whose text quotes the stored values;
+`traceable` and `error_type` are used as `E/file_commit.py` uses them (C-9).
 
 It is the decoding `WriteTransformers.decode_stored` does
 (`rdf_persistence/collaboration/services/write_transformers.py:79`), with the class found through
@@ -162,7 +182,10 @@ application without callbacks pays no decoding, INV-4), and otherwise builds the
 `tell_committed` becomes `tell_committed(callbacks, commit, log)`: `KitFiles` passes
 `file_hooks.callbacks_of(cls)` or, for a removal, `file_hooks.removal_callbacks_of(cls)`. Each
 callback gets `commit.model_copy(deep=True)`, so no callback sees another's change to `previous`
-either. The log step of a failing callback stays `after-commit-failed` for both kinds.
+either. The log step of a failing callback stays `after-commit-failed` for both kinds, and its
+`exc_info=traceable(error)` stays too. An error of the application's own type is logged with its
+text, and `previous` now puts the earlier values in a callback's hands: the how-to says that the
+text of a callback's error quotes no value.
 
 Trap: `model_copy()` without `deep=True` shares `previous` between the callbacks.
 
@@ -277,12 +300,16 @@ loads one, else None); it answers the values of the class's filled slots by JSON
 - `async FileHooks.fill(cls, name, media_type, content, graph) -> dict[str, Any]` calls the hook as
   `_run` calls a validator (a plain function in a worker thread, an awaitable awaited;
   `InvalidBody` and `RuleRefusal` pass; any other exception is
-  `RuntimeError("file fill hook {label} raised {type}: {error}")`, chained). An answer that is no
+  `RuntimeError("file fill hook {label} raised {type}")`, chained). An answer that is no
   `Mapping`, that has a key outside `filled(cls)`, or that `json.dumps` cannot write (a `date`, a
   `Decimal`, a `set`: `fill` calls `json.dumps(answer)` and catches its `TypeError` and
   `ValueError`), is
-  `TypeError("file fill hook {label} answers the filled slots {slots} as JSON values, not {answer!r}")`.
-  It returns the answer without the keys whose value is `None`. The hook answers JSON values: a
+  `TypeError("file fill hook {label} answers the filled slots {slots} as JSON values; its answer
+  {fault}")`, where `fault` is "is no mapping", "names another slot" or "holds a value JSON cannot
+  hold". Neither text quotes the answer or the hook's error, which come from the file's content and
+  may reach the server's log with the 500. The chained error keeps its own text there, as a
+  validator's does: the how-to says that it quotes no content.
+  `fill` returns the answer without the keys whose value is `None`. The hook answers JSON values: a
   date as its ISO text, as a client's document would hold it.
 - The answer is the whole set: a filled slot the answer leaves out, or answers `None` for, is
   empty after the write.
@@ -323,7 +350,7 @@ Traps:
   required filled slot the answer leaves out, is `InvalidBody` (422) naming the slot, though the
   fault is the hook's. Accepted: telling the two apart needs a second validation (RISK-6). The
   same holds for an answer so large that the merged document passes the parser's node limit
-  (`S/plain_bodies.py:89-93`): 413, as for a client's oversized document.
+  (`S/plain_bodies.py:84-102`): 413, as for a client's oversized document.
 - `parse_graph` runs a second time inside the write session (C-5). The hook's graph is its own
   copy: its blank nodes are not the stored graph's.
 
@@ -342,9 +369,11 @@ Traps:
 - `E/graphql_mutations.py`: `_file_patch(inputs, cls, filled)` drops the fields whose `out_name`
   is a service slot **or in `filled`**; `_file_writes_of` gains the parameter `filled` and its
   caller at line 97 passes `kit.file_hooks.filled(str(cls.name))` (JSON names, D-6).
-- `E/surface_files.py`, `change_file_document`: the stored document is sent back without
-  `_NOT_SENT` and without `kit.file_hooks.filled(str(cls.name))`. A filled slot named in `set`
-  cannot occur: the patch type has no such field.
+- `E/surface_files.py`, `change_file_document`: the third argument of `changed_document`
+  (`not_sent`) becomes `_NOT_SENT | frozenset(kit.file_hooks.filled(str(cls.name)))`, so the stored
+  document is sent back without the filled slots, and `require_sendable` measures it without them,
+  as the body a REST client would send. A filled slot named in `set` cannot occur: the patch type
+  has no such field.
 
 ### D-10 Tests use a copy of the toy schema
 
@@ -401,6 +430,7 @@ deletion. "none" means the path cannot break the row.
 | 20 | A file class inherits `rp_derived` from an `is_a` ancestor it shares with a client-written root (legal before this change) | The slots are its filled slots: `install_service` raises row 9's "no fill hook" until a hook is registered | D-6, RISK-12 |
 | 22 | A filled slot is one the access policy freezes for the uploader (`rdf_persistence/access/services/commit_slots.py:55-65`, `guard_slots.py:135-146`) | The hook's value is written as the caller's: the commit check answers 403 as it does for a client's value; neither blob nor aggregate stays (the owner, 2026-12-29; test: task 2.6 d)) | D-7, RISK-13 |
 | 21 | A served file class derives from another served file class | It needs a hook under its own key and names no other filled slot; a write through the parent's route runs the parent's hook | D-6, RISK-10 |
+| 23 | The commit of an upload, a replacement, a document change or a removal stays unconfirmed (`CommitUnconfirmed`, 503) | No callback of either kind, though the change may be stored. The filled values are in the same commit, so they are stored with the file or not at all. The new blob is kept when a stored aggregate names it or that cannot be read; after a removal the blob is left to the sweep. When the second check confirms the commit, the callbacks run as usual. No new branch, so no test of its own: the error leaves before `_committed`, as in row 5 | D-3, D-4, RISK-4 |
 
 ## Risks
 
@@ -414,8 +444,9 @@ deletion. "none" means the path cannot break the row.
 - **RISK-3** A class with a fill hook and `rp_load_as_graph` parses its bytes twice per upload, at
   most the class's file limit each. Accepted until an application measures it; the upgrade is a
   parsed graph passed into `Session.load_graph`.
-- **RISK-4** A removal callback is lost when the process stops between the commit and the call, and
-  a file that goes by a cascade or with its tenant calls none (No-gos).
+- **RISK-4** A callback is lost when the process stops between the commit and the call, or when the
+  commit stays unconfirmed (row 23), and a file that goes by a cascade or with its tenant calls no
+  removal callback (No-gos).
 - **RISK-5** An earlier aggregate that does not decode gives `previous = None` with a warning; the
   callback cannot tell it from an upload except by `change`.
 - **RISK-6** A wrong value from a fill hook is answered as the client's fault (422). The message
@@ -427,7 +458,7 @@ deletion. "none" means the path cannot break the row.
   both families: it needs a write transformer (today's check) and a fill hook. Not handled; no
   schema of the tests has one.
 - **RISK-9** The GitNexus index was not refreshed by the planning session (the reindex is the
-  lead's). The `Impact` lines of `tasks.md` come from grep at `1090b104f`; the lead runs `impact`
+  lead's). The `Impact` lines of `tasks.md` come from grep at `86202132d`; the lead runs `impact`
   at each stage's start.
 
 - **RISK-10** A served file class under another served file class can name no filled slot of its

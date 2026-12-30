@@ -23,3 +23,6 @@
 2026-12-29 · RISK-12 · the owner: an inherited `rp_derived` needs a hook, accepted, "the error says what to do" · second round, question 3
 2026-12-29 · row 22 · the owner: a filled field the uploader may not write refuses the upload with 403, documented and proven by one test, task 2.6 d) · second round, question 4
 2026-12-29 · build · the owner: yes, after the queued fixes and the build of `confirm-stored-write` · second round, question 5; `tasks.md` precondition, `openspec/roadmap.yaml`
+2026-12-30 · re-read · every fact of the PLAN read again at `develop` `86202132d` (0.44.0); no decision, scope or public interface changed, and the three living requirements the deltas touch are unchanged · what went first is merged: the queued fixes, `confirm-stored-write`, `comment-activity-graph`; corrected: moved lines, `NAMES`, D-9 (the size is counted without the filled slots)
+2026-12-30 · D-3, D-6 · the toolkit's own texts quote no stored or answered value: the warning of `previous-undecoded` uses `traceable`, and the errors of `fill` name the hook, the slots and the kind of fault · the rule 0.44.0 set for log records; status codes and rows unchanged
+2026-12-30 · row 23 · an unconfirmed commit calls no callback, though the change may be stored · follows from `CommitUnconfirmed` and the No-go on a delivery guarantee; stated on the how-to page
