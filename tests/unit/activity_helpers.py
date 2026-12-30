@@ -75,8 +75,9 @@ async def stored_records(
 async def activities(
     store: FakeStore, graph: URIRef = PROVENANCE, database: str = FAKE_DATABASE
 ) -> list[Activity]:
-    """The activities of a provenance graph, decoded through the mapper, in start order."""
-    stored = await stored_graph(store, graph, database)
+    """The activities of a provenance graph and its comment activity graph, decoded through the
+    mapper, in start order."""
+    stored = await stored_records(store, graph, database)
     found = []
     for subject in set(stored.subjects(RDF.type, v.ACTIVITY)):
         types = set(stored.objects(subject, RDF.type))

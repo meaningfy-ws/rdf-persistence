@@ -3,9 +3,13 @@
 Every read is compared with the same records kept whole in the provenance graph.
 """
 
+import asyncio
+from collections.abc import Mapping
 from datetime import UTC, datetime, timedelta
 
 import pytest
+from hypothesis import given
+from hypothesis import strategies as st
 from rdflib import Graph, Literal, URIRef
 
 from rdf_persistence.core.domain.sparql import Triple
@@ -51,8 +55,10 @@ def record(
     types: tuple[URIRef, ...] = (),
     own: tuple[tuple[URIRef, str], ...] = (),
     agent: str | None = None,
+    classes: Mapping[str, str | None] | None = None,
 ) -> Record:
-    """The stored statements of one record; ``start`` in minutes, none for a record with no start."""
+    """The stored statements of one record; ``start`` in minutes, none for a record with no start.
+    ``classes`` are those of the entities; without it ``B1`` is a book and any other a comment."""
 
     def parts(kind, entities):
         return [
@@ -60,7 +66,7 @@ def record(
                 activity=iri,
                 at_time=T0,
                 entity=e,
-                entity_class=str(BOOK if e == B1 else v.ANNOTATION),
+                entity_class=classes[e] if classes else str(BOOK if e == B1 else v.ANNOTATION),
                 entity_version="v",
             )
             for e in entities
@@ -112,10 +118,12 @@ RECORDS = {
 }
 
 
-async def seeded(*, divided: bool, mark: URIRef = v.PENDING_SINCE) -> FakeStore:
-    """A store holding ``RECORDS``, each with ``mark`` in its home graph, one minute after another."""
+async def seeded(
+    records: dict[str, Record] = RECORDS, *, divided: bool, mark: URIRef = v.PENDING_SINCE
+) -> FakeStore:
+    """A store holding ``records``, each with ``mark`` in its home graph, one minute after another."""
     graphs = {PROVENANCE: Graph(), COMMENTS: Graph()}
-    for minute, (iri, triples) in enumerate(RECORDS.items()):
+    for minute, (iri, triples) in enumerate(records.items()):
         halves = placed(triples)
         kept, apart = (halves.kept, halves.apart) if divided else (triples, [])
         home = COMMENTS if divided and halves.home_is_apart else PROVENANCE
@@ -237,6 +245,75 @@ async def test_a_mark_is_replaced_in_the_home_graph_only(divided, iri, home, mar
     assert {g: set(t) for g, t in twice.items()} == {g: set(t) for g, t in once.items()}, (
         "a second call changes nothing"
     )
+
+
+NOTE, NODE = URIRef("https://example.org/ns/note"), URIRef("https://example.org/nested/1")
+ENTITIES = (B1, "https://example.org/book/2", C1, C2)
+CLASSES = st.sampled_from([str(v.ANNOTATION), str(BOOK), None])
+
+
+@st.composite
+def small_records(draw) -> dict[str, Record]:
+    """One to three records over the same few entities, whose class may differ from one record to
+    the next (never within one), with equal and missing starts, slots that name any entity and a
+    nested value."""
+    found = {}
+    for iri in (ADD, MOVE, REPLY)[: draw(st.integers(1, 3))]:
+        classes = draw(st.dictionaries(st.sampled_from(ENTITIES), CLASSES, min_size=1, max_size=3))
+        kinds = {e: draw(st.sampled_from(["made", "ended", "both"])) for e in classes}
+        named = st.tuples(
+            st.sampled_from([v.USED, v.REPLIES_TO, v.TRANSITION_COMMENT, NOTE]),
+            st.sampled_from([*ENTITIES, str(NODE)]),
+        )
+        triples = record(
+            iri,
+            draw(st.sampled_from([None, 0, 1])),
+            made=tuple(e for e in classes if kinds[e] != "ended"),
+            ended=tuple(e for e in classes if kinds[e] != "made"),
+            types=tuple(draw(st.sets(st.sampled_from([v.TRANSITION, v.POST_REPLY])))),
+            own=tuple(draw(st.sets(named, max_size=3))),
+            agent=draw(st.sampled_from([None, SERVICE])),
+            classes=classes,
+        )
+        found[iri] = [*triples, (NODE, NOTE, URIRef(C1))] if draw(st.booleans()) else triples
+    return found
+
+
+async def every_read(records: dict[str, Record], *, divided: bool) -> list:
+    """What each read of ``Outbox`` gives of ``records``, the history in pages of one and of two."""
+    found: list = []
+    async with opened(await seeded(records, divided=divided)) as session:
+        outbox = session.outbox
+        found.append([(i, set(g)) for i, g in await outbox.pending_activities()])
+        for type_iri, predicate, obj, entity in (
+            (v.ACTIVITY, v.USED, B1, None),
+            (v.ACTIVITY, v.REPLIES_TO, C1, B1),
+            (v.ACTIVITY, v.USED, C1, C1),
+            (v.POST_REPLY, v.TRANSITION_COMMENT, C1, None),
+        ):
+            read = await outbox.activities(
+                type_iri, predicate, URIRef(obj), entity=URIRef(entity) if entity else None
+            )
+            found.append({i: set(g) for i, g in read.items()})
+        for entity in (B1, C1):
+            for limit, offset in ((1, 0), (1, 1), (2, 1), (10, 0)):
+                read, selected = await outbox.history(entity, limit=limit, offset=offset)
+                found.append(({i: set(g) for i, g in read.items()}, selected))
+    async with opened(await seeded(records, divided=divided, mark=v.RELAYED_AT)) as session:
+        for iri in records:
+            read = await session.outbox.relayed_since(iri, WEEK, NOW)
+            found.append(None if read is None else [(i, set(g)) for i, g in read])
+    return found
+
+
+@pytest.mark.slow
+@given(small_records())
+def test_every_read_gives_the_same_whether_the_records_are_whole_or_divided(records):  # INV-3
+    whole = asyncio.run(every_read(records, divided=False))
+    divided = asyncio.run(every_read(records, divided=True))
+
+    assert whole[0], "the records are read, so equal answers are not empty ones"
+    assert divided == whole, "each read is the same in either layout"
 
 
 async def test_the_time_a_comment_only_record_was_relayed_reads_back():

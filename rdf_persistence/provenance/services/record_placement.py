@@ -4,6 +4,7 @@ from collections.abc import Sequence, Set
 from dataclasses import dataclass
 
 from rdflib import RDF
+from rdflib.namespace import PROV
 from rdflib.term import Node
 
 from rdf_persistence.core.domain.sparql import Triple
@@ -23,43 +24,66 @@ class Placement:
     home_is_apart: bool
 
 
-def _parts(triples: Sequence[Triple]) -> tuple[Set[Node], Set[Node]]:
-    """The part nodes of a record, and those among them that are comment parts."""
-    parts = {o for _, p, o in triples if p in (v.HAS_GENERATION, v.HAS_INVALIDATION)}
-    typed = {s for s, p, o in triples if (p, o) == (v.ENTITY_CLASS, v.ANNOTATION)}
-    return parts, parts & typed
+def _subjects(triples: Sequence[Triple], predicate: Node, objects: Set[Node]) -> Set[Node]:
+    return {s for s, p, o in triples if p == predicate and o in objects}
 
 
-def _is_comment_statement(triple: Triple, comment_parts: Set[Node], comments: Set[Node]) -> bool:
-    """Whether a statement of a mixed record is about or names one of its comments (D-2 item 2)."""
-    s, p, o = triple
-    # An object that is a comment part makes the statement the link to it.
-    return (
-        s in comment_parts
-        or o in comment_parts | comments
-        or (o if p == RDF.type else p) in COMMENT_STATEMENTS
-    )
+def _objects(triples: Sequence[Triple], subjects: Set[Node], predicate: Node) -> Set[Node]:
+    return {o for s, p, o in triples if p == predicate and s in subjects}
 
 
-def _divided(triples: Sequence[Triple], comment_parts: Set[Node]) -> Placement:
-    """The two halves of a mixed record."""
-    comments = {o for s, p, o in triples if p == v.ENTITY and s in comment_parts}
-    kept: list[Triple] = []
-    apart: list[Triple] = []
-    for triple in triples:
-        (apart if _is_comment_statement(triple, comment_parts, comments) else kept).append(triple)
-    return Placement(kept, apart, False)
+def _parts(triples: Sequence[Triple]) -> Set[Node]:
+    """The part nodes of a record."""
+    return {o for _, p, o in triples if p in (v.HAS_GENERATION, v.HAS_INVALIDATION)}
+
+
+def _command_statements(triples: Sequence[Triple], parts: Set[Node]) -> Set[Triple]:
+    """What the record of a comment command says of the command itself (D-35); none for another.
+
+    That is all but what is known to stay, so a slot that is not known is among them: the slots of
+    ``Activity``, which the session fills, ``rp:Activity``, the ``parts`` and the delegation.
+    """
+    commands = _subjects(triples, RDF.type, COMMENT_STATEMENTS)
+    if not commands:
+        return frozenset()
+    agents = _objects(triples, commands, v.SERVICE_AGENT)
+    others = parts | agents | _objects(triples, agents, PROV.qualifiedDelegation)
+    stays = {
+        (s, p, o)
+        for s, p, o in triples
+        if s in commands and (p in v.SESSION_FILLED_PREDICATES or (p, o) == (RDF.type, v.ACTIVITY))
+    }
+    return {t for t in triples if t[0] not in others} - stays
+
+
+def _comment_statements(
+    triples: Sequence[Triple], comment_parts: Set[Node], comments: Set[Node]
+) -> Set[Triple]:
+    """The statements of a record that are about or name one of its comments (D-2 item 2)."""
+    about = comment_parts | comments  # an object that is a comment part makes the link to it
+    return {
+        (s, p, o)
+        for s, p, o in triples
+        if s in comment_parts or o in about or p in COMMENT_STATEMENTS
+    }
 
 
 def placed(triples: Sequence[Triple]) -> Placement:
     """Divide the ``triples`` of one record, before or after skolemisation (D-2).
 
-    A record whose parts are all comment parts (class ``oa:Annotation``) goes apart whole, one with
-    none stays whole, and of a mixed one only the statements about its comments go apart.
+    A comment part is one whose entity a part gives the class ``oa:Annotation``. A record whose
+    parts are all comment parts goes apart whole; of any other, the statements about its comments
+    and what a comment command says of itself go apart.
     """
-    parts, comment_parts = _parts(triples)
-    if not comment_parts:
-        return Placement(list(triples), [], False)
-    if comment_parts == parts:
+    parts = _parts(triples)
+    classed = parts & _subjects(triples, v.ENTITY_CLASS, {v.ANNOTATION})
+    comments = _objects(triples, classed, v.ENTITY)
+    comment_parts = parts & _subjects(triples, v.ENTITY, comments)
+    if parts and comment_parts == parts:
         return Placement([], list(triples), True)
-    return _divided(triples, comment_parts)
+    goes = _comment_statements(triples, comment_parts, comments) | _command_statements(
+        triples, parts
+    )
+    return Placement(
+        [t for t in triples if t not in goes], [t for t in triples if t in goes], False
+    )

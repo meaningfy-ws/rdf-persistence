@@ -125,10 +125,76 @@ def test_a_comment_command_with_a_replaced_book_leaves_no_comment_statement():  
 
     found = placed(triples)
 
-    left = {t for _, p, o in found.kept for t in (p, o)}
-    assert not left & {v.POST_COMMENT, v.POST_REPLY, v.REPLIES_TO}, "no comment statement stays"
-    assert (SUBJECT, v.USED, URIRef(BOOK)) in found.kept, "the command's other slot stays"
-    assert (SUBJECT, RDF.type, v.ACTIVITY) in found.kept, "the record stays an activity there"
+    [node] = part_of(triples, C2)
+    expected = [t for t in triples if node in (t[0], t[2]) or says_the_command(t)]
+    assert found.apart == expected, "the reply's part, its link and what the command says"
+    assert found.kept == [t for t in triples if t not in expected], "all else stays"
+    assert not found.home_is_apart, "the provenance graph is its home"
+
+
+def says_the_command(triple: Triple) -> bool:
+    """Whether ``triple`` states a type of a comment command or one of the two slots of a reply."""
+    _, p, o = triple
+    return p in (v.USED, v.REPLIES_TO) or (p == RDF.type and o in (v.POST_COMMENT, v.POST_REPLY))
+
+
+@pytest.mark.spec("rp-messages", REQUIREMENT, "an entity that becomes or stops being a comment")
+def test_both_parts_of_an_entity_whose_class_changes_go_apart():  # worked example 5
+    changed = "https://example.org/x/1"
+    triples = record(
+        [(BOOK, BOOK_CLASS), (changed, ANNOTATION)], [(BOOK, BOOK_CLASS), (changed, BOOK_CLASS)]
+    )
+    nodes = part_of(triples, changed)
+    assert len(nodes) == 2, "a part of each class"
+
+    found = placed(triples)
+
+    expected = [t for t in triples if nodes & {t[0], t[2]}]
+    assert found.apart == expected, "the two parts whole, with their links"
+    assert found.kept == [t for t in triples if t not in expected], "the book's parts stay"
+    assert not found.home_is_apart, "the provenance graph is its home"
+
+
+@pytest.mark.spec(
+    "rp-messages", REQUIREMENT, "a comment command whose transaction stores no comment"
+)
+def test_a_comment_command_with_no_comment_part_goes_apart():
+    triples = record(
+        [(BOOK, BOOK_CLASS)],
+        [(BOOK, BOOK_CLASS)],
+        types=(v.POST_REPLY,),
+        agent=SERVICE,
+        own=((v.USED, URIRef(BOOK)), (v.REPLIES_TO, C1)),
+    )
+
+    found = placed(triples)
+
+    assert found.apart == [t for t in triples if says_the_command(t)], "what the command says"
+    assert found.kept == [t for t in triples if not says_the_command(t)], (
+        "the activity, the book's parts and the delegation statements stay"
+    )
+    assert not found.home_is_apart, "the provenance graph is its home"
+
+
+@pytest.mark.spec(
+    "rp-messages", REQUIREMENT, "a comment command in a transaction that replaces a book"
+)
+def test_what_an_application_adds_to_a_comment_command_goes_apart():
+    inner, deeper = BNode(), BNode()
+    own_type = URIRef("https://example.org/ns/PostReview")
+    triples = record(
+        [(BOOK, BOOK_CLASS)], types=(own_type, v.POST_COMMENT), own=((NOTE, inner),), agent=SERVICE
+    )
+    nested = [(inner, NOTE, deeper), (deeper, NOTE, Literal("x"))]
+
+    found = placed(triples + nested)
+
+    assert found.apart == [
+        (SUBJECT, RDF.type, own_type),
+        (SUBJECT, RDF.type, v.POST_COMMENT),
+        (SUBJECT, NOTE, inner),
+        *nested,
+    ], "its type, its own slot and the nested values, at any depth"
 
 
 @pytest.mark.parametrize(
@@ -164,23 +230,26 @@ def test_the_class_in_the_part_decides(cls, apart):
 
 @st.composite
 def records(draw) -> list[Triple]:
-    """A record of any mix of comment, other and classless parts, under links of both kinds."""
-    classes = st.lists(st.sampled_from([ANNOTATION, BOOK_CLASS, None]), max_size=3)
-    made, ended = draw(classes), draw(classes)
-    parts = [(f"https://example.org/e/{n}", c) for n, c in enumerate(made + ended)]
-    comments = [URIRef(e) for e, c in parts if c == ANNOTATION] or [C1]
-    named = st.sampled_from([*comments, C2])
-    own = draw(
-        st.lists(st.tuples(st.sampled_from([v.REPLIES_TO, v.TRANSITION_COMMENT, NOTE]), named))
+    """A record of any mix of comment, other and classless parts, under links of both kinds, where
+    two parts may have one entity, with slots of any command and a nested value."""
+    entities = [f"https://example.org/e/{n}" for n in range(3)]
+    parts = st.lists(
+        st.tuples(st.sampled_from(entities), st.sampled_from([ANNOTATION, BOOK_CLASS, None])),
+        max_size=3,
     )
+    nested = BNode()
+    slots = st.sampled_from([v.REPLIES_TO, v.TRANSITION_COMMENT, v.USED, NOTE])
+    named = st.sampled_from([*map(URIRef, entities), C1, nested])
     types = draw(st.lists(st.sampled_from([v.POST_COMMENT, v.POST_REPLY, v.TRANSITION])))
     triples = record(
-        parts[: len(made)],
-        parts[len(made) :],
+        draw(parts),
+        draw(parts),
         types=tuple(types),
         agent=draw(st.sampled_from([None, SERVICE])),
-        own=tuple(own),
+        own=tuple(draw(st.lists(st.tuples(slots, named)))),
     )
+    if any(o == nested for _, _, o in triples):
+        triples.append((nested, NOTE, Literal("x")))
     if draw(st.booleans()):
         triples = skolemised(URIRef("https://example.org/provenance"), triples)
     return triples
@@ -190,25 +259,34 @@ def records(draw) -> list[Triple]:
 def test_the_two_halves_partition_the_record(triples):  # INV-2
     links = (v.HAS_GENERATION, v.HAS_INVALIDATION)
     parts = {o for _, p, o in triples if p in links}
-    comment_parts = {
-        s for s, p, o in triples if s in parts and (p, o) == (v.ENTITY_CLASS, v.ANNOTATION)
-    }
-    comments = {o for s, p, o in triples if s in comment_parts and p == v.ENTITY}
+    classed = {s for s, p, o in triples if (p, o) == (v.ENTITY_CLASS, v.ANNOTATION)}
+    comments = {o for s, p, o in triples if s in classed and p == v.ENTITY}
+    comment_parts = {s for s, p, o in triples if p == v.ENTITY and o in comments}
 
     found = placed(triples)
 
     assert not set(found.kept) & set(found.apart), "no statement is in both graphs"
     assert Counter(found.kept + found.apart) == Counter(triples), "together they are the record"
-    if not comment_parts:
-        assert found.apart == [], "a record with no comment part stays whole"
-    elif comment_parts == parts:
+    for part in parts:
+        halves = [any(part in (s, o) for s, _, o in half) for half in (found.kept, found.apart)]
+        assert halves.count(True) == 1, "a part and its link are in one graph"
+    if parts and comment_parts == parts:
         assert (found.kept, found.home_is_apart) == ([], True), "a comment-only record goes whole"
-    else:
-        assert not found.home_is_apart, "a mixed record is at home in the provenance graph"
-        for s, p, o in found.kept:
-            assert s not in comment_parts, "no statement of a comment part stays"
-            assert o not in comment_parts | comments, "nothing stays that points at a comment"
-            assert p not in (v.REPLIES_TO, v.TRANSITION_COMMENT), "no comment predicate stays"
-            assert (p, o) not in ((RDF.type, v.POST_COMMENT), (RDF.type, v.POST_REPLY)), (
-                "no comment command type stays"
-            )
+        return
+    assert not found.home_is_apart, "any other record is at home in the provenance graph"
+    assert (SUBJECT, RDF.type, v.ACTIVITY) in found.kept, "and is an activity there"
+    for s, p, o in found.kept:
+        assert s not in comment_parts, "no statement of a comment part stays"
+        assert o not in comment_parts | comments, "nothing stays that points at a comment"
+        assert p not in (v.REPLIES_TO, v.TRANSITION_COMMENT), "no comment predicate stays"
+    if {v.POST_COMMENT, v.POST_REPLY} & {o for _, p, o in triples if p == RDF.type}:
+        types = {o for s, p, o in found.kept if s == SUBJECT and p == RDF.type}
+        assert types == {v.ACTIVITY}, "no other type of a comment command stays"
+        assert not {v.USED, NOTE} & {p for _, p, _ in found.kept}, "nor a slot or a nested value"
+        return
+    for s, p, o in found.apart:
+        assert (
+            s in comment_parts
+            or o in comment_parts | comments
+            or p in (v.REPLIES_TO, v.TRANSITION_COMMENT)
+        ), "of any other record only the comment statements go"

@@ -16,7 +16,7 @@ from rdf_persistence.core.domain.sparql import fill, term
 from rdf_persistence.discussion.domain.generated.rp_discussion import PostReply
 from rdf_persistence.iris.domain.layout import comment_activities, graph_iri
 from rdf_persistence.persistence.services.write_request import ID_TAKEN, RECORDED
-from rdf_persistence.provenance.domain.generated.rp_provenance import Add
+from rdf_persistence.provenance.domain.generated.rp_provenance import Add, Replace
 from rdf_persistence.schema.services import vocabulary as v
 from rdf_persistence.testkit import FakeStore
 from rdf_persistence.testkit.fakes import FAKE_DATABASE
@@ -25,6 +25,7 @@ from tests.toy import ADA, ROLES, dune, role, toy_mapper
 from tests.unit.activity_helpers import (
     B1,
     B2,
+    BOOK,
     PROVENANCE,
     X,
     book,
@@ -203,7 +204,9 @@ async def test_the_record_of_a_move_with_a_comment_is_divided(store, ada):
 
 
 @pytest.mark.spec("rp-messages", KEPT, "a comment command in a transaction that replaces a book")
-async def test_the_record_of_a_reply_that_joins_a_replacement_is_divided(store, ada):
+@pytest.mark.spec("rp-messages", KEPT, "a comment command whose transaction stores no comment")
+@pytest.mark.parametrize("stores", [True, False], ids=["with-its-comment", "with-no-comment"])
+async def test_the_record_of_a_reply_that_joins_a_replacement_is_divided(store, ada, stores):
     first = await ada.comment(B1, "x")
     command = toy_mapper().served(PostReply(id=X, used_resource=B1, replies_to=first))
     held = await version(ada.session, B1)
@@ -212,15 +215,24 @@ async def test_the_record_of_a_reply_that_joins_a_replacement_is_divided(store, 
         ada.session.transaction(served=command) as transaction,
     ):
         await transaction.replace_graph(B1, book(B1), held)
-        reply = await ada.comment(B1, "y", reply_to=first, transaction=transaction)
+        if stores:
+            reply = await ada.comment(B1, "y", reply_to=first, transaction=transaction)
     [written] = commits
     kept, apart, activity = written.kept, written.apart, URIRef(X)
 
     assert the_activity(kept) == activity, "the provenance graph is the home graph"
     assert entities(kept, v.HAS_GENERATION) == entities(kept, v.HAS_INVALIDATION) == {B1}
-    assert_no_comment(kept, apart, reply)
-    assert (activity, RDF.type, v.POST_REPLY) in apart - kept, "the type is kept apart"
-    assert (activity, v.REPLIES_TO, URIRef(first)) in apart - kept, "and what it replies to"
+    if stores:
+        assert_no_comment(kept, apart, reply)
+    assert set(kept.objects(activity, RDF.type)) == {v.ACTIVITY}, "no type of the command stays"
+    said = {(p, o) for p, o in apart.predicate_objects(activity) if p != v.HAS_GENERATION}
+    assert said == {
+        (RDF.type, v.POST_REPLY),
+        (RDF.type, v.POST_COMMENT),
+        (v.REPLIES_TO, URIRef(first)),
+        (v.USED, URIRef(B1)),
+    }, "the types,what it replies to and the book it was about are kept apart"
+    assert not {v.REPLIES_TO, v.USED} & set(kept.predicates(activity)), "and are not stated twice"
 
 
 @pytest.mark.spec("rp-messages", KEPT, "a record with no comment")
@@ -233,6 +245,32 @@ async def test_the_record_of_a_replacement_is_kept_in_the_provenance_graph(store
     assert (the_activity(written.kept), v.PENDING_SINCE, None) in written.kept, "the whole record"
     assert not written.apart, "the comment activity graph holds nothing"
     assert f"GRAPH <{COMMENTS}>" not in written.record[0], "an empty half has no block"
+
+
+@pytest.mark.spec(
+    "rp-messages",
+    "A record reads the same wherever its statements are kept",
+    "the same activities for a consumer",
+    part=True,
+)
+@pytest.mark.parametrize("becomes", [v.ANNOTATION, BOOK], ids=["annotation", "book"])
+async def test_a_replacement_that_changes_the_class_reads_back_whole(store, becomes):  # INV-3
+    """One entity has a part of each class in one record; each part still names it."""
+    was = BOOK if becomes == v.ANNOTATION else v.ANNOTATION
+    root = URIRef(B1)
+    async with opened(store) as session:
+        held = await session.add_graph(B1, [(root, RDF.type, was)])
+        async with session.transaction(served=toy_mapper().served(Replace(id=X))) as transaction:
+            await transaction.replace_graph(B1, [(root, RDF.type, becomes)], held)
+        found, _ = await session.outbox.history(B1, limit=10, offset=0)
+
+    graph = found[X]
+    parts = {
+        o for link in (v.HAS_GENERATION, v.HAS_INVALIDATION) for o in graph.objects(None, link)
+    }
+    assert len(parts) == 2, "the new version and the old one"
+    unnamed = {part for part in parts if (part, v.ENTITY, root) not in graph}
+    assert not unnamed, "each part names its entity"
 
 
 @pytest.mark.spec("rp-messages", KEPT, "a refused commit")

@@ -349,6 +349,87 @@ async def test_a_move_is_found_without_its_comment(world: World) -> None:
     assert json.loads(body)["results"]["bindings"] == [], "the move names no comment"
 
 
+@pytest.mark.spec("rp-sparql-surface", NO_ACTIVITY, "a reply")
+async def test_a_reply_that_joins_a_replacement_is_found_by_neither_type_nor_book(
+    world: World,
+) -> None:
+    done = await discussed(world)
+
+    async def found(pattern: str) -> set[str]:
+        text = f"SELECT ?a WHERE {{ ?a {pattern} }}"
+        body, _ = await world.sparql.answer(world.access, everything(world), text, None)
+        return {row["a"]["value"] for row in json.loads(body)["results"]["bindings"]}
+
+    assert await found(f"a <{v.POST_REPLY}>") == set(), "no activity is typed a reply"
+    assert await found(f"<{v.USED}> <{world.scene.book_iri}>") == {done.move}, (
+        "of the activities about the book, the move alone"
+    )
+
+
+async def nodes_of(world: World) -> dict[str, set[str]]:
+    """Per stored graph of the tenant, every subject and object its statements have."""
+    quads = Dataset()
+    database = world.toy.kit.tenancy.database_of(world.scene.tenant_iri)
+    quads.parse(data=await world.store.export_quads(database), format="nquads")
+    found: dict[str, set[str]] = {}
+    for s, _, o, graph in quads.quads():
+        found.setdefault(str(graph), set()).update((str(s), str(o)))
+    return found
+
+
+PARTS = f"(<{v.HAS_GENERATION}>|<{v.HAS_INVALIDATION}>)"
+
+
+@pytest.mark.spec("rp-sparql-surface", NO_ACTIVITY, "a posted comment")
+@pytest.mark.parametrize("who", CALLERS)
+@pytest.mark.parametrize(
+    ("pattern", "finds"),
+    [
+        pytest.param(f"?a a <{v.TRANSITION}> ; {PARTS} ?x . ?x <{v.ENTITY}> ?y", True, id="move"),
+        pytest.param(f"?x <{v.ASSOCIATED_WITH}> ?y . ?x a ?z", True, id="user"),
+        pytest.param(
+            f"?y ^<{v.USED}>/{PARTS} ?x . ?x <{v.ENTITY}>|<{v.ENTITY_VERSION}> ?z",
+            True,
+            id="path-from-a-book",
+        ),
+        pytest.param(f"GRAPH ?x {{ ?y <{v.ENTITY}> ?z }}", True, id="graph-variable"),
+        pytest.param(
+            f"?x a <{v.ACTIVITY}> OPTIONAL {{ GRAPH ?y {{ ?x <{v.REPLIES_TO}> ?z }} }}",
+            True,
+            id="optional-in-any-graph",
+        ),
+        pytest.param(f"?x <{v.ENTITY_CLASS}> <{v.ANNOTATION}>", False, id="class-of-a-part"),
+        pytest.param(f"?x a <{v.POST_COMMENT}>", False, id="class-of-an-activity"),
+    ],
+)
+async def test_no_pattern_reaches_what_only_the_comment_activity_graph_holds(
+    world: World, pattern: str, finds: bool, who: str
+) -> None:
+    done = await discussed(world)
+    nodes = await nodes_of(world)
+    apart = nodes.pop(str(comment_activities(world.provenance)))
+    offered = nodes[world.provenance].union(*(nodes[g] for g in world.graphs(*world.books)))
+    text = f"SELECT * WHERE {{ {pattern} }}"
+    body, _ = await world.sparql.answer(world.access, visibility_of(world, who), text, None)
+    rows = json.loads(body)["results"]["bindings"]
+    found = {term["value"] for row in rows for term in row.values()}
+    if who == "nothing-hidden":
+        assert bool(rows) is finds, "the pattern is one that the offered graphs can match"
+    assert not found & (done.comments | apart - offered), "nothing that is kept apart"
+
+
+@pytest.mark.spec("rp-sparql-surface", NO_ACTIVITY, "a posted comment")
+async def test_a_count_of_activities_counts_no_activity_on_a_comment(world: World) -> None:
+    async def counted() -> int:
+        text = f"SELECT (COUNT(DISTINCT ?a) AS ?n) WHERE {{ ?a a <{v.ACTIVITY}> }}"
+        body, _ = await world.sparql.answer(world.access, everything(world), text, None)
+        return int(json.loads(body)["results"]["bindings"][0]["n"]["value"])
+
+    before = await counted()
+    await discussed(world)
+    assert await counted() == before + 2, "the replacement of the book and its move alone"
+
+
 @pytest.mark.spec("rp-sparql-surface", NO_ACTIVITY, "the graph named in a query")
 async def test_the_dataset_never_holds_the_comment_activity_graph(world: World) -> None:
     kit, tenant = world.toy.kit, world.scene.tenant_iri
