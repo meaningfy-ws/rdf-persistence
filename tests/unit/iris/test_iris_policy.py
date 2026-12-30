@@ -139,7 +139,21 @@ def test_a_provenance_template_of_its_own_is_accepted():
     )
 
 
-@pytest.mark.spec("rp-iri-policy", "The comment activity graph is named from the provenance graph")
+@pytest.mark.spec(
+    "rp-iri-policy",
+    "The comment activity graph is named from the provenance graph",
+    "a name that meets another graph",
+)
+@pytest.mark.spec(
+    "rp-iri-policy",
+    "The comment activity graph is named from the provenance graph",
+    "a provenance template ending in the suffix",
+)
+@pytest.mark.spec(
+    "rp-iri-policy",
+    "The comment activity graph is named from the provenance graph",
+    "what the name is checked against",
+)
 @pytest.mark.parametrize(
     ("policy", "named"),
     [

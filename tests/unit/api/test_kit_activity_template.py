@@ -19,6 +19,36 @@ def test_a_kit_whose_schema_root_is_minted_inside_the_activity_template_does_not
         ToyService(iri_policy=IriPolicy(activity_template="{tenant}/books/{id}"))
 
 
+@pytest.mark.spec(
+    "rp-iri-policy",
+    "The comment activity graph is named from the provenance graph",
+    "a name that meets another graph",
+)
+@pytest.mark.spec(
+    "rp-iri-policy",
+    "The comment activity graph is named from the provenance graph",
+    "a provenance template ending in the suffix",
+)
+@pytest.mark.parametrize(
+    ("policy", "named"),
+    [
+        pytest.param(
+            IriPolicy(meta_template="{tenant}/provenance/comments"),
+            "comment activity graph has the same IRI as the meta",
+            id="another-graph",
+        ),
+        pytest.param(
+            IriPolicy(provenance_template="{tenant}/comments"),
+            "provenance_template",
+            id="provenance-ends-with-the-suffix",
+        ),
+    ],
+)
+def test_a_kit_whose_policy_meets_the_comment_activity_graph_does_not_start(policy, named):
+    with pytest.raises(InvalidIri, match=named):
+        ToyService(iri_policy=policy)
+
+
 def test_a_kit_whose_activity_segment_no_root_uses_starts():
     kit = ToyService(iri_policy=IriPolicy(activity_template="{tenant}/activity/{id}")).kit
     assert kit.iris.is_activity(
