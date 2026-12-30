@@ -258,8 +258,9 @@ _What does the runner do to my test, and what do I do about a test that breaks o
   and the next test runs. (The `thread` method killed the worker, and under `--dist loadgroup`
   xdist never rescheduled its queued tests.) A test that legitimately takes longer carries
   `@pytest.mark.timeout(<seconds>)`. The mark is explicit and measured: a test marked `slow`
-  anywhere may carry one of at most 600 s, and a test above 600 s is not allowed. The test of the
-  `pyld` race is the one named exception. Use a smaller `--timeout=<seconds>` to hunt a hang.
+  anywhere may carry one of at most 600 s, and a test above 600 s is not allowed. Two named
+  exceptions carry a mark without being `slow`: the test of the `pyld` race, and the one in
+  `test_memory.py` that traces every allocation. Use a smaller `--timeout=<seconds>` to hunt a hang.
 * *Random order.* `pytest-randomly` shuffles the order of tests and reseeds the random generators
   before every test, so a test that depends on another's leftovers fails soon. The seed is
   printed in the header of a run's output (`Using --randomly-seed=<n>`); replay a failing order

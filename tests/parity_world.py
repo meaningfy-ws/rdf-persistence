@@ -288,9 +288,20 @@ def _leaks(parity: Parity, way: str) -> tuple[str, str, str]:
 def _no_leak(leak: tuple[str, str, str]) -> None:
     value, hidden, shown = leak
     assert value in shown, f"the premise: a reader is answered the value: {shown}"
+    assert value not in hidden, f"a caller without the right is answered the value: {hidden}"
     assert "errors" not in json.loads(hidden), hidden
     both = f"without the right: {hidden}; with it: {shown}"
-    assert json.loads(hidden) == json.loads(shown.replace(json.dumps(value), "null")), both
+    expected = json.loads(shown.replace(json.dumps(value), "null"))
+    assert _unordered(json.loads(hidden)) == _unordered(expected), both
+
+
+def _unordered(value: Any) -> Any:
+    """``value`` with each list sorted, since the store gives none an order; unlike ``bare``, nulls stay."""
+    if isinstance(value, list):
+        return sorted(map(_unordered, value), key=lambda item: json.dumps(item, sort_keys=True))
+    if isinstance(value, dict):
+        return {key: _unordered(item) for key, item in value.items()}
+    return value
 
 
 @when(

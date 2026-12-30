@@ -33,6 +33,9 @@ test to pytest; every other run keeps the one in `pytest.ini`.
 - **DEC-1:** the nightly unit and feature shards stop after 60 minutes, since the speed of the
   runners differs by up to 50 %. The generator job keeps its 45.
 - **DEC-2:** a feature test stops after 300 s in the nightly, and after 120 s everywhere else.
+- **DEC-3:** the unit test that traces every allocation stops after 300 s. The nightly 52798350524
+  stopped it at 120 s. The tooling test names it as an exception, since the mark `slow` would take it
+  out of the nightly.
 
 ## Rabbit-holes
 
@@ -41,8 +44,8 @@ test to pytest; every other run keeps the one in `pytest.ini`.
 ## No-gos
 
 - No test is skipped, retried or given a weaker assertion.
-- The 120 s of `pytest.ini`, the rules for a test's own timeout mark and the 30 minutes of every other
-  CI job do not change.
+- The 120 s of `pytest.ini` and the 30 minutes of every other CI job do not change. The rules for a
+  test's own timeout mark gain one named exception (DEC-3) and nothing else.
 
 ---
 
@@ -50,6 +53,7 @@ test to pytest; every other run keeps the one in `pytest.ini`.
 
 - The nightly unit and feature shards stop after 60 minutes instead of 30.
 - A feature test in the nightly stops after 300 s instead of 120 s.
+- One named unit test stops after 300 s instead of 120 s.
 
 ## Capabilities
 
@@ -63,5 +67,5 @@ test to pytest; every other run keeps the one in `pytest.ini`.
 
 ## Impact
 
-`.github/workflows/nightly.yaml`, `Makefile` (`test-feature-ci`), `tests/unit/tooling/test_ci_workflows.py`
-and the page on testing. No change to the package.
+`.github/workflows/nightly.yaml`, `Makefile` (`test-feature-ci`), `tests/unit/tooling/test_ci_workflows.py`,
+`tests/unit/tooling/test_timeouts.py`, `tests/unit/testkit/test_memory.py` and the page on testing. No change to the package.
