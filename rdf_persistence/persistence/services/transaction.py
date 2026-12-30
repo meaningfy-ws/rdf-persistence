@@ -286,6 +286,9 @@ class Transaction:
             Conflict: A guard failed; nothing changed, and ``iris`` names the roots found conflicting.
                 Or a change adds a dependent record of a root the same commit removes; nothing is
                 sent, and ``iris`` names both (#226).
+            CommitUnconfirmed: (a ``StoreUnavailable``) The request was sent and the store did not
+                confirm it, so the change may be stored; read before sending it again. Any other
+                ``StoreUnavailable`` raised once the request is sent leaves the same doubt.
         """
         if not self._ledger.roots:
             return

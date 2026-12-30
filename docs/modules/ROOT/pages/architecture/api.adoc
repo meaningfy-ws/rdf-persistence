@@ -1,7 +1,7 @@
 = A lightweight API over a triple store
 :description: How the toolkit serves CRUD and access control over a triple store from the schema alone: one generic router, the contract a client meets, one request traced through the code, and why it is built this way.
 :page-quadrant: explanation
-:page-checked: 2026-12-29
+:page-checked: 2026-12-30
 
 An application on this toolkit controls three things: its *model* (LinkML), how the model is
 *served* (an HTTP API), and *who may do what* (access control). Everything else is generic: one
@@ -286,12 +286,13 @@ owned-part slots cannot be filtered on. A string-ranged slot also takes a contai
 `?<slot>~=<text>` (`Session.find` takes `Contains(text=...)`): it matches the aggregates whose value
 holds the text, ignoring case. Filters on different parameters combine with AND, paging and the total are unchanged, and an
 aggregate is listed once however many of its values match. A slot that is not a string, or an empty
-text, answers 400 `bad-query`. The text reaches SPARQL only as an escaped literal. One SPARQL `CONSTRUCT` per page counts the matches
-and selects the page. The query states, for each subject, the graph it found it in (`rp:listedIn`), and
-the toolkit gives each aggregate the subjects of its own graph; no IRI is read to find a subject's
+text, answers 400 `bad-query`. The text reaches SPARQL only as an escaped literal. For a full-body page one SPARQL `SELECT` counts the matches
+and reads the roots of the page, and a second reads the graphs of those roots (<<anatomy-listing>>).
+The second finds the graph of each root in the tenant's registry; no IRI is read to find a subject's
 root, so parts beside their root are listed with it. A `read` prohibition on an aggregate hides it
 from that caller's listing and
-total. The tenant listing takes only `limit` and `offset`, and is paged in one query too. An
+total. The tenant listing takes only `limit` and `offset`: one query reads the access record of every
+tenant, and the toolkit keeps the tenants the caller may read and cuts the page in memory. An
 aggregate listing answers JSON, JSON-LD, or NDJSON (`Accept: application/x-ndjson`, <<catalogue>>);
 any other type answers 406. The tenant listing answers JSON, and 406 when `Accept` admits neither
 JSON nor JSON-LD (NDJSON, or an RDF type alone); a collection's members answer JSON or JSON-LD.
