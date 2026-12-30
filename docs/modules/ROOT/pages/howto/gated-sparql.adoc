@@ -1,7 +1,7 @@
 = Let an administrator query your data in SPARQL
 :description: Switch on the gated SPARQL endpoint of a tenant: who is admitted, which graphs a query reaches, the subset of SPARQL it runs and the message of each refusal, the limits, and what to keep off in the store.
 :page-quadrant: how-to
-:page-checked: 2026-12-22
+:page-checked: 2026-12-30
 
 _How do I let an administrator query my data in SPARQL?_
 
@@ -13,7 +13,8 @@ aggregate (one stored document, such as a book with its parts). It is off until 
 
 The endpoint shows nothing the HTTP API hides. A query runs only over the graphs the caller may
 read, and only a checked subset of SPARQL is run, so a query cannot reach a hidden aggregate or a
-value that the HTTP API never shows. The rest of this page says how.
+value that the HTTP API never shows. The rest of this page says how. Comments, and the activities on
+them, are not offered at all.
 
 *Before you start:* a composition root that calls `install_service`, as in
 xref:howto/serve.adoc[Serve the application], with a policy file
@@ -120,6 +121,16 @@ may not read. With one aggregate hidden, a query on it finds no row. This is wha
 PREFIX prov: <http://www.w3.org/ns/prov#>
 SELECT ?activity ?user WHERE { GRAPH ?g { ?activity prov:wasAssociatedWith ?user } }
 ----
+
+Comment activities are kept in a graph of their own, which gated SPARQL does not offer. A query finds
+who created or moved a book, and nothing on who commented, when or on what; of a move stored with a
+comment it finds the move, without the comment. A comment's activities are read from the event stream.
+
+If you build an application, note what decides where a statement is kept: the toolkit's own comment
+classes, commands and fields, and the comments of the record itself. A slot of your own command that
+is not a comment command stays with the record in the provenance graph, also when that slot names a
+comment or reuses a field the toolkit has for a comment (its audience, its references, its text). So
+if you add such a slot, make its command extend a comment command.
 
 The statements the toolkit makes about each aggregate's own graph IRI (`dcterms:created`,
 `dcterms:modified`, `dcterms:creator`, `dcterms:contributor`) are in the dataset too. They say who
