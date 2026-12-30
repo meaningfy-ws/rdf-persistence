@@ -298,6 +298,11 @@
           "description": "The group graph pattern, as text, of the triples a migration step removes.",
           "type": "string"
         },
+        "insert_into_sibling": {
+          "description": "A suffix such as `/comments`: the step inserts into the graph whose IRI is the matched graph's IRI followed by it, and matches only graphs that the registry does not list and whose IRI does not end in it. Without it the step inserts into the graph it matched.",
+          "pattern": "^/[a-z][a-z0-9-]*$",
+          "type": "string"
+        },
         "insert_pattern": {
           "description": "The group graph pattern, as text, of the triples a migration step adds.",
           "type": "string"

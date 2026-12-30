@@ -5491,7 +5491,7 @@ tests/unit/core/test_telemetry.py::test_traced_with_root_starts_a_new_trace_and_
 tests/unit/core/test_tenant_store_name.py::test_store_not_wired_is_a_value_error_of_the_toolkit,requirement,rp-tenancy,A tenant's database may live on another wired store,,medium,marker
 tests/unit/core/test_tenant_store_name.py::test_tc01_a_valid_store_name_is_accepted,requirement,rp-tenancy,A tenant's database may live on another wired store,,high,marker
 tests/unit/core/test_tenant_store_name.py::test_tc02_an_invalid_store_name_is_refused,requirement,rp-tenancy,A tenant's database may live on another wired store,,high,marker
-tests/unit/core/test_tenant_store_name.py::test_tc04_the_lock_is_at_the_toolkits_version_3_and_its_chain_holds_both_migrations,capability,rp-schema-migrations,,,medium,marker
+tests/unit/core/test_tenant_store_name.py::test_tc04_the_lock_is_at_the_toolkits_version_and_its_chain_holds_every_migration,capability,rp-schema-migrations,,,medium,marker
 tests/unit/discussion/test_collaboration_discussion.py::test_a_cascade_removes_the_comments_on_its_members,requirement,rp-discussion,Comments are found through what they reference,,high,marker
 tests/unit/discussion/test_collaboration_discussion.py::test_a_comment_command_for_a_reply_is_refused,capability,rp-messages,,,medium,marker
 tests/unit/discussion/test_collaboration_discussion.py::test_a_comment_is_in_the_thread_if_and_only_if_its_audience_meets_the_roles_held,scenario,rp-access,A caller learns the roles it holds on an aggregate,roles held decide the audience,high,marker
@@ -6183,9 +6183,11 @@ tests/unit/migrations/test_migration_files.py::test_a_prefixed_name_is_refused_b
 tests/unit/migrations/test_migration_files.py::test_a_request_with_the_wrong_number_of_operations_is_refused,requirement,rp-schema-migrations,"Migrations run once, in order, and leave a tenant usable",,high,marker
 tests/unit/migrations/test_migration_files.py::test_a_reserved_variable_is_refused,requirement,rp-schema-migrations,"Migrations run once, in order, and leave a tenant usable",,high,marker
 tests/unit/migrations/test_migration_files.py::test_a_schema_id_that_is_no_iri_is_refused,requirement,rp-schema-migrations,"Migrations run once, in order, and leave a tenant usable",,high,marker
+tests/unit/migrations/test_migration_files.py::test_a_sibling_that_breaks_the_pattern_never_reaches_a_request,scenario,rp-schema-migrations,A step may insert into a sibling graph,a refused field,high,marker
 tests/unit/migrations/test_migration_files.py::test_a_step_leaves_loaded_graphs_alone,scenario,rp-schema-migrations,"Migrations run once, in order, and leave a tenant usable",what a migration leaves alone,high,marker
 tests/unit/migrations/test_migration_files.py::test_a_step_leaves_registry_graphs_alone,scenario,rp-schema-migrations,"Migrations run once, in order, and leave a tenant usable",what a migration leaves alone,high,marker
 tests/unit/migrations/test_migration_files.py::test_a_step_leaves_the_stamps_graph_alone,requirement,rp-schema-migrations,"Migrations run once, in order, and leave a tenant usable",,high,marker
+tests/unit/migrations/test_migration_files.py::test_a_step_may_name_the_sibling_it_inserts_into,requirement,rp-schema-migrations,A step may insert into a sibling graph,,high,marker
 tests/unit/migrations/test_migration_files.py::test_a_step_may_use_the_graph_variable_in_where_and_insert,requirement,rp-schema-migrations,"Migrations run once, in order, and leave a tenant usable",,high,marker
 tests/unit/migrations/test_migration_files.py::test_a_step_with_neither_delete_nor_insert_is_refused,requirement,rp-schema-migrations,"Migrations run once, in order, and leave a tenant usable",,high,marker
 tests/unit/migrations/test_migration_files.py::test_a_step_without_a_where_pattern_is_refused,requirement,rp-schema-migrations,"Migrations run once, in order, and leave a tenant usable",,high,marker
@@ -6257,6 +6259,12 @@ tests/unit/migrations/test_migration_files_adversarial.py::test_the_richer_const
 tests/unit/migrations/test_migration_files_adversarial.py::test_the_stamp_of_another_schema_or_another_graph_does_not_arm_the_request,requirement,rp-schema-migrations,"Migrations run once, in order, and leave a tenant usable",,high,marker
 tests/unit/migrations/test_migration_files_adversarial.py::test_the_walk_finds_a_graph_service_or_reserved_variable_in_any_nested_pattern,requirement,rp-schema-migrations,"Migrations run once, in order, and leave a tenant usable",,high,marker
 tests/unit/migrations/test_migration_files_adversarial.py::test_two_requests_in_a_row_move_the_data_once,requirement,rp-schema-migrations,"Migrations run once, in order, and leave a tenant usable",,high,marker
+tests/unit/migrations/test_step_sibling.py::test_a_dump_is_migrated_with_a_sibling_in_memory,scenario,rp-schema-migrations,A step may insert into a sibling graph,a statement moved to the sibling,high,marker
+tests/unit/migrations/test_step_sibling.py::test_a_matched_statement_moves_to_the_sibling,scenario,rp-schema-migrations,A step may insert into a sibling graph,a statement moved to the sibling,high,marker
+tests/unit/migrations/test_step_sibling.py::test_a_sibling_without_an_insert_pattern_is_refused,scenario,rp-schema-migrations,A step may insert into a sibling graph,a refused field,high,marker
+tests/unit/migrations/test_step_sibling.py::test_a_step_never_matches_in_the_sibling_it_writes_to,scenario,rp-schema-migrations,A step may insert into a sibling graph,the sibling is never matched,high,marker
+tests/unit/migrations/test_step_sibling.py::test_a_step_with_a_sibling_matches_nothing_in,scenario,rp-schema-migrations,A step may insert into a sibling graph,a book's graph is left alone,high,marker
+tests/unit/migrations/test_step_sibling.py::test_a_step_without_the_field_makes_the_request_it_made,scenario,rp-schema-migrations,A step may insert into a sibling graph,a step without the field,high,marker
 tests/unit/migrations/test_term_models.py::test_a_term_model_refuses_a_raw_string,scenario,rp-generation,A generated field can hold a toolkit type,a raw string in a SPARQL term field,high,marker
 tests/unit/migrations/test_term_models.py::test_an_iri_that_could_change_the_querys_meaning_is_refused_before_a_model_exists,requirement,rp-aggregate-store,SPARQL is never built by concatenating input,,high,marker
 tests/unit/migrations/test_term_models.py::test_key_branch_terms_add_the_index_to_the_key_held_terms,requirement,rp-aggregate-store,SPARQL is never built by concatenating input,,high,marker
@@ -8094,7 +8102,7 @@ tests/unit/tenancy/test_migrate_dataset.py::test_a_chain_of_two_pending_migratio
 tests/unit/tenancy/test_migrate_dataset.py::test_a_collection_of_collections_is_restated_like_any_other,scenario,rp-reference-collections,Collections state their members with dct:hasPart,stored collections are migrated,high,marker
 tests/unit/tenancy/test_migrate_dataset.py::test_a_collection_with_a_rule_and_no_member_gets_no_has_part_and_keeps_its_rule,scenario,rp-reference-collections,Collections state their members with dct:hasPart,stored collections are migrated,high,marker
 tests/unit/tenancy/test_migrate_dataset.py::test_a_defect_in_our_own_request_text_escapes_and_is_not_blamed_on_the_dump,capability,rp-schema-migrations,,,medium,marker
-tests/unit/tenancy/test_migrate_dataset.py::test_a_dump_already_at_version_three_is_left_as_it_is_even_with_a_had_member,scenario,rp-reference-collections,Collections state their members with dct:hasPart,stored collections are migrated,high,marker
+tests/unit/tenancy/test_migrate_dataset.py::test_a_dump_already_at_the_last_version_is_left_as_it_is_even_with_a_had_member,scenario,rp-reference-collections,Collections state their members with dct:hasPart,stored collections are migrated,high,marker
 tests/unit/tenancy/test_migrate_dataset.py::test_a_dump_at_the_running_versions_is_left_as_it_is,requirement,rp-schema-migrations,A dump carries the version of its data and a restore migrates it,,high,marker
 tests/unit/tenancy/test_migrate_dataset.py::test_a_graph_that_is_not_a_collection_keeps_its_had_member,scenario,rp-reference-collections,Collections state their members with dct:hasPart,stored collections are migrated,high,marker
 tests/unit/tenancy/test_migrate_dataset.py::test_a_long_value_from_the_dump_is_cut_in_the_reason,capability,rp-schema-migrations,,,medium,marker

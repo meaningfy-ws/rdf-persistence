@@ -55,7 +55,7 @@
     },
     {
       "path": "rdf_persistence/model/rp_workflow.yaml",
-      "sha256": "9e770980c73ce1120dc79390d6cda96a8ea5c243a52e9b7823ba4fd79e41c758"
+      "sha256": "f8a2605adabb4cc5ed8f1e6e60e929330855e60798b3729e1910906a79f2fc9a"
     },
     {
       "path": "rdf_persistence/persistence/services/list_parameters.py",
@@ -893,7 +893,7 @@
     },
     {
       "path": "docs/modules/ROOT/partials/model/rp_workflow.adoc",
-      "sha256": "967fe925de94b4ad79f6e42a6fa1dad1c13d5183e65a54e50abe217a2de23c0a"
+      "sha256": "4baec401b864d026975a56f2865779b48649836506d2ae2070406da69ad7f392"
     },
     {
       "path": "docs/modules/ROOT/partials/model/rp_workflow.mmd",
@@ -965,7 +965,7 @@
     },
     {
       "path": "rdf_persistence/core/domain/generated/shapes.ttl",
-      "sha256": "4b88517573f393b37857e6a1fba4436345d9e1517f4fdb7659c9ddbda55c5dee"
+      "sha256": "f093e8c1bbaf6a2cd9ef49b9538fa7accf44b21a3db2f45012286375b6850b37"
     },
     {
       "path": "rdf_persistence/model/migrations/schema.lock.json",

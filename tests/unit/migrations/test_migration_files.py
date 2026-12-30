@@ -7,6 +7,7 @@ to a store, moves the data once and only once.
 from pathlib import Path
 
 import pytest
+from pydantic import ValidationError
 from rdflib import RDF, Dataset, Literal, URIRef
 from rdflib.plugins.sparql.parser import parseUpdate
 
@@ -23,6 +24,7 @@ from tests.unit.migrations.migration_steps import (
     SHELF,
     STAMPS,
     migration,
+    put,
     rename,
     step,
     write,
@@ -79,7 +81,30 @@ def test_a_where_pattern_may_read_the_toolkits_own_predicates(tmp_path):  # PD-2
     assert steps == [reading], "reading is harmless"
 
 
+@pytest.mark.spec("rp-schema-migrations", "A step may insert into a sibling graph")
+def test_a_step_may_name_the_sibling_it_inserts_into(tmp_path):  # D-6
+    moving = step(**{**rename().model_dump(), "insert_into_sibling": "/comments"})
+    steps = load_migration(write(tmp_path, migration(moving))).steps
+    assert steps == [moving], "the suffix is the model's field"
+
+
 # -- TC-11, one test per refusal -----------------------------------------------------------------
+
+
+@pytest.mark.spec(
+    "rp-schema-migrations", "A step may insert into a sibling graph", "a refused field"
+)
+# Classes: no leading slash, a capital, two segments, text that leaves the string literal, a final line break
+@pytest.mark.parametrize(
+    "suffix", ["comments", "/Comments", "/a/b", '/a")) } } ; CLEAR ALL #', "/comments\n"]
+)
+def test_a_sibling_that_breaks_the_pattern_never_reaches_a_request(tmp_path, suffix):  # D-6
+    with pytest.raises(ValidationError, match="Invalid insert_into_sibling format"):
+        step(insert_into_sibling=suffix)
+    moving = {**rename().model_dump(exclude_none=True), "insert_into_sibling": suffix}
+    path = put(tmp_path, "1", "2", steps=[moving])
+    with pytest.raises(InvalidMigration, match=r"steps\.0\.insert_into_sibling: .*Invalid"):
+        load_migration(path)
 
 
 @pytest.mark.spec(

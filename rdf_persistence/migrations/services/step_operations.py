@@ -31,11 +31,18 @@ _OWN_PREDICATES = (v.VERSION, v.REGISTRY_KIND, v.DATA_SCHEMA_VERSION)
 # The one place a user's text meets the template: a pattern that checked_group has accepted.
 _STEP = (
     "$delete $insert WHERE { GRAPH $stamps { $schema_id $p_stamp $from_version } "
-    "GRAPH ?rp_graph { $where } FILTER (?rp_graph != $stamps) "
-    "MINUS { GRAPH ?rp_registry { ?rp_graph $p_kind $loaded } } "  # not FILTER NOT EXISTS: rdflib walks every graph per row (PD-26)
+    "GRAPH ?rp_graph { $where } FILTER (?rp_graph != $stamps) ${sibling}"
+    "MINUS { GRAPH ?rp_registry { ?rp_graph $p_kind $left_out } } "  # not FILTER NOT EXISTS: rdflib walks every graph per row (PD-26)
     "FILTER NOT EXISTS { GRAPH ?rp_graph { ?rp_entry $p_kind ?rp_kind } } }"  # a registry graph (PD-21)
 )
-_CLAUSE = "$verb { GRAPH ?rp_graph { $pattern } }"
+# The graph a step inserts into when it names a sibling; it never matches in one (comment-activity-graph D-6).
+_SIBLING = (
+    "BIND (IRI(CONCAT(STR(?rp_graph), $suffix)) AS ?rp_sibling) "
+    "FILTER (!STRENDS(STR(?rp_graph), $suffix)) "
+)
+_CLAUSE = "$verb { GRAPH $graph { $pattern } }"
+_MATCHED, _BESIDE = SparqlTerm("?rp_graph"), SparqlTerm("?rp_sibling")
+_ANY_KIND = SparqlTerm("?rp_listed")
 # Every token: a step may have changed any graph, and the request cannot tell which (PD-8).
 _ROTATION = (
     "DELETE { GRAPH ?rp_graph { ?rp_graph $p_version ?rp_old } } "
@@ -67,21 +74,23 @@ def operations(migration: Migration, stamps: URIRef, *, grants: bool = False) ->
 
 def _step_operation(step: MigrationStep, guard: StampGuardTerms) -> SparqlTerm:
     where, delete, insert = _checked_patterns(step)
+    suffix = step.insert_into_sibling
     return fragment_terms(
         _STEP,
         guard,
-        delete=_clause("DELETE", delete),
-        insert=_clause("INSERT", insert),
+        delete=_clause("DELETE", delete, _MATCHED),
+        insert=_clause("INSERT", insert, _BESIDE if suffix else _MATCHED),
         where=where,
+        sibling=fragment(_SIBLING, suffix=term(Literal(suffix))) if suffix else SparqlTerm(""),
         p_kind=term(v.REGISTRY_KIND),
-        loaded=term(v.REGISTRY_KIND_IRIS[RegistryKind.LOADED_GRAPH]),
+        left_out=_ANY_KIND if suffix else term(v.REGISTRY_KIND_IRIS[RegistryKind.LOADED_GRAPH]),
     )
 
 
-def _clause(verb: str, pattern: SparqlTerm) -> SparqlTerm:
+def _clause(verb: str, pattern: SparqlTerm, graph: SparqlTerm) -> SparqlTerm:
     if not pattern:
         return SparqlTerm("")
-    return fragment(_CLAUSE, verb=SparqlTerm(verb), pattern=pattern)
+    return fragment(_CLAUSE, verb=SparqlTerm(verb), graph=graph, pattern=pattern)
 
 
 def _checked_patterns(step: MigrationStep) -> tuple[SparqlTerm, SparqlTerm, SparqlTerm]:
@@ -106,14 +115,20 @@ def _checked(name: str, text: str | None, *, template: bool) -> SparqlTerm:
         raise SparqlError(f"{name} {str(error)[:SHOWN]}") from error
 
 
+def _is_blank(text: str | None) -> bool:
+    return not (text and text.strip())
+
+
 def step_problem(step: MigrationStep) -> str | None:
     """What is wrong with one step, or None."""
     if step.unresolved:
         return f"is a draft, unresolved: {shown(step.unresolved)}"
-    if not (step.where_pattern and step.where_pattern.strip()):
+    if _is_blank(step.where_pattern):
         return "has no where_pattern"
-    if not any((text or "").strip() for text in (step.delete_pattern, step.insert_pattern)):
+    if _is_blank(step.delete_pattern) and _is_blank(step.insert_pattern):
         return "has neither delete_pattern nor insert_pattern"
+    if step.insert_into_sibling and _is_blank(step.insert_pattern):
+        return "has insert_into_sibling and no insert_pattern"
     try:
         _checked_patterns(step)
     except SparqlError as error:

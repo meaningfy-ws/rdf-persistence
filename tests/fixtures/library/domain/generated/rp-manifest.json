@@ -79,7 +79,7 @@
     },
     {
       "path": "rdf_persistence/model/rp_workflow.yaml",
-      "sha256": "9e770980c73ce1120dc79390d6cda96a8ea5c243a52e9b7823ba4fd79e41c758"
+      "sha256": "f8a2605adabb4cc5ed8f1e6e60e929330855e60798b3729e1910906a79f2fc9a"
     },
     {
       "path": "rdf_persistence/model/technical/access/rp_access_callers.yaml",
@@ -103,7 +103,7 @@
     },
     {
       "path": "rdf_persistence/model/technical/migrations/rp_migrations_services.yaml",
-      "sha256": "309a16b26c5d1f351a8b0980a5536a415551915d6ef37f6a7ae26f420f7466c5"
+      "sha256": "70b58dc1b545c2f4aad5a169a3ae590eeb72405198fda9a9e53952aff127590a"
     },
     {
       "path": "rdf_persistence/model/technical/persistence/rp_persistence_services.yaml",
@@ -1141,7 +1141,7 @@
     },
     {
       "path": "domain/generated/openapi-components.json",
-      "sha256": "50eac9956e55160e6c14f7bcd1a11522772074d5c619f86be6c0fb58c5fa0da0"
+      "sha256": "bfbd0bb97211680363b3afe62e674361442a46f8eae8af5fc5d98276b552a5e7"
     },
     {
       "path": "domain/generated/scans.py",
@@ -1149,7 +1149,7 @@
     },
     {
       "path": "domain/generated/shapes.ttl",
-      "sha256": "7a0eafdef0b5043470bd434287c9d0d1f9845e7084be28c9e909c81bcd5aad9d"
+      "sha256": "d0c2cf068a230b2fb10082efc832dec8882ff617a8f14672151b93768ca739cc"
     },
     {
       "path": "domain/generated/templates.py",
@@ -1289,7 +1289,7 @@
     },
     {
       "path": "web/src/domain/generated/rp_service.ts",
-      "sha256": "4cb9fd724c94a5321a439910ab90c54becaadbc99707b02d51f525d1ce1385a5"
+      "sha256": "4cc04a828c135a08b9b9993ac96d226897027a522c6939caed30130795782743"
     },
     {
       "path": "web/src/domain/generated/rp_tenancy.ts",
@@ -1297,7 +1297,7 @@
     },
     {
       "path": "web/src/domain/generated/rp_workflow.ts",
-      "sha256": "ac35f687b55f25b45f406fad737ed6bcee088cfd78c3510902e1fcec72e780a4"
+      "sha256": "741ea41a6b51f9cbb98d29e72c1a0321319da52d57a25ee57735114ffdfa46df"
     },
     {
       "path": "web/src/domain/generated/scans.ts",

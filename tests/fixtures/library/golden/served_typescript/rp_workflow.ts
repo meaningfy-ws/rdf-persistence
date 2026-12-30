@@ -31,7 +31,7 @@ export interface WorkflowTransition {
   clears_assignees?: boolean;
 }
 
-/** One transition of an aggregate, as an activity: which aggregate it used, from which state to which, when, by whom and with which comment. The toolkit stores it as the activity of the commit that moves the aggregate, in the provenance graph, and keeps it when the aggregate is deleted. The payload slots belong to the command only: the stored record has none of them. */
+/** One transition of an aggregate, as an activity: which aggregate it used, from which state to which, when, by whom and with which comment. The toolkit stores it as the activity of the commit that moves the aggregate, in the provenance graph, its comment in the comment activity graph, and keeps it when the aggregate is deleted. The payload slots belong to the command only: the stored record has none of them. */
 export interface Transition {
   /** The IRI of the aggregate the activity used. */
   used_resource: string;

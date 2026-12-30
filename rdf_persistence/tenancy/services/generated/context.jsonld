@@ -158,6 +158,9 @@
       "length": {
          "@id": "idLength"
       },
+      "insert_into_sibling": {
+         "@id": "insertIntoSibling"
+      },
       "insert_pattern": {
          "@id": "insertPattern"
       },
