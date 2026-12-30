@@ -31,3 +31,11 @@
   or comments changed) are as planned. No tests new on `develop` look for a comment's record in
   the stored provenance graph · no DEC, scope, interface, layout or stage changes; the gate's
   score stands.
+
+## Delivery decisions
+
+2026-12-30 · D-11 · the EPIC is delivered on one branch, `feature/comment-activity-graph`, in the worktree of the same id, one pull request per stage, where `tasks.md` and D-10 name a branch per stage · `meaningfy-git-workflow` keeps one branch per live EPIC · undo: cut the stage branch from `develop`
+2026-12-30 · D-12 · stage 1 goes to one builder as one bundle, tasks 1.1 to 1.7 (24 estimated lines), one commit per task · every task is marked small and the sum is within the small-stage limit; a builder of its own for the riskiest task (1.5) is out of proportion here · undo: none needed
+2026-12-30 · D-13 · task 1.1 also runs `make generate`, and its commit holds the regenerated manifests · `rdf_persistence/iris/domain/layout.py` is an input of the generator (`rdf_persistence_generation/library_interface.py`), which `tasks.md` does not say; the stage has one builder, so the worktree is its own · undo: none needed
+2026-12-30 · D-14 · security surface of stage 1: yes, a restore accepts one more graph name from an uploaded dump (task 1.5) · so the review is not skipped as for a small stage, and the adversarial tester runs once, at Challenge, over the stage's diff · undo: none needed
+2026-12-30 · D-15 · no `impact` run at stage start; `detect_changes` runs after the last code edit · the planned files did not change on `develop` since the facts were read at `d3df8c7c2`, and the plan rates both symbols this stage edits LOW · undo: run `impact` on `check_graphs` and `_require_distinct_graphs_of`
