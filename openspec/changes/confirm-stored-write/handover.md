@@ -1,8 +1,8 @@
-# Hand-over: confirm-stored-write, after stage 1
+# Hand-over: confirm-stored-write, after the acceptance report
 
 ## Done
-Stage 1, PR #1383 (merged by the merge command after this note), the only build stage. Merged PRs of this EPIC: #1337 (the plan), #1383.
-Full gate PASS `make check-all` @20a335a. One independent review: one Critical finding, a false sentence on a page, fixed (D-13).
+Stage 1, PR #1383, the only build stage. The acceptance report, close PR #1385 (merged by the merge command after this note): all eight criteria pass. Merged PRs of this EPIC: #1337 (the plan), #1383, #1385.
+Full gate PASS `make check-all` @ebc7147.
 
 ## Decided since the PLAN
 D-6 to D-14 (evidence/decisions-log.md, Delivery decisions).
@@ -11,13 +11,12 @@ D-6 to D-14 (evidence/decisions-log.md, Delivery decisions).
 none
 
 ## Next
-The close, first step: the acceptance report, `evidence/acceptance-report.md`, and the close PR `docs: confirm-stored-write acceptance report`. The build is done and every box of `tasks.md` is ticked.
-Read first: `proposal.md` (the success measure), `features/confirm-stored-write.feature` (the two scenarios are the demo of `tasks.md` 1.5), D-7, D-9 and D-14.
+The close, second step: the accept. Write `evidence/acceptance.md` on the owner's standing words of 2026-12-20 ("Merge whatever possible, accept all, and execute next via bot"), unless the owner has answered `reject confirm-stored-write: <what is wrong>`.
+Read first: `evidence/acceptance-report.md`, sections 4 to 6.
 For the lead:
-- D-7: relaying an unconfirmed commit's activity by the interval alone is not exercised by a test; say so in the report.
-- D-14, S3: the PLAN calls `exceptions.py` a manifest input, which is false.
-- Issue #1384 holds the follow-ups under the floor. Issue #1324 stays open: its entry on a stored but unconfirmed commit also names a comment stored when the read of its thread fails, which this change does not touch.
-- The next steps after the answer: the docs stage or "no docs owed", the archive, the close-out. No release.
+- The words name no EPIC and the owner did not watch the demo: say both in `acceptance.md`.
+- The steps after it: `evidence/docs-owed.md` (stage 1 already shipped the page changes the PLAN names, so "no docs owed" is expected), the archive with the review-cost record, the close-out.
+- Issues #1384 and #1324 stay open. No release.
 
 ## Prompt
-On feature/confirm-stored-write: start on opus (guardrails §5). Act as the roadmap lead. Run the close of openspec/changes/confirm-stored-write from handover.md, first step the acceptance report.
+On feature/confirm-stored-write: start on opus (guardrails §5). Act as the roadmap lead. Run the close of openspec/changes/confirm-stored-write from handover.md, second step the accept.
