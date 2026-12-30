@@ -25,6 +25,7 @@ from rdf_persistence.migrations.services.migrations import chain_of as chain_of_
 from rdf_persistence.schema.services import vocabulary as v
 from rdf_persistence.schema.services.vocabulary import TOOLKIT_MIGRATIONS, metamodel
 from rdf_persistence.tenancy.services.migration_runner import migrate_dataset
+from tests.dump_helpers import TOOLKIT_VERSION
 from tests.migration_helpers import (
     ACCESS_TOKEN,
     BOOK,
@@ -381,7 +382,7 @@ def test_the_toolkits_migration_restates_the_members_of_a_collection_with_has_pa
     assert isomorphic(content(data, SHELF), members_as(members, HAS_PART)), (
         "each member is stated with dcterms:hasPart and none with prov:hadMember"
     )
-    assert stamped(data) == {RP: "3"}, "the toolkit's stamp is at 3"
+    assert stamped(data) == {RP: TOOLKIT_VERSION}, "the toolkit's stamp is at its last version"
     assert tokens(data), "the shelf still has a token"
     assert tokens(data) != {str(TOKEN)}, "the version token was renewed"
 
@@ -394,7 +395,7 @@ def test_a_graph_that_is_not_a_collection_keeps_its_had_member(real_toolkit_chai
     migrate_dataset(data, [(RP, real_toolkit_chain)], STAMPS)
     assert isomorphic(content(data, OTHER), before), "the triples are as they were"
     assert (OTHER, HAD_MEMBER, B1) in data.graph(OTHER), "prov:hadMember is still stated"
-    assert stamped(data) == {RP: "3"}, "the migration did run on the database"
+    assert stamped(data) == {RP: TOOLKIT_VERSION}, "the migration did run on the database"
 
 
 def test_a_collection_with_a_rule_and_no_member_gets_no_has_part_and_keeps_its_rule(
@@ -411,7 +412,7 @@ def test_a_collection_with_a_rule_and_no_member_gets_no_has_part_and_keeps_its_r
     assert isomorphic(held, content(at_toolkit_version_two(shelf), SHELF)), (
         "the rule and its blank node part are as they were"
     )
-    assert stamped(data) == {RP: "3"}, "the migration did run"
+    assert stamped(data) == {RP: TOOLKIT_VERSION}, "the migration did run"
 
 
 def test_a_collection_of_collections_is_restated_like_any_other(real_toolkit_chain):
@@ -425,12 +426,12 @@ def test_a_collection_of_collections_is_restated_like_any_other(real_toolkit_cha
     assert (SHELF, HAD_MEMBER, inner) not in held, "and no longer with prov:hadMember"
 
 
-def test_a_dump_already_at_version_three_is_left_as_it_is_even_with_a_had_member(
+def test_a_dump_already_at_the_last_version_is_left_as_it_is_even_with_a_had_member(
     real_toolkit_chain,
 ):
     shelf = a_shelf()
-    shelf.add((SHELF, HAD_MEMBER, B1))  # planted: a version 3 database should not hold it
-    data = at_toolkit_version_two(shelf, stamp_version="3")
+    shelf.add((SHELF, HAD_MEMBER, B1))  # planted: a database at the last version should not hold it
+    data = at_toolkit_version_two(shelf, stamp_version=TOOLKIT_VERSION)
     before = set(data.quads())
     migrate_dataset(data, [(RP, real_toolkit_chain)], STAMPS)
     assert set(data.quads()) == before, "the stamp guard: nothing changed, not even the token"
@@ -455,7 +456,7 @@ def test_the_consumers_drop_of_had_member_after_the_toolkits_step_keeps_the_memb
     assert isomorphic(content(data, SHELF), members_as([B1, B2], HAS_PART)), (
         "the members survive as dcterms:hasPart: the toolkit's chain ran first"
     )
-    assert stamped(data) == {RP: "3", LIB: "2"}, "both chains ran"
+    assert stamped(data) == {RP: TOOLKIT_VERSION, LIB: "2"}, "both chains ran"
 
 
 # -- grant-roles T1 to T7: a migration renames or drops the roles of the stored grants -----------------------

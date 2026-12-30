@@ -14,6 +14,7 @@ from rdf_persistence.migrations.services.migrations import versions
 from rdf_persistence.schema.services import vocabulary as v
 from rdf_persistence.schema.services.vocabulary import metamodel
 from rdf_persistence.testkit import FakeStore
+from tests.dump_helpers import TOOLKIT_VERSION
 from tests.fixtures.library.domain import generated
 from tests.toy import REVIEW_WORKFLOW, TOY_SCHEMA
 from tests.toy_service import TENANT_BODY, ToyService
@@ -97,7 +98,8 @@ def test_the_kit_holds_the_toolkits_chain_first_and_the_consumers_second() -> No
     assert [schema for schema, _ in kit.chains] == [str(metamodel().schema.id), LIB], (
         "toolkit first"
     )
-    assert [versions(chain) for _, chain in kit.chains] == [("1", "2", "3"), ("1",)], (
+    toolkit = tuple(str(n) for n in range(1, int(TOOLKIT_VERSION) + 1))
+    assert [versions(chain) for _, chain in kit.chains] == [toolkit, ("1",)], (
         "each at its current version"
     )
 
@@ -112,7 +114,9 @@ async def test_a_tenant_created_through_the_service_holds_both_stamps_current() 
     tenant = await a_tenant(toy)
     database = toy.kit.tenancy.database_of(toy.kit.tenant_iri(tenant))
     held = await stamps(toy.store, database, toy.kit.tenancy.stamps_graph)
-    assert held == {RP: "3", LIB: "1"}, "TC-34: both schemas at the versions the service runs"
+    assert held == {RP: TOOLKIT_VERSION, LIB: "1"}, (
+        "TC-34: both schemas at the versions the service runs"
+    )
 
 
 # --- a bad chain stops the service (TC-38) -------------------------------------------------------
