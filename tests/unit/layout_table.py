@@ -136,6 +136,7 @@ LAYOUT: tuple[Move, ...] = (
         "visible_part",
         "activity_ids",  # split-the-themes D-8
         "activity_reads",  # split-the-themes D-8
+        "record_placement",  # comment-activity-graph D-2
     ),
     *_rows(
         "persistence",
