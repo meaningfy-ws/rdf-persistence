@@ -3,10 +3,9 @@
 ### Requirement: The record of a commit is kept across the provenance graph and the comment activity graph
 
 A record's *comment statements* SHALL be kept in the *comment activity graph*, the tenant's second
-graph of records, and the others in the provenance graph. They are those about or linking a *comment
-part* (a generation or invalidation of class `oa:Annotation`), those naming its comment, every
-`rp:replies_to` and `rp:transition_comment` statement and every type `rp:PostComment` or
-`rp:PostReply`. A record's *home graph* holds `a rp:Activity` and the relay mark.
+graph of records, and the others in the provenance graph. They are those about or linking a part
+whose entity a part gives the class `oa:Annotation`, those naming that entity, every `rp:replies_to`
+and `rp:transition_comment` and, of a comment command, its types and own slots. A record's *home graph* holds `a rp:Activity` and the relay mark.
 
 #### Scenario: a comment-only record
 - **GIVEN** a book in the library
@@ -28,7 +27,21 @@ part* (a generation or invalidation of class `oa:Annotation`), those naming its 
 - **WHEN** Ada replies to the comment in a transaction that also replaces the book
 - **THEN** the provenance graph, the record's home graph, holds the activity and the book's parts
 - **AND** the comment activity graph holds the reply's part, the link to that part, the
-  `rp:replies_to` statement and the type `rp:PostReply`
+  `rp:replies_to` and `rp:used_resource` statements and the type `rp:PostReply`
+
+#### Scenario: a comment command whose transaction stores no comment
+- **GIVEN** a book in the library and a comment on it
+- **WHEN** a transaction served with a reply to the comment only replaces the book
+- **THEN** the provenance graph, the record's home graph, holds the activity and the book's parts
+- **AND** the comment activity graph holds the `rp:replies_to` and `rp:used_resource` statements and
+  the type `rp:PostReply`
+
+#### Scenario: an entity that becomes or stops being a comment
+- **GIVEN** an aggregate of another class and a book
+- **WHEN** Ada replaces both in one transaction and the aggregate's class changes to `oa:Annotation`
+- **THEN** both parts of that aggregate and their links are in the comment activity graph, and the
+  book's parts are in the provenance graph
+- **AND** the activity is read with all its generations and invalidations
 
 #### Scenario: a record with no comment
 - **GIVEN** a book in the library

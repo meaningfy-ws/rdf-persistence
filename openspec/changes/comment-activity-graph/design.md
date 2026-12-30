@@ -101,9 +101,13 @@ Every place that lists, dumps, moves, deletes or offers graphs, and what it does
 
 A record is divided so that every statement about a comment is in the comment activity graph. The
 rule, on the
-record's triples before skolemisation, with `C` the set of `rp:entity` values of its comment parts:
+record's triples before skolemisation. `C` is the set of `rp:entity` values of the parts whose
+class is `oa:Annotation`. A *comment part* is a part whose entity is in `C`, whatever class that part
+itself has: a commit can change the class of an entity from or to `oa:Annotation`, and then both of
+its parts go together (D-33). A *comment command's record* is one typed `v.POST_COMMENT` or
+`v.POST_REPLY`:
 
-1. A comment-only record goes whole to the comment activity graph: every triple, the delegation
+1. A comment-only record, one that has parts and all of them comment parts, goes whole to the comment activity graph: every triple, the delegation
    statements included. Its home graph is the comment activity graph.
 2. Otherwise the home graph is the provenance graph, and these triples, the *comment statements*,
    go to the comment activity graph:
@@ -111,17 +115,22 @@ record's triples before skolemisation, with `C` the set of `rp:entity` values of
    - every link whose object is a comment part;
    - every triple whose object is in `C`;
    - every triple whose predicate is `v.REPLIES_TO` or `v.TRANSITION_COMMENT`;
-   - every type statement whose object is `v.POST_COMMENT` or `v.POST_REPLY` (a comment command
-     served in a transaction that also changes another aggregate).
+   - in a comment command's record, what the command says about itself: every type of the activity
+     but `rp:Activity`, and every statement of the activity that the model's class `Activity` does
+     not have, `rp:used_resource` included, with its nested values (D-35).
 
-   All else stays: `a rp:Activity`, the other types, the times, who, the other slots, a nested
-   value of the served command, the other parts and the delegation statements.
-3. A record with no comment part stays whole.
+   All else stays: `a rp:Activity`, the times, who, the other parts and the delegation statements,
+   and, in a record that is no comment command's, the other types, the other slots and a nested
+   value of the served command.
+3. Item 2 holds for every record that is not comment-only, one with no comment part included
+   (D-34). A record with no comment part and no comment statement stays whole.
 
 The two predicates and the two classes are one constant, `COMMENT_STATEMENTS`, in
-`record_placement.py`: the toolkit's own vocabulary for comments in a record. A slot that an
-application adds to its own command and that names a comment of another record is not known to
-the toolkit and stays (RISK-8).
+`record_placement.py`: the toolkit's own vocabulary for comments in a record. An application's
+subclass of a comment command carries the type of the toolkit's command too, so it is recognised.
+What stays of a comment command's record is a list of what the class `Activity` has, so a slot that
+is not known goes apart. A slot that an application adds to another command and that names a
+comment of another record is not known to the toolkit and stays (RISK-8).
 
 Because: the two halves are a partition, so reading both gives the record back (INV-2); what stays
 has no node, link or statement that refers to a comment part or a comment of the record, and part
@@ -240,6 +249,11 @@ steps 1 to 5:
 | 8 | every remaining link to a comment part | `?a ?link ?part . ?part rp:entity_class oa:Annotation` |
 | 9 | every comment part | `?part rp:entity_class oa:Annotation ; ?p ?o` |
 
+The steps follow D-2 as amended by D-33 to D-35, and task 3.5 brings the patterns above to it before
+it writes them: a *comment part* in steps 1 to 5, 8 and 9 is a part whose entity a part of class
+`oa:Annotation` names, in the same record; step 7 moves, for a comment command's record, every type
+but `rp:Activity` and every statement the class `Activity` does not have, with its nested values.
+
 Step 3 moves a statement naming a comment whatever record it belongs to: more than D-2 asks of a
 new record, never less. Step 4 reaches one level of nesting; a value nested deeper in a
 comment-only record stays (RISK-8). A where pattern may use `?rp_graph` (`checked_group`). The statement `agent prov:actedOnBehalfOf user` names no activity and no
@@ -329,9 +343,13 @@ Worked example 3, a record with no comment part: unchanged.
 Worked example 4, a reply served in a transaction that also replaces a book. The record is typed
 `rp:Activity` and `rp:PostReply`, states `rp:replies_to <c1>` and `rp:used_resource <book1>`, and
 has a generation and an invalidation of `<book1>` and a generation of `<c4>`. Provenance graph:
-`<act> a rp:Activity`, the times, who, `rp:used_resource <book1>`, the two book parts with their
-links, the pending mark. Comment activity graph: `<act> a rp:PostReply`, `<act> rp:replies_to
-<c1>`, the link to the part of `<c4>` and that part.
+`<act> a rp:Activity`, the times, who, the two book parts with their links, the pending mark.
+Comment activity graph: `<act> a rp:PostReply`, `<act> rp:replies_to <c1>`, `<act>
+rp:used_resource <book1>`, the link to the part of `<c4>` and that part.
+
+Worked example 5, a replacement that changes the class of `<x1>` from `<Book>` to `oa:Annotation`,
+beside a replaced `<book1>`. Both parts of `<x1>`, the invalidation of class `<Book>` and the
+generation of class `oa:Annotation`, go apart whole with their links; the parts of `<book1>` stay.
 
 Retry. A commit is one update request: it is sent again only by the caller, under a new marker,
 and the id check sees both graphs. Marking a record relayed or failed is safe to repeat: the
@@ -405,8 +423,9 @@ silent (`DROP SILENT`).
   time.
 
 - **RISK-8** The rule covers the toolkit's own vocabulary and the comments of the record. Three
-  things stay in the provenance graph by design: the types and parts a mixed record has for its
-  other aggregates, as the commit gave them; a slot of an application's own command that names a
+  things stay in the provenance graph by design: the parts a mixed record has for its other
+  aggregates and, unless it is a comment command's record (D-35), its types, as the commit gave
+  them; a slot of an application's own command that names a
   comment of another record; in a migrated comment-only record, a value nested deeper than one
   level. Likelihood: low for the second and third (no toolkit command has either); impact: low.
   Accepted by the owner on 2026-12-29; the how-to states the rule in the terms of D-9.

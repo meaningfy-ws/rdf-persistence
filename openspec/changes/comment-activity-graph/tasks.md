@@ -275,7 +275,9 @@ in either layout. The pull request body says: no release before stage 3 (RISK-5)
 - [ ] 3.5 Add the migration to version 4 (lead) · D-7 · DEC-6 · small 40
   Files: `rdf_persistence/model/migrations/3__4.yaml` (new), `rdf_persistence/model/rp.yaml`, `tests/unit/migrations/test_toolkit_chain.py`
   Steps: 1. Change the chain test: the versions are 1 to 4 and the last migration moves 3 to 4
-  with nine steps, each of which `checked_group` accepts. 2. Write `3__4.yaml` with the nine
+  with the steps of D-7, each of which `checked_group` accepts; first bring the table of D-7 to
+  D-33 to D-35 (a part whose entity is a comment; a comment command's own types and slots), adding
+  a step where one pattern cannot say it. 2. Write `3__4.yaml` with the nine
   steps of D-7 in their order, full IRIs, `insert_into_sibling: /comments`, the same pattern to
   delete and insert. 3. Set `version: "4"` in `rp.yaml`. 4. The lead runs `make generate`, which
   writes the lock.
@@ -286,7 +288,7 @@ in either layout. The pull request body says: no release before stage 3 (RISK-5)
 - [ ] 3.6 Prove the migration on stored records · D-7 · DEC-6
   Files: `tests/unit/migrations/test_comment_activity_migration.py` (new), `tests/integration/store/test_migration_requests.py`
   Steps: 1. In the unit file, build in code the fixture at version 3, which the integration
-  file imports: worked examples 1 to 3 kept whole in the provenance graph; a comment command
+  file imports: worked examples 1 to 5 kept whole in the provenance graph; a comment command
   served with a book's replacement, with `rp:replies_to`; a comment-only record with a nested
   value; a removed comment (an invalidation whose class is `oa:Annotation` and whose graph is
   gone); a comment of an application class that extends the comment class; a record relayed and
@@ -294,7 +296,7 @@ in either layout. The pull request body says: no release before stage 3 (RISK-5)
   statements. 2. Assert after the migration: INV-6; no comment statement of D-2 in the
   provenance graph; the registered aggregate is unchanged; the part with no class stays; the
   activities decoded through `Outbox` equal those decoded before (INV-3); each record of
-  examples 1 to 3 is divided as `placed` divides it; a second run changes nothing; the same
+  examples 1 to 5 is divided as `placed` divides it; a second run changes nothing; the same
   through `migrate_dataset` and through a restore of a dump at 3. 3. In the integration file:
   the same fixture and assertions on `fuseki` and `oxigraph`; its line 369 compares the stamp
   with `TOOLKIT_VERSION`. 4. Paths of the invariants: each record has one relay mark, in its

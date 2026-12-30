@@ -78,8 +78,9 @@ and none on comments; then restores a dump taken before the upgrade and sees the
   and writes the tests that pin it for every kind of caller.
 - **DEC-2** One commit can change a comment and another aggregate, so its record does not belong to
   one graph as a whole. The record is split: each part about a comment, each statement that
-  names that comment and each statement in the toolkit's own comment vocabulary (design D-2) goes
-  to the comment activity graph; everything else stays in the provenance
+  names that comment, each statement in the toolkit's own comment vocabulary and what a comment
+  command says about itself, its kind and the object it was about (design D-2; added by the owner
+  on 2026-12-30, D-35), goes to the comment activity graph; everything else stays in the provenance
   graph; a record all of whose parts are about comments goes whole. What stays holds no reference
   to the comment, no count of parts and no version token of the comment. Because: the record of
   everything that is not a comment stays whole and usable for audit; moving a mixed record whole
