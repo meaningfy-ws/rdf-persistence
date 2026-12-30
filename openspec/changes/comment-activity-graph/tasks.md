@@ -334,6 +334,33 @@ in either layout. The pull request body says: no release before stage 3 (RISK-5)
   Reuses: the pages' present wording.
   Keep: no consumer term. Done when: `make check-docs` is green.
 
+- [ ] 3.10 Map the four scenarios of stage 1 that no test names · D-1 · D-23 · small 0
+  Files: `tests/unit/iris/test_iris_policy.py`, the test file of the start-up check of
+  `ServiceKit`, one test file of `tests/unit/tenancy/`
+  Steps: 1. Mark the tests at lines 142 to 178 of the first file with the scenarios of
+  `rp-iri-policy` they prove: "a name that meets another graph", "a provenance template ending in
+  the suffix", "what the name is checked against". 2. Add the missing case: a service with such a
+  policy refuses to start. 3. Add one small test for "a tenant is deleted" of `rp-tenancy`, and
+  name it in the table of design.md D-1 in place of "none". 4. Run `make scenario-map`.
+  Reuses: the fixtures and the `spec` markers of the files.
+  Keep: every assertion. Done when: `make check-map CHANGE=comment-activity-graph` is green.
+
+- [ ] 3.11 Say in the policy page what start-up refuses · D-1 · D-24 · D-25 · small 1
+  Files: `docs/modules/ROOT/pages/howto/iri-policy.adoc`, `docs/modules/ROOT/pages/reference/upgrade-notes.adoc`,
+  the docstring of `Iris.require_roots_apart`, the generated Python API page
+  Steps: 1. In the how-to, lines 73 to 75: the comment activity graph, the `/comments` ending,
+  the refusal of a root whose IRIs can meet the graph. 2. In the upgrade notes: the two policies
+  of D-24 and D-25 that are refused at start though nothing meets. 3. Name the comment activity
+  graph in the first line of the docstring and regenerate the page.
+  Reuses: the present list of refusals, as the form.
+  Keep: the wording rule of task 3.8. Done when: `make check-docs` is green.
+
+- [ ] 3.12 Correct the table of places in design.md D-1 (lead) · D-1 · D-23 · small 0
+  Files: `openspec/changes/comment-activity-graph/design.md`
+  Steps: 1. The row on key queries: say what holds for file keys (`key_reads.py:17`,
+  `tenant_sweep.py:40`). 2. Add a row for `ApplicationDatabase.refuse_objects`.
+  Keep: every other row. Done when: each row agrees with the code.
+
 ## Verification
 
 Per stage, by the lead: `make reindex-graph` and `impact` at the start; `make check-all` once
