@@ -9,13 +9,12 @@ from rdf_persistence.iris.domain.layout import (
     COMMENT_ACTIVITIES_SUFFIX,
     ID_GLUED_AFTER,
     ID_GLUED_BEFORE,
-    LAYOUT_WORDS,
     LOADED_GRAPH_TYPE,
     _segment,
     comment_activities,
     toolkit_principal_iri,
 )
-from rdf_persistence.iris.services.generated.rp_iris_services import IdKind, ServiceSettings
+from rdf_persistence.iris.services.generated.rp_iris_services import IdKind
 from rdf_persistence.iris.services.iri_minter import IriMinter
 from rdf_persistence.iris.services.iri_policy import (
     ACTIVITY_SLOT,
@@ -95,8 +94,8 @@ def _require_distinct_graphs_of(
             found = pattern.fullmatch(iri)
             if found is None or not reader.belongs(parts(found), str(tenant)):
                 continue
-            # a layout word as a path: ``require_comment_graph_apart`` checks it against the real roots
-            if iri == str(comment_activities(provenance)) and parts(found).rp_path in LAYOUT_WORDS:
+            # a match with a path: ``require_comment_graph_apart`` checks it against the real roots
+            if iri == str(comment_activities(provenance)) and parts(found).rp_path is not None:
                 continue
             raise InvalidIri(f"{subject} an IRI that reads as an aggregate: {iri!r}")
 
@@ -170,7 +169,7 @@ def require_roots_apart(
             reads as an activity; the message names the type.
     """
     roots = list(roots)
-    require_comment_graph_apart(templates.settings, roots)
+    require_comment_graph_apart(templates, reader, roots)
     if (
         templates.template(ACTIVITY_SLOT) == getattr(DEFAULT_POLICY, ACTIVITY_SLOT)
         or templates.object_spec.kind != IdKind.UUID4
@@ -192,18 +191,16 @@ def require_roots_apart(
 
 
 def require_comment_graph_apart(
-    settings: ServiceSettings, roots: Iterable[tuple[str, str]]
+    templates: IriTemplates, reader: IriReader, roots: Iterable[tuple[str, str]]
 ) -> None:
     """Refuse a root of which an aggregate IRI, of a tenant or of the application, is the comment activity graph.
 
-    ``roots`` are as ``require_roots_apart`` takes them; ``settings`` are those of a built ``Iris``.
+    ``roots`` are as ``require_roots_apart`` takes them; ``templates`` and ``reader`` are those of the
+    ``Iris`` in use, whose reserved words are never ids.
 
     Raises:
         InvalidIri: a root's IRIs include the comment activity graph's; the message names its type.
     """
-    roots = list(roots)
-    templates = IriTemplates(settings, frozenset(cls_type for cls_type, _ in roots), frozenset())
-    reader = IriReader(templates)
     graphs = _comment_graphs(templates)
     aggregate = templates.template("aggregate_template")
     for cls_type, rp_path in roots:

@@ -5903,6 +5903,7 @@ tests/unit/iris/test_iris_follow_schema.py::test_the_prefix_rule_is_the_pattern_
 tests/unit/iris/test_iris_follow_schema.py::test_the_segment_rule_is_the_pattern_of_url_segment,capability,rp-iri-policy,,,medium,marker
 tests/unit/iris/test_iris_follow_schema.py::test_the_tenant_segment_of_the_settings_repeats_the_pattern_of_url_segment,capability,rp-iri-policy,,,medium,marker
 tests/unit/iris/test_iris_policy.py::test_a_commit_through_the_fake_session_under_the_default_policy_records_urn_uuid,requirement,rp-iri-policy,Activities follow the activity template,,high,marker
+tests/unit/iris/test_iris_policy.py::test_a_custom_provenance_template_is_judged_against_the_roots,scenario,rp-iri-policy,The comment activity graph is named from the provenance graph,a custom provenance template,high,marker
 tests/unit/iris/test_iris_policy.py::test_a_default_part_template_needs_no_type,requirement,rp-iri-policy,Each kind of IRI follows its configured template,,high,marker
 tests/unit/iris/test_iris_policy.py::test_a_default_policy_accepts_the_tenant_its_access_record_and_minted_roots,requirement,rp-iri-policy,Only IRIs the policy would mint are accepted,,high,marker
 tests/unit/iris/test_iris_policy.py::test_a_default_policy_mints_todays_shapes,scenario,rp-iri-policy,"Without a policy, IRIs are today's",an application that sets nothing,high,marker
@@ -5917,6 +5918,7 @@ tests/unit/iris/test_iris_policy.py::test_a_principal_is_written_by_the_template
 tests/unit/iris/test_iris_policy.py::test_a_provenance_template_equal_to_the_registry_template_is_refused,scenario,rp-iri-policy,Policies are checked when settings are made,a provenance graph that collides,high,marker
 tests/unit/iris/test_iris_policy.py::test_a_provenance_template_of_its_own_is_accepted,requirement,rp-iri-policy,Each kind of IRI follows its configured template,,high,marker
 tests/unit/iris/test_iris_policy.py::test_a_reserved_id_is_drawn_again,scenario,rp-iri-policy,"Ids are random, short when configured, and never reserved",a reserved id,high,marker
+tests/unit/iris/test_iris_policy.py::test_a_root_is_accepted_when_the_suffix_word_is_a_reserved_type,requirement,rp-iri-policy,The comment activity graph is named from the provenance graph,,high,marker
 tests/unit/iris/test_iris_policy.py::test_a_root_minted_inside_the_activity_template_is_refused,requirement,rp-iri-policy,The activity template is checked,,high,marker
 tests/unit/iris/test_iris_policy.py::test_a_root_whose_iri_is_the_comment_activity_graph_is_refused,requirement,rp-iri-policy,The comment activity graph is named from the provenance graph,,high,marker
 tests/unit/iris/test_iris_policy.py::test_a_short_tenant_id_names_the_database_and_bucket,requirement,rp-iri-policy,Each kind of IRI follows its configured template,,high,marker

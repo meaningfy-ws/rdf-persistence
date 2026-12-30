@@ -8,6 +8,7 @@ import re
 from uuid import uuid4
 
 import pytest
+from linkml_runtime.linkml_model.meta import Annotation
 from rdflib import URIRef
 
 from rdf_persistence.access.domain.generated.rp_tenancy import TenantState
@@ -90,11 +91,15 @@ async def tenancy_of(store: FakeStore, iris: Iris) -> Tenancy:
     return made
 
 
-def built_with_a_provenance_path(policy: IriPolicy | None, *, supplied: bool) -> Tenancy:
+def built_with_a_provenance_path(
+    policy: IriPolicy | None, *, supplied: bool, iri_type: str | None = None
+) -> Tenancy:
     """A ``Tenancy`` built directly, over the toy schema with the books served at ``provenance``."""
     settings = SETTINGS.model_copy(update={"iri_policy": policy})
     view = load_schema(TOY_SCHEMA)
     view.get_class("Book").annotations["rp_path"].value = "provenance"
+    if iri_type:
+        view.get_class("Book").annotations["rp_iri_type"] = Annotation("rp_iri_type", iri_type)
     view.set_modified()
     return Tenancy(
         FakeStore(),
@@ -110,10 +115,11 @@ def built_with_a_provenance_path(policy: IriPolicy | None, *, supplied: bool) ->
 
 @pytest.mark.spec("rp-iri-policy", "The comment activity graph is named from the provenance graph")
 @pytest.mark.parametrize("supplied", [False, True], ids=["own-iris", "supplied-iris"])
-def test_a_tenancy_refuses_a_root_whose_iri_is_the_comment_activity_graph(supplied):
+@pytest.mark.parametrize("iri_type", [None, "comments"], ids=["own-type", "type-is-the-word"])
+def test_a_tenancy_refuses_a_root_whose_iri_is_the_comment_activity_graph(supplied, iri_type):
     short = IriPolicy(object_id=IdSpec(kind=IdKind.RANDOM, length=8))
     with pytest.raises(InvalidIri, match="comment activity graph"):
-        built_with_a_provenance_path(short, supplied=supplied)
+        built_with_a_provenance_path(short, supplied=supplied, iri_type=iri_type)
 
 
 @pytest.mark.spec("rp-iri-policy", "The comment activity graph is named from the provenance graph")

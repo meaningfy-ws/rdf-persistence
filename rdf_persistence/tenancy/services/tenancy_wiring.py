@@ -22,7 +22,6 @@ from rdf_persistence.iris.domain.layout import (
     toolkit_principal_iri,
 )
 from rdf_persistence.iris.services.generated.rp_iris_services import ServiceSettings
-from rdf_persistence.iris.services.iri_checks import require_comment_graph_apart
 from rdf_persistence.iris.services.iris import Iris
 from rdf_persistence.persistence.services.mapper import Mapper
 from rdf_persistence.persistence.services.session import Session
@@ -93,7 +92,7 @@ def wire_parts(  # the arguments of ``Tenancy.__init__``, passed on by name (D-9
         )
     # not DEFAULT_IRIS: resource names need the settings' prefix, which DEFAULT_IRIS lacks (PD-12j)
     iris = iris or Iris(settings)
-    require_comment_graph_apart(iris.settings, root_paths(mapper.view))
+    iris._require_comment_graph_apart(root_paths(mapper.view))
     system = system_database_name(settings.prefix)
     toolkit = Principal(id=str(toolkit_principal_iri(settings.base)))
     stamps_graph = stamps_graph_iri(settings.base)

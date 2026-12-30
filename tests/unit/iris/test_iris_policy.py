@@ -203,6 +203,33 @@ def test_the_same_root_is_accepted_when_no_id_reads_as_the_suffix_word():
     Iris(_settings()).require_roots_apart([("provenance-note", "provenance")])
 
 
+@pytest.mark.spec("rp-iri-policy", "The comment activity graph is named from the provenance graph")
+def test_a_root_is_accepted_when_the_suffix_word_is_a_reserved_type():
+    iris = Iris(_settings(_SHORT_IDS), frozenset({"note"}), frozenset({"comments"}))
+    iris.require_roots_apart([("note", "provenance")])
+
+
+@pytest.mark.spec(
+    "rp-iri-policy",
+    "The comment activity graph is named from the provenance graph",
+    "a custom provenance template",
+)
+@pytest.mark.parametrize(
+    ("rp_path", "refused"),
+    [pytest.param("notes", False, id="apart"), pytest.param("prov", True, id="meets")],
+)
+def test_a_custom_provenance_template_is_judged_against_the_roots(rp_path, refused):
+    short_under_prov = IriPolicy(
+        provenance_template="{tenant}/prov", object_id=_SHORT_IDS.object_id
+    )
+    iris = Iris(_settings(short_under_prov))
+    if refused:
+        with pytest.raises(InvalidIri, match="comment activity graph"):
+            iris.require_roots_apart([("note", rp_path)])
+    else:
+        iris.require_roots_apart([("note", rp_path)])
+
+
 _ACCEPTED = {
     "default": (None, st.uuids(version=4).map(str)),
     "example": (_example_policy(), st.from_regex("[a-z0-9]{7}", fullmatch=True)),
