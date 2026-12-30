@@ -289,7 +289,8 @@ def _no_leak(leak: tuple[str, str, str]) -> None:
     value, hidden, shown = leak
     assert value in shown, f"the premise: a reader is answered the value: {shown}"
     assert "errors" not in json.loads(hidden), hidden
-    assert json.loads(hidden) == json.loads(shown.replace(json.dumps(value), "null"))
+    both = f"without the right: {hidden}; with it: {shown}"
+    assert json.loads(hidden) == json.loads(shown.replace(json.dumps(value), "null")), both
 
 
 @when(

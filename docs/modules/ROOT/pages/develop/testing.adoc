@@ -170,7 +170,8 @@ the Actions cache, falling back to the committed file) and `make coverage-combin
 50 % floor, `make test-generator`, `make test-client`, `make test-ui`, `make check-example` and the
 SonarCloud scan. `make test-feature-ci` without `GROUP` runs every feature test with the same
 floor. It leaves the slow tests out of the unit shards too. The generator job runs them, and it
-stops after 45 minutes.
+stops after 75 minutes. In CI it prints each test's name as it ends, so a cancelled run still names
+the tests that failed.
 
 The nightly keeps the durations fresh. Its unit shards, feature shards and generator job run with
 `STORE_DURATIONS=<name>`, which records each lane's durations into `temp/durations/<name>.json`,
