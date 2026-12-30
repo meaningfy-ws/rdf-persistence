@@ -26,7 +26,7 @@ from rdf_persistence.core.domain.generated.rp_core import (
     Principal,
 )
 from rdf_persistence.core.domain.sparql import SparqlTerm, fill
-from rdf_persistence.iris.domain.layout import graph_iri
+from rdf_persistence.iris.domain.layout import comment_activities, graph_iri
 from rdf_persistence.iris.services.iris import Iris
 from rdf_persistence.persistence.services.catalogue import Catalogue
 from rdf_persistence.persistence.services.guard_port import WriteGuard
@@ -82,8 +82,8 @@ class SessionScope:
     """The store, tenant, principal and clock one session reads and writes with.
 
     Build it with ``SessionScope.of``. ``may_read`` is the read predicate the caller gave, kept for
-    the reader (without a ``guard`` the session checks nothing with it, PD-4; with one it is the guard's); ``registry`` and ``provenance`` are the
-    tenant's graphs, derived from ``iris``. ``guard`` is the caller's check below every surface
+    the reader (without a ``guard`` the session checks nothing with it, PD-4; with one it is the guard's); ``registry``, ``provenance`` and
+    ``comment_activities`` are the tenant's graphs, derived from ``iris``. ``guard`` is the caller's check below every surface
     (enforcement-in-the-core D-4); none: system reach, nothing is checked.
     """
 
@@ -95,6 +95,7 @@ class SessionScope:
     iris: Iris
     registry: URIRef
     provenance: URIRef
+    comment_activities: URIRef
     may_read: Callable[[str], bool] | None
     catalogue: Catalogue
     guard: ScopeGuard | None = None
@@ -125,6 +126,7 @@ class SessionScope:
             raise ValueError("pass a guard or may_read, not both: the guard is the read predicate")
         registry = iris.registry(tenant_iri)
         reads = SparqlCatalogue(store, database, registry) if catalogue is None else catalogue
+        provenance = iris.provenance(tenant_iri)
         return cls(
             store=store,
             database=database,
@@ -133,7 +135,8 @@ class SessionScope:
             clock=clock,
             iris=iris,
             registry=registry,
-            provenance=iris.provenance(tenant_iri),
+            provenance=provenance,
+            comment_activities=comment_activities(provenance),
             may_read=may_read if guard is None else guard.may_read,
             catalogue=reads if guard is None else GuardedCatalogue(reads, guard),
             guard=guard,

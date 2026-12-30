@@ -33,6 +33,7 @@ from rdf_persistence.core.domain.exceptions import (
 )
 from rdf_persistence.core.domain.generated.rp_core import RegistryKind
 from rdf_persistence.core.domain.media import TURTLE
+from rdf_persistence.iris.domain.layout import comment_activities
 from rdf_persistence.schema.services import vocabulary as v
 from rdf_persistence.testkit import FakeStore
 from tests.scene import Scene
@@ -201,6 +202,75 @@ async def test_dataset_leaves_out_comments_and_a_reply(world: World) -> None:  #
     graphs = await world.sparql.dataset(tenant, everything(world))
     assert graphs == sorted([*world.graphs(*world.books), world.provenance]), (
         "the book graphs and provenance; no comment graph"
+    )
+
+
+NO_ACTIVITY = "Gated SPARQL offers no comment activity"
+
+
+async def seeded_comment_activities(world: World) -> str:
+    """The test tenant's comment activity graph, holding one statement."""
+    graph = str(comment_activities(world.provenance))
+    quads = Dataset()
+    quads.add((URIRef("urn:uuid:a"), RDF.type, v.ENTITY_CLASS, quads.graph(URIRef(graph))))
+    database = world.toy.kit.tenancy.database_of(world.scene.tenant_iri)
+    await world.store.import_quads(database, quads.serialize(format="nquads").encode())
+    held = await world.store.query(database, f"ASK {{ GRAPH <{graph}> {{ ?s ?p ?o }} }}")
+    assert held.askAnswer, "seeded, so an empty answer below means not offered"
+    return graph
+
+
+def visibility_of(world: World, who: str) -> Visibility:
+    if who == "nothing-hidden":
+        return everything(world)
+    if who == "one-hidden":
+        return Visibility(tenant_readable=True, hidden=world.graphs(world.books[0]))
+    return world.toy.kit.policy.visible_graphs(*one_grant(world))
+
+
+CALLERS = ["nothing-hidden", "one-hidden", "grant-on-one-aggregate"]
+
+
+@pytest.mark.spec("rp-sparql-surface", NO_ACTIVITY, "the graph named in a query")
+@pytest.mark.parametrize("who", CALLERS)
+async def test_no_caller_is_offered_the_comment_activity_graph(world: World, who: str) -> None:
+    graph = await seeded_comment_activities(world)
+    visibility = visibility_of(world, who)
+    assert graph not in await world.sparql.dataset(world.scene.tenant_iri, visibility), (
+        "not in the dataset"
+    )
+    text = f"SELECT ?s WHERE {{ GRAPH <{graph}> {{ ?s a ?o }} }}"
+    body, _ = await world.sparql.answer(world.access, visibility, text, None)
+    assert json.loads(body)["results"]["bindings"] == [], "naming the graph gives no row"
+
+
+@pytest.mark.spec("rp-sparql-surface", NO_ACTIVITY, "the graph named with FROM")
+@pytest.mark.parametrize("who", CALLERS)
+async def test_from_the_comment_activity_graph_is_refused(world: World, who: str) -> None:
+    graph = await seeded_comment_activities(world)
+    text = f"SELECT ?s FROM <{graph}> WHERE {{ ?s a ?o }}"
+    with pytest.raises(QueryRefused, match="the service names the dataset"):
+        await world.sparql.answer(world.access, visibility_of(world, who), text, None)
+
+
+@pytest.mark.spec("rp-sparql-surface", NO_ACTIVITY, "the graph named in a query")
+async def test_the_dataset_never_holds_the_comment_activity_graph(world: World) -> None:
+    kit, tenant = world.toy.kit, world.scene.tenant_iri
+    graph = URIRef(str(comment_activities(world.provenance)))
+    book = URIRef(world.books[0])
+    registry = URIRef(str(kit.iris.registry(tenant)))
+    kind = URIRef(str(v.REGISTRY_KIND_IRIS[RegistryKind.AGGREGATE]))
+    quads = Dataset()
+    for cls in sorted(world.sparql.targets):
+        quads.add((book, RDF.type, URIRef(cls), quads.graph(graph)))
+    quads.add((graph, v.REGISTRY_KIND, kind, quads.graph(registry)))
+    quads.add((graph, v.REGISTRY_OWNED_BY, book, quads.graph(registry)))
+    await world.store.import_quads(
+        kit.tenancy.database_of(tenant), quads.serialize(format="nquads").encode()
+    )
+    graphs = await world.sparql.dataset(tenant, everything(world))
+    assert graphs == sorted([*world.graphs(*world.books), world.provenance]), (
+        "the book graphs and provenance, whatever the registry lists"
     )
 
 

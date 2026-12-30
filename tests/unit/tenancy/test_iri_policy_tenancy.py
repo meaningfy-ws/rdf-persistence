@@ -8,6 +8,7 @@ import re
 from uuid import uuid4
 
 import pytest
+from linkml_runtime.linkml_model.meta import Annotation
 from rdflib import URIRef
 
 from rdf_persistence.access.domain.generated.rp_tenancy import TenantState
@@ -15,6 +16,7 @@ from rdf_persistence.access.services.access import AccessRules
 from rdf_persistence.access.services.caller_access import load_caller_access
 from rdf_persistence.access.services.policy import AccessPolicy
 from rdf_persistence.access.services.policy_file import load_role_definitions
+from rdf_persistence.core.domain.exceptions import InvalidIri
 from rdf_persistence.core.domain.generated.rp_core import Principal
 from rdf_persistence.core.domain.sparql import fill, term
 from rdf_persistence.iris.domain.layout import system_database_name
@@ -25,11 +27,24 @@ from rdf_persistence.iris.services.generated.rp_iris_services import (
     ServiceSettings,
 )
 from rdf_persistence.iris.services.iris import Iris
+from rdf_persistence.persistence.services.mapper import Mapper
+from rdf_persistence.schema.services.schema import load_schema
 from rdf_persistence.tenancy.services.tenancy import Tenancy
 from rdf_persistence.testkit import FakeFileStore, FakeStore
 from tests.fixtures.library.domain.generated.library import Library
 from tests.fixtures.library.domain.generated.library_access import LibraryAccess
-from tests.toy import ADA, BOB, ROLES, caller, library_slots, toy_mapper, toy_rules
+from tests.toy import (
+    ADA,
+    BOB,
+    MODULES,
+    ROLES,
+    TOY_SCHEMA,
+    caller,
+    generated_models,
+    library_slots,
+    toy_mapper,
+    toy_rules,
+)
 
 pytestmark = pytest.mark.spec("rp-iri-policy", "Each kind of IRI follows its configured template")
 
@@ -74,6 +89,42 @@ async def tenancy_of(store: FakeStore, iris: Iris) -> Tenancy:
     )
     await made.ensure_system_database()
     return made
+
+
+def built_with_a_provenance_path(
+    policy: IriPolicy | None, *, supplied: bool, iri_type: str | None = None
+) -> Tenancy:
+    """A ``Tenancy`` built directly, over the toy schema with the books served at ``provenance``."""
+    settings = SETTINGS.model_copy(update={"iri_policy": policy})
+    view = load_schema(TOY_SCHEMA)
+    view.get_class("Book").annotations["rp_path"].value = "provenance"
+    if iri_type:
+        view.get_class("Book").annotations["rp_iri_type"] = Annotation("rp_iri_type", iri_type)
+    view.set_modified()
+    return Tenancy(
+        FakeStore(),
+        FakeFileStore(),
+        settings,
+        mapper=Mapper(view, generated_models(*MODULES)),
+        root_class=Library,
+        access_class=LibraryAccess,
+        rules=toy_rules(),
+        iris=Iris(settings) if supplied else None,
+    )
+
+
+@pytest.mark.spec("rp-iri-policy", "The comment activity graph is named from the provenance graph")
+@pytest.mark.parametrize("supplied", [False, True], ids=["own-iris", "supplied-iris"])
+@pytest.mark.parametrize("iri_type", [None, "comments"], ids=["own-type", "type-is-the-word"])
+def test_a_tenancy_refuses_a_root_whose_iri_is_the_comment_activity_graph(supplied, iri_type):
+    short = IriPolicy(object_id=IdSpec(kind=IdKind.RANDOM, length=8))
+    with pytest.raises(InvalidIri, match="comment activity graph"):
+        built_with_a_provenance_path(short, supplied=supplied, iri_type=iri_type)
+
+
+@pytest.mark.spec("rp-iri-policy", "The comment activity graph is named from the provenance graph")
+def test_a_tenancy_is_built_when_no_id_reads_as_the_suffix_word():
+    assert built_with_a_provenance_path(None, supplied=False), "the default ids"
 
 
 @pytest.mark.spec(

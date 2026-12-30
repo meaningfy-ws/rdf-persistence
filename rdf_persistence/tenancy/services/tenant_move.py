@@ -11,7 +11,12 @@ from rdflib.graph import DATASET_DEFAULT_GRAPH_ID
 from rdflib.term import Node
 
 from rdf_persistence.core.domain.exceptions import InvalidBody
-from rdf_persistence.iris.domain.layout import ID_GLUED_AFTER, ID_GLUED_BEFORE, stamps_graph_iri
+from rdf_persistence.iris.domain.layout import (
+    ID_GLUED_AFTER,
+    ID_GLUED_BEFORE,
+    comment_activities,
+    stamps_graph_iri,
+)
 from rdf_persistence.iris.services.generated.rp_iris_services import IriPolicy
 from rdf_persistence.iris.services.iris import Iris
 
@@ -72,6 +77,7 @@ def check_graphs(data: Dataset, tenant: str, iris: Iris) -> None:
         iris.meta(tenant),
         iris.registry(tenant),
         iris.provenance(tenant),
+        comment_activities(iris.provenance(tenant)),
         stamps_graph_iri(iris.settings.base),  # the schema versions the data follows (PD-15)
     }
     for graph in sorted({str(graph) for *_, graph in data.quads()}):

@@ -5,7 +5,7 @@ from rdflib import Dataset, Literal, URIRef
 from rdflib.namespace import DCTERMS
 
 from rdf_persistence.core.domain.exceptions import InvalidBody
-from rdf_persistence.iris.domain.layout import stamps_graph_iri
+from rdf_persistence.iris.domain.layout import comment_activities, stamps_graph_iri
 from rdf_persistence.iris.services.generated.rp_iris_services import (
     IdKind,
     IdSpec,
@@ -368,6 +368,38 @@ def test_a_quad_in_the_default_graph_is_refused():
     source.default_graph.add((URIRef("urn:x:s"), DCTERMS.relation, Literal("x")))
     with pytest.raises(InvalidBody, match="default graph"):
         check_graphs(source, str(iris.tenant(NEW)), iris)
+
+
+@pytest.mark.spec(
+    "rp-tenancy",
+    "A tenant's dump, restore and move carry its comment activity graph",
+    "a tenant move",
+)
+def test_a_tenant_move_carries_the_comment_activity_graph():
+    iris = iris_of()
+    old, new = str(iris.tenant(OLD)), str(iris.tenant(NEW))
+    graph = comment_activities(iris.provenance(old))
+    source = dataset_of((URIRef("urn:uuid:a"), ENTITY, URIRef(f"{old}/books/1"), graph))
+    moved = rewrite(source, SETTINGS.base, OLD, NEW)
+    assert quads_of(moved) == {
+        (
+            URIRef("urn:uuid:a"),
+            ENTITY,
+            URIRef(f"{new}/books/1"),
+            URIRef(f"{new}/provenance/comments"),
+        )
+    }, "the graph and the IRIs in it move to the new tenant"
+    check_graphs(moved, new, iris)
+
+
+@pytest.mark.spec("rp-tenancy", "A restore refuses a dump it cannot trust")
+def test_the_comment_suffix_under_an_aggregate_graph_is_refused():
+    iris = iris_of()
+    tenant = str(iris.tenant(NEW))
+    graph = comment_activities(f"{iris.mint_aggregate(tenant, BOOK, 'books')}/graph")
+    source = dataset_of((URIRef("urn:x:s"), DCTERMS.relation, Literal("x"), graph))
+    with pytest.raises(InvalidBody, match=str(graph)):
+        check_graphs(source, tenant, iris)
 
 
 def test_a_stamps_graph_quad_holding_the_old_id_is_copied_unchanged():

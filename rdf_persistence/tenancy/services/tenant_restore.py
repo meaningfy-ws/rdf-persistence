@@ -13,7 +13,7 @@ from rdf_persistence.core.domain.exceptions import InvalidBody, PersistenceError
 from rdf_persistence.core.domain.generated.rp_core import Principal
 from rdf_persistence.core.domain.media import N_QUADS
 from rdf_persistence.files.services.files import FileStore
-from rdf_persistence.iris.domain.layout import stamps_graph_iri
+from rdf_persistence.iris.domain.layout import comment_activities, stamps_graph_iri
 from rdf_persistence.iris.services.iris import Iris
 from rdf_persistence.migrations.services.migration_stamps import stamp_problems
 from rdf_persistence.persistence.services.store import Store
@@ -163,6 +163,7 @@ def _only_minted_graphs(result: Dataset, tenant: str, iris: Iris) -> bool:
         iris.meta(tenant),
         iris.registry(tenant),
         iris.provenance(tenant),
+        comment_activities(iris.provenance(tenant)),
         stamps_graph_iri(iris.settings.base),
     }
     return all(
