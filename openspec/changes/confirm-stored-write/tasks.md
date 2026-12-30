@@ -155,7 +155,7 @@ under `/home/lps/.cache/agent-tmp`; a full gate starts only with at least 8 GB o
   Keep: the code example of the page as it is; no new page, so no row in `docs/pages-owed.toml`.
   Done when: `make check-docs` passes and the page names `CommitUnconfirmed` once in that section.
 
-- [ ] 1.5 Close the stage (lead) · D-1 to D-5 · DEC-1 to DEC-4 · INV-1 · INV-2 · after 1.1 to 1.4
+- [x] 1.5 Close the stage (lead) · D-1 to D-5 · DEC-1 to DEC-4 · INV-1 · INV-2 · after 1.1 to 1.4
   Reuses: the gates of `AGENTS.md`, "Working here"; nothing new is built in this task.
   Steps:
   1. Run `make lint check-quality` once, in the background.

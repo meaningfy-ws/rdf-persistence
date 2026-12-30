@@ -383,8 +383,9 @@ code (`api/entrypoints/auth.py`, `Gate`). Each failure answers at once.
   prohibition or a missing permission. See xref:architecture/access-control.adoc#check[the check].
 
 A read of one aggregate or of the tenant root answers `Allowed-Actions` with what the caller may
-do. Create a tenant and list tenants read no access record: listing checks only the token, creating
-also checks the caller's global roles against `tenant_creator_roles`.
+do. Create a tenant and list tenants skip the access and check steps above, which are for one
+tenant: at the gate, listing checks only the token, and its page holds only the tenants the caller
+may read; creating also checks the caller's global roles against `tenant_creator_roles`.
 
 A generic route answers only for an aggregate of its own class (or a class derived from it):
 `Aggregates.read`, `replace` and `remove` give 404, as for a missing aggregate, when the stored
