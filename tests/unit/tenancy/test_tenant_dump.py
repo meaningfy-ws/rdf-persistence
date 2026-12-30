@@ -32,6 +32,7 @@ from rdf_persistence.core.domain.exceptions import (
     StoreUnavailable,
 )
 from rdf_persistence.core.domain.generated.rp_core import Principal
+from rdf_persistence.iris.domain.layout import comment_activities
 from rdf_persistence.iris.services.generated.rp_iris_services import (
     IdKind,
     IdSpec,
@@ -152,6 +153,19 @@ async def test_tc34_a_stamped_tenant_dumps_and_restores_at_the_same_version(chai
 async def test_tc35_a_tenant_set_aside_can_still_be_dumped(world):
     world.tenancy.set_aside([world.tenant])
     assert await dumped(world), "the dump is made"
+
+
+@pytest.mark.spec(
+    "rp-tenancy",
+    "A tenant's dump, restore and move carry its comment activity graph",
+    "a dump and a restore",
+)
+async def test_a_dump_holds_the_comment_activity_graph(world):
+    graph = comment_activities(world.iris.provenance(world.tenant))
+    statement = f"<urn:uuid:a> <{v.ENTITY}> <{world.book}>"
+    await world.store.update(world.database, f"INSERT DATA {{ GRAPH <{graph}> {{ {statement} }} }}")
+    held = dict(unpack(await dumped(world)))[GRAPHS].decode()
+    assert f"{statement} <{graph}> ." in held, "the statement is dumped in its graph"
 
 
 # -- schema-migrations PD-24.1: a restore takes exactly the stamps the service runs --------------------
