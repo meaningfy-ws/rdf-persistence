@@ -25,12 +25,14 @@ comment activity graph, the provenance graph's IRI followed by `/comments`. It c
 comment, the comment of a move, and what the comment command says of itself
 (xref:howto/gated-sparql.adoc#dataset[What a query reaches]).
 
+*Check your saved SPARQL queries.* The comment activity graph is not in the dataset of gated SPARQL. A
+query that asks for the activities on these comments, or for the comment of a move, gets no row and no
+error.
+
 *What breaks:*
 
 * *Stored data.* The layout version is 4. A commit writes its record across the two graphs, and the
   outbox reads and marks across both.
-* *SPARQL queries.* Gated SPARQL no longer finds the activities on these comments (who commented, when
-  or on what), nor the comment of a move. A query that asks for them gets no row and no error.
 * *Dumps.* A dump made after the upgrade has the stamp 4, and an earlier service refuses it. It holds
   one more graph if the tenant has a comment activity graph.
 * *A custom IRI policy.* If the comment activity graph's IRI meets another graph under your policy,
