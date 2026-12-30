@@ -10,8 +10,9 @@ import logging
 from rdf_persistence.access.domain.generated.rp_access import Grant
 from rdf_persistence.access.services.access import AccessRules
 from rdf_persistence.core.adapters.generated.rp_core_adapters import LogContext
-from rdf_persistence.core.adapters.telemetry import log_extra
+from rdf_persistence.core.adapters.telemetry import error_type, log_extra
 from rdf_persistence.core.domain.exceptions import PersistenceError
+from rdf_persistence.persistence.services.decoding import traceable
 from rdf_persistence.tenancy.services.tenancy import Tenancy
 
 log = logging.getLogger(__name__)
@@ -31,8 +32,8 @@ async def report_grants(tenancy: Tenancy, rules: AccessRules) -> None:
     except PersistenceError as error:
         log.error(
             "the grants could not be checked",
-            exc_info=error,
-            extra=log_extra(LogContext(step=STEP)),
+            exc_info=traceable(error),
+            extra=log_extra(LogContext(step=STEP, error_type=error_type(error))),
         )
         return
     for record in records:

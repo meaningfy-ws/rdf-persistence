@@ -12,12 +12,13 @@ from typing import Any
 
 from rdf_persistence.collaboration.services.collaboration import Collaboration
 from rdf_persistence.core.adapters.generated.rp_core_adapters import LogContext
-from rdf_persistence.core.adapters.telemetry import log_extra, traced
+from rdf_persistence.core.adapters.telemetry import error_type, log_extra, traced
 from rdf_persistence.core.domain.exceptions import InvalidBody, MessageLimitExceeded
 from rdf_persistence.discussion.domain.generated.rp_discussion import PostComment, PostReply
 from rdf_persistence.messaging.services.binding import bind
 from rdf_persistence.messaging.services.binding import name_of as _name
 from rdf_persistence.messaging.services.bus_work import Run, Work, current_run, publish_depth
+from rdf_persistence.persistence.services.decoding import traceable
 from rdf_persistence.persistence.services.generated.settings.rp_persistence_settings import (
     LimitSettings,
 )
@@ -90,14 +91,16 @@ class MessageBus:
                     await self._start(run, queued, under)
                 except MessageLimitExceeded:
                     raise
-                except Exception:
-                    log.exception(
+                except Exception as error:
+                    log.error(
                         "a queued command failed",
+                        exc_info=traceable(error),
                         extra=log_extra(
                             LogContext(
                                 step="bus-queued-failed",
                                 activity_class=type(queued).__name__,
                                 activity_id=queued.id,
+                                error_type=error_type(error),
                             )
                         ),
                     )
@@ -176,15 +179,17 @@ async def _observe(observer: Observer, activity: Activity, work: Work, session: 
             await observer(activity.model_copy(deep=True), work)
     except MessageLimitExceeded:
         raise
-    except Exception:
-        log.exception(
+    except Exception as error:
+        log.error(
             "an observer failed",
+            exc_info=traceable(error),
             extra=log_extra(
                 LogContext(
                     step="bus-observer-failed",
                     observer_name=_name(observer),
                     activity_class=type(activity).__name__,
                     activity_id=activity.id,
+                    error_type=error_type(error),
                 )
             ),
         )

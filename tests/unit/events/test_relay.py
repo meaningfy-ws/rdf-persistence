@@ -16,6 +16,7 @@ from opentelemetry.trace import StatusCode
 from rdf_persistence.core.domain.exceptions import StoreUnavailable
 from rdf_persistence.events.adapters.generated.settings.rp_events_settings import EventSettings
 from rdf_persistence.events.services.relay import chain_order
+from rdf_persistence.iris.domain.layout import graph_iri, system_database_name
 from rdf_persistence.persistence.services.session_open import open_session
 from rdf_persistence.provenance.domain.generated.rp_provenance import (
     Generation,
@@ -42,7 +43,7 @@ from tests.relay_helpers import (
     sent,
     triples,
 )
-from tests.toy import FAST_POLL, template, toy_mapper
+from tests.toy import FAST_POLL, SETTINGS, template, toy_mapper
 
 pytestmark = pytest.mark.spec(
     "rp-events", "Events reach the bus at least once, in order per aggregate"
@@ -318,6 +319,57 @@ async def test_tc15a_a_poison_record_is_given_up_and_the_next_one_is_published(w
     )
     assert failed.askAnswer, "the poison record is given up in the store"
     assert await pending(world, world.tenant) == [], "nothing is left pending"
+
+
+# -- a stored value stays out of the log ----------------------------------------------------------
+
+NO_VALUE = pytest.mark.spec(
+    "rp-observability", "Log records carry a constant message and conventional attributes"
+)
+STORED = "stored-tenant-text"
+REFUSED = "rdf_persistence.core.domain.exceptions.StoredDataInvalid"
+
+
+def assert_logged_without_the_value(caplog: pytest.LogCaptureFixture) -> dict[str, object]:
+    """The attributes of the one record, which names the error's type and quotes ``STORED`` nowhere."""
+    [record] = caplog.records
+    assert STORED not in caplog.text + str(vars(record)), "no message, attribute or traceback"
+    assert attributes(record)["error.type"] == REFUSED, "the error's type"
+    return attributes(record)
+
+
+@NO_VALUE
+async def test_an_activity_the_mapper_refuses_is_logged_without_its_stored_value(world, caplog):
+    await insert_in_provenance(
+        world,
+        world.tenant,
+        f"<urn:a:refused> a <{v.ADD}> ; <{v.ACTIVITY_STARTED}> <urn:x:{STORED}> ; "
+        f"<{v.PENDING_SINCE}> {LONG_AGO} .",
+    )
+    with caplog.at_level(logging.DEBUG, logger=LOGGER):
+        await world.relay().run_once()
+    logged = assert_logged_without_the_value(caplog)
+    assert logged["rp.step"] == "relay-undecodable", "the step"
+    assert logged["rp.activity.id"] == "urn:a:refused", "the activity"
+
+
+@NO_VALUE
+async def test_a_round_that_stored_data_fails_is_logged_without_the_value(world, caplog):
+    graph = f"GRAPH <{graph_iri(world.iris.access(world.second))}>"
+    await world.store.update(
+        system_database_name(SETTINGS.prefix),
+        f'DELETE {{ {graph} {{ ?s ?p "Bruges" }} }} INSERT {{ {graph} {{ ?s ?p <urn:x:{STORED}> }} }} '
+        f'WHERE {{ {graph} {{ ?s ?p "Bruges" }} }}',
+    )
+    relay = world.relay(events=EventSettings(relay_interval_seconds=3600))
+    with caplog.at_level(logging.DEBUG, logger=LOGGER):
+        task = asyncio.create_task(relay.run())
+        relay.wake()
+        await wait_until_async(
+            lambda: _truth(len(caplog.records) == 1), "the failed round", poll_seconds=FAST_POLL
+        )
+        await _stop(task)
+    assert assert_logged_without_the_value(caplog)["rp.step"] == "relay-round-failed", "the step"
 
 
 # -- TC-16: one database failing, a round failing ------------------------------------------------

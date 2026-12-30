@@ -7,7 +7,8 @@ from collections.abc import Awaitable, Callable
 from rdf_persistence.api.entrypoints.generated.rp_api_entrypoints import FileCommit
 from rdf_persistence.api.services.file_hooks import FileHooks
 from rdf_persistence.core.adapters.generated.rp_core_adapters import LogContext
-from rdf_persistence.core.adapters.telemetry import log_extra
+from rdf_persistence.core.adapters.telemetry import error_type, log_extra
+from rdf_persistence.persistence.services.decoding import traceable
 
 AfterCommit = Callable[[FileCommit], Awaitable[None] | None]
 """A callback told of a committed file; its failure is logged and changes nothing."""
@@ -28,15 +29,16 @@ async def tell_committed(
             )  # its own copy: no callback sees another's change
             if inspect.isawaitable(result):
                 await result
-        except Exception:  # noqa: BLE001 -- a consumer's callback may raise anything; the file is committed
+        except Exception as error:  # noqa: BLE001 -- a consumer's callback may raise anything; the file is committed
             log.warning(
                 "after_commit callback failed",
-                exc_info=True,
+                exc_info=traceable(error),
                 extra=log_extra(
                     LogContext(
                         step="after-commit-failed",
                         tenant_id=commit.tenant,
                         resource=commit.aggregate,
+                        error_type=error_type(error),
                     )
                 ),
             )

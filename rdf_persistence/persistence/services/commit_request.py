@@ -14,7 +14,7 @@ from typing import TYPE_CHECKING
 from rdflib import Graph, URIRef
 
 from rdf_persistence.core.adapters.generated.rp_core_adapters import LogContext
-from rdf_persistence.core.adapters.telemetry import log_extra, traced
+from rdf_persistence.core.adapters.telemetry import error_type, log_extra, traced
 from rdf_persistence.core.domain.exceptions import CommitUnconfirmed, StoreUnavailable
 from rdf_persistence.core.domain.sparql import (
     SparqlTerm,
@@ -27,6 +27,7 @@ from rdf_persistence.core.domain.sparql import (
 from rdf_persistence.persistence.services.cascade import Cascade
 from rdf_persistence.persistence.services.commit_refusals import CommitRefusals
 from rdf_persistence.persistence.services.commit_state import Ledger
+from rdf_persistence.persistence.services.decoding import traceable
 from rdf_persistence.persistence.services.generated.rp_persistence_services import (
     ChangeKind,
     CommitChange,
@@ -293,8 +294,8 @@ class CommitRequest:
             return
         try:
             await hook(activity, self._session)
-        except Exception:  # noqa: BLE001 -- logged below; ruff cannot see ``self._log`` is a logger
-            self._log.exception(
-                "on_commit failed",
-                extra=log_extra(LogContext(step="commit-hook-failed", activity_id=activity.id)),
+        except Exception as error:  # noqa: BLE001 -- logged below; ruff cannot see ``self._log`` is a logger
+            context = LogContext(
+                step="commit-hook-failed", activity_id=activity.id, error_type=error_type(error)
             )
+            self._log.error("on_commit failed", exc_info=traceable(error), extra=log_extra(context))

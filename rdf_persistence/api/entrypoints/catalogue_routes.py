@@ -32,10 +32,11 @@ from rdf_persistence.api.services.summaries import (
 )
 from rdf_persistence.core.adapters.generated.rp_core_adapters import LogContext
 from rdf_persistence.core.adapters.telemetry import error_type, log_extra
-from rdf_persistence.core.domain.exceptions import BadQuery
+from rdf_persistence.core.domain.exceptions import BadQuery, StoredDataInvalid
 from rdf_persistence.core.domain.media import ACCEPT, JSON, JSON_LD, NDJSON
 from rdf_persistence.persistence.services.catalogue import CataloguePage
 from rdf_persistence.persistence.services.cursor import cursor_page
+from rdf_persistence.persistence.services.decoding import quotes_a_value, traceable
 from rdf_persistence.persistence.services.generated.rp_persistence_services import (
     KeysetPosition,
     ListPlan,
@@ -156,7 +157,8 @@ async def ndjson_lines(
     Before each further page it asks ``disconnected`` and stops if the client has gone. A failure
     of ``more`` ends the stream with that error, after the lines already given and with no line
     that reports it, so that the connection is aborted and no client takes a cut stream for a whole
-    one; it is logged first.
+    one; it is logged first. The web server prints what is raised here, so an error that quotes a
+    value is replaced by a ``StoredDataInvalid`` that names none.
     """
     items, after = first
     try:
@@ -175,10 +177,13 @@ async def ndjson_lines(
     except Exception as error:
         log.error(
             "stream aborted: the store failed after the first page",
-            exc_info=True,
+            exc_info=traceable(error),
             extra=log_extra(LogContext(step="stream-listing", error_type=error_type(error))),
         )
-        raise
+        if not quotes_a_value(error):
+            raise
+    # Outside the ``except``: raised in it, the error would keep the one it replaces as its context.
+    raise StoredDataInvalid("the stream was aborted: a page of the listing could not be read")
 
 
 async def stream_listing(  # noqa: PLR0913 -- the request, the kit, the class, the caller and its access, what was asked, the plan

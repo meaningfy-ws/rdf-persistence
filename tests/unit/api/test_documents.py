@@ -499,6 +499,20 @@ def parsed(body: str, media_type: str) -> Dataset:
     return dataset
 
 
+@pytest.mark.parametrize("shown_as", [JSON, JSON_LD, "a summary"])
+async def test_a_stored_literal_that_does_not_parse_is_invalid_stored_data(
+    default_documents, book_class, stored, shown_as
+) -> None:
+    [(root, slot)] = stored.subject_predicates(Literal(dune(BOOK).description))
+    stored.set((root, slot, Literal("stored-tenant-text", datatype=RDF.JSON)))
+    with pytest.raises(StoredDataInvalid) as refused:
+        if shown_as == "a summary":
+            await default_documents.summaries([(root, stored)], book_class)
+        else:
+            await default_documents.render(stored, GRAPH, book_class, shown_as)
+    assert "stored-tenant-text" not in str(refused.value), "its text does not quote the value"
+
+
 @pytest.mark.spec(
     "rp-service-api",
     "Plain JSON by default, RDF serialisations on request",
