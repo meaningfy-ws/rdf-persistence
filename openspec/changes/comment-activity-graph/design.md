@@ -253,7 +253,7 @@ place until step 10, so the comment-only test reads the same in steps 2 to 5:
 | 3 | every statement naming a comment, of any record | `?part rp:entity ?c ; rp:entity_class oa:Annotation . ?s ?p ?c`, `?p` not `rp:entity` |
 | 4 | the nested values of a comment-only record | `?a ?p ?n . ?n ?q ?o`, `?a` comment-only, `?p` no link to a part, `?n` a skolem IRI, `CONTAINS(STR(?n), "/.well-known/genid/")`, that no link to a part and no `prov:qualifiedDelegation` names (D-49) |
 | 5 | every own statement of a comment-only record: types, times, who, slots, relay mark, links | `?a ?p ?o`, `?a` comment-only |
-| 6 | the nested values of what a comment command's record says of the command (D-35) | `?a a ?t ; ?p ?n . ?n ?q ?o`, `?t` one of `rp:PostComment` and `rp:PostReply`, `?p` none of the predicates that stay, `?n` as in step 4 |
+| 6 | the nested values of what a comment command's record says of the command (D-35) | `?a a prov:Activity , ?t ; ?p ?n . ?n ?q ?o`, `?t` one of `rp:PostComment` and `rp:PostReply`, `?p` none of the predicates that stay, `?n` as in step 4 |
 | 7 | what that record says of the command: every type but `prov:Activity`, and every other statement but those that stay | `?a a ?t ; ?p ?o`, `?t` as in step 6, `?p` none of the predicates that stay, and not `a prov:Activity` |
 | 8 | every remaining statement with the predicate `rp:replies_to` or `rp:transition_comment` | `?s ?p ?o`, `?p` one of the two |
 | 9 | every remaining link to a comment part | `?a ?link ?part . ?part rp:entity_class oa:Annotation` |

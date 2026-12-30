@@ -28,8 +28,6 @@ toolkit's own comment classes, commands and fields, and by the comments of the r
   outbox reads and marks across both.
 * *Dumps.* A dump made after the upgrade holds one more graph and the stamp 4, and an earlier
   service refuses it.
-* *Gated SPARQL.* A query finds no comment activity. Of a commit that also changed a comment, it
-  finds the record without the comment's part.
 * *A custom IRI policy.* If the comment activity graph's IRI meets another graph under your policy,
   or your provenance graph's IRI ends with `/comments`, the service refuses to start and names what
   meets.
@@ -42,8 +40,11 @@ toolkit's own comment classes, commands and fields, and by the comments of the r
 *Before you upgrade, count the parts that have no class.* The migration finds a comment by the
 class stored on its part of a record. Run this on each tenant database, and on the application
 database if you have one, with that database's provenance graph IRI in place of
-`{PROVENANCE_GRAPH}` (the application's provenance graph follows the same template, with the
-application's IRI in place of a tenant's):
+`{PROVENANCE_GRAPH}`. By default that is the tenant's IRI followed by `/provenance`; a policy of your
+own may say otherwise (xref:howto/iri-policy.adoc[Configure the IRI policy]). The application's provenance
+graph follows the same template, with the application's IRI in place of a tenant's. A tenant's database
+is named `{prefix}-t-{tenant id}`, the id without hyphens (xref:howto/tenants.adoc[Create tenants]). Check
+the IRI first, as a wrong one gives no error: the count is then 0.
 
 [source,sparql]
 ----
@@ -83,7 +84,9 @@ value nested more than one level deep stays in the provenance graph.
   replaced.
 
 The first update puts the comment activity graph back into the provenance graph. Run it on each
-tenant database, and on the application database if you have one:
+tenant database, and on the application database if you have one, with the same IRI as in the count.
+With a wrong IRI it moves nothing and gives no error, so check that the comment activity graph is gone
+before you run the second:
 
 [source,sparql]
 ----
