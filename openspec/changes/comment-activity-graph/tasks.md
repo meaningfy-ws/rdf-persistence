@@ -275,9 +275,8 @@ in either layout. The pull request body says: no release before stage 3 (RISK-5)
 - [ ] 3.5 Add the migration to version 4 (lead) · D-7 · DEC-6 · small 40
   Files: `rdf_persistence/model/migrations/3__4.yaml` (new), `rdf_persistence/model/rp.yaml`, `tests/unit/migrations/test_toolkit_chain.py`
   Steps: 1. Change the chain test: the versions are 1 to 4 and the last migration moves 3 to 4
-  with the steps of D-7, each of which `checked_group` accepts; first bring the table of D-7 to
-  D-33 to D-35 (a part whose entity is a comment; a comment command's own types and slots), adding
-  a step where one pattern cannot say it. 2. Write `3__4.yaml` with the nine
+  with the steps of D-7, each of which `checked_group` accepts; the table of D-7 was brought to
+  D-33 to D-35 before the build (D-39). 2. Write `3__4.yaml` with the eleven
   steps of D-7 in their order, full IRIs, `insert_into_sibling: /comments`, the same pattern to
   delete and insert. 3. Set `version: "4"` in `rp.yaml`. 4. The lead runs `make generate`, which
   writes the lock.

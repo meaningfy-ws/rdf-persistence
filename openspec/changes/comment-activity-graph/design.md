@@ -230,33 +230,36 @@ deletes in `?rp_graph`. The slot is refused on a step with no `insert_pattern`.
 
 ### D-7 The migration from 3 to 4 · DEC-6
 
-`rdf_persistence/model/migrations/3__4.yaml` holds nine steps, each with
-`insert_into_sibling: /comments` and the same pattern to delete and to insert. *Comment-only*
-below is the pattern: the activity is typed `rp:Activity`, has a part, and has no part without
+`rdf_persistence/model/migrations/3__4.yaml` holds eleven steps, each with
+`insert_into_sibling: /comments` and the same pattern to delete and to insert. They follow D-2 as
+amended by D-33 to D-35 (D-39). *Comment-only* below is the pattern: the activity is typed
+`prov:Activity`, the stored form of `rp:Activity`, has a part, and has no part without
 `rp:entity_class oa:Annotation`. The order matters, because each step reads what the earlier ones
-left in place; the parts stay in place until step 9, so the comment-only test reads the same in
-steps 1 to 5:
+left in place. Step 1 takes away the comment parts of another class, so after it a comment part is
+one of class `oa:Annotation`; those stay in place until step 11, so the comment-only test reads the
+same in steps 2 to 6:
 
 | # | Moves | Matched by |
 |---|---|---|
-| 1 | the link from an agent to the delegation node of a comment-only record | `?agent prov:qualifiedDelegation ?node . ?node prov:hadActivity ?a`, `?a` comment-only |
-| 2 | that delegation node's statements | `?node prov:hadActivity ?a ; ?p ?o`, `?a` comment-only |
-| 3 | every statement naming a comment, of any record | `?part rp:entity ?c ; rp:entity_class oa:Annotation . ?s ?p ?c`, `?p` not `rp:entity` |
-| 4 | the nested values of a comment-only record | `?a ?p ?n . ?n ?q ?o`, `?a` comment-only, `?p` no link to a part, `?n` a skolem IRI of the graph: `STRSTARTS(STR(?n), CONCAT(STR(?rp_graph), "/.well-known/genid/"))` |
-| 5 | every own statement of a comment-only record: types, times, who, slots, relay mark, links | `?a ?p ?o`, `?a` comment-only |
-| 6 | every remaining statement with the predicate `rp:replies_to` or `rp:transition_comment` | `?s ?p ?o`, `?p` one of the two |
-| 7 | every remaining type statement `rp:PostComment` or `rp:PostReply` | `?a a ?t`, `?t` one of the two |
-| 8 | every remaining link to a comment part | `?a ?link ?part . ?part rp:entity_class oa:Annotation` |
-| 9 | every comment part | `?part rp:entity_class oa:Annotation ; ?p ?o` |
+| 1 | every comment part that is not itself of class `oa:Annotation`, with its link (D-33) | `?a ?link ?part . ?part rp:entity ?c ; ?p ?o . ?a ?link2 ?other . ?other rp:entity ?c ; rp:entity_class oa:Annotation`, `?part` without that class; moved: `?a ?link ?part . ?part ?p ?o` |
+| 2 | the link from an agent to the delegation node of a comment-only record | `?agent prov:qualifiedDelegation ?node . ?node prov:hadActivity ?a`, `?a` comment-only |
+| 3 | that delegation node's statements | `?node prov:hadActivity ?a ; ?p ?o`, `?a` comment-only |
+| 4 | every statement naming a comment, of any record | `?part rp:entity ?c ; rp:entity_class oa:Annotation . ?s ?p ?c`, `?p` not `rp:entity` |
+| 5 | the nested values of a comment-only record | `?a ?p ?n . ?n ?q ?o`, `?a` comment-only, `?p` no link to a part, `?n` a skolem IRI of the graph: `STRSTARTS(STR(?n), CONCAT(STR(?rp_graph), "/.well-known/genid/"))` |
+| 6 | every own statement of a comment-only record: types, times, who, slots, relay mark, links | `?a ?p ?o`, `?a` comment-only |
+| 7 | every remaining statement with the predicate `rp:replies_to` or `rp:transition_comment` | `?s ?p ?o`, `?p` one of the two |
+| 8 | the nested values of what a comment command's record says of the command (D-35) | `?a a ?t ; ?p ?n . ?n ?q ?o`, `?t` one of `rp:PostComment` and `rp:PostReply`, `?p` none of the predicates that stay, `?n` a skolem IRI of the graph as in step 5 |
+| 9 | what that record says of the command: every type but `prov:Activity`, and every other statement but those that stay | `?a a ?t ; ?p ?o`, `?t` as in step 8, `?p` none of the predicates that stay, and not `a prov:Activity` |
+| 10 | every remaining link to a comment part | `?a ?link ?part . ?part rp:entity_class oa:Annotation` |
+| 11 | every comment part | `?part rp:entity_class oa:Annotation ; ?p ?o` |
 
-The steps follow D-2 as amended by D-33 to D-35, and task 3.5 brings the patterns above to it before
-it writes them: a *comment part* in steps 1 to 5, 8 and 9 is a part whose entity a part of class
-`oa:Annotation` names, in the same record; step 7 moves, for a comment command's record, every type
-but `rp:Activity` and every statement the class `Activity` does not have, with its nested values.
+The *predicates that stay* are those of `v.SESSION_FILLED_PREDICATES`, the two links included, and
+the relay marks of `v.RELAY_PLUMBING`: a stored record carries its mark, which stays in its home
+graph (INV-5), where `placed` sees a record before it is marked.
 
-Step 3 moves a statement naming a comment whatever record it belongs to: more than D-2 asks of a
-new record, never less. Step 4 reaches one level of nesting; a value nested deeper in a
-comment-only record stays (RISK-8). A where pattern may use `?rp_graph` (`checked_group`). The statement `agent prov:actedOnBehalfOf user` names no activity and no
+Step 4 moves a statement naming a comment whatever record it belongs to: more than D-2 asks of a
+new record, never less. Steps 5 and 8 reach one level of nesting; a value nested deeper stays
+(RISK-8). A where pattern may use `?rp_graph` (`checked_group`). The statement `agent prov:actedOnBehalfOf user` names no activity and no
 comment and is shared by records; it stays, where a new comment-only record writes it to the
 comment activity graph (D-2 item 1): the one difference between a migrated and a new record, and
 no reader of `Outbox` reads that statement. The result, read through D-5, decodes to the same
@@ -426,8 +429,8 @@ silent (`DROP SILENT`).
   things stay in the provenance graph by design: the parts a mixed record has for its other
   aggregates and, unless it is a comment command's record (D-35), its types, as the commit gave
   them; a slot of an application's own command that names a
-  comment of another record; in a migrated comment-only record, a value nested deeper than one
-  level. Likelihood: low for the second and third (no toolkit command has either); impact: low.
+  comment of another record; in a migrated comment-only or comment command's record (D-39), a value
+  nested deeper than one level. Likelihood: low for the second and third (no toolkit command has either); impact: low.
   Accepted by the owner on 2026-12-29; the how-to states the rule in the terms of D-9.
 
 ## Open Questions
