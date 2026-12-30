@@ -5,6 +5,7 @@ The collaboration and the session are real, over the fake store; the session's `
 bus's ``publish``, as the kit wires it.
 """
 
+import logging
 from types import SimpleNamespace
 
 import pytest
@@ -13,20 +14,24 @@ from rdflib.namespace import PROV
 
 from rdf_persistence import bootstrap
 from rdf_persistence.core.domain.exceptions import NotFound
+from rdf_persistence.core.domain.sparql import term
 from rdf_persistence.discussion.domain.generated.rp_discussion import (
     Comment,
     PostComment,
     PostReply,
 )
 from rdf_persistence.files.domain.generated.rp_files import DeleteFile
+from rdf_persistence.iris.domain.layout import graph_iri
 from rdf_persistence.messaging.services.bus_work import Work
 from rdf_persistence.messaging.services.messagebus import command
 from rdf_persistence.persistence.services.unit_of_work import UnitOfWork
 from rdf_persistence.provenance.domain.generated.rp_provenance import Activity, Add
 from rdf_persistence.schema.services import vocabulary as v
 from rdf_persistence.testkit import RecordingObserver
+from rdf_persistence.testkit.fakes import FAKE_DATABASE
 from rdf_persistence.workflow.domain.generated.rp_workflow import Transition
 from tests.fixtures.library.domain.generated.books import Book
+from tests.logs import attributes, records_of
 from tests.toy import ADA, ApproveBook, ShelveBooks, dune, toy_mapper
 from tests.unit.activity_helpers import (
     activities,
@@ -71,6 +76,31 @@ async def test_the_toolkit_handler_moves_a_book_and_records_a_transition():  # T
         assert [str(s) for s in graph.subjects(RDF.type, v.TRANSITION)] == [move.id], (
             "one rp:Transition, whose IRI is the command's id"
         )
+
+
+@pytest.mark.spec(
+    "rp-observability", "Log records carry a constant message and conventional attributes"
+)
+async def test_a_queued_command_that_stored_data_fails_is_logged_without_the_value(caplog):
+    async def first(cmd: Activity, work: Work) -> str:
+        await work.send(command(ShelveBooks))
+        return "first"
+
+    async with world(commands={Add: first, ShelveBooks: shelving()}) as w:
+        graph, created = term(graph_iri(B1)), term(v.CREATED)
+        await w.store.update(
+            FAKE_DATABASE,
+            f"DELETE {{ GRAPH {graph} {{ ?s {created} ?o }} }} "
+            f'INSERT {{ GRAPH {graph} {{ ?s {created} "stored-tenant-text" }} }} '
+            f"WHERE {{ GRAPH {graph} {{ ?s {created} ?o }} }}",
+        )
+        with caplog.at_level(logging.DEBUG):
+            assert await w.bus.handle(command(Add), w.collaboration) == "first", "the first result"
+
+    [record] = records_of(caplog, "bus-queued-failed")
+    logged = caplog.text + "".join(str(vars(r)) for r in caplog.records)
+    assert "stored-tenant-text" not in logged, "no message, attribute or traceback quotes it"
+    assert attributes(record)["error.type"].endswith(".ValidationError"), "the error's type"
 
 
 @pytest.mark.spec(

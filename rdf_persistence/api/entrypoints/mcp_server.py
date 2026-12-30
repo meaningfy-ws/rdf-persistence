@@ -20,6 +20,7 @@ from rdf_persistence.api.entrypoints.mcp_edge import McpEdge, metadata_endpoint,
 from rdf_persistence.api.entrypoints.service import require_same_principals
 from rdf_persistence.core.adapters.generated.rp_core_adapters import LogContext
 from rdf_persistence.core.adapters.telemetry import error_type, log_extra
+from rdf_persistence.persistence.services.decoding import quoting_cause, traceable
 
 if TYPE_CHECKING:  # the SDK is an extra: its names are read by the type checker only
     from mcp.server import Server
@@ -207,9 +208,13 @@ def _server_of(kit: ServiceKit, catalogue: "Catalogue") -> "Server":
         except MCPError:
             raise
         except Exception as error:
-            log.exception(
+            context = LogContext(
+                step="mcp-call", error_type=error_type(error), error_detail=quoting_cause(error)
+            )
+            log.error(
                 "unexpected failure in an MCP tool call",
-                extra=log_extra(LogContext(step="mcp-call", error_type=error_type(error))),
+                exc_info=traceable(error),
+                extra=log_extra(context),
             )
             raise MCPError(INTERNAL_ERROR, INTERNAL) from None
 

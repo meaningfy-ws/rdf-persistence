@@ -9,14 +9,14 @@ from rdf_persistence.access.adapters.generated.callers.rp_access_callers import 
 from rdf_persistence.access.domain.generated.rp_access import Grant, RoleLevel
 from rdf_persistence.access.services.access import AccessRules
 from rdf_persistence.access.services.policy_file import load_role_definitions
-from rdf_persistence.core.domain.exceptions import (
-    PersistenceError,
-    StoredDataInvalid,
-    StoreUnavailable,
-)
+from rdf_persistence.core.domain.exceptions import StoreUnavailable
 from rdf_persistence.core.domain.generated.rp_core import Principal
+from rdf_persistence.core.domain.sparql import term
+from rdf_persistence.iris.domain.layout import graph_iri, system_database_name
+from rdf_persistence.iris.services.iris import DEFAULT_IRIS
 from rdf_persistence.tenancy.services.grant_report import report_grants
 from rdf_persistence.tenancy.services.tenancy import Tenancy
+from rdf_persistence.tenancy.services.tenant_routing import DEFAULT_STORE
 from rdf_persistence.testkit import FakeFileStore, FakeStore
 from tests.fixtures.library.domain.generated.library import Library
 from tests.fixtures.library.domain.generated.library_access import LibraryAccess
@@ -133,12 +133,32 @@ async def test_a_clean_store_logs_nothing(caplog):
     assert records_of(caplog, STEP) == [], "nothing to report"
 
 
-@pytest.mark.parametrize(
-    "error",
-    [StoreUnavailable("down"), StoredDataInvalid("one record does not decode")],
-    ids=["store-down", "record-undecodable"],
+@pytest.mark.spec(
+    "rp-observability", "Log records carry a constant message and conventional attributes"
 )
-async def test_a_failed_read_is_logged_at_error_and_never_raised(caplog, error):
+async def test_a_record_that_does_not_decode_is_logged_at_error_without_its_value(caplog):
+    tenancy, tenant = await _tenancy_with_one_tenant()
+    graph = term(graph_iri(DEFAULT_IRIS.access(tenant)))
+    await tenancy.stores()[DEFAULT_STORE].update(
+        system_database_name(SETTINGS.prefix),
+        f'DELETE {{ GRAPH {graph} {{ ?s ?p "Ghent" }} }} '
+        f"INSERT {{ GRAPH {graph} {{ ?s ?p <urn:x:stored-tenant-text> }} }} "
+        f'WHERE {{ GRAPH {graph} {{ ?s ?p "Ghent" }} }}',
+    )
+
+    with caplog.at_level(logging.DEBUG):
+        await report_grants(tenancy, toy_rules())
+
+    [record] = records_of(caplog, STEP)
+    logged = caplog.text + "".join(str(vars(r)) for r in caplog.records)
+    assert record.levelno == logging.ERROR, "the failure is an error"
+    assert "stored-tenant-text" not in logged, "no message, attribute or traceback quotes it"
+    assert attributes(record)["error.type"].endswith(".StoredDataInvalid"), "the error's type"
+
+
+async def test_a_failed_read_is_logged_at_error_and_never_raised(caplog):
+    error = StoreUnavailable("down")
+
     async def fail() -> list:
         raise error
 
@@ -151,4 +171,4 @@ async def test_a_failed_read_is_logged_at_error_and_never_raised(caplog, error):
     assert record.levelno == logging.ERROR, "the failure is an error"
     assert record.exc_info is not None, "with the exception attached"
     assert record.exc_info[1] is error, "and it is the one the store raised"
-    assert isinstance(error, PersistenceError), "both failures are persistence errors"
+    assert attributes(record)["error.type"].endswith(".StoreUnavailable"), "the error's type"

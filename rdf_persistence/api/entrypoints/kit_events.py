@@ -15,7 +15,7 @@ from rdf_persistence.core.adapters.telemetry import error_type, log_extra
 from rdf_persistence.core.domain.exceptions import DatabaseGone, MessageLimitExceeded, NotFound
 from rdf_persistence.events.adapters.generated.rp_events_adapters import EventEnvelope
 from rdf_persistence.messaging.services.messagebus import MessageBus
-from rdf_persistence.persistence.services.decoding import error_text
+from rdf_persistence.persistence.services.decoding import error_text, traceable
 from rdf_persistence.persistence.services.session import Session
 from rdf_persistence.provenance.domain.generated.rp_provenance import Activity
 from rdf_persistence.provenance.services.provenance import activity_class_named
@@ -103,7 +103,7 @@ class KitEvents:
         except (LookupError, ValueError) as error:
             self._log.warning(
                 "skipped an event whose tenant has no session here",
-                exc_info=error,
+                exc_info=traceable(error),
                 extra=log_extra(
                     LogContext(
                         step="receive-no-session",
@@ -123,7 +123,7 @@ class KitEvents:
                 except ValueError as error:  # a tenant that is no IRI (D-19); never the observers'
                     self._log.warning(
                         "skipped an event whose tenant is no IRI",
-                        exc_info=error,
+                        exc_info=traceable(error),
                         extra=log_extra(
                             LogContext(
                                 step="receive-invalid-tenant",
@@ -138,7 +138,7 @@ class KitEvents:
         except (DatabaseGone, NotFound) as error:
             self._log.warning(
                 "skipped an event of a tenant this deployment lacks",
-                exc_info=error,
+                exc_info=traceable(error),
                 extra=log_extra(
                     LogContext(
                         step="receive-unknown-tenant",
@@ -151,7 +151,7 @@ class KitEvents:
         except MessageLimitExceeded as error:
             self._log.error(
                 "an incoming event exceeded the message limit",
-                exc_info=error,
+                exc_info=traceable(error),
                 extra=log_extra(
                     LogContext(
                         step="receive-message-limit",

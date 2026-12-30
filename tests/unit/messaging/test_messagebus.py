@@ -176,7 +176,8 @@ async def test_a_failing_observer_is_logged_and_the_others_run(caplog):  # TC-66
         "rp.observer.name": o2.__qualname__,
         "rp.activity.class": "Replace",
         "rp.activity.id": activity.id,
-    }, "it names the observer and the activity"
+        "error.type": "builtins.ValueError",
+    }, "it names the observer, the activity and the error's type"
 
 
 def sender(rec: Recorder, name: str, *commands: Activity):
@@ -277,7 +278,8 @@ async def test_a_failing_queued_command_is_logged_and_the_queue_goes_on(caplog):
         "rp.step": "bus-queued-failed",
         "rp.activity.class": "Remove",
         "rp.activity.id": bad.id,
-    }, "naming the command"
+        "error.type": "builtins.ValueError",
+    }, "naming the command and the error's type"
 
 
 def test_a_key_that_is_no_activity_or_the_old_limit_keyword_is_refused():  # TC-71, DEC-5
