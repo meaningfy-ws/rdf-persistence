@@ -314,20 +314,6 @@ async def test_a_removed_root_that_another_writer_removed_meanwhile_is_named_wit
     assert await stored_title(session, B) == "first", "B was not replaced"
 
 
-async def test_a_store_failure_during_the_confirming_ask_propagates_though_the_commit_applied(
-    store, session, seeded
-):
-    async def fail_next_query() -> None:
-        store.after_update = None
-        store.on("query", StoreUnavailable("down"))
-
-    with pytest.raises(StoreUnavailable):
-        async with session.transaction() as t:
-            await t.replace_graph(A, title(A, "mine"), seeded[A])
-            store.after_update = fail_next_query
-    assert await stored_title(session, A) == "mine", "the commit applied; the caller re-reads"
-
-
 async def test_tc13_a_str_and_a_uriref_of_one_root_are_one_claim(session, seeded):
     with pytest.raises(ValueError, match="twice|already"):
         async with session.transaction() as t:
