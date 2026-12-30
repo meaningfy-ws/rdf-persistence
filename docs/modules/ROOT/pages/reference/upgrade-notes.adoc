@@ -20,10 +20,9 @@ changes. From 0.15.0 on, a version with no note needs nothing beyond regeneratin
 == 0.44.0
 
 *What an activity record says about the toolkit's comments is kept in a graph of its own.* This is the
-comment activity graph, the provenance graph's IRI followed by `/comments`. It takes the parts of a
-record whose entity has the class IRI `oa:Annotation`, as the toolkit's `Comment` has, the statements
-of the record that name such an entity, the comment of a move, and what a comment command of the
-toolkit says of itself. The rest of the record stays in the provenance graph
+comment activity graph, the provenance graph's IRI followed by `/comments`. It covers the toolkit's own
+comments, written by its comment commands: what a record says about such a comment, the comment of a
+move, and what the comment command says of itself
 (xref:howto/gated-sparql.adoc#dataset[What a query reaches]).
 
 *What breaks:*

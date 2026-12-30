@@ -122,15 +122,14 @@ PREFIX prov: <http://www.w3.org/ns/prov#>
 SELECT ?activity ?user WHERE { GRAPH ?g { ?activity prov:wasAssociatedWith ?user } }
 ----
 
-Comment activities are kept in a graph of their own, which gated SPARQL does not offer. A query finds
-who created or moved a book, and nothing on who commented, when or on what; of a move stored with a
-comment it finds the move, without the comment. A comment's activities are read from the event stream.
+A query on the provenance graph finds who created or moved a book. What an activity record says about
+the toolkit's own comments, written by its comment commands, is kept in the *comment activity graph*,
+which gated SPARQL does not offer. So is the comment of a move. The activities on these comments are
+read from the event stream.
 
-If you build an application, note what decides where a statement is kept: the toolkit's own comment
-classes, commands and fields, and the comments of the record itself. A slot of your own command that
-is not a comment command stays with the record in the provenance graph, also when that slot names a
-comment or reuses a field the toolkit has for a comment (its audience, its references, its text). So
-if you add such a slot, make its command extend a comment command.
+If you build an application and a command of your own carries something about a comment, make it
+extend a comment command of the toolkit: what the record says of the command itself is then kept in
+the comment activity graph too.
 
 The statements the toolkit makes about each aggregate's own graph IRI (`dcterms:created`,
 `dcterms:modified`, `dcterms:creator`, `dcterms:contributor`) are in the dataset too. They say who
