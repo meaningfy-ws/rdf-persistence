@@ -5,10 +5,12 @@ from datetime import timedelta
 from uuid import UUID
 
 import pytest
-from rdflib import RDF, Literal, URIRef
+from rdflib import DCTERMS, RDF, Literal, URIRef
 
 from rdf_persistence.api.services.file_removal import remove_with_files
 from rdf_persistence.core.domain.exceptions import Conflict, NotFound, StoreUnavailable
+from rdf_persistence.core.domain.sparql import term
+from rdf_persistence.iris.domain.layout import graph_iri
 from rdf_persistence.iris.services.iris import Iris
 from rdf_persistence.schema.services import vocabulary as v
 from rdf_persistence.tenancy.services.tenancy import Tenancy
@@ -19,6 +21,7 @@ from tests.logs import attributes
 from tests.tenancy_world import CREATOR, FILE_KEY, book, make_world
 from tests.toy import SETTINGS, library_slots, toy_mapper, toy_rules
 from tests.unit.activity_helpers import stored_graph
+from tests.unit.api.file_scene import send, served, uploaded
 
 pytestmark = pytest.mark.spec("rp-tenancy", "A file aggregate can be removed with its blobs")
 
@@ -111,6 +114,34 @@ async def test_a_failing_blob_delete_still_removes_the_aggregate_and_logs(world,
     assert [attributes(r).get("rp.step") for r in caplog.records] == ["remove-blob-failed"], (
         "the failed delete is logged"
     )
+
+
+@pytest.mark.spec(
+    "rp-observability", "Log records carry a constant message and conventional attributes"
+)
+async def test_a_blob_left_by_a_write_that_stored_data_fails_is_logged_without_the_value(caplog):
+    async with served() as scene:
+        made = await uploaded(scene)
+        graph, created = term(graph_iri(made.json()["id"])), term(DCTERMS.created)
+        store = scene.service.store
+        for database in await store.list_datasets():
+            await store.update(
+                database,
+                f"DELETE {{ GRAPH {graph} {{ ?s {created} ?o }} }} "
+                f'INSERT {{ GRAPH {graph} {{ ?s {created} "stored-tenant-text" }} }} '
+                f"WHERE {{ GRAPH {graph} {{ ?s {created} ?o }} }}",
+            )
+        scene.service.files.on("delete", StoreUnavailable("down"))
+        with caplog.at_level(logging.WARNING):
+            await send(
+                scene,
+                "PUT",
+                f"{made.headers['location']}/content",
+                **{"If-Match": made.headers["etag"]},
+            )
+    [record] = [r for r in caplog.records if attributes(r).get("rp.step") == "remove-blob-failed"]
+    assert "stored-tenant-text" not in caplog.text + str(vars(record)), "no record quotes it"
+    assert attributes(record)["error.type"].endswith(".StoreUnavailable"), "the error's type"
 
 
 async def test_a_deleted_blob_is_logged(world, caplog):

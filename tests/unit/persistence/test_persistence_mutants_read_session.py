@@ -13,6 +13,7 @@ from rdf_persistence.persistence.services.aggregate_reads import AggregateReads
 from rdf_persistence.persistence.services.decoding import error_text, traceable
 from rdf_persistence.persistence.services.generated.rp_persistence_services import Condition
 from rdf_persistence.persistence.services.generated_models import GeneratedModels
+from rdf_persistence.persistence.services.jsonld import RelativeIriRefused
 from rdf_persistence.persistence.services.schema_lookup import SchemaLookup
 from rdf_persistence.persistence.services.session import Session
 from rdf_persistence.persistence.services.typed_values import typed_value
@@ -240,6 +241,7 @@ def test_the_log_text_of_another_error_is_its_message() -> None:
     [
         pytest.param(KeyError("boom"), True, id="quotes-no-value"),
         pytest.param(StoredDataInvalid("holds a value"), False, id="can-quote-a-value"),
+        pytest.param(RelativeIriRefused("an-iri-sent"), False, id="quotes-an-iri-sent"),
     ],
 )
 def test_an_error_is_traceable_only_if_none_it_came_from_can_quote_a_value(

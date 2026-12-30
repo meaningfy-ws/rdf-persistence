@@ -4388,6 +4388,7 @@ tests/unit/api/test_referrers_route.py::test_refused_queries,scenario,rp-service
 tests/unit/api/test_referrers_route.py::test_the_read_right_on_the_aggregate,requirement,rp-service-api,The router serves an aggregate's referrers,,high,marker
 tests/unit/api/test_referrers_route.py::test_the_route_asks_for_its_page,scenario,rp-service-api,A referrers page builds only its own items,a middle page,high,marker; part
 tests/unit/api/test_remove_with_files.py::test_a_blob_another_aggregate_names_stays,scenario,rp-tenancy,A file aggregate can be removed with its blobs,a shared blob stays,high,marker
+tests/unit/api/test_remove_with_files.py::test_a_blob_left_by_a_write_that_stored_data_fails_is_logged_without_the_value,requirement,rp-observability,Log records carry a constant message and conventional attributes,,high,marker
 tests/unit/api/test_remove_with_files.py::test_a_deleted_blob_is_logged,requirement,rp-tenancy,A file aggregate can be removed with its blobs,,high,marker
 tests/unit/api/test_remove_with_files.py::test_a_failing_blob_delete_still_removes_the_aggregate_and_logs,scenario,rp-tenancy,A file aggregate can be removed with its blobs,the object store fails,high,marker
 tests/unit/api/test_remove_with_files.py::test_a_missing_aggregate_is_not_found,requirement,rp-tenancy,A file aggregate can be removed with its blobs,,high,marker

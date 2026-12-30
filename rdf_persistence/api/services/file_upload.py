@@ -23,7 +23,7 @@ from rdf_persistence.api.services.file_write import FILE_NAME, MEDIA_TYPE, FileW
 from rdf_persistence.api.services.multipart_stream import UploadParts, parse_stream
 from rdf_persistence.api.services.multipart_upload import OCTET_STREAM, refuse_service_slots
 from rdf_persistence.core.adapters.generated.rp_core_adapters import LogContext
-from rdf_persistence.core.adapters.telemetry import log_extra
+from rdf_persistence.core.adapters.telemetry import error_type, log_extra
 from rdf_persistence.core.domain.exceptions import NotFound, PersistenceError
 from rdf_persistence.core.domain.generated.rp_core import Principal
 from rdf_persistence.core.domain.media import JSON
@@ -32,6 +32,7 @@ from rdf_persistence.files.services.file_classes import FileClasses, media_type_
 from rdf_persistence.files.services.files import FileStore
 from rdf_persistence.iris.services.iris import Iris
 from rdf_persistence.persistence.services.aggregate_reads import Stored
+from rdf_persistence.persistence.services.decoding import traceable
 from rdf_persistence.persistence.services.scope_guard import ScopeGuard
 from rdf_persistence.persistence.services.session_scope import Clock, utc_now
 from rdf_persistence.schema.services import vocabulary as v
@@ -219,13 +220,18 @@ class FileUpload:
         try:
             async with self._tenancy.tenant_session(tenant, principal, guard=None) as session:
                 return key in await session.named_file_keys([key])
-        except (PersistenceError, ValueError):
+        except (PersistenceError, ValueError) as error:
             self._log.warning(
                 "could not tell whether a cancelled upload committed; its blob is left to the sweep",
                 extra=log_extra(
-                    LogContext(step="upload-blob-check-failed", tenant_id=tenant, resource=key)
+                    LogContext(
+                        step="upload-blob-check-failed",
+                        tenant_id=tenant,
+                        resource=key,
+                        error_type=error_type(error),
+                    )
                 ),
-                exc_info=True,
+                exc_info=traceable(error),
             )
             return True
 

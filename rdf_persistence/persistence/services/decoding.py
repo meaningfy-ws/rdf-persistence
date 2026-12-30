@@ -7,7 +7,7 @@ from pydantic import ValidationError
 
 from rdf_persistence.core.adapters.telemetry import error_type
 from rdf_persistence.core.domain.exceptions import StoredDataInvalid
-from rdf_persistence.persistence.services.jsonld import JsonLdError
+from rdf_persistence.persistence.services.jsonld import JsonLdError, RelativeIriRefused
 
 
 def traceable(error: BaseException) -> BaseException | None:
@@ -28,7 +28,12 @@ def quoting_cause(error: BaseException) -> str | None:
 
 def _quoting(error: BaseException) -> BaseException | None:
     """The first of ``error`` and those it came from whose text quotes a value."""
-    quoting: tuple[type[Exception], ...] = (ValidationError, JsonLdError, StoredDataInvalid)
+    quoting: tuple[type[Exception], ...] = (
+        ValidationError,
+        JsonLdError,
+        RelativeIriRefused,
+        StoredDataInvalid,
+    )
     # An extra: not loaded, or a module of the application's own, no error is one of its own.
     if graphql_error := getattr(sys.modules.get("graphql"), "GraphQLError", None):
         quoting += (graphql_error,)
