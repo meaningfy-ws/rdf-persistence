@@ -18,7 +18,6 @@ from rdf_persistence.core.adapters.telemetry import error_type, log_extra, trace
 from rdf_persistence.core.domain.exceptions import CommitUnconfirmed, StoreUnavailable
 from rdf_persistence.core.domain.sparql import (
     SparqlTerm,
-    Triple,
     fill,
     fragment,
     join,
@@ -254,20 +253,9 @@ class CommitRequest:
             agent=self._scope.guard.agent if self._scope.guard else None,
         )
 
-    def _own_triples(self) -> list[Triple]:
-        """The served command's own statements, about the placed IRI instead of the command's id."""
-        served = self._ledger.served
-        if served is None:
-            return []
-        provisional, placed = URIRef(served.activity.id), URIRef(self._ledger.placed_activity())
-        return [
-            (placed if s == provisional else s, p, placed if o == provisional else o)
-            for s, p, o in served.triples
-        ]
-
     def _record(self, activity: Activity, types: list[URIRef]) -> str:
         """The marked operation that stores ``activity`` in its two graphs, skolemised under provenance (PD-6)."""
-        own = self._own_triples()
+        own = self._ledger.own_triples()
         marked = fragment(
             MARKED,
             registry=term(self._scope.registry),

@@ -265,6 +265,16 @@ class Ledger(LedgerGuards):
             self.activity_iri = str(self.scope.iris.activity(self.scope.tenant, found))
         return self.activity_iri
 
+    def own_triples(self) -> list[Triple]:
+        """The served command's own statements, about the placed IRI instead of the command's id."""
+        if self.served is None:
+            return []
+        provisional, activity = URIRef(self.served.activity.id), URIRef(self.placed_activity())
+        return [
+            (activity if s == provisional else s, p, activity if o == provisional else o)
+            for s, p, o in self.served.triples
+        ]
+
     def excluded(self) -> list[URIRef]:
         """The roots the transaction replaces or removes: their stored state is going away (PD-6)."""
         return [
