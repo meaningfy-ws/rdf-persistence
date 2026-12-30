@@ -53,10 +53,10 @@ SELECT (COUNT(?part) AS ?n) WHERE { GRAPH <{PROVENANCE_GRAPH}> {
 If the count is above zero, tell the toolkit's maintainers before you upgrade. The count does not
 say which parts are about a comment.
 
-*How to upgrade.* Dump every tenant, install the version and start it: the migration runs at
-start-up, as for every schema version, and a tenant that is not migrated is not served
-(xref:howto/migrate.adoc#deploy[Deploying a migration], xref:howto/migrate.adoc#behind[A tenant set
-aside]). It takes the tenants one by one, and each is served only when it is done. How long it takes
+*How to upgrade.* Dump every tenant, copy your triple store with its own tool, install the version
+and start it: the migration runs at start-up, as for every schema version, and a tenant that is not
+migrated is not served (xref:howto/migrate.adoc#deploy[Deploying a migration],
+xref:howto/migrate.adoc#behind[A tenant set aside]). It takes the tenants one by one, and each is served only when it is done. How long it takes
 was not measured, and a large provenance graph runs long in one request: try it on a copy and plan
 the time. Every migrated graph has a new version token, so clients read again before they save
 (xref:howto/migrate.adoc#startup[What happens at start-up]). In a record that the migration moves, a
@@ -66,7 +66,10 @@ value nested more than one level deep stays in the provenance graph.
 
 . Install the earlier version on an empty store and restore into it the dumps you took before the
   upgrade. Writes made since are lost. A dump holds one tenant, and a restore creates a new tenant,
-  with a new id and new IRIs (xref:howto/migrate.adoc#deploy[Deploying a migration]).
+  with a new id and new IRIs (xref:howto/migrate.adoc#deploy[Deploying a migration]). You do not get
+  back the grants and prohibitions on each tenant, as only `creator` is granted, nor a tenant's state,
+  as every restored tenant is active, nor the data in the application database. A copy of your whole
+  triple store, taken with the store's own tool before the upgrade, or way 2, keeps them.
 . Stop the service, run the two updates below, then start the earlier version. Nothing is lost, as
   the two graphs together hold each record once. The version tokens that the migration replaced stay
   replaced.
@@ -90,8 +93,8 @@ include::example$stamp-toolkit-3.ru[]
 An earlier service refuses a dump made at 4, by its stamp.
 
 *Two IRI policies are refused at start-up although no IRI meets in practice.* Both can read the
-comment activity graph's IRI as an IRI your data could have, because the word `comments` has eight characters, as a random id of length 8 does.
-The first has a loaded graph template such as `{root}/{id}` and random ids of length 8. The second
+comment activity graph's IRI as an IRI your data could have, because the word `comments` has eight
+characters, as a random id of length 8 does. The first has a loaded graph template such as `{root}/{id}` and random ids of length 8. The second
 has an aggregate template `{tenant}/{type}/{id}`, random ids of length 8, and a provenance template
 ending in the type of a root that has no path. Change the id length, or the template.
 
