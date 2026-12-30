@@ -1,7 +1,7 @@
 = Serve the collaboration routes
 :description: Which routes the service mounts for the comments, the assignees and the files of an aggregate and for the dump and restore of a tenant, what each takes and answers, and how a consumer declines a family of them to serve its own.
 :page-quadrant: how-to
-:page-checked: 2026-12-21
+:page-checked: 2026-12-29
 
 _Which routes does the service serve for comments, assignees, files and the dump of a tenant? What
 do they take and answer? How do I decline one and serve my own?_
@@ -59,7 +59,8 @@ them, and which roles a new comment may address. The page carries both, beside `
 {"comments": [ ... ], "total": 3, "limit": 50, "offset": 0,
  "authors": [{"principal": "https://…/principals/p1", "display_name": "Ada"}],
  "audience_roles": ["librarian", "owner", "reviewer"],
- "caller_roles": ["reviewer"]}
+ "caller_roles": ["reviewer"],
+ "caller": "https://…/principals/p2", "names_read": true}
 ----
 
 * `authors` holds one `PersonName` for each distinct `creator` of the comments _on this page_ that
@@ -67,6 +68,11 @@ them, and which roles a new comment may address. The page carries both, beside `
   page asks the adapter once, however many comments it holds, and no email is ever part of it.
 * `authors` is empty, and the page is still answered, when the service has no identity adapter or
   the provider is unavailable. A screen must treat a missing name as normal.
+* `names_read` tells the two causes of a missing name apart. It is `false` when the names of this page
+  could not be read: no adapter, an adapter without `display_names`, or a provider that is unavailable.
+  With `true`, an author who is left out has no name at the provider.
+* `caller` is the principal IRI of who asks, so a screen can mark the caller's own comments. It is there
+  also when the caller wrote none.
 * `audience_roles` lists, sorted, the roles a comment may name in `comment_audience`: those the
   schema's policy defines at tenant or aggregate level.
 * `caller_roles` lists, sorted, the roles the caller holds on this aggregate; it is empty for a
@@ -74,7 +80,7 @@ them, and which roles a new comment may address. The page carries both, beside `
 
 The names come from the identity port's `display_names`, as for the list of assignable principals
 (xref:howto/serve-collaboration-routes.adoc#names-from-your-own-identity-adapter[Names from your own identity adapter]).
-The three fields are on every thread route, the one under a member's path and the one by IRI below.
+The five fields are on every thread route, the one under a member's path and the one by IRI below.
 
 === Post a comment
 
@@ -308,7 +314,8 @@ GET /libraries/L/rp-assignable?limit=50&offset=0
 {"principals": [
    {"principal": "https://idp.example.org/users/rita", "tenant_roles": ["librarian"], "display_name": "Rita"},
    {"principal": "https://idp.example.org/users/tom", "tenant_roles": ["reader"]}],
- "total": 2, "limit": 50, "offset": 0}
+ "total": 2, "limit": 50, "offset": 0,
+ "caller": "https://idp.example.org/users/rita", "names_read": true}
 ----
 
 * It needs `read` on the tenant.
@@ -321,7 +328,9 @@ GET /libraries/L/rp-assignable?limit=50&offset=0
   service asks the provider once per page, for the page's principals only. It never shows an
   email or a username. When it is absent, show the principal's IRI, or a label of your own for it.
 * When the identity provider is down or not wired (`install_service` without `identity`), the page
-  still answers `200`, without any `display_name`.
+  still answers `200`, without any `display_name`, and `names_read` is `false`. With `true`, a principal
+  without a `display_name` has no name at the provider.
+* `caller` is the principal IRI of who asks, whether the page lists it or not.
 * The query takes `limit` (1 to 200, 50 by default) and `offset` (from 0), nothing else.
 * It lists candidates. `PUT {member}/assignees` still checks each principal it adds, as it always
   does: an absolute IRI that may read the aggregate.
@@ -362,8 +371,8 @@ async def display_names(self, account_ids: Sequence[str]) -> dict[str, str]:
 * When the provider is unreachable, raise `IdentityUnavailable`, as `find_by_email` does.
 * The service passes only ids made of letters, digits, `_` and `-` (Zitadel's form); a principal
   whose `{sub}` holds anything else gets no name, and no call is made for it.
-* An adapter without the method still serves the page: the names are left out, and the service logs
-  one warning per page.
+* An adapter without the method still serves the page: the names are left out, `names_read` is `false`,
+  and the service logs one warning per page.
 
 === List the changes of the assignees
 
@@ -552,10 +561,13 @@ class stops `install_service` with `ValueError` naming it, and a rule that is no
 file class makes an upload take its stored `media_type` from the last suffix of the file name, case
 ignored, and not from the `Content-Type` of the `file` part. `ttl`, `nt`, `rdf`, `owl`, `jsonld` and
 `json-ld` give the media types of `RdfFormat` (`text/turtle`, `application/n-triples`,
-`application/rdf+xml`, `application/ld+json`); other suffixes give the standard library's built-in
+`application/rdf+xml`, `application/ld+json`); `rq` and `sparql` give `application/sparql-query`, and
+`ru` gives `application/sparql-update`; other suffixes give the standard library's built-in
 table; no name, no suffix or an unknown one gives `application/octet-stream`. The nearest
 annotation up the `is_a` chain counts, and a class with none keeps the `Content-Type` of the part.
-Validators see the media type the class stores.
+Validators see the media type the class stores. A file already stored keeps its media type until its
+bytes are replaced: a SPARQL file uploaded before the toolkit knew these suffixes stays
+`application/octet-stream`, and nothing migrates it.
 
 *Load as a graph.* The class annotation `rp_load_as_graph: true` makes an upload or a bytes
 replacement also load the file as an RDF graph of the aggregate (xref:howto/files.adoc#load-an-rdf-file-into-a-graph[Load an RDF file into a graph]

@@ -3,7 +3,7 @@
 import json
 
 import pytest
-from rdflib import RDF, Graph, URIRef
+from rdflib import RDF, Graph, Literal, URIRef
 
 from rdf_persistence.api.services.documents import Documents
 from rdf_persistence.core.domain.exceptions import StoredDataInvalid
@@ -30,6 +30,7 @@ FORMAT = URIRef(f"{LIB}Format")
 PRINT = URIRef(f"{LIB}PrintFormat")
 NOTE = URIRef(f"{LIB}Note")
 IRI = book_iri(41)
+LANGUAGES = ("label", "titles")
 
 
 def a_book_graph() -> Graph:
@@ -88,6 +89,22 @@ async def test_a_plain_json_read_refuses_what_the_mapper_refuses(
         await documents.render(graph, graph_iri(IRI), book_class, JSON)
     for expected in refused:
         assert expected in str(raised.value), f"the refusal names {expected}: {raised.value}"
+
+
+async def test_plain_makes_of_the_json_ld_what_a_plain_json_read_answers(
+    documents: Documents, book_class
+) -> None:
+    """The size of an update is counted on it (#1324); tags of plain slots go, those of ``titles`` stay."""
+    graph = a_book_graph()
+    label, titles = (documents.slot_predicates(book_class, [name])[0] for name in LANGUAGES)
+    graph.set((URIRef(IRI), label, Literal("Dune", lang="en")))
+    graph.add((URIRef(IRI), titles, Literal("Der Wüstenplanet", lang="de")))
+    framed, read = [
+        json.loads(await documents.render(graph, graph_iri(IRI), book_class, media))
+        for media in (JSON_LD, JSON)
+    ]
+    assert framed["label"] == {"@language": "en", "@value": "Dune"}, "the tag is there to lose"
+    assert documents.plain(framed, book_class) == read
 
 
 async def test_json_ld_shows_a_part_stored_as_the_abstract_class(

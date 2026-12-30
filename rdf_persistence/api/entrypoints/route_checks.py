@@ -1,34 +1,96 @@
-"""The checks on the service's routes: a consumer route the toolkit's would shadow, and the file classes a consumer declines (D-3, D-13).
+"""The checks on the service's routes: a consumer route the toolkit's would shadow, what a consumer declines, by family and file class (D-3, D-13), and what REST mounts for a model.
 
 Imports nothing from ``route_assembly``, which imports ``route_keys`` from here.
 """
 
 import re
-from collections.abc import Collection, Iterable, Iterator, Sequence
+from collections.abc import Callable, Collection, Iterable, Iterator, Sequence
 from http import HTTPMethod
+from typing import NamedTuple
 
 from fastapi.routing import iter_route_contexts
+from linkml_runtime.linkml_model.meta import ClassDefinition
+from linkml_runtime.utils.schemaview import SchemaView
 from starlette.routing import BaseRoute, compile_path
 
 from rdf_persistence.api.entrypoints.kit import ServiceKit
+from rdf_persistence.discussion.services.discussion import COMMENT
+from rdf_persistence.reference_collections.services.collection_shape import collection_classes
 from rdf_persistence.schema.services.schema_roots import is_stored_file, stored_file_class
 
 _GROUP_NAME = re.compile(r"\(\?P<\w+>")
+COMMENTS = "comments"  # the family of the thread routes
+ASSIGNEES = "assignees"  # the family of the assignee, assignment and assignable routes
 FILES = "files"  # the family of the file routes
 TENANT_DUMP = "tenant-dump"  # the family of the dump and restore routes
+FAMILIES = frozenset({COMMENTS, ASSIGNEES, FILES, TENANT_DUMP})
+"""The families of toolkit routes a consumer may decline with ``declined_routes`` (D-11)."""
 
 # the last path segment of a route of each declinable family; a family's task adds its own
 _FAMILY_SEGMENTS = {
-    "comments": "comments",
-    "rp-comments": "comments",
-    "assignees": "assignees",
-    "assignments": "assignees",
-    "self": "assignees",
-    "rp-assignable": "assignees",
+    "comments": COMMENTS,
+    "rp-comments": COMMENTS,
+    "assignees": ASSIGNEES,
+    "assignments": ASSIGNEES,
+    "self": ASSIGNEES,
+    "rp-assignable": ASSIGNEES,
     "content": FILES,
     "dump": TENANT_DUMP,
     "restore": TENANT_DUMP,
 }
+
+
+class Declined(NamedTuple):
+    """What the consumer serves itself, so REST does not mount it: checked names (graphql-rest-coverage D-1)."""
+
+    families: frozenset[str]
+    file_classes: frozenset[str]
+
+
+NOTHING_DECLINED = Declined(frozenset(), frozenset())
+
+
+def mounts_file_routes(
+    view: SchemaView, cls: ClassDefinition, declined: Declined, stored_file: str | None
+) -> bool:
+    """Whether REST mounts the file routes of the served class ``cls``; ``stored_file`` is ``stored_file_class(view)``."""
+    if FILES in declined.families or cls.name in declined.file_classes:
+        return False
+    return is_stored_file(view, cls, stored_file=stored_file)
+
+
+def mounts_comments(kit: ServiceKit, declined: Declined) -> bool:
+    """Whether REST mounts the thread routes: the model has the class ``Comment``, as ``Discussion`` needs (split-the-api-kit D-7)."""
+    return COMMENTS not in declined.families and kit.view.get_class(COMMENT) is not None
+
+
+def follows_workflow(kit: ServiceKit, cls: ClassDefinition) -> bool:
+    """Whether ``cls`` follows a workflow, its own or inherited.
+
+    REST then mounts the moves made and, assignable or not, the changes of the assignees (D-48).
+    """
+    return kit.workflows.for_class(cls.name) is not None
+
+
+def has_assignees(kit: ServiceKit, cls: ClassDefinition) -> bool:
+    """Whether ``cls`` follows an assignable workflow: REST then mounts the put, take and drop of its assignees."""
+    workflow = kit.workflows.for_class(cls.name)
+    return workflow is not None and bool(workflow.assignable)
+
+
+def mounts_assignees(kit: ServiceKit, families: frozenset[str]) -> bool:
+    """Whether REST mounts the put, take and drop of some served class, and who may be assigned; ``families`` are the declined ones."""
+    return ASSIGNEES not in families and some_served(kit, has_assignees)
+
+
+def is_collection(kit: ServiceKit, cls: ClassDefinition) -> bool:
+    """Whether ``cls`` is a collection: REST then mounts its members."""
+    return cls.name in collection_classes(kit.view).values()
+
+
+def some_served(kit: ServiceKit, holds: Callable[[ServiceKit, ClassDefinition], bool]) -> bool:
+    """Whether ``holds`` is true of some served class."""
+    return any(holds(kit, cls) for cls in kit.documents.aggregates.values())
 
 
 def route_keys(routes: Sequence[BaseRoute]) -> Iterator[tuple[tuple[str, str], str]]:

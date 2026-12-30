@@ -17,6 +17,7 @@ from rdf_persistence.access.adapters.generated.callers.rp_access_callers import 
 from rdf_persistence.access.domain.generated.rp_access import Action
 from rdf_persistence.api.entrypoints.activity_feed import activity_feed
 from rdf_persistence.api.entrypoints.graphql_answers import encoded
+from rdf_persistence.api.entrypoints.graphql_bounds import dry_run
 from rdf_persistence.api.entrypoints.graphql_calls import Operation
 from rdf_persistence.api.entrypoints.graphql_messages import activity_messages
 from rdf_persistence.api.entrypoints.kit import ServiceKit
@@ -32,7 +33,7 @@ from rdf_persistence.core.domain.media import JSON
 from rdf_persistence.events.services.event_stream import KEEP_ALIVE, RESET, Signal
 
 SSE = EventSourceResponse.media_type
-_SUBSCRIPTION_FIELD = "activities"  # the path an error that ends a subscription is reported at
+_SUBSCRIPTION_FIELD = "activities"  # the path of an error when the answer has no root field
 
 Body = Callable[[ExecutionResult], dict[str, Any]]
 
@@ -65,6 +66,13 @@ def _next(text: str, activity: str | None = None) -> bytes:
 
 # an empty data line: an EventSource dispatches no event that has no data field at all
 _COMPLETE = format_sse_event(event="complete", data_str="")
+
+
+def _root_key(operation: Operation) -> str:
+    """The key the client gave the root field, its alias if it has one."""
+    # graphql-core itself resolves the operation, the fragments and the alias
+    found = dry_run(*operation, lambda *_, **__: None).data
+    return next(iter(found or ()), _SUBSCRIPTION_FIELD)
 
 
 class _Stream(EventSourceResponse):
@@ -111,13 +119,14 @@ class EventWriter:
         access = await self._kit.gate.tenant_access(caller, t, Action.READ)
         feed = self._feed(caller, access, last_event_id)
         messages = activity_messages(self._kit, caller, t, operation, feed)
-        return self._response(self._events(caller, t, messages))
+        return self._response(self._events(caller, t, messages, _root_key(operation)))
 
     async def _events(
         self,
         caller: VerifiedCaller,
         t: str,
         messages: AsyncGenerator[tuple[str, ExecutionResult] | Signal],
+        root: str,
     ) -> AsyncGenerator[bytes]:
         """The wire of ``messages``. They end the same way at the lifetime, on a full queue and on
         lost access, so access is asked once more: only a lost one completes the subscription.
@@ -128,10 +137,10 @@ class EventWriter:
                     yield self._sent(message)
             await self._kit.gate.tenant_access(caller, t, Action.READ)
         except (Forbidden, NotFound) as lost:
-            yield self._failed(lost)
+            yield self._failed(lost, root)
             yield _COMPLETE
         except Exception as error:  # noqa: BLE001 -- answered and logged, never its text
-            yield self._failed(error)  # no ``complete``: the client comes back and resumes
+            yield self._failed(error, root)  # no ``complete``: the client comes back and resumes
 
     def _sent(self, message: tuple[str, ExecutionResult] | Signal) -> bytes:
         if message == KEEP_ALIVE:
@@ -149,7 +158,7 @@ class EventWriter:
     def _failed(
         self,
         error: Exception,
-        root: str = _SUBSCRIPTION_FIELD,
+        root: str,
         data: dict[str, Any] | None = None,
         activity: str | None = None,
     ) -> bytes:

@@ -1,6 +1,7 @@
 """The stream of one follower: filter, access re-read, resume, keep-alive, end (aggregate-events 3.1; PD-11, PD-12)."""
 
 import asyncio
+import itertools
 from collections.abc import AsyncIterator, Callable
 from contextlib import asynccontextmanager
 from datetime import UTC, datetime, timedelta
@@ -11,8 +12,9 @@ from rdflib import Graph
 from rdf_persistence.core.domain.exceptions import Forbidden, NotFound
 from rdf_persistence.events.adapters.generated.settings.rp_events_settings import EventSettings
 from rdf_persistence.events.services.event_hub import EventHub
-from rdf_persistence.events.services.event_stream import KEEP_ALIVE, RESET, event_stream
+from rdf_persistence.events.services.event_stream import KEEP_ALIVE, RESET, Shown, event_stream
 from rdf_persistence.provenance.domain.generated.rp_provenance import Activity, Generation
+from rdf_persistence.provenance.services.visible_part import visible_part
 
 pytestmark = pytest.mark.spec("rp-events", "Server-sent events respect access")
 
@@ -53,11 +55,11 @@ class Refreshes:
         self.answer = answer
         self.calls = 0
 
-    async def __call__(self) -> Callable[[str], bool]:
+    async def __call__(self) -> Shown:
         self.calls += 1
         if isinstance(self.answer, Exception):
             raise self.answer
-        return self.answer
+        return showing(self.answer)
 
 
 class FakeSession:
@@ -86,9 +88,16 @@ def decoding(*known: Activity) -> Callable[[str, Graph], Activity]:
     return lambda iri, _graph: by_iri[iri]
 
 
-def streaming(hub: EventHub, **given):
+def showing(may_read: Callable[[str], bool]) -> Shown:
+    async def shown(offered: Activity) -> Activity | None:
+        return visible_part(offered, may_read)
+
+    return shown
+
+
+def streaming(hub: EventHub, may_read: Callable[[str], bool] = all_readable, **given):
     wiring = {
-        "may_read": all_readable,
+        "shown": showing(may_read),
         "refresh": Refreshes(),
         "open_session": opener(FakeSession([])),
         "decode": decoding(),
@@ -332,6 +341,116 @@ async def test_a_resume_filters_what_it_sends_and_does_not_send_it_live_either()
     )
     assert (await next_of(stream)).id == a3.id, "a2 is about a book the caller may not read"
     await stream.aclose()
+
+
+@pytest.mark.spec("rp-events")
+async def test_a_resume_ends_at_the_lifetime_and_the_next_one_misses_nothing():  # D-20
+    hub, clock = EventHub(), Clock()
+    missed = [activity(n) for n in range(2, 6)]
+
+    def resuming(found: list[Activity], last: str):
+        return streaming(
+            hub,
+            open_session=opener(FakeSession(found)),
+            decode=decoding(*missed),
+            last_event_id=last,
+            max_lifetime=timedelta(minutes=5),
+            clock=clock,
+        )
+
+    stream = resuming(missed, activity(1).id)
+    got = [(await next_of(stream)).id, (await next_of(stream)).id]
+    clock.now += timedelta(minutes=5)
+    with pytest.raises(StopAsyncIteration):  # it ends by itself, not at the keep-alive
+        await next_of(stream)
+
+    again = resuming(missed[2:], got[-1])
+    got += [(await next_of(again)).id, (await next_of(again)).id]
+    assert got == [a.id for a in missed], "each missed activity once, over the two streams"
+    await again.aclose()
+
+
+@pytest.mark.spec("rp-events")
+@pytest.mark.parametrize(
+    ("read_takes", "each_takes"),
+    [(timedelta(0), timedelta(minutes=2)), (timedelta(minutes=5), timedelta(0))],
+    ids=["hidden-ones-take-the-lifetime", "the-read-takes-the-lifetime"],
+)
+async def test_reconnects_reach_the_last_visible_activity_however_slow_the_history(
+    read_takes: timedelta, each_takes: timedelta
+):  # D-20
+    clock = Clock()
+    hidden = [activity(n, DUNE) for n in range(2, 6)]
+    visible = [activity(n, EMMA) for n in range(6, 9)]
+    missed = hidden + visible
+    known = decoding(*missed)
+
+    def takes(duration: timedelta) -> None:
+        clock.now += duration
+
+    def decode(iri: str, graph: Graph) -> Activity:
+        takes(each_takes)
+        return known(iri, graph)
+
+    got: list[str] = []
+    for _ in visible:  # each connection sends one at least, so this many are enough
+        last = got[-1] if got else activity(1).id
+        after = [a for a in missed if a.id > last]
+        stream = streaming(
+            EventHub(),
+            may_read=all_but(DUNE),
+            refresh=Refreshes(all_but(DUNE)),
+            open_session=opener(FakeSession(after, during=lambda: takes(read_takes))),
+            decode=decode,
+            last_event_id=last,
+            max_lifetime=timedelta(minutes=5),
+            clock=clock,
+        )
+        while len(got) < len(visible):
+            try:
+                got.append((await next_of(stream)).id)
+            except StopAsyncIteration:
+                break
+        await stream.aclose()
+    assert got == [a.id for a in visible], "every visible activity once, over the reconnects"
+
+
+@pytest.mark.spec("rp-events")
+async def test_a_resume_that_ended_at_the_lifetime_stays_ended_when_the_clock_steps_back():  # D-20
+    hub, readings = EventHub(), []
+    missed = [activity(2), activity(3)]
+    stream = streaming(
+        hub,
+        open_session=opener(FakeSession(missed)),
+        decode=decoding(*missed),
+        last_event_id=activity(1).id,
+        max_lifetime=timedelta(minutes=5),
+        clock=lambda: readings.pop() if readings else AT,
+    )
+    assert (await next_of(stream)).id == missed[0].id, "the first missed activity is sent"
+    hub.offer(TENANT, activity(4))
+    readings.append(AT + timedelta(minutes=5))  # one reading past the lifetime, then back
+    with pytest.raises(StopAsyncIteration):  # sending the live one would lose the second missed
+        await next_of(stream)
+
+
+async def test_hidden_activities_do_not_put_off_the_keep_alive():
+    hub = EventHub()
+    stream = streaming(hub, may_read=all_but(DUNE), keep_alive=0.1)
+
+    async def busy() -> None:
+        for n in itertools.count(1):
+            hub.offer(TENANT, activity(n))
+            await asyncio.sleep(0.01)
+
+    waiting = await first_of(stream, hub)
+    offers = asyncio.create_task(busy())
+    try:
+        assert await waiting == KEEP_ALIVE, "a keep-alive, though activities keep coming"
+        assert await next_of(stream) == KEEP_ALIVE, "then the next one, and nothing else"
+    finally:
+        offers.cancel()
+        await stream.aclose()
 
 
 async def test_an_unknown_or_expired_id_sends_a_reset_then_the_live_events():  # TC-38

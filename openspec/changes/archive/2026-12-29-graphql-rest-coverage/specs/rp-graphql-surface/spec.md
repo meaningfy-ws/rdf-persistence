@@ -36,6 +36,11 @@ workflow.
 - **WHEN** the caller moves the book over GraphQL
 - **THEN** the answer says the move is applied and carries the book's id and new version
 
+#### Scenario: a move the HTTP API does not offer
+- **GIVEN** a model with a class that has a workflow, below a class the HTTP API serves without one
+- **WHEN** the service starts with writes switched on
+- **THEN** the schema has no move for that class
+
 ## ADDED Requirements
 
 ### Requirement: GraphQL deletes a collection with its members
@@ -175,6 +180,29 @@ off the schema SHALL have none of the four mutations.
 - **WHEN** the caller asks who can be assigned
 - **THEN** the field is null with the problem the HTTP API answers
 
+### Requirement: A refused mutation in too large an answer keeps its problem without the detail
+
+When the answer of a mutation is over its maximum size, each refused field SHALL be null with an error
+that holds only the fixed parts of its problem, its status among them, and says that the detail was
+left out. Of what the client sent, such an error SHALL repeat only the field's name in the answer.
+
+#### Scenario: refused comments with too large an answer
+- **GIVEN** a caller whose GraphQL answers hold at most 1000 bytes
+- **WHEN** one request sends comments that are refused, one of them with a problem longer than that
+- **THEN** the answer holds at most 1000 bytes, and each field is null with the status of its problem and no detail
+
+### Requirement: GraphQL has no field for what the service records about an aggregate
+
+The type of an aggregate SHALL have no field for a slot the service writes about the aggregate's graph,
+such as when and by whom it was created, except its `version`: the HTTP API's document has none of them.
+A slot of the model's own SHALL keep its field, whatever its name. A page SHALL still be ordered by the
+times of creation and last change, as the HTTP API's listing is.
+
+#### Scenario: the fields that had no value
+- **GIVEN** a model with a class that carries the service's records, and one with slots of its own named `created`, `modified`, `creator` and `contributor`
+- **WHEN** the schema is built
+- **THEN** the type of the first class has none of the four fields, and the type of the second has all four
+
 ### Requirement: GraphQL looks up and searches across classes
 
 The endpoint SHALL offer a lookup by label and a full-text search across classes, with the HTTP API's
@@ -199,9 +227,10 @@ check of a followed reference and counted in the budget.
 ### Requirement: The service publishes a JSON-LD context for the GraphQL names
 
 With GraphQL on, the service SHALL serve one public JSON-LD context for the field and type names of
-the model's types. An object of an answer that selects its type name, and its `id` when it is an
-aggregate, read with that context, SHALL give only triples that the HTTP API's JSON-LD read of its
-aggregate holds. No answer changes.
+the model's types. An object of an answer, read with it, SHALL give only triples that the HTTP API's
+JSON-LD read of its aggregate holds, when it and each object in it select the type name, and the `id`
+where their type has one. This SHALL hold for stored values that their slots allow, where no class or
+field has the name of a prefix and the answer has no alias. No answer changes.
 
 #### Scenario: an aggregate of an answer read as RDF
 - **GIVEN** a book read over GraphQL with its id, its type name, a field whose name is mapped and a title in a language

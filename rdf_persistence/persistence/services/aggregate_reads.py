@@ -88,8 +88,8 @@ class AggregateReads:
         self._listings = listings
 
     async def stored(self, graph: URIRef, root: str) -> tuple[str, Tracked, str | None]:
-        """The version and tracking stored for ``graph``, and the class IRI of its ``root`` (the first
-        in sorted order, none if it has no type); raises NotFound if it holds none."""
+        """The version and tracking stored for ``graph``, and the class IRI of its ``root``
+        (``first_class``, none if it has no type); raises NotFound if it holds none."""
         text = fill(
             READ_STORED,
             graph=term(graph),

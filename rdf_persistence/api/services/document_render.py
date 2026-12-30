@@ -83,6 +83,12 @@ class Renderer:
             return json.dumps(self._without_languages(framed, cls.name), ensure_ascii=False)
         return json.dumps(framed, ensure_ascii=False)
 
+    def plain(self, framed: dict[str, Any], cls: ClassDefinition) -> dict[str, Any]:
+        """The plain JSON of ``framed``, the JSON-LD ``render`` gives for ``cls``; an ill-typed part is no refusal here."""
+        content = {key: value for key, value in framed.items() if key != CONTEXT_KEY}
+        plain: dict[str, Any] = self._without_languages(content, cls.name)
+        return plain
+
     def _without_languages(self, value: Any, class_name: str) -> Any:
         """``value``, a framed node of class ``class_name``, with each value object ``{"@value": v, "@language": l}`` replaced by ``v``, at any depth.
 

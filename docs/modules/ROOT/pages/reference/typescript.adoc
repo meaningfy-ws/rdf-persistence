@@ -1,7 +1,7 @@
 = The generated TypeScript
 :description: What rp-generate writes as TypeScript: the model's types, rp_service.ts, the typed client rp_client.ts export by export, the typescript-client key, and the React layer's rp_react/ folder with its react-layer key.
 :page-quadrant: reference
-:page-checked: 2026-12-24
+:page-checked: 2026-12-30
 
 _What does the generated TypeScript hold?_
 
@@ -40,8 +40,8 @@ hand-written copy.
 
 Written only for the entry that sets `typescript-client = true` (<<key>>). Its header names the
 openapi-fetch version it was tested with; it carries no toolkit version, so two runs write the same
-bytes. It imports `createClient` from `openapi-fetch` and `Problem` from `rp_service.ts`. `index.ts`
-does not export it: import it by path. The module name `rp_client` is reserved, as `rp_service` is.
+bytes. It imports `createClient` from `openapi-fetch`, and the types `Problem` and `TenantSummary` from
+`rp_service.ts`. `index.ts` does not export it: import it by path. The module name `rp_client` is reserved, as `rp_service` is.
 Beside it, `rp-generate` writes `rp_client_fake.ts`
 (xref:howto/typescript-client.adoc#test[Test against the API's own types]); `index.ts` does not
 export it either, and the module name `rp_client_fake` is reserved too.
@@ -85,11 +85,11 @@ export it either, and the module name `rp_client_fake` is reserved too.
 
 |`pages`
 |Two overloads, `P` the page the call answers and refused when `"next_cursor"` is not a key of it: `(call: (cursor: string \| undefined) => Promise<{ data?: P; error?: unknown; response: Response }>) => AsyncGenerator<items of P's whole pages>` and `(call: (cursor: string \| undefined, fields: string[]) => Promise<{ data?: P; … }>, fields: string[]) => AsyncGenerator<items of P's summary pages>`
-|Calls with `undefined` (and `fields`, when given), yields the page's `items` and follows `next_cursor` until it is absent, so it walks any aggregate or tenant listing. Without `fields` the items are typed by the answer's whole pages; with `fields`, which the call passes on as its query's `fields`, by its summary pages (a summary page is one whose items have `rp_path`). The type trusts the call to pass `fields` on: a call that drops it, or a one-argument call that writes `fields` into its query itself, compiles and is typed by the overload, not by what the service answers. A class with a slot named `rp_path` would have its whole items typed as summaries. Only an absent `next_cursor` ends the walk: a page shorter than `limit` that carries one is followed. An error throws as `orThrow` does, after the earlier pages were yielded. Only for a page whose type has `items` and `next_cursor`: a page without either, or with `next_offset`, is a compile error.
+|Calls with `undefined` (and `fields`, when given), yields the page's `items` and follows `next_cursor` until it is absent, so it walks any aggregate listing. The tenant listing compiles here too, but its answer never holds a `next_cursor`, so the walk stops after the first page: use `offsetPages`. Without `fields` the items are typed by the answer's whole pages; with `fields`, which the call passes on as its query's `fields`, by its summary pages (a summary page is one whose items have `rp_path`). The type trusts the call to pass `fields` on: a call that drops it, or a one-argument call that writes `fields` into its query itself, compiles and is typed by the overload, not by what the service answers. A class with a slot named `rp_path` would have its whole items typed as summaries. Only an absent `next_cursor` ends the walk: a page shorter than `limit` that carries one is followed. An error throws as `orThrow` does, after the earlier pages were yielded. Only for a page whose type has `items` and `next_cursor`: a page without either, or with `next_offset`, is a compile error.
 
 |`offsetPages`
-|`<P extends { items: readonly unknown[]; offset: number; limit: number; total: number }>(call: ((offset: number) => Promise<{ data?: P; error?: unknown; response: Response }>) & ("next_cursor" extends keyof P ? never : unknown)) => AsyncGenerator<P["items"]>`
-|Calls with `0`, yields the page's `items` and calls again at `offset + limit` until that reaches `total`, so it walks a collection's members (`MemberPage`). A page shorter than `limit` (a member deleted while the page was read) does not end the walk. An error throws as `orThrow` does, after the earlier pages were yielded. A page whose type has `next_cursor` is a compile error: walk it with `pages`.
+|Three overloads of `(call: (offset: number) => Promise<{ data?: P; error?: unknown; response: Response }>) => AsyncGenerator<…>`, where `P` is the page the call answers and has `offset`, `limit` and `total`: a `P` with `items` and no `next_cursor` gives `P["items"]`; a `P` whose `items` are `TenantSummary` objects gives `NonNullable<P["items"]>`; a `P` with `referrers` and no `next_cursor` gives `P["referrers"]`
+|Calls with `0`, yields the page's `items` or `referrers` and calls again at `offset + limit` until that reaches `total`, so it walks a collection's members (`MemberPage`), the tenant listing and the referrers of an aggregate (`ReferrerPage`). A page shorter than `limit` (a member deleted while the page was read) does not end the walk. A listing that shrinks during the walk ends it at the new `total`; an item that moved to a page already read is missed. An empty listing yields one empty array. An error throws as `orThrow` does, after the earlier pages were yielded. A page whose type has `next_cursor` is a compile error: walk it with `pages`. The tenant listing is the one exception, since its route takes no cursor. It is known by its items: one with a key that `TenantSummary` does not have is refused.
 
 |`upload`
 |`(file: Blob, fileName: string, document?: object) => { body: never; bodySerializer: (body: unknown) => FormData }`

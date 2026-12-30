@@ -4,24 +4,31 @@
 is a fact of `inputs/qa.md`. One stage, one pull request into `develop`. Tasks 1.1 to 1.4 are one
 builder's, in this order; task 1.2 is the riskiest (it adds INV-1 and INV-2).
 
-**Precondition, checked by the lead before task 1.1:** the coordinating session has released
-this stage (`handover.md`, Next). The owner said "Build it" on 2026-12-29 and confirmed INV-1 and
-INV-2 as `design.md` words them; five small fixes queued by the coordinating session go first.
+**Precondition, checked by the lead before task 1.1:** this PLAN is on `develop` (pull request
+1337 merged; that merge is the coordinating session's release of the stage). The owner said
+"Build it" on 2026-12-29 and confirmed INV-1 and INV-2 as `design.md` words them. The five small
+fixes that went first are merged (pull requests 1375, 1379, 1380, 1381 and 1382). Every fact the
+tasks below rely on was checked again at `develop` 8d6b51b0a on 2026-12-30, and the fault was
+reproduced there.
 
 **The builder's worktree.** Task 1.1 edits `rdf_persistence/core/domain/exceptions.py`, an input
 of the generated manifests (RISK-4). The builder works in a worktree of its own, branched from
 `develop`, and runs `make generate` there after that edit; the regenerated files go into the
 commit of task 1.1. Until then every pytest session of that worktree stops.
 
-**Shared with `graphql-rest-coverage`** (read at `origin/feature/graphql-rest-coverage` 47a2789c5,
-its open tasks 2.6 to 5.6): no source, test or page file of the tasks below is in that branch's
-difference to `develop`, and none is named by its open tasks. Three records are written by both:
-`CHANGELOG.md` (`[Unreleased]`), the committed scenario map, and the generated manifests if its
-task 3.10 runs `make generate`. Whichever change merges second takes `develop`'s copy of the map and
-the manifests and runs `make scenario-map` and `make generate` again, and keeps both entries of
-the changelog. So this stage can start as soon as the owner says yes; it need not wait for a stage
-of `graphql-rest-coverage`. The two lanes share the machine's test slots, so the lead runs
-`make check-all` when the other lane does not.
+**Records shared with other changes.** `graphql-rest-coverage` is merged and archived
+(`openspec/changes/archive/2026-12-29-graphql-rest-coverage`), so nothing waits on it: its
+entries of `CHANGELOG.md`, the scenario map and the manifests are `develop`'s. Between its merge
+and `develop` 8d6b51b0a no source, test or page file of the tasks below changed, except
+`tests/unit/api/test_problems.py`, where `ROWS` and the tests this plan names are as they were.
+Three records are written by every change: `CHANGELOG.md` (`[Unreleased]`), the committed
+scenario map and the generated manifests. If `develop` moves them while this stage is open, the
+stage takes `develop`'s copy of the map and the manifests, runs `make scenario-map` and
+`make generate` again, and keeps both entries of the changelog.
+
+**This machine's gates.** One full gate of this repository runs at a time, so the lead starts
+`make check-all` only when no other session of this repository runs one; `TMPDIR` is a folder
+under `/home/lps/.cache/agent-tmp`; a full gate starts only with at least 8 GB of memory free.
 
 ## 1. A commit reads its confirmation twice and names what it cannot read
 
@@ -105,10 +112,12 @@ of `graphql-rest-coverage`. The two lanes share the machine's test slots, so the
   accepted.
   Done when: `uv run pytest tests/unit/persistence/test_commit_unconfirmed.py
   tests/unit/persistence/test_session_transaction.py` passes, and `make lint` passes.
-  Impact (GitNexus, the main checkout's index, which reports itself behind `develop`; the lead
-  runs it again at stage start): `_confirmed`, upstream: risk LOW, 1 direct caller
-  (`CommitRequest.send`), 1 module (Services). `CommitRequest.send`: no caller resolved by the
-  index; by text its one caller is `Transaction.commit` (`P/transaction.py:297`).
+  Impact (GitNexus at planning, the main checkout's index, which reported itself behind
+  `develop`; the lead runs it again at stage start): `_confirmed`, upstream: risk LOW, 1 direct
+  caller (`CommitRequest.send`), 1 module (Services). `CommitRequest.send`: no caller resolved by
+  the index; by text its one caller is `Transaction.commit` (`P/transaction.py:297`). Read again
+  by text at `develop` 8d6b51b0a: the same one caller of each, at the same line, and
+  `P/commit_request.py` is unchanged.
 
 - [ ] 1.3 Prove both answers over the HTTP API · D-2 · DEC-2 · small 0 · after 1.2
   Files: `tests/feature/confirm_stored_write.feature` (new),
@@ -153,10 +162,12 @@ of `graphql-rest-coverage`. The two lanes share the machine's test slots, so the
   2. With the reindex slot, run `make reindex-graph`, then `detect_changes`; a change outside the
      files and generated records that tasks 1.1 to 1.4 list is a stop.
   3. Run `make check-all` once, in the background. No `make test-containers`: no adapter changed.
-  4. Run the review the appetite sets, have the accepted findings fixed by one fixer, and run
-     `make check-all` again if code changed.
+  4. Run the review the appetite sets, by a reviewer independent of the builder, before the
+     merge; have the accepted findings fixed by one fixer, and run `make check-all` again if code
+     changed.
   5. Run `make check-map CHANGE=confirm-stored-write`: each of the four ADDED scenarios is marked
      by a test.
   6. Open the pull request into `develop` with `Refs: confirm-stored-write` and `Refs: #1324`.
+     No release is cut by this stage.
   Done when: the gates are green, the pull request is merged, and the two scenarios of the feature
   file are shown to the owner as the demo.

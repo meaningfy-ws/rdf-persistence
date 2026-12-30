@@ -16,7 +16,7 @@ Terms:
 - *Store fault*: a `StoreUnavailable` raised by the store port (S-4).
 - *Unconfirmed*: both readings met a store fault, so nobody knows whether the commit is stored.
 
-Today (`develop` 2e0b93906) `send` runs one reading. A store fault in it leaves `send` as a plain
+Today (`develop` 2e0b93906, read again at 8d6b51b0a on 2026-12-30) `send` runs one reading. A store fault in it leaves `send` as a plain
 `StoreUnavailable`, which every surface answers 503 `unavailable` (500 for an error with no row),
 while the write may be stored (S-1). The page `D/howto/graphql.adoc`, "A mutation whose answer
 fails", already tells a client that after a 500 or 503 the change "may be stored or not".

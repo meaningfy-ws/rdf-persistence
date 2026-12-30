@@ -70,6 +70,7 @@ DOCUMENTS_FACE = {
             ("tenant", K, REQ),
         ),
     ),
+    "plain": ("method", (SELF, ("framed", P, REQ), ("cls", P, REQ))),
     "plain_body": ("method", (SELF, ("data", P, REQ))),
     "references_in": ("method", (SELF, ("graph", P, REQ))),
     "render": (

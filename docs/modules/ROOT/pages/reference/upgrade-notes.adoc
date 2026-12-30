@@ -1,7 +1,7 @@
 = Upgrade notes
 :description: What each toolkit version asks of you beyond regenerating, newest first.
 :page-quadrant: reference
-:page-checked: 2026-12-28
+:page-checked: 2026-12-29
 
 _What must I do beyond regenerating when I upgrade the toolkit?_
 
@@ -21,6 +21,50 @@ and `content_url`. A slot of a served aggregate class whose GraphQL name is one 
 start-up, and the message names the slot. State another name for its field with the annotation
 `rp_graphql_name` on the slot. The slots of parts, and the names in RDF and in the HTTP API, do not
 change.
+
+*With GraphQL on, more names of the schema are reserved:* the root fields `rpTransitions`,
+`rpAssignments`, `rpHistory`, `rpReferrers`, `rpCollections`, `rpMembers`, `rpComments`,
+`rpAssignable`, `rpLookup` and `rpSearch`, the mutations `rpComment`, `rpAssign`, `rpTake` and `rpDrop`, and the `Rp…` types
+they take and answer. A service with `graphql.allow_writes` on offers these mutations after the
+upgrade, wherever the HTTP API has the route. xref:howto/graphql.adoc#names[The names of the schema] lists them all.
+
+*With GraphQL on, the service has one more public address:* `GET /graphql-context.jsonld`, which needs no
+token. It shows names and IRIs of your model, as `GET /context.jsonld` does, and no data
+(xref:howto/graphql.adoc#rdf[Read an aggregate as RDF]). If a proxy of yours lists the public addresses,
+add it there.
+
+*GraphQL offers `move<T>` only where the HTTP API offers the move.* If a client of yours moves a class
+over GraphQL that the HTTP API does not let it move, that `move<T>` is gone from the schema.
+
+*An aggregate no longer has the fields `created`, `modified`, `creator` and `contributor` over GraphQL.*
+A query that names one of the four is refused: take them out of your queries. They never had a value.
+`rpHistory` answers who changed an aggregate and when. A slot of your own model with such a name keeps
+its field, the fields of a comment stay, and `orderBy` still takes `created` and `modified`.
+
+*A comment class of your own that is served at a path is refused.* `rp-generate` and
+`rp-generate --check` end with an error (rule E9) for a class below the toolkit's `Comment`, at any
+depth or through a mixin, that has an `rp_path` or is below a class that has one. A class of the
+application database is not affected. Declare the class with `rp_extends: Comment`, `is_a: Comment`
+and `class_uri: oa:Annotation`, without an `rp_path`, and read and post it through the comment routes
+(xref:howto/extend-a-toolkit-class.adoc[Add your own slots to the toolkit's comment]). Only one class
+of a model may extend `Comment`, so if you have several comment classes, or an extension already, put
+the slots of all of them in that one extension, as optional slots. The toolkit
+does not migrate comments already stored with the old class IRI.
+
+*A served class, `Comment` or its extension that holds a comment in its body is refused.*
+`rp-generate` and `rp-generate --check` end with an error (rule E10) when a class the tenant's routes
+serve, or `Comment` or its extension, has an owned slot whose value is the toolkit's `Comment` or a
+class below it, itself or in a part at any depth. A class of yours below `Anchor` or `Selector` is
+such a part of `Comment`. A slot that only refers to a comment, and a class of the application
+database, are not affected. Make the slot a reference (not `owned`), or drop it and post and read the
+comment through the comment routes (xref:howto/discussion.adoc[Comment on a resource without editing it]). The toolkit
+does not migrate comments already stored inside another document or comment.
+
+*GraphQL refuses an update or a create whose document is larger than the HTTP API takes.* If your
+application has documents over `max_body_bytes` (1 MiB by default), an `update<T>` that leaves such a
+document over the limit is now refused with 413 and stores nothing, however small the change. Raise
+`max_body_bytes` in the service's settings, or make the document smaller in one update, which is
+accepted (xref:howto/graphql.adoc#document-size[The size of a document]).
 
 [#v0-43-0]
 == 0.43.0

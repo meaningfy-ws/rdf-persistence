@@ -51,7 +51,7 @@
     },
     {
       "path": "rdf_persistence/model/technical/api/rp_api_entrypoints.yaml",
-      "sha256": "4b5e06cc9aa0691f3eabf3f933a68bc646eaa48866eecc67b1195186ae075555"
+      "sha256": "0ce10002b39ad0ae5e4657ec5c1b04267a1b6cc9aec71fe0d30fe8bc5f0aa9b6"
     },
     {
       "path": "rdf_persistence/model/technical/collaboration/rp_collaboration_services.yaml",
@@ -175,7 +175,7 @@
     },
     {
       "path": "rdf_persistence_generation/checks/extension.py",
-      "sha256": "365c770ee51fe35fa0f49a07df729505b3ca202394217c0905e7601ccb4354a2"
+      "sha256": "a4e3f8c43fad0576fee065c1f698f3a33dfb7e803be156f6e1295ba66ce84dae"
     },
     {
       "path": "rdf_persistence_generation/checks/file_classes.py",
@@ -519,7 +519,7 @@
     },
     {
       "path": "rdf_persistence_generation/templates/typescript/rp_client.ts.jinja",
-      "sha256": "5c98dae4f3f37e868cbcd1536e623ef9c0285b47216eb666d4b8dbbf8c98050f"
+      "sha256": "9bd50a0ea398faba8fd30e6b9481ae3a9f19b00696d60b4c3105d858915bc300"
     },
     {
       "path": "rdf_persistence_generation/templates/typescript/rp_client_fake.ts.jinja",

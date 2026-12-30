@@ -1,10 +1,9 @@
 """The history route of an aggregate: the PROV-O activities that changed it, oldest first (model-extension D-6).
 
-``GET …/{aggregate_id}/history`` lists what ``Collaboration.history`` returns for the caller, paged.
-The gate is ``read``; the library decides the rest. The class is checked first, through the
-``DocumentApi`` the module is given, which it names for that type only, under ``TYPE_CHECKING``
-(D-4's ignored edge). Each item is dumped by its own class, so a slot a consumer's activity adds
-survives. The route is not a family ``declined_routes`` can name.
+``GET …/{aggregate_id}/history`` lists what ``history_of`` reads for the caller, paged. The gate is
+``read``; the library decides the rest. The class is that of the ``DocumentApi`` the module is
+given, which it names for that type only, under ``TYPE_CHECKING`` (D-4's ignored edge). Each item is
+dumped by its own class, so a slot a consumer's activity adds survives. The route is not a family ``declined_routes`` can name.
 """
 
 from http import HTTPMethod, HTTPStatus
@@ -15,7 +14,7 @@ from fastapi import APIRouter, Depends, Request, Response
 from rdf_persistence.api.entrypoints import problem_kinds
 from rdf_persistence.api.entrypoints.auth import Gate
 from rdf_persistence.api.entrypoints.generated.rp_api_entrypoints import Authorised, HistoryPage
-from rdf_persistence.api.entrypoints.need import READ_IT
+from rdf_persistence.api.entrypoints.need import Need, Scope
 from rdf_persistence.api.entrypoints.responses import model_response
 from rdf_persistence.api.entrypoints.route_doc_constants import (
     AUTHENTICATED,
@@ -30,15 +29,13 @@ from rdf_persistence.api.entrypoints.route_docs import (
     route_options,
     success,
 )
-from rdf_persistence.api.services.paging import page_request
+from rdf_persistence.api.entrypoints.surface_around import HISTORY_ACTION, history_of
 from rdf_persistence.core.domain.media import JSON
 
 if TYPE_CHECKING:
     from rdf_persistence.api.entrypoints.document_api import DocumentApi
 
-HISTORY_REFUSAL = (
-    "the history of an aggregate is listed oldest first; only limit and offset are taken"
-)
+SEE_HISTORY = Need(Scope.AGGREGATE, HISTORY_ACTION)
 
 
 def history_docs(tag: str) -> RouteDocs:
@@ -49,7 +46,7 @@ def history_docs(tag: str) -> RouteDocs:
         tag,
         (HTTPStatus.OK, page),
         (*AUTHENTICATED, *IN_A_TENANT, problem_kinds.BAD_QUERY),
-        need=READ_IT,
+        need=SEE_HISTORY,
         parameters=PAGING,
         description=HISTORY_DESCRIPTION,
     )
@@ -60,15 +57,18 @@ def add_history_routes(
 ) -> None:
     """``GET {member}/history`` of the class ``api`` serves at ``rp_path``."""
     kit = api._kit
-    may_read = Depends(gate.need(READ_IT, rp_path))
+    may_read = Depends(gate.need(SEE_HISTORY, rp_path))
 
     async def history(request: Request, checked: Authorised = may_read) -> Response:
-        paging = page_request(request.query_params.multi_items(), HISTORY_REFUSAL)
-        async with kit.collaboration(checked) as collaboration:
-            await api._require_stored(collaboration.session, checked.checked_target)
-            found = await collaboration.history(
-                checked.checked_target, limit=paging.limit, offset=paging.offset
-            )
+        found, paging = await history_of(
+            kit,
+            kit.caller_of(checked),
+            checked.caller_access.tenant,
+            checked.checked_target,
+            request.query_params.multi_items(),
+            access=checked.caller_access,
+            cls=api._cls,
+        )
         page = HistoryPage(
             items=[a.model_dump(mode="json", exclude_none=True) for a in found.history_activities],
             limit=paging.limit,

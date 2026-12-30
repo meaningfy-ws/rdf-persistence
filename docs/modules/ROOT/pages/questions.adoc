@@ -1,7 +1,7 @@
 = Common questions
 :description: Short answers to the questions people ask about rdf-persistence, each with a link to the page that goes deeper.
 :page-quadrant: reference
-:page-checked: 2026-12-27
+:page-checked: 2026-12-29
 
 Each answer is one or two sentences and links to the page with the details. The questions follow
 the sections of the site: the tutorial, the how-to guides (including Build an application), the architecture,
@@ -290,11 +290,11 @@ xref:howto/gated-sparql.adoc[Let an administrator query your data in SPARQL].
 *How do I read aggregates over GraphQL?*::
 Install the extra `rdf-persistence[graphql]` and set `graphql.enabled` (`RP_GRAPHQL__ENABLED=true`);
 `install_service` then serves `rp-graphql` on each tenant, with a schema built from the model and the
-access check of the HTTP API. See xref:howto/graphql.adoc[Read aggregates over GraphQL].
+access check of the HTTP API. See xref:howto/graphql.adoc[Read and write over GraphQL].
 
 *How do I change aggregates over GraphQL?*::
-Set `graphql.allow_writes` for create, update and move, and `graphql.allow_deletes` for delete; both
-are off by default. See xref:howto/graphql.adoc#writes[Change aggregates].
+Set `graphql.allow_writes` for create, update, move, comment and assign, and `graphql.allow_deletes` for
+delete; both are off by default. See xref:howto/graphql.adoc#writes[Change aggregates].
 
 *How do I follow changes over GraphQL?*::
 Send a subscription to `rp-graphql` with `Accept: text/event-stream`; each change you may read
@@ -425,7 +425,7 @@ xref:architecture/index.adoc#parts-together[How the parts work together].
 Yes: declare a class with `is_a: Comment`, `class_uri: oa:Annotation` and `rp_extends: Comment`,
 whose own slots are optional, and post the values as `fields` (`collab.comment(..., fields=...)`
 or the `fields` of the comment route's body). The generator checks the declaration (rules E1 to
-E8); a toolkit or unknown key is refused by name. See
+E10); a toolkit or unknown key is refused by name. See
 xref:howto/extend-a-toolkit-class.adoc[Add your own slots to the toolkit's comment].
 
 *Which routes does the service serve for comments and assignees, and how do I decline one?*::
@@ -560,21 +560,21 @@ xref:architecture/api.adoc#representations[Representations].
 *Which API contract does the toolkit serve?*::
 One generic router, driven by the LinkML schema, serves every aggregate: plain JSON by default, and
 JSON-LD and Turtle by content negotiation. A GraphQL endpoint can be switched on beside it
-(xref:howto/graphql.adoc[Read aggregates over GraphQL]). See
+(xref:howto/graphql.adoc[Read and write over GraphQL]). See
 xref:adr/adr-006-api-contract.adoc[ADR-006] and
 xref:architecture:decisions/adr-020-graphql-second-contract.adoc[ADR-020].
 
 *Is GraphQL a backup of the REST API?*::
 No: by decision it is a full API beside REST, of equal standing. See
 xref:architecture:decisions/adr-020-graphql-second-contract.adoc[ADR-020]; what it serves today is in
-xref:howto/graphql.adoc[Read aggregates over GraphQL].
+xref:howto/graphql.adoc[Read and write over GraphQL].
 
 *What does GraphQL leave to REST?*::
 By decision, nine things: file bytes, the dump and the restore of a tenant, the RDF representations,
 the streamed listing, the public model documents, listing and creating tenants, the whole replace of a
 document, tenant administration and the atomic batch. See
 xref:architecture:decisions/adr-021-graphql-contract-scope.adoc[ADR-021]; what the endpoint serves today
-is in xref:howto/graphql.adoc[Read aggregates over GraphQL].
+is in xref:howto/graphql.adoc[Read and write over GraphQL].
 
 *Where do the generated classes and the mapper fit, if the API does not use them?*::
 Generate the classes and use the mapper only for domain services; the API path uses the context and

@@ -16,8 +16,13 @@ from tests.unit.collaboration.assignees_world import write_world
 __all__ = ["START_CEILING_SECONDS", "RunningToy", "client_toy", "start_toy", "token_of"]
 
 # each caller and its global roles: `owner` creates the tenants, `other` holds a role only once a
-# test grants it one, `restorer` restores a tenant (B6 stage 5)
-CALLERS: dict[str, tuple[str, ...]] = {"owner": (), "other": (), "restorer": ("restorer",)}
+# test grants it one, `restorer` restores a tenant (B6 stage 5), `lister` reads only its own tenants
+CALLERS: dict[str, tuple[str, ...]] = {
+    "owner": (),
+    "other": (),
+    "restorer": ("restorer",),
+    "lister": (),
+}
 COMMENTER_ROLE = "- {role: commenter, level: tenant, actions: [read, annotate]}\n"
 
 

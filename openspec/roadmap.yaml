@@ -137,7 +137,7 @@ initiatives:
         summary: GraphQL covers most of the REST API - history, comments, assignments, search and a JSON-LD context - in five stages; LARGE; planned; delivery started on the owner's word of 2026-12-28, with no client named.
         starts_after: [graphql-contract-scope]
       - id: confirm-stored-write
-        summary: A stored write is not answered as failed when its confirmation cannot be read (#1324, D-30); SMALL; planned; the owner said "Build it" on 2026-12-29; the stage starts once the coordinating session releases it, after five small fixes.
+        summary: A stored write is not answered as failed when its confirmation cannot be read (#1324, D-30); SMALL; planned; the owner said "Build it" on 2026-12-29; the plan was read again at develop on 2026-12-30 and its one stage starts with the merge of the plan.
         starts_after: []
       - id: ldes-view
         group: pool

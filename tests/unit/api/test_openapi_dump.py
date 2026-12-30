@@ -113,6 +113,22 @@ def test_a_bad_target_exits_1_with_one_line_naming_the_cause(
 
 
 @pytest.mark.spec("rp-typescript-client", confidence="high")
+def test_an_out_file_that_cannot_be_written_exits_1_with_one_line(
+    module_in_cwd: Path, capsys: pytest.CaptureFixture[str], monkeypatch: pytest.MonkeyPatch
+):
+    monkeypatch.setattr(sys, "argv", ["/venv/bin/rp-openapi"])
+    with pytest.raises(SystemExit) as raised:
+        main([f"{MODULE}:app", "--out", "missing/openapi.json"])
+
+    captured = capsys.readouterr()
+    assert raised.value.code == 1, "a file that cannot be written exits 1"
+    assert captured.out == "", "nothing is written to stdout"
+    assert captured.err.startswith("rp-openapi: "), "the line is prefixed with the tool name"
+    assert "missing/openapi.json" in captured.err, "the line names the file"
+    assert len(captured.err.splitlines()) == 1, "one line"
+
+
+@pytest.mark.spec("rp-typescript-client", confidence="high")
 @pytest.mark.parametrize("argv", [["mod"], []], ids=["no-colon", "no-target"])
 def test_a_usage_error_exits_2(argv: list[str]):
     with pytest.raises(SystemExit) as raised:

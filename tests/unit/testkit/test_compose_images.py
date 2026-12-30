@@ -86,3 +86,12 @@ def test_compose_file_images_are_pinned_by_digest() -> None:
         "every image is pinned by digest (a service that builds its image, or reuses one built here, "
         "is exempt: a locally built image cannot carry a digest)"
     )
+
+
+def test_postgres_health_check_asks_over_tcp() -> None:
+    compose = yaml.safe_load(_COMPOSE.read_text(encoding="utf-8"))
+    command = compose["services"]["postgres"]["healthcheck"]["test"][-1]
+    assert re.search(r"\bpg_isready\b.* -h 127\.0\.0\.1(\s|$)", command), (
+        "the check names a TCP host: over the Unix socket it passes on the temporary server of "
+        "the first start, which Zitadel cannot reach"
+    )

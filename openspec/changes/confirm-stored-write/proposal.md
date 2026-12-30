@@ -43,7 +43,7 @@ and, if not, why.
 
 Measured: the answer to a write whose update request the store accepted, while the confirming reads
 fail. Inputs: the fake store with a fault armed after the update (`FakeStore.after_update`,
-`FakeStore.on("query", …)`), over the session and over the HTTP API. Baseline, `develop` 2e0b93906:
+`FakeStore.on("query", …)`), over the session and over the HTTP API. Baseline, `develop` 2e0b93906 (the same at 8d6b51b0a):
 one failing read gives a store error for a stored write (`inputs/qa.md` S-1). Target: one failing
 read gives the answer of a commit with no fault; two give `CommitUnconfirmed`, and no store fault
 of a commit's confirming reads leaves the commit as a plain `StoreUnavailable`. Not to be used to reach it: answering "stored"

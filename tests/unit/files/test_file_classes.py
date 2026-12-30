@@ -82,6 +82,20 @@ def test_tc_2_2a_b_a_name_takes_the_media_type_of_its_last_suffix(
     assert media_type_of(name) == media_type, f"the table's type of {name}"
 
 
+@pytest.mark.spec("rp-file-store", EXTENSION, "a SPARQL query file")
+@pytest.mark.parametrize(
+    ("name", "media_type"),
+    [
+        ("a.rq", "application/sparql-query"),
+        ("A.RQ", "application/sparql-query"),
+        ("a.sparql", "application/sparql-query"),
+        ("a.ru", "application/sparql-update"),
+    ],
+)
+def test_a_sparql_name_takes_the_registered_media_type(name: str, media_type: str) -> None:
+    assert media_type_of(name) == media_type, f"the table's type of {name}"
+
+
 @pytest.mark.spec("rp-file-store", EXTENSION, "an unknown extension")
 @pytest.mark.parametrize("name", ["a", None, "a.zzz"], ids=["no-suffix", "no-name", "unknown"])
 def test_tc_2_2c_no_name_no_suffix_or_an_unknown_one_is_an_octet_stream(name: str | None) -> None:

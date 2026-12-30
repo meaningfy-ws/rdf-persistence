@@ -940,6 +940,23 @@ async def test_a_string_an_integer_and_a_reference_are_left_as_they_were_by_the_
     ], "an integer keeps its own datatype"
 
 
+@pytest.mark.spec("rp-service-api", "A read body goes back unchanged")
+@pytest.mark.parametrize("media_type", [JSON, JSON_LD], ids=["plain-json", "json-ld"])
+@pytest.mark.parametrize("number", [10**21 - 1, 10**21, -(10**21), 10**30 + 7])
+async def test_a_whole_number_of_any_size_is_stored_exactly_as_an_integer(
+    default_documents, book_class, number, media_type
+) -> None:  # JSON-LD reads a number from 1e21 on as a double (#1285)
+    body = book_json() | {"chapters": [{"type": "Chapter", "number": number}]}
+    if media_type == JSON_LD:
+        body = with_context(default_documents, body | {"type": "Book"})
+    graph, _ = await parse(
+        default_documents, encoded(body), media_type, book_class, BOOK, creating=False
+    )
+    (stored,) = graph.objects(None, URIRef(f"{BIBO}chapter"))
+    assert isinstance(stored, Literal)
+    assert (stored.datatype, str(stored)) == (XSD.integer, str(number))
+
+
 # --- a language string keeps its tag in every format (langstring-support PD-15, DEC-3) ------------
 
 TITLE = URIRef("http://purl.org/dc/terms/title")

@@ -7,6 +7,7 @@ import pytest
 
 from rdf_persistence.api.entrypoints.graphql_schema import build_schema
 from rdf_persistence.core.domain.exceptions import StoreUnavailable
+from rdf_persistence.persistence.services.jsonld import INVALID_ID
 from tests.scene import Scene
 from tests.toy_service import ADA, DUNE_BODY, TENANT_BODY, ToyService
 from tests.unit.api.cascade_shelves import Shelves, same
@@ -67,6 +68,23 @@ async def test_a_body_that_breaks_a_shape_is_refused_as_rest_does() -> None:
         )
         assert answer["data"] == {"createBook": None}, answer
         same_problem(answer, refused)
+
+
+@pytest.mark.spec("rp-graphql-surface", REFUSALS)
+async def test_a_null_id_of_a_part_is_refused_in_our_words() -> None:
+    async with library() as scene:
+        answer = await post(
+            scene,
+            "mutation($id: ID!, $v: String!, $c: [ChapterInput!]!) {"
+            ' made: createBook(input: {label: "x", description: "d", chapters: $c}) { id }'
+            " changed: updateBook(id: $id, version: $v, set: {chapters: $c}) { id } }",
+            id=scene.book_iri,
+            v=scene.book_etag.strip('"'),
+            c=[{"id": None, "number": 1}],
+        )
+        assert problems(answer) == [(["made"], "invalid-body"), (["changed"], "invalid-body")]
+        details = [error["extensions"]["problem"]["detail"] for error in answer["errors"]]
+        assert details == [INVALID_ID] * 2
 
 
 @pytest.mark.spec("rp-graphql-surface", REFUSALS, "one refused mutation beside one that succeeds")

@@ -1739,6 +1739,43 @@ class's slot IRIs, or shares its toolkit class with another extension; and when 
   | reuses the IRI `oa:bodyValue` | E6 |
   | is the second extension of `Comment` | E7 |
 
+### Requirement: A comment class is served by the comment routes only
+
+`rp-generate` SHALL fail, naming the class, rule E9 and `rp_extends`, when a class below the
+toolkit's `Comment`, by `is_a` or a mixin and at any depth, has no `rp_extends` and is served at a
+path, its own or an ancestor's. A class below `Comment` that no path serves, one of the application
+database included, SHALL be accepted.
+
+#### Scenario: a comment class at a path of its own
+- **GIVEN** a schema with a class below `Comment` that has a path and no `rp_extends`
+- **WHEN** the developer generates, or checks with `--check`
+- **THEN** the run ends with an error that names the class, rule E9 and `rp_extends`
+
+### Requirement: A served class holds no comment in its body
+
+`rp-generate` SHALL fail, naming the holder, the slot, the comment class and rule E10, when a class
+the tenant's routes serve, the tenant's root included, or `Comment` or its extension holds the
+toolkit's `Comment` or a class below it in an owned slot, itself or in a part at any depth. A slot
+that is not owned, which only refers to a comment, and a class of the application database SHALL be
+accepted.
+
+#### Scenario: a served class that holds a comment
+- **GIVEN** a schema with a served class whose owned slot ranges over a class below `Comment`
+- **WHEN** the developer generates, or checks with `--check`
+- **THEN** the run ends with an error that names the holder, the slot, the comment class and rule E10
+
+#### Scenario: a comment class that holds a comment
+- **GIVEN** a schema where `Comment` or its extension, itself or in a part, has an owned slot that
+  ranges over a comment class
+- **WHEN** the developer generates, or checks with `--check`
+- **THEN** the run ends with an error that names the holder, the slot, the comment class and rule E10,
+  and says to refer to the other comment or to post it as a comment of its own
+
+#### Scenario: a slot that refers to a comment
+- **GIVEN** a schema with a served class whose slot ranges over `Comment` and is not owned
+- **WHEN** the developer generates, and a reader reads an aggregate of the class
+- **THEN** generation succeeds and the slot's value is the comment's IRI
+
 ### Requirement: An extension's shape stands in for its toolkit class's
 
 In a schema with a declared extension, the generated shapes SHALL hold one closed node shape for the

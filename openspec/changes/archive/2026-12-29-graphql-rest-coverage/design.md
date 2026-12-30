@@ -347,18 +347,27 @@ type-scoped context, which does not reach a nested object):
 |---|---|---|
 | `id` | top | `@id` |
 | `__typename` | top | `@type` |
-| each object type name of a model class | top | its class IRI, with a scoped context of that type's fields |
-| a field whose GraphQL name is its JSON name | its type's scoped context | REST's term definition, unchanged |
-| a field with a mapped name (`page_count`, an `rp_graphql_name`) | its type's scoped context | REST's term definition under the GraphQL name |
-| `version`, `allowed_actions`, `held_roles`, `content_url` | top | `null`: no triple |
+| REST's prefixes, since a value is served as a compact IRI (`review:draft`) | top | REST's definition, unchanged |
+| each object type name of a model class | top | its absolute class IRI, with a scoped context of that type's fields |
+| a field of that type that is a slot, under its GraphQL name (`page_count`, an `rp_graphql_name`) | its type's scoped context | REST's term definition of the slot's JSON name, the one REST scopes to the class before the flat one, with `@id` replaced by the slot's absolute IRI for that class |
 
-The promise: an object of a model class in an answer that selects `__typename`, and `id` when it
-is an aggregate, gives, read with this context, only triples that REST's JSON-LD read holds of the
+REST's `@vocab` is not copied, and nothing stands in its place: with it, an object without
+`__typename` would give a triple for each of its fields. So a name that is no slot (`version`,
+`allowed_actions`, `held_roles`, `content_url`) has no term and gives no triple. Corrected in
+stage 5 (D-106); the table first copied REST's definitions unchanged, and those have relative ids.
+
+The promise: an object of a model class in an answer that selects `__typename`, and `id` where its
+type has one, on itself and on each object in it (parts too, D-109), gives, read with this context, only triples that REST's JSON-LD read holds of the
 aggregate the object is or is a part of. So a followed `author { id __typename name }` gives the
 reference triple and the author's own triples, which REST's read of the author holds. An object
 that leaves out `__typename` gives no triple of its fields, and one that leaves out `id` is a blank
 node. Not promised, and said so on the page: the envelope (`data`, a root field's key, a page), a
-client's alias, an `Rp…` type. The test of task 5.4 proves the promise with `pyld` and `rdflib`,
+client's alias, an `Rp…` type; nor a key outside such an object that equals a prefix (a root field
+`review` beside the prefix `review:`), which does give a triple; nor an object whose model gives a
+field the name of one of its prefixes, where a compact value with that prefix is read as it stands
+(D-108), nor any object when a class has such a name (D-110); nor a stored value that its slot does
+not allow, whose datatype or language GraphQL leaves out (D-110). An object that selects a renamed
+identifier under both its names is refused whole by `pyld`, so it gives no triple (D-110). The test of task 5.4 proves the promise with `pyld` and `rdflib`,
 both dependencies already. Because: the EPIC promises the aggregate object (RISK-6); a whole
 answer cannot be made JSON-LD by a context, and a flat context would read two classes' fields of
 one name as one predicate.
@@ -459,7 +468,7 @@ author who then asks `rpComments` gets a thread without it, as over REST.
 | INV-5 (I-11) | `allowed_actions` and `held_roles` equal REST's two headers for the same caller and aggregate | state | holds: an assignee sees the move on both; breaks: GraphQL offers a move the header leaves out | create, update, replace, delete, bulk or import: none; internal: an assignment or a move between the two reads, also a mutation earlier in the same request (`write` forgets `held`) | service (`CallerGuard.held`) | 1.9: a move and then a second mutation in one request; parity rows 1.14, for a reader, an editor, an assignee and the caller of one book |
 | INV-6 (I-12) | `content_url` gives no access by itself | state | holds: the address answers 401 without a token; breaks: the address carries a secret | create, update, replace, delete, bulk or import: none; internal: none | boundary (the content route's own check) | 1.13: the address fetched without a token and by a caller without the right |
 | INV-7 (I-13) | No request reads more than `max_aggregates`, or answers more than `max_result_bytes`, whatever families it mixes | state | holds: ten root fields with typed items stop at the budget; breaks: ten `rpMembers` of 200 read 2000 | create, update, replace, delete, bulk or import: none; internal: every new `resolve` | boundary (`RequestScope`) | tester 2.14 and 4.4: mixed requests counted against a low `max_aggregates`; no clock |
-| INV-8 (I-14) | An object of a model class in an answer, with `__typename` (and `id` for an aggregate), read with the context, gives only triples REST's JSON-LD read holds of its aggregate | state | holds: the title triple is the same; breaks: a mapped name gives another predicate, or two classes' fields of one name give one predicate | create, update, replace, delete, bulk or import: none; internal: the names at start-up | boundary (`graphql_context`) | 5.2: two classes with a field of one name and two predicates; 5.4, on the model's mapped names, a language string, a followed reference and a part |
+| INV-8 (I-14) | An object of a model class in an answer, with `__typename` (and `id` where its type has one) on each object in it, read with the context, gives only triples REST's JSON-LD read holds of its aggregate, within the limits D-15 names (D-108, D-110) | state | holds: the title triple is the same; breaks: a mapped name gives another predicate, or two classes' fields of one name give one predicate | create, update, replace, delete, bulk or import: none; internal: the names at start-up | boundary (`graphql_context`) | 5.2: two classes with a field of one name and two predicates; 5.4, on the model's mapped names, a language string, a followed reference and a part |
 
 ## Error matrix
 

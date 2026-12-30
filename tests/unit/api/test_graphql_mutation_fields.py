@@ -9,7 +9,7 @@ from rdf_persistence.api.entrypoints.graphql_schema import build_schema
 from tests.toy_service import ToyService
 from tests.unit.api.graphql_attacks import kit_of
 from tests.unit.api.graphql_writes import SERVICE_BOOK, mutation_fields, settings
-from tests.unit.api.transition_scene import library_with
+from tests.unit.api.transition_scene import MAGAZINE_TAG, SPECIAL_ISSUE_TAG, library_with
 
 WRITES = "GraphQL writes aggregates as the HTTP API does"
 pytestmark = pytest.mark.spec("rp-graphql-surface", WRITES)
@@ -78,3 +78,19 @@ def test_a_move_is_offered_for_a_class_that_moves(
     declined: tuple[str, ...], field: str, there: bool
 ) -> None:
     assert (field in mutation_fields(settings(), declined)) is there, field
+
+
+@pytest.mark.spec("rp-graphql-surface", WRITES, "a move the HTTP API does not offer")
+@pytest.mark.parametrize(
+    ("tag", "there"),
+    [(SPECIAL_ISSUE_TAG, False), (MAGAZINE_TAG, True)],
+    ids=["a workflow of its own only", "the served class's workflow"],
+)
+def test_a_class_without_a_path_moves_only_if_its_served_class_does(
+    tmp_path: Path, tag: str, there: bool
+) -> None:
+    schema = library_with(tmp_path, (tag, f"{tag}      workflow: review\n"))
+    made_type = build_schema(ToyService(schema=schema, toolkit=settings()).kit).mutation_type
+    assert made_type is not None, "writes are on"
+    assert "createSpecialIssue" in made_type.fields, "a client writes the class"
+    assert ("moveSpecialIssue" in made_type.fields) is there, "as REST mounts the move"

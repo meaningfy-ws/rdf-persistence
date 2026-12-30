@@ -36,8 +36,9 @@ read twice.
 fixes: gaps 2 to 8 revised in `design.md` and `tasks.md` (row 9, case f, the seeding sentence,
 the file lists, D-4 and D-5).
 
-run 1, 2026-12-29, gap check of 8.5/10: 7 of 8 gaps closed; the reader scored the revised PLAN
-9.2/10; fail on item 10 alone
+run 1, 2026-12-29, gap check: the reader scored the revised PLAN 9.2/10, pass since the owner closed gap 1 on 2026-12-29 (below); at the reading 7 of the 8 gaps of 8.5/10 were closed and it failed on item 10 alone
+(the line above was reworded on 2026-12-30 to one line the roadmap reads; the score, the verdict
+and the reading are the same, and no further reading was run)
 open: gap 1. The planner may not ask the owner, so it goes to the owner as Open Question 3 of
 `design.md`, with the recommendation to confirm both rows; the precondition of `tasks.md` keeps a
 builder from starting before the answer.

@@ -88,6 +88,29 @@ the stream within `access_ttl_seconds`.
 - **WHEN** its grant is removed and, 2 seconds later, a book is replaced
 - **THEN** the reader receives no event of the replace
 
+### Requirement: The event stream follows a comment's audience
+
+The part of an activity about a comment (the toolkit's `Comment` or a class below it) SHALL reach a
+follower only when the comment's thread shows it to them, over `rp-events` and the GraphQL
+subscription, live and on a resume. A comment no longer stored, or that no thread shows, SHALL reach
+nobody. The other parts SHALL be sent as usual. An activity that names no comment SHALL cost no store
+query for this.
+
+#### Scenario: each follower and its thread
+- **GIVEN** a librarian and a reader following a tenant, live or on a resume
+- **WHEN** comments for everyone, for librarians and for readers, and replies to them, are posted on a book
+- **THEN** each follower receives the comments its thread of the book shows, and the book's next change
+
+#### Scenario: a comment among other parts
+- **GIVEN** a reader following a tenant
+- **WHEN** one commit adds a comment for librarians and a comment for everyone
+- **THEN** the reader receives the event with the comment for everyone only
+
+#### Scenario: a comment changed and deleted
+- **GIVEN** a comment for librarians, and a reader following the tenant
+- **WHEN** the comment is changed, then deleted, and then a book is replaced
+- **THEN** the first event the reader receives is the book's
+
 ### Requirement: The relay can be held still
 
 `Relay.paused()` SHALL be an async context manager during which the relay runs no publication

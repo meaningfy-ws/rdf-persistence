@@ -5,12 +5,26 @@ from typing import Any
 import httpx
 import pytest
 
+from rdf_persistence.core.domain.exceptions import StoreUnavailable
 from tests.scene import Scene, problem_of
-from tests.toy_service import ADA, DUNE_BODY
-from tests.unit.api.graphql_writes import library, made, post, problems, rest, version_of
+from tests.toy_service import ADA, DUNE_BODY, RITA
+from tests.unit.api.graphql_writes import (
+    FailingStore,
+    library,
+    made,
+    post,
+    problems,
+    rest,
+    version_of,
+)
 
 COSTS = "GraphQL bounds what a request costs"
 SIZE = "GraphQL bounds the size of an answer"
+CUT = pytest.mark.spec(
+    "rp-graphql-surface",
+    "A refused mutation in too large an answer keeps its problem without the detail",
+    "refused comments with too large an answer",
+)
 MAX = 1000
 LONG = "x" * 2 * MAX
 LONG_BOOK = {**DUNE_BODY, "label": LONG, "chapters": [{"number": 1}]}  # as the input type has it
@@ -224,3 +238,79 @@ async def test_a_mutation_that_never_ran_is_refused_when_its_errors_are_too_larg
     async with library(max_result_bytes=1) as scene:
         query = "mutation($i: BookInput!) { createBook(input: $i) { id } }"
         assert (await asked(scene, query, {"i": {"no": 1}})).status_code == 400
+
+
+# A refused mutation in too large an answer
+
+LEFT_OUT = f"its detail is left out, as the answer passed {MAX} bytes"
+
+
+def refused_comment(scene: Scene, unknown: int) -> dict[str, Any]:
+    """A comment whose anchor has ``unknown`` keys no selector has: the problem's detail names each."""
+    selector = {"type": "TextQuoteSelector", "exact": "a"} | {f"sent{n}": 1 for n in range(unknown)}
+    anchor = {
+        "has_source": scene.book_iri,
+        "anchored_property": "http://purl.org/dc/terms/description",
+        "has_selector": selector,
+    }
+    return {"body_value": "a", "anchor": anchor}
+
+
+@CUT
+@pytest.mark.parametrize(
+    ("who", "slug", "status"),
+    [(ADA, "unavailable", 503), (RITA, "forbidden", 403)],
+    ids=["may-comment", "may-not-comment"],
+)
+async def test_refusals_in_too_large_an_answer_keep_their_status_and_nothing_sent(
+    who: str, slug: str, status: int
+) -> None:
+    async with library(max_result_bytes=MAX) as scene:
+        store = scene.service.store
+        assert isinstance(store, FailingStore)
+        store.fails_with = StoreUnavailable("secret")
+        query = (
+            'mutation($id: ID!, $bad: RpCommentRequest!, $sent: ID = "x") {'
+            " bad: rpComment(id: $id, input: $bad) { id }"
+            ' other: rpComment(id: $id, input: {body_value: "a"}) { id }'
+            ' none: rpComment(id: $sent, input: {body_value: "a"}) { id } }'
+        )
+        sent = {"id": scene.book_iri, "bad": refused_comment(scene, 100), "sent": None}
+        answer = await scene.http.post(
+            f"{scene.tenant}/rp-graphql",
+            json={"query": query, "variables": sent},
+            headers=scene.headers(who),
+        )
+        assert answer.status_code == 200, "a field with a 503 may be stored: no one bad query"
+        assert len(answer.content) <= MAX, "within the limit"
+        assert "sent" not in answer.text, "nothing the client sent"
+        body = answer.json()
+        assert body["data"] == {"bad": None, "other": None, "none": None}
+        assert all(e["message"].endswith(LEFT_OUT) for e in body["errors"]), "each says so"
+        found = {e["path"][0]: e["extensions"]["problem"] for e in body["errors"]}
+        assert all(set(p) == {"type", "title", "status"} for p in found.values()), "fixed parts"
+        kinds = {k: (p["type"].rsplit("/", 1)[1], p["status"]) for k, p in found.items()}
+        expected = {"bad": ("invalid-body", 422), "other": (slug, status)}
+        assert kinds == {**expected, "none": ("internal-error", 500)}, "each its own status"
+
+
+@CUT
+@pytest.mark.parametrize(("unknown", "cut"), [(1, False), (100, True)], ids=["small", "too-large"])
+async def test_a_refusal_beside_an_applied_mutation_loses_its_detail_only_when_cut(
+    unknown: int, cut: bool
+) -> None:
+    async with library(max_result_bytes=MAX) as scene:
+        answer = await asked(
+            scene,
+            "mutation($id: ID!, $bad: RpCommentRequest!) {"
+            ' made: createAuthor(input: {label: "Ann"}) { id label }'
+            " bad: rpComment(id: $id, input: $bad) { id } }",
+            {"id": scene.book_iri, "bad": refused_comment(scene, unknown)},
+        )
+        assert len(answer.content) <= MAX, "within the limit"
+        body = answer.json()
+        assert body["data"]["made"]["label"] == (None if cut else "Ann"), "applied, and cut or not"
+        assert body["data"]["bad"] is None, "refused"
+        (problem,) = [e["extensions"]["problem"] for e in body["errors"] if e["path"] == ["bad"]]
+        assert problem["status"] == 422, "its status stays"
+        assert ("sent0" in problem.get("detail", "")) is not cut, "the detail goes only with a cut"

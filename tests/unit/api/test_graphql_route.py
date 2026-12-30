@@ -7,10 +7,13 @@ proves what the route adds to ``graphql_calls.execute``.
 import logging
 import sys
 from collections.abc import AsyncIterator
+from contextlib import nullcontext
 from dataclasses import dataclass
 
 import httpx
 import pytest
+from pydantic import ValidationError
+from rdflib import RDF, XSD, Literal, URIRef
 
 from rdf_persistence import GrantSet
 from rdf_persistence.access.domain.generated.rp_access import Action, Grant, Prohibition
@@ -19,8 +22,11 @@ from rdf_persistence.api.entrypoints.generated.settings.rp_api_settings import (
     GraphqlSettings,
     ToolkitSettings,
 )
+from rdf_persistence.api.entrypoints.graphql_context import graphql_context
 from rdf_persistence.api.entrypoints.graphql_routes import MISSING_GRAPHQL
-from rdf_persistence.core.domain.media import CONTENT_TYPE, JSON
+from rdf_persistence.api.entrypoints.graphql_schema import build_schema
+from rdf_persistence.core.domain.exceptions import StoredDataInvalid
+from rdf_persistence.core.domain.media import CONTENT_TYPE, JSON, JSON_LD
 from rdf_persistence.core.domain.sparql import fill, term
 from rdf_persistence.iris.domain.layout import graph_iri
 from rdf_persistence.persistence.services.head_reads import READ_GRAPHS
@@ -29,6 +35,7 @@ from tests.scene import NIL, Scene, problem_of
 from tests.toy import graph_of
 from tests.toy_service import ADA, DUNE_BODY, OMAR, ToyService, assert_problem, principal_of
 from tests.unit.api.graphql_attacks import stored_text
+from tests.unit.api.transition_scene import unread_after_write
 
 pytestmark = pytest.mark.spec(
     "rp-graphql-surface", "A GraphQL endpoint serves the schema's aggregates"
@@ -304,6 +311,127 @@ async def test_an_unexpected_error_says_nothing_and_is_logged_once(
     assert "secret" not in response.text, "the exception's text never leaves"
     (record,) = [r for r in caplog.records if r.name == LOGGER]
     assert record.exc_info, "logged once, with its exception"
+    assert vars(record)["rp.error.detail"] == "book", "and the field's name"
+
+
+NO_VALUE = pytest.mark.spec(
+    "rp-observability", "Log records carry a constant message and conventional attributes"
+)
+STORED = "stored-tenant-text"
+
+
+def assert_logged_without_the_value(
+    caplog: pytest.LogCaptureFixture, error: str, field: str
+) -> None:
+    """One record names the ``error`` and the ``field`` that failed; no record quotes ``STORED`` anywhere."""
+    logged = caplog.text + "".join(str(vars(r)) for r in caplog.records)
+    assert STORED not in logged, "no message, attribute or traceback quotes it"
+    (record,) = [r for r in caplog.records if r.name == LOGGER]
+    assert vars(record)["error.type"] == error, "the error's type"
+    assert vars(record)["rp.error.detail"] == field, "where to look, by the schema's name"
+
+
+@NO_VALUE
+@pytest.mark.parametrize(
+    ("datatype", "error", "field"),
+    [
+        pytest.param(XSD.token, "graphql.error.graphql_error.GraphQLError", "description"),
+        pytest.param(RDF.JSON, "pyld.jsonld.JsonLdError", "book"),
+    ],
+)
+async def test_a_stored_value_of_another_datatype_is_not_in_the_log(
+    served: Served, caplog: pytest.LogCaptureFixture, datatype: URIRef, error: str, field: str
+) -> None:
+    store = served.scene.service.store
+    graph, old = term(graph_iri(served.scene.book_iri)), Literal(DUNE_BODY["description"]).n3()
+    held = f"GRAPH {graph} {{ ?book ?slot"
+    new = Literal(STORED, datatype=datatype).n3()
+    for database in await store.list_datasets():
+        await store.update(
+            database,
+            f"DELETE {{ {held} {old} }} }} INSERT {{ {held} {new} }} }} WHERE {{ {held} {old} }} }}",
+        )
+    assert STORED in await stored_text(served.scene), "the value is stored"
+    query = f'{{ mine: book(id: "{served.scene.book_iri}") {{ told: description }} }}'
+    with caplog.at_level(logging.DEBUG):
+        response = await served.post(query)
+    (failed,) = response.json()["errors"]
+    assert failed["message"] == "Internal error", response.text
+    assert failed["path"][0] == "mine", "the answer keeps the caller's own names"
+    assert_logged_without_the_value(caplog, error, field)
+
+
+@NO_VALUE
+@pytest.mark.parametrize(
+    "query",
+    [
+        pytest.param(
+            "query($x: Boolean = true) { mine: bookPage { items { id @include(if: $x) } } }",
+            id="directive",
+        ),
+        pytest.param('query($x: ID = "x") { mine: book(id: $x) { id } }', id="argument"),
+    ],
+)
+async def test_an_error_of_no_field_is_logged_without_the_caller_s_names(
+    served: Served, caplog: pytest.LogCaptureFixture, query: str
+) -> None:
+    with caplog.at_level(logging.ERROR, logger=LOGGER):
+        response = await served.http.post(
+            served.path, json={"query": query, "variables": {"x": None}}, headers=served.headers()
+        )
+    assert response.json()["errors"][0]["path"][0] == "mine", response.text
+    details = {vars(r)["rp.error.detail"] for r in caplog.records if r.name == LOGGER}
+    assert details == {"an argument or a directive"}, "where to look, without an alias"
+
+
+def quoting(kind: type[Exception]) -> Exception:
+    """An error of ``kind``, a refusal of stored data, whose text quotes ``STORED``."""
+    if kind is StoredDataInvalid:
+        return StoredDataInvalid(f"the slot holds {STORED}")
+    with pytest.raises(ValidationError) as refused:
+        GraphqlSettings.model_validate({"max_depth": STORED})
+    return refused.value
+
+
+@NO_VALUE
+@pytest.mark.parametrize("served", [WRITES], indirect=True)
+@pytest.mark.parametrize(
+    ("fails", "kind", "error"),
+    [
+        pytest.param(
+            "read", ValidationError, "rdf_persistence.api.entrypoints.exceptions.AppliedUnread"
+        ),
+        pytest.param("render", StoredDataInvalid, "builtins.RuntimeError"),
+    ],
+)
+async def test_the_cause_of_a_failed_answer_puts_no_stored_value_in_the_log(
+    served: Served,
+    monkeypatch: pytest.MonkeyPatch,
+    caplog: pytest.LogCaptureFixture,
+    fails: str,
+    kind: type[Exception],
+    error: str,
+) -> None:
+    scene, cause = served.scene, quoting(kind)
+    assert STORED in str(cause), "the cause does quote it"
+
+    async def failing(*_: object) -> None:
+        raise cause
+
+    if fails == "render":
+        monkeypatch.setattr(scene.service.kit.documents, "render", failing)
+    query = "mutation($i: ID!, $v: String!) {"
+    query += ' moveBook(id: $i, version: $v, to: "in_review") { label } }'
+    variables = {"i": scene.book_iri, "v": scene.book_etag.strip('"')}
+    async with unread_after_write(scene, cause) if fails == "read" else nullcontext():
+        with caplog.at_level(logging.DEBUG):
+            response = await served.http.post(
+                served.path,
+                json={"query": query, "variables": variables},
+                headers=served.headers(),
+            )
+    assert "applied" in response.json()["errors"][0]["extensions"], response.text
+    assert_logged_without_the_value(caplog, error, "moveBook")
 
 
 async def test_a_request_error_keeps_graphql_s_message_and_has_no_data(served: Served) -> None:
@@ -360,6 +488,30 @@ async def test_an_inactive_tenant_answers_as_rest_s_listing(served: Served) -> N
 async def test_the_route_is_not_in_the_openapi_document(served: Served) -> None:
     paths = served.scene.service.app.openapi()["paths"]
     assert not [p for p in paths if p.endswith("rp-graphql")], "GraphQL's schema is its contract"
+
+
+CONTEXT = "The service publishes a JSON-LD context for the GraphQL names"
+CONTEXT_PATH = "/graphql-context.jsonld"
+
+
+@pytest.mark.spec("rp-graphql-surface", CONTEXT)
+async def test_the_context_is_served_without_a_token(served: Served) -> None:
+    response = await served.http.get(CONTEXT_PATH)
+    assert response.status_code == 200, response.text
+    assert response.headers["content-type"] == JSON_LD, "JSON-LD"
+    kit = served.scene.service.kit
+    assert response.json() == {"@context": graphql_context(kit, build_schema(kit))}, "the document"
+
+
+@pytest.mark.spec("rp-graphql-surface", CONTEXT)
+async def test_the_context_is_not_in_the_openapi_document(served: Served) -> None:
+    assert CONTEXT_PATH not in served.scene.service.app.openapi()["paths"], "as the endpoint"
+
+
+@pytest.mark.spec("rp-graphql-surface", CONTEXT, "GraphQL switched off")
+async def test_the_surface_off_has_no_context() -> None:
+    async with ToyService().client() as http:
+        assert_problem(await http.get(CONTEXT_PATH), 404, "not-found")
 
 
 def test_enabled_without_the_extra_stops_the_start_up(

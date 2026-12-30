@@ -1,6 +1,7 @@
 """The router serves a file's content: upload, read, replace and delete of a scan (split-the-api-kit D-7, D-9)."""
 
 import hashlib
+import json
 import logging
 import random
 import shutil
@@ -413,6 +414,12 @@ async def test_tc_5_2o_a_delete_of_a_referred_scan_names_the_readable_referrers(
         assert len(await blobs(scene)) == 1, "the blob stays with the aggregate"
 
 
+def deeply_nested(scene: Scene) -> bytes:
+    """An upload body whose document part is 200 000 nested lists, past the JSON parser (#1280)."""
+    nested = b"[" * 200_000 + b"]" * 200_000
+    return raw_body(scene).replace(json.dumps(document(scene)).encode(), nested)
+
+
 MALFORMED_BODIES = [
     pytest.param(lambda s: b"just some text", id="not-multipart"),
     pytest.param(lambda s: raw_body(s)[: -len(f"--{BOUNDARY}--\r\n")], id="no-closing-boundary"),
@@ -431,6 +438,7 @@ MALFORMED_BODIES = [
         lambda s: raw_body(s, disposition="\r\nContent-Type: text/plain; title=\u0100"),
         id="media-type-above-U+00FF",
     ),
+    pytest.param(deeply_nested, id="document-nested-past-the-parser"),
 ]
 
 
@@ -449,6 +457,25 @@ async def test_tc_5_2k_and_5_2n_a_refused_body_stores_nothing(
     assert await blobs(scene) == [], "no blob is stored"
     listing = await scene.http.get(f"{scene.tenant}/scans", headers=scene.headers("ada"))
     assert listing.json()["total"] == 0, "no aggregate is listed"
+
+
+async def test_a_replacement_with_a_document_nested_past_the_parser_changes_nothing(
+    scene: Scene,
+) -> None:  # 1280
+    created = await uploaded(scene)
+    url, keys = created.headers["location"], await blobs(scene)
+    multipart = f"multipart/form-data; boundary={BOUNDARY}"
+    refused = await scene.http.put(
+        f"{url}/content",
+        content=deeply_nested(scene),
+        headers=scene.headers(
+            "ada", **{"Content-Type": multipart, "If-Match": created.headers["etag"]}
+        ),
+    )
+    assert_problem(refused, 422, "invalid-body")
+    assert await blobs(scene) == keys, "no blob was put or deleted"
+    after = await scene.http.get(url, headers=scene.headers("ada"))
+    assert after.headers["etag"] == created.headers["etag"], "the aggregate is unchanged"
 
 
 async def test_a_replace_or_delete_needs_the_current_version_and_changes_nothing_otherwise(

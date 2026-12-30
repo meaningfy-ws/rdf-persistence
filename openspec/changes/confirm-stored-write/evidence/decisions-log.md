@@ -13,5 +13,6 @@
 2026-12-29 · INV-1, INV-2 · confirmed by the owner as worded: "Yes" · closes gap 1 of gate run 1
 2026-12-29 · build · the owner: "Build it"; the stage starts only when the coordinating session releases it, after five small fixes it has queued · `handover.md`
 2026-12-29 · closing round · answered
+2026-12-30 · refresh · the PLAN read again at `develop` 8d6b51b0a and the fault reproduced there; no decision, scope or interface touched; the five fixes are merged (pull requests 1375, 1379, 1380, 1381, 1382) and the merge of pull request 1337 releases the stage · `tasks.md`, `handover.md`
 
 ## Delivery decisions

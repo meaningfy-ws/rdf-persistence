@@ -44081,11 +44081,19 @@
       },
       "AssignablePage": {
         "properties": {
+          "caller": {
+            "type": "string",
+            "description": "The IRI of the principal who asks, whether or not this page lists it."
+          },
           "limit": {
             "type": "integer",
             "maximum": 200.0,
             "minimum": 1.0,
             "description": "The most objects the page can hold."
+          },
+          "names_read": {
+            "type": "boolean",
+            "description": "Whether the identity provider could be asked for the names on this page. When true, a principal without a name is one the provider does not name; when false, nothing is known of the names."
           },
           "offset": {
             "type": "integer",
@@ -49326,6 +49334,10 @@
             "type": "array",
             "description": "The principals that wrote the comments on this page and that the identity provider names, sorted by principal; empty when it names none."
           },
+          "caller": {
+            "type": "string",
+            "description": "The IRI of the principal who asks, whether or not this page lists it."
+          },
           "caller_roles": {
             "items": {
               "type": "string"
@@ -49345,6 +49357,10 @@
             "maximum": 200.0,
             "minimum": 1.0,
             "description": "The most objects the page can hold."
+          },
+          "names_read": {
+            "type": "boolean",
+            "description": "Whether the identity provider could be asked for the names on this page. When true, a principal without a name is one the provider does not name; when false, nothing is known of the names."
           },
           "offset": {
             "type": "integer",
