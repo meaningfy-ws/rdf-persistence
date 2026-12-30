@@ -157,6 +157,16 @@ def test_a_provenance_template_of_its_own_is_accepted():
             id="an-aggregate",
         ),
         pytest.param(
+            IriPolicy(
+                aggregate_template="{tenant}/{type}/items/{id}",
+                loaded_graph_template="{tenant}/{type}/{id}",
+                provenance_template="{tenant}/content",
+                object_id=IdSpec(kind=IdKind.RANDOM, length=8),
+            ),
+            "comment activity graph has an IRI that reads as an aggregate",
+            id="a-loaded-graph",
+        ),
+        pytest.param(
             IriPolicy(provenance_template="{tenant}/comments"),
             "provenance_template",
             id="provenance-ends-with-the-suffix",
@@ -173,6 +183,11 @@ _ACCEPTED = {
     "example": (_example_policy(), st.from_regex("[a-z0-9]{7}", fullmatch=True)),
     "own-provenance": (
         IriPolicy(provenance_template="{tenant}/prov"),
+        st.uuids(version=4).map(str),
+    ),
+    # ends in the word, not in the suffix "/comments": accepted
+    "provenance-near-the-suffix": (
+        IriPolicy(provenance_template="{tenant}/all-comments"),
         st.uuids(version=4).map(str),
     ),
 }

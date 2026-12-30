@@ -75,6 +75,43 @@ def test_a_moved_dump_is_refused_or_holds_only_the_new_tenants_graphs(graphs) ->
     assert held <= {graph.replace(old_id, new_id) for graph in OWN}, "only the new tenant's graphs"
 
 
+COMMENTS = str(comment_activities(IRIS.provenance(OLD)))
+PROVENANCE = str(IRIS.provenance(OLD))
+
+
+@pytest.mark.spec(
+    "rp-tenancy", "A tenant's dump, restore and move carry its comment activity graph"
+)
+@pytest.mark.parametrize(
+    ("graph", "accepted"),
+    [
+        pytest.param(COMMENTS, True, id="the-name"),
+        pytest.param(f"{COMMENTS}/", False, id="trailing-slash"),
+        pytest.param(f"{COMMENTS}/comments", False, id="doubled-suffix"),
+        pytest.param(f"{PROVENANCE}/Comments", False, id="upper-case"),
+        pytest.param(f"{PROVENANCE}/comment%73", False, id="percent-encoded-letter"),
+        pytest.param(f"{PROVENANCE}%2Fcomments", False, id="percent-encoded-slash"),
+        pytest.param(f"{COMMENTS}?a=1", False, id="query"),
+        pytest.param(f"{COMMENTS}#a", False, id="fragment"),
+        pytest.param(f"{PROVENANCE}comments", False, id="no-slash"),
+        pytest.param(str(comment_activities(IRIS.access(OLD))), False, id="under-access"),
+        pytest.param(str(comment_activities(IRIS.meta(OLD))), False, id="under-meta"),
+        pytest.param(str(comment_activities(STAMPS_GRAPH)), False, id="under-stamps"),
+    ],
+)
+def test_a_restore_accepts_the_comment_activity_graph_by_its_exact_name_only(
+    graph: str, accepted: bool
+) -> None:
+    parsed = Dataset()
+    parsed.graph(URIRef(graph)).add((URIRef("urn:s"), URIRef("urn:p"), URIRef("urn:o")))
+    try:
+        _moved(parsed, SETTINGS.base, IRIS.tenant_id_of(OLD), IRIS.tenant_id_of(NEW), NEW, IRIS)
+        passed = True
+    except InvalidBody:
+        passed = False
+    assert passed == accepted, "only the name itself is the tenant's comment activity graph"
+
+
 @pytest.mark.spec(
     "rp-tenancy",
     "A tenant's dump, restore and move carry its comment activity graph",

@@ -7972,6 +7972,7 @@ tests/unit/tenancy/test_guarded_sessions.py::test_tc238_the_assignees_reader_is_
 tests/unit/tenancy/test_guarded_sessions.py::test_tc238_the_assignees_reader_reads_the_root_in_one_query,requirement,rp-access,Access is checked below every surface,,high,marker
 tests/unit/tenancy/test_inv_4_restore.py::test_a_moved_dump_is_refused_or_holds_only_the_new_tenants_graphs,requirement,rp-tenancy,A restore refuses a dump it cannot trust,,high,marker
 tests/unit/tenancy/test_inv_4_restore.py::test_a_restore_accepts_the_comment_activity_graph_and_drops_its_relay_marks,scenario,rp-tenancy,"A tenant's dump, restore and move carry its comment activity graph",a dump and a restore,high,marker
+tests/unit/tenancy/test_inv_4_restore.py::test_a_restore_accepts_the_comment_activity_graph_by_its_exact_name_only,requirement,rp-tenancy,"A tenant's dump, restore and move carry its comment activity graph",,high,marker
 tests/unit/tenancy/test_inv_4_restore.py::test_a_restore_refuses_a_graph_with_the_suffix_that_is_not_its_own,scenario,rp-tenancy,"A tenant's dump, restore and move carry its comment activity graph",a comment activity graph of another tenant,high,marker
 tests/unit/tenancy/test_inv_4_restore.py::test_a_restore_refuses_a_graph_with_the_suffix_that_is_not_its_own,scenario,rp-tenancy,"A tenant's dump, restore and move carry its comment activity graph",the suffix under another graph,high,marker
 tests/unit/tenancy/test_inv_4_restore.py::test_a_restore_that_fails_at_any_step_leaves_no_tenant,requirement,rp-tenancy,A restore that fails leaves no tenant,,high,marker
