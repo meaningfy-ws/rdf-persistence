@@ -226,3 +226,7 @@ It reads only the graphs that no registry lists, such as the provenance graph, a
 whose IRI ends with the suffix. What `delete_pattern` matches is deleted from the graph that was
 read, and what `insert_pattern` gives is inserted into the sibling. To move statements, give both
 the same pattern.
+
+In `where_pattern`, say "without" by `MINUS`, not by `FILTER NOT EXISTS`, and do not use `?rp_graph`
+in a `FILTER`. A restore runs the step in memory and a migration runs it in the store; the two can
+read those forms differently, and they must select the same statements.
