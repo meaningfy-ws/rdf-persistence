@@ -80,7 +80,7 @@ only. Added for this change: **never run `trial.py run`, and never look for, rea
   order of requests and answers within the reserve, the sum never passes 3; an answer that broke
   off costs its reserve; an HTTP error costs 0; with a made-up key that holds a line break, neither
   the log nor an answer contains the key.
-- [ ] 2.2 Write the rules of the ledger · D-6 · D-8 · INV-1 · INV-2 · INV-3 · INV-5 · error rows 3, 7, 8, 15, 17
+- [x] 2.2 Write the rules of the ledger · D-6 · D-8 · INV-1 · INV-2 · INV-3 · INV-5 · error rows 3, 7, 8, 15, 17
   Files: `T/ledger.py`; test: `U/test_developer_trial_ledger.py`
   Steps: pure functions over the lines read: charged sum; may this trial start, and why not; charge
   from a meter; setup mark. Writing only appends.
@@ -88,7 +88,7 @@ only. Added for this change: **never run `trial.py run`, and never look for, rea
   passes 30; the worked example of D-6; no counted trial without a rehearsal of the same mark, nor a
   sixth of one mark; trials of an older mark do not count; a copy that is not the beginning of the
   ledger stops the start; a line with another field is refused.
-- [ ] 2.3 Write how a trial ended · D-8 · DEC-6
+- [x] 2.3 Write how a trial ended · D-8 · DEC-6
   Files: `T/ledger.py`; test: as 2.2
   Steps: two pure functions, the outcome from the session's end, the meter and the check, and the
   source candidates from a session record.
