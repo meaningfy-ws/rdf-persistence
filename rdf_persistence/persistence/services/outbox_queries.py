@@ -93,7 +93,12 @@ MARK_OFFERED = (
     "OPTIONAL { GRAPH ?home { $id $mark ?was } } BIND (COALESCE(?was, NOW()) AS ?at) }"
 )
 # The same, and the pending mark is removed.
-MARK_ACTIVITY = "DELETE { GRAPH ?home { $id $pending_since ?since } } " + MARK_OFFERED
+MARK_ACTIVITY = (
+    "DELETE { GRAPH ?home { $id $pending_since ?since } } "
+    "INSERT { GRAPH ?home { $id $mark ?at } } "
+    "WHERE { VALUES ?home { $provenance $comments } GRAPH ?home { $id $pending_since ?since } "
+    "OPTIONAL { GRAPH ?home { $id $mark ?was } } BIND (COALESCE(?was, NOW()) AS ?at) }"
+)
 # The activities that are still pending and have the mark $mark.
 READ_OFFERED = (
     "SELECT ?activity WHERE { VALUES ?home { $provenance $comments } "
