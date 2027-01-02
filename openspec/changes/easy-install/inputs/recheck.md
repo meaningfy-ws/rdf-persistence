@@ -32,6 +32,20 @@ Found beside the claims:
 - **F-4** The repository has no GitHub environment and the release workflow no upload job; both
   were left out on purpose (`release-pipeline` DEC-8).
 
+## After the owner's answers: GitHub Pages and the install form
+
+Read on 2027-01-02; no setting was changed.
+
+- **GitHub Pages can serve this repository.** It is public, and the organisation is on GitHub's free
+  plan, which offers Pages for public repositories. The organisation lets members create public
+  pages, and GitHub Actions is enabled. `eds4jinja2` and `skillery` are published from a workflow
+  at `meaningfy-ws.github.io/<repository>/`, and the first answers.
+- **Missing:** Pages is off (`has_pages: false`), no job publishes, and the site's playbook has no
+  address. The last three runs of `docs.yaml` on `develop` passed.
+- **The git tag installs.** In empty projects, `uv add "rdf-persistence @ git+…@v0.44.0"` worked,
+  then `uv add --dev "rdf-persistence[generate]"`; `pip install --dry-run` of the same address
+  resolved. `uv add` of the wheel's address at the GitHub Release worked too.
+
 ## Recorded reasons
 
 | What | Reason | Where |
