@@ -26,6 +26,9 @@
 - 2027-01-02 · D-20 · what `run` starts carries a label of its own, and its clean-up removes only that · `make check-trials` uses the same image on the same machine and may run at the same time; undo: one label for both
 - 2027-01-02 · D-21 · `timeout` ends the command line after 45 minutes, and one minute later the runner removes the container if it is still there; both read as 124 · `timeout` alone cannot end a command that ignores it and keep that code; undo: remove the extra minute in `trial.py`
 - 2027-01-02 · D-22 · the gateway and the service it calls share an ordinary network made for the session, not Docker's default one · no other container on the machine can then use the gateway; undo: one option in `trial.py`
+- 2027-01-02 · D-23 · the copy of the ledger in the repository is written after every line, not only at the end of a round (D-6) · a broken round then leaves both files equal; undo: one call in `trial.py`
+- 2027-01-02 · D-24 · the work of an agent is kept as an archive that is not unpacked · an agent wrote its content, so names and links in it are not trusted; undo: unpack by hand
+- 2027-01-02 · D-25 · the review reads the finished code before the full check, not after it · the full check waits for other work on the same computer; a later change of code is checked by that full check; undo: none needed
 
 ## Gaps in the documentation met while building
 

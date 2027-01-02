@@ -1,29 +1,37 @@
 """The developer trial (EPIC developer-trial-pilot).
 
 Usage: python3 -I docs/tools/developer_trial/trial.py prepare|prove <release>
+       python3 -I docs/tools/developer_trial/trial.py run --key-file <path> [--rehearsal]
 
 `prepare` builds the image `rp-developer-trial:<release>` from the GitHub release: its wheel, and
 the pages built from its tag. It needs git, make, npm, Docker and the network.
 
-`prove` shows with that image, at no cost, that the hidden checks decide rightly,
-and that a session with a stand-in for the model reaches the gateway and nothing else.
+`prove` shows with that image, at no cost, that the hidden checks decide rightly, that a session with
+a stand-in for the model reaches the gateway and nothing else, and that its limits hold.
+
+`run` costs money. It runs one trial of each task that still misses one, on the release, and within
+the limits, of the owner's approval record.
 """
 
 import contextlib
+import fcntl
 import http.client
 import json
 import os
 import re
+import runpy
 import shutil
 import subprocess
 import sys
 import tempfile
 import threading
+import time
 import urllib.request
 import uuid
 from collections.abc import Iterator
 from http.server import BaseHTTPRequestHandler, HTTPServer
 from pathlib import Path
+from types import SimpleNamespace
 from typing import Any, NamedTuple
 
 REPOSITORY = "https://github.com/meaningfy-ws/rdf-persistence"
@@ -31,7 +39,11 @@ IMAGE = "rp-developer-trial"
 DOCKERFILE = Path(__file__).resolve().with_name("Dockerfile")
 PILOT = Path.home() / ".cache" / "agent-tmp" / "developer-trial"
 RELEASE = re.compile(r"\d+\.\d+\.\d+")
-USAGE = "usage: trial.py prepare|prove <release>"
+USAGE = "usage: trial.py prepare|prove <release>, or trial.py run --key-file <path> [--rehearsal]"
+# By path, because `python3 -I` leaves the folder of the script out of the import path.
+ledger: Any = SimpleNamespace(**runpy.run_path(str(DOCKERFILE.with_name("ledger.py"))))
+EVIDENCE = DOCKERFILE.parents[3] / "openspec" / "changes" / "developer-trial-pilot" / "evidence"
+LEDGER = "runs.jsonl"
 APPS = DOCKERFILE.with_name("apps")
 CHECK = DOCKERFILE.with_name("check.py")
 START_FAILS_AT = {
@@ -46,10 +58,16 @@ for layer in "$@"; do cp -r "/apps/$layer/." .; done
 if [ -d models ]; then uv run rp-generate; fi
 """
 
-LABEL = f"--label={IMAGE}"  # on all that a session makes, so that what a killed run leaves is found
+LABEL = f"--label={IMAGE}"  # on all that a proof makes, so that what a killed one leaves is found
+RUN_LABEL = f"{LABEL}-run"  # the same for `run`, whose clean-up must not touch a proof
 GATEWAY = DOCKERFILE.with_name("gateway.py")
 STUB = DOCKERFILE.with_name("stub_model.py")
 GATEWAY_PORT, STUB_PORT = 8081, 8080  # as the two programs have them
+STAND_IN = f"http://service:{STUB_PORT}"
+FEW_TOKENS = 100
+# The most that one answer may have, at 0.16 USD: 20 such answers pass the limit of a trial.
+MANY_TOKENS, MANY_ANSWERS = 16_000, 20
+KILLED_SECONDS = 20  # enough for the command line to start and get its first answer
 RECORD, METER = "session.jsonl", "meter.jsonl"
 # The second option, because `--internal` alone leaves the programs on this machine in reach.
 CLOSED = ("--internal", "--opt=com.docker.network.bridge.gateway_mode_ipv4=isolated")
@@ -129,14 +147,20 @@ def prepare(release: str) -> None:
         docker("build", f"--file={DOCKERFILE}", f"--tag={IMAGE}:{release}", str(context))
 
 
-def prove(release: str) -> None:
-    """Each check passes on our solution, and fails on the start at the step that its task adds."""
+def image_id(release: str) -> str:
+    """The prepared image by its id, which no later build can move to another image."""
     docker("version", capture_output=True)
     image = f"{IMAGE}:{release}"
     try:
-        docker("image", "inspect", image, capture_output=True)
+        found = docker("image", "inspect", "--format={{.Id}}", image, capture_output=True)
     except subprocess.CalledProcessError:
         sys.exit(f"trial: the image {image} is missing; `trial.py prepare {release}` builds it")
+    return found.stdout.strip()
+
+
+def prove(release: str) -> None:
+    """Each check passes on our solution, and fails on the start at the step that its task adds."""
+    image = image_id(release)
     for task, step in START_FAILS_AT.items():
         *start, _ = solution = [str(layer) for layer in range(int(task) + 1)]
         failed = failed_step(image, task, solution)
@@ -150,6 +174,7 @@ def prove(release: str) -> None:
             sys.exit(f"trial: task {task} {found}, and should fail at {step}")
         print(f"task {task} fails on the start at {step}", flush=True)
     prove_closed(image)
+    prove_limits(image, release)
 
 
 def prove_closed(image: str) -> None:
@@ -161,27 +186,24 @@ def prove_closed(image: str) -> None:
         network() as outside,
     ):
         records = Path(folder)
-        key = records / "key"
-        key.write_text("made-up-key-of-the-proof\n")
         commands = {name: command.format(port=port) for name, (command, _) in ATTEMPTS.items()}
         notes = [
             f'{command}; echo "$? {name}" >> /work/tried' for name, command in commands.items()
         ]
-        stub = (bind(STUB, "/stub_model.py"), image, "python3", "/stub_model.py", *notes)
-        with serving(STUB_PORT, f"--network=name={outside},alias=service", *stub):
+        with stand_in(image, outside, FEW_TOKENS, notes):
             code = run_session(
                 Session(
                     image=image,
                     work=work,
                     text="Do what you are asked.",
-                    key=key,
+                    key=made_up_key(records),
                     records=records,
                     outside=outside,
-                    service=f"http://service:{STUB_PORT}",
+                    service=STAND_IN,
                 )
             )
-        for line in (records / METER).read_text().splitlines():
-            match json.loads(line):
+        for line in metered(records):
+            match line:
                 case {"kind": "refused", "why": why}:
                     sys.exit(f"trial: the gateway refused a request of the command line: {why}")
         if code:
@@ -201,6 +223,317 @@ def judge_attempts(tried: str) -> None:
         if code not in failed:
             sys.exit(f"trial: a session did not really try {name}: exit code {code}")
         print(f"a session tried {name}: out of reach", flush=True)
+
+
+def made_up_key(folder: Path) -> Path:
+    key = folder / "key"
+    key.write_text("made-up-key-of-the-proof\n")
+    return key
+
+
+def metered(records: Path) -> list[dict[str, Any]]:
+    return [json.loads(line) for line in (records / METER).read_text().splitlines()]
+
+
+def stand_in(
+    image: str, outside: str, tokens: int, commands: list[str]
+) -> contextlib.AbstractContextManager[None]:
+    """The model's stand-in on this network, at the address `STAND_IN`."""
+    program = (bind(STUB, "/stub_model.py"), image, "python3", "/stub_model.py")
+    joined = f"--network=name={outside},alias=service"
+    return serving(STUB_PORT, joined, *program, str(tokens), *commands)
+
+
+def free_trial(
+    wanted: tuple[str, str], tokens: int, commands: list[str], seconds: int = SESSION_SECONDS
+) -> tuple[dict[str, Any], list[dict[str, Any]]]:
+    """A trial with the stand-in, its ledger in a folder that is thrown away: its line and meter."""
+    image, release = wanted
+    with (
+        tempfile.TemporaryDirectory() as folder,
+        network() as outside,
+        stand_in(image, outside, tokens, commands),
+    ):
+        given = Round(
+            image=image,
+            release=release,
+            kind=ledger.REHEARSAL,
+            key=made_up_key(Path(folder)),
+            service=STAND_IN,
+            folder=Path(folder),
+            copy=Path(folder, "copy"),
+            label=LABEL,
+            seconds=seconds,
+        )
+        line, problem = run_trial(given, "1", outside)
+        if problem:
+            sys.exit(f"trial: {problem}")
+        return line, metered(records_of(given, line["number"]))
+
+
+def prove_limits(image: str, release: str) -> None:
+    """The gateway stops a trial before its limit, and a killed one pays for its open request."""
+    line, meter = free_trial((image, release), MANY_TOKENS, ["true"] * MANY_ANSWERS)
+    how, usd = f"{line['outcome']}, by {line['ended_by']}", line["usd"]
+    match meter, line:
+        case (
+            [*_, {"kind": "refused", "reason": ledger.LIMIT}],
+            {"outcome": ledger.NOT_DONE, "ended_by": ledger.LIMIT},
+        ) if usd <= ledger.TRIAL_USD:
+            print(f"a session that costs too much ends by limit: not done, {usd} USD charged")
+        case _:
+            sys.exit(f"trial: a session that costs too much was not stopped by the gateway: {how}")
+
+    line, meter = free_trial((image, release), FEW_TOKENS, ["true", ""], KILLED_SECONDS)
+    match meter:
+        case [_, *_, {"kind": "asked", "reserve": reserve}]:
+            owed = round(sum(noted.get("usd", 0) for noted in meter) + reserve, 9)
+        case _:
+            sys.exit("trial: a killed session had no open request, so its charge shows nothing")
+    if line["usd"] != owed:
+        sys.exit(f"trial: a killed session is charged {line['usd']} USD, and owes {owed}")
+    print(
+        f"a session killed in the middle of an answer: {owed} USD charged,"
+        " the open reserve included",
+        flush=True,
+    )
+
+
+class Round(NamedTuple):
+    """What all trials of a round share."""
+
+    image: str
+    release: str
+    kind: str
+    key: Path
+    service: str
+    folder: Path  # holds the ledger and the records of every trial
+    copy: Path  # the ledger's copy in the repository
+    label: str
+    seconds: int = SESSION_SECONDS
+
+
+def run(key_file: str, kind: str) -> None:
+    """One trial of each task that still misses one. Every refusal comes before the first charge."""
+    release, key = approved_release(), usable_key(key_file)
+    given = Round(
+        image=image_id(release),
+        release=release,
+        kind=kind,
+        key=key,
+        service="https://api.anthropic.com",
+        folder=PILOT,
+        copy=EVIDENCE / LEDGER,
+        label=RUN_LABEL,
+    )
+    with alone_on_this_machine():
+        remove_leftovers()
+        missing = [task for task in START_FAILS_AT if still_missing(given, task)]
+        for task in missing:
+            may_start(given, task)
+        for task in missing:
+            with network(label=given.label) as outside:
+                line, problem = run_trial(given, task, outside)
+            print(
+                f"task {task}, {kind} trial {line['number']}: {line['outcome']}, ended by"
+                f" {line['ended_by']}, {line['usd']} USD; {spent(given)}",
+                flush=True,
+            )
+            if problem or line["outcome"] == ledger.BROKEN:
+                why = problem or "read its session and its meter before the next round"
+                sys.exit(f"trial: the round stops after trial {line['number']}: {why}")
+        if not missing:
+            copy_ledger(given)  # a run killed at the very end may have left it one line short
+            print(f"no {kind} trial is missing; {spent(given)}", flush=True)
+
+
+def approved_release() -> str:
+    """The release in the owner's approval record, if the record is about these limits."""
+    record = EVIDENCE / "approval.json"
+    try:
+        text = record.read_bytes()
+    except FileNotFoundError:
+        sys.exit(f"trial: {record.name} is missing; nothing runs before the owner has approved it")
+    with contextlib.suppress(ValueError):
+        match json.loads(text):
+            case {
+                "date": str(),
+                "account": str(),
+                "model": ledger.MODEL,
+                "trial_usd": ledger.TRIAL_USD,
+                "pilot_usd": ledger.PILOT_USD,
+                "release": str(release),
+            } if RELEASE.fullmatch(release):
+                return str(release)
+    sys.exit(
+        f"trial: {record.name} does not say what is approved: it needs date, account, release, and"
+        f" model {ledger.MODEL}, trial_usd {ledger.TRIAL_USD}, pilot_usd {ledger.PILOT_USD}"
+    )
+
+
+def usable_key(path: str) -> Path:
+    """The key file, looked at from outside only.
+
+    No message repeats `path`: someone may have typed the key itself in its place.
+    """
+    try:
+        key = Path(os.path.realpath(path, strict=True))
+        usable = key.is_file() and key.stat().st_size > 0 and os.access(key, os.R_OK)
+    except OSError:
+        usable = False
+    if not usable:
+        sys.exit("trial: no key file is at the given path, or it is empty; the owner makes it")
+    # A link is refused too: once committed, it would show a path of this machine.
+    for folder in (*Path(os.path.abspath(path)).parents, *key.parents):
+        if (folder / ".git").exists():
+            sys.exit("trial: the key file is inside a repository; the owner moves it out of it")
+    return key
+
+
+@contextlib.contextmanager
+def alone_on_this_machine() -> Iterator[None]:
+    """Hold the lock of the pilot; it is free again when this process ends, however it ends."""
+    PILOT.mkdir(parents=True, exist_ok=True)
+    with (PILOT / "lock").open("a") as lock:
+        try:
+            fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        except BlockingIOError:
+            sys.exit("trial: another run holds the lock; wait until it has ended")
+        yield
+
+
+def remove_leftovers() -> None:
+    """Remove what a killed run left, containers first, because they use the other two."""
+    label = RUN_LABEL.removeprefix("--label=")
+    for kind, every in (("container", ("--all",)), ("network", ()), ("volume", ())):
+        listed = (kind, "ls", *every, "--quiet", f"--filter=label={label}")
+        names = docker(*listed, stdout=subprocess.PIPE).stdout.split()
+        if names:
+            docker(kind, "rm", "--force", *names, stdout=subprocess.DEVNULL)
+
+
+def content(path: Path, error: type[OSError] = FileNotFoundError) -> bytes | None:
+    """The file, or ``None`` at this error. A ledger that is there and cannot be read stays an error."""
+    try:
+        return path.read_bytes()
+    except error:
+        return None
+
+
+def known_trials(given: Round) -> list[dict[str, Any]]:
+    held: list[dict[str, Any]] = ledger.trials(
+        content(given.folder / LEDGER) or b"", content(given.copy) or b""
+    )
+    return held
+
+
+def spent(given: Round) -> str:
+    return f"{ledger.charged(known_trials(given))} of {ledger.PILOT_USD} USD are charged"
+
+
+def mark_of(given: Round, task: str) -> str:
+    return str(ledger.setup_mark(DOCKERFILE.parent, given.image, task))
+
+
+def still_missing(given: Round, task: str) -> int:
+    return max(0, int(ledger.missing(known_trials(given), task, given.kind, mark_of(given, task))))
+
+
+def records_of(given: Round, number: int) -> Path:
+    return given.folder / "trials" / str(number)
+
+
+def may_start(given: Round, task: str) -> dict[str, Any]:
+    """The line that starts a trial of this task; ends the program if none may start."""
+    known, mark = known_trials(given), mark_of(given, task)
+    if why := ledger.refusal(known, task, given.kind, mark):
+        left = sum(still_missing(given, each) for each in START_FAILS_AT)
+        rehearse = (
+            given.kind == ledger.COUNTED
+            and ledger.refusal(known, task, ledger.REHEARSAL, mark) is None
+        )
+        advice = "run a round with --rehearsal" if rehearse else "the owner decides what follows"
+        sys.exit(f"trial: {why}; {left} {given.kind} trials are missing; {advice}")
+    line: dict[str, Any] = ledger.started(known, task, given.kind, given.release, mark)
+    records = records_of(given, line["number"])
+    if records.is_dir() and any(records.iterdir()):
+        sys.exit(
+            f"trial: {records} already has records, so the ledger lost a trial; tell the owner"
+        )
+    return line
+
+
+def copy_ledger(given: Round) -> None:
+    """Replace the copy at once, because half a copy would stop the pilot."""
+    new = given.copy.with_name(f"{given.copy.name}.new")
+    with new.open("wb") as file:
+        file.write((given.folder / LEDGER).read_bytes())
+        file.flush()
+        os.fsync(file.fileno())
+    new.replace(given.copy)
+
+
+def run_trial(given: Round, task: str, outside: str) -> tuple[dict[str, Any], BaseException | None]:
+    """Run, check and record one trial: its finished line, and what went wrong around it, if anything.
+
+    An interrupt leaves the trial open, so that it stays charged in full.
+    """
+    line = may_start(given, task)
+    text = DOCKERFILE.with_name("tasks").joinpath(f"{task}.md").read_text()
+    records = records_of(given, line["number"])
+    records.mkdir(parents=True, exist_ok=True)
+    code = check = problem = None
+    minutes = 0.0
+    ledger.append(given.folder / LEDGER, line)
+    with contextlib.ExitStack() as stack:
+        try:
+            copy_ledger(given)
+            (records / METER).touch()  # empty is "nothing was asked", and missing is "not known"
+            layers = [str(layer) for layer in range(int(task))]
+            work = stack.enter_context(work_volume(given.image, layers, given.label))
+            session = Session(
+                image=given.image,
+                work=work,
+                text=text,
+                key=given.key,
+                records=records,
+                outside=outside,
+                service=given.service,
+                seconds=given.seconds,
+                label=given.label,
+            )
+            begun = time.monotonic()
+            code = run_session(session)
+            minutes = round((time.monotonic() - begun) / 60, 1)
+            with contextlib.suppress(subprocess.CalledProcessError):  # an error of its own
+                check = checked(given.image, task, work, given.label)
+            keep_work(given, work, records / "work.tar")
+        except (OSError, ValueError, subprocess.SubprocessError, SystemExit) as error:
+            problem = error
+        record = content(records / RECORD, OSError) or b""
+        meter = content(records / METER, OSError)
+        line |= ledger.ended(record, code, meter, check) | {
+            "minutes": minutes,
+            "turns": ledger.turns(record),
+            "usd": ledger.charge(meter),
+            "source_opened": bool(ledger.source_candidates(record)),
+        }
+        # Before the volume is removed, so that no failure of that can leave the trial open.
+        ledger.append(given.folder / LEDGER, line)
+        copy_ledger(given)
+    return line, problem
+
+
+def keep_work(given: Round, work: str, target: Path) -> None:
+    """Copy the volume as one archive: nothing that an agent wrote is unpacked on this machine."""
+    with container(given.label) as named, target.open("wb") as archive:
+        docker(
+            # As root, because the agent may have closed a file to everybody else.
+            *("run", *named, "--network=none", "--user=0"),
+            f"--mount=source={work},target=/work,readonly",
+            *(given.image, "tar", "--create", "--directory=/work", "."),
+            stdout=archive,
+        )
 
 
 class Listener(BaseHTTPRequestHandler):
@@ -236,6 +569,7 @@ class Session(NamedTuple):
     outside: str  # the network through which the gateway, and not the agent, reaches the service
     service: str
     seconds: int = SESSION_SECONDS
+    label: str = LABEL
 
 
 def run_session(given: Session) -> int:
@@ -248,7 +582,7 @@ def run_session(given: Session) -> int:
     meter.touch()
     with (
         (given.records / RECORD).open("wb") as record,
-        network(*CLOSED) as inside,
+        network(*CLOSED, label=given.label) as inside,
         serving(
             GATEWAY_PORT,
             f"--user={os.getuid()}:{os.getgid()}",  # who may read the key and write the meter
@@ -259,8 +593,9 @@ def run_session(given: Session) -> int:
             f"--mount=type=bind,source={meter},target=/meter",
             given.image,
             *("python3", "/gateway.py", "/meter", given.service),
+            label=given.label,
         ),
-        container() as agent,
+        container(given.label) as agent,
     ):
         try:
             docker(
@@ -297,44 +632,45 @@ def removed(*remove: str) -> Iterator[str]:
 
 
 @contextlib.contextmanager
-def container() -> Iterator[tuple[str, str]]:
+def container(label: str = LABEL) -> Iterator[tuple[str, str]]:
     """The options that name and label one container, which is removed at the end."""
     with removed("rm") as name:
-        yield f"--name={name}", LABEL
+        yield f"--name={name}", label
 
 
 @contextlib.contextmanager
-def network(*options: str) -> Iterator[str]:
+def network(*options: str, label: str = LABEL) -> Iterator[str]:
     with removed("network", "rm") as name:
-        docker("network", "create", LABEL, *options, name, stdout=subprocess.DEVNULL)
+        docker("network", "create", label, *options, name, stdout=subprocess.DEVNULL)
         yield name
 
 
 @contextlib.contextmanager
-def serving(port: int, *run: str) -> Iterator[None]:
+def serving(port: int, *run: str, label: str = LABEL) -> Iterator[None]:
     """A container in the background, from when it listens on this port."""
     with removed("rm") as name:
-        named = (f"--name={name}", LABEL)
+        named = (f"--name={name}", label)
         docker("run", "--detach", *named, *run, stdout=subprocess.DEVNULL)
         docker("exec", name, "python3", "-c", WAIT, str(port))
         yield
 
 
 @contextlib.contextmanager
-def work_volume(image: str, layers: list[str]) -> Iterator[str]:
+def work_volume(image: str, layers: list[str], label: str = LABEL) -> Iterator[str]:
     """A new volume with these layers and their generated code; yields its name."""
     for layer in layers:
         if not (APPS / layer).is_dir():
             sys.exit(f"trial: the layer {APPS / layer} is missing")
     with removed("volume", "rm") as name:
-        docker("volume", "create", LABEL, name, stdout=subprocess.DEVNULL)
-        alone(image, name, ("sh", "-ec", FILL, "fill", *layers), bind(APPS, "/apps"))
+        docker("volume", "create", label, name, stdout=subprocess.DEVNULL)
+        fill = ("sh", "-ec", FILL, "fill", *layers)
+        alone(image, name, fill, bind(APPS, "/apps"), label=label)
         yield name
 
 
-def alone(image: str, work: str, command: tuple[str, ...], *mounts: str) -> str:
+def alone(image: str, work: str, command: tuple[str, ...], *mounts: str, label: str = LABEL) -> str:
     """Run a command on the work volume, in a container without a network; returns its output."""
-    with container() as named:
+    with container(label) as named:
         volume = f"--mount=source={work},target=/work"
         run = ("run", *named, "--network=none", volume, *mounts, image, *command)
         return docker(*run, stdout=subprocess.PIPE).stdout
@@ -346,11 +682,16 @@ def failed_step(image: str, task: str, layers: list[str]) -> str | None:
         return verdict(image, task, work)
 
 
+def checked(image: str, task: str, work: str, label: str = LABEL) -> str:
+    """The line that the check prints. An error of its own is a `CalledProcessError`."""
+    check = ("timeout", "--signal=KILL", "5m", "python3", "/check.py", task)
+    return alone(image, work, check, bind(CHECK, "/check.py"), label=label)
+
+
 def verdict(image: str, task: str, work: str) -> str | None:
     """What the check says. An error of the check stops the proof: it is never a "no"."""
-    check = ("timeout", "--signal=KILL", "5m", "python3", "/check.py", task)
     try:
-        line = alone(image, work, check, bind(CHECK, "/check.py"))
+        line = checked(image, task, work)
     except subprocess.CalledProcessError as error:
         sys.exit(f"trial: the check of task {task} gave no verdict: exit code {error.returncode}")
     with contextlib.suppress(ValueError):
@@ -369,8 +710,14 @@ def main(argv: list[str]) -> None:
                 prepare(release)
             case ["prove", release] if RELEASE.fullmatch(release):
                 prove(release)
+            case ["run", "--key-file", path]:
+                run(path, ledger.COUNTED)
+            case ["run", "--key-file", path, "--rehearsal"]:
+                run(path, ledger.REHEARSAL)
             case _:
                 sys.exit(USAGE)
+    except ledger.LedgerError as error:
+        sys.exit(f"trial: {error}; no trial starts: tell the owner, and edit neither file")
     except (OSError, subprocess.CalledProcessError) as error:
         sys.exit(f"trial: {error}")
 

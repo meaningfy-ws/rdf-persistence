@@ -1,0 +1,434 @@
+"""A round of trials, `docs/tools/developer_trial/trial.py run`, with its one Docker function replaced by
+a fake and its folders by temporary ones (developer-trial-pilot D-6, D-7, INV-1 and INV-3)."""
+
+import fcntl
+import json
+import subprocess
+from types import SimpleNamespace
+
+import pytest
+
+from tests.unit.tooling.test_developer_trial_prove import (
+    _ANSWERED,
+    _ASKED,
+    _COSTLY,
+    _IMAGE_ID,
+    _RELEASE,
+    FakeDocker,
+    _mounts,
+    _verdict,
+    trial,
+)
+
+_LIMIT = ("rp-developer-trial", "No trial passes an approved limit")
+pytestmark = pytest.mark.spec(*_LIMIT, "Nothing starts without approval")
+_broken_off = pytest.mark.spec(*_LIMIT, "A run breaks off without a cost")
+
+_KEY = "made-up-key-of-this-test"
+_RUN_LABEL = "--label=rp-developer-trial-run"
+_APPROVAL = {
+    "date": "2027-01-02",
+    "model": "claude-sonnet-5-6",
+    "trial_usd": 3,
+    "pilot_usd": 30,
+    "release": _RELEASE,
+    "account": "a workspace made for the pilot",
+}
+_GOOD = (_ANSWERED, None)
+_UNAUTHORISED = (
+    [_ASKED, {"kind": "answered", "status": 401, "complete": False, "usd": 0}],
+    subprocess.CalledProcessError(1, "docker"),
+)
+_ALL_DONE = {f"start_{task}": _verdict(None) for task in "123"}
+
+
+class Watching(FakeDocker):
+    """Notes at each container what ledger and copy held, and whether the lock was free."""
+
+    record = b'{"type": "result", "is_error": false, "num_turns": 7}\n'
+
+    def __init__(self, place, sessions=(_GOOD,) * 3, **given):
+        super().__init__(then=(), **(_ALL_DONE | given))
+        self.sessions = list(sessions)
+        self.place = place
+        self.seen: list[tuple[list[dict], list[dict]]] = []
+        self.lock_was_free = False
+
+    def _run(self, args, **options):
+        self.seen.append((self.place.ledger(), self.place.copy()))
+        with (self.place.pilot / "lock").open("a") as lock:
+            try:
+                fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+                self.lock_was_free = True
+            except BlockingIOError:
+                pass
+        return super()._run(args, **options)
+
+
+class Place:
+    """The pilot's folder, the evidence and the key file of one test."""
+
+    def __init__(self, folder):
+        self.pilot, self.evidence = folder / "pilot", folder / "evidence"
+        self.evidence.mkdir()
+        self.key = folder / "key"
+        self.key.write_text(_KEY + "\n")
+        self.approve(_APPROVAL)
+
+    def approve(self, record):
+        (self.evidence / "approval.json").write_text(json.dumps(record))
+
+    @staticmethod
+    def _lines(path):
+        return [json.loads(line) for line in path.read_text().splitlines()] if path.exists() else []
+
+    def ledger(self):
+        return self._lines(self.pilot / "runs.jsonl")
+
+    def copy(self):
+        return self._lines(self.evidence / "runs.jsonl")
+
+    def charge(self, *costs, kind="rehearsal"):
+        """Enter finished trials into ledger and copy, each broken, so that none counts."""
+        self.pilot.mkdir(exist_ok=True)
+        rules, path = trial.ledger, self.pilot / "runs.jsonl"
+        for usd in costs:
+            known = rules.trials(path.read_bytes() if path.exists() else b"", b"")
+            line = rules.started(known, "1", kind, _RELEASE, "a" * 64)
+            end = {"outcome": "broken", "ended_by": "broken", "failed_step": None, "minutes": 1}
+            rules.append(path, line)
+            rules.append(path, line | end | {"turns": 1, "usd": usd, "source_opened": False})
+        (self.evidence / "runs.jsonl").write_bytes(path.read_bytes())
+
+
+@pytest.fixture
+def place(monkeypatch, tmp_path):
+    found = Place(tmp_path)
+    monkeypatch.setattr(trial, "PILOT", found.pilot)
+    monkeypatch.setattr(trial, "EVIDENCE", found.evidence)
+    return found
+
+
+@pytest.fixture
+def run(monkeypatch, place):
+    """Run one round on a fake; returns the message it stopped with."""
+
+    def round_of(docker, *options, key=None):
+        monkeypatch.setattr(trial, "docker", docker)
+        try:
+            trial.main(["run", "--key-file", str(key or place.key), *options])
+        except SystemExit as stop:
+            return stop.code
+        return None
+
+    return round_of
+
+
+def _finished(place):
+    return [line for line in place.ledger() if "outcome" in line]
+
+
+def _no_record(place):
+    (place.evidence / "approval.json").unlink()
+
+
+def _no_key(place):
+    place.key.unlink()
+
+
+def _empty_key(place):
+    place.key.write_text("")
+
+
+def _key_in_repository(place):
+    (place.key.parent / ".git").mkdir()
+
+
+def _key_linked_into_repository(place):
+    inside = place.key.parent / "checkout"
+    (inside / ".git").mkdir(parents=True)
+    place.key.rename(inside / "key")
+    place.key.symlink_to(inside / "key")
+
+
+def _another_ledger(place):
+    place.charge(0.5)
+    (place.pilot / "runs.jsonl").unlink()
+
+
+def _records_of_a_lost_ledger(place):
+    (place.pilot / "trials" / "1").mkdir(parents=True)
+    (place.pilot / "trials" / "1" / "meter.jsonl").touch()
+
+
+@pytest.mark.parametrize(
+    ("prepare", "says"),
+    [
+        pytest.param(_no_record, "approval.json is missing", id="no approval record"),
+        *(
+            pytest.param(
+                lambda place, other=other: place.approve(_APPROVAL | other),
+                "does not say what is approved",
+                id=f"another {next(iter(other))}",
+            )
+            for other in (
+                {"trial_usd": 4},
+                {"pilot_usd": 40},
+                {"model": "claude-opus-5-6"},
+                {"release": "latest"},
+            )
+        ),
+        pytest.param(_no_key, "no key file", id="no key file"),
+        pytest.param(_empty_key, "no key file", id="an empty key file"),
+        pytest.param(_key_in_repository, "inside a repository", id="a key in a repository"),
+        pytest.param(
+            _key_linked_into_repository, "inside a repository", id="a link into a repository"
+        ),
+        pytest.param(
+            lambda place: place.approve(_APPROVAL | {"release": "9.9.9"}),
+            "`trial.py prepare 9.9.9` builds it",
+            id="no image of the approved release",
+        ),
+        pytest.param(
+            lambda place: place.charge(*[3] * 9, 0.1),
+            "27.1 of 30 USD are charged, and a trial needs 3; 3 rehearsal trials are missing",
+            id="27.10 is charged",
+            marks=pytest.mark.spec(*_LIMIT, "Too little is left"),
+        ),
+        pytest.param(
+            _another_ledger,
+            "tell the owner, and edit neither",
+            id="a copy that disagrees",
+            marks=pytest.mark.spec(
+                "rp-developer-trial",
+                "Every trial is recorded with fixed fields",
+                "A shortened record stops the pilot",
+            ),
+        ),
+        pytest.param(_records_of_a_lost_ledger, "already has records", id="a lost ledger"),
+    ],
+)
+def test_a_refused_round_starts_and_charges_nothing(run, place, prepare, says):
+    prepare(place)
+    before = place.ledger(), place.copy()
+    docker = Watching(place)
+
+    stopped = run(docker, "--rehearsal")
+
+    assert says in str(stopped), "the message says what is wrong"
+    assert "\n" not in str(stopped), "it is one plain line"
+    assert _KEY not in str(stopped), "it does not hold the key"
+    assert not docker.runs, "no container started"
+    assert (place.ledger(), place.copy()) == before, "nothing is charged"
+
+
+@pytest.mark.parametrize("typed", [_KEY, _KEY * 20], ids=["short", "too long for a file name"])
+def test_a_key_typed_in_the_place_of_its_path_is_not_repeated(run, place, typed, capsys):
+    assert _KEY not in str(run(Watching(place), key=typed)), "the message does not show it"
+    assert _KEY not in "".join(capsys.readouterr()), "neither does the output"
+
+
+@pytest.mark.spec(
+    "rp-developer-trial",
+    "Every trial is recorded with fixed fields",
+    "A changed task needs a new rehearsal",
+)
+def test_a_counted_round_needs_a_rehearsal_first(run, place):
+    docker = Watching(place)
+
+    stopped = run(docker)
+
+    assert str(stopped).endswith("15 counted trials are missing; run a round with --rehearsal"), (
+        "the message says what to do"
+    )
+    assert not docker.runs, "no container started"
+
+
+def test_a_round_runs_each_task_once_and_only_fills_what_is_missing(
+    run, place, monkeypatch, capsys
+):
+    ticks = iter(range(0, 10_000, 90))
+    monkeypatch.setattr(trial, "time", SimpleNamespace(monotonic=lambda: next(ticks)))
+    docker = Watching(place)
+
+    assert run(docker, "--rehearsal") is None, "three good trials are a good round"
+    trials = _finished(place)
+    assert [(line["task"], line["kind"], line["outcome"]) for line in trials] == [
+        (task, "rehearsal", "done") for task in "123"
+    ], "each task has its rehearsal"
+    assert {name: trials[0][name] for name in ("minutes", "turns", "usd", "source_opened")} == {
+        "minutes": 1.5,
+        "turns": 7,
+        "usd": 0.1,
+        "source_opened": False,
+    }, "the line tells how the session went"
+    assert place.copy() == place.ledger(), "the repository has the whole ledger"
+    assert "0.3 of 30 USD are charged" in capsys.readouterr().out, "the sum is printed"
+
+    again = Watching(place)
+    assert run(again, "--rehearsal") is None, "a full round is not an error"
+    assert not again.runs, "nothing is run twice"
+
+    assert run(Watching(place)) is None, "the counted round follows its rehearsal"
+    assert [line["kind"] for line in _finished(place)[3:]] == ["counted"] * 3, "one of each task"
+
+
+def test_the_line_is_on_disk_before_the_first_container_and_the_lock_is_held(run, place):
+    docker = Watching(place)
+    run(docker, "--rehearsal")
+    ledger, copy = docker.seen[0]
+
+    assert [(line["number"], line["usd"]) for line in ledger] == [(1, 3)], "it is charged in full"
+    assert copy == ledger, "the copy has the line too"
+    assert not docker.lock_was_free, "no second trial could start at any container"
+
+
+def test_only_the_gateway_gets_the_key_and_the_real_service(run, place):
+    docker = Watching(place)
+    run(docker, "--rehearsal")
+    gateway = docker.the_run("/gateway.py")
+    others = [args for args in docker.runs if "/gateway.py" not in args]
+
+    assert gateway[-1] == "https://api.anthropic.com", "the gateway calls the real service"
+    assert _mounts(gateway)["/run/key"] == (str(place.key), True), "the key is mounted read-only"
+    assert not any(str(place.key) in str(args) for args in others), "no other container has it"
+    assert all(_IMAGE_ID in args for args in docker.runs), "what runs is what the mark was made of"
+    files = [path for path in place.pilot.rglob("*") if path.is_file()]
+    assert not any(_KEY.encode() in path.read_bytes() for path in files), "no file holds the key"
+
+
+def test_the_evidence_is_kept_before_the_volume_goes(run, place):
+    run(Watching(place), "--rehearsal")
+    records = place.pilot / "trials" / "3"
+
+    assert sorted(path.name for path in records.iterdir()) == [
+        "meter.jsonl",
+        "session.jsonl",
+        "work.tar",
+    ], "each trial has a folder of its own"
+    assert (records / "work.tar").read_bytes() == b"the work volume", "the volume is copied"
+
+
+@_broken_off
+def test_a_second_run_touches_nothing(run, place):
+    place.pilot.mkdir()
+    docker = Watching(place)
+    docker("volume", "create", _RUN_LABEL, "of-the-first-run")
+    with (place.pilot / "lock").open("a") as lock:
+        fcntl.flock(lock, fcntl.LOCK_EX)
+        stopped = run(docker, "--rehearsal")
+
+    assert "another run" in str(stopped), "the message says why"
+    assert docker.left() == ["of-the-first-run"], "what the first run uses stays"
+    assert not docker.runs, "no container started"
+    assert not place.ledger(), "nothing is charged"
+
+
+@_broken_off
+def test_what_a_killed_run_left_is_removed_and_nothing_else(run, place):
+    docker = Watching(place)
+    for label, whose in ((_RUN_LABEL, "killed"), ("--label=rp-developer-trial", "proof")):
+        docker("network", "create", label, f"{whose}-network")
+        docker("volume", "create", label, f"{whose}-volume")
+        docker.containers[f"{whose}-container"] = (f"--mount=source={whose}-volume",)
+        docker.labels[f"{whose}-container"] = label
+    makes = len(docker.calls)
+    run(docker, "--rehearsal")
+
+    assert sorted(docker.left()) == ["proof-container", "proof-network", "proof-volume"], (
+        "only what carries the label of `run` is gone"
+    )
+    made = [args for args in docker.calls[makes:] if args[0] == "run" or "create" in args]
+    assert all(_RUN_LABEL in args for args in made), "all that `run` makes can be found again"
+
+
+@pytest.mark.parametrize(
+    ("given", "usd"),
+    [
+        pytest.param({"sessions": [_UNAUTHORISED]}, 0, id="the key is refused"),
+        pytest.param({"gateway_starts": False}, 0.1, id="the gateway does not start"),
+        pytest.param(
+            {"sessions": [(_ANSWERED, subprocess.CalledProcessError(125, "docker"))]},
+            0.1,
+            id="the agent does not start",
+        ),
+        pytest.param({"start_1": 2}, 0.1, id="the check has an error of its own"),
+    ],
+)
+def test_a_round_stops_after_a_broken_trial(run, place, given, usd):
+    docker = Watching(place, **given)
+
+    stopped = run(docker, "--rehearsal")
+
+    assert "the round stops" in str(stopped), "the message says so"
+    (line,) = _finished(place)
+    assert (line["outcome"], line["usd"]) == ("broken", usd), "it is charged what the meter says"
+    assert len(place.ledger()) == 2, "no other trial started"
+    assert place.copy() == place.ledger(), "the repository has both lines"
+    assert not docker.left(), "nothing is left"
+
+
+@pytest.mark.parametrize(
+    ("session", "ended_by"),
+    [
+        pytest.param(
+            _COSTLY,
+            "limit",
+            id="limit",
+            marks=pytest.mark.spec(*_LIMIT, "The limit of a trial is reached"),
+        ),
+        pytest.param(
+            (_ANSWERED, subprocess.TimeoutExpired("docker", 1)),
+            "time",
+            id="time",
+            marks=pytest.mark.spec(
+                "rp-developer-trial",
+                "Every trial is recorded with fixed fields",
+                "A trial stopped by time is not dropped",
+            ),
+        ),
+    ],
+)
+def test_a_round_goes_on_after_a_trial_that_was_not_done(run, place, session, ended_by):
+    assert run(Watching(place, [session, _GOOD, _GOOD]), "--rehearsal") is None, "not an error"
+    first, *_ = trials = _finished(place)
+
+    assert (first["outcome"], first["ended_by"]) == ("not done", ended_by), "it is not broken"
+    assert len(trials) == 3, "the other tasks had their trials"
+
+
+def test_a_round_ends_when_the_money_does(run, place):
+    place.charge(*[3] * 8, 2.95)
+
+    stopped = run(Watching(place), "--rehearsal")
+
+    assert "2 rehearsal trials are missing" in str(stopped), "the message says how many"
+    assert _finished(place)[-1]["task"] == "1", "the trial that still fitted was run"
+    assert len(place.ledger()) == 20, "the next one is not charged"
+
+
+@_broken_off
+def test_an_interrupted_trial_stays_charged_in_full(run, place):
+    docker = Watching(place, [(_ANSWERED, KeyboardInterrupt())])
+    with pytest.raises(KeyboardInterrupt):
+        run(docker, "--rehearsal")
+
+    assert [line["usd"] for line in place.ledger()] == [3], "the trial is open and costs its limit"
+    assert not docker.left(), "nothing is left"
+    assert run(Watching(place), "--rehearsal") is None, "the next run may start"
+    assert [line["task"] for line in _finished(place)] == ["1", "2", "3"], "task 1 is run again"
+
+
+def test_lost_evidence_stops_the_round_and_changes_no_verdict(run, place, monkeypatch):
+    docker = Watching(place)
+    answer = docker._run
+
+    def full_disk(args, **options):
+        if "tar" in args:
+            raise OSError("No space left on device")
+        return answer(args, **options)
+
+    monkeypatch.setattr(docker, "_run", full_disk)
+
+    assert "No space left on device" in str(run(docker, "--rehearsal")), "the message says why"
+    assert [line["outcome"] for line in _finished(place)] == ["done"], "the check has spoken"

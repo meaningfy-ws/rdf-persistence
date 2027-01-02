@@ -105,7 +105,7 @@ only. Added for this change: **never run `trial.py run`, and never look for, rea
   when one of the four is reached; `make check-trials` also prints that `pypi.org`, a listener on this machine, the hidden
   check and the key file were out of reach, and that the gateway refused nothing. Without the
   `isolated` option the step fails.
-- [ ] 2.5 Put the limits around a session · D-6 · D-7 · error rows 1, 2, 3, 4, 7, 8, 13, 15
+- [x] 2.5 Put the limits around a session · D-6 · D-7 · error rows 1, 2, 3, 4, 7, 8, 13, 15
   Files: `T/trial.py` (`run`); test: `U/test_developer_trial_run.py`
   Steps: `run` as in "Algorithm", and steps 3 and 4 of `prove`, which use a ledger in a temporary
   folder. In the tests the Docker calls go through one function that is replaced, and `P/` is a
@@ -124,6 +124,7 @@ Names of people are looked for by reading.
 - [ ] 3.1 Record the approval and prepare the release of the day · DEC-1 · DEC-5 · D-7 · D-10
   Files: `evidence/approval.json`
   Steps: after the owner has answered Q-1 and made the key file, read the price list again (RISK-10) and check the workspace's defaults (D-19),
+  write the record (`{"date": "<text>", "account": "<text>", "release": "<x.y.z>", "model": "claude-sonnet-5-6", "trial_usd": 3, "pilot_usd": 30}`),
   run `prepare` with the latest release, then `make check-trials RELEASE=<that release>`. Leak search.
   Done when: the record is committed with the owner's words in `inputs/qa.md`, and `make check-trials`
   passes on that release. If the documented way no longer solves a task, stop.
