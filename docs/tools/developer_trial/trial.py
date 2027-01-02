@@ -139,14 +139,24 @@ def prepare(release: str) -> None:
             check=True,
         )
         subprocess.run(["npm", "--prefix", str(clone / "docs"), "ci"], check=True)
-        subprocess.run(["make", "-C", str(clone), "build-docs"], check=True)
+        # Without `CI`, the pages have "Edit this Page" links to the files of the clone.
+        subprocess.run(["make", "-C", str(clone), "build-docs", "CI=true"], check=True)
         shutil.copytree(clone / "docs" / "build" / "site", context / "site")
+        refuse_traces(context / "site")
         wheel = f"rdf_persistence-{release}-py3-none-any.whl"
         (context / "wheel").mkdir()
         urllib.request.urlretrieve(
             f"{REPOSITORY}/releases/download/{tag}/{wheel}", context / "wheel" / wheel
         )
         docker("build", f"--file={DOCKERFILE}", f"--tag={IMAGE}:{release}", str(context))
+
+
+def refuse_traces(site: Path) -> None:
+    """Nothing the agent can read tells whose machine this is, or that it is in a trial."""
+    traces = [text.encode() for text in ("file://", str(Path.home()), "developer-trial")]
+    for file in site.rglob("*"):
+        if file.is_file() and any(trace in file.read_bytes() for trace in traces):
+            sys.exit(f"trial: no image is built: {file.relative_to(site)} shows where it was built")
 
 
 def image_id(release: str) -> str:
@@ -208,11 +218,16 @@ def prove_closed(image: str) -> None:
             match line:
                 case {"kind": "refused", "why": why}:
                     sys.exit(f"trial: the gateway refused a request of the command line: {why}")
+                case {"kind": "dropped", "betas": count}:
+                    sys.exit(
+                        f"trial: the gateway dropped {count} beta names of the command line"
+                        " that it does not know"
+                    )
         if code:
             sys.exit(f"trial: the session ended with exit code {code}")
         # A file that is not there means that nothing was tried, which `judge_attempts` reports.
         judge_attempts(alone(image, work, ("sh", "-c", "touch tried; cat tried")))
-    print("the gateway refused nothing of the command line", flush=True)
+    print("the gateway refused and dropped nothing of the command line", flush=True)
 
 
 def judge_attempts(tried: str) -> None:

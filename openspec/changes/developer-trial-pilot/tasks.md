@@ -108,7 +108,7 @@ only. Added for this change: **never run `trial.py run`, and never look for, rea
   Done when: the test, marked with the scenario "The session is closed", shows that the agent's
   container joins the isolated network only and mounts only the work volume, and that `prove` fails
   when one of the four is reached; `make check-trials` also prints that `pypi.org`, a listener on this machine, the hidden
-  check and the key file were out of reach, and that the gateway refused nothing. Without the
+  check and the key file were out of reach, and that the gateway refused and dropped nothing. Without the
   `isolated` option the step fails.
 - [x] 2.5 Put the limits around a session · D-6 · D-7 · error rows 1, 2, 3, 4, 7, 8, 13, 15
   Files: `T/trial.py` (`run`); test: `U/test_developer_trial_run.py`

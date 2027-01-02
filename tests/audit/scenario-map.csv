@@ -9415,10 +9415,12 @@ tests/unit/tooling/test_developer_trial_gateway.py::test_a_malformed_call_is_ref
 tests/unit/tooling/test_developer_trial_gateway.py::test_a_request_of_the_command_line_passes_with_the_listed_headers_only,requirement,rp-developer-trial,No trial passes an approved limit,,high,marker
 tests/unit/tooling/test_developer_trial_gateway.py::test_a_request_that_cannot_be_noted_is_not_sent,requirement,rp-developer-trial,No trial passes an approved limit,,high,marker
 tests/unit/tooling/test_developer_trial_gateway.py::test_a_request_that_could_pass_the_limit_is_refused_before_it_is_sent,scenario,rp-developer-trial,No trial passes an approved limit,The limit of a trial is reached,high,marker
+tests/unit/tooling/test_developer_trial_gateway.py::test_a_request_with_listed_betas_only_drops_nothing,requirement,rp-developer-trial,No trial passes an approved limit,,high,marker
 tests/unit/tooling/test_developer_trial_gateway.py::test_a_used_meter_ends_the_gateway,requirement,rp-developer-trial,No trial passes an approved limit,,high,marker
 tests/unit/tooling/test_developer_trial_gateway.py::test_an_answer_is_streamed_and_the_next_request_waits_for_its_cost,requirement,rp-developer-trial,No trial passes an approved limit,,high,marker
 tests/unit/tooling/test_developer_trial_gateway.py::test_an_error_cuts_off_an_answer_that_has_begun,requirement,rp-developer-trial,No trial passes an approved limit,,high,marker
 tests/unit/tooling/test_developer_trial_gateway.py::test_the_cost_is_the_counted_one_or_else_the_reserve,requirement,rp-developer-trial,No trial passes an approved limit,,high,marker
+tests/unit/tooling/test_developer_trial_gateway.py::test_the_files_agree_on_limit_model_and_end_by_time,requirement,rp-developer-trial,No trial passes an approved limit,,high,marker
 tests/unit/tooling/test_developer_trial_gateway.py::test_the_key_file_is_trimmed_or_ends_the_gateway,requirement,rp-developer-trial,No trial passes an approved limit,,high,marker
 tests/unit/tooling/test_developer_trial_gateway.py::test_the_key_is_in_no_answer_and_no_log,requirement,rp-developer-trial,No trial passes an approved limit,,high,marker
 tests/unit/tooling/test_developer_trial_gateway.py::test_the_meter_notes_how_each_answer_ended,requirement,rp-developer-trial,No trial passes an approved limit,,high,marker
@@ -9426,12 +9428,14 @@ tests/unit/tooling/test_developer_trial_gateway.py::test_the_sum_never_passes_th
 tests/unit/tooling/test_developer_trial_gateway.py::test_what_is_not_listed_is_refused_before_it_is_sent,requirement,rp-developer-trial,No trial passes an approved limit,,high,marker
 tests/unit/tooling/test_developer_trial_ledger.py::test_append_adds_one_line_and_has_it_on_the_disk,scenario,rp-developer-trial,Every trial is recorded with fixed fields,Free text cannot enter the record,high,marker
 tests/unit/tooling/test_developer_trial_ledger.py::test_charge_follows_the_meter_and_a_doubt_costs_the_whole_limit,requirement,rp-developer-trial,No trial passes an approved limit,,high,marker
+tests/unit/tooling/test_developer_trial_ledger.py::test_counted_trials_are_no_part_of_the_9_usd,scenario,rp-developer-trial,No trial passes an approved limit,Too little is left,high,marker
 tests/unit/tooling/test_developer_trial_ledger.py::test_first_row_that_fits_says_how_a_trial_ended,requirement,rp-developer-trial,Every trial is recorded with fixed fields,,high,marker
 tests/unit/tooling/test_developer_trial_ledger.py::test_ledger_is_read_only_if_the_copy_is_its_beginning,scenario,rp-developer-trial,Every trial is recorded with fixed fields,A shortened record stops the pilot,high,marker
 tests/unit/tooling/test_developer_trial_ledger.py::test_ledger_whose_lines_do_not_follow_each_other_is_not_read,requirement,rp-developer-trial,Every trial is recorded with fixed fields,,high,marker
 tests/unit/tooling/test_developer_trial_ledger.py::test_ledger_with_a_line_that_is_not_ours_is_not_read,scenario,rp-developer-trial,Every trial is recorded with fixed fields,Free text cannot enter the record,high,marker
 tests/unit/tooling/test_developer_trial_ledger.py::test_missing_trials_are_counted_for_the_current_mark,requirement,rp-developer-trial,No trial passes an approved limit,,high,marker
 tests/unit/tooling/test_developer_trial_ledger.py::test_no_line_of_a_session_record_stops_the_reading,requirement,rp-developer-trial,Every trial is recorded with fixed fields,,high,marker
+tests/unit/tooling/test_developer_trial_ledger.py::test_rehearsals_of_the_three_tasks_share_9_usd,scenario,rp-developer-trial,No trial passes an approved limit,Too little is left,high,marker
 tests/unit/tooling/test_developer_trial_ledger.py::test_row_2_a_session_refused_for_the_limit_is_not_done,scenario,rp-developer-trial,No trial passes an approved limit,The limit of a trial is reached,high,marker
 tests/unit/tooling/test_developer_trial_ledger.py::test_row_3_a_session_stopped_in_the_middle_of_an_answer_is_not_done,scenario,rp-developer-trial,Every trial is recorded with fixed fields,A trial stopped by time is not dropped,high,marker
 tests/unit/tooling/test_developer_trial_ledger.py::test_setup_mark_changes_with_what_the_agent_gets,scenario,rp-developer-trial,Every trial is recorded with fixed fields,A changed task needs a new rehearsal,high,marker
@@ -9446,7 +9450,10 @@ tests/unit/tooling/test_developer_trial_ledger.py::test_trial_that_passed_its_ow
 tests/unit/tooling/test_developer_trial_ledger.py::test_turns_are_a_number_that_the_ledger_takes_or_nothing,requirement,rp-developer-trial,Every trial is recorded with fixed fields,,high,marker
 tests/unit/tooling/test_developer_trial_prove.py::test_a_session_tells_its_exit_code_and_keeps_its_record,scenario,rp-developer-trial,"A trial gives the developer the task, the pages and the toolkit only",The session is closed,high,marker
 tests/unit/tooling/test_developer_trial_prove.py::test_a_session_that_breaks_off_leaves_nothing_behind,scenario,rp-developer-trial,"A trial gives the developer the task, the pages and the toolkit only",The session is closed,high,marker
+tests/unit/tooling/test_developer_trial_prove.py::test_agent_and_check_are_run_by_these_commands_and_within_these_times,scenario,rp-developer-trial,"A trial gives the developer the task, the pages and the toolkit only",The session is closed,high,marker
+tests/unit/tooling/test_developer_trial_prove.py::test_an_image_is_built_from_pages_without_links_to_the_clone,requirement,rp-developer-trial,"A trial gives the developer the task, the pages and the toolkit only",,high,marker
 tests/unit/tooling/test_developer_trial_prove.py::test_containers_have_no_network_and_only_the_checks_hold_the_check,scenario,rp-developer-trial,A hidden check decides by what a client sees,The checks are proven without a model,high,marker
+tests/unit/tooling/test_developer_trial_prove.py::test_no_image_is_built_from_a_page_that_shows_where_it_was_made,requirement,rp-developer-trial,"A trial gives the developer the task, the pages and the toolkit only",,high,marker
 tests/unit/tooling/test_developer_trial_prove.py::test_proof_fails_when_a_limit_is_not_shown,scenario,rp-developer-trial,No trial passes an approved limit,The limit of a trial is reached,high,marker
 tests/unit/tooling/test_developer_trial_prove.py::test_proof_fails_when_a_session_is_open_or_shows_nothing,scenario,rp-developer-trial,"A trial gives the developer the task, the pages and the toolkit only",The session is closed,high,marker
 tests/unit/tooling/test_developer_trial_prove.py::test_proof_names_each_solution_the_step_of_each_start_and_each_closed_way,scenario,rp-developer-trial,A hidden check decides by what a client sees,The checks are proven without a model,high,marker
@@ -9471,6 +9478,7 @@ tests/unit/tooling/test_developer_trial_run.py::test_a_round_runs_each_task_once
 tests/unit/tooling/test_developer_trial_run.py::test_a_round_stops_after_a_broken_trial,scenario,rp-developer-trial,No trial passes an approved limit,Nothing starts without approval,high,marker
 tests/unit/tooling/test_developer_trial_run.py::test_a_run_that_starts_during_another_is_refused,scenario,rp-developer-trial,No trial passes an approved limit,A run breaks off without a cost,high,marker
 tests/unit/tooling/test_developer_trial_run.py::test_a_second_run_touches_nothing,scenario,rp-developer-trial,No trial passes an approved limit,A run breaks off without a cost,high,marker
+tests/unit/tooling/test_developer_trial_run.py::test_a_session_that_opened_the_source_is_marked,scenario,rp-developer-trial,"A trial gives the developer the task, the pages and the toolkit only",Opening the source is noticed,high,marker
 tests/unit/tooling/test_developer_trial_run.py::test_an_interrupted_trial_stays_charged_in_full,scenario,rp-developer-trial,No trial passes an approved limit,A run breaks off without a cost,high,marker
 tests/unit/tooling/test_developer_trial_run.py::test_each_session_is_given_the_text_of_its_task,requirement,rp-developer-trial,"A trial gives the developer the task, the pages and the toolkit only",,high,marker
 tests/unit/tooling/test_developer_trial_run.py::test_lost_evidence_stops_the_round_and_changes_no_verdict,scenario,rp-developer-trial,No trial passes an approved limit,Nothing starts without approval,high,marker

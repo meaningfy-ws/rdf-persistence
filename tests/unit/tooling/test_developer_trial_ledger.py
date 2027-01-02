@@ -54,6 +54,12 @@ def _ledger(*trials):
     return text
 
 
+def _pilot(first, *others):
+    """A ledger charged with these costs: one rehearsal, and counted trials that broke."""
+    counted = [(_BROKEN | {"usd": usd}, {"kind": "counted"}) for usd in others]
+    return _ledger((_DONE | {"usd": first}, {}), *counted)
+
+
 def _charged(text):
     return float(ledger.charged(ledger.trials(text, b"")))
 
@@ -78,6 +84,10 @@ def _refused(reason):
     return {"kind": "refused", "reason": reason, "why": "a fixed text"}
 
 
+def _dropped(betas):
+    return {"kind": "dropped", "betas": betas}
+
+
 _ENDS = st.one_of(
     st.none(),
     st.builds(
@@ -91,16 +101,18 @@ _TRIALS = st.tuples(
     st.fixed_dictionaries(
         {
             "task": st.sampled_from("123"),
-            "kind": st.sampled_from(["rehearsal", "counted"]),
+            "kind": st.sampled_from(["rehearsal", "counted", "counted"]),
             "mark": st.sampled_from([_MARK, _OTHER_MARK]),
         }
     ),
 )
 
 
-@given(st.lists(_TRIALS, min_size=10, max_size=40))
+@given(st.lists(_TRIALS, min_size=20, max_size=60))
 def test_sum_never_passes_the_limit_of_the_pilot(asked_for):
-    text, charges = b"", []
+    # Without a rehearsal of each task, too few counted trials may start to reach the 30 USD.
+    text = _ledger(*[(_DONE | {"usd": 0}, {"task": task}) for task in "123"])
+    charges, rehearsals = [], []
     for end, trial in asked_for:
         before = text
         try:
@@ -110,6 +122,9 @@ def test_sum_never_passes_the_limit_of_the_pilot(asked_for):
         else:
             assert sum(charges) + 3 <= 30 + 1e-9, "the whole 3 USD were left at the start"
             charges.append(3 if end is None else end["usd"])
+            if trial["kind"] == "rehearsal":
+                assert sum(rehearsals) + 3 <= 9 + 1e-9, "and of the 9 USD of all rehearsals"
+                rehearsals.append(charges[-1])
 
         assert _charged(text) == pytest.approx(sum(charges)), "each started trial is charged"
         assert _charged(text) <= 30, "the sum stays within the limit"
@@ -117,14 +132,13 @@ def test_sum_never_passes_the_limit_of_the_pilot(asked_for):
 
 @pytest.mark.spec(*_LIMIT, "A run breaks off without a cost")
 def test_trial_killed_with_the_computer_stays_charged_in_full():
-    nine = [(_BROKEN | {"usd": usd}, {}) for usd in (1.25,) * 8 + (1.2,)]
-    text = _ledger(*nine)
+    text = _pilot(*(1.25,) * 8, 1.2)
     assert _charged(text) == 11.2, "nine trials finished"
 
-    text = _with_trial(text, None)
+    text = _with_trial(text, None, kind="counted")
 
     assert _charged(text) == 14.2, "the tenth is charged 3 USD without a finished line"
-    assert _refusal(text) is None, "the eleventh may start"
+    assert _refusal(text, kind="counted") is None, "the eleventh may start"
 
 
 @pytest.mark.parametrize(
@@ -136,9 +150,39 @@ def test_trial_killed_with_the_computer_stays_charged_in_full():
 )
 @pytest.mark.spec(*_LIMIT, "Too little is left")
 def test_trial_starts_only_if_its_whole_limit_is_left(last, refused):
-    text = _ledger(*[(_BROKEN | {"usd": usd}, {}) for usd in (3.0,) * 8 + (0.1, last)])
+    text = _pilot(0.1, *(3.0,) * 8, last)
 
-    assert _refusal(text) == refused, "the rule is: charged + 3 <= 30, to the cent"
+    assert _refusal(text, kind="counted") == refused, "the rule is: charged + 3 <= 30, to the cent"
+
+
+_SPENT = "of 9 USD are charged for rehearsals, and a trial needs 3"
+
+
+@pytest.mark.parametrize(
+    ("before", "trial", "refused"),
+    [
+        pytest.param([3.0, 3.0], {}, None, id="6.00 is the last sum that leaves 3"),
+        pytest.param([3.0, 2.9, 0.2], {}, f"6.1 {_SPENT}", id="6.10"),
+        pytest.param([3.0, 3.0, None], {"mark": _OTHER_MARK}, f"9.0 {_SPENT}", id="another mark"),
+        pytest.param([3.0, 3.0, None], {"task": "3"}, f"9.0 {_SPENT}", id="another task"),
+        pytest.param([3.0, 3.0, None], {"task": "4"}, None, id="a task after the three"),
+    ],
+)
+@pytest.mark.spec(*_LIMIT, "Too little is left")
+def test_rehearsals_of_the_three_tasks_share_9_usd(before, trial, refused):
+    text = _ledger(*[(usd and _BROKEN | {"usd": usd}, {}) for usd in before])
+
+    assert _refusal(text, **trial) == refused, "broken and open ones are charged too"
+
+
+@pytest.mark.spec(*_LIMIT, "Too little is left")
+def test_counted_trials_are_no_part_of_the_9_usd():
+    rehearsed = _ledger(
+        (_BROKEN | {"usd": 3.0}, {}), (_DONE | {"usd": 3.0}, {}), (None, {"task": "2"})
+    )
+
+    assert _refusal(rehearsed, kind="counted") is None, "spent rehearsals do not stop them"
+    assert _refusal(_pilot(0.1, 3.0, 3.0, 3.0), task="2") is None, "and they are not added up"
 
 
 def test_trial_that_passed_its_own_limit_stops_the_pilot():
@@ -153,6 +197,9 @@ def test_trial_that_passed_its_own_limit_stops_the_pilot():
     [
         pytest.param(_meter(_asked(0.2), _answered(0.05), _refused("limit")), 0.05, id="whole"),
         pytest.param(b"", 0, id="nothing was asked"),
+        pytest.param(_meter(_asked(0.2), _dropped(1), _answered(0.05)), 0.05, id="a beta dropped"),
+        pytest.param(_meter(_asked(0.2), _dropped(1)), 0.2, id="a beta dropped, and open"),
+        pytest.param(_meter(_dropped("a-beta-name")), 3, id="a name of a beta"),
         pytest.param(_meter(_asked(0.2), _answered(0.05), _asked(0.3)), 0.35, id="open at the end"),
         pytest.param(_meter(_asked(0.3), _asked(0.2), _answered(0.05)), 0.35, id="open before"),
         pytest.param(_meter(_asked(2.0), _answered(1.9), _asked(1.5)), 3.4, id="above the limit"),

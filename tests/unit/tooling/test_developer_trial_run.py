@@ -89,14 +89,18 @@ class Place:
     def copy(self):
         return self._lines(self.evidence / "runs.jsonl")
 
-    def charge(self, *costs, kind="rehearsal"):
-        """Enter finished trials into ledger and copy, each broken, so that none counts."""
+    def charge(self, *costs):
+        """Enter finished trials of an older mark, so that none counts: a rehearsal, then counted ones.
+
+        The counted ones are broken, or their number would end at 5.
+        """
         self.pilot.mkdir(exist_ok=True)
         rules, path = trial.ledger, self.pilot / "runs.jsonl"
-        for usd in costs:
+        for at, usd in enumerate(costs):
+            kind, outcome = ("counted", "broken") if at else ("rehearsal", "done")
             known = rules.trials(path.read_bytes() if path.exists() else b"", b"")
             line = rules.started(known, "1", kind, _RELEASE, "a" * 64)
-            end = {"outcome": "broken", "ended_by": "broken", "failed_step": None, "minutes": 1}
+            end = {"outcome": outcome, "ended_by": "agent", "failed_step": None, "minutes": 1}
             rules.append(path, line)
             rules.append(path, line | end | {"turns": 1, "usd": usd, "source_opened": False})
         (self.evidence / "runs.jsonl").write_bytes(path.read_bytes())
@@ -297,6 +301,21 @@ def test_only_the_gateway_gets_the_key_and_the_real_service(run, place):
     assert all(_IMAGE_ID in args for args in docker.runs), "what runs is what the mark was made of"
     files = [path for path in place.pilot.rglob("*") if path.is_file()]
     assert not any(_KEY.encode() in path.read_bytes() for path in files), "no file holds the key"
+
+
+@pytest.mark.spec(
+    "rp-developer-trial",
+    "A trial gives the developer the task, the pages and the toolkit only",
+    "Opening the source is noticed",
+)
+def test_a_session_that_opened_the_source_is_marked(run, place):
+    docker = Watching(place)
+    read = {"type": "tool_use", "name": "Bash", "input": {"command": "ls /opt/venv"}}
+    asked = {"type": "assistant", "message": {"content": [read]}}
+    docker.record = json.dumps(asked).encode() + b"\n" + docker.record
+    run(docker, "--rehearsal")
+
+    assert _finished(place)[0]["source_opened"] is True, "a person reads this session"
 
 
 def test_the_evidence_is_kept_before_the_volume_goes(run, place):

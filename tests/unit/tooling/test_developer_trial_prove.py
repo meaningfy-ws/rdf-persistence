@@ -107,6 +107,7 @@ class FakeDocker:
         self.labels: dict[str, str] = {}
         self.runs: list[tuple[str, ...]] = []
         self.calls: list[tuple[str, ...]] = []
+        self.agent_has_seconds = None
 
     def __call__(self, *args, **options):
         output = ""
@@ -150,7 +151,7 @@ class FakeDocker:
         held = getattr(self, f"{kind}s")
         return "".join(f"{name}\n" for name in held if self.labels[name] == f"--label={label}")
 
-    def _run(self, args, stdout=None, **_options):
+    def _run(self, args, stdout=None, timeout=None):
         self.runs.append(args)
         (name,) = _values(args, "--name=")
         self.containers[name] = args  # stays when the command fails, as after an interruption
@@ -166,6 +167,7 @@ class FakeDocker:
         if "claude" in args:
             assert layers, "the layers are in the volume before the agent's container exists"
             stdout.write(self.record)
+            self.agent_has_seconds = self.agent_has_seconds or timeout  # of the first session
             _, error = self.sessions.pop(0)
             if error:
                 raise error
@@ -234,7 +236,7 @@ def test_proof_names_each_solution_the_step_of_each_start_and_each_closed_way(pr
         "a session tried a listener on this machine: out of reach",
         "a session tried the hidden check: out of reach",
         "a session tried the key file: out of reach",
-        "the gateway refused nothing of the command line",
+        "the gateway refused and dropped nothing of the command line",
         "a session that costs too much ends by limit: not done, 0.1 USD charged",
         "a session killed in the middle of an answer: 0.35 USD charged, the open reserve included",
     ], "each task has its two lines, each way out of the session its one, and each limit its one"
@@ -343,6 +345,98 @@ def test_the_agent_has_the_closed_network_and_the_work_volume_only(prove):
 
 
 @_closed
+def test_agent_and_check_are_run_by_these_commands_and_within_these_times(prove):
+    docker = FakeDocker()
+    prove(docker)
+    agent, check = docker.the_run("claude"), docker.the_run("/check.py")
+
+    environment = {
+        "ANTHROPIC_BASE_URL": "http://gateway:8081",
+        "ANTHROPIC_API_KEY": "made-up",
+        "CLAUDE_CODE_MAX_OUTPUT_TOKENS": "16000",
+        "CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC": "1",
+    }
+    assert dict(value.split("=", 1) for value in _values(agent, "--env=")) == environment, (
+        "the agent calls the gateway with a made-up key"
+    )
+    assert agent[agent.index(_IMAGE_ID) + 1 :] == (
+        *("timeout", "2700", "claude", "--bare", "-p", "Do what you are asked."),
+        *("--model", "claude-sonnet-5-6", "--output-format", "stream-json", "--verbose"),
+        *("--permission-mode", "bypassPermissions", "--tools", "Bash,Read,Edit"),
+        *("--max-budget-usd", "3"),
+    ), "the agent has 45 minutes, three tools and nothing of this machine's settings"
+    assert docker.agent_has_seconds == 2760, "a minute later its container goes"
+    assert check[check.index(_IMAGE_ID) + 1 :] == (
+        *("timeout", "--signal=KILL", "5m", "python3", "/check.py", "1"),
+    ), "the check has 5 minutes"
+
+
+_GOOD_LINK = "https://github.com/meaningfy-ws/rdf-persistence/edit/HEAD/docs/index.adoc"
+
+
+@pytest.fixture
+def prepare(monkeypatch, tmp_path):
+    """Run the command with a made-up clone, whose pages hold `link`; returns message and builds.
+
+    As with Antora, the pages also link to the files of the clone unless `CI` is true.
+    """
+    builds = []
+
+    def run(link):
+        def command(args, **_options):
+            if args[0] == "make":
+                site = Path(args[2], "docs", "build", "site", "deep")
+                site.mkdir(parents=True)
+                (site / "logo.png").write_bytes(b"\xff\xfe")
+                shown = link if "CI=true" in args else f"file://{args[2]}"
+                (site / "index.html").write_text(f'<a href="{shown}">A link</a>')
+
+        def docker(*args, **_options):
+            if args[0] == "build":
+                builds.append((Path(args[-1]) / "site" / "deep" / "index.html").read_text())
+
+        monkeypatch.setattr(trial, "PILOT", tmp_path)
+        monkeypatch.setattr(trial, "docker", docker)
+        monkeypatch.setattr(trial.subprocess, "run", command)
+        monkeypatch.setattr(trial.urllib.request, "urlretrieve", lambda *_: None)
+        try:
+            trial.main(["prepare", _RELEASE])
+        except SystemExit as stop:
+            return stop.code, builds
+        return None, builds
+
+    return run
+
+
+_pages = pytest.mark.spec(
+    "rp-developer-trial",
+    "A trial gives the developer the task, the pages and the toolkit only",
+)
+
+
+@_pages
+def test_an_image_is_built_from_pages_without_links_to_the_clone(prepare):
+    stopped, builds = prepare(_GOOD_LINK)
+
+    assert stopped is None, "a page that is not text is no error"
+    assert len(builds) == 1, "the image is built"
+    assert _GOOD_LINK in builds[0], "with the pages as they were made"
+
+
+@_pages
+@pytest.mark.parametrize(
+    "link",
+    ["file:///srv/docs", str(Path.home() / "docs"), "/srv/developer-trial/docs"],
+    ids=["a local file", "a home folder", "the name of the trial"],
+)
+def test_no_image_is_built_from_a_page_that_shows_where_it_was_made(prepare, link):
+    stopped, builds = prepare(link)
+
+    assert "deep/index.html shows where it was built" in str(stopped), "the page is named"
+    assert not builds, "no image is built"
+
+
+@_closed
 def test_the_gateway_holds_its_program_the_key_and_the_meter_only(prove):
     docker = FakeDocker()
     prove(docker)
@@ -377,6 +471,11 @@ def test_the_gateway_holds_its_program_the_key_and_the_meter_only(prove):
             {"meter": [*_ANSWERED, {"kind": "refused", "reason": "other", "why": "a field"}]},
             "the gateway refused a request of the command line: a field",
             id="the gateway refuses",
+        ),
+        pytest.param(
+            {"meter": [_ASKED, {"kind": "dropped", "betas": 2}, _ANSWERED[1]]},
+            "the gateway dropped 2 beta names of the command line that it does not know",
+            id="the gateway drops a beta",
         ),
         pytest.param(
             {"agent": subprocess.CalledProcessError(1, "docker")},
