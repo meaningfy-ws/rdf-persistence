@@ -18,3 +18,13 @@
 - 2027-01-02 · D-12 · inside a stage, tasks that touch different files are built at the same time in one worktree · nothing overlaps; undo: build them one by one
 - 2027-01-02 · D-13 · the task texts also name what the check reads beyond the list of D-2: the `id` of a tool, the form of a list (`items`, each with its `id`), the address that lists depots in task 3, and that the token is all that `print_token.py` prints · DEC-9 lets the check use only what the text names; undo: remove the sentences before the rehearsal
 - 2027-01-02 · D-14 · no text says that data kept in memory is enough · D-2 does not say it, and the rehearsal shows whether it costs the developer time; undo: one sentence, then a new rehearsal
+- 2027-01-02 · D-15 · the meter is a file of JSON lines, fixed before its writer (`gateway.py`) and its reader (`ledger.py`) are built side by side: `{"kind": "asked", "reserve": <USD>, "bytes": <n>}`, `{"kind": "answered", "status": <HTTP status or null>, "complete": <bool>, "usd": <USD>, "tokens": {…}}`, `{"kind": "refused", "reason": "limit" or "other", "why": <fixed text>}` · D-5 names the kinds but not the form; undo: change both files together
+
+## Gaps in the documentation met while building
+
+Written down for the follow-ups after the pilot; nothing is fixed here (the No-gos of `proposal.md`).
+
+- `howto/model.adoc` does not say that a served schema needs a tenant root and an access record, has no link to `howto/tenants.adoc`, and has no section on a plain reference between two aggregate roots
+- `howto/tenants.adoc`, "Declare the tenant classes", shows the two classes without the imports they need
+- `howto/access.adoc`, "Enforce your own rules on aggregate writes", does not say what the caller object holds; "Grant and prohibit" does not show the whole round trip with `ETag` and `If-Match`
+- a write rule that refuses a person can answer 422 or 409 only, though the service answers 403 elsewhere

@@ -54,12 +54,12 @@ only. Added for this change: **never run `trial.py run`, and never look for, rea
   `[tool.rp-generate]` table. The model has `Tool`, `Branch` as tenant and `BranchAccess` as its
   access record. Use only what the pages show.
   Done when: in the image without a network, `uv run rp-generate` ends well on layer 1 copied over layer 0.
-- [ ] 1.6 Serve the first solution · D-1 · D-2 · small 45
+- [x] 1.6 Serve the first solution · D-1 · D-2 · small 45
   Files: `T/apps/1/app.py`, `T/apps/1/print_token.py`
   Steps: on the toolkit's in-memory test doubles, as `tutorials/first-api.adoc` shows.
   Done when: `make check-trials` prints for task 1 "passes on our solution" and "fails on the start at
   application starts".
-- [ ] 1.7 Add the layers of tasks 2 and 3 · D-1 · D-2 · DEC-6 · small 60
+- [x] 1.7 Add the layers of tasks 2 and 3 · D-1 · D-2 · DEC-6 · small 60
   Files: `T/apps/2/models/hire.yaml`, `T/apps/3/app.py`
   Steps: layer 2 adds `Depot` and the optional slot `depot`. Layer 3 adds the rule on `Depot` of
   `howto/access.adoc`, "Enforce your own rules on aggregate writes", comparing the caller's IRI.
