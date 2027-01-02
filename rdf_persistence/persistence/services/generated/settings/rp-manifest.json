@@ -175,7 +175,7 @@
     },
     {
       "path": "rdf_persistence_generation/components/forms.py",
-      "sha256": "1c2bb106f4104775bd1e4a0ab7528cfec1c137eae0450d65f56ca1c19803fe8b"
+      "sha256": "e7a5e73d166ea5684b021c2ebe4f60e78363ac3b18e4da911aef7d17eaf48d71"
     },
     {
       "path": "rdf_persistence_generation/components/properties.py",
@@ -183,7 +183,7 @@
     },
     {
       "path": "rdf_persistence_generation/components/render.py",
-      "sha256": "944a488390cbef167a69ad039033737f6efece114589762b3f0a024760caad8a"
+      "sha256": "76c48ee6db8327cd1fc6b5f70b51b6b40501fc89b1f69d12870fd38a4d43f4fc"
     },
     {
       "path": "rdf_persistence_generation/config.py",

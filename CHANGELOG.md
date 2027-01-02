@@ -25,6 +25,14 @@ What each version asks of you beyond regenerating is in the upgrade notes,
   the class and the slots. See `howto/serve-collaboration-routes.adoc` and the upgrade notes.
 
 ### Fixed
+- **A grant read through the typed client is assignable to the generated `Grant` type** (#1261), and so
+  is any class with `exactly_one_of`. In the OpenAPI components each `oneOf` branch now gives its slots
+  their type and bars the slots only the other branches name, as the generated TypeScript does; a
+  subclass now carries its parent's rule. What the service accepts is unchanged. Two things no longer
+  compile, for a grant and for your own classes with `exactly_one_of`: a read of `.role` or `.action`
+  straight off an answer, also after `orThrow` and from paged items, and a typed body whose `role` may
+  be `undefined` or that has both `role` and `action`. Take the answer as the generated type first, or
+  test with `in`; see the upgrade notes.
 - **The event stream goes on while the message broker is down** (#125). A commit reaches the open
   streams of the process, over `rp-events` and the GraphQL subscription, though it cannot be published
   yet; the broker gets it when it is back, and the stream does not get it again.
