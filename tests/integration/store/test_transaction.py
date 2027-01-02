@@ -13,7 +13,12 @@ from rdflib import URIRef
 from rdf_persistence import generated_models
 from rdf_persistence.collaboration.services.aggregate_validators import AggregateValidators
 from rdf_persistence.collaboration.services.write_guards import WriteGuards
-from rdf_persistence.core.domain.exceptions import Conflict, NotFound
+from rdf_persistence.core.domain.exceptions import (
+    CommitUnconfirmed,
+    Conflict,
+    NotFound,
+    StoreUnavailable,
+)
 from rdf_persistence.core.domain.sparql import fill, term
 from rdf_persistence.iris.domain.layout import graph_iri
 from rdf_persistence.iris.services.iris import DEFAULT_IRIS
@@ -35,6 +40,7 @@ from tests.integration.store.sessions import (
     title,
 )
 from tests.toy import MODULES, TOY_SCHEMA, dune, shelf, toy_mapper
+from tests.unit.collaboration.collaboration_data import guards as toy_guards
 
 pytestmark = pytest.mark.spec(
     "rp-aggregate-store", "Several aggregates of one tenant commit atomically"
@@ -233,6 +239,42 @@ async def test_it07_an_aggregate_a_rule_read_that_changed_meanwhile_refuses_the_
     assert refused.value.iris == (shelf_at,), "the conflict names the aggregate the rule read"
     assert not await stored(session, A), "the book was not written"
     assert not await a_marker_is_left(store, database), "no marker is left behind"
+
+
+@pytest.mark.spec("rp-aggregate-store", "A commit has a size limit and an explicit batch mode")
+async def test_it08_an_unconfirmed_add_without_its_workflow_state_is_skipped_on_the_retry(
+    store, database, monkeypatch
+):  # #1384
+    session = Session(
+        store,
+        database=database,
+        tenant_iri=TENANT,
+        principal=ADA,
+        clock=Ticker(),
+        guards=toy_guards(workflows=True),
+    )
+    work = UnitOfWork(session, toy_mapper())
+    work.add(dune(A))
+    send = store.update
+
+    async def down(dataset: str, sparql: str) -> None:
+        raise StoreUnavailable("down")
+
+    with monkeypatch.context() as outage:
+
+        async def stored_then_down(dataset: str, sparql: str) -> None:
+            await send(dataset, sparql)
+            outage.setattr(store, "query", down)
+
+        outage.setattr(store, "update", stored_then_down)
+        with pytest.raises(CommitUnconfirmed):
+            await work.commit(batches=True)
+    _, _, version = await session.get_graph(A)
+
+    await work.commit(batches=True)
+
+    assert (await session.get_graph(A))[2] == version, "the first write stands"
+    assert work.version(A) == version, "the root counts as committed"
 
 
 COUNT_ENTRIES = "SELECT (COUNT(DISTINCT ?g) AS ?n) WHERE { GRAPH $registry { ?g $kind ?k } }"

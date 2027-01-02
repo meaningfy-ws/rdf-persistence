@@ -21,9 +21,22 @@ from rdf_persistence.core.domain.exceptions import (
 from rdf_persistence.persistence.services.session import Session
 from rdf_persistence.persistence.services.unit_of_work import UnitOfWork
 from rdf_persistence.testkit import FakeStore
+from rdf_persistence.workflow.services.workflow_states import state_iri
+from tests.fixtures.library.domain.generated.books import Book
 from tests.logs import attributes
 from tests.toy import TITLE, dune, toy_mapper
-from tests.unit.activity_helpers import B1, BOOK, Hook, book, isbn_book, opened
+from tests.unit.activity_helpers import (
+    B1,
+    B2,
+    B3,
+    BOOK,
+    Hook,
+    activities,
+    book,
+    isbn_book,
+    opened,
+)
+from tests.unit.collaboration.collaboration_data import REVIEW, guards
 
 REQUIREMENT = (
     "rp-aggregate-store",
@@ -31,6 +44,9 @@ REQUIREMENT = (
 )
 ONE_FAULT = pytest.mark.spec(*REQUIREMENT, "a fault at one moment")
 KEEPS_FAILING = pytest.mark.spec(*REQUIREMENT, "the store keeps failing")
+BATCHES = pytest.mark.spec(
+    "rp-aggregate-store", "A commit has a size limit and an explicit batch mode"
+)
 REFUSED = pytest.mark.spec(*REQUIREMENT, "a refused commit with a fault at one moment")
 
 CHANGES = ["add", "replace", "remove"]
@@ -162,3 +178,91 @@ async def test_an_unconfirmed_batch_counts_what_went_before(store):
 
         assert str(raised.value).endswith("0 of 1 batches committed before it")
         assert hook.calls == [], "the hook takes nothing"
+
+
+# A root under a workflow added without its state is stored with the initial one (#1384).
+
+
+def without_state(iri: str) -> Book:
+    """A book that names no state; it has no parts, so every run builds the same triples."""
+    return dune(iri, chapters=0)
+
+
+def unit_of(session: Session, *books: Book) -> UnitOfWork:
+    work = UnitOfWork(session, toy_mapper())
+    for each in books:
+        work.add(each)
+    return work
+
+
+@BATCHES
+@pytest.mark.parametrize("fresh", [False, True], ids=["same-unit-of-work", "fresh-run"])
+async def test_a_stored_add_without_its_state_is_skipped_when_committed_again(store, fresh):
+    async with opened(store, guards=guards(workflows=True)) as session:
+        work = unit_of(session, without_state(B1))
+        arm(store, StoreUnavailable("down"), times=2)
+        with pytest.raises(CommitUnconfirmed):
+            await work.commit(batches=True)
+        _, _, version = await session.get_graph(B1)
+        sent = len(store.sent("update"))
+
+        again = unit_of(session, without_state(B1)) if fresh else work
+        await again.commit(batches=True)
+
+        assert len(store.sent("update")) == sent, "nothing is written twice"
+        assert (await session.get_graph(B1))[2] == version, "the first write stands"
+        assert again.version(B1) == version, "the root counts as committed"
+
+
+@BATCHES
+async def test_the_rest_of_the_batch_is_written_once_beside_a_skipped_add_without_its_state(store):
+    hook = Hook()
+    async with opened(store, guards=guards(workflows=True), on_commit=hook) as session:
+        await unit_of(session, without_state(B1), without_state(B3)).commit()
+        _, _, version = await session.get_graph(B1)
+        work = unit_of(session, without_state(B1), without_state(B2))
+        work.remove(await work.get(Book, B3))
+        sent, recorded = len(store.sent("update")), len(await activities(store))
+        hook.calls.clear()
+
+        await work.commit(batches=True)
+
+        assert len(store.sent("update")) == sent + 1, "one request, for the rest"
+        assert (await session.get_graph(B1))[2] == version, "the stored book is not rewritten"
+        assert (await session.get_graph(B2))[2] == work.version(B2), "the new book is stored"
+        with pytest.raises(NotFound):
+            await session.get_graph(B3)
+        assert len(hook.calls) == 1, "the hook takes one activity"
+        activity, _ = hook.calls[0]
+        assert [g.entity for g in activity.generations] == [B2], "it tells of the new book once"
+        assert [i.entity for i in activity.invalidations] == [B3], "and of the removed one once"
+        assert len(await activities(store)) == recorded + 1, "one activity is recorded"
+        sent = len(store.sent("update"))
+        await work.commit(batches=True)
+        assert len(store.sent("update")) == sent, "no change is left pending"
+
+
+@BATCHES
+@pytest.mark.parametrize(
+    "change",
+    [
+        pytest.param({"workflow_status": state_iri(REVIEW, "in_review")}, id="state-moved-on"),
+        pytest.param({"label": NEW_TITLE}, id="another-title"),
+    ],
+)
+async def test_a_stored_root_under_a_workflow_that_differs_still_conflicts(store, change):
+    async with opened(store, guards=guards(workflows=True)) as session:
+        await unit_of(session, without_state(B1)).commit()
+        reading = unit_of(session)
+        changed = (await reading.get(Book, B1)).model_copy(update=change)
+        async with session.transaction() as t:
+            t._allow_state(B1, changed.workflow_status)  # as a transition does
+            version = await t.replace_graph(
+                B1, toy_mapper().to_triples(changed), reading.version(B1)
+            )
+
+        with pytest.raises(Conflict) as refused:
+            await unit_of(session, without_state(B1)).commit(batches=True)
+
+        assert refused.value.iris == (B1,), "the book is named"
+        assert (await session.get_graph(B1))[2] == version, "the stored book is untouched"
