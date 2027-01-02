@@ -103,3 +103,75 @@ rule on the shell.
 Its two stages change which versions of other libraries are accepted, give every page the same git
 tag and put the documentation online. Nothing in them changes how the three tasks are solved once
 the toolkit is installed.
+
+# What was tried while planning, 2027-01-02
+
+Free checks only: no model answered. The *stub* below is a small local program that answers like
+the model's service, with token counts of our choosing. Claude Code 2.1.358, Docker, release
+0.44.0. The scripts were thrown away; `design.md` says what is built. This section replaces "not
+tried" in the sections above.
+
+## The model's command line in a closed container
+
+| Tried | Result |
+|---|---|
+| Claude Code in `python:3.12-slim` on a Docker network without internet, its service address (`ANTHROPIC_BASE_URL`) set to the stub | runs; one shell command was asked for and carried out; the end record carries the cost |
+| From the same container, `pypi.org` | not reachable, not even its name |
+| From the same container, a program listening on our own machine | **reachable** on a plain `--internal` network |
+| The same with the network option `com.docker.network.bridge.gateway_mode_ipv4=isolated` | refused; another container on the network is still reached by name |
+| Command line, then a small gateway in a container of its own, then `api.anthropic.com`, with a made-up key | 401 from Anthropic: the way is open, only a valid key is missing |
+| Pinned install (`install.sh` with the version as its argument) in the image | installs 2.1.358 |
+
+So one real answer through the gateway is the only part not seen. Only a paid run can show it.
+
+## The limits
+
+| Tried | Result |
+|---|---|
+| `--max-budget-usd 0.60`, each answer priced 0.502 USD | stopped **after** the second answer, at 1.004 USD; ends as `error_max_budget_usd` |
+| The same with 1.10 | stopped at 1.506 |
+| The session killed in the middle of an answer | no end record, so no cost |
+| `CLAUDE_CODE_MAX_OUTPUT_TOKENS=16000` | every request asks for at most 16,000 tokens; without it 128,000, which is up to 1.28 USD for one answer |
+| A gateway that reserves the highest price of an answer before it forwards the request, limit 1.00 | six answers, 0.912 USD; the seventh was refused before it was sent; the command line ended with the gateway's message |
+
+## Which accounts can pay
+
+Read on 2027-01-02 at <https://code.claude.com/docs/en/authentication>,
+<https://code.claude.com/docs/en/llm-gateway> and Anthropic's pages on workspaces:
+
+- A gateway may hold the provider's key, so that the developer's side never has it.
+- A Console workspace has keys of its own and can have a **monthly** spend limit. How fast the
+  limit takes hold is not stated.
+- A subscription login or its long-lived token (`claude setup-token`) also works for scripts, but
+  not in the command line's bare mode, which we use to keep settings and memory out. Its runs use
+  up the subscription's allowance, and the cost shown is only a calculated figure.
+- Amazon, Google and Microsoft sell the same models under their own addresses and sign-in.
+
+No key was looked for, read or used.
+
+## The tasks can be solved by the documented way
+
+One throwaway application with the classes tool and depot, written from the pages, was started in a
+container without any network and checked over HTTP:
+
+| Task | Result |
+|---|---|
+| 1 | tool created (201) and read back; without a token 401 |
+| 2 | listing with `?depot=<IRI>` gave the one tool of that depot and not the other |
+| 3, with the rule of `howto/access.adoc`, "Enforce your own rules on aggregate writes" | the wrong caller's create and replace: 422, the list of depots unchanged; the right caller's: 201 and 200; both wrote tools |
+| 3, without the rule | the wrong caller's create 201 and replace 200, so the check says no |
+
+- **The rule receives who the caller is (an IRI), not the caller's roles.** So task 3 names a user,
+  not a role. That no page shows a rule by role is itself worth noting as a difficulty.
+- The rule does not run on a delete, which has rules of its own. So the task says "create or
+  change", and the check does not delete.
+
+## The toolkit and the pages without internet
+
+- The wheel of the release holds no example, documentation page or test. Installed in an
+  environment outside the work folder, with `UV_OFFLINE=1` and `UV_NO_SYNC=1`, `uv run rp-generate`
+  and the server run without a network, in a project with no lock file.
+- The first tutorial installs from a git tag, which a closed container cannot do. So the task text
+  says that the toolkit is installed and nothing can be downloaded.
+- The pages of the release build from a clone of its tag (`npm --prefix docs ci`, then
+  `make build-docs`): 15 MB.

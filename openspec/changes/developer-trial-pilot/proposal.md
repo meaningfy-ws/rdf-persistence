@@ -1,5 +1,5 @@
-<!-- Seeds, measurements and open questions: inputs/. Shaping only: the PLAN is a session of its own.
-     "Assumed" marks what nobody has confirmed; "open" marks what the owner has not decided. -->
+<!-- Seeds, measurements and the owner's answers in full: inputs/. The PLAN: design.md and tasks.md.
+     "Assumed" marks what nobody has confirmed. -->
 
 # EPIC: find where a fresh developer fails with the documentation alone (pilot)
 
@@ -49,7 +49,7 @@ The tasks use a subject the documentation never uses, hiring out tools (assumed)
 |---|---|
 | 1. Serve a first API for a class of the developer's own | a tool is created and read back; a request without a token is refused |
 | 2. Add a second class with a reference, and list by it | a tool refers to a depot; listing by one depot gives its tools and no others |
-| 3. Restrict who may write one class | the wrong caller's write of a depot is refused and nothing is stored; the right caller's succeeds; both can still write a tool |
+| 3. Restrict who may write one class | the wrong caller's create and change of a depot are refused and nothing is stored; the right caller's succeed; both can still write a tool |
 
 After the session ends, the *hidden check* starts the application the developer left and sends these
 requests. It answers yes or no. The session's record then gives the time, the cost, the error
@@ -82,25 +82,26 @@ the starting points, at no cost.
 
 ## Key decisions
 
-- **DEC-1** (open: the owner) Model runs cost money, and no one has set a limit. Proposed: at most
-  3 USD per trial and 30 USD for the whole pilot, rehearsal included. Because: the estimate is about
+- **DEC-1** (the owner, 2027-01-02) Model runs cost money. Decided: "30 USD in all, at most 3 USD
+  per trial". Our reading: the rehearsal counts in the 30 USD. Because: the estimate is about
   17 USD, and its factor for harder tasks is assumed (`inputs/recheck.md`, "Cost"). So: no
-  trial runs without the owner's dated approval row; a trial starts only if what is left covers
-  its cap; the rehearsal's real cost is shown before the counted rounds.
-- **DEC-2** (open: the owner) The model that plays the developer decides the cost and how strict
-  the trial is. Proposed: Sonnet 5.6 for all trials. Because: our cost figures come mostly from that
+  trial runs without a dated approval record, which also names the account that pays; a trial
+  starts only if what is left covers its cap; the rehearsal's real cost is shown before the
+  counted rounds.
+- **DEC-2** (the owner, 2027-01-02) The model that plays the developer decides the cost and how
+  strict the trial is. Decided: "Sonnet 5.6", for all trials. Because: our cost figures come mostly from that
   family, and a stronger model may hide a gap in the pages by guessing well (assumed). Not: a
   comparison of models.
-- **DEC-3** (open: the owner) Too few repeats mistake luck for a result; each one costs money.
-  Proposed: five counted trials per task. Because: a difficulty that hits half the developers then
+- **DEC-3** (the owner, 2027-01-02) Too few repeats mistake luck for a result; each one costs money.
+  Decided: "5 times", that is five counted trials per task. Because: a difficulty that hits half the developers then
   shows with a chance of 97 %. So: results are written as counts, "3 of 5", never as a percentage,
   and no two releases are compared with them.
-- **DEC-4** (open: the owner) Issue 1402 wants two or three people to do the tasks too. Proposed:
-  after the pilot and after easy install (issue 1403), not in it. Because: a person's time is spent
-  once, so the tasks must be sound first, and a person also meets the install, which 1403 changes.
-  So: only the owner can name them; none is named here.
-- **DEC-5** (open: the owner) Easy install (draft pull request 1409) is planned at the same time.
-  Proposed: the pilot does not wait for it. Because: the toolkit is installed beforehand, so 1403
+- **DEC-4** (the owner, 2027-01-02) Issue 1402 wants two or three people to do the tasks too. Asked
+  whether people take part in the pilot, the owner said "Nope". Our reading: no people in the
+  pilot. So: whether people do the tasks later is not decided, and nothing here promises it.
+- **DEC-5** (the owner, 2027-01-02) Easy install (draft pull request 1409) is planned at the same
+  time. Asked whether the pilot should wait for it, the owner said "Any time". Our reading: no
+  fixed order, so the pilot does not wait. Because: the toolkit is installed beforehand, so 1403
   changes nothing the three tasks measure. So: the pilot uses the latest release on the day of the
   rehearsal, the same for every trial, and records its version.
 - **DEC-6** The source cannot be hidden completely: a Python package is installed as source. So it is
@@ -130,8 +131,8 @@ the starting points, at no cost.
 - No scorecard page; that is issue 1401. The pilot gives it its first figures.
 - No fix of a page, message, default or the API. The difficulties are listed; each fix is a change
   of its own, and so is the proof that it helped.
-- No trial on a push, in CI or on a schedule, and none without the owner's approval row.
-- No human testers in the pilot (DEC-4, open).
+- No trial on a push, in CI or on a schedule, and none without the approval record (DEC-1).
+- No human testers in the pilot (DEC-4).
 - No measurement of the installation; the toolkit is installed beforehand.
 - No comparison of models, releases or other toolkits.
 - No change to Skillery and no general framework for trials.
@@ -142,10 +143,11 @@ the starting points, at no cost.
 
 ## What Changes
 
-- Three task texts, two starting applications, our three solutions and three hidden checks. The PLAN
-  picks their folder, which is not part of the published package or the documentation.
-- One script that runs a trial in a container under an approval row, and one `make` target that
-  proves the checks without a model.
+- Three task texts, two starting applications, our three solutions and three hidden checks, in
+  `docs/tools/developer_trial/`, which is not part of the published package or the built
+  documentation. Our solution of one task is the starting application of the next.
+- One small runner that runs a trial in a container under an approval record, and one `make` target
+  that proves the checks, the closed container and the limits without a model.
 - `evidence/` of this change: the table, the difficulties, the record of cost.
 - A page in `docs/modules/ROOT/pages/develop/` only if the method stays; not in the pilot.
 
@@ -163,6 +165,7 @@ None.
 ## Impact
 
 - The library, the generator and their users: none.
-- The maintainer's machine needs Docker and a login for the model; the first is present.
+- The maintainer's machine needs Docker, which is present, and a key of the account that pays,
+  which the owner chooses (`design.md`, Open Questions).
 - The open changes were searched by title and roadmap row only; none owns this. Draft pull request
   1408 changes the roadmap, so this change leaves `openspec/roadmap.yaml` alone.

@@ -1,0 +1,281 @@
+<!-- HOW. WHAT and WHY: proposal.md. Order of work: tasks.md. Free checks behind it: inputs/recheck.md. -->
+
+> Derives from: [`proposal.md`](proposal.md) (EPIC `developer-trial-pilot`), DEC-1 to DEC-10.
+
+## Records touched
+
+- New capability `rp-developer-trial` (`specs/rp-developer-trial/spec.md`).
+- No component, interface or model of the toolkit changes, so no architecture row changes.
+- `openspec/roadmap.yaml` stays as it is (draft pull request 1408 changes it).
+
+## Context
+
+Words used below:
+
+- **Trial folder**: `docs/tools/developer_trial/`. `T/` stands for it.
+- **Trial**: one session of the agent on one task. It is a *rehearsal* (finds our own faults, does
+  not count) or *counted*.
+- **Gateway**: a small program of ours between the agent and Anthropic. It alone holds the key and
+  counts the money.
+- **Meter**: the file in which the gateway notes each request before sending and after the answer.
+- **Ledger**: `evidence/runs.jsonl`, one line when a trial starts and one when it ends.
+- **Work volume**: the Docker volume mounted at `/work`, where the agent works.
+
+What the free checks showed (`inputs/recheck.md`, "What was tried while planning"): the command line
+runs in a closed container; its own spending cap stops only after the limit is passed; a killed
+session reports no cost; a gateway can refuse a request before it is sent; the documented way
+solves all three tasks. Not shown: one real answer through the gateway.
+
+## Decisions
+
+### D-1 One folder holds everything, and nothing of it is published
+
+The checks and runner need a home that no trial can read. They go to `T/`. Because: `docs/tools/`
+is linted already and is neither in the wheel nor in the built documentation. So the files are:
+
+| File | Does |
+|---|---|
+| `tasks/1.md` to `tasks/3.md` | the text the agent gets, and nothing else |
+| `apps/0` to `apps/3` | layers of one small application: task N starts from layers 0 to N-1, our solution is layers 0 to N |
+| `check.py` | the three hidden checks, over HTTP, standard library only |
+| `Dockerfile` | the image: pinned command line, curl, uv, toolkit, built pages |
+| `gateway.py` | holds the key, forwards, counts, refuses |
+| `ledger.py` | pure rules: may a trial start, what does it cost, how did it end |
+| `stub_model.py` | answers like the model's service, for the free proof |
+| `trial.py` | the commands `prepare`, `prove` and `run` |
+
+Layers mean that our solution of one task *is* the start of the next, so two start applications are
+never written twice. A later layer replaces a file of the same name.
+
+### D-2 The task text names what the check calls, and no page
+
+The check needs fixed names, and a developer needs to know them. Each text states the goal as a user
+would, then a list "What we will call". Because: the check must not depend on one solution (DEC-9).
+So the names are:
+
+- `app.py` holds `app`; it starts with `uv run uvicorn app:app` in `/work`;
+- `uv run python sign_token.py <user>` prints a token for that user; the users are `ada`, `dana`
+  and `sam`, and a user's IRI is `https://idp.test/users/<user>`;
+- `ada` may create a branch (the tenant) with `POST /branches` and
+  `{"label": …, "root": {"description": …}}`; the answer's `location` is its address;
+- `tools` and, from task 2, `depots` lie under the branch; both have `label` and `description`; a
+  tool's `depot` is the depot's `id`; `GET <branch>/tools?depot=<id>` lists by depot;
+- in task 3 only `dana` may create or change a depot; others with a role in the branch still write
+  tools.
+
+Every text also says: the toolkit is installed, nothing can be downloaded, the pages are in
+`/docs`, work in `/work`, and say when you are done. Task 3 names a user and not a role, because
+the documented rule receives who the caller is and not their roles. It says "create or change",
+because deletes have rules of their own.
+
+### D-3 The check looks at results only, and runs when the agent is gone
+
+An agent could read or bend a check that lies in reach. So `check.py` is mounted in a **second**
+container, without any network, after the agent's container is removed. It starts the left
+application, waits at most 30 seconds, makes a branch with a random name, and works through named
+steps. It prints one line of JSON: `{"done": false, "failed_step": "wrong caller's depot was stored"}`.
+The step names are fixed texts of ours, so nothing the agent wrote reaches the ledger.
+
+Steps of task 1: `application starts`, `token is printed`, `branch is created`, `no token is refused`,
+`tool is stored`. Task 2 adds `depot is stored`, `tool refers to depot`, `list by depot is exact`. Task 3
+gives `dana` and `sam` the role that `ada` has in the branch, then adds `right caller writes depot`,
+`wrong caller's create is refused`, `wrong caller's change is refused`, `both write tools`.
+*Refused* means any 4xx status with the stored depots unchanged (DEC-9). A 5xx is not a refusal.
+
+Each start must fail at the step that its task adds: task 1 at `application starts`, task 2 at
+`depot is stored`, task 3 at `wrong caller's create is refused`. Because: a check that fails for
+another reason proves nothing.
+
+### D-4 The agent reaches the gateway and nothing else
+
+A container without internet still reached programs on our own machine in the free check. So the
+agent's container joins one Docker network only, made with `--internal` **and** the option
+`com.docker.network.bridge.gateway_mode_ipv4=isolated`. The gateway's container joins this network
+and the ordinary one. The agent's container gets `ANTHROPIC_BASE_URL=http://gateway:8081` and a
+made-up key. It runs as an ordinary user, with no folder of our machine mounted.
+
+The session is `claude --bare -p <task text> --model claude-sonnet-5-6 --output-format stream-json
+--verbose --permission-mode bypassPermissions --tools Bash,Read,Edit --max-budget-usd 3`, with
+`CLAUDE_CODE_MAX_OUTPUT_TOKENS=16000` and `CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC=1`, under
+`timeout 45m`. `--bare` keeps settings, memory and added skills out. The version of the command
+line is pinned in the `Dockerfile`.
+
+The toolkit sits in `/opt/venv`, owned by root, with `UV_PROJECT_ENVIRONMENT=/opt/venv`,
+`UV_OFFLINE=1` and `UV_NO_SYNC=1`. Only `/work` outlives the agent's container.
+
+### D-5 The gateway enforces the limit of one trial before the money is spent
+
+The command line stops only after the answer that passes its cap: a cap of 0.60 USD ended at 1.004.
+So the gateway decides, before it forwards:
+
+```
+reserve = (bytes of the request / 2 × 2.50 + max_tokens × 10) / 1,000,000   USD
+refuse when  spent + reserve > 3
+```
+
+2.50 is the dearest input price a request may use (writing the five-minute cache) and 10 the output
+price, per million tokens. Half the bytes is more tokens than any text of ours has (assumed; RISK-9).
+One request at a time, so two cannot both fit into the same rest.
+
+It also refuses: any path but `/v1/messages`; any model but `claude-sonnet-5-6`; `max_tokens` above
+16,000; a request that is not streamed; a tool that Anthropic runs itself (a `type` other than
+`custom`), because web search would leave the container; and what changes the price (`speed`,
+`service_tier`, `inference_geo`, a cache of one hour).
+
+The meter gets a line `asked` with the reserve before sending and `answered` with the cost after. The
+cost comes from the token counts in the answer. An answer that broke off costs its reserve. An
+HTTP error costs 0 (assumed: errors are not charged).
+
+`--max-budget-usd 3` stays as a second, independent stop. Its figure is an estimate of the command
+line, so it is never used for the ledger.
+
+### D-6 The ledger enforces the limit of the pilot, also when a run breaks off
+
+A run that dies reports nothing. So the ledger assumes the worst first. `run` appends a `started`
+line charged with the full 3 USD and flushes it to disk **before** any container starts. The
+`finished` line then replaces the charge with the sum of the meter, in which an `asked` without
+`answered` counts as its reserve. If the meter is missing or unreadable, or no `finished` line ever
+comes, the 3 USD stay charged.
+
+A trial starts only if `sum of charges + 3 ≤ 30`, under a file lock, so never two at a time. At the
+start `run` removes containers a broken run left behind, before it reads the ledger.
+
+Worked example: 9 trials finished at 11.20 USD; the tenth is killed with the computer: charged 3,
+so 14.20. The eleventh may start (14.20 + 3 ≤ 30). At 27.10 no trial starts, though 2.90 is left.
+
+If 30 USD do not last for 18 trials, the pilot ends short. Trials run in rounds of task 1, 2, 3, so a
+shortfall is spread, and the table says "3 of 4".
+
+### D-7 An approval record opens the runner, a key file feeds the gateway
+
+No run may happen because someone typed a command. `run` needs both:
+
+- `evidence/approval.json`, committed: date, model, 3, 30, the release, and the **kind** of account
+  (Q-1). It says "the owner" and no name. Written only after the owner has chosen the account.
+- `--key-file <path>`, a file outside the repository that the owner makes. It is mounted read-only
+  in the gateway's container only. The runner checks that it exists and never reads it.
+
+Because: a key in the environment shows up in `docker inspect`, and one in the agent's container
+could end in its record. So neither the agent nor the session that runs the pilot sees it. CI has
+neither a key file nor a job that calls `run`.
+
+### D-8 How a trial ended follows from fixed rules, in this order
+
+| If | Ended by | Outcome |
+|---|---|---|
+| a container could not start, the runner died, the gateway refused for a reason other than the limit, or the last request got no good answer from Anthropic | broken | `broken` |
+| the gateway refused for the limit, or the command line reports its own cap | limit | `not done` |
+| `timeout` stopped it | time | `not done` |
+| otherwise | agent | what the check says: `done` or `not done` |
+
+Because: if a person decided what is "broken", a bad trial could be dropped. A broken trial stays in
+the ledger with its cost and is run again; the table names how many there were.
+
+A `finished` line holds only: number, task, rehearsal or counted, release, model, setup mark, outcome,
+ended by, failed step, minutes, turns, USD, and whether the source may have been opened. No free
+text.
+
+**Setup mark**: a hash over the image's id, the shared files of `T/`, and the text and layers of that
+task. A counted trial starts only if a rehearsal of that task with the **same** mark is in the
+ledger and did not break, and never more than five counted trials per task that did not break. So
+a changed text, check or release forces a new rehearsal, and counted trials cannot differ.
+
+**Source opened**: the runner searches the *commands and file reads* the agent asked for, in the
+session record, for `site-packages`, `/opt/venv/lib`, `getsource`, `help(` and
+`rdf_persistence.__file__`. A hit is a candidate. A person confirms it while reading the records,
+because a path in an error message is not a reading of the source (DEC-6).
+
+### D-9 The records stay outside; three small files enter the repository
+
+The repository is public. The session records, the meter and the work folder are kept in a folder
+given by `--records`, which `run` refuses inside the repository. They are deleted when the owner has
+accepted the table. `evidence/` gets the approval, the ledger and `results.md` (the table and the
+difficulties, written by hand from the records). Before each commit the three are searched for home
+paths, mail addresses and key-like text (`tasks.md`, 3.4).
+
+### D-10 The release of the day, built once
+
+`prepare <release>` downloads the wheel of the GitHub release, clones its tag, builds the pages
+there and builds the image, tagged with the release. `prove` and `run` never build. Because: an image
+built again between two trials would change what is measured. The release is the latest on the day
+of the rehearsal (DEC-5).
+
+## Algorithm / approach
+
+`prove` costs nothing and sends nothing to Anthropic. It needs Docker and the prepared image:
+
+1. For each task: our solution passes its check; the start fails at the step of D-3.
+2. Closed session: the agent's container with `stub_model.py` behind the gateway. The stub asks for
+   commands that try `pypi.org`, a listener on our machine, the hidden check and the key file, and
+   write what they found to `/work`. All four must be out of reach.
+3. Limits: the stub's answers are priced high. The gateway refuses before 3 USD, and the trial reads
+   `not done`, ended by `limit`.
+4. A session killed in the middle: the charge is the meter's sum with the open reserve.
+
+`run --evidence <dir> --records <dir> --key-file <path> [--rehearsal]` does one round: one trial of each
+task that still misses one. For each trial: lock, clean up, rules of D-6 to D-8, `started`, volume
+with the start layers, gateway, agent, stop both, check, `finished`, remove the volume. It prints
+the cost so far and what the missing counted trials would cost at the mean so far. Running it again is
+safe: it only fills what is missing.
+
+Estimated size: about 500 lines of Python in `T/`, 120 lines of small application, 150 of tests.
+
+## Invariants
+
+Ours, from `inputs/qa.md` (I-1 to I-5). **Not confirmed by the owner**, who was asked and gave no
+answer; taken as they stand, with INV-1 made stricter because the gateway allows it.
+
+| Id | Invariant | Kind | Example (holds; breaks) | Write paths that can break it | Home | Test |
+|---|---|---|---|---|---|---|
+| INV-1 | The sum charged never passes 30 USD, and a trial never passes 3 USD | history | 27.10 charged, no trial starts; a 3 USD trial starts at 28 | create (`started`), replace (`finished`), internal (the gateway's sum) | `ledger.py`, `gateway.py` | property tests in 2.1 and 2.2; `prove` step 3 |
+| INV-2 | All counted trials of a task carry one setup mark | history | five on one image and text; a clearer text from the third on | create | `ledger.py` | 2.2 |
+| INV-3 | Every trial that started has a line, and no line is changed or removed | history | a killed trial keeps its `started` line; a bad trial is left out | create, delete | `ledger.py` (append only) | 2.2; `prove` step 4 |
+| INV-4 | The hidden check is never in reach of the agent | state | mounted after the agent is gone; copied into the image | internal (`Dockerfile`, `trial.py`) | `trial.py` | `prove` step 2 |
+| INV-5 | No key, mail address, name or home path enters the repository | state | the ledger has fixed fields; a record is committed | create, bulk (a commit) | `ledger.py`, the search of task 3.4 | 2.2 (fields); 3.4 |
+
+## Error matrix
+
+| # | Failure mode | How it is detected | Expected handling |
+|---|---|---|---|
+| 1 | No approval record, or its figures or model differ from 3, 30 and Sonnet 5.6 | `run` reads it first | stop; nothing started or charged |
+| 2 | Key file missing, or inside the repository | `run` checks the path | stop, as 1 |
+| 3 | Too little left | D-6 | stop, and say how many trials are missing |
+| 4 | Anthropic refuses the key (401) or the account has no money left | last request got no good answer | `broken`; the round stops after one broken trial |
+| 5 | Anthropic is overloaded (429, 529) and the command line recovers | a later good answer | not broken; goes on |
+| 6 | The first real answer does not get through the gateway | first rehearsal is `broken` | **stop the pilot's paid part**; repair and prove without cost; if it then fails again, back to the owner |
+| 7 | The session is killed, or the computer stops | no `finished` line | 3 USD stay charged; the next `run` removes what is left |
+| 8 | The meter cannot be read | while finishing | charge 3 USD |
+| 9 | Anthropic's answer has no token counts, or breaks off | the gateway sees no end of message | charge the reserve |
+| 10 | The left application hangs or floods its output | the check's container has a time limit of 5 minutes | `not done` at the step reached, or at `application starts` |
+| 11 | The agent works outside `/work` | the check finds no application | `not done`; the text says to work in `/work` |
+| 12 | The gateway refuses a request of the command line itself, such as another model | `prove` step 2 shows it at no cost | `broken`; repair before any paid trial |
+| 13 | The disk is full, or Docker is not running | the first Docker command fails | stop before `started`; after it, as 7 |
+| 14 | The check itself fails with an error of its own | no JSON line | `broken`, never `not done` |
+
+## Risks / Trade-offs
+
+RISK-1 to RISK-8 stand in `inputs/qa.md`, not confirmed by the owner. What the PLAN does about them:
+RISK-1 D-3, and a person reads every "no" (3.4) · RISK-2 rehearsal and setup mark · RISK-3 D-5, D-6 ·
+RISK-4 accepted: the text and checks become public with stage 1 · RISK-5 accepted (DEC-4) · RISK-6 tried,
+one step is left (error row 6) · RISK-7 accepted: a finding · RISK-8 no option or command beyond D-1.
+
+- **RISK-9** A request has more tokens than half its bytes. Low; the limit would be passed by cents.
+  The meter notes bytes and tokens, and the rehearsal shows the real ratio (3.2).
+- **RISK-10** The price list changes before the runs. Low. Task 3.1 reads it again.
+- **RISK-11** An agent reads the key or the check in a way we did not think of. Low. The gateway alone
+  holds the key, and the recommended account can lose 30 USD at most.
+- **RISK-12** The model guesses well without the pages, so a gap stays hidden. Medium; accepted. The
+  records show whether the pages were opened.
+
+## Open Questions
+
+- **Q-1, for the owner: which account and key pay?** It blocks stage 3 only. No key was looked for.
+
+  | Option | For | Against |
+  |---|---|---|
+  | **A. A key of a new Console workspace made for the pilot, with a monthly limit of 30 USD (recommended)** | a second limit that does not depend on our code; the key can be deleted afterwards; the cost is visible on its own | the owner makes it; the limit counts per calendar month, so the runs should lie within one; how fast it takes hold is not documented |
+  | B. An ordinary API key that exists | nothing to set up | only our own limit; the cost is mixed with other use |
+  | C. The subscription's login or token | no separate bill | does not work with `--bare`; uses up the owner's allowance; the cost is only calculated, so "30 USD" means less; the gateway needs another sign-in |
+  | D. Amazon, Google or Microsoft | if a contract exists there | other addresses and sign-in, so more to build |
+
+  Recommended is A, because the limit then holds even if our gateway has a fault.
