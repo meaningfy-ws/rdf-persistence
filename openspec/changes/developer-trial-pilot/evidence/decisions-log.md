@@ -15,6 +15,7 @@
 - 2027-01-02 · D-31 to D-37 · the order 1, 2, 4, 3, the start from nothing, text and check of the larger task, the meaning of "struggles", the tasks named for each round, the number of repeats · ours, from DEC-11 and DEC-12; the numbers go on from the delivery decisions, which were given before
 - 2027-01-02 · no point of issue 1416 is taken into stage 4 · the larger task needs none of them
 - 2027-01-02 · Q-2 · what happens if the larger task does not fit 3 USD stays open, with a recommendation · it cannot be known without a paid trial, and it blocks nothing before that trial
+- 2027-01-02 · Q-1 · answered again: option C, the owner's Claude login, in place of option A; see D-44 to D-50 · the owner's words: `inputs/qa.md`, round 4
 
 ## Delivery decisions
 
@@ -45,6 +46,13 @@
 - 2027-01-02 · D-41 · the review of stage 4 found nothing Critical, and its points are fixed before the merge all the same, as in D-26 · each changes the setup mark and would cost a new rehearsal later; the same reviewer reads the fixes; undo: revert the one commit
 - 2027-01-02 · D-42 · after a comment, the check compares only the fields of the hive that the text names, and its `id` · the text allows more fields, so a hive that also shows, for example, the number of its comments is right; undo: one comparison in `check.py`
 - 2027-01-02 · D-43 · stage 4 joins stages 1 and 2 in one full check and one pull request · it was built and reviewed before the turn at the full check came, so nothing waits for it, and other work waits for the same computer; undo: split the branch after the last commit of stage 2
+- 2027-01-02 · D-44 · the trials run on the owner's own Claude login, a token that the owner makes with `claude setup-token`, and not on an API key; this replaces the answer A to Q-1 · the owner's words: `inputs/qa.md`, round 4; undo: the key file, the gateway that adds the key and `--bare`, as they stood before this change
+- 2027-01-02 · D-45 · Claude Code, unmodified, is the one that is signed in; the gateway passes its `Authorization` on, holds no credential, adds none and never writes it anywhere, and refuses a request without it · Anthropic's legal page does not let a developer collect, store or intermediate login tokens; undo: none while D-44 holds
+- 2027-01-02 · D-46 · the runner never reads the token: it gives the open file to `docker run -i` as standard input; after a session it searches the record, the error output, the meter and the archive of the work for the shape of a token, and on a find keeps neither record nor work, writes `broken`, stops the round and says that the owner should revoke the token · what is never read cannot be shown by a fault of ours; an encoded token is not found, a known limit; undo: the hand-over and the search in `trial.py`
+- 2027-01-02 · D-47 · the program `claude` in the image is execute-only (mode 711), and the proof tries the environment of every process each time and fails if the made-up token is reached · the agent's shell runs as the same user and could otherwise read the login; the documented scrub needs three protections of Docker off; undo: one mode in `Dockerfile`
+- 2027-01-02 · D-48 · `--bare` gives way to `--setting-sources ""`, `--strict-mcp-config`, `--disable-slash-commands` and five switches, and the gateway knows two more beta names · `--bare` knows no login, and `--safe-mode` follows a settings file that the agent writes; the longer system prompt is accepted, because no trial has run yet and there is nothing to compare with; undo: the options in `trial.py` and two names in `gateway.py`
+- 2027-01-02 · D-49 · 3, 9 and 30 USD stay, as a measure calculated by the price list, and the gateway still refuses before 3; an answer that the allowance is used up keeps its headers, so the session ends at once, the trial is `broken` and the round stops; nothing waits for the allowance · the figures limit use and no longer money; undo: one pattern of headers in `gateway.py`
+- 2027-01-02 · D-50 · the first real session is task 1 alone (`run --tasks 1 --rehearsal`), and tasks 2 and 3 follow only then · it settles what no stand-in can show: that the service accepts this way, the real headers, and how much of the allowance a trial uses; undo: one step of task 3.2
 
 ## Gaps in the documentation met while building
 

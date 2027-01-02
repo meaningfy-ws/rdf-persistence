@@ -1,4 +1,4 @@
-"""Stand between the agent of a trial and Anthropic: hold the key, count the money, refuse the rest
+"""Stand between the agent of a trial and Anthropic: count the money, refuse what is not listed
 (developer-trial-pilot D-5).
 
 Usage: python3 gateway.py <meter> [<address of the service>]
@@ -8,7 +8,8 @@ anything. So only what the command line was seen to send is forwarded, written o
 object that was checked, and only if its highest price still fits into the limit of the trial. The
 meter is a file of JSON lines; each request is noted there before it is sent and after its answer.
 
-Neither the log nor an answer shows the key, a header or the text of an error.
+It has no login of its own: the command line is signed in, and its `Authorization` is passed on and
+kept nowhere (D-45). Neither the log nor an answer shows it, or the text of an error.
 """
 
 import http.client
@@ -23,7 +24,6 @@ from pathlib import Path
 from typing import Any, TextIO
 from urllib.parse import urlsplit
 
-KEY = Path("/run/key")
 PORT = 8081
 SERVICE = "https://api.anthropic.com"
 CONNECTIONS = {"http": http.client.HTTPConnection, "https": http.client.HTTPSConnection}
@@ -64,10 +64,16 @@ BETAS = (
     "thinking-token-count-2026-05-13",
     "effort-2025-11-24",
     "thinking-display-updates-2026-08-18",
+    "oauth-2025-04-20",
+    "mid-conversation-tool-changes-2026-07-01",
 )
 VERSION = re.compile(r"[0-9]{4}-[0-9]{2}-[0-9]{2}")
 LENGTH = re.compile(r"[0-9]{1,7}")  # under 10 MB; a request of 2.4 MB passes the limit already
-USABLE_KEY = re.compile(r"[\x21-\x7e]+")
+LOGIN = re.compile(r"Bearer ([A-Za-z0-9._~+/=-]+)")  # nothing that JSON would write in another way
+# With those of the allowance, the command line ends at once when it is used up (D-49).
+PASSED_ON = re.compile(
+    r"content-type|retry-after|x-should-retry|anthropic-ratelimit-unified-[a-z0-9-]+", re.IGNORECASE
+)
 
 BETA_QUERY = "beta=true"
 START, DELTA, STOP = "message_start", "message_delta", "message_stop"
@@ -254,9 +260,8 @@ class Meter:
 class Gateway(ThreadingHTTPServer):
     """One thread per connection, so that an idle one blocks nobody; `Meter.turn` orders them."""
 
-    def __init__(self, address: tuple[str, int], key: str, meter: Meter, service: str) -> None:
+    def __init__(self, address: tuple[str, int], meter: Meter, service: str) -> None:
         super().__init__(address, Handler)
-        self.key = key
         self.meter = meter
         self.service = urlsplit(service)
 
@@ -265,7 +270,7 @@ class Gateway(ThreadingHTTPServer):
         return kind(self.service.hostname or "", self.service.port, timeout=SERVICE_SECONDS)
 
     def handle_error(self, request: object, client_address: object) -> None:
-        # Without the text: Python's HTTP client names a bad header value, so the key, in its error.
+        # Without the text: an error of Python's HTTP client can name a header value, so the login.
         print(f"gateway: {type(sys.exception()).__name__}", file=sys.stderr)
 
 
@@ -283,17 +288,23 @@ class Handler(BaseHTTPRequestHandler):
             return self.refuse("the length of the body is missing or wrong")
         if path != MESSAGES:
             return self.refuse("the path is not allowed")
+        login = self.login()
+        if not login:
+            return self.refuse("the login is missing or wrong")
         try:
             request, written = parsed(body)
         except (ValueError, RecursionError):
             return self.refuse("the body is not plain JSON")
+        if login.encode() in written:
+            return self.refuse("the body holds the login")
         with self.server.meter.turn:
             if why := self.server.meter.ask(request, len(written)):
                 return self.complain(HTTP_REFUSED, why)
             if dropped := sum(name not in BETAS for name in self.betas()):
                 self.server.meter.note(kind="dropped", betas=dropped)
             beta = BETA_QUERY in query.split("&")
-            return self.forward(f"{MESSAGES}?{BETA_QUERY}" if beta else MESSAGES, written)
+            path = f"{MESSAGES}?{BETA_QUERY}" if beta else MESSAGES
+            return self.forward(path, written, login.encode())
 
     def body(self) -> bytes | None:
         lengths = self.headers.get_all("Content-Length", [])
@@ -309,7 +320,7 @@ class Handler(BaseHTTPRequestHandler):
             return None
         return body if len(body) == int(lengths[0]) else None
 
-    def forward(self, path: str, body: bytes) -> None:
+    def forward(self, path: str, body: bytes, login: bytes) -> None:
         """Send the request and pass the answer on as it arrives.
 
         A client that leaves changes nothing: the answer is still read to its end for its cost. The
@@ -322,7 +333,7 @@ class Handler(BaseHTTPRequestHandler):
             connection.request("POST", path, body, self.forwarded_headers())
             answer = connection.getresponse()
             status = answer.status
-            self.start(status, answer.getheader("Content-Type"), answer.getheader("Retry-After"))
+            self.start(status, answer.getheaders())
             for line in answer:
                 # After an error in an answer that has begun, so has counts, the command line asks
                 # again without a stream, which is refused here; after a cut one it streams again.
@@ -331,7 +342,7 @@ class Handler(BaseHTTPRequestHandler):
                 if complete := read_event(line, usage):
                     last = line + b"\n"
                     break
-                self.pass_on(line)
+                self.pass_on(line.replace(login, b"[login]"))
         except (OSError, http.client.HTTPException, ValueError):
             pass  # no full answer: `cost` charges the reserve
         finally:
@@ -342,6 +353,12 @@ class Handler(BaseHTTPRequestHandler):
         else:
             self.pass_on(last)
 
+    def login(self) -> str | None:
+        """What the command line is signed in with, if it sent that once and in its usual form."""
+        sent = self.headers.get_all("Authorization", [])
+        found = LOGIN.fullmatch(sent[0]) if len(sent) == 1 else None
+        return found[1] if found else None
+
     def betas(self) -> list[str]:
         sent = ",".join(self.headers.get_all("anthropic-beta", [])).split(",")
         return [name.strip() for name in sent if name.strip()]
@@ -349,18 +366,21 @@ class Handler(BaseHTTPRequestHandler):
     def forwarded_headers(self) -> dict[str, str]:
         betas = [name for name in self.betas() if name in BETAS]
         version = self.headers.get("anthropic-version", "")
-        headers = {"content-type": "application/json", "x-api-key": self.server.key}
+        headers = {
+            "content-type": "application/json",
+            "authorization": self.headers["Authorization"],
+        }
         if betas:
             headers["anthropic-beta"] = ",".join(betas)
         if VERSION.fullmatch(version):
             headers["anthropic-version"] = version
         return headers
 
-    def start(self, status: int, content_type: str | None, retry_after: str | None) -> None:
+    def start(self, status: int, headers: list[tuple[str, str]]) -> None:
         self.send_response(status)
-        self.send_header("Content-Type", content_type or "application/json")
-        if retry_after:
-            self.send_header("Retry-After", retry_after)
+        for name, value in headers:
+            if PASSED_ON.fullmatch(name):
+                self.send_header(name, value)
         try:
             self.end_headers()
         except OSError:
@@ -370,7 +390,7 @@ class Handler(BaseHTTPRequestHandler):
         if self.gone:
             return
         try:
-            self.wfile.write(line.replace(self.server.key.encode(), b"[key]"))
+            self.wfile.write(line)
         except OSError:
             self.gone = True
 
@@ -381,7 +401,7 @@ class Handler(BaseHTTPRequestHandler):
     def complain(self, status: int, why: str) -> None:
         """Answer in the service's own form for an error, so that the command line can read it."""
         error = {"type": "invalid_request_error", "message": why}
-        self.start(status, None, None)
+        self.start(status, [("Content-Type", "application/json")])
         self.pass_on(json.dumps({"type": "error", "error": error}).encode())
 
     def send_error(self, code: int, message: str | None = None, explain: str | None = None) -> None:
@@ -392,21 +412,13 @@ class Handler(BaseHTTPRequestHandler):
         """Log no call: its first line is the agent's own text. The meter tells what happened."""
 
 
-def read_key(path: Path) -> str:
-    key = path.read_text(encoding="utf-8", errors="replace").strip()
-    if not USABLE_KEY.fullmatch(key):
-        sys.exit("gateway: the key file does not hold one key")
-    return key
-
-
 def main(argv: list[str]) -> int:
     service = argv[2] if len(argv) > 2 else SERVICE  # noqa: PLR2004 -- the second argument
     if len(argv) not in (2, 3) or urlsplit(service).scheme not in CONNECTIONS:
         print("usage: gateway.py <meter> [<http or https address>]", file=sys.stderr)
         return 2
-    key = read_key(KEY)
     with Path(argv[1]).open("a", encoding="utf-8") as file:
-        Gateway(("", PORT), key, Meter(file), service).serve_forever()
+        Gateway(("", PORT), Meter(file), service).serve_forever()
     return 0
 
 

@@ -11,18 +11,18 @@ built and merged before stage 3 begins.
 | first | 1 | three small tasks whose checks are proven: pass on our solutions, fail on the starts | nothing |
 | second | 2 | a closed session with both limits, proven with a stand-in for the model | nothing |
 | third | 4 | the larger task, proven in the same way, and a runner that is told which tasks to pay for | nothing |
-| last | 3 | the rehearsals, the counted trials, the table | at most 30 USD; needs the owner's workspace, key file and word |
+| last | 3 | the rehearsals, the counted trials, the table | allowance of the owner's Claude plan, at most 30 USD by the price list; needs the owner's token file and word |
 
 Stages 1, 2 and 4 share one full check and one pull request (D-11, D-43).
 
 The riskiest task is 2.2 (it holds INV-1 to INV-3); in stage 4 it is 4.5, because only there text, check and
 solution meet. The owner allowed stages 1 and 2 on
-2027-01-02. Stage 3 waits for stage 4, for the workspace and the key file of Q-1 in `design.md`, and for the owner's word.
+2027-01-02. Stage 3 waits for stage 4, for the token file of Q-1 in `design.md`, and for the owner's word.
 
 **Guards for builders** (`AGENTS.md`, pasted into each brief word for word by the lead): never run by
 hand `make test-fast`, `make test`, `make test-changed`, `make check-all`, `make test-seed` or
 `pytest --testmon`; wait for a long command through its completion notice; stop a process by PID
-only. Added for this change: **never run `trial.py run`, and never look for, read or print a key.**
+only. Added for this change: **never run `trial.py run`, and never look for, read or print a login, a token or a key.**
 
 ## 1. Three tasks and their proven checks
 
@@ -73,18 +73,18 @@ only. Added for this change: **never run `trial.py run`, and never look for, rea
 
 ## 2. A closed session that cannot pass its limits
 
-- [x] 2.1 Write the gateway · D-5 · INV-1 · INV-5 · error rows 5, 9, 12, 16
+- [x] 2.1 Write the gateway · D-5 · INV-1 · INV-5 · error rows 5, 9, 12
   Files: `T/gateway.py`; test: `U/test_developer_trial_gateway.py`
   Steps: two pure functions, `refusal(request, size, spent)` and `cost(usage, complete, status,
-  reserve)`, and a handler of `http.server` around them. The key comes from `/run/key`. The address
+  reserve)`, and a handler of `http.server` around them. The login comes with each request (D-45). The address
   of the real service is an argument with `api.anthropic.com` as default.
   Done when: the tests show: a request with the fields of `inputs/recheck.md` passes; each refusal of
   D-5 has its own case, an image inside a `tool_result`, a document and an unknown field
   included, answers 400 and leaves a `refused` line with its reason; only
-  the headers of D-5 are passed on, with the key in place of the made-up one; a property test: for any
+  the headers of D-5 are passed on, the login among them, and a request without a login or with it in the body is refused; a property test: for any
   order of requests and answers within the reserve, the sum never passes 3; an answer that broke
-  off costs its reserve; an HTTP error costs 0; with a made-up key that holds a line break, neither
-  the log nor an answer contains the key.
+  off costs its reserve; an HTTP error costs 0; the headers of a used-up allowance come back; neither
+  the log, the meter nor an answer contains the login.
 - [x] 2.2 Write the rules of the ledger · D-6 · D-8 · INV-1 · INV-2 · INV-3 · INV-5 · error rows 3, 7, 8, 15, 17
   Files: `T/ledger.py`; test: `U/test_developer_trial_ledger.py`
   Steps: pure functions over the lines read: charged sum; may this trial start, and why not; charge
@@ -107,18 +107,19 @@ only. Added for this change: **never run `trial.py run`, and never look for, rea
   as the real service (step 2 of "Algorithm").
   Done when: the test, marked with the scenario "The session is closed", shows that the agent's
   container joins the isolated network only and mounts only the work volume, and that `prove` fails
-  when one of the four is reached; `make check-trials` also prints that `pypi.org`, a listener on this machine, the hidden
-  check and the key file were out of reach, and that the gateway refused and dropped nothing. Without the
+  when one of the ways out is open or the record shows the login; `make check-trials` also prints that another address for
+  the model, `pypi.org`, a listener on this machine, the hidden
+  check and the login were out of reach, and that the gateway refused and dropped nothing. Without the
   `isolated` option the step fails.
-- [x] 2.5 Put the limits around a session · D-6 · D-7 · error rows 1, 2, 3, 4, 7, 8, 13, 15
+- [x] 2.5 Put the limits around a session · D-6 · D-7 · error rows 1, 2, 3, 4, 7, 8, 13, 15, 16, 23
   Files: `T/trial.py` (`run`); test: `U/test_developer_trial_run.py`
   Steps: `run` as in "Algorithm", and steps 3 and 4 of `prove`, which use a ledger in a temporary
   folder. In the tests the Docker calls go through one function that is replaced, and `P/` is a
   temporary folder.
-  Done when: the tests show that without an approval record, with another figure in it, without a key
-  file, with a key file inside the repository, without an image of the approved release, with 27.10 charged, or with a copy that disagrees, no
+  Done when: the tests show that without an approval record, with another figure in it, without a token
+  file, with one inside a repository or open to others, without an image of the approved release, with 27.10 charged, or with a copy that disagrees, no
   trial starts and nothing is charged; that `started` is on disk before the first container; that a
-  round stops after a broken trial. `make check-trials` shows steps 3 and 4.
+  round stops after a broken trial, after a file without a token, and after a session that left a login, of which nothing is kept. `make check-trials` shows steps 3 and 4.
 
 ## 4. The larger task (free; built and merged before stage 3)
 
@@ -176,16 +177,20 @@ Names of people are looked for by reading.
 
 - [ ] 3.1 Record the approval and prepare the release of the day · DEC-1 · DEC-5 · D-7 · D-10
   Files: `evidence/approval.json`
-  Steps: after the owner has answered Q-1 and made the key file, read the price list again (RISK-10) and check the workspace's defaults (D-19),
-  write the record (`{"date": "<text>", "account": "<text>", "release": "<x.y.z>", "model": "claude-sonnet-5-6", "trial_usd": 3, "pilot_usd": 30}`),
+  Steps: the owner has made the token with `claude setup-token`, put it in a file outside every repository that only the owner can
+  read (mode 600), and switched extra usage ("usage credits") off or capped it, because work beyond the allowance is
+  otherwise billed. The lead asks for the owner's word on each of the three and opens nothing; this takes the place of the workspace check of D-19.
+  Read the price list again (RISK-10),
+  write the record (`{"date": "<text>", "account": "subscription login", "release": "<x.y.z>", "model": "claude-sonnet-5-6", "trial_usd": 3, "pilot_usd": 30}`),
   run `prepare` with the latest release, then `make check-trials RELEASE=<that release>`. Leak search.
   Done when: the record is committed with the owner's words in `inputs/qa.md`, and `make check-trials`
   passes on that release. If the documented way no longer solves a task, stop.
-- [ ] 3.2 Rehearse and decide what is repeated · DEC-1 · DEC-11 · D-31 · D-35 · RISK-1 · RISK-2 · RISK-9 · RISK-13 · RISK-15 · error rows 6, 12, 19, 20, 21, 22
+- [ ] 3.2 Rehearse and decide what is repeated · DEC-1 · DEC-11 · D-31 · D-35 · RISK-1 · RISK-2 · RISK-9 · RISK-13 · RISK-15 · RISK-16 · error rows 4, 6, 12, 19, 20, 21, 22, 23
   Files: `evidence/runs.jsonl`, `evidence/decisions-log.md`
   Steps:
-  1. `run --tasks 1,2,3 --rehearsal`, within the 9 USD of D-29. The first trial is also the first real answer through the gateway; if
-     it breaks, stop (error row 6). Read the three records and meters for faults of ours. A repair is
+  1. `run --token-file <path> --tasks 1 --rehearsal`, alone (D-50): it is also the first real answer through the gateway; if
+     it breaks, stop (error row 6). Read in its record and meter that nothing was refused or dropped, and ask the owner how much of the
+     allowance it used (RISK-16). Then the same with `--tasks 2,3`, all within the 9 USD of D-29. Read the three records and meters for faults of ours. A repair is
      committed, proven with `make check-trials RELEASE=<the approved release>`, and rehearsed again.
   2. Apply D-35, write its one line in the decisions log, and show the owner the cost, the decision, each marked command,
      each reading of the source without a mark, and each rehearsal set aside by name with its reason. Go on without
@@ -210,7 +215,8 @@ Names of people are looked for by reading.
   trials with its page, message or default; for the misspelt name, name issue 1407 only. Leak search.
   Done when: the table of the Demo is filled for four tasks, with the number of broken and set-aside
   trials; a small task that was not repeated reads "1 rehearsal, done", with "source opened" added where a person found
-  it, and is never written as "1 of 1". The owner reads the table (`@manual`); then `P/`, the images and the key are removed.
+  it, and is never written as "1 of 1". The owner reads the table (`@manual`); then `P/` and the images are removed, and the owner
+  revokes the token and deletes its file.
 
 ## Verification
 

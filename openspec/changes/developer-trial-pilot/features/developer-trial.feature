@@ -36,7 +36,7 @@ Feature: Find where a fresh developer fails with the documentation alone
   # spec: rp-developer-trial / A trial gives the developer the task, the pages and the toolkit only / The session is closed
   Scenario: The session is closed
     Given a session whose model is a stand-in
-    When it tries the internet, a program on the maintainer's machine, the hidden check and the key
+    When it tries the internet, a program on the maintainer's machine, the hidden check and the login
     Then none of them can be reached
     And the stand-in still answers through the gateway
 

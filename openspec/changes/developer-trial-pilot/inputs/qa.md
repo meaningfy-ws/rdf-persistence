@@ -81,7 +81,7 @@ The answers stand in the owner's words. A line "Our reading" is ours, not the ow
 - Options: the four of `design.md`, Q-1 (recommended: a new Console workspace with a monthly limit)
 - Asked because: only the owner can choose who pays
 - Answer, 2027-01-02: "A new Console workspace, limited to 30 USD a month"
-- → Q-1 of `design.md`, option A. The owner creates it
+- → Q-1 of `design.md`, option A. The owner creates it. Replaced in round 4
 
 ## Round 3, for the owner (answered 2027-01-02)
 
@@ -98,13 +98,20 @@ The owner found the three tasks too simple.
   things. The limits of round 1 stand. Stages 1 and 2 do not wait for it
 - → DEC-11, DEC-12; what "struggles" means: `design.md`, D-35
 
+## Round 4, from the owner (2027-01-02)
+
+- The owner's words, 2027-01-02: "Use Claude cli, no need for API"
+- Our reading: the trials run on the owner's own Claude login and not on an API key. This replaces the answer of
+  round 2 on the account. 3 and 30 USD stay as a calculated measure
+- → Q-1 of `design.md`, option C; D-44 to D-50
+
 ## Assumed, for the owner to correct
 
 - Tasks 2 and 3 cost about three times a tutorial run, task 1 twice.
 - The larger task costs about four times a tutorial run. Its subject is beekeeping associations, with the
   classes apiary, hive and treatment.
 - The subject of the small tasks is hiring out tools, with the classes tool and depot.
-- The runs are charged at list prices. Which account or subscription pays is not known.
+- The runs are measured at list prices. They use the allowance of the owner's Claude plan; how much of it is not known.
 - A maintainer reads each counted record once (5, or 20 if the agent struggled); no second person checks that reading.
 
 ## What the EPIC must prove (proposed, not confirmed by the owner)

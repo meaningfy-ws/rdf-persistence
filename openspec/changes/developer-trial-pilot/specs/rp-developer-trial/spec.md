@@ -8,7 +8,7 @@ from an application SHALL find it there; the larger task SHALL start from an emp
 
 #### Scenario: The session is closed
 
-- **WHEN** a session tries to reach the internet, a program on the maintainer's machine, the hidden check and the key
+- **WHEN** a session tries to reach the internet, a program on the maintainer's machine, the hidden check and the login
 - **THEN** none of them can be reached
 - **AND** the model still answers through the gateway
 

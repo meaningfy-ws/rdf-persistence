@@ -5,6 +5,7 @@ Usage: python3 stub_model.py <output tokens of each answer> <command>...
 Listens on port 8080, behind the gateway. It asks the command line to run the commands, one in each
 answer, and then says that it is done. Which one is next follows from the results in the request, so
 a request that is sent again gets the same answer. At an empty command the answer stops in the middle.
+A command `Read <path>` asks for the tool of this name, and any other for the shell.
 """
 
 import json
@@ -17,6 +18,7 @@ from typing import Any
 PORT = 8080
 TOOL_RESULT = "tool_result"
 INPUT_TOKENS = 1_000
+READ = "Read "
 
 
 def results(request: dict[str, Any]) -> int:
@@ -36,9 +38,11 @@ def answer(
     usage = {"input_tokens": INPUT_TOKENS, "output_tokens": output_tokens}
     done = results(request)
     if done < len(commands):
-        block = {"type": "tool_use", "id": f"toolu_{done}", "name": "Bash", "input": {}}
-        asked = json.dumps({"command": commands[done], "description": "Try it"})
-        delta = {"type": "input_json_delta", "partial_json": asked}
+        tool, asked = "Bash", {"command": commands[done], "description": "Try it"}
+        if commands[done].startswith(READ):
+            tool, asked = "Read", {"file_path": commands[done].removeprefix(READ)}
+        block = {"type": "tool_use", "id": f"toolu_{done}", "name": tool, "input": {}}
+        delta = {"type": "input_json_delta", "partial_json": json.dumps(asked)}
         reason = "tool_use"
     else:
         block = {"type": "text", "text": ""}

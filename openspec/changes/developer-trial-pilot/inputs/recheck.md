@@ -251,3 +251,50 @@ So the middle case fits with room, and the large one is stopped at about 2 USD a
 
 *Reading.* The nine pages that the documented way touches hold about 630,000 bytes of HTML. An agent
 that reads them all unfiltered is in the large case before it writes a line.
+
+# The login in place of the key, 2027-01-02
+
+Free checks: Claude Code 2.1.358 with a made-up token in `CLAUDE_CODE_OAUTH_TOKEN`, the stub as the model's service,
+the image of release 0.44.0. No real login was looked for, read or used.
+
+## How the command line behaves
+
+| Tried | Result |
+|---|---|
+| With `--bare` | exit 1, "Not logged in", no request |
+| Without it | works; only `POST /v1/messages?beta=true`, and only the gateway is contacted |
+| The same without `CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC=1` | also looks for `api.anthropic.com` and sends `HEAD /api/hello` |
+| Names in `anthropic-beta`, beside those above | `oauth-2025-04-20`, `mid-conversation-tool-changes-2026-07-01` |
+| Without `ENABLE_TOOL_SEARCH=false` | a tool carries `defer_loading`, which the gateway refuses |
+
+Settings, instructions, hooks and a tool server were planted where the command line looks for them:
+
+| Form | First request, bytes | Planted files | A settings file written during the session |
+|---|---|---|---|
+| `--bare` (with a key) | 4,292 | stay out | not tried |
+| no option | 19,557 | get in | not tried |
+| `--safe-mode` | 16,450 | stay out | **followed**: the login goes to the address in it |
+| the options of D-4 | 15,449 | stay out | not followed |
+
+## Can the agent reach the login
+
+| Tried | Result |
+|---|---|
+| `/proc/*/environ` from Bash, `claude` readable (mode 755) | **reached** |
+| The same, `claude` execute-only (mode 711) | not reached |
+| Memory of the process, `ps`, files, the Read tool also by links, a loop of 14 seconds | not reached |
+| The documented scrub of the environment | needs bubblewrap and socat, and seccomp, AppArmor and the protected system paths of Docker off; it also switches `bypassPermissions` off |
+
+## Limits and errors
+
+| Tried | Result |
+|---|---|
+| Dear answers | the gateway refused after 2.916 USD; the command line's own sum is equal to the meter's |
+| 429 with the headers of a used-up allowance (their values assumed) | ends in 0.4 seconds, exit 1 |
+| The same with those headers dropped | 11 tries in 178 seconds |
+| A short 429 with `Retry-After: 1`, twice | recovers |
+| 401 | one repeat, exit 1 after 2.3 seconds |
+| A request with the token in its body | refused, four tries, exit 1, nothing forwarded; the record and `/work` still held it, so they are searched too. An encoded token is not found |
+
+Only a real login can show whether the service accepts this way, its real headers, how much of the allowance a trial
+uses, and whether the account changes the prompt or the tools.

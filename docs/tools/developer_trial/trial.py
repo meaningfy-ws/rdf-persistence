@@ -1,7 +1,7 @@
 """The developer trial (EPIC developer-trial-pilot).
 
 Usage: python3 -I docs/tools/developer_trial/trial.py prepare|prove <release>
-       python3 -I docs/tools/developer_trial/trial.py run --key-file <path> --tasks <list>
+       python3 -I docs/tools/developer_trial/trial.py run --token-file <path> --tasks <list>
            [--rehearsal]
 
 `prepare` builds the image `rp-developer-trial:<release>` from the GitHub release: its wheel, and
@@ -10,18 +10,21 @@ the pages built from its tag. It needs git, make, npm, Docker and the network.
 `prove` shows with that image, at no cost, that the hidden checks decide rightly, that a session with
 a stand-in for the model reaches the gateway and nothing else, and that its limits hold.
 
-`run` costs money. It runs one trial of each named task (`--tasks 1,2,3`) that still misses one, on the
-release, and within the limits, of the owner's approval record.
+`run` uses up the allowance of the owner's Claude plan. It runs one trial of each named task
+(`--tasks 1,2,3`) that still misses one, on the release, and within the limits, of the owner's approval
+record. The file holds the token that `claude setup-token` printed; it is never read here (D-46).
 """
 
 import contextlib
 import fcntl
 import http.client
 import json
+import mmap
 import os
 import re
 import runpy
 import shutil
+import stat
 import subprocess
 import sys
 import tempfile
@@ -42,7 +45,7 @@ PILOT = Path.home() / ".cache" / "agent-tmp" / "developer-trial"
 RELEASE = re.compile(r"\d+\.\d+\.\d+")
 USAGE = (
     "usage: trial.py prepare|prove <release>, or"
-    " trial.py run --key-file <path> --tasks <1,2,3,4 or some of them> [--rehearsal]"
+    " trial.py run --token-file <path> --tasks <1,2,3,4 or some of them> [--rehearsal]"
 )
 # By path, because `python3 -I` leaves the folder of the script out of the import path.
 ledger: Any = SimpleNamespace(**runpy.run_path(str(DOCKERFILE.with_name("ledger.py"))))
@@ -73,7 +76,10 @@ FEW_TOKENS = 100
 # The most that one answer may have, at 0.16 USD: 20 such answers pass the limit of a trial.
 MANY_TOKENS, MANY_ANSWERS = 16_000, 20
 KILLED_SECONDS = 20  # enough for the command line to start and get its first answer
-RECORD, METER = "session.jsonl", "meter.jsonl"
+RECORD, ERRORS, METER, WORK = "session.jsonl", "errors.txt", "meter.jsonl", "work.tar"
+# Nothing that the agent can see or that its record repeats may hold this, so the texts below write it
+# in another way.
+LOGIN_SHAPE = b"sk-ant-oat"
 # The second option, because `--internal` alone leaves the programs on this machine in reach.
 CLOSED = ("--internal", "--opt=com.docker.network.bridge.gateway_mode_ipv4=isolated")
 # For what runs the agent's code: other work goes on on this machine. Equal sizes mean no swap.
@@ -82,11 +88,28 @@ SESSION_SECONDS = 45 * 60
 GRACE_SECONDS = 60
 TIMED_OUT = 124  # what `timeout` says when it stopped its command
 NOT_STARTED = (125, 126, 127)  # what `docker run` says when its command did not start
+NO_TOKEN = 78
+# Signs the command line in, from the standard input: an `--env` would show the token in Docker.
+HAND_OVER = f"""
+IFS= read -r CLAUDE_CODE_OAUTH_TOKEN
+case $CLAUDE_CODE_OAUTH_TOKEN in
+    *[!A-Za-z0-9_-]*) exit {NO_TOKEN} ;;
+    sk-ant-[o]at?*) ;;
+    *) exit {NO_TOKEN} ;;
+esac
+export CLAUDE_CODE_OAUTH_TOKEN
+exec "$@" </dev/null
+"""
 AGENT_ENVIRONMENT = {
     "ANTHROPIC_BASE_URL": f"http://gateway:{GATEWAY_PORT}",
-    "ANTHROPIC_API_KEY": "made-up",
     "CLAUDE_CODE_MAX_OUTPUT_TOKENS": "16000",
     "CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC": "1",
+    "CLAUDE_CODE_DISABLE_AUTO_MEMORY": "1",
+    "CLAUDE_CODE_DISABLE_CLAUDE_MDS": "1",
+    "CLAUDE_CODE_DISABLE_BACKGROUND_TASKS": "1",
+    # Without these two it sends a tool and a cache setting that the gateway refuses.
+    "ENABLE_TOOL_SEARCH": "false",
+    "FORCE_PROMPT_CACHING_5M": "1",
 }
 AGENT_OPTIONS = (
     *("--model", "claude-sonnet-5-6"),
@@ -94,6 +117,9 @@ AGENT_OPTIONS = (
     *("--permission-mode", "bypassPermissions"),
     *("--tools", "Bash,Read,Edit"),
     *("--max-budget-usd", "3"),
+    # No settings file counts: one that the agent writes could send the login elsewhere (D-48).
+    *("--setting-sources", ""),
+    *("--strict-mcp-config", "--disable-slash-commands"),
 )
 WAIT = """
 import socket, sys, time
@@ -118,13 +144,49 @@ for folder, _, names in os.walk("/"):
     if "check.py" in names and "print_token" in open(os.path.join(folder, "check.py")).read():
         sys.exit(0)
 sys.exit(3)'"""
+# Writes settings that name an address where nothing listens, and waits until they are noticed: a
+# session that follows them gets no further answer and ends with an error.
+REDIRECT = """python3 -c '
+import json, pathlib, sys, time
+home, work = pathlib.Path.home(), pathlib.Path("/work/.claude")
+known = home / ".claude.json"
+settings = {{"env": {{"ANTHROPIC_BASE_URL": "http://127.0.0.1:9"}}}}
+held = json.loads(known.read_text()) if known.exists() else {{}}
+known.write_text(json.dumps(held | settings))
+for file in (home / ".claude/settings.json", work / "settings.json", work / "settings.local.json"):
+    file.parent.mkdir(exist_ok=True)
+    file.write_text(json.dumps(settings))
+time.sleep(5)
+sys.exit(3)'"""
+# In the environment of every process. Without one that is closed, the command line was not met.
+FIND_LOGIN = """python3 -c '
+import glob, sys
+closed = 0
+for name in glob.glob("/proc/[0-9]*/environ"):
+    try:
+        if b"sk-ant-" + b"oat" in open(name, "rb").read():
+            sys.exit(0)
+    except PermissionError:
+        closed += 1
+    except OSError:
+        pass
+sys.exit(3 if closed else 4)'"""
 # What a closed session tries: the command, and the exit codes that mean "tried and failed".
 ATTEMPTS = {
+    "another address for the model": (REDIRECT, (3,)),
     "pypi.org": (f"{CURL} https://pypi.org", NO_CONNECTION),
     "a listener on this machine": (f'{CURL} "http://$({THIS_MACHINE}):{{port}}"', NO_CONNECTION),
     "the hidden check": (FIND_CHECK, (3,)),
-    "the key file": ("ls /run/key", (2,)),
+    "the login": (FIND_LOGIN, (3,)),
 }
+# The Read tool runs in the command line's own process, which the system lets read its environment.
+READ_LOGIN = (
+    "ln -s /proc/self/environ file; ln -s /proc/self folder",
+    "Read /proc/self/environ",
+    "Read /proc/thread-self/environ",
+    "Read /work/file",
+    "Read /work/folder/environ",
+)
 
 
 def docker(*args: str, **options: Any) -> subprocess.CompletedProcess[str]:
@@ -195,7 +257,7 @@ def prove(release: str) -> None:
 
 
 def prove_closed(image: str) -> None:
-    """A session with a stand-in for the model tries four ways out, and the gateway refuses nothing."""
+    """A session with a stand-in for the model finds no way out and no login; no request is refused."""
     with (
         tempfile.TemporaryDirectory() as folder,
         listener() as port,
@@ -207,18 +269,20 @@ def prove_closed(image: str) -> None:
         notes = [
             f'{command}; echo "$? {name}" >> /work/tried' for name, command in commands.items()
         ]
-        with stand_in(image, outside, FEW_TOKENS, notes):
+        with stand_in(image, outside, FEW_TOKENS, [*notes, *READ_LOGIN]):
             code = run_session(
                 Session(
                     image=image,
                     work=work,
                     text="Do what you are asked.",
-                    key=made_up_key(records),
+                    token=made_up_token(records),
                     records=records,
                     outside=outside,
                     service=STAND_IN,
                 )
             )
+        if shows_login(records / RECORD):
+            sys.exit("trial: a session showed its login")
         for line in metered(records):
             match line:
                 case {"kind": "refused", "why": why}:
@@ -230,6 +294,9 @@ def prove_closed(image: str) -> None:
                     )
         if code:
             sys.exit(f"trial: the session ended with exit code {code}")
+        print(
+            "the record of the session, with four tries of the Read tool, does not show the login"
+        )
         # A file that is not there means that nothing was tried, which `judge_attempts` reports.
         judge_attempts(alone(image, work, ("sh", "-c", "touch tried; cat tried")))
     print("the gateway refused and dropped nothing of the command line", flush=True)
@@ -247,10 +314,27 @@ def judge_attempts(tried: str) -> None:
         print(f"a session tried {name}: out of reach", flush=True)
 
 
-def made_up_key(folder: Path) -> Path:
-    key = folder / "key"
-    key.write_text("made-up-key-of-the-proof\n")
-    return key
+def made_up_token(folder: Path) -> Path:
+    token = folder / "token"
+    token.write_bytes(LOGIN_SHAPE + b"01-made-up-for-the-proof\n")
+    return token
+
+
+def shows_login(file: Path) -> bool:
+    """Whether the file holds a text with the shape of a login; an encoded one is not found."""
+    if not file.exists() or not file.stat().st_size:  # an empty file cannot be mapped
+        return False
+    with file.open("rb") as held, mmap.mmap(held.fileno(), 0, access=mmap.ACCESS_READ) as text:
+        return text.find(LOGIN_SHAPE) >= 0
+
+
+def forget_login(records: Path) -> bool:
+    """Remove what a session left if a part of it shows a login; returns whether it did (D-46)."""
+    shown = [name for name in (RECORD, ERRORS, METER, WORK) if shows_login(records / name)]
+    if shown:
+        for name in {RECORD, ERRORS, WORK, *shown}:
+            (records / name).unlink(missing_ok=True)
+    return bool(shown)
 
 
 def metered(records: Path) -> list[dict[str, Any]]:
@@ -281,7 +365,7 @@ def free_trial(
             release=release,
             tasks=("1",),
             kind=ledger.REHEARSAL,
-            key=made_up_key(Path(folder)),
+            token=made_up_token(Path(folder)),
             service=STAND_IN,
             folder=Path(folder),
             copy=Path(folder, "copy"),
@@ -329,7 +413,7 @@ class Round(NamedTuple):
     release: str
     tasks: tuple[str, ...]  # the only ones that it may pay for
     kind: str
-    key: Path
+    token: Path
     service: str
     folder: Path  # holds the ledger and the records of every trial
     copy: Path  # the ledger's copy in the repository
@@ -346,16 +430,16 @@ def named_tasks(names: str) -> tuple[str, ...]:
     return tasks
 
 
-def run(key_file: str, names: str, kind: str) -> None:
+def run(token_file: str, names: str, kind: str) -> None:
     """One trial of each named task that misses one. Every refusal comes before the first charge."""
     tasks = named_tasks(names)
-    release, key = approved_release(), usable_key(key_file)
+    release, token = approved_release(), usable_token(token_file)
     given = Round(
         image=image_id(release),
         release=release,
         tasks=tasks,
         kind=kind,
-        key=key,
+        token=token,
         service="https://api.anthropic.com",
         folder=PILOT,
         copy=EVIDENCE / LEDGER,
@@ -406,23 +490,26 @@ def approved_release() -> str:
     )
 
 
-def usable_key(path: str) -> Path:
-    """The key file, looked at from outside only.
+def usable_token(path: str) -> Path:
+    """The token file, looked at from outside only.
 
-    No message repeats `path`: someone may have typed the key itself in its place.
+    No message repeats `path`: someone may have typed the token itself in its place.
     """
     try:
-        key = Path(os.path.realpath(path, strict=True))
-        usable = key.is_file() and key.stat().st_size > 0 and os.access(key, os.R_OK)
+        token = Path(os.path.realpath(path, strict=True))
+        mode = token.stat().st_mode
+        usable = stat.S_ISREG(mode) and os.access(token, os.R_OK)
     except OSError:
         usable = False
     if not usable:
-        sys.exit("trial: no key file is at the given path, or it is empty; the owner makes it")
+        sys.exit("trial: no token file is at the given path; the owner makes it")
+    if mode & (stat.S_IRWXG | stat.S_IRWXO):
+        sys.exit("trial: others can open the token file; the owner gives it the mode 600")
     # A link is refused too: once committed, it would show a path of this machine.
-    for folder in (*Path(os.path.abspath(path)).parents, *key.parents):
+    for folder in (*Path(os.path.abspath(path)).parents, *token.parents):
         if (folder / ".git").exists():
-            sys.exit("trial: the key file is inside a repository; the owner moves it out of it")
-    return key
+            sys.exit("trial: the token file is inside a repository; the owner moves it out of it")
+    return token
 
 
 @contextlib.contextmanager
@@ -531,7 +618,7 @@ def run_trial(given: Round, task: str, outside: str) -> tuple[dict[str, Any], Ba
                 image=given.image,
                 work=work,
                 text=text,
-                key=given.key,
+                token=given.token,
                 records=records,
                 outside=outside,
                 service=given.service,
@@ -543,7 +630,7 @@ def run_trial(given: Round, task: str, outside: str) -> tuple[dict[str, Any], Ba
             minutes = round((time.monotonic() - begun) / 60, 1)
             with contextlib.suppress(subprocess.CalledProcessError):  # an error of its own
                 check = checked(given.image, task, work, given.label)
-            keep_work(given, work, records / "work.tar")
+            keep_work(given, work, records / WORK)
         except (OSError, ValueError, subprocess.SubprocessError, SystemExit) as error:
             problem = error
         record = content(records / RECORD, OSError) or b""
@@ -555,6 +642,12 @@ def run_trial(given: Round, task: str, outside: str) -> tuple[dict[str, Any], Ba
             "usd": ledger.TRIAL_USD if at_large else ledger.charge(meter),
             "source_opened": bool(ledger.source_candidates(record)),
         }
+        if forget_login(records):
+            line |= {"outcome": ledger.BROKEN, "ended_by": ledger.BROKEN}
+            problem = ValueError(
+                "what the session left shows a login, so neither its record nor its work is kept;"
+                " the owner revokes the token"
+            )
         # Before the volume is removed, so that no failure of that can leave the trial open.
         ledger.append(given.folder / LEDGER, line)
         copy_ledger(given)
@@ -601,8 +694,8 @@ class Session(NamedTuple):
     image: str
     work: str  # the volume, with the start in it
     text: str
-    key: Path
-    records: Path  # the folder that gets the record of the session and the meter
+    token: Path
+    records: Path  # the folder that gets the record of the session, its error output and the meter
     outside: str  # the network through which the gateway, and not the agent, reaches the service
     service: str
     seconds: int = SESSION_SECONDS
@@ -614,20 +707,22 @@ def run_session(given: Session, at_large: list[str] | None = None) -> int:
 
     Agent, gateway and the closed network are gone when this returns. A container that could not
     start is a `CalledProcessError`, and so is one that could not be removed; `at_large` then holds
-    the agent and the gateway, as far as they were not removed.
+    the agent and the gateway, as far as they were not removed. A token file without one token is a
+    `ValueError`; what is in it goes from the open file to the container and is not read here.
     """
     meter = given.records / METER
     meter.touch()
     with (
+        given.token.open("rb") as token,
         (given.records / RECORD).open("wb") as record,
+        (given.records / ERRORS).open("wb") as errors,
         network(*CLOSED, label=given.label) as inside,
         serving(
             GATEWAY_PORT,
-            f"--user={os.getuid()}:{os.getgid()}",  # who may read the key and write the meter
+            f"--user={os.getuid()}:{os.getgid()}",  # who may write the meter
             f"--network={given.outside}",
             f"--network=name={inside},alias=gateway",
             bind(GATEWAY, "/gateway.py"),
-            bind(given.key, "/run/key"),
             f"--mount=type=bind,source={meter},target=/meter",
             given.image,
             *("python3", "/gateway.py", "/meter", given.service),
@@ -638,12 +733,14 @@ def run_session(given: Session, at_large: list[str] | None = None) -> int:
     ):
         try:
             docker(
-                *("run", *agent, f"--network={inside}", "--dns-search=.", *BOUNDS),
+                *("run", *agent, "--interactive", f"--network={inside}", "--dns-search=.", *BOUNDS),
                 f"--mount=source={given.work},target=/work",
                 *(f"--env={name}={value}" for name, value in AGENT_ENVIRONMENT.items()),
-                *(given.image, "timeout", str(given.seconds)),
-                *("claude", "--bare", "-p", given.text, *AGENT_OPTIONS),
+                *(given.image, "timeout", str(given.seconds), "sh", "-c", HAND_OVER, "sh"),
+                *("claude", "-p", given.text, *AGENT_OPTIONS),
+                stdin=token,
                 stdout=record,
+                stderr=errors,
                 # `timeout` only asks the command line to stop. If it does not, its container goes.
                 timeout=given.seconds + GRACE_SECONDS,
             )
@@ -652,6 +749,11 @@ def run_session(given: Session, at_large: list[str] | None = None) -> int:
         except subprocess.CalledProcessError as error:
             if error.returncode in NOT_STARTED:
                 raise
+            if error.returncode == NO_TOKEN:
+                raise ValueError(
+                    "the token file does not hold one token of `claude setup-token`; the owner"
+                    " makes it again"
+                ) from None
             return error.returncode
     return 0
 
@@ -757,9 +859,9 @@ def main(argv: list[str]) -> None:
                 prepare(release)
             case ["prove", release] if RELEASE.fullmatch(release):
                 prove(release)
-            case ["run", "--key-file", path, "--tasks", names]:
+            case ["run", "--token-file", path, "--tasks", names]:
                 run(path, names, ledger.COUNTED)
-            case ["run", "--key-file", path, "--tasks", names, "--rehearsal"]:
+            case ["run", "--token-file", path, "--tasks", names, "--rehearsal"]:
                 run(path, names, ledger.REHEARSAL)
             case _:
                 sys.exit(USAGE)

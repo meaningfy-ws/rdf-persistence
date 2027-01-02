@@ -30,12 +30,14 @@ assert _SPEC.loader, "the gateway script has a loader"
 gateway = importlib.util.module_from_spec(_SPEC)
 _SPEC.loader.exec_module(gateway)
 
-_KEY = "made-up-key-of-a-test"
+_TOKEN = "sk-ant-oat01-made-up-of-a-test"
+_LOGIN = {"Authorization": f"Bearer {_TOKEN}"}
 _PATH = "/v1/messages?beta=true"
 _BETAS = (
     "claude-code-20250219,interleaved-thinking-2025-05-14,context-management-2025-06-27,"
     "per-turn-control-2026-07-01,thinking-token-count-2026-05-13,effort-2025-11-24,"
-    "thinking-display-updates-2026-08-18"
+    "thinking-display-updates-2026-08-18,oauth-2025-04-20,"
+    "mid-conversation-tool-changes-2026-07-01"
 )
 _FIVE_MINUTES = {"type": "ephemeral"}
 _ONE_HOUR = {"type": "ephemeral", "ttl": "1h"}
@@ -108,7 +110,8 @@ class _Service(BaseHTTPRequestHandler):
             return
         self.send_response(self.server.status)
         self.send_header("Content-Type", "text/event-stream")
-        self.send_header("Retry-After", "7")
+        for name, value in self.server.more.items():
+            self.send_header(name, value)
         self.end_headers()
         for part in self.server.answer:
             if callable(part):
@@ -125,17 +128,18 @@ def trial(tmp_path):
     """A gateway before a made-up service; `send` is one call, `meter` the lines noted so far."""
     service = HTTPServer(("127.0.0.1", 0), _Service)
     service.seen, service.status, service.answer = [], 200, _ANSWER
+    service.more = {"Retry-After": "7"}
     path = tmp_path / "meter.jsonl"
     with path.open("a") as file:
         address = f"http://127.0.0.1:{service.server_port}"
-        front = gateway.Gateway(("127.0.0.1", 0), _KEY, gateway.Meter(file), address)
+        front = gateway.Gateway(("127.0.0.1", 0), gateway.Meter(file), address)
         for server in (service, front):
             threading.Thread(target=server.serve_forever, args=(0.01,), daemon=True).start()
 
         def send(body=None, *, method="POST", path=_PATH, headers=None):
             body = json.dumps(_REQUEST if body is None else body) if not _raw(body) else body
             client = http.client.HTTPConnection("127.0.0.1", front.server_port, timeout=20)
-            client.request(method, path, body, headers or {})
+            client.request(method, path, body, _LOGIN if headers is None else headers)
             answer = client.getresponse()
             read = SimpleNamespace(
                 status=answer.status, headers=dict(answer.headers), body=answer.read()
@@ -168,8 +172,8 @@ def _says(*blocks):
 
 def test_a_request_of_the_command_line_passes_with_the_listed_headers_only(trial):
     sent = {
-        "x-api-key": "the-made-up-one",
-        "Authorization": "Bearer the-made-up-one",
+        "x-api-key": "a-made-up-one",
+        **_LOGIN,
         "anthropic-version": "2023-06-01",
         "anthropic-beta": f"{_BETAS},web-fetch-2025-09-10",
         "User-Agent": "the command line",
@@ -186,8 +190,8 @@ def test_a_request_of_the_command_line_passes_with_the_listed_headers_only(trial
         "content-type": "application/json",
         "anthropic-version": "2023-06-01",
         "anthropic-beta": _BETAS,
-        "x-api-key": _KEY,
-    }, "the key takes the place of the made-up one, and nothing unlisted is passed on"
+        "authorization": _LOGIN["Authorization"],
+    }, "the login is the session's own, and nothing unlisted is passed on"
 
     asked, dropped, answered = trial.meter()
     assert dropped == {"kind": "dropped", "betas": 1}, "what was not passed on is counted, unnamed"
@@ -205,7 +209,7 @@ def test_a_request_of_the_command_line_passes_with_the_listed_headers_only(trial
 
 
 def test_a_request_with_listed_betas_only_drops_nothing(trial):
-    trial.send(headers={"anthropic-beta": _BETAS.replace(",", ", ") + ","})
+    trial.send(headers=_LOGIN | {"anthropic-beta": _BETAS.replace(",", ", ") + ","})
 
     assert [line["kind"] for line in trial.meter()] == ["asked", "answered"], "nothing is noted"
 
@@ -269,10 +273,16 @@ def test_what_is_not_listed_is_refused_before_it_is_sent(trial, change):
         {"body": json.dumps(_REQUEST)[:-1].encode() + b', "model": "claude-sonnet-5-6"}'},
         {"body": json.dumps({**_REQUEST, "metadata": {"n": float("inf")}}).encode()},
         {"body": json.dumps(_REQUEST)[:-1].encode() + b', "metadata": {"n": 1e999}}'},
-        {"headers": {"Content-Length": "-1"}},
-        {"headers": {"Content-Length": "9" * 5_000}},
-        {"headers": {"Content-Length": "10"}},
-        {"headers": {"Transfer-Encoding": "chunked", "Content-Length": "2"}},
+        {"headers": _LOGIN | {"Content-Length": "-1"}},
+        {"headers": _LOGIN | {"Content-Length": "9" * 5_000}},
+        {"headers": _LOGIN | {"Content-Length": "10"}},
+        {"headers": _LOGIN | {"Transfer-Encoding": "chunked", "Content-Length": "2"}},
+        {"headers": {}},
+        {"headers": {"x-api-key": "made-up"}},
+        {"headers": {"Authorization": "Basic bWFkZTp1cA=="}},
+        {"headers": {"Authorization": "Bearer made up"}},
+        {"body": {**_REQUEST, "messages": _says({"type": "text", "text": f"it is {_TOKEN}."})}},
+        {"body": json.dumps({**_REQUEST, "system": _TOKEN}).replace("sk-", "\\u0073k-").encode()},
     ],
     ids=[
         "another path",
@@ -289,6 +299,12 @@ def test_what_is_not_listed_is_refused_before_it_is_sent(trial, change):
         "a length too long",
         "a length too short",
         "two ways to tell the length",
+        "no login",
+        "a key in place of a login",
+        "another kind of login",
+        "a login of two words",
+        "the login in a message",
+        "the login written in another way",
     ],
 )
 def test_a_malformed_call_is_refused_and_the_next_one_passes(trial, call):
@@ -396,11 +412,37 @@ def test_an_error_cuts_off_an_answer_that_has_begun(trial, answer, passed_on):
     )
 
 
+def test_an_answer_about_the_allowance_reaches_the_command_line(trial):
+    limits = {
+        "anthropic-ratelimit-unified-status": "rejected",
+        "anthropic-ratelimit-unified-5h-reset": "1798900000",
+        "x-should-retry": "false",
+    }
+    trial.service.status, trial.service.answer = 429, [b'{"type": "error"}']
+    trial.service.more = limits | {"request-id": "r1"}
+    received = trial.send()
+
+    assert received.status == 429, "the status is passed on"
+    assert limits.items() <= received.headers.items(), (
+        "without these the command line repeats the request for minutes"
+    )
+    assert "request-id" not in received.headers, "a header that is not listed is not passed on"
+
+
+def _head(body):
+    lines = (
+        f"POST {_PATH} HTTP/1.1",
+        f"Authorization: Bearer {_TOKEN}",
+        f"Content-Length: {len(body)}",
+    )
+    return "\r\n".join((*lines, "", "")).encode()
+
+
 def test_an_answer_is_streamed_and_the_next_request_waits_for_its_cost(trial):
     second_sent = threading.Event()
     trial.service.answer = [_START, lambda: second_sent.wait(20), _DELTA, _STOP]
     body = json.dumps(_REQUEST).encode()
-    call = f"POST {_PATH} HTTP/1.1\r\nContent-Length: {len(body)}\r\n\r\n".encode() + body
+    call = _head(body) + body
     address = ("127.0.0.1", trial.front.server_port)
     with (
         socket.create_connection(address, timeout=20) as first,
@@ -425,8 +467,7 @@ def test_a_client_that_leaves_does_not_lose_the_cost(trial):
     trial.service.answer = [_START, lambda: gone.wait(20), *[_TEXT] * 200, _DELTA, _STOP]
     body = json.dumps(_REQUEST).encode()
     with socket.create_connection(("127.0.0.1", trial.front.server_port), timeout=20) as client:
-        client.sendall(f"POST {_PATH} HTTP/1.1\r\nContent-Length: {len(body)}\r\n\r\n".encode())
-        client.sendall(body)
+        client.sendall(_head(body) + body)
         client.recv(1)
     gone.set()
     trial.send()  # waits for its turn, so the first cost is noted
@@ -444,30 +485,14 @@ def test_a_request_that_cannot_be_noted_is_not_sent(trial, monkeypatch, capfd):
     assert capfd.readouterr().err == "gateway: OSError\n", "the log names the kind of error only"
 
 
-@pytest.mark.parametrize("key", ["made-up\nkey", _KEY], ids=["a line break", "a good form"])
-def test_the_key_is_in_no_answer_and_no_log(trial, capfd, key):
-    trial.front.key = key
-    trial.service.answer = [f'data: {{"echo": "{_KEY}"}}\n'.encode(), *_ANSWER]
-    answer = trial.send()
+def test_the_login_is_in_no_answer_and_no_log(trial, capfd):
+    trial.service.answer = [f'data: {{"echo": "{_TOKEN}"}}\n'.encode(), *_ANSWER]
+    answers = [trial.send(), trial.send({**_REQUEST, "system": _TOKEN})]
     written = capfd.readouterr()
-    seen = f"{answer.headers}{answer.body!r}{written.out}{written.err}{trial.meter()}"
-    assert "made-up" not in seen, "no text of an error and no echo shows the key"
-
-
-@pytest.mark.parametrize(
-    ("text", "expected"),
-    [(f" {_KEY}\n", _KEY), ("\n", None), ("made-up\nkey", None), ("made-up-ké", None)],
-    ids=["ends in a new line", "empty", "two lines", "no header value"],
-)
-def test_the_key_file_is_trimmed_or_ends_the_gateway(tmp_path, text, expected):
-    file = tmp_path / "key"
-    file.write_text(text, encoding="utf-8")
-    if expected:
-        assert gateway.read_key(file) == expected, "the white space at its ends is removed"
-        return
-    with pytest.raises(SystemExit) as ended:
-        gateway.read_key(file)
-    assert "made-up" not in str(ended.value), "the message does not show what the file holds"
+    shown = [f"{answer.headers}{answer.body!r}" for answer in answers]
+    assert _TOKEN not in f"{shown}{written.out}{written.err}{trial.meter()}", (
+        "neither an echo of the service, nor a refusal, nor the meter shows it"
+    )
 
 
 def test_a_used_meter_ends_the_gateway(tmp_path):

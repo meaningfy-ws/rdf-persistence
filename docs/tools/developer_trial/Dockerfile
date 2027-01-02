@@ -6,9 +6,10 @@ RUN apt-get update \
     && apt-get install -y --no-install-recommends curl \
     && rm -rf /var/lib/apt/lists/*
 
-# Copied out of root's home, so that the ordinary user can run it and cannot change it.
+# Copied out of root's home, so that the ordinary user can run it and cannot change it. Nor read it:
+# the system then also keeps the environment of its process, which holds the login, from that user.
 RUN curl -fsSL https://claude.ai/install.sh | bash -s 2.1.358 \
-    && install -m 755 "$(readlink -f /root/.local/bin/claude)" /usr/local/bin/claude \
+    && install -m 711 "$(readlink -f /root/.local/bin/claude)" /usr/local/bin/claude \
     && rm -rf /root/.local /root/.claude /root/.claude.json /root/.cache
 
 # The `generate` extra, because a trial runs `rp-generate` and cannot install it later.

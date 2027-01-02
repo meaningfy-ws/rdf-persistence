@@ -98,9 +98,10 @@ the starting points, at no cost.
 - **DEC-1** (the owner, 2027-01-02) Model runs cost money. Decided: "30 USD in all, at most 3 USD
   per trial". Our reading: the rehearsal counts in the 30 USD. Because: the estimate is about
   17 USD, and its factor for harder tasks is assumed (`inputs/recheck.md`, "Cost"). So: no
-  trial runs without a dated approval record, which also names the account that pays; a trial
+  trial runs without a dated approval record, which also names the kind of account; a trial
   starts only if what is left covers its cap; the rehearsal's real cost is shown before the
-  counted rounds.
+  counted rounds. Since the owner chose the Claude login in place of a key, the same figures limit
+  use, calculated by the price list, and no longer money (`design.md`, Q-1).
 - **DEC-2** (the owner, 2027-01-02) The model that plays the developer decides the cost and how
   strict the trial is. Decided: "Sonnet 5.6", for all trials. Because: our cost figures come mostly from that
   family, and a stronger model may hide a gap in the pages by guessing well (assumed). Not: a
@@ -192,7 +193,7 @@ None.
 ## Impact
 
 - The library, the generator and their users: none.
-- The maintainer's machine needs Docker, which is present, and a key of the account that pays,
-  which the owner chooses (`design.md`, Open Questions).
+- The maintainer's machine needs Docker, which is present, and a token of the owner's Claude login,
+  which the owner makes (`design.md`, Q-1). The trials use up the allowance of that plan.
 - The open changes were searched by title and roadmap row only; none owns this. Draft pull request
   1408 changes the roadmap, so this change leaves `openspec/roadmap.yaml` alone.

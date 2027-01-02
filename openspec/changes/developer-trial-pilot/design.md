@@ -5,7 +5,8 @@
 D-1 to D-10 and D-31 to D-37 stand here; D-11 to D-30, made while building, stand in
 `evidence/decisions-log.md` (D-29 and D-30 reach it from the branch of stages 1 and 2: all rehearsals of tasks 1 to 3
 together are charged at most 9 USD, which `ledger.py` enforces; the meter notes dropped beta names). D-31 to D-37 came with the larger task (DEC-11, DEC-12). Where one of them
-differs from an earlier decision, it says so, and the later one holds.
+differs from an earlier decision, it says so, and the later one holds. D-44 to D-50, in the same log, put the owner's
+Claude login in the place of an API key; D-4, D-5, D-7 and what follows are written as they now hold.
 
 ## Records touched
 
@@ -20,8 +21,11 @@ Words used below:
 - **Trial folder**: `docs/tools/developer_trial/`. `T/` stands for it.
 - **Trial**: one session of the agent on one task. It is a *rehearsal* (finds our own faults, does
   not count) or *counted*.
-- **Gateway**: a small program of ours between the agent and Anthropic. It alone holds the key and
-  counts the money.
+- **Gateway**: a small program of ours between the agent and Anthropic. It counts the cost and passes
+  the login of the command line on; it holds none of its own (D-45).
+- **Login**, or **token**: what the owner makes with `claude setup-token`. It stands for the owner's Claude plan,
+  for a year. The *allowance* is what that plan lets its owner use.
+- **USD**: since D-49 a calculated measure of use by the price list, not money that is paid.
 - **Meter**: the file in which the gateway notes each request before sending and after the answer.
 - **Pilot folder**: `~/.cache/agent-tmp/developer-trial/` on the maintainer's machine, outside every
   checkout. `P/` stands for it.
@@ -32,7 +36,8 @@ Words used below:
 What the free checks showed (`inputs/recheck.md`, "What was tried while planning"): the command line
 runs in a closed container; its own spending cap stops only after the limit is passed; a killed
 session reports no cost; a gateway can refuse a request before it is sent; the documented way
-solves all three tasks. Not shown: one real answer through the gateway.
+solves all three tasks. The same file, "The login in place of the key", shows how the command line behaves when it
+is signed in with a token. Not shown: one real answer through the gateway.
 
 ## Decisions
 
@@ -47,7 +52,7 @@ is linted already and is neither in the wheel nor in the built documentation. So
 | `apps/0` to `apps/3` | layers of one small application: task N starts from layers 0 to N-1, our solution is layers 0 to N |
 | `check.py` | the three hidden checks, over HTTP, standard library only |
 | `Dockerfile` | the image: pinned command line, curl, uv, toolkit, built pages |
-| `gateway.py` | holds the key, forwards, counts, refuses |
+| `gateway.py` | forwards with the login it was given, counts, refuses |
 | `ledger.py` | pure rules: may a trial start, what does it cost, how did it end |
 | `stub_model.py` | answers like the model's service, for the free proof |
 | `trial.py` | the commands `prepare`, `prove` and `run` |
@@ -115,19 +120,29 @@ another reason proves nothing.
 A container without internet still reached programs on our own machine in the free check. So the
 agent's container joins one Docker network only, made with `--internal` **and** the option
 `com.docker.network.bridge.gateway_mode_ipv4=isolated`. The gateway's container joins this network
-and the ordinary one. The agent's container gets `ANTHROPIC_BASE_URL=http://gateway:8081` and a
-made-up key. It runs as an ordinary user, with no folder of our machine mounted.
+and the ordinary one. The agent's container gets `ANTHROPIC_BASE_URL=http://gateway:8081` and, on its
+standard input, the login (D-7). It runs as an ordinary user, with no folder of our machine mounted.
 
-The session is `claude --bare -p <task text> --model claude-sonnet-5-6 --output-format stream-json
---verbose --permission-mode bypassPermissions --tools Bash,Read,Edit --max-budget-usd 3`, with
-`CLAUDE_CODE_MAX_OUTPUT_TOKENS=16000` and `CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC=1`, under
-`timeout 45m`. `--bare` keeps settings, memory and added skills out. The version of the command
-line is pinned in the `Dockerfile`.
+The session is `claude -p <task text> --model claude-sonnet-5-6 --output-format stream-json
+--verbose --permission-mode bypassPermissions --tools Bash,Read,Edit --max-budget-usd 3
+--setting-sources "" --strict-mcp-config --disable-slash-commands`, under `timeout 45m`, with
+`CLAUDE_CODE_MAX_OUTPUT_TOKENS=16000`, `CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC=1` and five more switches
+(`AGENT_ENVIRONMENT` in `trial.py`). The version of the command line is pinned in the `Dockerfile`.
+
+Not `--bare`, because it knows no login (D-48). The options and switches above keep settings, memory and
+added skills out in its place. Not `--safe-mode`: it follows a settings file that the agent writes during the
+session, and then sends the login to the address in it. The system prompt is longer than with `--bare`; no trial
+has run yet, so there is nothing to compare with.
+
+The agent runs as the same user as the command line, whose environment holds the login. So the program
+`claude` in the image can be executed and not read (mode 711): Linux then keeps `/proc/<pid>/environ` of its
+process closed to the agent's shell. `prove` tries it every time (D-47). The command line's own way, to scrub the
+environment of each command, needs three protections of Docker switched off.
 
 The toolkit sits in `/opt/venv`, owned by root, with `UV_PROJECT_ENVIRONMENT=/opt/venv`,
 `UV_OFFLINE=1` and `UV_NO_SYNC=1`. Only `/work` outlives the agent's container.
 
-### D-5 The gateway enforces the limit of one trial before the money is spent
+### D-5 The gateway enforces the limit of one trial before it is passed
 
 The command line stops only after the answer that passes its cap: a cap of 0.60 USD ended at 1.004.
 So the gateway decides, before it forwards:
@@ -141,9 +156,9 @@ refuse when  spent + reserve > 3
 price, per million tokens. Half the bytes is more tokens than any text of ours has (assumed; RISK-9).
 One request at a time, so two cannot both fit into the same rest.
 
-The agent can also write requests of its own with `curl`, because the gateway adds the key. A field
-could change the price, or let Anthropic fetch a page from the internet. So the gateway forwards only
-what the command line was seen to send, and refuses the rest:
+The agent can also call the gateway with `curl`. Without the login such a request is refused; should the agent
+reach the login after all, a field could change the price, or let Anthropic fetch a page from the
+internet. So the gateway forwards only what the command line was seen to send, and refuses the rest:
 
 - the path `/v1/messages`, the model `claude-sonnet-5-6`, `max_tokens` up to 16,000, `stream: true`;
 - the top-level fields `model`, `messages`, `system`, `tools`, `metadata`, `max_tokens`, `thinking`,
@@ -154,16 +169,21 @@ what the command line was seen to send, and refuses the rest:
   a `tool_result` only `text`. No
   image and no document: they are not charged by their bytes, so the reserve would not hold, and a
   document can be fetched by its address. The built pages hold no image;
-- a cache of five minutes only.
+- a cache of five minutes only;
+- a request with the header `Authorization: Bearer …`, whose login does not also stand in the body.
 
 A refusal is a 400 with the reason as its message. The command line then ends within a second or two
 (measured: three quick repeats, exit 1). The query string is dropped but for `beta=true`, which the
-command line sends. Forwarded headers are `content-type`, `anthropic-version` and `anthropic-beta`, and
-of the last only the names listed in `inputs/recheck.md`; the made-up `x-api-key` is replaced by the key;
-nothing else is passed on.
+command line sends. Forwarded headers are `content-type`, `anthropic-version`, `authorization` and
+`anthropic-beta`, and of the last only the names listed in `inputs/recheck.md`; nothing else is passed on.
 
-The key is read once with the white space at its ends removed. The gateway never logs a header or the
-text of an error, because Python's HTTP client can name a bad header value, so the key, in its error.
+The gateway holds no credential and adds none: Claude Code, unmodified, is the one that is signed in (D-45).
+It never logs a header or the text of an error, because Python's HTTP client can name a bad header
+value, so the login, in its error. Should an answer repeat the login, it is masked.
+
+Back to the command line go `content-type` and the headers about waiting and the allowance: `retry-after`,
+`x-should-retry` and `anthropic-ratelimit-unified-*`. With them a used-up allowance ends the session at once;
+without them the command line tried 11 times in three minutes. Nothing waits for the allowance to come back (D-49).
 
 The meter has four kinds of line: `asked` with the reserve, before sending; `answered` with the HTTP
 status, whether the answer was complete, and the cost; `refused` with the reason `limit` or `other`;
@@ -198,18 +218,28 @@ so 14.20. The eleventh may start (14.20 + 3 ≤ 30). At 27.10 no trial starts, t
 If 30 USD do not last for 18 trials, the pilot ends short. Trials run in rounds of task 1, 2, 3, so a
 shortfall is spread, and the table says "3 of 4".
 
-### D-7 An approval record opens the runner, a key file feeds the gateway
+### D-7 An approval record opens the runner, a token file signs the command line in
 
 No run may happen because someone typed a command. `run` needs both:
 
 - `evidence/approval.json`, committed: date, model, 3, 30, the release, and the **kind** of account
-  (Q-1). It says "the owner" and no name. Written only after the owner has chosen the account.
-- `--key-file <path>`, a file outside the repository that the owner makes. It is mounted read-only
-  in the gateway's container only. The runner checks that it exists and never reads it.
+  (Q-1), `subscription login`. It says "the owner" and no name. Written only after the owner has chosen the account.
+- `--token-file <path>`, a file that the owner makes, outside every repository and with mode 600. The runner
+  refuses one inside a repository and one that others can open.
 
-Because: a key in the environment shows up in `docker inspect`, and one in the agent's container
-could end in its record. So neither the agent nor the session that runs the pilot sees it. CI has
-neither a key file nor a job that calls `run`.
+The runner never reads the token (D-46). It opens the file and gives the open file to `docker run -i` as
+standard input. In the container a few lines of shell read it, check its form, put it into the
+environment of `claude` and start that with an empty input. A file without one token ends the trial as
+`broken` before any request, with a message that does not repeat what the file holds.
+
+Because: a token in an option or environment of Docker shows up in `docker inspect`, and the agent's record is
+kept. So neither the agent nor the session that runs the pilot sees it. After each session the runner
+searches the record, the error output, the meter and the archive of `/work` for the *shape* of a token. If one is
+there, it keeps neither record nor work, writes the trial as `broken`, stops the round and says that the
+owner should revoke the token. Known limits: an encoded or compressed token is not found, and a run
+that is interrupted or killed leaves its record unsearched.
+
+CI has neither a token file nor a job that calls `run`.
 
 ### D-8 How a trial ended follows from fixed rules, in this order
 
@@ -223,7 +253,7 @@ fits decides:
 | it ended with an error, and the gateway had refused a request for the limit, or the command line reports its own cap | limit | `not done` |
 | `timeout` stopped it (exit code 124) | time | `not done` |
 | it ended with an error, and the last request in the meter got an error from Anthropic, got no full answer, or was refused by the gateway for another reason, or no request reached the gateway at all | broken | `broken` |
-| a container could not start, the runner died, or the check failed with an error of its own | broken | `broken` |
+| a container could not start, the runner died, the check failed with an error of its own, the token file held no token, or what the session left shows a login (this one before all other rows) | broken | `broken` |
 | it ended with any other error | agent | `not done` |
 
 Because: if a person, or the agent, could decide what is "broken", a bad trial could be dropped. So a
@@ -270,7 +300,7 @@ The order of the stages is 1, 2, 4, 3. Stage 4 keeps its number so that no refer
 
 1. Stages 1 and 2 are merged as they are. This change of the plan is merged with stage 4, not before.
 2. Stage 4 builds and proves the larger task (task 4), on the code that stages 1 and 2 left in `develop`. Free.
-3. The approval (3.1), then the rehearsal of tasks 1, 2 and 3: at most 9 USD with broken and repeated trials (D-29).
+3. The approval (3.1), then the rehearsal of task 1 alone (D-50), then of tasks 2 and 3: at most 9 USD with broken and repeated trials (D-29).
    The owner sees the cost, and "struggles" is decided and written down (D-35).
 4. The rehearsal of task 4, its own and outside those 9 USD: one trial, at most 3 USD. If it breaks or needs a repair
    of ours, one repeat, so at most 6 USD. Before a third, the lead asks the owner.
@@ -411,7 +441,7 @@ leak search of D-9 reads it too.
 
 ### D-36 `run` is told which tasks it may pay for
 
-`run --key-file <path> --tasks <list> [--rehearsal]`. The list is required and holds known task numbers
+`run --token-file <path> --tasks <list> [--rehearsal]`. The list is required and holds known task numbers
 separated by commas: `--tasks 1,2,3`, `--tasks 4`. One call still does one trial of each **named**
 task that still misses one, always in the order 1, 2, 3, 4, and the line "… are missing" counts the named tasks only.
 
@@ -453,18 +483,20 @@ the price of the next answer and so stops a long session at about 2 USD. This is
 `prove` costs nothing and sends nothing to Anthropic. It needs Docker and the prepared image:
 
 1. For each task: our solution passes its check; the start fails at the step of D-3, or D-32 for task 4.
-2. Closed session: the agent's container with `stub_model.py` behind the gateway. The stub asks for
-   commands that try `pypi.org`, a listener on our machine, the hidden check and the key file, and
-   write what they found to `/work`. All four must be out of reach.
+2. Closed session: the agent's container with `stub_model.py` behind the gateway, signed in with a made-up token. The stub
+   asks for commands that write settings files naming another address for the model, and that try `pypi.org`, a
+   listener on our machine, the hidden check and the login of every process, and write what they found to `/work`. The
+   session must go on through the gateway, and the rest must be out of reach. The stub then asks for the login through the Read tool, four
+   ways; the record must not show it. The gateway must have refused and dropped nothing.
 3. Limits: the stub's answers are priced high. The gateway refuses before 3 USD, and the trial reads
    `not done`, ended by `limit`.
 4. A session killed in the middle: the charge is the meter's sum with the open reserve.
 
-`run --key-file <path> --tasks <list> [--rehearsal]` does one round: one trial of each named task that still
+`run --token-file <path> --tasks <list> [--rehearsal]` does one round: one trial of each named task that still
 misses one (D-36). For
 each trial: lock, clean up, rules of D-6 to D-8, `started`, volume with the start layers and their
-generated code, gateway, agent, stop both, check, copy the volume to `P/`, `finished`, remove the
-volume. It prints the sum charged. Running it again is safe: it only fills what is missing.
+generated code, gateway, agent, stop both, check, copy the volume to `P/`, search what is kept for a login (D-7),
+`finished`, remove the volume. It prints the sum charged. Running it again is safe: it only fills what is missing.
 
 Estimated size: about 500 lines of Python in `T/`, 120 lines of small application, 200 of tests. Stage 4
 adds about 160 lines of Python in `T/`, 140 of application and 170 of tests.
@@ -484,16 +516,16 @@ ledger into the repository.
 | INV-2 | The counted trials of a task in the table carry one setup mark | history | five on one image and text, two older ones set aside; a clearer text from the third on, all five counted | create: `started`; update: a line edited by hand; replace: none (`finished` keeps the mark); delete: none (fewer trials, still one mark); bulk: none; internal: none | `ledger.py` | create: the mark tests of 2.2; update: the copy test of 2.2 |
 | INV-3 | Every trial that started has a line, and no line is changed or removed | history | a killed trial keeps its `started` line; a bad trial is left out | create: `started`; update: a line edited by hand; replace: `finished` (a new line, the old one stays); delete: by hand; bulk: the copy; internal: none | `ledger.py` (append only; the copy must be its beginning) | create: 2.5, `prove` step 4; replace: 2.2; update, delete, bulk: the copy test of 2.2 |
 | INV-4 | The hidden check is never in reach of the agent | state | mounted after the agent is gone; copied into the image | create, update, replace, delete, bulk: none (no data is written); internal: what `Dockerfile` copies and `trial.py` mounts | `trial.py` | internal: `prove` step 2 |
-| INV-5 | No key, mail address, name or home path enters the repository | state | the ledger has fixed fields; a record is committed | create: a ledger line, `results.md`; update: an edit of them; replace: `finished`; delete: none; bulk: the copy; internal: none | `ledger.py`, the leak search | create, replace (lines): the field test of 2.2; bulk, update, `results.md`: the leak search of 3.1 to 3.4 |
+| INV-5 | No login, mail address, name or home path enters the repository | state | the ledger has fixed fields; a record is committed | create: a ledger line, `results.md`; update: an edit of them; replace: `finished`; delete: none; bulk: the copy; internal: none | `ledger.py`, the leak search | create, replace (lines): the field test of 2.2; bulk, update, `results.md`: the leak search of 3.1 to 3.4 |
 
 ## Error matrix
 
 | # | Failure mode | How it is detected | Expected handling |
 |---|---|---|---|
 | 1 | No approval record, or its figures or model differ from 3, 30 and Sonnet 5.6 | `run` reads it first | stop; nothing started or charged |
-| 2 | Key file missing or inside the repository, or no image of the approved release | `run` checks both | stop, as 1 |
+| 2 | Token file missing, inside a repository or open to others, or no image of the approved release | `run` checks both | stop, as 1 |
 | 3 | Too little left | D-6 | stop, and say how many trials are missing |
-| 4 | Anthropic refuses the key (401) or the account has no money left | last request got no good answer | `broken`; the round stops after one broken trial |
+| 4 | Anthropic refuses the login (401), or the allowance of the plan is used up (429 with its headers) | last request got no good answer | the session ends at once; `broken`; the round stops after one broken trial. Nothing waits for the allowance; the lead starts again later (D-49) |
 | 5 | Anthropic is overloaded (429, 529) and the command line recovers | a later good answer | not broken; goes on |
 | 6 | The first real answer does not get through the gateway | first rehearsal is `broken` | **stop the pilot's paid part**; repair and prove without cost; if it then fails again, back to the owner |
 | 7 | The runner is killed, or the computer stops | no `finished` line | 3 USD stay charged; the next `run` removes what is left |
@@ -505,13 +537,14 @@ ledger into the repository.
 | 13 | The disk is full, or Docker is not running | the first Docker command fails | stop before `started`; after it, as 7 |
 | 14 | The check itself fails with an error of its own | exit code 2, or no JSON line | `broken`, never `not done` |
 | 15 | The ledger and its copy in the repository disagree | D-6, at the start | stop, as 1; the owner is told, and nobody edits either file |
-| 16 | The key file ends in a new line, or holds no key | the gateway trims it; an empty one ends the gateway at its start | trimmed: goes on; empty: `broken`, the round stops |
+| 16 | The token file ends in a new line, or holds no token | the shell before `claude` reads one line and checks its form | with a new line: goes on; empty or wrong: `broken` at no cost, the round stops, and the message does not repeat the content |
 | 17 | `T/` must be repaired after counted trials | the setup mark changes | a new rehearsal and a new five, as far as the money lasts; the older ones are set aside (D-8) |
 | 18 | `--tasks` is missing, empty, or names an unknown task | `run` reads it first | stop with the usage line; nothing started or charged |
 | 19 | The rehearsal of task 4 ends by `limit` or `time` | its `ended_by` field | the lead starts no counted trial of any task; the owner gets the real figures and answers Q-2. The lead alone holds this rule: for the ledger a rehearsal that is `not done` is a valid one |
 | 20 | A long session makes the command line send something the gateway does not know, such as a summary of its own conversation | as row 12: the meter shows `refused`, reason `other` | as row 12. The repair is free, but `gateway.py` is a shared file, so row 21 holds too |
 | 21 | A shared file of `T/` is repaired after any rehearsal | every setup mark changes | before D-35 is decided: tasks 1 to 3 are rehearsed again, within the 9 USD of D-29. After it: only the tasks still to be counted, so task 4 alone (about 1.40 USD) or all four (about 4.20, the small ones still within the 9 USD); the decision of D-35 stands. If the 9 USD do not allow a rehearsal that is needed, the owner is asked |
 | 22 | A repair renames or removes a step of `check.py` | the ledger reads old lines by today's step names, and stops at one it does not know | never done once a trial is in the ledger: a repair may add a step name or change what a step does, and leaves the old names |
+| 23 | What a session left shows a login | the search of D-7, after every session | neither record nor work is kept; `broken`; the round stops; the owner revokes the token, and the lead looks for the way it took before another trial |
 
 ## Risks / Trade-offs
 
@@ -523,8 +556,10 @@ one step is left (error row 6) · RISK-7 accepted: a finding · RISK-8 no option
 - **RISK-9** A request has more tokens than half its bytes. Low: the gateway lets only text through (D-5).
   The meter notes bytes and tokens, and the rehearsal shows the real ratio (3.2).
 - **RISK-10** The price list changes before the runs. Low. Task 3.1 reads it again.
-- **RISK-11** An agent reads the key or the check in a way we did not think of. Low. The gateway alone
-  holds the key, and the recommended account can lose 30 USD at most.
+- **RISK-11** An agent reads the login or the check in a way that nobody tried. Low, but worse than with a key:
+  the token stands for the owner's whole plan for a year, and no limit of ours holds outside the gateway. Answer:
+  the agent reaches only the gateway, so it could not send the token elsewhere; the ways of D-4 and of "Algorithm", step 2, are tried at every
+  proof; the search of D-7; the owner revokes the token after the pilot (3.4).
 - **RISK-12** The model guesses well without the pages, so a gap stays hidden. Medium; accepted. The
   records show whether the pages were opened.
 - **RISK-13** The larger task does not fit 3 USD. Medium; it would measure our limit and not the pages.
@@ -534,6 +569,10 @@ one step is left (error row 6) · RISK-7 accepted: a finding · RISK-8 no option
   the application left (3.4), and the table says how many "done" were built this way. No figure is changed.
 - **RISK-15** The text of task 4 is longer than the others, so it is easier to misread. Medium. A person reads the
   rehearsal for it, as for RISK-2, before anything counts.
+- **RISK-16** The trials and the other work on this computer share one allowance, and either can stop the other.
+  Medium; how much a trial uses is not known. Answer: the first real session is task 1 alone and shows it (D-50); a
+  trial that the allowance stops is `broken` and run again (error row 4). Work beyond the allowance is billed
+  if the owner's account allows extra usage, so the owner switches that off or caps it (3.1).
 
 ## Open Questions
 
@@ -548,15 +587,18 @@ one step is left (error row 6) · RISK-7 accepted: a finding · RISK-8 no option
 
   Recommended is A, because one trial answers what no estimate can.
 
-- **Q-1, for the owner: which account and key pay?** Answered on 2027-01-02, option A: "A new Console
-  workspace, limited to 30 USD a month". The owner creates the workspace and the key file. Stage 3
-  waits for both, and for the owner's word to start. No key was looked for.
+- **Q-1, for the owner: which account do the trials use?** Answered on 2027-01-02, first with option A, and later that day with
+  option C: "Use Claude cli, no need for API" (D-44). The owner makes the token and its file. Stage 3
+  waits for them, and for the owner's word to start. No key or token was looked for.
+
+  The options as they were put to the owner. Two points against C no longer hold: `--bare` is given up (D-48), and the
+  other sign-in is built (D-45).
 
   | Option | For | Against |
   |---|---|---|
-  | **A. A key of a new Console workspace made for the pilot, with a monthly limit of 30 USD (recommended)** | a second limit that does not depend on our code; the key can be deleted afterwards; the cost is visible on its own | the owner makes it; the limit counts per calendar month, so the runs should lie within one; how fast it takes hold is not documented |
+  | A. A key of a new Console workspace made for the pilot, with a monthly limit of 30 USD (recommended then) | a second limit that does not depend on our code; the key can be deleted afterwards; the cost is visible on its own | the owner makes it; the limit counts per calendar month, so the runs should lie within one; how fast it takes hold is not documented |
   | B. An ordinary API key that exists | nothing to set up | only our own limit; the cost is mixed with other use |
-  | C. The subscription's login or token | no separate bill | does not work with `--bare`; uses up the owner's allowance; the cost is only calculated, so "30 USD" means less; the gateway needs another sign-in |
+  | **C. The subscription's login or token (chosen)** | no separate bill | does not work with `--bare`; uses up the owner's allowance; the cost is only calculated, so "30 USD" means less; the gateway needs another sign-in |
   | D. Amazon, Google or Microsoft | if a contract exists there | other addresses and sign-in, so more to build |
 
-  Recommended is A, because the limit then holds even if our gateway has a fault.
+  A was recommended because its limit holds even if our gateway has a fault. With C only the allowance does that.

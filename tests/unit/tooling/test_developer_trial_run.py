@@ -15,7 +15,6 @@ from tests.unit.tooling.test_developer_trial_prove import (
     _IMAGE_ID,
     _RELEASE,
     FakeDocker,
-    _mounts,
     _verdict,
     trial,
 )
@@ -25,7 +24,7 @@ _RECORD = ("rp-developer-trial", "Every trial is recorded with fixed fields")
 pytestmark = pytest.mark.spec(*_LIMIT, "Nothing starts without approval")
 _broken_off = pytest.mark.spec(*_LIMIT, "A run breaks off without a cost")
 
-_KEY = "made-up-key-of-this-test"
+_TOKEN = "sk-ant-oat01-made-up-of-this-test"
 _RUN_LABEL = "--label=rp-developer-trial-run"
 _APPROVAL = {
     "date": "2027-01-02",
@@ -33,15 +32,17 @@ _APPROVAL = {
     "trial_usd": 3,
     "pilot_usd": 30,
     "release": _RELEASE,
-    "account": "a workspace made for the pilot",
+    "account": "subscription login",
 }
 _GOOD = (_ANSWERED, None)
-_UNAUTHORISED = (
-    [_ASKED, {"kind": "answered", "status": 401, "complete": False, "usd": 0}],
-    subprocess.CalledProcessError(1, "docker"),
-)
 _ALL_DONE = {f"start_{task}": _verdict(None) for task in "1234"}
 _named_only = pytest.mark.spec(*_LIMIT, "Only the named tasks are paid for")
+
+
+def _refused_with(status):
+    """A session whose first request the service refused."""
+    answered = {"kind": "answered", "status": status, "complete": False, "usd": 0}
+    return [_ASKED, answered], subprocess.CalledProcessError(1, "docker")
 
 
 class Watching(FakeDocker):
@@ -68,13 +69,14 @@ class Watching(FakeDocker):
 
 
 class Place:
-    """The pilot's folder, the evidence and the key file of one test."""
+    """The pilot's folder, the evidence and the token file of one test."""
 
     def __init__(self, folder):
         self.pilot, self.evidence = folder / "pilot", folder / "evidence"
         self.evidence.mkdir()
-        self.key = folder / "key"
-        self.key.write_text(_KEY + "\n")
+        self.token = folder / "token"
+        self.token.write_text(_TOKEN + "\n")
+        self.token.chmod(0o600)
         self.approve(_APPROVAL)
 
     def approve(self, record):
@@ -119,10 +121,10 @@ def place(monkeypatch, tmp_path):
 def run(monkeypatch, place):
     """Run one round on a fake; returns the message it stopped with."""
 
-    def round_of(docker, *options, tasks=("--tasks", "1,2,3"), key=None):
+    def round_of(docker, *options, tasks=("--tasks", "1,2,3"), token=None):
         monkeypatch.setattr(trial, "docker", docker)
         try:
-            trial.main(["run", "--key-file", str(key or place.key), *tasks, *options])
+            trial.main(["run", "--token-file", str(token or place.token), *tasks, *options])
         except SystemExit as stop:
             return stop.code
         return None
@@ -138,23 +140,19 @@ def _no_record(place):
     (place.evidence / "approval.json").unlink()
 
 
-def _no_key(place):
-    place.key.unlink()
+def _no_token(place):
+    place.token.unlink()
 
 
-def _empty_key(place):
-    place.key.write_text("")
+def _token_in_repository(place):
+    (place.token.parent / ".git").mkdir()
 
 
-def _key_in_repository(place):
-    (place.key.parent / ".git").mkdir()
-
-
-def _key_linked_into_repository(place):
-    inside = place.key.parent / "checkout"
+def _token_linked_into_repository(place):
+    inside = place.token.parent / "checkout"
     (inside / ".git").mkdir(parents=True)
-    place.key.rename(inside / "key")
-    place.key.symlink_to(inside / "key")
+    place.token.rename(inside / "token")
+    place.token.symlink_to(inside / "token")
 
 
 def _another_ledger(place):
@@ -178,7 +176,7 @@ def assert_refused(run, place):
 
         assert says in str(stopped), "the message says what is wrong"
         assert "\n" not in str(stopped), "it is one plain line"
-        assert _KEY not in str(stopped), "it does not hold the key"
+        assert _TOKEN not in str(stopped), "it does not hold the token"
         assert not docker.runs, "no container started"
         assert (place.ledger(), place.copy()) == before, "nothing is charged"
 
@@ -202,11 +200,18 @@ def assert_refused(run, place):
                 {"release": "latest"},
             )
         ),
-        pytest.param(_no_key, "no key file", id="no key file"),
-        pytest.param(_empty_key, "no key file", id="an empty key file"),
-        pytest.param(_key_in_repository, "inside a repository", id="a key in a repository"),
+        pytest.param(_no_token, "no token file", id="no token file"),
+        *(
+            pytest.param(
+                lambda place, mode=mode: place.token.chmod(mode),
+                "others can open the token file",
+                id=f"a token file of mode {mode:o}",
+            )
+            for mode in (0o640, 0o604, 0o620)
+        ),
+        pytest.param(_token_in_repository, "inside a repository", id="a token in a repository"),
         pytest.param(
-            _key_linked_into_repository, "inside a repository", id="a link into a repository"
+            _token_linked_into_repository, "inside a repository", id="a link into a repository"
         ),
         pytest.param(
             lambda place: place.approve(_APPROVAL | {"release": "9.9.9"}),
@@ -233,10 +238,10 @@ def test_a_round_is_refused_if_the_copy_disagrees(assert_refused):
     assert_refused(_another_ledger, "tell the owner, and edit neither")
 
 
-@pytest.mark.parametrize("typed", [_KEY, _KEY * 20], ids=["short", "too long for a file name"])
-def test_a_key_typed_in_the_place_of_its_path_is_not_repeated(run, place, typed, capsys):
-    assert _KEY not in str(run(Watching(place), key=typed)), "the message does not show it"
-    assert _KEY not in "".join(capsys.readouterr()), "neither does the output"
+@pytest.mark.parametrize("typed", [_TOKEN, _TOKEN * 20], ids=["short", "too long for a file name"])
+def test_a_token_typed_in_the_place_of_its_path_is_not_repeated(run, place, typed, capsys):
+    assert _TOKEN not in str(run(Watching(place), token=typed)), "the message does not show it"
+    assert _TOKEN not in "".join(capsys.readouterr()), "neither does the output"
 
 
 @pytest.mark.spec(*_RECORD, "A changed task needs a new rehearsal")
@@ -351,18 +356,47 @@ def test_the_line_is_on_disk_before_the_first_container_and_the_lock_is_held(run
     assert not docker.lock_was_free, "no second trial could start at any container"
 
 
-def test_only_the_gateway_gets_the_key_and_the_real_service(run, place):
+def test_the_session_is_handed_the_token_and_the_gateway_the_real_service(run, place):
     docker = Watching(place)
     run(docker, "--rehearsal")
     gateway = docker.the_run("/gateway.py")
-    others = [args for args in docker.runs if "/gateway.py" not in args]
 
     assert gateway[-1] == "https://api.anthropic.com", "the gateway calls the real service"
-    assert _mounts(gateway)["/run/key"] == (str(place.key), True), "the key is mounted read-only"
-    assert not any(str(place.key) in str(args) for args in others), "no other container has it"
+    assert docker.handed == [f"{_TOKEN}\n".encode()] * 3, "each session reads the owner's file"
+    told = str(docker.calls)
+    assert str(place.token) not in told, "no container has the file"
+    assert _TOKEN not in told, "no argument holds what is in it"
     assert all(_IMAGE_ID in args for args in docker.runs), "what runs is what the mark was made of"
     files = [path for path in place.pilot.rglob("*") if path.is_file()]
-    assert not any(_KEY.encode() in path.read_bytes() for path in files), "no file holds the key"
+    assert not any(_TOKEN.encode() in path.read_bytes() for path in files), "no file holds it"
+
+
+@pytest.mark.parametrize("where", ["record", "errors", "work"])
+def test_what_shows_a_login_is_not_kept_and_stops_the_round(run, place, where):
+    docker = Watching(place)
+    setattr(docker, where, getattr(docker, where) + b"=" * 100_000 + _TOKEN.encode() + b"\n")
+
+    stopped = str(run(docker, "--rehearsal"))
+
+    assert "the owner revokes the token" in stopped, "the message says what to do"
+    assert _TOKEN not in stopped, "and does not show it"
+    (line,) = _finished(place)
+    assert (line["outcome"], line["ended_by"], line["usd"]) == ("broken", "broken", 0.1), (
+        "the trial does not count, and is charged by its meter"
+    )
+    kept = [path.name for path in (place.pilot / "trials" / "1").iterdir()]
+    assert kept == ["meter.jsonl"], "neither record nor work is left"
+    assert place.copy() == place.ledger(), "the repository has both lines"
+
+
+def test_a_file_without_a_token_breaks_the_trial_at_no_cost(run, place):
+    docker = Watching(place, [([], subprocess.CalledProcessError(78, "docker"))])
+
+    stopped = str(run(docker, "--rehearsal"))
+
+    assert "the token file does not hold one token" in stopped, "the message says what is wrong"
+    (line,) = _finished(place)
+    assert (line["outcome"], line["usd"]) == ("broken", 0), "no request was made"
 
 
 @pytest.mark.spec(
@@ -385,6 +419,7 @@ def test_the_evidence_is_kept_before_the_volume_goes(run, place):
     records = place.pilot / "trials" / "3"
 
     assert sorted(path.name for path in records.iterdir()) == [
+        "errors.txt",
         "meter.jsonl",
         "session.jsonl",
         "work.tar",
@@ -446,7 +481,8 @@ def test_what_a_killed_run_left_is_removed_and_nothing_else(run, place):
 @pytest.mark.parametrize(
     ("given", "usd"),
     [
-        pytest.param({"sessions": [_UNAUTHORISED]}, 0, id="the key is refused"),
+        pytest.param({"sessions": [_refused_with(401)]}, 0, id="the login is refused"),
+        pytest.param({"sessions": [_refused_with(429)]}, 0, id="the allowance is used up"),
         pytest.param({"gateway_starts": False}, 0.1, id="the gateway does not start"),
         pytest.param(
             {"sessions": [(_ANSWERED, subprocess.CalledProcessError(125, "docker"))]},

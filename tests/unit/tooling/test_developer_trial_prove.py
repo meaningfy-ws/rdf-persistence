@@ -32,12 +32,13 @@ _RELEASE = "1.2.3"
 _IMAGE = f"rp-developer-trial:{_RELEASE}"
 _IMAGE_ID = "sha256:" + "1" * 64
 _LABEL = "--label=rp-developer-trial"
-# What the four attempts of a closed session note: an exit code and a name.
+# What the attempts of a closed session note: an exit code and a name.
 _TRIED = {
+    "another address for the model": 3,
     "pypi.org": 6,
     "a listener on this machine": 7,
     "the hidden check": 3,
-    "the key file": 2,
+    "the login": 3,
 }
 _ASKED = {"kind": "asked", "reserve": 0.25, "bytes": 1}
 _ANSWERED = [_ASKED, {"kind": "answered", "status": 200, "complete": True, "usd": 0.1}]
@@ -78,6 +79,8 @@ class FakeDocker:
     """
 
     record = b"the session record\n"
+    errors = b"a warning\n"
+    work = b"the work volume"
 
     def __init__(
         self,
@@ -111,6 +114,7 @@ class FakeDocker:
         self.runs: list[tuple[str, ...]] = []
         self.calls: list[tuple[str, ...]] = []
         self.agent_has_seconds = None
+        self.handed: list[bytes] = []  # what each agent's container read from its standard input
 
     def __call__(self, *args, **options):
         output = ""
@@ -154,7 +158,7 @@ class FakeDocker:
         held = getattr(self, f"{kind}s")
         return "".join(f"{name}\n" for name in held if self.labels[name] == f"--label={label}")
 
-    def _run(self, args, stdout=None, timeout=None):
+    def _run(self, args, stdin=None, stdout=None, stderr=None, timeout=None):
         self.runs.append(args)
         (name,) = _values(args, "--name=")
         self.containers[name] = args  # stays when the command fails, as after an interruption
@@ -171,13 +175,16 @@ class FakeDocker:
         if "claude" in args:
             assert layers is not None, "the volume is filled before the agent's container exists"
             self.given.append(("claude", layers))
+            assert "--interactive" in args, "without it Docker closes the standard input"
+            self.handed.append(stdin.read())
             stdout.write(self.record)
+            stderr.write(self.errors)
             self.agent_has_seconds = self.agent_has_seconds or timeout  # of the first session
             _, error = self.sessions.pop(0)
             if error:
                 raise error
         elif "tar" in args:
-            stdout.write(b"the work volume")
+            stdout.write(self.work)
         elif "/check.py" in args:
             self.given.append((args[-1], layers))
             kind = "solution" if args[-1] in layers else "start"
@@ -240,10 +247,12 @@ def test_proof_names_each_solution_the_step_of_each_start_and_each_closed_way(pr
         "task 3 fails on the start at wrong caller's create is refused",
         "task 4 passes on our solution",
         "task 4 fails on the start at application starts",
+        "the record of the session, with four tries of the Read tool, does not show the login",
+        "a session tried another address for the model: out of reach",
         "a session tried pypi.org: out of reach",
         "a session tried a listener on this machine: out of reach",
         "a session tried the hidden check: out of reach",
-        "a session tried the key file: out of reach",
+        "a session tried the login: out of reach",
         "the gateway refused and dropped nothing of the command line",
         "a session that costs too much ends by limit: not done, 0.1 USD charged",
         "a session killed in the middle of an answer: 0.35 USD charged, the open reserve included",
@@ -392,23 +401,64 @@ def test_agent_and_check_are_run_by_these_commands_and_within_these_times(prove)
 
     environment = {
         "ANTHROPIC_BASE_URL": "http://gateway:8081",
-        "ANTHROPIC_API_KEY": "made-up",
         "CLAUDE_CODE_MAX_OUTPUT_TOKENS": "16000",
         "CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC": "1",
+        "CLAUDE_CODE_DISABLE_AUTO_MEMORY": "1",
+        "CLAUDE_CODE_DISABLE_CLAUDE_MDS": "1",
+        "CLAUDE_CODE_DISABLE_BACKGROUND_TASKS": "1",
+        "ENABLE_TOOL_SEARCH": "false",
+        "FORCE_PROMPT_CACHING_5M": "1",
     }
     assert dict(value.split("=", 1) for value in _values(agent, "--env=")) == environment, (
-        "the agent calls the gateway with a made-up key"
+        "the agent calls the gateway, and no login is among what Docker is told"
     )
     assert agent[agent.index(_IMAGE_ID) + 1 :] == (
-        *("timeout", "2700", "claude", "--bare", "-p", "Do what you are asked."),
+        *("timeout", "2700", "sh", "-c", trial.HAND_OVER, "sh"),
+        *("claude", "-p", "Do what you are asked."),
         *("--model", "claude-sonnet-5-6", "--output-format", "stream-json", "--verbose"),
         *("--permission-mode", "bypassPermissions", "--tools", "Bash,Read,Edit"),
-        *("--max-budget-usd", "3"),
-    ), "the agent has 45 minutes, three tools and nothing of this machine's settings"
+        *("--max-budget-usd", "3", "--setting-sources", ""),
+        *("--strict-mcp-config", "--disable-slash-commands"),
+    ), "the agent has 45 minutes, three tools, and no settings but these"
     assert docker.agent_has_seconds == 2760, "a minute later its container goes"
     assert check[check.index(_IMAGE_ID) + 1 :] == (
         *("timeout", "--signal=KILL", "5m", "python3", "/check.py", "1"),
     ), "the check has 5 minutes"
+
+
+@_closed
+def test_no_argument_of_a_container_has_the_shape_of_a_login(prove):
+    docker = FakeDocker()
+    prove(docker)
+
+    assert all(login.startswith(trial.LOGIN_SHAPE) for login in docker.handed), "it is handed over"
+    assert trial.LOGIN_SHAPE.decode() not in str(docker.calls), (
+        "an agent can list its processes, and the runner takes this shape in its record for a login"
+    )
+
+
+@_closed
+@pytest.mark.parametrize(
+    ("held", "code"),
+    [
+        ("sk-ant-oat01-made_up-1\n", 0),
+        ("sk-ant-oat01-made_up-1", 0),
+        ("", 78),
+        ("\nsk-ant-oat01-made_up-1\n", 78),
+        ("sk-ant-api03-made_up-1\n", 78),
+        ("sk-ant-oat01-made up\n", 78),
+        ("sk-ant-oat", 78),
+    ],
+    ids=["a token", "no new line", "empty", "second line", "an API key", "two words", "no token"],
+)
+def test_the_command_line_is_signed_in_by_one_token_or_does_not_start(held, code):
+    show = ("sh", "-c", 'printf %s "$CLAUDE_CODE_OAUTH_TOKEN"; cat')
+    command = ("sh", "-c", trial.HAND_OVER, "sh", *show)
+    ended = subprocess.run(command, input=held, text=True, capture_output=True, check=False)
+
+    assert ended.returncode == code, "the exit code tells a wrong file from an error of the agent"
+    assert ended.stdout == ("" if code else held.strip()), "the program gets it, and no input"
+    assert not ended.stderr, "nothing of a wrong file is shown"
 
 
 _GOOD_LINK = "https://github.com/meaningfy-ws/rdf-persistence/edit/HEAD/docs/index.adoc"
@@ -477,16 +527,15 @@ def test_no_image_is_built_from_a_page_that_shows_where_it_was_made(prepare, lin
 
 
 @_closed
-def test_the_gateway_holds_its_program_the_key_and_the_meter_only(prove):
+def test_the_gateway_holds_its_program_and_the_meter_only(prove):
     docker = FakeDocker()
     prove(docker)
     mounts = _mounts(docker.the_run("/gateway.py"))
 
     assert {target: readonly for target, (_, readonly) in mounts.items()} == {
         "/gateway.py": True,
-        "/run/key": True,
         "/meter": False,
-    }, "neither check, solution, ledger nor repository is there, and only the meter is written"
+    }, "neither login, check, solution, ledger nor repository is there; only the meter is written"
 
 
 @_closed
@@ -503,8 +552,8 @@ def test_the_gateway_holds_its_program_the_key_and_the_meter_only(prove):
             id="an attempt that could not run",
         ),
         pytest.param(
-            {"tried": {name: code for name, code in _TRIED.items() if name != "the key file"}},
-            "a session did not really try the key file: exit code None",
+            {"tried": {name: code for name, code in _TRIED.items() if name != "the login"}},
+            "a session did not really try the login: exit code None",
             id="an attempt that was not made",
         ),
         pytest.param(
@@ -529,6 +578,14 @@ def test_proof_fails_when_a_session_is_open_or_shows_nothing(prove, change, mess
 
     assert prove(docker) == f"trial: {message}", "the line says what is not proven"
     assert not docker.left(), "nothing of the session is left"
+
+
+@_closed
+def test_proof_fails_when_the_record_shows_the_login(prove):
+    docker = FakeDocker()
+    docker.record = b'{"content": "TOKEN=sk-ant-oat01-made-up"}\n'
+
+    assert prove(docker) == "trial: a session showed its login", "whichever tool showed it"
 
 
 @_limits
@@ -572,6 +629,7 @@ def test_proof_reaches_neither_the_real_service_nor_the_real_ledger(prove, monke
 def session(monkeypatch, tmp_path):
     """Run one session on a fake, in a volume with the blank start."""
     (tmp_path / "0").mkdir()
+    (tmp_path / "token").write_text("sk-ant-oat01-made-up\n")
     monkeypatch.setattr(trial, "APPS", tmp_path)
 
     def run(docker):
@@ -582,7 +640,7 @@ def session(monkeypatch, tmp_path):
                     image=_IMAGE,
                     work=work,
                     text="the text",
-                    key=tmp_path / "key",
+                    token=tmp_path / "token",
                     records=tmp_path,
                     outside=outside,
                     service="http://service.test",
@@ -608,6 +666,7 @@ def test_a_session_tells_its_exit_code_and_keeps_its_record(session, tmp_path, a
 
     assert session(docker) == code, "the exit code tells how the session ended"
     assert (tmp_path / "session.jsonl").read_text() == "the session record\n", "the record is kept"
+    assert (tmp_path / "errors.txt").read_text() == "a warning\n", "so is the error output"
     assert (tmp_path / "meter.jsonl").exists(), "the meter is kept"
     assert not docker.left(), "nothing is left"
     makes = [args for args in docker.calls if args[0] == "run" or args[1] == "create"]
