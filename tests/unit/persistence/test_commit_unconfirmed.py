@@ -24,7 +24,7 @@ from rdf_persistence.testkit import FakeStore
 from rdf_persistence.workflow.services.workflow_states import state_iri
 from tests.fixtures.library.domain.generated.books import Book
 from tests.logs import attributes
-from tests.toy import TITLE, dune, toy_mapper
+from tests.toy import TITLE, dune, toy_mapper, toy_mapper_limited
 from tests.unit.activity_helpers import (
     B1,
     B2,
@@ -188,30 +188,62 @@ def without_state(iri: str) -> Book:
     return dune(iri, chapters=0)
 
 
-def unit_of(session: Session, *books: Book) -> UnitOfWork:
-    work = UnitOfWork(session, toy_mapper())
+def unit_of(session: Session, *books: Book, max_roots: int | None = None) -> UnitOfWork:
+    work = UnitOfWork(session, toy_mapper_limited(max_roots) if max_roots else toy_mapper())
     for each in books:
         work.add(each)
     return work
 
 
 @BATCHES
-@pytest.mark.parametrize("fresh", [False, True], ids=["same-unit-of-work", "fresh-run"])
-async def test_a_stored_add_without_its_state_is_skipped_when_committed_again(store, fresh):
+@pytest.mark.parametrize(
+    ("fresh", "max_roots"),
+    [
+        pytest.param(False, None, id="same-unit-of-work"),
+        pytest.param(True, None, id="fresh-run"),
+        pytest.param(True, 1, id="fresh-run-in-a-later-batch"),
+    ],
+)
+async def test_a_stored_add_without_its_state_is_skipped_when_committed_again(
+    store, fresh, max_roots
+):
+    books = [without_state(B2), without_state(B1)]  # B1 is in the second batch of one root each
     async with opened(store, guards=guards(workflows=True)) as session:
-        work = unit_of(session, without_state(B1))
+        work = unit_of(session, *books)
         arm(store, StoreUnavailable("down"), times=2)
         with pytest.raises(CommitUnconfirmed):
             await work.commit(batches=True)
         _, _, version = await session.get_graph(B1)
         sent = len(store.sent("update"))
 
-        again = unit_of(session, without_state(B1)) if fresh else work
+        again = unit_of(session, *books, max_roots=max_roots) if fresh else work
         await again.commit(batches=True)
 
         assert len(store.sent("update")) == sent, "nothing is written twice"
         assert (await session.get_graph(B1))[2] == version, "the first write stands"
         assert again.version(B1) == version, "the root counts as committed"
+
+
+@BATCHES
+async def test_a_stale_replace_beside_a_skipped_add_is_the_only_one_refused(store):
+    async with opened(store, guards=guards(workflows=True)) as session:
+        await unit_of(session, without_state(B1), without_state(B2)).commit()
+        _, _, version = await session.get_graph(B1)
+        work, other = unit_of(session, without_state(B1)), unit_of(session)
+        work.add((await work.get(Book, B2)).model_copy(update={"label": NEW_TITLE}))
+        other.add((await other.get(Book, B2)).model_copy(update={"label": "Children of Dune"}))
+        await other.commit()
+
+        with pytest.raises(Conflict) as refused:
+            await work.commit(batches=True)
+
+        assert refused.value.iris == (B2,), "only the stale book is named"
+        assert work.version(B1) == version, "the skipped book stays committed"
+        assert (await session.get_graph(B2))[2] == other.version(B2), "the other writer's book"
+        work.discard(B2)
+        sent = len(store.sent("update"))
+        await work.commit(batches=True)
+        assert len(store.sent("update")) == sent, "no change is left pending"
 
 
 @BATCHES

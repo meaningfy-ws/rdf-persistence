@@ -30,6 +30,8 @@ What each version asks of you beyond regenerating is in the upgrade notes,
   yet; the broker gets it when it is back, and the stream does not get it again.
 - **Open event streams end when a signal stops the service** (#125). At SIGINT or SIGTERM the service ends them
   before the server's own handler runs, so uvicorn no longer waits for each stream's lifetime.
+- **A batch commit run again skips a stored root that was added without its workflow state** (#1384),
+  instead of refusing it with `Conflict`.
 
 ## [0.45.0] - 2027-01-02
 
