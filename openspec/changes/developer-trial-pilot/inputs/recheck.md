@@ -180,3 +180,74 @@ container without any network and checked over HTTP:
   says that the toolkit is installed and nothing can be downloaded.
 - The pages of the release build from a clone of its tag (`npm --prefix docs ci`, then
   `make build-docs`): 15 MB.
+
+# What was tried for the larger task, 2027-01-02
+
+Free checks again: no model answered, no network, the image of release 0.44.0. The files were thrown
+away.
+
+## It can be solved by the documented way
+
+One application for beekeeping associations was written from the pages, 136 lines in four files, copied
+into an **empty** `/work` and called over HTTP. Before the copy, `uv run uvicorn app:app` in the empty
+folder ended with an error, so the start fails as it should.
+
+| Tried | Result |
+|---|---|
+| `uv run rp-generate` in the filled folder | ends well in 4 seconds |
+| A person without a role lists and creates apiaries | 404 and 404 |
+| Three persons get the roles `keeper`, `inspector` and `visitor` through `<association>/grants` | 200 |
+| The keeper creates apiaries, hives and treatments, and changes a hive | 201 and 200 |
+| `hives?apiary=<id>` and `treatments?hive=<id>` | the one right entry each |
+| A treatment without a hive; with the day "soon" | 422 and 422 |
+| Inspector and visitor read a hive, create an apiary, change the hive | 200, 403, 403 |
+| Keeper and inspector comment on a hive; the visitor does | 201 and 201; 403 |
+| The visitor reads the comments | each with `body_value` and `creator`; two readings are equal |
+| Comments without a token | 401 |
+| A person without a role reads, lists, creates and changes each of the three classes, and reads and writes comments | 404 each time |
+| The keeper of one association does the same in another one | 404 each time |
+| Keeper, inspector and visitor send the grants with the creator's role in place of their own, and the right `ETag` | 403 each |
+| Keeper creates and changes each of the three classes; inspector and visitor try | 201 and 200; 403 each time |
+
+It needs the annotation `rp_policy` with the action `annotate` (`howto/access.adoc`, "Define the roles";
+`howto/discussion.adoc`, "Who may comment"), the module `rp_discussion`, whose routes the service then
+serves by itself (`howto/serve-collaboration-routes.adoc`, "Comments"), and the path of the generated
+roles file as `rules` of `install_service`. No Python of one's own decides anything.
+
+The words hive, apiary, beekeeping, keeper and visitor stand in no page and no example.
+
+## What it may cost
+
+**Assumed**, because no model run was made. Two ways to estimate, both with the prices above:
+
+1. *As before, by a factor:* four times a tutorial run, 4 × 0.35 = **1.40 USD**. (Task 1 has the factor
+   2, tasks 2 and 3 the factor 3.)
+2. *By tokens.* Each request reads the whole conversation from the cache (0.10 per million), what is new
+   is written to it once (2.50), and the answers cost 10.
+
+   | | Requests | Conversation, start to end | Read | Written | Answers | USD |
+   |---|---|---|---|---|---|---|
+   | Small | 45 | 10,000 to 80,000 tokens | 2.0 M | 80,000 | 22,500 | 0.63 |
+   | Middle | 80 | 10,000 to 130,000 | 5.6 M | 130,000 | 40,000 | 1.29 |
+   | Large | 150 | 10,000 to 200,000 | 15.8 M | 200,000 | 90,000 | 2.98 |
+
+   The same sum for a tutorial run (13 requests, up to 60,000 tokens, 8,000 of answers) gives 0.28 USD;
+   measured were 0.28 to 0.37.
+
+*Where the limit really bites.* The gateway keeps back the highest price of the next answer: half the
+bytes of the request at 2.50 per million, and 0.16 for 16,000 tokens of answer. At about 3.5 bytes per
+token (assumed):
+
+| Conversation | Bytes of the request | Kept back | So the trial can spend, of 3 USD |
+|---|---|---|---|
+| 80,000 tokens | 280,000 | 0.51 | 2.49 |
+| 130,000 | 455,000 | 0.73 | 2.27 |
+| 200,000 | 700,000 | 1.04 | 1.96 |
+
+So the middle case fits with room, and the large one is stopped at about 2 USD as "not done".
+
+*Time.* Earlier sessions needed 5 to 17 seconds per turn. 80 turns then take 7 to 23 minutes, 150 turns
+13 to 43. Both are under 45 minutes, the last one only just.
+
+*Reading.* The nine pages that the documented way touches hold about 630,000 bytes of HTML. An agent
+that reads them all unfiltered is in the large case before it writes a line.

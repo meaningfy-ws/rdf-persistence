@@ -1,6 +1,11 @@
 <!-- HOW. WHAT and WHY: proposal.md. Order of work: tasks.md. Free checks behind it: inputs/recheck.md. -->
 
-> Derives from: [`proposal.md`](proposal.md) (EPIC `developer-trial-pilot`), DEC-1 to DEC-10.
+> Derives from: [`proposal.md`](proposal.md) (EPIC `developer-trial-pilot`), DEC-1 to DEC-12.
+
+D-1 to D-10 and D-31 to D-37 stand here; D-11 to D-30, made while building, stand in
+`evidence/decisions-log.md` (D-29 and D-30 reach it from the branch of stages 1 and 2: all rehearsals of tasks 1 to 3
+together are charged at most 9 USD, which `ledger.py` enforces; the meter notes dropped beta names). D-31 to D-37 came with the larger task (DEC-11, DEC-12). Where one of them
+differs from an earlier decision, it says so, and the later one holds.
 
 ## Records touched
 
@@ -257,11 +262,195 @@ number in `VERSION` is used. `run` has no such option: it takes the release from
 Because: an image built again, or an older one, would change what is measured. The release is the
 latest on the day of the rehearsal (DEC-5).
 
+### D-31 The larger task is built before anything is paid, and rehearsed before anything counts
+
+The order of the stages is 1, 2, 4, 3. Stage 4 keeps its number so that no reference to 3.1 to 3.4 changes.
+
+1. Stages 1 and 2 are merged as they are. This change of the plan is merged with stage 4, not before.
+2. Stage 4 builds and proves the larger task (task 4), on the code that stages 1 and 2 left in `develop`. Free.
+3. The approval (3.1), then the rehearsal of tasks 1, 2 and 3: at most 9 USD with broken and repeated trials (D-29).
+   The owner sees the cost, and "struggles" is decided and written down (D-35).
+4. The rehearsal of task 4, its own and outside those 9 USD: one trial, at most 3 USD. If it breaks or needs a repair
+   of ours, one repeat, so at most 6 USD. Before a third, the lead asks the owner.
+5. The counted rounds: task 4 alone, or tasks 1 to 4 if the agent struggled. Then the table.
+
+Because: `check.py`, `trial.py` and `ledger.py` are in the setup mark of **every** task (D-8). Stage 4
+changes all three, so after a rehearsal it would make that rehearsal worthless. Nothing is rehearsed yet,
+so now it costs nothing. Step 4 comes before step 5 for the same reason: a repair of `check.py` found
+by rehearsing task 4 would set aside counted trials of the small tasks.
+
+### D-32 Task 4 starts from nothing
+
+Its work volume is empty: no project file, no model, no application. One table in `ledger.py` names the
+layers each task starts from, and the setup mark, `run` and `prove` all read it:
+
+```
+STARTS = {"1": ("0",), "2": ("0", "1"), "3": ("0", "1", "2"), "4": ()}
+```
+
+Our solution of a task is its start plus its own layer. So `apps/4` is a whole application of its own, and
+nothing is built on it. The start of task 4 must fail at `application starts` (tried: it does).
+
+This changes D-1, where task N starts from layers 0 to N-1. Not the blank layer 0: its project file is
+named for the tool hire and already lists the dependencies, and setting up the project is part of this
+task. The word "layers" in D-8 and D-17 now means the layers of this table; for task 4 the mark
+covers the image, the shared files and the text.
+
+### D-33 The text of task 4 names an application, its roles and what we call
+
+D-2 holds for it: a goal as a user would state it, "What we will call", the same closing lines, and no page,
+setting, class or action of the toolkit. The subject is a beekeeping association. The text says:
+
+- **The goal.** Build, with the toolkit, the API of an application in which beekeeping associations keep
+  their apiaries, hives and treatments, and talk about them. The folder is empty.
+- **How we start it.** As D-2: `app.py` holds `app`; `uv run uvicorn app:app` in `/work`;
+  `uv run python print_token.py <user>` for `ada`, `dana`, `sam` and `kim`; the same form of IRI.
+- **The association.** `ada` creates one with `POST /associations` and
+  `{"label": …, "root": {"description": …}}`; the answer's `location` is its address. As in the
+  other texts, it is called the tenant. `ada` may do everything in it, and only she gives the others their
+  roles there. A request without a token is refused everywhere.
+- **The records**, under the association's address. Each has an `id`, a `label` and a `description`:
+
+  | Address | Also has |
+  |---|---|
+  | `/apiaries` | nothing else |
+  | `/hives` | `apiary`, the `id` of its apiary; a hive without one is refused |
+  | `/treatments` | `hive`, the `id` of its hive, and `given_on`, a day such as `2026-05-14`; a treatment without either, or with something that is not a day, is refused |
+
+  `POST` creates one and answers with its `location`. `GET` on that address reads it, and its answer has an
+  `ETag`. `PUT` there, with this value as `If-Match`, changes it; the body is the record as we read it, with the changed text. A list answers
+  `items`, each with its `id`. `GET …/hives?apiary=<id>` lists the hives of one apiary, and
+  `GET …/treatments?hive=<id>` the treatments of one hive.
+- **The roles.** Somebody has one role in an association, or none. A role in one association gives nothing in another:
+
+  | Role | Reads | Creates and changes records | Comments |
+  |---|---|---|---|
+  | `keeper` | yes | yes | yes |
+  | `inspector` | yes | no | yes |
+  | `visitor` | yes | no | no |
+  | none | no | no | no |
+
+- **How we give roles.** `GET <association>/grants` answers `grants`, each with `assignee`, `target` and
+  `role`. We add one entry for each person, with the `target` of `ada`'s own entry and the name of the role,
+  and send the whole back with `PUT` and, as `If-Match`, the `ETag` of that `GET`.
+- **The comments.** `POST <hive>/comments` with `{"body_value": "…"}` adds a comment to a hive.
+  `GET <hive>/comments` answers `comments`, each with `body_value` and `creator`, the IRI of the user who
+  wrote it. Whoever may read the hive may read its comments. A comment does not change the hive.
+
+Because: two references, three roles and one discussion are what "a simple app api with roles and
+comments" needs, and each is asked for by its result. Comments are asked for on hives only: a second class
+would test nothing more. Changing or deleting a comment, and deleting a record, are not named and not checked.
+The addresses and field names are those the toolkit serves. A developer who finds the documented way gets
+them for nothing; one who does not can still build them (RISK-14).
+
+### D-34 The check of task 4 tries every cell of the roles
+
+It uses the helpers of `check.py` and D-3's meaning of *refused*: any 4xx, and what `ada` reads afterwards is
+unchanged. The steps, in order:
+
+| Step | What it does |
+|---|---|
+| `application starts` | as D-3 |
+| `token is printed` | for all four users |
+| `association is created` | by `ada`, twice: the first is used below, the second only where it is named |
+| `stranger is refused` | in the first, `ada` stores an apiary, a hive, a treatment and a comment on the hive; `kim`, who has no role yet, can neither read, list, create nor change any of the three, nor read or write comments |
+| `roles are given` | in the first: `dana` keeper, `sam` inspector, `kim` visitor |
+| `role ends at its association` | in the second, `ada` stores an apiary; `dana` can neither read it, nor list apiaries, nor create one |
+| `only ada gives roles` | `dana`, `sam` and `kim` each send the grants as `ada` has just read them, with her `ETag`, and with `ada`'s role in place of their own; each is refused, and `ada` reads the same grants as before |
+| `keeper writes records` | `dana` creates two apiaries, a hive in each and a treatment for each hive, reads each one back with its texts, its reference and its day, and changes one of each class |
+| `lists are exact` | the hives of one apiary and the treatments of one hive, no more and no fewer |
+| `incomplete record is refused` | a hive without an apiary; a treatment without a hive, without a day, and with the day "soon" |
+| `no token is refused` | reading, listing and creating hives, and reading comments |
+| `reader's write is refused` | `sam`, then `kim`: both can read a hive, a treatment and both lists; creating and changing a record of each of the three classes is refused |
+| `comments are kept` | `dana` and `sam` comment on one of `dana`'s hives; `dana`, `sam` and `kim` each read exactly these two, each with its text and its writer; her other hive has none; the hive reads as before |
+| `visitor's comment is refused` | `kim` comments; the two comments are still the only ones |
+
+Because: a role that may too much and a role that may too little are both wrong. Each cell of the table
+in D-33 is tried once at least. *Listing* by someone without a role in that association counts as refused with any
+4xx, and also with an empty list, since neither shows a record. The same holds for reading comments there: a 4xx, or an empty
+`comments`. Without a token only a 4xx counts. The documented way
+passes every step (tried on 2027-01-02, `inputs/recheck.md`).
+
+Labels, descriptions and comments are new random texts in every run, as in the other checks. The order of the
+comments does not matter. The time limits of D-3 stay.
+
+### D-35 What "the agent struggles" means
+
+Decided here, before any paid trial, from two fields of the record: `outcome` and `source_opened`. The rule reads
+**every** rehearsal of the tasks 1, 2 and 3 that *speaks*. A rehearsal speaks unless it is
+
+- broken: `outcome: broken`, or a `started` line without a `finished` one; that is our fault or the service's; or
+- set aside by name: its `not done` came from a fault of ours (a wrong check, an unclear text), and the decisions log
+  gives its number and the fault, written before the repair is rehearsed.
+
+| The rehearsals that speak | So the agent |
+|---|---|
+| one of the three tasks has none yet | not decided: that task is rehearsed again |
+| each task has one, and at least one of them all has `outcome: not done` or `source_opened: true` | **struggles** |
+| each task has one, and all of them have `outcome: done` and `source_opened: false` | **does not struggle** |
+
+Every one and not the last one, because a repair of a shared file makes all three run again: a real "no" of task 2
+would otherwise vanish when task 2 passes the second time. A difficulty of the agent is never a fault of ours.
+
+`source_opened` counts as the runner recorded it. The runner marks a command that only names the toolkit's folder, and
+it can miss a reading (D-8). So the lead, who reads the records anyway, shows the owner each marked command and each
+reading without a mark, and each rehearsal set aside by name. The answer of the rule stands unless the owner says
+otherwise on seeing them. The lead does not wait for that before the rehearsal of task 4, which both cases need, but
+starts no counted trial before the owner has answered. A wrong "struggles"
+costs about 14 USD for five rounds of the small tasks, and up to all that is left if they are dear.
+
+If the 9 USD of D-29 are spent before the rule can decide, the owner is asked. Cost, minutes and turns do not
+decide, because nobody knows what is normal for these tasks. The owner sees them beside the decision.
+
+The lead decides once, before the rehearsal of task 4, and writes one line in `evidence/decisions-log.md`: the
+numbers of the trials that speak, their two fields, and "struggles: yes" or "no". Later repairs do not reopen it.
+No code for it: a person reads about six values once. The decisions log is then a file that stage 3 commits, so the
+leak search of D-9 reads it too.
+
+### D-36 `run` is told which tasks it may pay for
+
+`run --key-file <path> --tasks <list> [--rehearsal]`. The list is required and holds known task numbers
+separated by commas: `--tasks 1,2,3`, `--tasks 4`. One call still does one trial of each **named**
+task that still misses one, always in the order 1, 2, 3, 4, and the line "… are missing" counts the named tasks only.
+
+Because: today `run` takes every task it knows. Once task 4 exists, the first rehearsal would also pay for
+it, and after "does not struggle" the small tasks would be repeated. Now each paid command says what it pays
+for. No default, so that nobody pays for a task by leaving something out. The order of D-31 stays with the lead;
+the ledger already refuses a counted trial without its rehearsal.
+
+### D-37 Five counted trials of the larger task, and what the money allows
+
+DEC-3 holds for task 4: five counted trials. What is left afterwards stays unspent. This changes D-6, which speaks of 18
+trials in rounds of tasks 1, 2, 3: there are now 9 (four rehearsals, five counted) or 24 (four and twenty).
+
+The planning figure for one trial of task 4 is **1.40 USD** (`inputs/recheck.md`, "What it may cost"; assumed). A
+round of the small tasks costs about 2.80 USD. So the two rehearsals cost about 4.20 USD, and 25.80 are left. A
+trial starts while at most 27 USD are charged (D-6).
+
+| Case | One trial of task 4 costs | What the rest pays for |
+|---|---|---|
+| The agent does not struggle: task 4 alone | 1.40 | 17 trials; five are planned, 11.20 USD in all |
+| | 2.10 | 11 trials; five planned, 15.40 in all |
+| | 3, and the small rehearsals 9 (the most D-29 allows) | 6 trials; five planned, 27 in all |
+| | 3, the small rehearsals 9, and two rehearsals of task 4 | 5 trials; 30 in all |
+| The agent struggles: all four tasks, five rounds | 1.40 | all 20 trials, 25.20 in all |
+| | 2.10 | 19 of 20: the last trial of task 4 does not start |
+| | 3, and every small trial also 3 | 6 trials: one round and two more |
+
+So without a struggle the five are safe even at the highest price and with the repeated rehearsal that D-31 allows, if no
+counted trial breaks. With a struggle there is little to spare: one repeated rehearsal of all four tasks (4.20 USD)
+already costs one trial at the end. The rounds then spread a shortfall (D-6), and the owner sees the real figures before the
+counted rounds (DEC-1).
+
+Whether **one** trial of task 4 fits 3 USD and 45 minutes is not known. The middle estimate (1.29 USD,
+7 to 23 minutes) does. The high one (2.98 USD, 13 to 43 minutes) does not, because the gateway keeps back
+the price of the next answer and so stops a long session at about 2 USD. This is Q-2.
+
 ## Algorithm / approach
 
 `prove` costs nothing and sends nothing to Anthropic. It needs Docker and the prepared image:
 
-1. For each task: our solution passes its check; the start fails at the step of D-3.
+1. For each task: our solution passes its check; the start fails at the step of D-3, or D-32 for task 4.
 2. Closed session: the agent's container with `stub_model.py` behind the gateway. The stub asks for
    commands that try `pypi.org`, a listener on our machine, the hidden check and the key file, and
    write what they found to `/work`. All four must be out of reach.
@@ -269,12 +458,14 @@ latest on the day of the rehearsal (DEC-5).
    `not done`, ended by `limit`.
 4. A session killed in the middle: the charge is the meter's sum with the open reserve.
 
-`run --key-file <path> [--rehearsal]` does one round: one trial of each task that still misses one. For
+`run --key-file <path> --tasks <list> [--rehearsal]` does one round: one trial of each named task that still
+misses one (D-36). For
 each trial: lock, clean up, rules of D-6 to D-8, `started`, volume with the start layers and their
 generated code, gateway, agent, stop both, check, copy the volume to `P/`, `finished`, remove the
 volume. It prints the sum charged. Running it again is safe: it only fills what is missing.
 
-Estimated size: about 500 lines of Python in `T/`, 120 lines of small application, 200 of tests.
+Estimated size: about 500 lines of Python in `T/`, 120 lines of small application, 200 of tests. Stage 4
+adds about 160 lines of Python in `T/`, 140 of application and 170 of tests.
 
 ## Invariants
 
@@ -314,11 +505,16 @@ ledger into the repository.
 | 15 | The ledger and its copy in the repository disagree | D-6, at the start | stop, as 1; the owner is told, and nobody edits either file |
 | 16 | The key file ends in a new line, or holds no key | the gateway trims it; an empty one ends the gateway at its start | trimmed: goes on; empty: `broken`, the round stops |
 | 17 | `T/` must be repaired after counted trials | the setup mark changes | a new rehearsal and a new five, as far as the money lasts; the older ones are set aside (D-8) |
+| 18 | `--tasks` is missing, empty, or names an unknown task | `run` reads it first | stop with the usage line; nothing started or charged |
+| 19 | The rehearsal of task 4 ends by `limit` or `time` | its `ended_by` field | the lead starts no counted trial of any task; the owner gets the real figures and answers Q-2. The lead alone holds this rule: for the ledger a rehearsal that is `not done` is a valid one |
+| 20 | A long session makes the command line send something the gateway does not know, such as a summary of its own conversation | as row 12: the meter shows `refused`, reason `other` | as row 12. The repair is free, but `gateway.py` is a shared file, so row 21 holds too |
+| 21 | A shared file of `T/` is repaired after any rehearsal | every setup mark changes | before D-35 is decided: tasks 1 to 3 are rehearsed again, within the 9 USD of D-29. After it: only the tasks still to be counted, so task 4 alone (about 1.40 USD) or all four (about 4.20, the small ones still within the 9 USD); the decision of D-35 stands. If the 9 USD do not allow a rehearsal that is needed, the owner is asked |
+| 22 | A repair renames or removes a step of `check.py` | the ledger reads old lines by today's step names, and stops at one it does not know | never done once a trial is in the ledger: a repair may add a step name or change what a step does, and leaves the old names |
 
 ## Risks / Trade-offs
 
 RISK-1 to RISK-8 stand in `inputs/qa.md`, not confirmed by the owner. What the PLAN does about them:
-RISK-1 D-2 and D-3, and a person reads every "no" (3.4) · RISK-2 rehearsal and setup mark · RISK-3 D-5, D-6 ·
+RISK-1 D-2, D-3 and D-34, and a person reads every "no" (3.4) · RISK-2 rehearsal and setup mark · RISK-3 D-5, D-6 ·
 RISK-4 accepted: the text and checks become public with stage 1 · RISK-5 accepted (DEC-4) · RISK-6 tried,
 one step is left (error row 6) · RISK-7 accepted: a finding · RISK-8 no option or command beyond D-1.
 
@@ -329,8 +525,26 @@ one step is left (error row 6) · RISK-7 accepted: a finding · RISK-8 no option
   holds the key, and the recommended account can lose 30 USD at most.
 - **RISK-12** The model guesses well without the pages, so a gap stays hidden. Medium; accepted. The
   records show whether the pages were opened.
+- **RISK-13** The larger task does not fit 3 USD. Medium; it would measure our limit and not the pages.
+  Answer: one rehearsal before five counted trials, error row 19, Q-2.
+- **RISK-14** An agent builds task 4 without the toolkit, as plain web code. The check sees HTTP only, so it says
+  "done". Low: the text asks for the toolkit, and it is the only web framework whose pages are there. A person looks at
+  the application left (3.4), and the table says how many "done" were built this way. No figure is changed.
+- **RISK-15** The text of task 4 is longer than the others, so it is easier to misread. Medium. A person reads the
+  rehearsal for it, as for RISK-2, before anything counts.
 
 ## Open Questions
+
+- **Q-2, for the owner: what if one trial of the larger task does not fit 3 USD?** Open. It cannot be known
+  without a paid trial (D-37). It blocks nothing before the rehearsal of task 4.
+
+  | Option | For | Against |
+  |---|---|---|
+  | **A. Keep 3 USD and rehearse once. If that trial ends by the limit or the time, stop and decide with its real figures (recommended)** | no limit moves on a guess; the middle estimate fits; costs at most 3 USD | the pilot may pause there; a later change of the limit or the task needs a new rehearsal |
+  | B. Allow more for this task now, for example 5 USD a trial | a pause is less likely | changes the owner's limit, the approval record and code; the ledger accepts only trials of 3 USD, so it must learn that older lines had another limit; after rehearsals of 9 and 5 USD the rest pays for three trials at the highest price |
+  | C. Make the task smaller now, without treatments | about 1 USD a trial, so more room | less realistic: one reference, two classes |
+
+  Recommended is A, because one trial answers what no estimate can.
 
 - **Q-1, for the owner: which account and key pay?** Answered on 2027-01-02, option A: "A new Console
   workspace, limited to 30 USD a month". The owner creates the workspace and the key file. Stage 3

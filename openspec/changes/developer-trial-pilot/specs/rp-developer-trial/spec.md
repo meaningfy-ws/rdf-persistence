@@ -3,7 +3,8 @@
 ### Requirement: A trial gives the developer the task, the pages and the toolkit only
 
 A trial SHALL run in a container that holds the task text, the built documentation and the installed
-toolkit of one release, and that reaches the model through the gateway and nothing else.
+toolkit of one release, and that reaches the model through the gateway and nothing else. A task that starts
+from an application SHALL find it there; the larger task SHALL start from an empty folder.
 
 #### Scenario: The session is closed
 
@@ -15,6 +16,11 @@ toolkit of one release, and that reaches the model through the gateway and nothi
 
 - **WHEN** the agent runs a command that reads the installed code of the toolkit
 - **THEN** the trial is marked as one that may have opened the source
+
+#### Scenario: The larger task starts from nothing
+
+- **WHEN** a trial of the larger task is prepared
+- **THEN** its folder holds no project, no model and no application
 
 ### Requirement: A hidden check decides by what a client sees
 
@@ -38,11 +44,22 @@ this SHALL be provable without a model.
 - **WHEN** the application also refuses tools from a caller who may write them
 - **THEN** the check says "not done"
 
+#### Scenario: A role that may too much or too little is not done
+
+- **WHEN** one of the three roles of the larger task can read, write or comment otherwise than the task text says
+- **THEN** the check says "not done"
+
+#### Scenario: A comment shows its text and its writer
+
+- **WHEN** two people comment on one record of the larger task
+- **THEN** the check says "done" only if a reader of that record sees exactly their two texts, each with its writer
+
 ### Requirement: No trial passes an approved limit
 
 A trial SHALL start only with an approval record, and only if what is left of the whole limit covers the
 limit of one trial. The gateway SHALL refuse a request that could pass the limit of the trial before it
-is sent. A trial whose cost is not known SHALL be charged its full limit.
+is sent. A trial whose cost is not known SHALL be charged its full limit. Each round SHALL be told which
+tasks it may pay for.
 
 #### Scenario: Nothing starts without approval
 
@@ -64,6 +81,12 @@ is sent. A trial whose cost is not known SHALL be charged its full limit.
 
 - **WHEN** the runner stops in the middle of a trial
 - **THEN** the full limit of that trial stays charged
+
+#### Scenario: Only the named tasks are paid for
+
+- **WHEN** a round is asked for with some of the tasks
+- **THEN** a trial of each named task that still misses one starts, and of no other task
+- **AND** a round without the names of its tasks starts nothing
 
 ### Requirement: Every trial is recorded with fixed fields
 

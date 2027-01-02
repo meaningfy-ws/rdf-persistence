@@ -83,12 +83,29 @@ The answers stand in the owner's words. A line "Our reading" is ours, not the ow
 - Answer, 2027-01-02: "A new Console workspace, limited to 30 USD a month"
 - → Q-1 of `design.md`, option A. The owner creates it
 
+## Round 3, for the owner (answered 2027-01-02)
+
+The owner found the three tasks too simple.
+
+## Q: Shall we rehearse first, and spend the rest on one realistic task if the small ones are easy?
+- Proposed: run the rehearsal first, one try per task and at most 9 USD; if the agent struggles, repeat
+  the small tasks as planned; if it passes all three easily, stop there and spend the rest on one
+  realistic task. The proposal named, for that task, a change of the model after data is stored
+- Asked because: fifteen counted trials of easy tasks would use most of the limit and say little
+- Answer, 2027-01-02: "Yes please, and then extended three test to cover a bit more complex task with a simple app api with roles and comments"
+- Our reading: a fourth, larger task is added in any case, the API of a simple application with roles and
+  comments. It asks for no change of the model after data is stored, because the owner named other
+  things. The limits of round 1 stand. Stages 1 and 2 do not wait for it
+- → DEC-11, DEC-12; what "struggles" means: `design.md`, D-35
+
 ## Assumed, for the owner to correct
 
 - Tasks 2 and 3 cost about three times a tutorial run, task 1 twice.
-- The subject of the tasks is hiring out tools, with the classes tool and depot.
+- The larger task costs about four times a tutorial run. Its subject is beekeeping associations, with the
+  classes apiary, hive and treatment.
+- The subject of the small tasks is hiring out tools, with the classes tool and depot.
 - The runs are charged at list prices. Which account or subscription pays is not known.
-- A maintainer reads the 15 counted records once; no second person checks that reading.
+- A maintainer reads each counted record once (5, or 20 if the agent struggled); no second person checks that reading.
 
 ## What the EPIC must prove (proposed, not confirmed by the owner)
 

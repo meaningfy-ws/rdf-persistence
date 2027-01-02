@@ -11,6 +11,10 @@
 - 2027-01-02 · task 3 · names a user, not a role · the documented rule receives who the caller is, not their roles
 - 2027-01-02 · Q-1 · answered: option A, a new Console workspace limited to 30 USD a month, which the owner creates · the owner's words: `inputs/qa.md`, round 2
 - 2027-01-02 · the plan is accepted and stages 1 and 2 may be built; stage 3 waits for a word of its own · the owner's words: `inputs/qa.md`, round 2
+- 2027-01-02 · re-shape · DEC-11, DEC-12 · the small tasks are counted only if the agent struggles, and a larger task with roles and comments is added; the success measure and the demo now speak of four tasks, and a small task may show one rehearsal in place of five trials · the owner's words: `inputs/qa.md`, round 3
+- 2027-01-02 · D-31 to D-37 · the order 1, 2, 4, 3, the start from nothing, text and check of the larger task, the meaning of "struggles", the tasks named for each round, the number of repeats · ours, from DEC-11 and DEC-12; the numbers go on from the delivery decisions, which were given before
+- 2027-01-02 · no point of issue 1416 is taken into stage 4 · the larger task needs none of them
+- 2027-01-02 · Q-2 · what happens if the larger task does not fit 3 USD stays open, with a recommendation · it cannot be known without a paid trial, and it blocks nothing before that trial
 
 ## Delivery decisions
 
@@ -42,3 +46,10 @@ Written down for the follow-ups after the pilot; nothing is fixed here (the No-g
 - `howto/tenants.adoc`, "Declare the tenant classes", shows the two classes without the imports they need
 - `howto/access.adoc`, "Enforce your own rules on aggregate writes", does not say what the caller object holds; "Grant and prohibit" does not show the whole round trip with `ETag` and `If-Match`
 - a write rule that refuses a person can answer 422 or 409 only, though the service answers 403 elsewhere
+
+Met while planning the larger task:
+
+- `howto/access.adoc`, "Define the roles", lists the actions `read`, `modify`, `delete` and `administer`; `annotate`, which a role needs for comments, stands in `howto/discussion.adoc` only
+- `howto/discussion.adoc` begins with calls of the library; that the import of `rp_discussion` is enough to serve comments over HTTP stands in `howto/serve-collaboration-routes.adoc`
+- that `creator_role` must be a role of one's own roles file stands in `tutorials/toy-service.adoc`, not in `howto/access.adoc`
+- no page leads from the first API to named roles and comments in one small application

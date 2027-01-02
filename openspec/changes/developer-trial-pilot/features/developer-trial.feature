@@ -7,7 +7,7 @@ Feature: Find where a fresh developer fails with the documentation alone
 
   # spec: rp-developer-trial / A hidden check decides by what a client sees / The checks are proven without a model
   Scenario: The checks are proven without a model
-    Given our solution and the starting point of each of the three tasks
+    Given our solution and the starting point of each task
     When the maintainer runs the proof
     Then each check says "done" on our solution
     And each check says "not done" on the starting point, at the step that the task adds
@@ -97,7 +97,59 @@ Feature: Find where a fresh developer fails with the documentation alone
     When it is written to the record
     Then it is refused
 
+  # Stage 4, built before stage 3. Shown by the unit tests of the check, the proof and the runner, and by
+  # make check-trials on our own solution.
+
+  # spec: rp-developer-trial / A trial gives the developer the task, the pages and the toolkit only / The larger task starts from nothing
+  Scenario: The larger task starts from nothing
+    When a trial of task 4 is prepared
+    Then its folder holds no project, no model and no application
+
+  # spec: rp-developer-trial / A hidden check decides by what a client sees / A role that may too much or too little is not done
+  Scenario Outline: A role that may too much or too little is not done
+    Given an application for beekeeping associations in which <fault>
+    When the hidden check of task 4 runs
+    Then it says "not done" at the step "<step>"
+
+    Examples:
+      | fault                                    | step                         |
+      | somebody without a role can read a hive  | stranger is refused          |
+      | a role also counts in another association | role ends at its association |
+      | the visitor can give roles               | only ada gives roles         |
+      | the keeper cannot create a hive          | keeper writes records        |
+      | the inspector can create a hive          | reader's write is refused    |
+      | the visitor can change a hive            | reader's write is refused    |
+      | the inspector cannot comment             | comments are kept            |
+      | the visitor can comment                  | visitor's comment is refused |
+
+  # spec: rp-developer-trial / A hidden check decides by what a client sees / A comment shows its text and its writer
+  Scenario: A comment shows its text and its writer
+    Given an application that names the wrong writer for a comment
+    When the hidden check of task 4 runs
+    Then it says "not done" at the step "comments are kept"
+
+  # spec: rp-developer-trial / No trial passes an approved limit / Only the named tasks are paid for
+  Scenario: Only the named tasks are paid for
+    Given every task still misses a trial
+    When a round is asked for with the tasks 1 and 3
+    Then one trial of task 1 and one of task 3 start
+    And nothing is charged for the tasks 2 and 4
+
   # Stage 3
+
+  @manual
+  Scenario Outline: The rehearsal decides whether the small tasks are repeated
+    Given the rehearsals of the tasks 1, 2 and 3 ended <ended>
+    When the lead applies the written rule
+    Then <decision>
+
+    Examples:
+      | ended                                                       | decision                                               |
+      | all done, none with the source opened                       | only task 4 is counted                                 |
+      | all done, one of them with the source opened                | all four tasks are counted                             |
+      | two done and one not done                                   | all four tasks are counted                             |
+      | two done and one broken                                     | that one is rehearsed again before anything is decided |
+      | not done for task 2, and all done after a repair for task 3 | all four tasks are counted                             |
 
   @manual
   Scenario: The owner reads the result

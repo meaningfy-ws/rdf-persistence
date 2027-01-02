@@ -52,3 +52,40 @@ All seven are corrected in `design.md` and `tasks.md`. The planner checked those
 independent reader has not read them again. 8.8 is above the 8.7 the owner accepts for this change
 (rule R-0005 names 8.8), so the PLAN is not scored again. "Pass" above is the planner's record on that
 ground.
+
+## The larger task (DEC-11, DEC-12)
+
+Only the changed part was attacked and scored, by new independent readers on Opus 5.6: D-31 to D-37, the error rows and
+risks that came with them, Q-2, stage 4, tasks 3.2 to 3.4, and the new scenarios. Pass is 8.7 (the planning brief).
+
+### Attack, 2027-01-02
+
+Twelve counterexamples, each folded into the PLAN before the gate:
+
+1. A renamed step, or another limit per trial, makes the ledger refuse its old lines → error row 22; Q-2, option B.
+2. A real "no" vanished when a repair made all three tasks run again → D-35 reads every rehearsal that speaks.
+3. Somebody without a role was tried on apiaries only → D-34, `stranger is refused` tries all three classes and comments.
+4. A command that only names the toolkit's folder would repeat all small tasks → D-35: the owner sees each marked command and may say otherwise.
+5. A reading without a mark was left out of the decision → the same; the table can say "source opened" (3.4).
+6. Somebody could give themselves a role, or a role could count in every association → two new steps in D-34.
+7. A repair during the small rehearsals voids all three → error row 21; the 9 USD of D-29; the figures of D-37.
+8. Nothing in the code stops counted trials after a rehearsal that hit the limit → error row 19 says the lead holds this rule.
+9. The text did not say where the `If-Match` value comes from → D-33.
+10. Requests without a token were checked but not named → D-33, D-34.
+11. Task 4.3 could not show its scenario for task 4 → finished in 4.4.
+12. Three helpers of `check.py` do less than the new check needs → named in 4.2.
+
+Surplus cut: refusing a doubled or falling list of tasks. Kept: option B of Q-2, because the owner must see what it costs.
+
+### Gate
+
+run 1, 2027-01-02, 8.9/10, pass
+The reader named seven gaps, none needed for the pass:
+(1) the leak search missed the decisions log; (2) whether the lead waits for the owner; (3) the 9 USD used up after
+"struggles"; (4) an empty list of comments; (5) the step `only ada gives roles` could pass for another reason; (6) no
+task named the scenarios its tests carry; (7) older numbers of trials without a note.
+All seven are closed: (1) the command in `tasks.md`, D-35; (2) D-35, task 3.2; (3) error row 21; (4) and (5) D-34, tried
+without cost; (6) tasks 4.2 to 4.4; (7) D-37, `inputs/qa.md`. The planner checked these lines inline; no second run
+was made, and the independent reader has not read them again.
+
+run 1, 2027-01-02, gap check of 8.9/10: 7 of 7 gaps closed, pass

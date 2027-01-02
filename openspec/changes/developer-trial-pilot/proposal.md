@@ -17,13 +17,16 @@ task of their own and left to find the way.
 So we cannot say which page, message or default to improve first, and the scorecard planned in
 issue 1401 has no figure for "can a developer build with it".
 
-This EPIC is a pilot: three tasks, a coding agent as the fresh developer, a check that decides, and
-one table of results. It also tells us whether the method is worth extending to the other three
-tasks of the issue.
+This EPIC is a pilot: three small tasks and one larger one, a coding agent as the fresh developer, a
+check that decides, and one table of results. It also tells us whether the method is worth extending
+to the other three tasks of the issue.
+
+"Task 4" in the files of this change is our larger task. The issue's own fourth task (change the model
+and migrate stored data) is always called "task 4 of issue 1402".
 
 ## Appetite
 
-**SMALL.** Three tasks, one script, one table. The built documentation, the released package and
+**SMALL.** Four tasks, one script, one table. The built documentation, the released package and
 the form of an existing runner are reused.
 
 ## Kind
@@ -51,33 +54,43 @@ The tasks use a subject the documentation never uses, hiring out tools (assumed)
 | 2. Add a second class with a reference, and list by it | a tool refers to a depot; listing by one depot gives its tools and no others |
 | 3. Restrict who may write one class | the wrong caller's create and change of a depot are refused and nothing is stored; the right caller's succeed; both can still write a tool |
 
+The larger task starts from an empty folder and has a subject of its own, the hives of beekeeping
+associations. No page or example uses it either:
+
+| Task | Done when, over HTTP |
+|---|---|
+| 4. Build the API of a simple application with roles and comments | apiaries, hives and treatments are kept and refer to each other; each of three roles can do what the text says and no more; a comment on a hive is kept with its writer, and somebody who may only read cannot comment |
+
 After the session ends, the *hidden check* starts the application the developer left and sends these
 requests. It answers yes or no. The session's record then gives the time, the cost, the error
 messages met and whether the toolkit's source was opened. A person reads the records once and
 writes down the wrong turns.
 
 First the checks are proven without a model: each must pass on our own solution and fail on the
-starting point. Then one rehearsal round finds faults in the setting; it does not count. Then
-everything is fixed and the counted rounds run.
+starting point. Then one rehearsal of each task finds faults in the setting; it does not count. It also
+decides whether the small tasks are repeated at all (DEC-11). Then everything is fixed and the counted
+rounds run.
 
 ## Success measure
 
-Measured: for each task, in how many of the counted trials the hidden check said yes, and in how
-many of those without opening the source. Inputs: the released toolkit and its built documentation,
-three task texts, three hidden checks, the owner's spending limit. Baseline: none for a task of
+Measured: for each task that has counted trials, in how many of them the hidden check said yes, and in
+how many of those without opening the source. For a small task without counted trials, the table shows
+its one rehearsal and calls it that. Inputs: the released toolkit and its built documentation,
+four task texts, four hidden checks, the owner's spending limit. Baseline: none for a task of
 one's own; for a followed page, the second cold read of 2026-12-04 finished with no stuck point.
 
-The pilot succeeds when the table is filled for all three tasks, and each difficulty met in two or
+The pilot succeeds when the table is filled for all four tasks, and each difficulty met in two or
 more trials is named with the page, message or default it points to. **A low score is a good result
 of the pilot**, not a failure of it. Not to be used to reach it: a hint in the task text, a changed
-page, task or check between counted trials, a dropped bad trial, or a check that knows one solution
-only.
+page, task or check between counted trials, a dropped bad trial, a check that knows one solution
+only, or a rule for "struggles" that is changed after the first result.
 
 ## Demo
 
-The owner opens one table: three tasks, "done" as for example "3 of 5", "without opening the
-source", median time, cost. Below it stands a short list of repeated difficulties, each with the
-place to fix. With one command the owner sees the three checks pass on our solutions and fail on
+The owner opens one table: four tasks, "done" as for example "3 of 5", or "1 rehearsal, done" for a
+small task that was not repeated, "without opening the source", median time, cost. Below it stands a
+short list of repeated difficulties, each with the
+place to fix. With one command the owner sees the four checks pass on our solutions and fail on
 the starting points, at no cost.
 
 ## Key decisions
@@ -123,11 +136,24 @@ the starting points, at no cost.
 - **DEC-10** The repository is public. The table, the difficulties and the cost go into
   `evidence/`; the full session records stay out of the repository. Because: a record can hold
   paths and credentials of the machine.
+- **DEC-11** (the owner, 2027-01-02) The three tasks are too simple to spend the whole limit on.
+  Decided: "Yes please" to the proposal in `inputs/qa.md`, round 3: rehearse first, one try per task
+  and at most 9 USD; repeat the small tasks only if the agent struggles; if not, stop there and spend
+  the rest on one realistic task. So: DEC-3's "5 times" holds for the small tasks only if the agent
+  struggles, and what "struggles" means is written down before any result (`design.md`, D-35).
+- **DEC-12** (the owner, 2027-01-02) The realistic task. Decided: "extended three test to cover a bit more
+  complex task with a simple app api with roles and comments". Our reading: a fourth task in any case,
+  the API of a simple application with linked classes, roles that decide who may do what, and comments
+  on its records. So: it starts from nothing, has five counted trials (DEC-3), and is built and proven
+  before anything is paid for. The limits of DEC-1 stand. Whether 3 USD are enough for it is not known
+  (`design.md`, Q-2).
 
 ## No-gos
 
-- No tasks 4 to 6 of issue 1402. Task 5 waits for issue 1404 and task 6 for issue 1405; task 4 comes
-  with the next set if the pilot is worth it.
+- No tasks 4 to 6 of issue 1402. Task 5 waits for issue 1404 and task 6 for issue 1405; task 4 of the
+  issue comes with the next set if the pilot is worth it.
+- The larger task asks for no change of the model after data is stored. That stood in our proposal; the
+  owner named roles and comments instead (DEC-12).
 - No scorecard page; that is issue 1401. The pilot gives it its first figures.
 - No fix of a page, message, default or the API. The difficulties are listed; each fix is a change
   of its own, and so is the proof that it helped.
@@ -143,9 +169,10 @@ the starting points, at no cost.
 
 ## What Changes
 
-- Three task texts, two starting applications, our three solutions and three hidden checks, in
+- Four task texts, two starting applications, our four solutions and four hidden checks, in
   `docs/tools/developer_trial/`, which is not part of the published package or the built
-  documentation. Our solution of one task is the starting application of the next.
+  documentation. Our solution of one small task is the starting application of the next; the larger
+  task starts from an empty folder.
 - One small runner that runs a trial in a container under an approval record, and one `make` target
   that proves the checks, the closed container and the limits without a model.
 - `evidence/` of this change: the table, the difficulties, the record of cost.
