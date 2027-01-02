@@ -2,7 +2,8 @@
 
 One round visits the application database and every active tenant that is not ``behind``, each in a
 ``try`` of its own. Per database the pending activities go out in order: decode, publish, replace the
-mark, offer to the hub. A failed publish stops that database for the round, so nothing overtakes it.
+mark, offer to the hub. A failed publish stops the publishing of that database for the round, so nothing
+overtakes it; the hub is still offered the rest, each marked as offered so no later round offers it again.
 """
 
 import asyncio
@@ -188,7 +189,10 @@ class Relay:
             )
 
     async def _drain(self, session: Session, tenant: str, offers: bool) -> None:
-        for iri, activity in chain_order(self._decoded(await session.outbox.pending_activities())):
+        pending = chain_order(self._decoded(await session.outbox.pending_activities()))
+        to_offer = await self._to_offer(session, pending) if offers else set()
+        bus_failed = False
+        for iri, activity in pending:
             if isinstance(activity, Exception):
                 log.error(
                     "a pending activity cannot be decoded; marked failed",
@@ -203,12 +207,20 @@ class Relay:
                     ),
                 )
                 await session.outbox.mark_failed(iri)
-            elif not await self._publish(tenant, activity):
-                return
-            else:
+                continue
+            bus_failed = bus_failed or not await self._publish(tenant, activity)
+            if not bus_failed:
                 await session.outbox.mark_relayed(iri)
-                if offers and self._hub is not None:
-                    self._hub.offer(tenant, activity)
+            elif iri in to_offer:
+                await session.outbox.mark_offered(iri)
+            if self._hub is not None and iri in to_offer:
+                self._hub.offer(tenant, activity)
+
+    async def _to_offer(self, session: Session, pending: list[Decoded]) -> set[str]:
+        """The ``pending`` activities the hub was not offered yet; none when there is no hub."""
+        if self._hub is None or not pending:
+            return set()
+        return {iri for iri, _ in pending} - await session.outbox.offered_activities()
 
     def _decoded(self, pending: list[tuple[str, Graph]]) -> list[Decoded]:
         found: list[Decoded] = []

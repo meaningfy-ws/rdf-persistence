@@ -288,6 +288,8 @@ OUTBOX_NAMES = (
     "history",
     "pending_activities",
     "relayed_since",
+    "offered_activities",
+    "mark_offered",
     "mark_relayed",
     "mark_failed",
     "activity_iri",

@@ -1,8 +1,11 @@
 """The start-up ``install_service`` hangs on the app's lifespan: the route checks, the databases, the sweep and the relay (PD-9)."""
 
 import asyncio
-from collections.abc import AsyncIterator, Collection, Sequence
-from contextlib import asynccontextmanager
+import signal
+import threading
+from collections.abc import AsyncIterator, Callable, Collection, Iterator, Sequence
+from contextlib import asynccontextmanager, contextmanager
+from types import FrameType
 from typing import Any
 
 from fastapi import FastAPI
@@ -16,6 +19,34 @@ from rdf_persistence.tenancy.services.grant_report import report_grants
 from rdf_persistence.tenancy.services.iri_policy_guard import guard_iri_policy
 from rdf_persistence.tenancy.services.migration_runner import migrate_shared, migrate_tenants
 from rdf_persistence.tenancy.services.sweep import sweep
+
+
+@contextmanager
+def _on_stop_signal(stop: Callable[[], None]) -> Iterator[None]:
+    """Call ``stop`` on the event loop at SIGINT or SIGTERM, before the handler the server set.
+
+    A server such as uvicorn leaves the lifespan only once every response has ended, so an open stream
+    must hear of the stop from the signal. A signal nobody handles keeps its default effect.
+    """
+    if threading.current_thread() is not threading.main_thread():  # Python allows no handler there
+        yield
+        return
+    loop = asyncio.get_running_loop()
+    stops = (signal.SIGINT, signal.SIGTERM)
+    before = {n: handler for n in stops if callable(handler := signal.getsignal(n))}
+
+    def handle(number: int, frame: FrameType | None) -> None:
+        loop.call_soon_threadsafe(stop)
+        before[signal.Signals(number)](number, frame)
+
+    for number in before:
+        signal.signal(number, handle)
+    try:
+        yield
+    finally:
+        for number, handler in before.items():
+            if signal.getsignal(number) is handle:  # else someone set theirs since: leave it
+                signal.signal(number, handler)
 
 
 def _run_at_startup(
@@ -46,13 +77,16 @@ def _run_at_startup(
             await kit.release_assignees_everywhere()
         if kit.event_bus is not None:
             await kit.event_bus.start(kit.receive)
+        kit.hub.open()
         relay = asyncio.create_task(kit.relay.run())
         try:
             async with inner(scope_app) as state:
                 setattr(scope_app.state, LIFESPAN_STARTED, True)
-                yield state
+                with _on_stop_signal(kit.hub.close):
+                    yield state
         finally:
             setattr(scope_app.state, LIFESPAN_STARTED, False)
+            kit.hub.close()
             relay.cancel()
             await asyncio.gather(relay, return_exceptions=True)
             if kit.event_bus is not None:

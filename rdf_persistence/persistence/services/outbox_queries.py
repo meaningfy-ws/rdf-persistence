@@ -66,11 +66,17 @@ SELECT DISTINCT ?activity ?at ?s ?p ?o WHERE {
   FILTER (?p NOT IN ($plumbing))
 }
 """
-# Replace the pending mark of $id by $mark at the store's clock, in the graph that holds it; nothing
-# happens when it is not pending.
-MARK_ACTIVITY = (
-    "DELETE { GRAPH ?home { $id $pending_since ?since } } "
-    "INSERT { GRAPH ?home { $id $mark ?now } } "
+# Add $mark to the pending activity $id at the store's clock, in the graph that holds it; a $mark it has
+# is kept, and nothing happens when it is not pending.
+MARK_OFFERED = (
+    "INSERT { GRAPH ?home { $id $mark ?at } } "
     "WHERE { VALUES ?home { $provenance $comments } GRAPH ?home { $id $pending_since ?since } "
-    "BIND (NOW() AS ?now) }"
+    "OPTIONAL { GRAPH ?home { $id $mark ?was } } BIND (COALESCE(?was, NOW()) AS ?at) }"
+)
+# The same, and the pending mark is removed.
+MARK_ACTIVITY = "DELETE { GRAPH ?home { $id $pending_since ?since } } " + MARK_OFFERED
+# The activities that are still pending and have the mark $mark.
+READ_OFFERED = (
+    "SELECT ?activity WHERE { VALUES ?home { $provenance $comments } "
+    "GRAPH ?home { ?activity $pending_since ?since ; $mark ?at } }"
 )

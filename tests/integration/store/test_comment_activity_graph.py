@@ -216,6 +216,31 @@ async def test_a_mark_is_replaced_once_in_the_home_graph(store, database):
     assert [i for i, _ in resumed or []] == [MOVE], "the stream resumes after the reply"
 
 
+@pytest.mark.spec("rp-events", "Server-sent events respect access")
+async def test_an_offered_activity_stays_pending_and_keeps_its_time_once_relayed(store, database):
+    outbox = session_for(store, database).outbox
+    for iri in (REPLY, REPLY, MOVE):
+        await outbox.mark_offered(iri)
+    assert await outbox.offered_activities() == {REPLY, MOVE}, "offered"
+    assert {REPLY, MOVE} <= {i for i, _ in await outbox.pending_activities()}, "and still pending"
+
+    async def times() -> set:
+        return {
+            (graph, str(iri), at)
+            for graph in (PROVENANCE, COMMENTS)
+            for iri, at in (await stored_graph(store, graph, database)).subject_objects(
+                v.RELAYED_AT
+            )
+        }
+
+    offered = await times()
+    assert {(g, i) for g, i, _ in offered} == {(COMMENTS, REPLY), (PROVENANCE, MOVE)}, "one each"
+    assert len(offered) == 2, "a second call adds no time"
+    await outbox.mark_relayed(REPLY)
+    assert await times() == offered, "the time it was offered is kept"
+    assert await outbox.offered_activities() == {MOVE}, "the relayed one is no longer pending"
+
+
 @pytest.mark.spec("rp-messages", READ, "an id taken in the comment activity graph")
 async def test_a_commit_under_an_id_taken_in_the_comment_activity_graph_is_refused(store, database):
     before = sorted((await store.export_quads(database)).splitlines())

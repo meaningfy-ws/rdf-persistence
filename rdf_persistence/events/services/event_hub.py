@@ -32,11 +32,25 @@ class EventHub:
     def __init__(self, events: EventSettings | None = None) -> None:
         self._max_queue = (events or EventSettings()).hub_queue_size
         self._queues: dict[str, set[asyncio.Queue[Any]]] = defaultdict(set)
+        self._closed = False
+
+    def open(self) -> None:
+        """Serve subscribers again after ``close``; a new hub is open."""
+        self._closed = False
+
+    def close(self) -> None:
+        """End every stream, and each one that subscribes from now on, until ``open``."""
+        self._closed = True
+        for tenant, queues in list(self._queues.items()):
+            for queue in list(queues):
+                self._close(tenant, queue)
 
     @asynccontextmanager
     async def subscribe(self, tenant: str) -> AsyncIterator[asyncio.Queue[Any]]:
         queue: asyncio.Queue[Any] = asyncio.Queue(self._max_queue)
         self._queues[tenant].add(queue)
+        if self._closed:
+            self._close(tenant, queue)
         try:
             yield queue
         finally:

@@ -1,7 +1,7 @@
 = React to changes with commands and observers
 :description: How to model a use case as a command, send it through the in-process message bus, write a handler that changes aggregates and an observer that reacts after the commit, test them with the real bus, the errors, the limits, and how the relay carries commits to other deployments over Redis and to browsers over server-sent events.
 :page-quadrant: how-to
-:page-checked: 2026-12-30
+:page-checked: 2027-01-02
 
 _What is a command? How do I make something happen after a book is approved? Where is the history of
 who did what? Why did my observer not run? Can an observer write? How do other deployments or a
@@ -396,6 +396,11 @@ Terms used below:
 * *At least once.* A mark is replaced only after the publish succeeded, so a crash between the two
   publishes the activity again at the next start. A failed publish stops that database for the
   round and is retried in the next, so no later activity of the database overtakes it.
+* *While the broker is down*, the event stream of <<sse>> goes on: after a failed publish the relay
+  offers the waiting activities to the hub, gives each its "relayed" time and leaves the pending mark,
+  so the broker gets them when it is back and the stream does not get them again. A broker that hangs
+  delays the stream: each database with waiting activities first waits `publish_timeout_seconds` (10)
+  for its publish.
 * *Order.* The relay keeps one order, stated here once: *per aggregate*, the activities leave in
   the order the store applied the commits. Nothing is promised across aggregates, and a store clock
   stepped back can misorder one pair of changes.
@@ -690,6 +695,11 @@ data: {"id":"urn:uuid:3f2c0b6e-5a1d-4c7e-9b8a-1d2e3f4a5b6c",
   A resume through a history that is slow to read, or that starts with many activities the caller
   may not read, can last longer still: until its first visible activity.
 * *A slow reader* is closed when 1000 events are queued for it; it reconnects with `Last-Event-ID`.
+* *When the service stops*, the open streams end, and the client resumes with `Last-Event-ID` at the
+  next start. At start-up the service puts a step in front of the SIGINT and SIGTERM handlers your
+  server set, because uvicorn runs the application's shutdown only after every response has ended. A
+  server you stop without a signal, or run outside the main thread, ends them by its own limit
+  (uvicorn: `timeout_graceful_shutdown`).
 * *Repeated ids.* A client can get an id twice (a replay overlapping live events, or the relay
   offering an activity again after a crash). It drops ids it has already handled.
 
