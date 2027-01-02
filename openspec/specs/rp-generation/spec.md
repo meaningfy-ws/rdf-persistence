@@ -1276,7 +1276,8 @@ one space: the slots a write transformer fills on the generic writes. A subclass
 `is_a` ancestors' derived slots; a mixin's SHALL NOT be carried. The hard check SHALL fail
 generation, naming the class, when the value is not of that form, names a slot the class does not
 have, names the identifier or an `internal` or bookkeeping slot, or is on a class that is neither a
-client-written aggregate root nor an `is_a` ancestor of one. For every concrete class of the family
+client-written aggregate root, nor a file class ("A file class names the slots its fill hook
+fills"), nor an `is_a` ancestor of one. For every concrete class of the family
 of a client-written served root, and every class those hold through an owned or inlined slot, when it
 is a class of the target's own schemas (a toolkit class keeps its own form), `rp-generate` SHALL write a component `<Class>Write` and, for a TypeScript target, an interface
 `<Class>Write` in the class's module: the slots of the class's component or interface less the
@@ -1307,7 +1308,7 @@ naming both.
 - **THEN** it fails with a problem naming `Book` and the value
 
 #### Scenario: on a service-written root
-- **GIVEN** a schema whose service-written root carries `rp_derived: label`
+- **GIVEN** a schema whose service-written root, no file class, carries `rp_derived: label`
 - **WHEN** `rp-generate` runs
 - **THEN** it fails with a problem naming the class
 
@@ -1796,3 +1797,26 @@ SHALL add nothing for one that has none.
 #### Scenario: the stored file
 - **WHEN** the reference page of `StoredFile` is generated
 - **THEN** it lists `close: ldp:NonRDFSource` and `close: dcat:Distribution`
+
+### Requirement: A file class names the slots its fill hook fills
+
+The annotation `rp_derived` MAY also sit on a file class (a served root that is or derives from
+`StoredFile`, a class of its family or an `is_a` ancestor of one), the one exception to the
+placement rule of "A class names the slots its writes derive"; its other rules hold. The slots are
+the class's filled slots: its component SHALL declare each read-only, and it SHALL get no write
+form. A service-written root that is no file class SHALL still be refused.
+
+#### Scenario: on a file class
+- **GIVEN** a schema whose file class `Scan` carries `rp_derived: label`
+- **WHEN** `rp-generate` runs
+- **THEN** it reports no problem for the annotation, the component `Scan` declares `label` read-only, and the property shape of `label` carries the read-only hint
+
+#### Scenario: the file key cannot be filled
+- **GIVEN** a schema whose file class carries `rp_derived: file_key`
+- **WHEN** `rp-generate` runs
+- **THEN** it fails with a problem naming the class and the value
+
+#### Scenario: a client-written class keeps its component
+- **GIVEN** a schema whose client-written `Book` carries `rp_derived: label`
+- **WHEN** `rp-generate` runs
+- **THEN** the component `Book` does not declare `label` read-only
