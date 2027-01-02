@@ -157,7 +157,7 @@ run: the planning brief keeps GitNexus out, and nothing outside `T/` and `U/` us
   a file of `T/apps/0`; tasks 1 to 3 get the layers they had; `--tasks 1,3` also charges nothing for task 4, and the 9 USD of D-29
   do not count a rehearsal of task 4. `make check-trials` fails for task 4, because layer 4 is
   not there yet (red).
-- [ ] 4.5 Solve the larger task by the documented way · D-32 · D-34 · DEC-6 · small 140
+- [x] 4.5 Solve the larger task by the documented way · D-32 · D-34 · DEC-6 · small 140
   Files: `T/apps/4/pyproject.toml`, `T/apps/4/models/bees.yaml`, `T/apps/4/app.py`, `T/apps/4/print_token.py`
   Steps: one schema with the association as tenant, its access record, `Apiary`, `Hive` and `Treatment`; the roles as
   `rp_policy`; the import of `rp_discussion`; the generated roles file as `rules` of `install_service`. In-memory test

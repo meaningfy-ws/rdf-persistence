@@ -1,0 +1,10 @@
+[project]
+name = "bees"
+version = "0.1.0"
+requires-python = ">=3.12"
+dependencies = ["rdf-persistence", "uvicorn"]
+
+[tool.rp-generate]
+schema = "models/bees.yaml"
+package = "bees.domain.generated"
+migrations = "migrations"

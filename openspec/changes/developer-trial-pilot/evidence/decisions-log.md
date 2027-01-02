@@ -40,6 +40,7 @@
 - 2027-01-02 · D-30 · the gateway notes in the meter how many unlisted beta names it dropped, as `{"kind": "dropped", "betas": <n>}`, and the proof fails if there is one · a new version of the command line could otherwise lose a feature unseen; undo: one line in `gateway.py` and one in `ledger.py`
 - 2027-01-02 · under the floor: the other points of the review are in the one follow-up issue, #1416. Its points on links in the pages, beta names and weak tests are fixed before the merge after all, because a change after the rehearsal costs a new one
 - 2027-01-02 · D-38 · containers, networks and volumes get names that do not say "trial", and the agent gets no search name for lookups; done in stage 4, before any rehearsal · inside a running session the mount table and a lookup of the gateway showed the old names. The mount table still shows where Docker keeps its volumes, with the login of the machine in the path: accepted, because only the place of Docker's own folder could change it, and the agent has no reason to look there; undo: one prefix in `trial.py`
+- 2027-01-02 · D-39 · the text of task 4 also says that no list we ask for has more than 50 entries, and that an answer may have more fields than we name · the text wanted all entries, the documented lists answer 50 at a time, and the check never stores that many; undo: remove the two sentences before the rehearsal
 
 ## Gaps in the documentation met while building
 
@@ -56,3 +57,4 @@ Met while planning the larger task:
 - `howto/discussion.adoc` begins with calls of the library; that the import of `rp_discussion` is enough to serve comments over HTTP stands in `howto/serve-collaboration-routes.adoc`
 - that `creator_role` must be a role of one's own roles file stands in `tutorials/toy-service.adoc`, not in `howto/access.adoc`
 - no page leads from the first API to named roles and comments in one small application
+- no how-to, tutorial or example shows a slot that holds a day; `range: date` has to come from knowledge of LinkML
