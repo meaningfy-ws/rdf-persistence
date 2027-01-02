@@ -77,12 +77,25 @@ Feature: Find where a fresh developer fails with the documentation alone
     Given task 2 was rehearsed and its text was changed afterwards
     When a counted trial of task 2 is asked for
     Then it does not start
+    And counted trials made before the change no longer count
 
-  # spec: rp-developer-trial / Every trial is recorded with fixed fields / A session record cannot be written into the repository
-  Scenario: A session record cannot be written into the repository
-    Given a folder for the session records inside the repository
+  # spec: rp-developer-trial / Every trial is recorded with fixed fields / A trial stopped by time is not dropped
+  Scenario: A trial stopped by time is not dropped
+    Given a session that is waiting for an answer
+    When the time limit stops it
+    Then the trial is recorded as not done, and not as broken
+
+  # spec: rp-developer-trial / Every trial is recorded with fixed fields / A shortened record stops the pilot
+  Scenario: A shortened record stops the pilot
+    Given the copy in the repository holds a trial that the record does not hold
     When a trial is asked for
     Then it does not start
+
+  # spec: rp-developer-trial / Every trial is recorded with fixed fields / Free text cannot enter the record
+  Scenario: Free text cannot enter the record
+    Given a line with a field outside the fixed ones
+    When it is written to the record
+    Then it is refused
 
   # Stage 3
 

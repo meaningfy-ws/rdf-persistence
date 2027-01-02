@@ -132,6 +132,7 @@ So one real answer through the gateway is the only part not seen. Only a paid ru
 | The same with 1.10 | stopped at 1.506 |
 | The session killed in the middle of an answer | no end record, so no cost |
 | `CLAUDE_CODE_MAX_OUTPUT_TOKENS=16000` | every request asks for at most 16,000 tokens; without it 128,000, which is up to 1.28 USD for one answer |
+| The fields of the requests, in a session of three | `model`, `messages`, `system`, `tools`, `metadata`, `max_tokens`, `thinking`, `context_management`, `output_config`, `stream`; tools carry `name`, `description`, `input_schema`; the cache is the five-minute one |
 | A gateway that reserves the highest price of an answer before it forwards the request, limit 1.00 | six answers, 0.912 USD; the seventh was refused before it was sent; the command line ended with the gateway's message |
 
 ## Which accounts can pay

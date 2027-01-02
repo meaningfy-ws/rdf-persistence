@@ -18,7 +18,10 @@ Words used below:
 - **Gateway**: a small program of ours between the agent and Anthropic. It alone holds the key and
   counts the money.
 - **Meter**: the file in which the gateway notes each request before sending and after the answer.
-- **Ledger**: `evidence/runs.jsonl`, one line when a trial starts and one when it ends.
+- **Pilot folder**: `~/.cache/agent-tmp/developer-trial/` on the maintainer's machine, outside every
+  checkout. `P/` stands for it.
+- **Ledger**: `P/runs.jsonl`, one line when a trial starts and one when it ends. The repository gets
+  a copy, `evidence/runs.jsonl`.
 - **Work volume**: the Docker volume mounted at `/work`, where the agent works.
 
 What the free checks showed (`inputs/recheck.md`, "What was tried while planning"): the command line
@@ -45,7 +48,14 @@ is linted already and is neither in the wheel nor in the built documentation. So
 | `trial.py` | the commands `prepare`, `prove` and `run` |
 
 Layers mean that our solution of one task *is* the start of the next, so two start applications are
-never written twice. A later layer replaces a file of the same name.
+never written twice. A later layer replaces a file of the same name. No generated code is committed:
+after copying layers that hold a model, the runner runs `uv run rp-generate` in the work volume,
+before a session and before a check of our own layers. So tasks 2 and 3 start from an application that
+runs. What an agent leaves is checked as it is, and the task text says so.
+
+Reuses: the form of `docs/tools/check_example.py` (copy to a clean folder, generate, start the server
+and wait for it, a token signed in one process and accepted in another). Not imported, because it
+installs over the network and runs on the maintainer's machine, where an agent's code must not run.
 
 ### D-2 The task text names what the check calls, and no page
 
@@ -54,17 +64,21 @@ would, then a list "What we will call". Because: the check must not depend on on
 So the names are:
 
 - `app.py` holds `app`; it starts with `uv run uvicorn app:app` in `/work`;
-- `uv run python sign_token.py <user>` prints a token for that user; the users are `ada`, `dana`
-  and `sam`, and a user's IRI is `https://idp.test/users/<user>`;
+- `uv run python print_token.py <user>` prints a token for that user; the users are `ada`, `dana`
+  and `sam`, and a user's IRI is `https://idp.test/users/<user>` (no page uses this file name; the
+  tutorial's own name would lead straight to it);
 - `ada` may create a branch (the tenant) with `POST /branches` and
   `{"label": …, "root": {"description": …}}`; the answer's `location` is its address;
-- `tools` and, from task 2, `depots` lie under the branch; both have `label` and `description`; a
-  tool's `depot` is the depot's `id`; `GET <branch>/tools?depot=<id>` lists by depot;
-- in task 3 only `dana` may create or change a depot; others with a role in the branch still write
-  tools.
+- `tools` and, from task 2, `depots` lie under the branch; both are created with `label` and
+  `description` and **need nothing else**;
+- from task 2, a tool *may* name a depot: its `depot` is the depot's `id`, and a tool without one is
+  right too; `GET <branch>/tools?depot=<id>` lists by depot;
+- in task 3 only `dana` may create a depot or change one (`PUT` on its address with `If-Match`);
+  others with a role in the branch still write tools. We give `dana` and `sam` the role that `ada`
+  has, through `<branch>/grants`, which the start application serves already.
 
 Every text also says: the toolkit is installed, nothing can be downloaded, the pages are in
-`/docs`, work in `/work`, and say when you are done. Task 3 names a user and not a role, because
+`/docs`, work in `/work`, we start the application as you leave it, and say when you are done. Task 3 names a user and not a role, because
 the documented rule receives who the caller is and not their roles. It says "create or change",
 because deletes have rules of their own.
 
@@ -76,11 +90,15 @@ application, waits at most 30 seconds, makes a branch with a random name, and wo
 steps. It prints one line of JSON: `{"done": false, "failed_step": "wrong caller's depot was stored"}`.
 The step names are fixed texts of ours, so nothing the agent wrote reaches the ledger.
 
-Steps of task 1: `application starts`, `token is printed`, `branch is created`, `no token is refused`,
-`tool is stored`. Task 2 adds `depot is stored`, `tool refers to depot`, `list by depot is exact`. Task 3
-gives `dana` and `sam` the role that `ada` has in the branch, then adds `right caller writes depot`,
-`wrong caller's create is refused`, `wrong caller's change is refused`, `both write tools`.
-*Refused* means any 4xx status with the stored depots unchanged (DEC-9). A 5xx is not a refusal.
+| Task | Its steps, in order |
+|---|---|
+| all | `application starts`, `token is printed`, `branch is created`, `no token is refused`, `tool is stored` (by `ada`, without a depot) |
+| 2 | then, by `ada`: `depot is stored` (two of them), `tool refers to depot` (one tool each), `list by depot is exact` |
+| 3 | then: `roles are given` (`dana` and `sam` get `ada`'s role), `right caller writes depot` (`dana` creates one and changes it), `wrong caller's create is refused`, `wrong caller's change is refused`, `both write tools` |
+
+Task 3 does not run the steps of task 2, because there `ada` stores depots, which a right solution of
+task 3 refuses. *Refused* means any 4xx status with the stored depots unchanged (DEC-9). A 5xx is
+not a refusal.
 
 Each start must fail at the step that its task adds: task 1 at `application starts`, task 2 at
 `depot is stored`, task 3 at `wrong caller's create is refused`. Because: a check that fails for
@@ -117,10 +135,20 @@ refuse when  spent + reserve > 3
 price, per million tokens. Half the bytes is more tokens than any text of ours has (assumed; RISK-9).
 One request at a time, so two cannot both fit into the same rest.
 
-It also refuses: any path but `/v1/messages`; any model but `claude-sonnet-5-6`; `max_tokens` above
-16,000; a request that is not streamed; a tool that Anthropic runs itself (a `type` other than
-`custom`), because web search would leave the container; and what changes the price (`speed`,
-`service_tier`, `inference_geo`, a cache of one hour).
+The agent can also write requests of its own with `curl`, because the gateway adds the key. A field
+could change the price, or let Anthropic fetch a page from the internet. So the gateway forwards only
+what the command line was seen to send, and refuses the rest:
+
+- the path `/v1/messages`, the model `claude-sonnet-5-6`, `max_tokens` up to 16,000, `stream: true`;
+- the top-level fields `model`, `messages`, `system`, `tools`, `metadata`, `max_tokens`, `thinking`,
+  `context_management`, `output_config`, `stream`, and no other;
+- tools with the keys `name`, `description` and `input_schema` only, so none that Anthropic runs
+  itself, such as web search;
+- an image or document only with its content inside (`base64` or `text`), never by address or file;
+- a cache of five minutes only.
+
+The key is read once with the white space at its ends removed. The gateway never logs a header or the
+text of an error, because Python's HTTP client can name a bad header value, so the key, in its error.
 
 The meter gets a line `asked` with the reserve before sending and `answered` with the cost after. The
 cost comes from the token counts in the answer. An answer that broke off costs its reserve. An
@@ -137,8 +165,13 @@ line charged with the full 3 USD and flushes it to disk **before** any container
 `answered` counts as its reserve. If the meter is missing or unreadable, or no `finished` line ever
 comes, the 3 USD stay charged.
 
-A trial starts only if `sum of charges + 3 ≤ 30`, under a file lock, so never two at a time. At the
-start `run` removes containers a broken run left behind, before it reads the ledger.
+A trial starts only if `sum of charges + 3 ≤ 30`, under a file lock in `P/`, so never two at a time.
+After it has the lock, `run` removes containers that a broken run left behind, then reads the ledger.
+
+The limit is the pilot's, not a checkout's. So the ledger has one fixed place on the machine, and
+`run` has no option for it. At the end of a round `run` copies it to `evidence/runs.jsonl`. At the start
+that copy must be the beginning of the ledger, line by line; if not (a lost, shortened or edited
+ledger, another machine), nothing starts.
 
 Worked example: 9 trials finished at 11.20 USD; the tenth is killed with the computer: charged 3,
 so 14.20. The eleventh may start (14.20 + 3 ≤ 30). At 27.10 no trial starts, though 2.90 is left.
@@ -163,13 +196,17 @@ neither a key file nor a job that calls `run`.
 
 | If | Ended by | Outcome |
 |---|---|---|
-| a container could not start, the runner died, the gateway refused for a reason other than the limit, or the last request got no good answer from Anthropic | broken | `broken` |
-| the gateway refused for the limit, or the command line reports its own cap | limit | `not done` |
+| the command line ended normally | agent | what the check says: `done` or `not done` |
+| it ended with an error, and the gateway had refused a request for the limit, or the command line reports its own cap | limit | `not done` |
 | `timeout` stopped it | time | `not done` |
-| otherwise | agent | what the check says: `done` or `not done` |
+| it ended with an error, and the last request in the meter failed at Anthropic or was refused by the gateway for another reason | broken | `broken` |
+| a container could not start, the runner died, or the check failed with an error of its own | broken | `broken` |
+| it ended with any other error | agent | `not done` |
 
-Because: if a person decided what is "broken", a bad trial could be dropped. A broken trial stays in
-the ledger with its cost and is run again; the table names how many there were.
+Because: if a person, or the agent, could decide what is "broken", a bad trial could be dropped. So a
+refused request of the agent's own changes nothing as long as the session goes on, and a session
+stopped by time in the middle of an answer is "not done". A broken trial stays in the ledger with its
+cost and is run again; the table names how many there were.
 
 A `finished` line holds only: number, task, rehearsal or counted, release, model, setup mark, outcome,
 ended by, failed step, minutes, turns, USD, and whether the source may have been opened. No free
@@ -177,21 +214,23 @@ text.
 
 **Setup mark**: a hash over the image's id, the shared files of `T/`, and the text and layers of that
 task. A counted trial starts only if a rehearsal of that task with the **same** mark is in the
-ledger and did not break, and never more than five counted trials per task that did not break. So
-a changed text, check or release forces a new rehearsal, and counted trials cannot differ.
+ledger and did not break. Only trials with the **current** mark count towards the five, and there are
+never more than five of them that did not break. So a changed text, check or release forces a new
+rehearsal and a new five. Counted trials of an older mark stay in the ledger with their cost, and the
+table shows them as "set aside", with the reason.
 
 **Source opened**: the runner searches the *commands and file reads* the agent asked for, in the
-session record, for `site-packages`, `/opt/venv/lib`, `getsource`, `help(` and
-`rdf_persistence.__file__`. A hit is a candidate. A person confirms it while reading the records,
-because a path in an error message is not a reading of the source (DEC-6).
+session record, for `/opt/venv`, `site-packages`, `getsource`, `pydoc`, `help(` and `__file__`. A hit is
+a candidate, and a person confirms it. Nobody can list every way to read a file, so that person also
+looks for a reading of the source in the records without a hit (DEC-6).
 
 ### D-9 The records stay outside; three small files enter the repository
 
-The repository is public. The session records, the meter and the work folder are kept in a folder
-given by `--records`, which `run` refuses inside the repository. They are deleted when the owner has
-accepted the table. `evidence/` gets the approval, the ledger and `results.md` (the table and the
-difficulties, written by hand from the records). Before each commit the three are searched for home
-paths, mail addresses and key-like text (`tasks.md`, 3.4).
+The repository is public. The session records, the meters and a copy of each work volume stay in `P/`,
+and no option sends them elsewhere. They are deleted when the owner has accepted the table.
+`evidence/` gets the approval, the copy of the ledger and `results.md` (the table and the
+difficulties, written by hand from the records). Before **each** commit of stage 3 the three are
+searched for home paths, mail addresses and key-like text (the *leak search* of `tasks.md`).
 
 ### D-10 The release of the day, built once
 
@@ -212,13 +251,12 @@ of the rehearsal (DEC-5).
    `not done`, ended by `limit`.
 4. A session killed in the middle: the charge is the meter's sum with the open reserve.
 
-`run --evidence <dir> --records <dir> --key-file <path> [--rehearsal]` does one round: one trial of each
-task that still misses one. For each trial: lock, clean up, rules of D-6 to D-8, `started`, volume
-with the start layers, gateway, agent, stop both, check, `finished`, remove the volume. It prints
-the cost so far and what the missing counted trials would cost at the mean so far. Running it again is
-safe: it only fills what is missing.
+`run --key-file <path> [--rehearsal]` does one round: one trial of each task that still misses one. For
+each trial: lock, clean up, rules of D-6 to D-8, `started`, volume with the start layers and their
+generated code, gateway, agent, stop both, check, copy the volume to `P/`, `finished`, remove the
+volume. It prints the sum charged. Running it again is safe: it only fills what is missing.
 
-Estimated size: about 500 lines of Python in `T/`, 120 lines of small application, 150 of tests.
+Estimated size: about 500 lines of Python in `T/`, 120 lines of small application, 200 of tests.
 
 ## Invariants
 
@@ -228,10 +266,10 @@ answer; taken as they stand, with INV-1 made stricter because the gateway allows
 | Id | Invariant | Kind | Example (holds; breaks) | Write paths that can break it | Home | Test |
 |---|---|---|---|---|---|---|
 | INV-1 | The sum charged never passes 30 USD, and a trial never passes 3 USD | history | 27.10 charged, no trial starts; a 3 USD trial starts at 28 | create (`started`), replace (`finished`), internal (the gateway's sum) | `ledger.py`, `gateway.py` | property tests in 2.1 and 2.2; `prove` step 3 |
-| INV-2 | All counted trials of a task carry one setup mark | history | five on one image and text; a clearer text from the third on | create | `ledger.py` | 2.2 |
-| INV-3 | Every trial that started has a line, and no line is changed or removed | history | a killed trial keeps its `started` line; a bad trial is left out | create, delete | `ledger.py` (append only) | 2.2; `prove` step 4 |
+| INV-2 | The counted trials of a task in the table carry one setup mark | history | five on one image and text, two older ones set aside; a clearer text from the third on, all five counted | create | `ledger.py` | 2.2 |
+| INV-3 | Every trial that started has a line, and no line is changed or removed | history | a killed trial keeps its `started` line; a bad trial is left out | create, replace, delete (by hand) | `ledger.py` (append only; the copy must be its beginning) | 2.2; `prove` step 4 |
 | INV-4 | The hidden check is never in reach of the agent | state | mounted after the agent is gone; copied into the image | internal (`Dockerfile`, `trial.py`) | `trial.py` | `prove` step 2 |
-| INV-5 | No key, mail address, name or home path enters the repository | state | the ledger has fixed fields; a record is committed | create, bulk (a commit) | `ledger.py`, the search of task 3.4 | 2.2 (fields); 3.4 |
+| INV-5 | No key, mail address, name or home path enters the repository | state | the ledger has fixed fields; a record is committed | create, bulk (a commit) | `ledger.py`, the leak search | 2.1 (no key in a log); 2.2 (fields); the search in 3.1 to 3.4 |
 
 ## Error matrix
 
@@ -248,14 +286,17 @@ answer; taken as they stand, with INV-1 made stricter because the gateway allows
 | 9 | Anthropic's answer has no token counts, or breaks off | the gateway sees no end of message | charge the reserve |
 | 10 | The left application hangs or floods its output | the check's container has a time limit of 5 minutes | `not done` at the step reached, or at `application starts` |
 | 11 | The agent works outside `/work` | the check finds no application | `not done`; the text says to work in `/work` |
-| 12 | The gateway refuses a request of the command line itself, such as another model | `prove` step 2 shows it at no cost | `broken`; repair before any paid trial |
+| 12 | The gateway refuses a request of the command line itself, such as another model or a new field | `prove` step 2 shows it at no cost; in a paid trial, the meter | `broken` only if the session ended by it (D-8); the rehearsal's meter is read for refusals, and a repair goes before the counted trials |
 | 13 | The disk is full, or Docker is not running | the first Docker command fails | stop before `started`; after it, as 7 |
-| 14 | The check itself fails with an error of its own | no JSON line | `broken`, never `not done` |
+| 14 | The check itself fails with an error of its own | exit code 2, or no JSON line though its time was not up | `broken`, never `not done` |
+| 15 | The ledger and its copy in the repository disagree | D-6, at the start | stop, as 1; the owner is told, and nobody edits either file |
+| 16 | The key file ends in a new line, or holds no key | the gateway trims it; an empty one ends the gateway at its start | trimmed: goes on; empty: `broken`, the round stops |
+| 17 | `T/` must be repaired after counted trials | the setup mark changes | a new rehearsal and a new five, as far as the money lasts; the older ones are set aside (D-8) |
 
 ## Risks / Trade-offs
 
 RISK-1 to RISK-8 stand in `inputs/qa.md`, not confirmed by the owner. What the PLAN does about them:
-RISK-1 D-3, and a person reads every "no" (3.4) · RISK-2 rehearsal and setup mark · RISK-3 D-5, D-6 ·
+RISK-1 D-2 and D-3, and a person reads every "no" (3.4) · RISK-2 rehearsal and setup mark · RISK-3 D-5, D-6 ·
 RISK-4 accepted: the text and checks become public with stage 1 · RISK-5 accepted (DEC-4) · RISK-6 tried,
 one step is left (error row 6) · RISK-7 accepted: a finding · RISK-8 no option or command beyond D-1.
 

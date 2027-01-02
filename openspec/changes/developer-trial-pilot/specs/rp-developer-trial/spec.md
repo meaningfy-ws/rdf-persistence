@@ -75,8 +75,19 @@ session records SHALL stay outside the repository.
 
 - **WHEN** the text of a task changes after its rehearsal
 - **THEN** no counted trial of it starts before a new rehearsal
+- **AND** counted trials made before the change no longer count
 
-#### Scenario: A session record cannot be written into the repository
+#### Scenario: A trial stopped by time is not dropped
 
-- **WHEN** the folder for the session records lies inside the repository
+- **WHEN** the time limit stops a session in the middle of an answer
+- **THEN** the trial is recorded as not done, and not as broken
+
+#### Scenario: A shortened record stops the pilot
+
+- **WHEN** the copy in the repository holds a trial that the record does not hold
 - **THEN** no trial starts
+
+#### Scenario: Free text cannot enter the record
+
+- **WHEN** a line with a field outside the fixed ones is written
+- **THEN** it is refused
