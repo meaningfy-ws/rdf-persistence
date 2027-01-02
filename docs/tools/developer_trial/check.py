@@ -21,7 +21,7 @@ import time
 import traceback
 import uuid
 from collections.abc import Callable
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from pathlib import Path
 from urllib.parse import quote, urljoin, urlsplit
 
@@ -37,6 +37,11 @@ TOKEN = re.compile(rb"[\x21-\x7e]+")
 USER_IRI = "https://idp.test/users/"
 SUCCESS, CLIENT_ERROR = range(200, 300), range(400, 500)
 ADA, DANA, SAM = "ada", "dana", "sam"  # in task 3, dana alone writes depots
+KIM = "kim"
+ROLES = {DANA: "keeper", SAM: "inspector", KIM: "visitor"}  # of task 4
+DAY = "2026-05-14"
+# What a record of task 4 has beside its label and description.
+FIELDS = {"apiaries": (), "hives": ("apiary",), "treatments": ("hive", "given_on")}
 
 
 class NotDoneError(Exception):
@@ -67,6 +72,9 @@ class Stored:
     document: dict
 
 
+Records = dict[str, Stored]  # of task 4: one record of each class, by its collection
+
+
 @dataclass
 class Left:
     """The application as the agent left it, and what the steps so far made in it."""
@@ -77,6 +85,8 @@ class Left:
     branch: str = ""
     depots: list[Stored] = field(default_factory=list)
     tools: list[Stored] = field(default_factory=list)
+    other_association: str = ""  # in task 4, `branch` is the address of the first one
+    records: list[Records] = field(default_factory=list)
 
     def start(self, *command: str, stdout: int) -> subprocess.Popen:
         """Start a command in a process group of its own, so that it can be stopped whole."""
@@ -160,13 +170,22 @@ def store(left: Left, user: str, collection: str, **more: str) -> Stored:
     return Stored(created.location, read)
 
 
-def holds_texts(read: dict, body: dict) -> bool:
-    return all(read.get(name) == body[name] for name in ("label", "description"))
+def holds_texts(read: dict, body: dict, *more: str) -> bool:
+    return all(read.get(name) == body[name] for name in ("label", "description", *more))
 
 
-def listed(left: Left, collection: str) -> list[str]:
-    """The ids on the first page of a listing, as ada sees it; a new branch fills no second page."""
-    page = document(request("GET", f"{left.branch}/{collection}", left.tokens[ADA]))
+def change(left: Left, user: str, address: str) -> tuple[dict, dict]:
+    """Give a record new texts, as ``user``: what was sent, and what is read afterwards."""
+    token = left.tokens[user]
+    read = request("GET", address, token)
+    body = document(read) | texts()
+    require(request("PUT", address, token, body, if_match=read.etag).ok)
+    return body, document(request("GET", address, token))
+
+
+def listed(left: Left, collection: str, user: str = ADA) -> list[str]:
+    """The ids on the first page of a listing, as ``user`` sees it; no step fills a second page."""
+    page = document(request("GET", f"{left.branch}/{collection}", left.tokens[user]))
     items = page.get("items")
     require(isinstance(items, list) and all(isinstance(item, dict) for item in items))
     return [item.get("id") for item in items]
@@ -208,12 +227,16 @@ def print_tokens(*users: str) -> Callable[[Left], None]:
     return token_is_printed
 
 
-def branch_is_created(left: Left) -> None:
+def create_tenant(left: Left, collection: str) -> str:
     body = texts()
-    branch = {"label": body["label"], "root": {"description": body["description"]}}
-    created = request("POST", "/branches", left.tokens[ADA], branch)
+    tenant = {"label": body["label"], "root": {"description": body["description"]}}
+    created = request("POST", collection, left.tokens[ADA], tenant)
     require(created.ok and created.location)
-    left.branch = created.location
+    return created.location
+
+
+def branch_is_created(left: Left) -> None:
+    left.branch = create_tenant(left, "/branches")
 
 
 def tool_is_stored(left: Left) -> None:
@@ -241,26 +264,33 @@ def list_by_depot_is_exact(left: Left) -> None:
         require(listed(left, query) == [tool.document["id"]])
 
 
-def roles_are_given(left: Left) -> None:
-    address, token = f"{left.branch}/grants", left.tokens[ADA]
-    read = request("GET", address, token)
+def read_grants(left: Left) -> tuple[Reply, list[dict], list[dict]]:
+    """The answer of the grants, as ada reads it, the grants in it, and those that give ada a role."""
+    read = request("GET", f"{left.branch}/grants", left.tokens[ADA])
     grants = document(read).get("grants")
     require(isinstance(grants, list) and all(isinstance(grant, dict) for grant in grants))
     held = [g for g in grants if g.get("assignee") == USER_IRI + ADA and g.get("role")]
     require(held)
-    wanted = [{**grant, "assignee": USER_IRI + user} for user in (DANA, SAM) for grant in held]
-    added = [grant for grant in wanted if grant not in grants]  # the service refuses a double
-    body = {**document(read), "grants": grants + added}
+    return read, grants, held
+
+
+def write_grants(left: Left, read: Reply, grants: list[dict]) -> None:
+    body = {**document(read), "grants": grants}
+    address, token = f"{left.branch}/grants", left.tokens[ADA]
     require(request("PUT", address, token, body, if_match=read.etag).ok)
 
 
+def roles_are_given(left: Left) -> None:
+    read, grants, held = read_grants(left)
+    wanted = [{**grant, "assignee": USER_IRI + user} for user in (DANA, SAM) for grant in held]
+    added = [grant for grant in wanted if grant not in grants]  # the service refuses a double
+    write_grants(left, read, grants + added)
+
+
 def right_caller_writes_depot(left: Left) -> None:
-    token = left.tokens[DANA]
     depot = store(left, DANA, "depots")
-    read = request("GET", depot.address, token)
-    body = document(read) | texts()
-    require(request("PUT", depot.address, token, body, if_match=read.etag).ok)
-    require(holds_texts(document(request("GET", depot.address, token)), body))
+    sent, read = change(left, DANA, depot.address)
+    require(holds_texts(read, sent))
     require(depot.document["id"] in listed(left, "depots"))
     left.depots = [depot]
 
@@ -292,6 +322,183 @@ def both_write_tools(left: Left) -> None:
         store(left, user, "tools")
 
 
+def store_records(left: Left, user: str) -> Records:
+    """One record of each class of task 4, each naming the one before, read back as it was sent."""
+    records: Records = {}
+
+    def add(collection: str, **more: str) -> str:
+        stored = records[collection] = store(left, user, collection, **more)
+        require(holds_texts(stored.document, stored.document | more, *more))
+        return stored.document["id"]
+
+    add("treatments", hive=add("hives", apiary=add("apiaries")), given_on=DAY)
+    return records
+
+
+def require_hidden(left: Left, user: str, address: str, name: str) -> None:
+    """A list shows nothing to ``user`` if it is refused, and also if it is empty."""
+    reply = request("GET", address, left.tokens[user])
+    require(reply.status in CLIENT_ERROR or document(reply).get(name) == [])
+
+
+def require_writes_refused(left: Left, user: str, records: Records) -> None:
+    """``user`` can neither create a record like one of the ``records`` nor change one of them."""
+    token = left.tokens[user]
+    for collection, record in records.items():
+        address = f"{left.branch}/{collection}"
+        body = texts() | {name: record.document[name] for name in FIELDS[collection]}
+        require_refused(left, [address], "POST", address, token=token, body=body)
+        read = request("GET", record.address, left.tokens[ADA])
+        require_refused(
+            left,
+            [address, record.address],
+            "PUT",
+            record.address,
+            token=token,
+            body=document(read) | texts(),
+            if_match=read.etag,
+        )
+
+
+def require_lists(left: Left, user: str) -> None:
+    """``user`` lists the hives of one apiary and the treatments of one hive: the right one each."""
+    records = left.records[0]
+    for collection, name, of in (("hives", "apiary", "apiaries"), ("treatments", "hive", "hives")):
+        query = f"{collection}?{name}={quote(records[of].document['id'], safe='')}"
+        require(listed(left, query, user) == [records[collection].document["id"]])
+
+
+def comment(left: Left, user: str, hive: Stored) -> tuple[str, str]:
+    """Comment on a hive: the text and the writer that its readers must see."""
+    text = f"Comment {uuid.uuid4().hex}"
+    address = f"{hive.address}/comments"
+    require(request("POST", address, left.tokens[user], {"body_value": text}).ok)
+    return text, USER_IRI + user
+
+
+def require_comments(left: Left, user: str, hive: Stored, wanted: list[tuple[str, str]]) -> None:
+    """``user`` reads exactly the ``wanted`` comments on a hive, in any order."""
+    page = document(request("GET", f"{hive.address}/comments", left.tokens[user]))
+    found = page.get("comments")
+    require(isinstance(found, list) and all(isinstance(entry, dict) for entry in found))
+    shown = [(entry.get("body_value"), entry.get("creator")) for entry in found]
+    require(len(shown) == len(wanted) and all(entry in shown for entry in wanted))
+
+
+def association_is_created(left: Left) -> None:
+    left.branch = create_tenant(left, "/associations")
+    left.other_association = create_tenant(left, "/associations")
+
+
+def stranger_is_refused(left: Left) -> None:
+    records, token = store_records(left, ADA), left.tokens[KIM]
+    hive = records["hives"]
+    comments = f"{hive.address}/comments"
+    require_comments(left, ADA, hive, [comment(left, ADA, hive)])
+    for collection, record in records.items():
+        require(listed(left, collection) == [record.document["id"]])
+        require_refused(left, [], "GET", record.address, token=token)
+        require_hidden(left, KIM, f"{left.branch}/{collection}", "items")
+    require_writes_refused(left, KIM, records)
+    require_hidden(left, KIM, comments, "comments")
+    body = {"body_value": "From a stranger"}
+    require_refused(left, [comments], "POST", comments, token=token, body=body)
+
+
+def three_roles_are_given(left: Left) -> None:
+    read, grants, held = read_grants(left)
+    target = held[0].get("target")
+    added = [{"assignee": USER_IRI + u, "target": target, "role": r} for u, r in ROLES.items()]
+    write_grants(left, read, grants + added)
+
+
+def role_ends_at_its_association(left: Left) -> None:
+    there = replace(left, branch=left.other_association)
+    apiaries, token = f"{there.branch}/apiaries", left.tokens[DANA]
+    apiary = store(there, ADA, "apiaries")
+    require(listed(there, "apiaries") == [apiary.document["id"]])
+    require_refused(there, [], "GET", apiary.address, token=token)
+    require_hidden(there, DANA, apiaries, "items")
+    require_refused(there, [apiaries], "POST", apiaries, token=token, body=texts())
+
+
+def only_ada_gives_roles(left: Left) -> None:
+    address = f"{left.branch}/grants"
+    read, grants, held = read_grants(left)
+    for user in ROLES:
+        raised = [
+            grant | {"role": held[0]["role"]} if grant.get("assignee") == USER_IRI + user else grant
+            for grant in grants
+        ]
+        require_refused(
+            left,
+            [address],
+            "PUT",
+            address,
+            token=left.tokens[user],
+            body={**document(read), "grants": raised},
+            if_match=read.etag,
+        )
+
+
+def keeper_writes_records(left: Left) -> None:
+    left.records = [store_records(left, DANA) for _ in range(2)]
+    for collection, record in left.records[0].items():
+        sent, read = change(left, DANA, record.address)
+        changed = record.document | {name: sent[name] for name in ("label", "description")}
+        require(holds_texts(read, changed, "id", *FIELDS[collection]))
+        left.records[0][collection] = Stored(record.address, changed)
+
+
+def lists_are_exact(left: Left) -> None:
+    require_lists(left, DANA)
+
+
+def incomplete_record_is_refused(left: Left) -> None:
+    hive = left.records[0]["hives"].document["id"]
+    for collection, more in (
+        ("hives", {}),
+        ("treatments", {"given_on": DAY}),
+        ("treatments", {"hive": hive}),
+        ("treatments", {"hive": hive, "given_on": "soon"}),
+    ):
+        address, token = f"{left.branch}/{collection}", left.tokens[DANA]
+        require_refused(left, [address], "POST", address, token=token, body=texts() | more)
+
+
+def no_token_is_refused_for_hives(left: Left) -> None:
+    hives, hive = f"{left.branch}/hives", left.records[0]["hives"]
+    for address in (hive.address, hives, f"{hive.address}/comments"):
+        require_refused(left, [], "GET", address)
+    body = texts() | {"apiary": hive.document["apiary"]}
+    require_refused(left, [hives], "POST", hives, body=body)
+
+
+def readers_write_is_refused(left: Left) -> None:
+    for user in (SAM, KIM):
+        for collection, record in left.records[0].items():
+            read = document(request("GET", record.address, left.tokens[user]))
+            require(holds_texts(read, record.document, *FIELDS[collection]))
+        require_lists(left, user)
+        require_writes_refused(left, user, left.records[0])
+
+
+def comments_are_kept(left: Left) -> None:
+    hive, other = (records["hives"] for records in left.records)
+    before = document(request("GET", hive.address, left.tokens[DANA]))
+    written = [comment(left, user, hive) for user in (DANA, SAM)]
+    for user in ROLES:
+        require_comments(left, user, hive, written)
+    require_comments(left, DANA, other, [])
+    require(document(request("GET", hive.address, left.tokens[DANA])) == before)
+
+
+def visitors_comment_is_refused(left: Left) -> None:
+    comments = f"{left.records[0]['hives'].address}/comments"
+    body = {"body_value": "From a visitor"}
+    require_refused(left, [comments], "POST", comments, token=left.tokens[KIM], body=body)
+
+
 Step = tuple[str, Callable[[Left], None]]
 
 
@@ -320,6 +527,22 @@ STEPS: dict[str, tuple[Step, ...]] = {
         ("wrong caller's create is refused", wrong_create_is_refused),
         ("wrong caller's change is refused", wrong_change_is_refused),
         ("both write tools", both_write_tools),
+    ),
+    "4": (
+        ("application starts", application_starts),
+        ("token is printed", print_tokens(ADA, *ROLES)),
+        ("association is created", association_is_created),
+        ("stranger is refused", stranger_is_refused),
+        ("roles are given", three_roles_are_given),
+        ("role ends at its association", role_ends_at_its_association),
+        ("only ada gives roles", only_ada_gives_roles),
+        ("keeper writes records", keeper_writes_records),
+        ("lists are exact", lists_are_exact),
+        ("incomplete record is refused", incomplete_record_is_refused),
+        ("no token is refused", no_token_is_refused_for_hives),
+        ("reader's write is refused", readers_write_is_refused),
+        ("comments are kept", comments_are_kept),
+        ("visitor's comment is refused", visitors_comment_is_refused),
     ),
 }
 

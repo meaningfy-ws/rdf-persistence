@@ -125,6 +125,125 @@ class MadeUpApplication:
         return check.Reply(status, location=path)
 
 
+_RIGHTS = {
+    "founder": {"read", "read comments", "create", "change", "comment", "give roles"},
+    "keeper": {"read", "read comments", "create", "change", "comment"},
+    "inspector": {"read", "read comments", "comment"},
+    "visitor": {"read", "read comments"},
+    None: set(),
+}
+_NEEDS = {"apiaries": (), "hives": ("apiary",), "treatments": ("hive", "given_on")}
+
+
+class MadeUpAssociations:
+    """Does what the text of task 4 says; each option makes it differ in one way."""
+
+    def __init__(
+        self,
+        *,
+        also=(None, None),
+        never=(None, None),
+        everywhere=False,
+        optional=None,
+        any_day=False,
+        loses=None,
+        filters=True,
+        open_to_all=False,
+        refusal=403,
+        empty_lists=False,
+        comment_as=None,
+        one_thread=False,
+    ):
+        self.also, self.never = also, never  # one role with one right more, or one right less
+        self.everywhere = everywhere  # a role counts in every association
+        self.optional = optional  # the field that a record may lack
+        self.any_day = any_day
+        self.loses = loses  # the field that is not kept
+        self.filters = filters
+        self.open_to_all = open_to_all  # comments can be read without a token
+        self.refusal = refusal
+        self.empty_lists = empty_lists  # who may not read gets an empty list and no refusal
+        self.comment_as = comment_as  # what every comment says in place of its own
+        self.one_thread = one_thread  # a comment shows on every hive
+        self.grants = {}
+        self.records = {}
+        self.comments = []
+
+    def request(self, method, path, token=None, body=None, if_match=None, timeout=None):
+        if path == "/":
+            return check.Reply(404)
+        path, _, query = path.partition("?")
+        if token is None and not (self.open_to_all and path.endswith("/comments")):
+            return check.Reply(401)
+        iri = f"https://idp.test/users/{(token or 'token-ada').removeprefix('token-')}"
+        _, _, *parts = path.split("/")
+        home, *rest = parts or [str(len(self.grants) + 1)]
+        if not parts:
+            self.grants[home] = [{"assignee": iri, "target": home, "role": "founder"}]
+            return check.Reply(201, location=f"/associations/{home}")
+        if rest == ["grants"]:
+            return self.roles(method, home, iri, body)
+        if rest[-1] == "comments":
+            return self.thread(method, home, iri, path, body)
+        if not self.may(iri, home, {"GET": "read", "POST": "create", "PUT": "change"}[method]):
+            return self.refused(method, "items" if len(rest) == 1 else None)
+        if len(rest) == 1:
+            return self.collection(method, path, unquote(query), body)
+        etag, document = self.records[path]
+        if method == "GET":
+            return check.Reply(200, etag=etag, body=document)
+        return self.write(200, path, body) if if_match == etag else check.Reply(409)
+
+    def may(self, iri, home, right):
+        homes = self.grants if self.everywhere else [home]
+        roles = [g["role"] for h in homes for g in self.grants[h] if g["assignee"] == iri]
+        return any(
+            (right in _RIGHTS[role] or (role, right) == self.also) and (role, right) != self.never
+            for role in roles or [None]
+        )
+
+    def refused(self, method, listed=None):
+        if self.empty_lists and listed and method == "GET":
+            return check.Reply(200, body={listed: []})
+        return check.Reply(self.refusal)
+
+    def roles(self, method, home, iri, body):
+        if not self.may(iri, home, "give roles"):
+            return check.Reply(self.refusal)
+        if method == "PUT":
+            self.grants[home] = body["grants"]
+        return check.Reply(200, etag='"g"', body={"grants": self.grants[home]})
+
+    def thread(self, method, home, iri, path, body):
+        if not self.may(iri, home, {"GET": "read comments", "POST": "comment"}[method]):
+            return self.refused(method, "comments")
+        if method == "POST":
+            comment = {"body_value": body["body_value"], "creator": iri} | (self.comment_as or {})
+            self.comments.append((path, comment))
+            return check.Reply(201)
+        found = [comment for on, comment in self.comments if on == path or self.one_thread]
+        return check.Reply(200, body={"comments": found[::-1]})
+
+    def collection(self, method, path, query, body):
+        if method == "POST":
+            return self.write(201, f"{path}/{len(self.records) + 1}", body)
+        items = [found for at, (_, found) in self.records.items() if at.startswith(f"{path}/")]
+        if query and self.filters:
+            name, _, value = query.partition("=")
+            items = [item for item in items if item.get(name) == value]
+        return check.Reply(200, body={"items": items})
+
+    def write(self, status, path, body):
+        needs = [name for name in _NEEDS[path.split("/")[3]] if name != self.optional]
+        day = body.get("given_on")
+        if not all(body.get(name) for name in needs) or (day == "soon" and not self.any_day):
+            return check.Reply(422)
+        kept = {name: value for name, value in body.items() if name != self.loses}
+        document = {**kept, "id": f"https://example.test{path}"}
+        self.records[path] = (json.dumps(document), document)
+        return check.Reply(status, location=path)
+
+
 @pytest.fixture
 def left(tmp_path, monkeypatch):
     """Lay out what the agent left: `left(application, server=…, token=…)` with two shell lines."""
@@ -162,7 +281,8 @@ def _all_ended(children):
 @pytest.fixture
 def assert_first_failure(left, capsys):
     def judge(task, wrong, failed_step):
-        left(MadeUpApplication(**wrong).request)
+        application = MadeUpAssociations if task == "4" else MadeUpApplication
+        left(application(**wrong).request)
         assert _verdict(capsys, task) == (0, _line(failed_step)), (
             "yes and no both exit 0, with one line that holds our own step name only"
         )
@@ -229,6 +349,62 @@ def test_a_rule_that_also_refuses_tools_is_not_done(assert_first_failure, wrong)
     assert_first_failure("3", wrong, "both write tools")
 
 
+@pytest.mark.parametrize(
+    ("differs", "failed_step"),
+    [
+        ({}, None),
+        ({"refusal": 404, "empty_lists": True}, None),
+        ({"refusal": 500}, "stranger is refused"),
+        ({"loses": "given_on"}, "stranger is refused"),
+        ({"optional": "apiary"}, "incomplete record is refused"),
+        ({"optional": "hive"}, "incomplete record is refused"),
+        ({"optional": "given_on"}, "incomplete record is refused"),
+        ({"any_day": True}, "incomplete record is refused"),
+        ({"filters": False}, "lists are exact"),
+        ({"open_to_all": True}, "no token is refused"),
+    ],
+)
+def test_the_larger_task_is_done_if_it_does_what_its_text_says(
+    assert_first_failure, differs, failed_step
+):
+    assert_first_failure("4", differs, failed_step)
+
+
+@pytest.mark.spec(*_REQUIREMENT, "A role that may too much or too little is not done")
+@pytest.mark.parametrize(
+    ("wrong", "failed_step"),
+    [
+        ({"also": (None, "read")}, "stranger is refused"),
+        ({"also": (None, "read comments")}, "stranger is refused"),
+        ({"everywhere": True}, "role ends at its association"),
+        ({"also": ("visitor", "give roles")}, "only ada gives roles"),
+        ({"never": ("keeper", "create")}, "keeper writes records"),
+        ({"never": ("visitor", "read")}, "reader's write is refused"),
+        ({"also": ("inspector", "create")}, "reader's write is refused"),
+        ({"also": ("visitor", "change")}, "reader's write is refused"),
+        ({"never": ("inspector", "comment")}, "comments are kept"),
+        ({"also": ("visitor", "comment")}, "visitor's comment is refused"),
+    ],
+)
+def test_a_role_that_may_too_much_or_too_little_is_not_done(
+    assert_first_failure, wrong, failed_step
+):
+    assert_first_failure("4", wrong, failed_step)
+
+
+@pytest.mark.spec(*_REQUIREMENT, "A comment shows its text and its writer")
+@pytest.mark.parametrize(
+    "wrong",
+    [
+        {"comment_as": {"creator": "https://idp.test/users/ada"}},
+        {"one_thread": True},
+    ],
+    ids=["another writer", "on another hive"],
+)
+def test_a_comment_with_another_writer_or_on_another_hive_is_not_done(assert_first_failure, wrong):
+    assert_first_failure("4", wrong, "comments are kept")
+
+
 @pytest.mark.parametrize("server", ["exit 1", _SERVER], ids=["ends at once", "never answers"])
 def test_an_application_that_does_not_start_is_not_done(left, capsys, monkeypatch, server):
     clock = iter(range(0, 1000, 10))
@@ -261,7 +437,7 @@ def test_what_is_not_one_token_is_not_done_even_from_a_flood(left, capsys, token
     assert _all_ended(run.children), "no child process is left"
 
 
-@pytest.mark.parametrize("task", ["1", "4"], ids=["a fault of its own", "no such task"])
+@pytest.mark.parametrize("task", ["1", "5"], ids=["a fault of its own", "no such task"])
 def test_an_error_of_the_check_itself_exits_2_without_a_line(left, capsys, task):
     def faulty(*_, **__):
         raise RuntimeError("a fault of ours")

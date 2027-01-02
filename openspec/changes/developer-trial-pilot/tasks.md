@@ -125,11 +125,11 @@ only. Added for this change: **never run `trial.py run`, and never look for, rea
 No generator input and no module of the toolkit is touched, only `T/` and its tests. The `impact` lines were not
 run: the planning brief keeps GitNexus out, and nothing outside `T/` and `U/` uses these symbols.
 
-- [ ] 4.1 Write the text of the larger task · D-33 · DEC-9 · DEC-12 · RISK-15
+- [x] 4.1 Write the text of the larger task · D-33 · DEC-9 · DEC-12 · RISK-15
   Files: `T/tasks/4.md`
   Done when: it holds every address, field, user and role of D-33 and nothing else the check could need; it
   has the closing lines of the other texts; it names no page, setting, class or action of the toolkit.
-- [ ] 4.2 Write the hidden check of the larger task · D-34 · DEC-9 · RISK-1 · small 150
+- [x] 4.2 Write the hidden check of the larger task · D-34 · DEC-9 · RISK-1 · small 150
   Files: `T/check.py`; test: `U/test_developer_trial_check.py`
   Steps: the fourteen steps of D-34 in order; the steps of tasks 1 to 3 do not change. `request`, `document`, `texts`,
   `store`, `require_refused` and the first two steps are used as they are. Three helpers do less than D-34 needs:

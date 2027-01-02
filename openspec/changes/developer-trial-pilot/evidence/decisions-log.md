@@ -39,6 +39,7 @@
 - 2027-01-02 · D-29 · the rehearsal of tasks 1 to 3 is charged at most 9 USD in all, broken and open trials included, and the ledger enforces it · the owner agreed to "at most 9 USD"; until now only the limit of 30 stopped a second round. If the 9 are spent before each task has its rehearsal, the owner is asked; undo: one constant in `ledger.py`
 - 2027-01-02 · D-30 · the gateway notes in the meter how many unlisted beta names it dropped, as `{"kind": "dropped", "betas": <n>}`, and the proof fails if there is one · a new version of the command line could otherwise lose a feature unseen; undo: one line in `gateway.py` and one in `ledger.py`
 - 2027-01-02 · under the floor: the other points of the review are in the one follow-up issue, #1416. Its points on links in the pages, beta names and weak tests are fixed before the merge after all, because a change after the rehearsal costs a new one
+- 2027-01-02 · D-38 · containers, networks and volumes get names that do not say "trial", and the agent gets no search name for lookups; done in stage 4, before any rehearsal · inside a running session the mount table and a lookup of the gateway showed the old names. The mount table still shows where Docker keeps its volumes, with the login of the machine in the path: accepted, because only the place of Docker's own folder could change it, and the agent has no reason to look there; undo: one prefix in `trial.py`
 
 ## Gaps in the documentation met while building
 
