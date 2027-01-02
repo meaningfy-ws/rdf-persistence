@@ -6,6 +6,9 @@
 
 # EPIC: Oxigraph, embedded, as the second store
 
+**Parked:** 2027-01-02. Resumes when the owner un-parks it; GraphDB comes first (owner,
+2027-01-02). Stage 1 is delivered and stays in `develop`.
+
 **Golden-thread parent:** capabilities `rp-aggregate-store` and `rp-testkit`, and the deferred
 building block "Second store and a capability descriptor" of
 `docs/modules/ROOT/pages/architecture/index.adoc`. This EPIC is about **which product** a store

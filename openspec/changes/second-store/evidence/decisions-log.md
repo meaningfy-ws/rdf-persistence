@@ -189,3 +189,6 @@
 - 2026-12-23 · D-20 · accepted Critical (checker U1): the triple-term bound of `import_quads` is
   bypassed by a comment ended with a bare carriage return, and the process still dies · one fix now,
   no second pass.
+- 2027-01-02 · D-23 · the EPIC is parked until further notice, GraphDB comes first (owner,
+  2027-01-02) · stage 1 stays in `develop`; stage 2 rests on the draft PR #1211, which also holds
+  D-21 and D-22. Undo: the owner un-parks it.
