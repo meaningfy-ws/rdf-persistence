@@ -391,7 +391,7 @@
     },
     {
       "path": "rdf_persistence_generation/pipeline.py",
-      "sha256": "14af2ac27d8973aed875df71e3b81fb53f8e84e8c5ad8e3f94eb1a2e6057bacf"
+      "sha256": "03472800e41312ba4d5c564cbb8554a3faf0abdf08d8b3c80e3152384edb9c67"
     },
     {
       "path": "rdf_persistence_generation/problems.py",
@@ -407,7 +407,7 @@
     },
     {
       "path": "rdf_persistence_generation/schema_reading.py",
-      "sha256": "06d86674d44002ee7f8ec3ef219be211587e0b4ee4f6d6f135fd15063139ef3a"
+      "sha256": "f3b3ab179eede453cf42ff9d7c0cf80996bdad5f3f860a9b97190b7fd119c3d3"
     },
     {
       "path": "rdf_persistence_generation/steps/__init__.py",

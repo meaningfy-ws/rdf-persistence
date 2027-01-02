@@ -25,6 +25,7 @@ What each version asks of you beyond regenerating is in the upgrade notes,
   the class and the slots. See `howto/serve-collaboration-routes.adoc` and the upgrade notes.
 
 ### Fixed
+- **A misspelt `is_a`, `mixins` or `slots` name is one line, not a traceback** (#1407): `rp-generate` names the file, the class or slot, the wrong name and the nearest defined one.
 - **The event stream goes on while the message broker is down** (#125). A commit reaches the open
   streams of the process, over `rp-events` and the GraphQL subscription, though it cannot be published
   yet; the broker gets it when it is back, and the stream does not get it again.
