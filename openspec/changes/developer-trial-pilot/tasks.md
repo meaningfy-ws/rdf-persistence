@@ -21,7 +21,7 @@ only. Added for this change: **never run `trial.py run`, and never look for, rea
 
 ## 1. Three tasks and their proven checks
 
-- [ ] 1.1 Write the three task texts · D-2 · DEC-9
+- [x] 1.1 Write the three task texts · D-2 · DEC-9
   Files: `T/tasks/1.md`, `T/tasks/2.md`, `T/tasks/3.md`
   Done when: each text has the goal, "What we will call" with exactly the names of D-2 that its task
   needs, and the closing lines of D-2; none names a page, a setting or a class of the toolkit.

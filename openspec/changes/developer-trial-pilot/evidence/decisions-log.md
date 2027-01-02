@@ -16,3 +16,5 @@
 
 - 2027-01-02 · D-11 · stages 1 and 2 are built one after the other, and share one full check and one pull request · other work waits for the full check on the same computer; undo: split the branch after the last commit of stage 1
 - 2027-01-02 · D-12 · inside a stage, tasks that touch different files are built at the same time in one worktree · nothing overlaps; undo: build them one by one
+- 2027-01-02 · D-13 · the task texts also name what the check reads beyond the list of D-2: the `id` of a tool, the form of a list (`items`, each with its `id`), the address that lists depots in task 3, and that the token is all that `print_token.py` prints · DEC-9 lets the check use only what the text names; undo: remove the sentences before the rehearsal
+- 2027-01-02 · D-14 · no text says that data kept in memory is enough · D-2 does not say it, and the rehearsal shows whether it costs the developer time; undo: one sentence, then a new rehearsal
