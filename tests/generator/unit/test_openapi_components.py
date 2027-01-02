@@ -638,3 +638,32 @@ def test_an_exactly_one_of_branch_types_its_slot_and_bars_the_other(schemas: dic
         {"properties": {"role": role, "action": False}, "required": ["role"]},
         {"properties": {"role": False, "action": action}, "required": ["action"]},
     ], "each branch holds its slot's own schema and refuses the other's slot"
+
+
+ALIASED_RULE = MULTIVALUED_MEASURES.replace(
+    "    slots: [decs]\n",
+    "    slots: [mail, home page]\n"
+    "    exactly_one_of:\n"
+    "      - slot_conditions: {mail: {required: true}}\n"
+    "      - slot_conditions: {home page: {required: true}, mail: {value_presence: ABSENT}}\n",
+).replace(
+    "  decs:\n    title: Decimals\n    description: Decimals.\n    range: decimal\n    multivalued: true\n",
+    "  mail:\n    title: Mail\n    description: A mail address.\n    alias: email\n"
+    "  home page:\n    title: Home page\n    description: A page.\n",
+)
+
+
+def test_an_exactly_one_of_branch_names_a_slot_as_the_json_body_does(tmp_path: Path) -> None:
+    """#1261: LinkML names the slot of a branch by its name, the property by its alias in snake case."""
+    (tmp_path / "many.yaml").write_text(ALIASED_RULE, encoding="utf-8")
+    [file] = render(tmp_path / "many.yaml")
+    many = json.loads(file.text)["schemas"]["Many"]
+    email, page = many["properties"]["email"], many["properties"]["home_page"]
+    assert many["oneOf"] == [
+        {"properties": {"email": email, "home_page": False}, "required": ["email"]},
+        {
+            "properties": {"email": False, "home_page": page},
+            "required": ["home_page"],
+            "not": {"required": ["email"]},
+        },
+    ], "a branch types, requires and bars the property of the body"

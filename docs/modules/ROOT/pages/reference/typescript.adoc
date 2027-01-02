@@ -66,8 +66,8 @@ export it either, and the module name `rp_client_fake` is reserved too.
 |What `orThrow` throws; the client also throws it for a network failure or a missing token, when the options ask for it. `cause` is set on the 503 of a network failure. `body` is the parsed refusal body whatever its shape, `undefined` when it was empty. `problem` is `body` when it has `type`, `title` and `status`, and is unset otherwise. The message is `message` when given, else `<title> (<status>)` for a problem, else `HTTP <status>`.
 
 |`orThrow`
-|`<T>(result: { data?: T; error?: unknown; response: Response }) => T`
-|Returns `data` when `response.ok`. On any other status it throws `ApiError(response.status, error)`, an empty body included. A 204 returns `undefined`.
+|`<T>(result: { data?: T; error?: unknown; response: Response }) => Whole<T>`
+|Returns `data` when `response.ok`. `Whole<T>` (not exported) is `T` in which each member of a union also has the keys of the other members, as optional `never`: a slot that only one branch of an `exactly_one_of` rule holds, such as `grant.role`, can be read on any answer. The items `pages` yields are typed the same way; those of `offsetPages` are not. On any other status it throws `ApiError(response.status, error)`, an empty body included. A 204 returns `undefined`.
 
 |`maybeVersionOf`
 |`(response: Response) => string \| undefined`

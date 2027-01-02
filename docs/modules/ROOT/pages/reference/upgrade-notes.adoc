@@ -21,11 +21,16 @@ changes. From 0.15.0 on, a version with no note needs nothing beyond regeneratin
 
 *What breaks:* only the type check of your TypeScript; the service accepts and answers what it did.
 
-* Code that reads a slot of the rule straight off an answer, such as `grant.role`, no longer compiles:
-  openapi-fetch leaves a barred slot out of the answer's type. Take the answer as the generated type
-  first, where both slots can be read: `const grants: GrantSet = orThrow(result);`.
-* If a branch of your rule names several slots, a body typed by `paths` may no longer hold one branch
-  and part of another. The generated type refused that already.
+* Reading a slot of the rule, such as `grant.role`, straight from `result.data` or from the items of
+  `offsetPages` no longer compiles: openapi-fetch leaves a barred slot out of the answer's type. Take
+  the answer as the generated type first: `const grants: GrantSet | undefined = result.data;`. Reads
+  after `orThrow`, and of the items of `pages`, work as before.
+* A body typed by `paths` is checked more strictly. A grant whose `role` may be `undefined`, or one
+  with both `role` and `action`, compiled before and no longer does. The same holds for a rule of your
+  own; if its branches name several slots, a body may not hold one branch and part of another. The
+  generated type refused all of these already.
+* `orThrow` returns its data as `Whole<T>`, no longer as `T`. A generic wrapper of your own,
+  `<T>(result: …) => T`, needs a cast: `orThrow(result) as T`.
 
 [#v0-44-0]
 == 0.44.0

@@ -2,7 +2,6 @@
 // The base URL, tokens and principals come from the pytest test's environment (D-7).
 import assert from "node:assert/strict";
 
-import type { GrantSet } from "../../fixtures/library/web/src/domain/generated/index.js";
 import type { paths } from "../paths.js";
 import {
   ApiError,
@@ -61,7 +60,7 @@ export async function tenantWithBook(label = "Dune") {
 /** `owner` grants the caller the fixture names `caller` the tenant role `role`, through the grants route. */
 export async function grantRole(t: string, caller: string, role: string): Promise<void> {
   const held = await owner.GET("/libraries/{t}/grants", { params: { path: { t } } });
-  const grants: GrantSet = orThrow(held);
+  const grants = orThrow(held);
   const librarian = (grants.grants ?? []).find((grant) => grant.role === "librarian");
   assert.ok(librarian, "the creator holds the librarian role in the tenant");
   const assignee = principals[caller];

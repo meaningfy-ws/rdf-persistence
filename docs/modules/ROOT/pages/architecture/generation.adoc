@@ -334,6 +334,14 @@ guards the thematic move. Each extension exposes one
 `all_of` and `none_of` make `rp-generate` exit 1, naming the class. On a slot, only `any_of` as a
 union of ranges passes, since both the classes (`Union[...]`) and the shapes (`sh:or`) render it.
 
+*The OpenAPI document is not exact for an `exactly_one_of` rule with several slots in a branch.* The
+classes count the branches whose conditions all hold; the document, like the TypeScript, bars in each
+branch the slots only another branch names. They differ in both directions, and the service follows the
+classes:
+
+* `[a, b]` or `[c]`, value `{a, c}`: the model accepts it, the document refuses it.
+* `[a]` or `[a, b]`, value `{a, b}`: the model refuses it, the document accepts it.
+
 *The toolkit's own data types are generated too.* They are the technical models of <<kinds>>: each
 group is its own `\[[tool.rp-generate]]` entry, and `rp.yaml` imports none, so an application's model
 does not carry them. Like the metamodel, they are exempt from the hard check's class rules, but not

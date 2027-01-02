@@ -94,12 +94,27 @@ export class ApiError extends Error {
   }
 }
 
+/** The keys of every member of the union `I`; `keyof I` holds only those they share. */
+type KeyOfEach<I> = I extends unknown ? keyof I : never;
+
+/**
+ * `T` with, in each member of a union, the keys of the other members as optional `never`.
+ * `openapi-fetch` drops from an answer the keys a branch of `exactly_one_of` bars; this restores them.
+ */
+type Whole<T, U = T> = T extends Blob | ArrayBuffer | ReadableStream | ((...args: never[]) => unknown)
+  ? T
+  : T extends readonly (infer E)[]
+    ? Whole<E>[]
+    : T extends object
+      ? { [K in keyof T]: Whole<T[K]> } & { [K in Exclude<KeyOfEach<U>, keyof T>]?: never }
+      : T;
+
 /** The data of a result; a refusal (a status that is not ok) throws an `ApiError`, a 204 gives `undefined`. */
-export function orThrow<T>(result: { data?: T; error?: unknown; response: Response }): T {
+export function orThrow<T>(result: { data?: T; error?: unknown; response: Response }): Whole<T> {
   if (!result.response.ok) {
     throw new ApiError(result.response.status, result.error);
   }
-  return result.data as T;
+  return result.data as Whole<T>;
 }
 
 /** The `ETag` as sent (quoted), or `undefined` when the answer has none. */
@@ -157,11 +172,11 @@ type CursorCall<P, A extends unknown[]> = ((...args: A) => Promise<{
  */
 export function pages<P extends CursorPage>(
   call: CursorCall<P, [cursor: string | undefined]>,
-): AsyncGenerator<NonNullable<WholePages<P>["items"]>>;
+): AsyncGenerator<Whole<NonNullable<WholePages<P>["items"]>>>;
 export function pages<P extends CursorPage>(
   call: CursorCall<P, [cursor: string | undefined, fields: string[]]>,
   fields: string[],
-): AsyncGenerator<NonNullable<SummaryPages<P>["items"]>>;
+): AsyncGenerator<Whole<NonNullable<SummaryPages<P>["items"]>>>;
 export async function* pages(
   call: (
     cursor: string | undefined,
@@ -185,9 +200,6 @@ type OffsetCall<P, Guard = "next_cursor" extends keyof P ? never : unknown> = ((
   offset: number,
 ) => Promise<{ data?: P; error?: unknown; response: Response }>) &
   Guard;
-
-/** The keys of every member of the union `I`; `keyof I` holds only those they share. */
-type KeyOfEach<I> = I extends unknown ? keyof I : never;
 
 /**
  * Lets in the tenant listing alone of the pages with `next_cursor`: its route takes no cursor. An

@@ -323,7 +323,7 @@ classes:
     mixins: [AggregateRoot]
     attributes:
       id: {title: Id, description: The id., identifier: true, range: string}
-      mail: {title: Mail, description: The mail address.}
+      mail: {title: Mail, description: The mail address., alias: email}
       phones: {title: Phones, description: The phone numbers., range: integer, multivalued: true}
     annotations: {rp_path: contacts}
     exactly_one_of:

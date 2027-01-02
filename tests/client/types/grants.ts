@@ -10,13 +10,13 @@ import type { paths } from "../paths.js";
 
 const api = createRpClient<paths>({ baseUrl: "http://localhost", token: () => "token" });
 
-/** Reads the grants of the tenant `t` as the model type and sends them back unchanged. */
-export async function resendGrants(t: string): Promise<GrantSet> {
+/** Reads a slot only some grants hold, takes the answer as the model type, and sends it back unchanged. */
+export async function resendGrants(t: string): Promise<(string | undefined)[]> {
   const read = await api.GET("/libraries/{t}/grants", { params: { path: { t } } });
-  const grants: GrantSet = orThrow(read);
-  const replaced = await api.PUT("/libraries/{t}/grants", {
-    params: { path: { t }, header: { "If-Match": versionOf(read.response) } },
-    body: grants,
-  });
-  return orThrow(replaced);
+  const answer = orThrow(read);
+  const grants: GrantSet = answer;
+  const params = { path: { t }, header: { "If-Match": versionOf(read.response) } };
+  orThrow(await api.PUT("/libraries/{t}/grants", { params, body: answer }));
+  orThrow(await api.PUT("/libraries/{t}/grants", { params, body: grants }));
+  return (answer.grants ?? []).map((grant) => grant.role);
 }

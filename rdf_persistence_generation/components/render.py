@@ -2,9 +2,11 @@ import json
 from pathlib import Path
 
 from linkml.generators.jsonschemagen import JsonSchemaGenerator
+from linkml_runtime.utils.schemaview import SchemaView
 
 from rdf_persistence.core.services.artifacts import COMPONENTS_FILE, SCHEMAS
 from rdf_persistence.schema.services.schema import SERVED_SCHEMAS, load_schema, metamodel_importmap
+from rdf_persistence.schema.services.schema_annotations import json_name
 from rdf_persistence.schema.services.schema_structure import apply_defaults
 from rdf_persistence_generation.components.forms import (
     retargeted,
@@ -18,6 +20,14 @@ from rdf_persistence_generation.exceptions import SchemaGenerationError
 from rdf_persistence_generation.generated.rp_generation import GeneratedFile
 
 
+def _name_conditions_as_json(view: SchemaView) -> None:
+    """Give each slot of an ``exactly_one_of`` branch the JSON name of its property; LinkML takes the slot's (#1261)."""
+    for name, cls in view.all_classes().items():
+        for branch in cls.exactly_one_of:
+            for slot, condition in branch.slot_conditions.items():
+                condition.alias = json_name(view.induced_slot(slot, name))
+
+
 def _generated(schema_path: Path) -> dict[str, JsonSchema]:
     generator = JsonSchemaGenerator(
         str(schema_path), importmap=metamodel_importmap(), include_null=False
@@ -25,6 +35,7 @@ def _generated(schema_path: Path) -> dict[str, JsonSchema]:
     apply_defaults(
         generator.schemaview, schema_path.parent, roots=toolkit_roots()
     )  # PD-8: the same view as the Python
+    _name_conditions_as_json(generator.schemaview)
     definitions: dict[str, JsonSchema] = json.loads(generator.serialize())["$defs"]
     return definitions
 
