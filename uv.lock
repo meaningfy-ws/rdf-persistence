@@ -2988,7 +2988,7 @@ wheels = [
 
 [[package]]
 name = "rdf-persistence"
-version = "0.45.0"
+version = "0.46.0"
 source = { editable = "." }
 default-groups = ["dev", "lint", "test"]
 dependencies = [
@@ -3129,7 +3129,7 @@ test = [
 
 [[package]]
 name = "rdf-persistence-test-control"
-version = "0.45.0"
+version = "0.46.0"
 source = { editable = "test-control" }
 dependencies = [
     { name = "pytest" },
