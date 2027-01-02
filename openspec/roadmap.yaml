@@ -45,7 +45,7 @@ issues:
   - {id: agent-token-cost, number: 1073, group: fixes, title: "Rolling: lower the token cost of agent sessions"}
   - {id: relay-terms-1050, number: 1050, group: fixes, title: "Fold the outbox's relay keyword sets into a term model (split-the-themes is archived)"}
   - {id: toolkit-quality, number: 1401, group: to-shape, title: "Shape toolkit-quality: a scorecard of eight dimensions and an improvement cycle; parent of the five rows below (owner, 2026-12-31)"}
-  - {id: easy-install, number: 1403, group: to-shape, title: "Shape easy-install: PyPI, compatible version ranges and an online docs site (owner, 2026-12-31)"}
+  - {id: easy-install-1403, number: 1403, group: to-shape, title: "Shape easy-install: one install from the GitHub repository, compatible version ranges and an online docs site (owner, 2026-12-31)"}
   - {id: developer-experience-test, number: 1402, group: to-shape, title: "Shape developer-experience-test: a fresh developer does fixed tasks from the docs alone (owner, 2026-12-31); its pilot is the EPIC developer-trial-pilot (2027-01-02)"}
   - {id: trusted-upgrades, number: 1405, group: to-shape, title: "Shape trusted-upgrades: a stable part of the interface, warnings first, measured upgrades (owner, 2026-12-31)"}
   - {id: reference-deployment, number: 1404, group: to-shape, title: "Shape reference-deployment: from the tutorial to a running service (owner, 2026-12-31)"}
@@ -96,6 +96,9 @@ initiatives:
         starts_after: []
       - id: developer-trial-pilot
         summary: A coding agent as the fresh developer does fixed tasks from the docs alone, the pilot of #1402; SMALL; planned; the owner said yes to stages 1 and 2 on 2027-01-02, and the paid trials of stage 3 wait for the owner's word.
+        starts_after: []
+      - id: easy-install
+        summary: The toolkit installs from its GitHub repository beside the library versions of an application, and its documentation is online (#1403); MEDIUM, two stages; planned; the owner said yes to both stages on 2027-01-02, and the build waits for the merge of file-hooks.
         starts_after: []
   - id: assurance
     title: Assurance and architecture records
