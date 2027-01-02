@@ -191,7 +191,7 @@
     },
     {
       "path": "rdf_persistence_generation/components/forms.py",
-      "sha256": "1c2bb106f4104775bd1e4a0ab7528cfec1c137eae0450d65f56ca1c19803fe8b"
+      "sha256": "e7a5e73d166ea5684b021c2ebe4f60e78363ac3b18e4da911aef7d17eaf48d71"
     },
     {
       "path": "rdf_persistence_generation/components/properties.py",
@@ -199,7 +199,7 @@
     },
     {
       "path": "rdf_persistence_generation/components/render.py",
-      "sha256": "944a488390cbef167a69ad039033737f6efece114589762b3f0a024760caad8a"
+      "sha256": "56c1d62977e7152b24aecf941b3a11541cc8e447eb0970407e1430de4344f188"
     },
     {
       "path": "rdf_persistence_generation/config.py",
@@ -809,7 +809,7 @@
     },
     {
       "path": "rdf_persistence/access/adapters/generated/callers/openapi-components.json",
-      "sha256": "22c61796944ad80a380eab0ad2fbddef1fac6d550ea318bcfd3fa351e275c6fa"
+      "sha256": "700f186f605e9e0d05ae777445c9a1f3ebcc44ecb8720c34454aa4c3c9b06d07"
     },
     {
       "path": "rdf_persistence/access/adapters/generated/callers/rp_access_callers.py",

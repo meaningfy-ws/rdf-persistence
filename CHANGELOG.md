@@ -10,6 +10,14 @@ What each version asks of you beyond regenerating is in the upgrade notes,
 
 ## [Unreleased]
 
+### Fixed
+- **A grant read through the typed client is assignable to the generated `Grant` type** (#1261), and so
+  is any class with `exactly_one_of`. In the OpenAPI components each `oneOf` branch now gives its slots
+  their type and bars the slots only the other branches name, as the generated TypeScript does; a
+  subclass now carries its parent's rule. What the service accepts is unchanged. TypeScript that reads
+  `.role` or `.action` straight off an answer must take the answer as the generated type; see the
+  upgrade notes.
+
 ## [0.44.0] - 2026-12-30
 
 ### Added

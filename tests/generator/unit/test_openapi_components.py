@@ -628,3 +628,13 @@ def test_a_reference_and_a_lone_range_are_not_unions_in_the_components(
     assert "anyOf" not in book["lends"], "a reference stays as the stock schema gives it"
     assert book["plaque"]["$ref"] == "#/components/schemas/Plaque", "a lone range is unchanged"
     assert "anyOf" not in book["plaque"], "and is no union"
+
+
+def test_an_exactly_one_of_branch_types_its_slot_and_bars_the_other(schemas: dict) -> None:
+    """#1261: an untyped slot in a branch reads as possibly undefined in the typed client."""
+    grant = schemas["Grant"]
+    role, action = grant["properties"]["role"], grant["properties"]["action"]
+    assert grant["oneOf"] == [
+        {"properties": {"role": role, "action": False}, "required": ["role"]},
+        {"properties": {"role": False, "action": action}, "required": ["action"]},
+    ], "each branch holds its slot's own schema and refuses the other's slot"

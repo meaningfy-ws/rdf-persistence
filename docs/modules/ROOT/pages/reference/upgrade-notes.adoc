@@ -1,7 +1,7 @@
 = Upgrade notes
 :description: What each toolkit version asks of you beyond regenerating, newest first.
 :page-quadrant: reference
-:page-checked: 2026-12-30
+:page-checked: 2027-01-02
 
 _What must I do beyond regenerating when I upgrade the toolkit?_
 
@@ -15,6 +15,17 @@ changes. From 0.15.0 on, a version with no note needs nothing beyond regeneratin
 
 [#unreleased]
 == Unreleased
+
+*The typed client states `exactly_one_of` as the generated types do.* After you regenerate the client's
+`paths`, an answer such as a `GrantSet` can be assigned to its generated type, without a cast.
+
+*What breaks:* only the type check of your TypeScript; the service accepts and answers what it did.
+
+* Code that reads a slot of the rule straight off an answer, such as `grant.role`, no longer compiles:
+  openapi-fetch leaves a barred slot out of the answer's type. Take the answer as the generated type
+  first, where both slots can be read: `const grants: GrantSet = orThrow(result);`.
+* If a branch of your rule names several slots, a body typed by `paths` may no longer hold one branch
+  and part of another. The generated type refused that already.
 
 [#v0-44-0]
 == 0.44.0

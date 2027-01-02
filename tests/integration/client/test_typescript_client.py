@@ -12,6 +12,8 @@ from pathlib import Path
 
 import pytest
 
+from rdf_persistence_generation.components.render import render as render_components
+from rdf_persistence_generation.extensions.typescript.render import render as render_typescript
 from tests.integration.client.loopback import RunningToy
 
 ROOT = Path(__file__).parents[3]
@@ -29,22 +31,12 @@ TIMEOUT = 110  # seconds, one npx or tsc call, under the 120 s test timeout
 # Names whose component and generated types differ, each with its reason; a new entry is a decision.
 KNOWN_DIFFERENCES: dict[str, str] = {}
 
-# Names checked one way, the LinkML type assignable to the component (DD-9, #1058): the model's value
-# is a valid body. An entry that is equal both ways is stale.
-ONE_WAY = {
-    "Grant": "the type bars the other branch's slot; the component's oneOf does not",
-    "GrantSet": "it holds Grant",
-}
-
 # One field per name left out of the comparison: the served OpenAPI narrows it to the schema's
 # extension component (rp-discussion), which the toolkit's own LinkML type cannot name (Any).
 NARROWED = {"CommentRequest": "fields"}
 
-# The lines of conformance.gen.ts: a name checked both ways, one way, and a one-way name that must
-# still differ (its line fails when the two are equal).
-COMPONENT_LINE = re.compile(
-    r"^const _(?P<name>\w+?)(?P<kind>_one_way|_still_differs)?: (?:Same|OneWay)<", re.MULTILINE
-)
+# A line of conformance.gen.ts: one name, checked both ways.
+COMPONENT_LINE = re.compile(r"^const _(?P<name>\w+): Same<", re.MULTILINE)
 EXPORTED = re.compile(r"^export (?:interface|type) (?P<name>\w+)", re.MULTILINE)
 REEXPORTED = re.compile(r'^export \* from "\./(?P<module>\w+)";', re.MULTILINE)
 ERROR_LINE = re.compile(r"conformance\.gen\.ts\((?P<line>\d+),")
@@ -273,13 +265,7 @@ def conformance_source(shared: list[str]) -> str:
         if name in NARROWED:
             field = NARROWED[name]
             pair = f'Omit<components["schemas"]["{name}"], "{field}">, Omit<G.{name}, "{field}">'
-        if name in ONE_WAY:
-            lines.append(
-                f'const _{name}_one_way: OneWay<G.{name}, components["schemas"]["{name}"]> = true;'
-            )
-            lines.append(f"const _{name}_still_differs: Same<{pair}> = false;")
-        else:
-            lines.append(f"const _{name}: Same<{pair}> = true;")
+        lines.append(f"const _{name}: Same<{pair}> = true;")
     if "Grant" in shared:  # #1058: a grant naming neither role nor action is refused
         lines.append("// @ts-expect-error neither role nor action")
         lines.append('const _grant_neither: G.Grant = { assignee: "a", target: "t" };')
@@ -310,16 +296,109 @@ def test_each_component_is_the_linkml_type_of_its_name() -> None:
         if COMPONENT_LINE.match(source_lines[int(m["line"]) - 1])
     ]
     assert done.returncode == 0 or failed, f"tsc failed without naming a type:\n{done.stdout}"
-    differing = {m["name"] for m in failed if not m["kind"]}
-    not_assignable = sorted(m["name"] for m in failed if m["kind"] == "_one_way")
-    now_equal = sorted(m["name"] for m in failed if m["kind"] == "_still_differs")
+    differing = {m["name"] for m in failed}
     stale = sorted(set(KNOWN_DIFFERENCES) - differing)
     unexpected = sorted(differing - set(KNOWN_DIFFERENCES))
     print(
-        f"conformance: {len(shared) - len(KNOWN_DIFFERENCES) - len(ONE_WAY)} equal both ways, "
-        f"{len(ONE_WAY)} one way {sorted(ONE_WAY)}, known differences: {sorted(KNOWN_DIFFERENCES)}"
+        f"conformance: {len(shared) - len(KNOWN_DIFFERENCES)} equal both ways, "
+        f"known differences: {sorted(KNOWN_DIFFERENCES)}"
     )
     assert not stale, f"a known difference is now equal, remove it: {stale}"
-    assert not now_equal, f"a one-way name is equal both ways, remove it from ONE_WAY: {now_equal}"
-    assert not not_assignable, f"the type is not assignable to the component of: {not_assignable}"
     assert not unexpected, f"the component and the generated type differ for: {unexpected}"
+
+
+RULES_MODULE = """
+id: https://example.org/ns/rules
+name: rules
+title: Rules
+description: Each form of exactly_one_of the generator supports.
+prefixes: {v: "https://example.org/ns/v#", linkml: "https://w3id.org/linkml/"}
+default_prefix: v
+default_range: string
+imports: [linkml:types, rdf_persistence/model/rp_core]
+classes:
+  Contact:
+    title: Contact
+    description: By mail or by phones.
+    mixins: [AggregateRoot]
+    attributes:
+      id: {title: Id, description: The id., identifier: true, range: string}
+      mail: {title: Mail, description: The mail address.}
+      phones: {title: Phones, description: The phone numbers., range: integer, multivalued: true}
+    annotations: {rp_path: contacts}
+    exactly_one_of:
+      - slot_conditions: {mail: {name: mail, required: true}}
+      - slot_conditions: {phones: {name: phones, required: true}}
+  Member:
+    title: Member
+    description: Inherits the rule of Contact and adds its own.
+    is_a: Contact
+    attributes:
+      card: {title: Card, description: The card number.}
+      guest: {title: Guest, description: Whether the member is a guest., range: boolean}
+    annotations: {rp_path: members}
+    exactly_one_of:
+      - slot_conditions: {card: {name: card, required: true}}
+      - slot_conditions: {guest: {name: guest, required: true}}
+  Supplier:
+    title: Supplier
+    description: Inherits the rule of Contact.
+    is_a: Contact
+    annotations: {rp_path: suppliers}
+  Period:
+    title: Period
+    description: Two slots together, or a third without the first.
+    mixins: [AggregateRoot]
+    attributes:
+      id: {title: Id, description: The id., identifier: true, range: string}
+      start: {title: Start, description: The first day., range: date}
+      end: {title: End, description: The last day., range: date}
+      name: {title: Name, description: The name of the period.}
+    annotations: {rp_path: periods}
+    exactly_one_of:
+      - slot_conditions:
+          start: {name: start, required: true}
+          end: {name: end, value_presence: PRESENT}
+      - slot_conditions:
+          name: {name: name, required: true}
+          start: {name: start, value_presence: ABSENT}
+"""
+
+
+@pytest.mark.spec(
+    "rp-typescript-client",
+    "The client's types and the generated types agree",
+    "every form of exactly_one_of agrees",
+)
+@pytest.mark.parametrize("name", ["Contact", "Member", "Supplier", "Period"])
+def test_an_exactly_one_of_class_is_read_and_written_as_the_model_type(
+    tmp_path: Path, name: str
+) -> None:  # #1261
+    schema = tmp_path / "rules.yaml"
+    schema.write_text(RULES_MODULE, encoding="utf-8")
+    [components] = render_components(schema)
+    document = {
+        "openapi": "3.1.0",
+        "info": {"title": "Rules", "version": "1"},
+        "paths": {},
+        "components": json.loads(components.text),
+    }
+    (tmp_path / "openapi.json").write_text(json.dumps(document), encoding="utf-8")
+    for file in render_typescript(schema):
+        (tmp_path / file.name).write_text(file.text, encoding="utf-8")
+    (tmp_path / "check.ts").write_text(
+        'import type { components } from "./paths.js";\n'
+        'import type * as G from "./rules.js";\n'
+        'type C = components["schemas"];\n'
+        f'export const read = (answer: C["{name}"]): G.{name} => answer;\n'
+        f'export const write = (model: G.{name}): C["{name}Write"] => model;\n',
+        encoding="utf-8",
+    )
+    run_node(
+        ["openapi-typescript", str(tmp_path / "openapi.json"), "-o", str(tmp_path / "paths.ts")]
+    )
+    done = tsc(
+        "--noEmit", "--strict", "--target", "ES2022", "--module", "ES2022",
+        "--moduleResolution", "Bundler", "--pretty", "false", str(tmp_path / "check.ts"),
+    )  # fmt: skip
+    succeeded(done, f"tsc on {name}")

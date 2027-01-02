@@ -24,6 +24,8 @@ from rdf_persistence_generation.components.properties import (
 )
 
 REQUIRED_KEY = "required"
+ONE_OF_KEY = "oneOf"  # an exactly_one_of rule: one branch per alternative
+ALL_OF_KEY = "allOf"
 CLOSED_KEYS = frozenset({"additionalProperties"})  # what closes a definition to other properties
 
 
@@ -63,6 +65,52 @@ def _with_required(definition: JsonSchema, required: list[str]) -> JsonSchema:
     """``definition`` with its ``required`` list, or without the key when the list is empty."""
     rest = {key: value for key, value in definition.items() if key != REQUIRED_KEY}
     return {**rest, REQUIRED_KEY: required} if required else rest
+
+
+def with_typed_branches(
+    view: SchemaView, name: str, component: JsonSchema, generated: dict[str, JsonSchema]
+) -> JsonSchema:
+    """``component`` with the ``exactly_one_of`` rules of the class and its ancestors, as its TypeScript type states them (#1261).
+
+    The stock schema (``generated``) leaves the slots of a ``oneOf`` branch untyped, so a client reads
+    a required slot as possibly undefined, and it writes a rule on the class that declares it only.
+    """
+    slots = component.get(PROPERTIES_KEY, {})
+    rules = [
+        {ONE_OF_KEY: _typed_branches(branches, slots)}
+        for branches in _one_of_rules(view, name, generated)
+    ]
+    if len(rules) > 1:
+        rest = {key: value for key, value in component.items() if key != ONE_OF_KEY}
+        return {**rest, ALL_OF_KEY: [*rest.get(ALL_OF_KEY, []), *rules]}
+    return {**component, **rules[0]} if rules else component
+
+
+def _one_of_rules(
+    view: SchemaView, name: str, generated: dict[str, JsonSchema]
+) -> list[list[JsonSchema]]:
+    """The ``oneOf`` branches of the class and of each ancestor that declares a rule; none for an enum."""
+    ancestors = view.class_ancestors(name) if name in view.all_classes() else []
+    found = [generated.get(ancestor, {}).get(ONE_OF_KEY) for ancestor in ancestors]
+    return [branches for branches in found if branches]
+
+
+def _typed_branches(branches: list[JsonSchema], slots: dict[str, JsonSchema]) -> list[JsonSchema]:
+    """Each branch with its slots typed as in ``slots``, and barred (``false``) the slots only another branch names."""
+    barred = {prop: False for branch in branches for prop in branch.get(PROPERTIES_KEY, {})}
+    return [
+        {**branch, PROPERTIES_KEY: {**barred, **_held_slots(branch, slots)}} for branch in branches
+    ]
+
+
+def _held_slots(branch: JsonSchema, slots: dict[str, JsonSchema]) -> dict[str, JsonSchema]:
+    """The slots a branch names, typed as in ``slots``, less those it says are absent."""
+    absent = branch.get("not", {}).get(REQUIRED_KEY, [])
+    return {
+        prop: {**body, **slots.get(prop, {})}
+        for prop, body in branch.get(PROPERTIES_KEY, {}).items()
+        if prop not in absent
+    }
 
 
 def retargeted(node: Any) -> Any:
