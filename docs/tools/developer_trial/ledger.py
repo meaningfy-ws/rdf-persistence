@@ -21,6 +21,8 @@ from typing import Any
 
 TRIAL_USD = 3
 PILOT_USD = 30
+REHEARSALS_USD = 9  # for these tasks together, whatever the setup mark (D-29)
+REHEARSED = ("1", "2", "3")
 REHEARSAL, COUNTED = "rehearsal", "counted"
 WANTED = {REHEARSAL: 1, COUNTED: 5}
 MODEL = "claude-sonnet-5-6"
@@ -144,6 +146,11 @@ def missing(known: list[Line], task: str, kind: str, mark: str) -> int:
     return WANTED[kind] - len(held)
 
 
+def rehearsals(known: list[Line]) -> list[Line]:
+    """Those that share the limit of the rehearsal; broken and open ones are among them."""
+    return [trial for trial in known if trial["kind"] == REHEARSAL and trial["task"] in REHEARSED]
+
+
 def refusal(known: list[Line], task: str, kind: str, mark: str) -> str | None:
     """Why this trial may not start, or ``None``."""
     for trial in known:
@@ -154,6 +161,12 @@ def refusal(known: list[Line], task: str, kind: str, mark: str) -> str | None:
             )
     if charged(known) + TRIAL_USD > PILOT_USD:
         return f"{charged(known)} of {PILOT_USD} USD are charged, and a trial needs {TRIAL_USD}"
+    rehearsed = charged(rehearsals(known))
+    if kind == REHEARSAL and task in REHEARSED and rehearsed + TRIAL_USD > REHEARSALS_USD:
+        return (
+            f"{rehearsed} of {REHEARSALS_USD} USD are charged for rehearsals,"
+            f" and a trial needs {TRIAL_USD}"
+        )
     if kind == COUNTED and missing(known, task, REHEARSAL, mark) > 0:
         return f"task {task} has no rehearsal with this setup mark"
     if missing(known, task, kind, mark) <= 0:
@@ -215,6 +228,8 @@ def _is_metered(line: object) -> bool:
             return _amount(usd)
         case {"kind": "refused", "reason": "limit" | "other"}:
             return True
+        case {"kind": "dropped", "betas": count}:
+            return _whole(count)
     return False
 
 

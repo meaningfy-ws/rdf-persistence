@@ -8,12 +8,15 @@ import socket
 import tempfile
 import threading
 from http.server import BaseHTTPRequestHandler, HTTPServer
+from itertools import pairwise
 from pathlib import Path
 from types import SimpleNamespace
 
 import pytest
 from hypothesis import given
 from hypothesis import strategies as st
+
+from tests.unit.tooling.test_developer_trial_prove import trial as trial_script
 
 _REQUIREMENT = ("rp-developer-trial", "No trial passes an approved limit")
 pytestmark = pytest.mark.spec(*_REQUIREMENT)
@@ -186,7 +189,8 @@ def test_a_request_of_the_command_line_passes_with_the_listed_headers_only(trial
         "x-api-key": _KEY,
     }, "the key takes the place of the made-up one, and nothing unlisted is passed on"
 
-    asked, answered = trial.meter()
+    asked, dropped, answered = trial.meter()
+    assert dropped == {"kind": "dropped", "betas": 1}, "what was not passed on is counted, unnamed"
     reserve = (len(body) / 2 * 2.5 + 16_000 * 10) / 1_000_000
     assert asked == {"kind": "asked", "reserve": pytest.approx(reserve), "bytes": len(body)}, (
         "the reserve is measured on the bytes that were sent on"
@@ -198,6 +202,21 @@ def test_a_request_of_the_command_line_passes_with_the_listed_headers_only(trial
         "usd": pytest.approx(_COST),
         "tokens": _TOKENS,
     }, "the cost is read from the answer's own counts"
+
+
+def test_a_request_with_listed_betas_only_drops_nothing(trial):
+    trial.send(headers={"anthropic-beta": _BETAS.replace(",", ", ") + ","})
+
+    assert [line["kind"] for line in trial.meter()] == ["asked", "answered"], "nothing is noted"
+
+
+def test_the_files_agree_on_limit_model_and_end_by_time():
+    options = dict(pairwise(trial_script.AGENT_OPTIONS))
+    ledger = trial_script.ledger
+
+    assert ledger.TRIAL_USD == gateway.LIMIT == float(options["--max-budget-usd"]) == 3, "3 USD"
+    assert ledger.MODEL == gateway.MODEL == options["--model"] == "claude-sonnet-5-6", "the model"
+    assert ledger.TIMED_OUT == trial_script.TIMED_OUT == 124, "what `timeout` exits with"
 
 
 @pytest.mark.parametrize(

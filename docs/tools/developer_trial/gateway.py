@@ -290,6 +290,8 @@ class Handler(BaseHTTPRequestHandler):
         with self.server.meter.turn:
             if why := self.server.meter.ask(request, len(written)):
                 return self.complain(HTTP_REFUSED, why)
+            if dropped := sum(name not in BETAS for name in self.betas()):
+                self.server.meter.note(kind="dropped", betas=dropped)
             beta = BETA_QUERY in query.split("&")
             return self.forward(f"{MESSAGES}?{BETA_QUERY}" if beta else MESSAGES, written)
 
@@ -340,9 +342,12 @@ class Handler(BaseHTTPRequestHandler):
         else:
             self.pass_on(last)
 
-    def forwarded_headers(self) -> dict[str, str]:
+    def betas(self) -> list[str]:
         sent = ",".join(self.headers.get_all("anthropic-beta", [])).split(",")
-        betas = [name.strip() for name in sent if name.strip() in BETAS]
+        return [name.strip() for name in sent if name.strip()]
+
+    def forwarded_headers(self) -> dict[str, str]:
+        betas = [name for name in self.betas() if name in BETAS]
         version = self.headers.get("anthropic-version", "")
         headers = {"content-type": "application/json", "x-api-key": self.server.key}
         if betas:

@@ -160,8 +160,9 @@ nothing else is passed on.
 The key is read once with the white space at its ends removed. The gateway never logs a header or the
 text of an error, because Python's HTTP client can name a bad header value, so the key, in its error.
 
-The meter has three kinds of line: `asked` with the reserve, before sending; `answered` with the HTTP
-status, whether the answer was complete, and the cost; `refused` with the reason `limit` or `other`. The
+The meter has four kinds of line: `asked` with the reserve, before sending; `answered` with the HTTP
+status, whether the answer was complete, and the cost; `refused` with the reason `limit` or `other`;
+`dropped` with the number of unlisted beta names, which costs nothing (D-30). The
 cost comes from the token counts in the answer. An answer that broke off costs its reserve. An
 HTTP error costs 0 (assumed: errors are not charged).
 
@@ -177,6 +178,7 @@ line charged with the full 3 USD and flushes it to disk **before** any container
 comes, the 3 USD stay charged.
 
 A trial starts only if `sum of charges + 3 ≤ 30`, under a file lock in `P/`, so never two at a time.
+A rehearsal of tasks 1 to 3 starts only if all their rehearsals so far, plus 3, are at most 9 USD (D-29).
 After it has the lock, `run` removes containers that a broken run left behind, then reads the ledger.
 
 The limit is the pilot's, not a checkout's. So the ledger has one fixed place on the machine, and

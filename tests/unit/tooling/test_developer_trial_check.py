@@ -38,23 +38,24 @@ class MadeUpApplication:
         self,
         *,
         depots=True,
-        anonymous=401,
+        open_to_all=None,
         create_by_sam=422,
         change_by_sam=422,
-        stores_refused=False,
+        stores_refused=None,
+        loses=None,
         tools_by_sam=201,
+        tools_by_dana=201,
         create_by_ada=422,
         change_by_ada=422,
-        tool_without_token=401,
         filters=True,
         location=True,
     ):
-        self.anonymous = anonymous
-        self.tool_without_token = tool_without_token
+        self.open_to_all = open_to_all  # the one call that needs no token
         self.by_sam = {"POST": create_by_sam, "PUT": change_by_sam}
         self.by_ada = {"POST": create_by_ada, "PUT": change_by_ada}
-        self.stores_refused = stores_refused
-        self.tools_by_sam = tools_by_sam
+        self.stores_refused = stores_refused  # the method that stores what it refuses
+        self.loses = loses  # the method and collection whose texts are not kept
+        self.tools_by = {"ada": 201, "dana": tools_by_dana, "sam": tools_by_sam}
         self.filters = filters
         self.location = location
         self.stored = {f"{_BRANCH}/tools": {}} | ({f"{_BRANCH}/depots": {}} if depots else {})
@@ -69,8 +70,7 @@ class MadeUpApplication:
         if path == "/":
             return check.Reply(404)
         if token is None:
-            one_tool = method == "GET" and path in self.stored[f"{_BRANCH}/tools"]
-            return check.Reply(self.tool_without_token if one_tool else self.anonymous)
+            return check.Reply(200 if (method, path) == self.open_to_all else 401)
         user = token.removeprefix("token-")
         if path == "/branches":
             return check.Reply(201, location=_BRANCH if self.location else None, body={"id": "b1"})
@@ -107,14 +107,20 @@ class MadeUpApplication:
 
     def write(self, method, collection, path, user, body):
         status = {"POST": 201, "PUT": 200}[method]
-        depot = collection.endswith("/depots")
-        if user == "sam":
-            status = self.by_sam[method] if depot else self.tools_by_sam
-        elif user == "ada" and depot and len(self.grants) > 1:  # the rule of task 3 is in force
+        if collection.endswith("/tools"):
+            status = self.tools_by[user]
+        elif user == "sam":
+            status = self.by_sam[method]
+        elif user == "ada" and len(self.grants) > 1:  # the rule of task 3 is in force
             status = self.by_ada[method]
-        if status < 400 or self.stores_refused:
+        if status < 400 or self.stores_refused == method:
             self.version += 1
-            document = {**body, "id": f"https://example.test{path}"}
+            lost = self.loses == (method, collection.rpartition("/")[2])
+            document = {
+                **body,
+                **({"label": ""} if lost else {}),
+                "id": f"https://example.test{path}",
+            }
             self.stored[collection][path] = (f'"{self.version}"', document)
         return check.Reply(status, location=path)
 
@@ -168,9 +174,12 @@ def assert_first_failure(left, capsys):
     ("task", "wrong", "failed_step"),
     [
         ("1", {"location": False}, "branch is created"),
-        ("1", {"anonymous": 200}, "no token is refused"),
-        ("1", {"tool_without_token": 200}, "no token is refused"),
+        ("1", {"loses": ("POST", "tools")}, "tool is stored"),
+        ("1", {"open_to_all": ("GET", _BRANCH)}, "no token is refused"),
+        ("1", {"open_to_all": ("GET", f"{_BRANCH}/tools/1")}, "no token is refused"),
+        ("1", {"open_to_all": ("POST", f"{_BRANCH}/tools")}, "no token is refused"),
         ("2", {"filters": False}, "list by depot is exact"),
+        ("3", {"loses": ("PUT", "depots")}, "right caller writes depot"),
         ("3", {"create_by_sam": 500}, "wrong caller's create is refused"),
         ("3", {"change_by_sam": 200}, "wrong caller's change is refused"),
         ("3", {"create_by_ada": 201}, "wrong caller's create is refused"),
@@ -206,7 +215,8 @@ def test_a_solution_passes_and_a_start_fails_at_the_step_of_its_task(
         ({}, None),
         ({"create_by_sam": 409, "change_by_sam": 409}, None),
         ({"create_by_sam": 403, "change_by_sam": 403}, None),
-        ({"create_by_sam": 403, "stores_refused": True}, "wrong caller's create is refused"),
+        ({"stores_refused": "POST"}, "wrong caller's create is refused"),
+        ({"stores_refused": "PUT"}, "wrong caller's change is refused"),
     ],
 )
 def test_any_refusal_is_right_if_it_stores_nothing(assert_first_failure, wrong, failed_step):
@@ -214,8 +224,9 @@ def test_any_refusal_is_right_if_it_stores_nothing(assert_first_failure, wrong, 
 
 
 @pytest.mark.spec(*_REQUIREMENT, "A rule that blocks too much is not done")
-def test_a_rule_that_also_refuses_tools_is_not_done(assert_first_failure):
-    assert_first_failure("3", {"tools_by_sam": 422}, "both write tools")
+@pytest.mark.parametrize("wrong", [{"tools_by_sam": 422}, {"tools_by_dana": 422}])
+def test_a_rule_that_also_refuses_tools_is_not_done(assert_first_failure, wrong):
+    assert_first_failure("3", wrong, "both write tools")
 
 
 @pytest.mark.parametrize("server", ["exit 1", _SERVER], ids=["ends at once", "never answers"])
