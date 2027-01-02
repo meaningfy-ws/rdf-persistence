@@ -1,17 +1,22 @@
 # Acceptance: file-hooks
 
-**Verdict: open, 2027-01-02. It waits for the owner's answer.**
+**Verdict: accepted by the owner, 2027-01-02.**
 
-**Why the lead does not accept.** The owner's standing words of 2026-12-20, "Merge whatever possible, accept
-all, and execute next via bot", are applied by the lead's instructions to a change whose acceptance report
-is merged and whose every criterion reads pass. Every criterion passes, but the report is not merged: it is
-in the same pull request as this file (D-21 of the [decisions log](decisions-log.md)). The first version of
-this file left that condition out; the review of the close found it (D-31).
+**The owner's answer.** The lead asked "Do you accept file hooks?" on the board, with a summary and a link to
+the [acceptance report](acceptance-report.md). The owner answered:
 
-**What the verdict will rest on.** The [acceptance report](acceptance-report.md): all twelve criteria of its
-section 5 read pass, and the four measures of its section 6 are as the target. The demo was run by an agent
-on `3749eab73` over an in-memory store ([transcript](demo-transcript.md)). No real database was used, and
-the owner did not watch it.
+> Accept
 
-**Worth knowing before the answer.** The earlier file that a callback receives holds also the fields the
-caller may not read, and the how-to page does not say so yet (D-19).
+The standing acceptance of 2026-12-20 was not used: it holds once the report is merged, and here the report
+and the archive are in one pull request (D-31 of the [decisions log](decisions-log.md)).
+
+**What the verdict rests on.** All twelve criteria of the report's section 5 read pass, and the four
+measures of its section 6 are as the target. The demo was run by an agent on `3749eab73` over an in-memory
+store ([transcript](demo-transcript.md)). The question said that no real database was used. The owner did
+not watch the demo.
+
+**Said with the question.** The earlier file that a callback receives holds also the fields the caller may
+not read, and the how-to page does not say so yet (D-19). Recommended: one sentence on that page with its
+next change.
+
+**Still open.** The acceptance changes nothing for the items of the report's section 7. Nothing is released.

@@ -109,6 +109,4 @@ for the loaded graph and the event; none of them writes the file, and they are t
 
 ## 8. Your answer
 
-Reply `accept file-hooks` or `reject file-hooks: <what is wrong>`. Your standing acceptance of 2026-12-20 is
-not applied: it holds once the report is merged, and here the report and the archive are in one pull request
-([acceptance](acceptance.md)).
+You answered "Accept" on 2027-01-02 ([acceptance](acceptance.md)).
