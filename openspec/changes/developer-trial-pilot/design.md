@@ -215,7 +215,7 @@ fits decides:
 | the command line ended normally | agent | what the check says: `done` or `not done` |
 | it ended with an error, and the gateway had refused a request for the limit, or the command line reports its own cap | limit | `not done` |
 | `timeout` stopped it (exit code 124) | time | `not done` |
-| it ended with an error, and the last request in the meter got an error from Anthropic, got no full answer, or was refused by the gateway for another reason | broken | `broken` |
+| it ended with an error, and the last request in the meter got an error from Anthropic, got no full answer, or was refused by the gateway for another reason, or no request reached the gateway at all | broken | `broken` |
 | a container could not start, the runner died, or the check failed with an error of its own | broken | `broken` |
 | it ended with any other error | agent | `not done` |
 

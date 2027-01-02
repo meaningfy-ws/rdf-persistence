@@ -68,7 +68,7 @@ only. Added for this change: **never run `trial.py run`, and never look for, rea
 
 ## 2. A closed session that cannot pass its limits
 
-- [ ] 2.1 Write the gateway · D-5 · INV-1 · INV-5 · error rows 5, 9, 12, 16
+- [x] 2.1 Write the gateway · D-5 · INV-1 · INV-5 · error rows 5, 9, 12, 16
   Files: `T/gateway.py`; test: `U/test_developer_trial_gateway.py`
   Steps: two pure functions, `refusal(request, size, spent)` and `cost(usage, complete, status,
   reserve)`, and a handler of `http.server` around them. The key comes from `/run/key`. The address
@@ -123,7 +123,7 @@ Names of people are looked for by reading.
 
 - [ ] 3.1 Record the approval and prepare the release of the day · DEC-1 · DEC-5 · D-7 · D-10
   Files: `evidence/approval.json`
-  Steps: after the owner has answered Q-1 and made the key file, read the price list again (RISK-10),
+  Steps: after the owner has answered Q-1 and made the key file, read the price list again (RISK-10) and check the workspace's defaults (D-19),
   run `prepare` with the latest release, then `make check-trials RELEASE=<that release>`. Leak search.
   Done when: the record is committed with the owner's words in `inputs/qa.md`, and `make check-trials`
   passes on that release. If the documented way no longer solves a task, stop.

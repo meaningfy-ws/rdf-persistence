@@ -19,6 +19,10 @@
 - 2027-01-02 · D-13 · the task texts also name what the check reads beyond the list of D-2: the `id` of a tool, the form of a list (`items`, each with its `id`), the address that lists depots in task 3, and that the token is all that `print_token.py` prints · DEC-9 lets the check use only what the text names; undo: remove the sentences before the rehearsal
 - 2027-01-02 · D-14 · no text says that data kept in memory is enough · D-2 does not say it, and the rehearsal shows whether it costs the developer time; undo: one sentence, then a new rehearsal
 - 2027-01-02 · D-15 · the meter is a file of JSON lines, fixed before its writer (`gateway.py`) and its reader (`ledger.py`) are built side by side: `{"kind": "asked", "reserve": <USD>, "bytes": <n>}`, `{"kind": "answered", "status": <HTTP status or null>, "complete": <bool>, "usd": <USD>, "tokens": {…}}`, `{"kind": "refused", "reason": "limit" or "other", "why": <fixed text>}` · D-5 names the kinds but not the form; undo: change both files together
+- 2027-01-02 · D-16 · a session that ends with an error before any request reached the gateway is `broken`, not `not done` (a narrower last row of D-8) · the agent had done nothing, so the fault is ours, and it costs nothing; undo: one pattern in `ledger.py` and its test
+- 2027-01-02 · D-17 · the setup mark of a task covers the layers it starts from, 0 to N-1, and not our own solution of it · the scenario says "text, start, check"; undo: add layer N to the mark
+- 2027-01-02 · D-18 · inside `context_management` the gateway lets only the two clearing edits pass and refuses compaction, which runs the model once more · D-5 names the field but not its contents; undo: one list in `gateway.py`
+- 2027-01-02 · D-19 · before the paid runs, task 3.1 also checks that the workspace has no default that changes the price, such as inference in the US only (1.1 times the price; whether a workspace can set it was not checked) · the gateway cannot see such a default; undo: none needed
 
 ## Gaps in the documentation met while building
 
