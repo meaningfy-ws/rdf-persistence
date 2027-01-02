@@ -218,7 +218,7 @@ None.
 |---|---|---|---|
 | 1 the callback learns the earlier state | #1420 | as shaped | none in behaviour; small review points left (D-16, D-19) |
 | 2 the fill hook | #1420 | as shaped | in one pull request with stage 1 (D-20); `rp-generation` also modifies "A class names the slots its writes derive" (D-28); internal names differ from the plan (D-24) |
-| close | the close's pull request | demo, acceptance report, acceptance and archive in one step (D-21) | taken by the lead on the owner's standing words; the owner has not answered the report |
+| close | the close's pull request | demo, acceptance report, acceptance and archive in one step (D-21) | the acceptance waits for the owner's answer (D-31) |
 | docs | none | none owed (`evidence/docs-owed.md`) | none |
 
 The success measure is met (`evidence/acceptance-report.md`, sections 5 and 6). Left open: what

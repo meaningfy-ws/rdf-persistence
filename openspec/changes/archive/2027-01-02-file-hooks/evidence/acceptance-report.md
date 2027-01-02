@@ -39,8 +39,10 @@ You decided the main points yourself on 2026-12-29. These were taken in delivery
   not say so.** An application that passes it on could show someone a field they may not see.
   Recommendation: keep the behaviour, and add one sentence to the page with the next change to it.
 - **Small review points were left unrepaired (D-16, D-19, D-25, D-26).** One is visible in operation: when a
-  removal callback fails, the log says "after_commit callback failed". The rest are wording in pages and
-  code descriptions, one doubtful line in a how-to sample, and two missing test cases or markers.
+  removal callback fails, the log says "after_commit callback failed". Two
+  are on how-to pages: samples name a field `edition` that their class does not have, and the page linked
+  for removals does not cover removals. The rest are wording in pages and code descriptions, one doubtful
+  line in a how-to sample, and two missing test cases or markers.
   Recommendation: keep.
 - **Both stages went in one pull request, and the close is one step (D-20, D-21)**, after your words "do the
   minimum necessary". Recommendation: keep.
@@ -68,7 +70,7 @@ used, and the owner did not watch it. The requests and answers are in the
 | 8 | Target: after a move from A to B the callback can name A | Yes | **pass** |
 | 9 | Target: a removal reaches its callback | One call each over the HTTP API and GraphQL | **pass** |
 | 10 | Not allowed: a second commit inside the service | One write in the code; as many store updates with a hook as without | **pass** |
-| 11 | Not allowed: a read after the commit to find the earlier file | It is read before the write; the same store calls with a callback as without | **pass** |
+| 11 | Not allowed: a read after the commit to find the earlier file | It is read before the write; a removal makes the same store calls with a callback as without | **pass** |
 | 12 | Not allowed: a change for an application that registers nothing new | The same script gives the same output before and after the merge | **pass** |
 
 Criterion 12 has the one exception you accepted on 2026-12-29: a file class that already inherits
@@ -78,6 +80,8 @@ All 26 scenarios of the [feature file](../features/file-hooks.feature) have a pa
 eight files).
 
 **The gate.** `make check-all`, the repository's full check, passed on `7402211`, before the merge of #1420.
+A first run was red on two generator tests: a stored example to renew, and a scenario row that stated the
+rule this change replaces. Both were put right without a code change (D-28).
 The container tests were not run, because no database adapter changed beyond generated records.
 
 ## 6. Measurements
@@ -98,10 +102,13 @@ for the loaded graph and the event; none of them writes the file, and they are t
 - Nothing was run against a real database.
 - Files stored before a class names its filled fields keep their old values until their bytes are replaced.
 - The typed client gives no warning when a filled field is sent; you accepted this, and the page says it.
-- A callback is lost if the process stops between the commit and the call.
+- A callback is lost if the process stops between the commit and the call. A write or removal answered 503
+  because its commit was not confirmed calls no callback, though the change may be stored. If the earlier
+  file cannot be decoded, the callback runs without it and a warning is logged.
 - The change is not in release 0.45.0. A release needs your word.
 
 ## 8. Your answer
 
-Your standing acceptance of 2026-12-20 is applied in this same pull request, because every criterion passes
-([acceptance](acceptance.md)). To overrule it, reply `reject file-hooks: <what is wrong>`.
+Reply `accept file-hooks` or `reject file-hooks: <what is wrong>`. Your standing acceptance of 2026-12-20 is
+not applied: it holds once the report is merged, and here the report and the archive are in one pull request
+([acceptance](acceptance.md)).
