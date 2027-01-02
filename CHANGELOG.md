@@ -33,6 +33,11 @@ What each version asks of you beyond regenerating is in the upgrade notes,
   straight off an answer, also after `orThrow` and from paged items, and a typed body whose `role` may
   be `undefined` or that has both `role` and `action`. Take the answer as the generated type first, or
   test with `in`; see the upgrade notes.
+- **The event stream goes on while the message broker is down** (#125). A commit reaches the open
+  streams of the process, over `rp-events` and the GraphQL subscription, though it cannot be published
+  yet; the broker gets it when it is back, and the stream does not get it again.
+- **Open event streams end when a signal stops the service** (#125). At SIGINT or SIGTERM the service ends them
+  before the server's own handler runs, so uvicorn no longer waits for each stream's lifetime.
 
 ## [0.45.0] - 2027-01-02
 

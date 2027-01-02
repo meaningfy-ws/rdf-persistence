@@ -11,9 +11,11 @@ from rdflib.query import ResultRow
 from rdf_persistence.core.domain.sparql import SparqlTerm, count, fill, fragment, term, term_list
 from rdf_persistence.persistence.services.outbox_queries import (
     MARK_ACTIVITY,
+    MARK_OFFERED,
     OF_ENTITY,
     READ_ACTIVITIES,
     READ_HISTORY,
+    READ_OFFERED,
     READ_PENDING,
     READ_RELAYED,
     READ_RELAYED_AT,
@@ -185,23 +187,50 @@ class Outbox:
         graphs, relayed = _grouped(await self._scope.rows(text), "at")
         return [(i, graphs[i]) for i in sorted(graphs, key=lambda i: _mark_key(relayed[i], i))]
 
-    async def mark_relayed(self, iri: str) -> None:
-        """Replace the pending mark of the activity ``iri`` by ``rp:relayedAt`` at the store's
-        clock; nothing happens if it is not pending, so a second call changes nothing.
+    async def offered_activities(self) -> set[str]:
+        """The IRIs of the pending activities ``mark_offered`` marked.
 
         Raises:
             DatabaseGone: The tenant database does not exist.
         """
-        await self._mark(iri, v.RELAYED_AT)
+        text = fill(
+            READ_OFFERED,
+            provenance=term(self._scope.provenance),
+            comments=term(self._scope.comment_activities),
+            pending_since=term(v.PENDING_SINCE),
+            mark=term(v.RELAYED_AT),
+        )
+        return {str(row.activity) for row in await self._scope.rows(text)}
+
+    async def mark_offered(self, iri: str) -> None:
+        """Add ``rp:relayedAt`` at the store's clock to the activity ``iri``, which stays pending: the
+        live streams get it before the bus does, and ``relayed_since`` finds it from now on.
+
+        Nothing happens if it is not pending or has the mark.
+
+        Raises:
+            DatabaseGone: The tenant database does not exist.
+        """
+        await self._mark(MARK_OFFERED, iri, v.RELAYED_AT)
+
+    async def mark_relayed(self, iri: str) -> None:
+        """Replace the pending mark of the activity ``iri`` by ``rp:relayedAt`` at the store's
+        clock, or at the time ``mark_offered`` gave it; nothing happens if it is not pending, so a
+        second call changes nothing.
+
+        Raises:
+            DatabaseGone: The tenant database does not exist.
+        """
+        await self._mark(MARK_ACTIVITY, iri, v.RELAYED_AT)
 
     async def mark_failed(self, iri: str) -> None:
         """As ``mark_relayed``, with ``rp:publicationFailed``: the activity is given up."""
-        await self._mark(iri, v.PUBLICATION_FAILED)
+        await self._mark(MARK_ACTIVITY, iri, v.PUBLICATION_FAILED)
 
-    async def _mark(self, iri: str, mark: URIRef) -> None:
-        """Replace the pending mark of ``iri`` by ``mark``."""
+    async def _mark(self, template: str, iri: str, mark: URIRef) -> None:
+        """Send ``template``, which gives the pending activity ``iri`` the mark ``mark``."""
         text = fill(
-            MARK_ACTIVITY,
+            template,
             provenance=term(self._scope.provenance),
             comments=term(self._scope.comment_activities),
             id=term(URIRef(iri)),

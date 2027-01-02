@@ -44,6 +44,27 @@ def test_an_offer_reaches_every_subscriber_of_the_tenant_and_no_other():
     assert elsewhere == [], "a subscriber of another tenant gets nothing"
 
 
+def test_a_closed_hub_ends_every_subscriber_and_each_later_one_until_it_is_opened():  # 125-h5
+    async def scenario():
+        hub = EventHub(events=EventSettings(hub_queue_size=1))
+        async with hub.subscribe(TENANT) as full, hub.subscribe(OTHER) as idle:
+            hub.offer(TENANT, _activity(1))
+            hub.close()
+            hub.close()
+            hub.offer(TENANT, _activity(2))
+            async with hub.subscribe(TENANT) as late:
+                ended = [_drain(full), _drain(idle), _drain(late)]
+        hub.open()
+        async with hub.subscribe(TENANT) as again:
+            hub.offer(TENANT, _activity(3))
+            return ended, _drain(again)
+
+    ended, again = asyncio.run(scenario())
+
+    assert ended == [[CLOSED]] * 3, "each is ended, once"
+    assert [a.id for a in again] == ["https://lib.example/activity/3"], "an opened hub serves again"
+
+
 def test_a_full_queue_is_closed_and_a_reader_of_another_gets_all_of_them():
     async def scenario():
         hub = EventHub(events=EventSettings(hub_queue_size=2))
