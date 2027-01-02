@@ -8242,6 +8242,7 @@ tests/unit/tenancy/test_iri_policy_redraw_adversarial.py::test_five_clashes_fail
 tests/unit/tenancy/test_iri_policy_redraw_adversarial.py::test_reserved_words_do_not_use_up_the_draws_of_the_clash_budget,requirement,rp-iri-policy,"Ids are random, short when configured, and never reserved",,high,marker
 tests/unit/tenancy/test_iri_policy_redraw_adversarial.py::test_the_last_permitted_draw_may_be_the_free_one,requirement,rp-iri-policy,"Ids are random, short when configured, and never reserved",,high,marker
 tests/unit/tenancy/test_iri_policy_tenancy.py::test_a_callers_access_is_found_at_the_policys_access_iri,requirement,rp-iri-policy,Each kind of IRI follows its configured template,,high,marker
+tests/unit/tenancy/test_iri_policy_tenancy.py::test_a_root_that_collides_only_for_tenants_is_refused_at_use,requirement,rp-iri-policy,The activity template is checked,,high,marker
 tests/unit/tenancy/test_iri_policy_tenancy.py::test_a_tenancy_is_built_when_no_id_reads_as_the_suffix_word,requirement,rp-iri-policy,The comment activity graph is named from the provenance graph,,high,marker
 tests/unit/tenancy/test_iri_policy_tenancy.py::test_a_tenancy_is_built_when_no_root_reads_as_an_activity,requirement,rp-iri-policy,The activity template is checked,,high,marker
 tests/unit/tenancy/test_iri_policy_tenancy.py::test_a_tenancy_refuses_a_root_minted_inside_the_activity_template,scenario,rp-iri-policy,The activity template is checked,a tenancy built without the service kit,high,marker
