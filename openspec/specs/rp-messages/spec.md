@@ -315,9 +315,9 @@ command's types and own slots. Its *home graph* holds `a rp:Activity` and the re
 
 The event stream, the subscription, the history and the message bus SHALL read the provenance graph
 and the comment activity graph as one record. The message bus SHALL give its activities whole; the
-others SHALL give each caller of them what `rp-events` and `rp-service-api` state. An activity IRI
-SHALL identify one record across the two graphs. A record SHALL have at most one relay mark, in its
-home graph.
+others SHALL give each caller what `rp-events` and `rp-service-api` state. An activity IRI SHALL
+identify one record across the two graphs. A record SHALL have at most one relay mark, in its home
+graph, but one offered to the stream before the bus took it SHALL keep `relayedAt` beside the other.
 
 #### Scenario: the same activities for a consumer
 - **GIVEN** a comment-only record, a mixed record and a record with no comment
@@ -337,3 +337,9 @@ home graph.
 - **WHEN** the record is marked as relayed, and then marked as relayed again
 - **THEN** the comment activity graph holds one relay mark for the record and the provenance graph
   holds none
+
+#### Scenario: a record offered before it is relayed
+- **GIVEN** a record that waits to be relayed
+- **WHEN** it is marked as offered, and later as relayed
+- **THEN** its home graph holds `pendingSince` and `relayedAt` in between, and afterwards only that
+  `relayedAt`, with the time it was offered
