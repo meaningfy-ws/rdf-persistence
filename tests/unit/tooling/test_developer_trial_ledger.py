@@ -100,7 +100,7 @@ _TRIALS = st.tuples(
     _ENDS,
     st.fixed_dictionaries(
         {
-            "task": st.sampled_from("123"),
+            "task": st.sampled_from("1234"),
             "kind": st.sampled_from(["rehearsal", "counted", "counted"]),
             "mark": st.sampled_from([_MARK, _OTHER_MARK]),
         }
@@ -111,7 +111,7 @@ _TRIALS = st.tuples(
 @given(st.lists(_TRIALS, min_size=20, max_size=60))
 def test_sum_never_passes_the_limit_of_the_pilot(asked_for):
     # Without a rehearsal of each task, too few counted trials may start to reach the 30 USD.
-    text = _ledger(*[(_DONE | {"usd": 0}, {"task": task}) for task in "123"])
+    text = _ledger(*[(_DONE | {"usd": 0}, {"task": task}) for task in "1234"])
     charges, rehearsals = [], []
     for end, trial in asked_for:
         before = text
@@ -122,8 +122,8 @@ def test_sum_never_passes_the_limit_of_the_pilot(asked_for):
         else:
             assert sum(charges) + 3 <= 30 + 1e-9, "the whole 3 USD were left at the start"
             charges.append(3 if end is None else end["usd"])
-            if trial["kind"] == "rehearsal":
-                assert sum(rehearsals) + 3 <= 9 + 1e-9, "and of the 9 USD of all rehearsals"
+            if trial["kind"] == "rehearsal" and trial["task"] != "4":
+                assert sum(rehearsals) + 3 <= 9 + 1e-9, "and of the 9 USD of these rehearsals"
                 rehearsals.append(charges[-1])
 
         assert _charged(text) == pytest.approx(sum(charges)), "each started trial is charged"
@@ -183,6 +183,13 @@ def test_counted_trials_are_no_part_of_the_9_usd():
 
     assert _refusal(rehearsed, kind="counted") is None, "spent rehearsals do not stop them"
     assert _refusal(_pilot(0.1, 3.0, 3.0, 3.0), task="2") is None, "and they are not added up"
+
+
+@pytest.mark.spec(*_LIMIT, "Too little is left")
+def test_rehearsals_of_task_4_are_no_part_of_the_9_usd():
+    text = _ledger(*[(_BROKEN | {"usd": 3.0}, {"task": "4"})] * 3)
+
+    assert _refusal(text) is None, "task 1 may still be rehearsed"
 
 
 def test_trial_that_passed_its_own_limit_stops_the_pilot():
@@ -331,7 +338,7 @@ def _without(at, name):
             _TWO.replace(b'"mark"', b'"mark": "free text", "mark"', 1), id="a field named twice"
         ),
         pytest.param(_edited(0, number=True), id="number is a truth value"),
-        pytest.param(_edited(0, task="4"), id="unknown task"),
+        pytest.param(_edited(0, task="5"), id="unknown task"),
         pytest.param(_edited(0, task=["1"]), id="task is a list"),
         pytest.param(_edited(0, kind="trial"), id="unknown kind"),
         pytest.param(_edited(0, release="1.2.3 of a person"), id="release with text"),
@@ -375,6 +382,32 @@ def test_ledger_whose_lines_do_not_follow_each_other_is_not_read(text):
         ledger.trials(text, b"")
 
 
+@pytest.mark.spec(*_RECORD)
+def test_a_trial_of_task_4_may_fail_at_each_step_of_its_check():
+    steps = [
+        "application starts",
+        "token is printed",
+        "association is created",
+        "stranger is refused",
+        "roles are given",
+        "role ends at its association",
+        "only ada gives roles",
+        "keeper writes records",
+        "lists are exact",
+        "incomplete record is refused",
+        "no token is refused",
+        "reader's write is refused",
+        "comments are kept",
+        "visitor's comment is refused",
+    ]
+    assert [name for name, _ in ledger.STEPS.get("4", ())] == steps, "the check has these steps"
+
+    ends = [_DONE | {"outcome": "not done", "failed_step": step} for step in steps]
+    for end in ends:
+        known = ledger.trials(_ledger((end, {"task": "4"})), b"")
+        assert known[0]["failed_step"] == end["failed_step"], "the ledger takes its name"
+
+
 @pytest.mark.spec(*_RECORD, "Free text cannot enter the record")
 def test_append_adds_one_line_and_has_it_on_the_disk(tmp_path, monkeypatch):
     path = tmp_path / "runs.jsonl"
@@ -406,7 +439,7 @@ def folder(tmp_path):
 
 def _trial_folder(root, *, reverse):
     names = ["check.py", "trial.py", "Dockerfile"]
-    names += [f"tasks/{task}.md" for task in "123"]
+    names += [f"tasks/{task}.md" for task in "1234"]
     names += [f"apps/{layer}/{name}" for layer in "0123" for name in ("app.py", "models/hire.yaml")]
     for name in sorted(names, reverse=reverse):
         (root / name).parent.mkdir(parents=True, exist_ok=True)
@@ -435,6 +468,22 @@ def test_setup_mark_changes_with_what_the_agent_gets(folder, changed, changes):
     (folder / changed).write_text("changed")
 
     assert (ledger.setup_mark(folder, "sha256:1", "2") != before) is changes
+
+
+@pytest.mark.parametrize(
+    ("changed", "changes"),
+    [
+        pytest.param("tasks/4.md", True, id="its text"),
+        pytest.param("check.py", True, id="a shared file"),
+        pytest.param("apps/0/app.py", False, id="the blank layer, from which it does not start"),
+    ],
+)
+@pytest.mark.spec(*_RECORD, "A changed task needs a new rehearsal")
+def test_setup_mark_of_task_4_covers_no_layer(folder, changed, changes):
+    before = ledger.setup_mark(folder, "sha256:1", "4")
+    (folder / changed).write_text("changed")
+
+    assert (ledger.setup_mark(folder, "sha256:1", "4") != before) is changes
 
 
 def test_setup_mark_follows_image_and_names_but_not_place_or_order(folder, tmp_path, monkeypatch):

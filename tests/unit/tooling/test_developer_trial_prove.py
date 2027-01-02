@@ -99,8 +99,11 @@ class FakeDocker:
             "start_2": _verdict("depot is stored"),
             "solution_3": _verdict(None),
             "start_3": _verdict("wrong caller's create is refused"),
+            "solution_4": _verdict(None),
+            "start_4": _verdict("application starts"),
         } | checks
-        self.volumes: dict[str, list[str]] = {}
+        self.volumes: dict[str, list[str] | None] = {}  # `None` until it is filled
+        self.given: list[tuple[str, list[str]]] = []  # the layers of each session and each check
         self.networks: dict[str, tuple[str, ...]] = {}
         self.every_network: dict[str, tuple[str, ...]] = {}
         self.containers: dict[str, tuple[str, ...]] = {}
@@ -119,7 +122,7 @@ class FakeDocker:
                 self._require(image in self.images, 1, args)
                 output = _IMAGE_ID + "\n"
             case ["volume", "create", label, name]:
-                self.volumes[name] = []
+                self.volumes[name] = None
                 self.labels[name] = label
             case ["network", "create", *given, name]:
                 self.networks[name] = self.every_network[name] = tuple(given)
@@ -162,10 +165,12 @@ class FakeDocker:
                 lines = "".join(json.dumps(line) + "\n" for line in self.sessions[0][0])
                 Path(mounts["/meter"][0]).write_text(lines)
             return ""
-        layers = self.volumes[mounts["/work"][0]]
+        volume = mounts["/work"][0]
+        layers = self.volumes[volume]
         output = ""
         if "claude" in args:
-            assert layers, "the layers are in the volume before the agent's container exists"
+            assert layers is not None, "the volume is filled before the agent's container exists"
+            self.given.append(("claude", layers))
             stdout.write(self.record)
             self.agent_has_seconds = self.agent_has_seconds or timeout  # of the first session
             _, error = self.sessions.pop(0)
@@ -174,11 +179,12 @@ class FakeDocker:
         elif "tar" in args:
             stdout.write(b"the work volume")
         elif "/check.py" in args:
+            self.given.append((args[-1], layers))
             kind = "solution" if args[-1] in layers else "start"
             output = self.checks[f"{kind}_{args[-1]}"]
             self._require(isinstance(output, str), output, args)
         elif "fill" in args:
-            layers[:] = args[args.index("fill") + 1 :]
+            self.volumes[volume] = list(args[args.index("fill") + 1 :])
         else:
             output = "".join(f"{code} {name}\n" for name, code in self.tried.items())
         del self.containers[name]
@@ -200,7 +206,7 @@ class FakeDocker:
 @pytest.fixture
 def prove(monkeypatch, tmp_path):
     """Run the command on a fake, with layers that exist; returns the message it stopped with."""
-    for layer in "0123":
+    for layer in "01234":
         (tmp_path / layer).mkdir()
     monkeypatch.setattr(trial, "APPS", tmp_path)
 
@@ -232,6 +238,8 @@ def test_proof_names_each_solution_the_step_of_each_start_and_each_closed_way(pr
         "task 2 fails on the start at depot is stored",
         "task 3 passes on our solution",
         "task 3 fails on the start at wrong caller's create is refused",
+        "task 4 passes on our solution",
+        "task 4 fails on the start at application starts",
         "a session tried pypi.org: out of reach",
         "a session tried a listener on this machine: out of reach",
         "a session tried the hidden check: out of reach",
@@ -296,6 +304,23 @@ def test_proof_without_a_layer_names_it(prove, tmp_path):
     )
 
 
+def test_a_solution_is_its_start_and_its_own_layer_and_task_4_starts_from_nothing(prove):
+    docker = FakeDocker()
+    prove(docker)
+    checked = [given for given in docker.given if given[0] != "claude"]
+
+    assert checked[:8] == [
+        ("1", ["0", "1"]),
+        ("1", ["0"]),
+        ("2", ["0", "1", "2"]),
+        ("2", ["0", "1"]),
+        ("3", ["0", "1", "2", "3"]),
+        ("3", ["0", "1", "2"]),
+        ("4", ["4"]),
+        ("4", []),
+    ], "each task is checked on its solution, then on its start"
+
+
 def test_containers_have_no_network_and_only_the_checks_hold_the_check(prove):
     docker = FakeDocker()
     prove(docker)
@@ -304,7 +329,7 @@ def test_containers_have_no_network_and_only_the_checks_hold_the_check(prove):
     alone = [args for args in docker.runs if "/work" in _mounts(args) and "claude" not in args]
 
     assert all("--network=none" in args for args in alone), "no container but a session's has one"
-    assert len(checks) == 8, "each task is checked on its solution and start, and two trials are"
+    assert len(checks) == 10, "each task is checked on its solution and start, and two trials are"
     assert all(_mounts(args)["/check.py"][1] for args in checks), "the check is mounted read-only"
     assert not any(
         "/check.py" in source for args in others for source, _ in _mounts(args).values()
@@ -342,6 +367,21 @@ def test_the_agent_has_the_closed_network_and_the_work_volume_only(prove):
     )
     assert list(_mounts(agent)) == ["/work"], "the agent has the work volume and nothing else"
     assert "/" not in _mounts(agent)["/work"][0], "it is a volume, not a folder of this machine"
+
+
+@_closed
+def test_no_name_that_the_agent_can_see_tells_that_it_is_in_a_trial(prove):
+    docker = FakeDocker()
+    prove(docker)
+    agent, gateway = docker.the_run("claude"), docker.the_run("/gateway.py")
+    seen = [
+        *(_values(args, "--name=") for args in (agent, gateway)),
+        _values(agent, "--network="),
+        _mounts(agent)["/work"][0],
+    ]
+
+    assert not [word for word in ("developer", "trial") if word in str(seen)], "names are neutral"
+    assert "--dns-search=." in agent[: agent.index(_IMAGE_ID)], "nor does a search name show"
 
 
 @_closed

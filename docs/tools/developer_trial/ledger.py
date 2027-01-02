@@ -23,6 +23,13 @@ TRIAL_USD = 3
 PILOT_USD = 30
 REHEARSALS_USD = 9  # for these tasks together, whatever the setup mark (D-29)
 REHEARSED = ("1", "2", "3")
+# The layers of `apps/` that each task starts from; its solution adds the layer of its own name.
+STARTS: dict[str, tuple[str, ...]] = {
+    "1": ("0",),
+    "2": ("0", "1"),
+    "3": ("0", "1", "2"),
+    "4": (),
+}
 REHEARSAL, COUNTED = "rehearsal", "counted"
 WANTED = {REHEARSAL: 1, COUNTED: 5}
 MODEL = "claude-sonnet-5-6"
@@ -61,7 +68,7 @@ def _amount(value: object) -> bool:
 
 TRIAL_FIELDS: dict[str, Callable[[Any], bool]] = {
     "number": _whole,
-    "task": _one_of(*STEPS),
+    "task": _one_of(*STARTS),
     "kind": _one_of(*WANTED),
     "release": _like(r"[0-9]+\.[0-9]+\.[0-9]+"),
     "model": _one_of(MODEL),
@@ -324,8 +331,8 @@ def source_candidates(session: bytes) -> list[str]:
 def setup_mark(folder: Path, image_id: str, task: str) -> str:
     """A hash over all that a trial of this task is made of: image, shared files, text and start."""
     files = list(folder.iterdir())
-    for layer in range(int(task)):
-        files += (folder / "apps" / str(layer)).rglob("*")
+    for layer in STARTS[task]:
+        files += (folder / "apps" / layer).rglob("*")
     names = [file.relative_to(folder) for file in files if file.is_file()]
     names = [name for name in names if PYTHON_CACHE not in name.parts]
     names.append(Path("tasks", f"{task}.md"))

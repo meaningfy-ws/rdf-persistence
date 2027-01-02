@@ -40,7 +40,8 @@ _UNAUTHORISED = (
     [_ASKED, {"kind": "answered", "status": 401, "complete": False, "usd": 0}],
     subprocess.CalledProcessError(1, "docker"),
 )
-_ALL_DONE = {f"start_{task}": _verdict(None) for task in "123"}
+_ALL_DONE = {f"start_{task}": _verdict(None) for task in "1234"}
+_named_only = pytest.mark.spec(*_LIMIT, "Only the named tasks are paid for")
 
 
 class Watching(FakeDocker):
@@ -118,10 +119,10 @@ def place(monkeypatch, tmp_path):
 def run(monkeypatch, place):
     """Run one round on a fake; returns the message it stopped with."""
 
-    def round_of(docker, *options, key=None):
+    def round_of(docker, *options, tasks=("--tasks", "1,2,3"), key=None):
         monkeypatch.setattr(trial, "docker", docker)
         try:
-            trial.main(["run", "--key-file", str(key or place.key), *options])
+            trial.main(["run", "--key-file", str(key or place.key), *tasks, *options])
         except SystemExit as stop:
             return stop.code
         return None
@@ -277,6 +278,67 @@ def test_a_round_runs_each_task_once_and_only_fills_what_is_missing(
 
     assert run(Watching(place)) is None, "the counted round follows its rehearsal"
     assert [line["kind"] for line in _finished(place)[3:]] == ["counted"] * 3, "one of each task"
+
+
+@_named_only
+def test_a_round_pays_for_the_named_tasks_only(run, place):
+    named = ("--tasks", "3,1")
+
+    assert run(Watching(place), "--rehearsal", tasks=named) is None, "two good trials"
+    assert [line["task"] for line in place.ledger()] == ["1", "1", "3", "3"], (
+        "each has its two lines, in the order of the tasks, and no other task has one"
+    )
+
+    again = Watching(place)
+    assert run(again, "--rehearsal", tasks=named) is None, "nothing is missing of these two"
+    assert not again.runs, "the tasks 2 and 4 still miss a trial, and do not get it"
+
+
+@_named_only
+@pytest.mark.parametrize(
+    "tasks",
+    [
+        pytest.param((), id="no list"),
+        pytest.param(("--tasks",), id="no value"),
+        pytest.param(("--tasks", ""), id="an empty list"),
+        pytest.param(("--tasks", "1,,3"), id="an empty name"),
+        pytest.param(("--tasks", "1,5"), id="an unknown name"),
+        pytest.param(("--tasks", "1,1"), id="a repeated name"),
+    ],
+)
+def test_a_round_without_the_names_of_its_tasks_starts_nothing(run, place, tasks):
+    docker = Watching(place)
+
+    assert run(docker, "--rehearsal", tasks=tasks) == trial.USAGE, "the usage line is printed"
+    assert not docker.calls, "Docker is not even asked"
+    assert not place.pilot.exists(), "nothing is charged"
+
+
+@_named_only
+def test_only_the_named_tasks_are_counted_as_missing(run, place):
+    stopped = run(Watching(place), tasks=("--tasks", "1,3"))
+
+    assert "; 10 counted trials are missing" in str(stopped), "five of each of the two"
+
+
+@pytest.mark.spec(
+    "rp-developer-trial",
+    "A trial gives the developer the task, the pages and the toolkit only",
+    "The larger task starts from nothing",
+)
+def test_session_and_check_get_the_start_of_their_task(run, place, monkeypatch, tmp_path):
+    texts = tmp_path / "trial" / "tasks"
+    texts.mkdir(parents=True)
+    for task in "1234":
+        (texts / f"{task}.md").write_text("a text")
+    monkeypatch.setattr(trial, "DOCKERFILE", texts.with_name("Dockerfile"))
+    docker = Watching(place, (_GOOD,) * 4)
+
+    assert run(docker, "--rehearsal", tasks=("--tasks", "1,2,3,4")) is None, "a good round"
+    starts = {"1": ["0"], "2": ["0", "1"], "3": ["0", "1", "2"], "4": []}
+    assert docker.given == [
+        given for task, start in starts.items() for given in (("claude", start), (task, start))
+    ], "task 4 starts in an empty volume, and the others from the layers before their own"
 
 
 def test_the_line_is_on_disk_before_the_first_container_and_the_lock_is_held(run, place):

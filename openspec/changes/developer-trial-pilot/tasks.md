@@ -141,13 +141,13 @@ run: the planning brief keeps GitNexus out, and nothing outside `T/` and `U/` us
   can change; when the inspector cannot comment; when the visitor can comment; when a comment names another writer;
   when a comment shows on another hive. The tests of tasks 1 to 3 pass unchanged. Two tests are marked with the
   scenarios "A role that may too much or too little is not done" and "A comment shows its text and its writer".
-- [ ] 4.3 Name the tasks that a round may pay for · D-36 · DEC-11 · error row 18 · small 15
+- [x] 4.3 Name the tasks that a round may pay for · D-36 · DEC-11 · error row 18 · small 15
   Files: `T/trial.py`; test: `U/test_developer_trial_run.py`
   Done when: the tests show: `--tasks 1,3` runs these two and charges nothing for task 2, also when task 2 misses
   a trial; without the list, and with an empty or unknown one, nothing starts, nothing is
   charged and the usage line is printed; "… are missing" counts the named tasks only. The first is marked with the scenario "Only
   the named tasks are paid for".
-- [ ] 4.4 Let a task start from nothing · D-32 · INV-2 · small 20
+- [x] 4.4 Let a task start from nothing · D-32 · INV-2 · small 20
   Files: `T/ledger.py`, `T/trial.py`; tests: `U/test_developer_trial_ledger.py`, `U/test_developer_trial_prove.py`, `U/test_developer_trial_run.py`
   Steps: `STARTS` in `ledger.py`; `setup_mark`, `run_trial` and `prove` read it in place of `range(int(task))`;
   `START_FAILS_AT` gets task 4 with `application starts`.

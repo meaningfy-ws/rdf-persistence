@@ -1,7 +1,8 @@
 """The developer trial (EPIC developer-trial-pilot).
 
 Usage: python3 -I docs/tools/developer_trial/trial.py prepare|prove <release>
-       python3 -I docs/tools/developer_trial/trial.py run --key-file <path> [--rehearsal]
+       python3 -I docs/tools/developer_trial/trial.py run --key-file <path> --tasks <list>
+           [--rehearsal]
 
 `prepare` builds the image `rp-developer-trial:<release>` from the GitHub release: its wheel, and
 the pages built from its tag. It needs git, make, npm, Docker and the network.
@@ -9,8 +10,8 @@ the pages built from its tag. It needs git, make, npm, Docker and the network.
 `prove` shows with that image, at no cost, that the hidden checks decide rightly, that a session with
 a stand-in for the model reaches the gateway and nothing else, and that its limits hold.
 
-`run` costs money. It runs one trial of each task that still misses one, on the release, and within
-the limits, of the owner's approval record.
+`run` costs money. It runs one trial of each named task (`--tasks 1,2,3`) that still misses one, on the
+release, and within the limits, of the owner's approval record.
 """
 
 import contextlib
@@ -39,7 +40,10 @@ IMAGE = "rp-developer-trial"
 DOCKERFILE = Path(__file__).resolve().with_name("Dockerfile")
 PILOT = Path.home() / ".cache" / "agent-tmp" / "developer-trial"
 RELEASE = re.compile(r"\d+\.\d+\.\d+")
-USAGE = "usage: trial.py prepare|prove <release>, or trial.py run --key-file <path> [--rehearsal]"
+USAGE = (
+    "usage: trial.py prepare|prove <release>, or"
+    " trial.py run --key-file <path> --tasks <1,2,3,4 or some of them> [--rehearsal]"
+)
 # By path, because `python3 -I` leaves the folder of the script out of the import path.
 ledger: Any = SimpleNamespace(**runpy.run_path(str(DOCKERFILE.with_name("ledger.py"))))
 EVIDENCE = DOCKERFILE.parents[3] / "openspec" / "changes" / "developer-trial-pilot" / "evidence"
@@ -50,6 +54,7 @@ START_FAILS_AT = {
     "1": "application starts",
     "2": "depot is stored",
     "3": "wrong caller's create is refused",
+    "4": "application starts",
 }
 # Runs as the image's ordinary user, who must own the files. One `cp` per layer, because a single one
 # refuses to replace a file it has just copied.
@@ -174,8 +179,8 @@ def prove(release: str) -> None:
     """Each check passes on our solution, and fails on the start at the step that its task adds."""
     image = image_id(release)
     for task, step in START_FAILS_AT.items():
-        *start, _ = solution = [str(layer) for layer in range(int(task) + 1)]
-        failed = failed_step(image, task, solution)
+        start = ledger.STARTS[task]
+        failed = failed_step(image, task, (*start, task))
         if failed is not None:
             sys.exit(f"trial: task {task} fails on our solution at {failed}")
         print(f"task {task} passes on our solution", flush=True)
@@ -194,7 +199,7 @@ def prove_closed(image: str) -> None:
     with (
         tempfile.TemporaryDirectory() as folder,
         listener() as port,
-        work_volume(image, ["0"]) as work,
+        work_volume(image, ("0",)) as work,
         network() as outside,
     ):
         records = Path(folder)
@@ -274,6 +279,7 @@ def free_trial(
         given = Round(
             image=image,
             release=release,
+            tasks=("1",),
             kind=ledger.REHEARSAL,
             key=made_up_key(Path(folder)),
             service=STAND_IN,
@@ -321,6 +327,7 @@ class Round(NamedTuple):
 
     image: str
     release: str
+    tasks: tuple[str, ...]  # the only ones that it may pay for
     kind: str
     key: Path
     service: str
@@ -330,12 +337,23 @@ class Round(NamedTuple):
     seconds: int = SESSION_SECONDS
 
 
-def run(key_file: str, kind: str) -> None:
-    """One trial of each task that still misses one. Every refusal comes before the first charge."""
+def named_tasks(names: str) -> tuple[str, ...]:
+    """The tasks of `--tasks`, in their own order."""
+    named = names.split(",")
+    tasks = tuple(task for task in START_FAILS_AT if task in named)
+    if len(tasks) != len(named):  # a name is unknown, empty or there twice
+        sys.exit(USAGE)
+    return tasks
+
+
+def run(key_file: str, names: str, kind: str) -> None:
+    """One trial of each named task that misses one. Every refusal comes before the first charge."""
+    tasks = named_tasks(names)
     release, key = approved_release(), usable_key(key_file)
     given = Round(
         image=image_id(release),
         release=release,
+        tasks=tasks,
         kind=kind,
         key=key,
         service="https://api.anthropic.com",
@@ -345,7 +363,7 @@ def run(key_file: str, kind: str) -> None:
     )
     with alone_on_this_machine():
         remove_leftovers()
-        missing = [task for task in START_FAILS_AT if still_missing(given, task)]
+        missing = [task for task in given.tasks if still_missing(given, task)]
         for task in missing:
             may_start(given, task)
         for task in missing:
@@ -361,7 +379,7 @@ def run(key_file: str, kind: str) -> None:
                 sys.exit(f"trial: the round stops after trial {line['number']}: {why}")
         if not missing:
             copy_ledger(given)  # a run killed at the very end may have left it one line short
-            print(f"no {kind} trial is missing; {spent(given)}", flush=True)
+            print(f"no {kind} trial of these tasks is missing; {spent(given)}", flush=True)
 
 
 def approved_release() -> str:
@@ -464,7 +482,7 @@ def may_start(given: Round, task: str) -> dict[str, Any]:
     """The line that starts a trial of this task; ends the program if none may start."""
     known, mark = known_trials(given), mark_of(given, task)
     if why := ledger.refusal(known, task, given.kind, mark):
-        left = sum(still_missing(given, each) for each in START_FAILS_AT)
+        left = sum(still_missing(given, each) for each in given.tasks)
         rehearse = (
             given.kind == ledger.COUNTED
             and ledger.refusal(known, task, ledger.REHEARSAL, mark) is None
@@ -507,8 +525,8 @@ def run_trial(given: Round, task: str, outside: str) -> tuple[dict[str, Any], Ba
         try:
             copy_ledger(given)
             (records / METER).touch()  # empty is "nothing was asked", and missing is "not known"
-            layers = [str(layer) for layer in range(int(task))]
-            work = stack.enter_context(work_volume(given.image, layers, given.label))
+            start = ledger.STARTS[task]
+            work = stack.enter_context(work_volume(given.image, start, given.label))
             session = Session(
                 image=given.image,
                 work=work,
@@ -620,7 +638,7 @@ def run_session(given: Session, at_large: list[str] | None = None) -> int:
     ):
         try:
             docker(
-                *("run", *agent, f"--network={inside}", *BOUNDS),
+                *("run", *agent, f"--network={inside}", "--dns-search=.", *BOUNDS),
                 f"--mount=source={given.work},target=/work",
                 *(f"--env={name}={value}" for name, value in AGENT_ENVIRONMENT.items()),
                 *(given.image, "timeout", str(given.seconds)),
@@ -648,7 +666,7 @@ def removed(*remove: str, at_large: list[str] | None = None) -> Iterator[str]:
 
     The name is in `at_large` until then, and stays there if the removal fails.
     """
-    name = f"{IMAGE}-{uuid.uuid4().hex}"
+    name = f"work-{uuid.uuid4().hex}"  # a session sees some of these names, so they tell nothing
     at_large = [] if at_large is None else at_large
     at_large.append(name)
     try:
@@ -685,7 +703,7 @@ def serving(
 
 
 @contextlib.contextmanager
-def work_volume(image: str, layers: list[str], label: str = LABEL) -> Iterator[str]:
+def work_volume(image: str, layers: tuple[str, ...], label: str = LABEL) -> Iterator[str]:
     """A new volume with these layers and their generated code; yields its name."""
     for layer in layers:
         if not (APPS / layer).is_dir():
@@ -705,7 +723,7 @@ def alone(image: str, work: str, command: tuple[str, ...], *more: str, label: st
         return docker(*run, stdout=subprocess.PIPE).stdout
 
 
-def failed_step(image: str, task: str, layers: list[str]) -> str | None:
+def failed_step(image: str, task: str, layers: tuple[str, ...]) -> str | None:
     """Check these layers in a new work volume: the step that failed, or ``None`` for done."""
     with work_volume(image, layers) as work:
         return verdict(image, task, work)
@@ -739,10 +757,10 @@ def main(argv: list[str]) -> None:
                 prepare(release)
             case ["prove", release] if RELEASE.fullmatch(release):
                 prove(release)
-            case ["run", "--key-file", path]:
-                run(path, ledger.COUNTED)
-            case ["run", "--key-file", path, "--rehearsal"]:
-                run(path, ledger.REHEARSAL)
+            case ["run", "--key-file", path, "--tasks", names]:
+                run(path, names, ledger.COUNTED)
+            case ["run", "--key-file", path, "--tasks", names, "--rehearsal"]:
+                run(path, names, ledger.REHEARSAL)
             case _:
                 sys.exit(USAGE)
     except ledger.LedgerError as error:
