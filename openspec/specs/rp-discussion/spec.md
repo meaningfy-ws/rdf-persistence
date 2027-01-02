@@ -47,6 +47,37 @@ deletable through a generic aggregate route, whatever the IRI policy.
 - **WHEN** a principal granted only `reader`, whose token carries a role named `librarian`, reads b's thread
 - **THEN** the comment is not in the thread
 
+### Requirement: A comment follows its audience whatever class it names
+
+A stored record SHALL be told of by the event stream, the history and the referrers as a comment, to
+its audience and that of the comments it answers, when it names a class at or below `Comment`, no class
+or one the schema does not know, and has a target, a text and a motivation. One that lacks these and
+names an audience or a parent, or that is no longer stored, SHALL be told to nobody. A thread SHALL
+list web annotations only.
+
+#### Scenario: a record that is no valid comment
+- **GIVEN** two annotations of a book with no text, one of them naming the audience `librarian`
+- **WHEN** a librarian and a reader ask for the book they reference
+- **THEN** each is listed the other one as a referrer, and the one with an audience is counted as hidden
+
+### Requirement: A comment asked for by its IRI follows its thread
+
+`Collaboration.history`, `transitions` and `comment` SHALL answer for the IRI of a comment that no
+thread shows the caller as for one that is not stored, with `NotFound`. An annotation with no
+audience and no parent, on what is neither an aggregate of the tenant nor below one, has no thread:
+they SHALL answer it for every caller who may read it.
+
+#### Scenario: an annotation on what is no aggregate of the tenant
+- **GIVEN** an annotation the application stored on a web page, with no audience and no parent
+- **WHEN** a librarian and a reader ask for its history or its moves, or comment on it
+- **THEN** each is given its history, no moves, and the refusal of a comment on a comment
+
+#### Scenario: a comment asked for by its IRI
+- **GIVEN** a comment of any class for librarians, a reply to it, and an IRI that is not stored
+- **WHEN** a reader asks for the history or the moves of each, or comments on it
+- **THEN** each is refused as `NotFound` in the same words
+- **AND** a librarian is given the comment's history, no moves, and the refusal of a comment on a comment
+
 ### Requirement: Comments are found through what they reference
 
 A comment's references SHALL be stored as slots of the comment aggregate, so that the referrers

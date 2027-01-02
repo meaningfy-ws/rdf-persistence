@@ -47,7 +47,7 @@ plus one (182 at `86202132d`).
 
 Size: about 85 added lines outside tests and docs.
 
-- [ ] 1.1 Add `previous` and `remove` to the record, and give each callback a deep copy · D-1 · D-3 · DEC-5 · DEC-7 · small 25
+- [x] 1.1 Add `previous` and `remove` to the record, and give each callback a deep copy · D-1 · D-3 · DEC-5 · DEC-7 · small 25
   Files: `rdf_persistence/model/technical/api/rp_api_entrypoints.yaml`, `E/file_commit.py`,
   `E/kit_files.py`; test: `T/test_after_commit.py`; generated: `make generate` (the models, the
   manifests, the fixture library), `make refresh-snapshot` (`tests/fixtures/model-shape.yaml`),
@@ -74,7 +74,7 @@ Size: about 85 added lines outside tests and docs.
   Done when: `uv run pytest tests/unit/api/test_after_commit.py` passes and `make lint` is clean.
   Impact: `tell_committed` has one caller, `E/kit_files.py:69`. `FileCommit` is built there only.
 
-- [ ] 1.2 Hand the earlier aggregate from the write to the `after_commit` callbacks · D-2 · D-3 · DEC-5 · INV-4 · small 35 · after 1.1
+- [x] 1.2 Hand the earlier aggregate from the write to the `after_commit` callbacks · D-2 · D-3 · DEC-5 · INV-4 · small 35 · after 1.1
   Files: `S/file_write.py`, `S/file_upload.py`, `E/kit_files.py`; test: `T/test_after_commit.py`
   Steps:
   1. Add to the test file, each over `served(after_commit={"Scan": [recorder]})` as
@@ -117,7 +117,7 @@ Size: about 85 added lines outside tests and docs.
   only; `FileUpload.upload` and `change_document` by `E/kit_files.py:103` and `:144` only. Two
   tests replace `FileWrite.replace` and read no answer (D-2).
 
-- [ ] 1.3 Take `after_removal` at `install_service` · D-4 · DEC-6 · small 12 · after 1.2
+- [x] 1.3 Take `after_removal` at `install_service` · D-4 · DEC-6 · small 12 · after 1.2
   Files: `S/file_hooks.py`, `E/service.py`; tests: `T/test_after_removal.py` (new),
   `tests/toy_service.py`, `T/test_api_faces.py`; generated: `make docs-reference` (the reference
   partials and `llms.txt`)
@@ -142,7 +142,7 @@ Size: about 85 added lines outside tests and docs.
   `T/test_file_validators.py:173`; the new argument is optional. `install_service`'s face is
   pinned by `T/test_api_faces.py`.
 
-- [ ] 1.4 Call the removal callbacks after a file's removal · D-4 · DEC-6 · INV-4 · INV-5 · small 18 · after 1.3
+- [x] 1.4 Call the removal callbacks after a file's removal · D-4 · DEC-6 · INV-4 · INV-5 · small 18 · after 1.3
   Files: `S/file_removal.py`, `E/kit_files.py`; test: `T/test_after_removal.py`; generated:
   `make docs-reference` (`docs/modules/ROOT/partials/reference/python-api.adoc` prints the
   answer of `remove_with_files`)
@@ -177,7 +177,7 @@ Size: about 85 added lines outside tests and docs.
   `tests/integration/tenancy/test_tenant_sweep.py:133`, `tests/library_app.py:131`); it is public
   as `rdf_persistence.api.remove_with_files`.
 
-- [ ] 1.5 Say it on the page and in the records · D-1 · D-4 · DEC-6 · small 0 · after 1.4
+- [x] 1.5 Say it on the page and in the records · D-1 · D-4 · DEC-6 · small 0 · after 1.4
   Files: `docs/modules/ROOT/pages/howto/serve-collaboration-routes.adoc`, `CHANGELOG.md`;
   generated: `tests/audit/scenario-map.csv` (`make scenario-map`)
   Steps:
@@ -208,7 +208,7 @@ copy of D-10, built by a fixture `filled_schema` in the new `T/test_file_fills.p
 and the hook `counts(name, media_type, content, graph)`, which answers
 `{"label": f"{len(graph)} statements", "description": name}`.
 
-- [ ] 2.1 Let a file class carry `rp_derived` · D-5 · DEC-2 · small 12
+- [x] 2.1 Let a file class carry `rp_derived` · D-5 · DEC-2 · small 12
   Files: `rdf_persistence/model/rp_core.yaml`, `G/checks/hard/classes.py`; test:
   `tests/generator/unit/test_hard_check.py`; generated: `make generate`
   Steps:
@@ -228,7 +228,7 @@ and the hook `counts(name, media_type, content, graph)`, which answers
   Done when: `uv run pytest tests/generator/unit/test_hard_check.py` passes, `make lint` is clean.
   Impact: `_derived_problems` is called by the class check of the same module only.
 
-- [ ] 2.2 Show a filled slot read-only in the API description · D-5 · DEC-2 · small 5 · after 2.1
+- [x] 2.2 Show a filled slot read-only in the API description · D-5 · DEC-2 · small 5 · after 2.1
   Files: `G/components/properties.py`; tests: `tests/generator/unit/test_openapi_components.py`,
   `tests/generator/unit/test_ext_form_hints.py`; generated: `make generate` (hashes only: no
   committed schema names a filled slot)
@@ -250,7 +250,7 @@ and the hook `counts(name, media_type, content, graph)`, which answers
   clean.
   Impact: `shown_properties` has one caller, `G/components/forms.py:51`.
 
-- [ ] 2.3 Take `file_fills` at `install_service` and check it · D-6 · DEC-3 · small 60 · after 2.2
+- [x] 2.3 Take `file_fills` at `install_service` and check it · D-6 · DEC-3 · small 60 · after 2.2
   Files: `S/file_hooks.py`, `E/service.py`, `rdf_persistence/__init__.py`; tests:
   `T/test_file_fills.py` (new), `tests/toy_service.py`, `T/test_api_faces.py`,
   `tests/unit/package/test_public_surface.py`; generated: `tests/fixtures/public-surface.json`
@@ -309,7 +309,7 @@ and the hook `counts(name, media_type, content, graph)`, which answers
   Impact: as task 1.3. `S/file_hooks.py` imports `S/multipart_upload.py` (same package, no
   cycle: that module imports no hook).
 
-- [ ] 2.4 Call the fill hook in the upload and store its answer · D-7 · DEC-3 · DEC-4 · INV-1 · INV-2 · INV-3 · small 20 · after 2.3
+- [x] 2.4 Call the fill hook in the upload and store its answer · D-7 · DEC-3 · DEC-4 · INV-1 · INV-2 · INV-3 · small 20 · after 2.3
   Files: `S/multipart_upload.py`, `S/file_upload.py`; test: `T/test_file_fills.py`
   Steps:
   1. Add, each over `served(schema=filled_schema, file_fills={"CatalogueFile": counts})` unless
@@ -357,7 +357,7 @@ and the hook `counts(name, media_type, content, graph)`, which answers
   Impact: `refuse_service_slots` is called at `S/file_upload.py:147` and `:203` and by
   `T/test_file_upload.py`; the new argument is optional.
 
-- [ ] 2.5 Keep the filled slots on a document change · D-8 · DEC-2 · INV-2 · small 10 · after 2.4
+- [x] 2.5 Keep the filled slots on a document change · D-8 · DEC-2 · INV-2 · small 10 · after 2.4
   Files: `S/file_upload.py`, `S/file_write.py`; test: `T/test_file_fills.py`
   Steps:
   1. Add, over the service of task 2.4 with a counter in the hook:
@@ -375,7 +375,7 @@ and the hook `counts(name, media_type, content, graph)`, which answers
   Impact: `FileWrite.change_document` is called by `FileUpload.change_document` only;
   `_kept_values` by `FileWrite.change_document` only.
 
-- [ ] 2.6 Leave the filled slots out of GraphQL's file update · D-9 · DEC-2 · INV-2 · small 8 · after 2.5
+- [x] 2.6 Leave the filled slots out of GraphQL's file update · D-9 · DEC-2 · INV-2 · small 8 · after 2.5
   Files: `E/graphql_mutations.py`, `E/surface_files.py`; test: `T/test_graphql_file_fills.py` (new)
   Steps:
   1. Write, with the helpers of `T/graphql_files.py`, GraphQL switched on as
@@ -414,7 +414,7 @@ and the hook `counts(name, media_type, content, graph)`, which answers
   Impact: `_file_patch` is called by `_file_writes_of` only, `_file_writes_of` at
   `E/graphql_mutations.py:97` only; `change_file_document` by `_change_file` only.
 
-- [ ] 2.7 Say it on the pages and in the records · D-5 to D-9 · DEC-2 · DEC-4 · small 0 · after 2.6
+- [x] 2.7 Say it on the pages and in the records · D-5 to D-9 · DEC-2 · DEC-4 · small 0 · after 2.6
   Files (pages and records, no source file): `docs/modules/ROOT/pages/howto/serve-collaboration-routes.adoc`,
   `howto/files.adoc`, `howto/model.adoc`, `architecture/generation.adoc`,
   `reference/upgrade-notes.adoc`, `CHANGELOG.md`;

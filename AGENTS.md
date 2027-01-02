@@ -14,6 +14,7 @@ only what is specific to this repository. A request that conflicts with the stan
 ## Project specifics
 
 - **Archetype:** library. Python 3.12, uv, version in `VERSION`, default branch `develop`.
+- **Assurance tier:** critical
 - **Packages:** `rdf_persistence/` (the library and service kit) and `rdf_persistence_generation/`
   (the generator), one wheel. Model: the LinkML schemas, `make generate`.
 - **Orientation:** `openspec/config.yaml` `context:`. Truth: `rp-*` capabilities in

@@ -4,7 +4,7 @@ Each field carries its write under ``WRITE`` in its ``extensions``; the calls mo
 renders what it left. Imports ``graphql``, so it is imported only when GraphQL is on.
 """
 
-from collections.abc import Awaitable, Callable, Iterator
+from collections.abc import Awaitable, Callable, Collection, Iterator
 from functools import partial
 from typing import Any
 
@@ -94,7 +94,8 @@ def _fields_of(
     view = kit.view
     above = view.get_class(served)
     if by_service and mounts_file_routes(view, above, types.declined, stored_file_class(view)):
-        yield from _file_writes_of(types, inputs, deleted, cls)
+        filled = kit.file_hooks.filled(str(cls.name))
+        yield from _file_writes_of(types, inputs, deleted, cls, filled)
     elif deleted and not by_service:
         # as REST: the served class says whether the delete takes the members (D-4)
         cascades = is_collection(kit, above)
@@ -104,21 +105,27 @@ def _fields_of(
 
 
 def _file_writes_of(
-    types: Types, inputs: Inputs | None, deleted: GraphQLObjectType | None, cls: ClassDefinition
+    types: Types,
+    inputs: Inputs | None,
+    deleted: GraphQLObjectType | None,
+    cls: ClassDefinition,
+    filled: Collection[str],
 ) -> Iterator[tuple[str, GraphQLField]]:
-    """The update of the file class ``cls`` with ``inputs``, and its delete with the type ``deleted``."""
+    """The update of the file class ``cls`` with ``inputs``, without its ``filled`` slots, and its delete with the type ``deleted``."""
     name, declined = type_name(cls), types.declined.file_classes
-    if inputs and (patch := _file_patch(inputs, cls)):
+    if inputs and (patch := _file_patch(inputs, cls, filled)):
         change = partial(_change_file, cls, declined)
         yield f"update{name}", _field(types.of_class(cls), change, **_STORED, set=patch)
     if deleted:
         yield f"delete{name}", _field(deleted, partial(_delete_file, cls, declined), **_STORED)
 
 
-def _file_patch(inputs: Inputs, cls: ClassDefinition) -> GraphQLInputObjectType | None:
-    """The patch of the file class ``cls`` without the slots the service sets; none: nothing to send."""
-    patch = inputs.patch_of(cls)
-    sent = {name: f for name, f in patch.fields.items() if f.out_name not in SERVICE_SLOTS}
+def _file_patch(
+    inputs: Inputs, cls: ClassDefinition, filled: Collection[str]
+) -> GraphQLInputObjectType | None:
+    """The patch of the file class ``cls`` without the slots the service sets and the ``filled`` ones; none: nothing to send."""
+    patch, unsent = inputs.patch_of(cls), {*SERVICE_SLOTS, *filled}
+    sent = {name: f for name, f in patch.fields.items() if f.out_name not in unsent}
     return GraphQLInputObjectType(patch.name, sent) if sent else None
 
 

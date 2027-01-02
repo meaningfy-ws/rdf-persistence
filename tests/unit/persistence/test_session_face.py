@@ -112,6 +112,7 @@ SESSION_FACE = {
             ("limits", K, "None"),
             ("guard", K, "None"),
             ("catalogue", K, "None"),
+            ("comment_classes", K, "()"),
         ),
     ),
     "add_graph": (
@@ -247,6 +248,7 @@ OPEN_SESSION_FACE = {
             ("limits", K, "None"),
             ("guard", K, "None"),
             ("catalogue", K, "None"),
+            ("comment_classes", K, "()"),
         ),
     )
 }

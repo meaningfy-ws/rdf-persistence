@@ -1,6 +1,6 @@
-# Assurance profile: which checks block, report or are off. Rules: the assurance-profile skill.
-archetype = "library"
+# The skillery settings of this repository; an absent key means its default.
 tier = "critical"
+archetype = "library"
 
 [[override]]
 check = "port-contract-tests"

@@ -216,7 +216,11 @@ async def test_a_mark_is_replaced_once_in_the_home_graph(store, database):
     assert [i for i, _ in resumed or []] == [MOVE], "the stream resumes after the reply"
 
 
-@pytest.mark.spec("rp-events", "Server-sent events respect access")
+@pytest.mark.spec(
+    "rp-messages",
+    "A record reads the same wherever its statements are kept",
+    "a record offered before it is relayed",
+)
 async def test_an_offered_activity_stays_pending_and_keeps_its_time_once_relayed(store, database):
     outbox = session_for(store, database).outbox
     for iri in (REPLY, REPLY, MOVE):

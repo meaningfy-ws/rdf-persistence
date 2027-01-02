@@ -1,24 +1,18 @@
-# Hand-over: file-hooks, before stage 1
+# Hand-over: file-hooks, after stages 1 and 2
 
 ## Done
-The EPIC and its PLAN: gated 8.9/10, pass, and every question answered by the owner on 2026-12-29. The plan was read again at `develop` `86202132d` (0.44.0) on 2026-12-30, and what had to go first is in `develop`. No code is written yet.
+Stages 1 and 2, all tasks of `tasks.md` sections 1 and 2, in one pull request, PR #1420 (merged by the merge command after this note).
+Merged PRs of this EPIC: #1372 (the plan), #1420.
 
 ## Decided since the PLAN
-No decision changed. The re-read of 2026-12-30 corrected D-3, D-6 and D-9 and added error row 23 (`evidence/decisions-log.md`, the last three lines).
+Every line under Delivery decisions of evidence/decisions-log.md. The log writes the stage inside the id cell ("(stage 1)"), which the hand-over check does not read, so this note names no id; the close puts the stage in a cell of its own.
 
 ## Open
 none
 
 ## Next
-Stage 1, task 1.1: add `previous` and `remove` to the record, and give each callback a deep copy. It starts at once, with the merge of this plan.
-
-What the lead needs to know:
-
-- Building and narrow tests go on from the start. No full gate is run and no stage is merged until two other jobs are in `develop`: a set of repairs from another chat, and the move of this repository to skillery 5.6.0, which changes the check scripts. The coordinating chat tells the lead when both are in. The lead then merges `develop` into the stage branch before its full gate.
-- One full gate on this repository at a time, `TMPDIR` under `/home/lps/.cache/agent-tmp`, at least 8 GB of memory free. `make check-all` took up to 41 minutes on a busy machine, so a limit of 30 minutes is too short. `make test-containers` too when an adapter changes; this plan changes none.
-- An independent review before every merge, and no release.
-- Models: Opus for the lead, reviewers and testers; Opus or Sonnet for builders. No Fable.
-- Task 2.6 d) proves an answer the owner gave (403 for a filled slot the uploader may not write). If it is not green, stop and ask.
+The whole close in one pull request with one full gate, in this order: the acceptance report; `evidence/acceptance.md` under the owner's standing acceptance, if every criterion passes; the archive and the close-out. If one criterion does not pass, nothing is accepted and the owner is asked.
+Read first: `proposal.md` (the criteria), `features/file-hooks.feature`, the gates at the end of `tasks.md`, and in the decisions log the lines on the two reviews and the two stage checks (the points left under the floor). No release is part of the close, and no follow-up issue is opened unasked.
 
 ## Prompt
-Run the EPIC file-hooks as its lead (`epic-delivery`). Read `AGENTS.md`, `openspec/changes/file-hooks/handover.md`, then `design.md` and `tasks.md` of that folder. Start stage 1 at task 1.1, in a worktree branched from `develop`. The gates and what they wait for are at the end of `tasks.md`.
+On a new branch from `develop`: Start on the model of role lead (Opus). Act as the team lead. Close the EPIC file-hooks from openspec/changes/file-hooks/handover.md: acceptance report, acceptance, archive and close-out in one pull request with one full gate.

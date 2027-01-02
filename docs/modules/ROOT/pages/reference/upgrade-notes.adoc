@@ -16,6 +16,109 @@ changes. From 0.15.0 on, a version with no note needs nothing beyond regeneratin
 [#unreleased]
 == Unreleased
 
+*A file class that already inherits `rp_derived` needs a fill hook.* This concerns a served file class
+whose `is_a` ancestor carries `rp_derived` for a client-written root. Until now the annotation only set
+the form hint of the file class. Now it names slots a fill hook fills, and `install_service` stops with
+`<Class>: no fill hook fills <slots>`. Give the class a hook in `file_fills`, or move the annotation off
+the shared ancestor
+(xref:howto/serve-collaboration-routes.adoc#file-checks[Fill fields from the bytes]).
+
+*Before you name filled slots on a file class, check its clients.* A document that names a filled slot
+is refused with `422`. A client that sends back the whole document it read must drop these slots first,
+and the typed client does not say so.
+
+[#v0-45-0]
+== 0.45.0
+
+*A client can receive a plain `Activity` in place of a command, and a workflow move with no
+`transition_comment`.* The activity of a comment of any class is kept in the comment activity graph.
+The classes of a comment are `oa:Annotation` and the class IRI of each class of your schema below the
+toolkit's `Comment`. The layout version is 5, so the first start migrates the stored activity records.
+
+*Before you start it:*
+
+. *Coming from a version before 0.44.0,* read the notes of 0.44.0 first. The two migrations run in the
+  same start-up.
+. *Check your clients.* One that reads a command's name or slots from the event stream or a history
+  must accept a plain `Activity` that has none (see below).
+. *Check your own code.* If it calls `open_session` or `Session` itself and your schema has comment
+  classes with a class IRI of their own, pass those IRIs in the new optional keyword
+  `comment_classes`. That session takes `oa:Annotation`, the classes you pass and no class for those of
+  a comment; it does not know your schema, so it keeps a record of any other class in the provenance
+  graph. Every session the toolkit opens (`kit.session`, `Tenancy`, `open_schema_session`) knows the
+  classes by itself. An application that builds its own migration chain passes it through
+  `with_classes(chain, v.ANNOTATION, comment_class_iris(view))`, so that the step to 5 knows them
+  (`comment_class_iris` is in `rdf_persistence.schema.services.comment_classes`). If
+  your code stores records with no class, or with one your schema does not know, give them a class of
+  your schema: the activities of such a record are in gated SPARQL for nobody, and each change of it
+  costs a read of the store for each follower
+  (xref:howto/discussion.adoc#any-class[What makes a comment]).
+. *Dump every tenant* while the service still runs.
+. *Stop every old instance before you start a new one,* and do not upgrade by a rolling deployment. As
+  in 0.44.0, an earlier version must not write once a database is migrated: it would place a record by
+  its own rule, and the migration does not run again.
+. *Copy every triple store the service wires and your object store together,* each with its own tool.
+  A way back by copies puts all of them back together, for the reason the notes of 0.44.0 give.
+. *Give your start-up probe enough time.* The service answers no request until every tenant is
+  migrated. On Fuseki, this step took under 2 seconds for a tenant of 2,000 activity records. Try it
+  on a copy that reaches no live store.
+
+*What the start does.* It places each stored record by the comments it changed or answers: what a
+record says about a comment of any of those classes, or about an aggregate for which it names no class or one the running
+schema does not know, goes to the comment activity graph, for every caller. So a class that has left
+your schema counts as unknown: add it back before you upgrade if its activities are to stay in gated
+SPARQL. The step also moves each statement that names an aggregate for which some record names no such
+class, in the other records of that aggregate as well. If the database holds a graph with activity
+records that the registry does not list, its records are placed by the same rule, in that graph's IRI
+followed by `/comments`. The migration runs also
+when no record has to move, and gives every graph a new version token, so clients read again before
+they save (xref:howto/migrate.adoc#startup[What happens at start-up]). A tenant that fails is set aside
+(xref:howto/migrate.adoc#behind[A tenant set aside]). No identifier of an activity changes, so a client
+of the event stream resumes with the last id it has. The restore of an older dump runs the same steps.
+A dump made after the upgrade has the stamp 5, and an earlier service refuses it.
+
+*What a caller sees:*
+
+* *The event stream and the history* (`rp-events`, the GraphQL subscription, `GET {member}/history` and
+  `rpHistory`). When a command changes an aggregate and posts, changes, answers or names a comment, a
+  caller whose thread shows the comment is given the command with all its slots. Any other caller is
+  given the change of the aggregate as a plain `Activity` (`kind` is `Activity` over GraphQL); from the
+  event stream it receives nothing when the comment is the command's `used_resource`. A comment
+  deleted since is in no thread, so everyone is then answered in that way. A change of a record with no
+  class, or of a class your schema does not know, is told to nobody once the record is deleted. Broker messages do not change
+  (xref:howto/event-driven.adoc#sse[Server-sent events]).
+* *A workflow move.* `GET {member}/transitions`, `rpTransitions`, `Collaboration.transitions`, the
+  history and the event stream give `transition_comment` to a caller whose thread shows the comment when
+  the move is read. To anyone else, and to everyone once the comment is removed, the move reads as one
+  made without a comment. The slot was optional already, so a client that reads it needs no change
+  (xref:howto/workflow.adoc[Move an aggregate through a workflow]).
+* *The Python API.* `Collaboration.history`, `transitions` and `comment` raise `NotFound` for the IRI of
+  a comment that the caller's thread does not show. They answer `NotFound` also for a reply whose parent
+  is deleted. An annotation of yours with no audience and no parent, on something that is no aggregate
+  of the tenant (a web page, for example), is answered as before to every caller who may read it.
+* *The referrers.* `GET {member}/referrers` and `rpReferrers` list a comment of any class to its
+  audience and count it in `hidden_count` for others. An `oa:Annotation` of yours that is no valid
+  comment and names an audience is counted there too, not listed.
+* *Gated SPARQL.* The activities on a comment of any class, and on an aggregate with no class, are in no
+  answer; history and the event stream keep them. Of each record, a query reaches the graph the toolkit
+  writes for it, its IRI followed by `/graph`. If an import of your own lists a second graph for a
+  record in the registry, no query finds a row in that second graph
+  (xref:howto/gated-sparql.adoc#dataset[What a query reaches]).
+
+*How to go back to 0.44.0.* Stop the service, not the triple store, and run this update on every
+database the toolkit stamps: the system database, the application database and each tenant database.
+Then start 0.44.0. Leave the object store as it is. The records stay where they are, as 0.44.0 reads
+both graphs, and nothing is lost. The version tokens that the migration replaced stay replaced. This
+way works only if your own schema has the same `version` in both releases:
+
+[source,sparql]
+----
+include::example$stamp-toolkit-4.ru[]
+----
+
+To go back further, run it first, then follow the way back in the notes of 0.44.0. The dumps you took
+before the upgrade are the other way back, with the limits those notes name.
+
 [#v0-44-0]
 == 0.44.0
 

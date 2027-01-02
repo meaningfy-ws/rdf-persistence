@@ -56,7 +56,7 @@ class Transaction:
             )
         self._parts, self._readable = parts, readable
         self._scope, self._rules, self._reads = parts.scope, rules, parts.reads
-        self._loaded = parts.loaded
+        self._loaded, self._comment_classes = parts.loaded, rules.comment_classes
         self._session = session  # passed on to the write guards and the commit request; reads heads
         self._ledger = parts.ledger(served)  # reads the clock
         self._cascade = parts.cascade()
@@ -108,8 +108,8 @@ class Transaction:
             payload_triples(graph, version, tracking, triples),
             registry_entries(self._scope.tenant, iri, graph, loaded_graphs),
         )
-        change: Change = ((str(iri), class_in(iri, triples), version), None)
-        confirm = at_version(graph, version)
+        made = (str(iri), class_in(iri, triples, self._comment_classes), version)
+        change, confirm = (made, None), at_version(graph, version)
         ledger.collect_write(iri, graph, None, version, parts, confirm, change, triples, key_claims)
         return version
 
@@ -163,8 +163,8 @@ class Transaction:
             payload_triples(graph, version, tracking, triples),
             registry_entries(self._scope.tenant, iri, graph, loaded_graphs),
         )
-        change: Change = ((str(iri), class_in(iri, triples), version), (str(iri), was, if_version))
-        confirm = at_version(graph, version)
+        made = (str(iri), class_in(iri, triples, self._comment_classes), version)
+        change, confirm = (made, (str(iri), was, if_version)), at_version(graph, version)
         ledger.collect_write(
             iri, graph, if_version, version, parts, confirm, change, triples, key_claims
         )

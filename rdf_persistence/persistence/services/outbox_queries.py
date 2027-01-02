@@ -42,6 +42,25 @@ SELECT DISTINCT ?activity ?s ?p ?o WHERE {
   FILTER (?p NOT IN ($plumbing))
 }
 """
+# The types of every registered aggregate among $members, one row with no type for one that has none.
+READ_TYPES = """
+SELECT ?m ?type WHERE {
+  VALUES ?m { $members }
+  GRAPH $registry { ?g $p_kind $aggregate ; $p_owned_by ?m }
+  OPTIONAL { GRAPH ?g { ?m a ?type } }
+}
+"""
+# Each class, or none, that the records name for each of $members, and when one last started: one row
+# per class however many records there are.
+READ_LAST_CLASSES = """
+SELECT ?m ?class (MAX(COALESCE(?start, $never)) AS ?last) WHERE {
+  VALUES ?m { $members }
+  VALUES ?g1 { $provenance $comments }
+  GRAPH ?g1 { ?part $p_entity ?m . ?activity ($generation|$invalidation) ?part
+              OPTIONAL { ?part $p_class ?class } }
+  OPTIONAL { VALUES ?g2 { $provenance $comments } GRAPH ?g2 { ?activity $started ?start } }
+} GROUP BY ?m ?class
+"""
 # Every activity with a pending mark, of any type: its own statements, its parts' and the mark's value.
 READ_PENDING = """
 SELECT DISTINCT ?activity ?since ?s ?p ?o WHERE {

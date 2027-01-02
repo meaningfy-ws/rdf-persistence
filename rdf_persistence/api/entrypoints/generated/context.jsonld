@@ -344,8 +344,13 @@
          "@context": {
             "upload": "https://meaningfy.ws/ns/rdf-persistence#FileChangeUpload",
             "replace": "https://meaningfy.ws/ns/rdf-persistence#FileChangeReplace",
-            "document": "https://meaningfy.ws/ns/rdf-persistence#FileChangeDocument"
+            "document": "https://meaningfy.ws/ns/rdf-persistence#FileChangeDocument",
+            "remove": "https://meaningfy.ws/ns/rdf-persistence#FileChangeRemove"
          }
+      },
+      "previous": {
+         "@type": "@id",
+         "@id": "previous"
       },
       "principal": {
          "@type": "@id",

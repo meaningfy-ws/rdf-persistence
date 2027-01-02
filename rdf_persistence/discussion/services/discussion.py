@@ -3,21 +3,20 @@
 A comment is an aggregate root of its own, written by the toolkit (``rp_writes: toolkit``): it targets
 the aggregate it is about, and a reply also names the comment it answers. ``Discussion`` holds one
 ``Session`` and the caller it acts for; ``Collaboration`` hands ``comment`` and ``thread`` over to it.
-``comment_visibility.visible`` is the one rule of who sees a comment, which ``Collaboration.referrers`` uses too.
+``comment_visibility.visible`` is the one rule of who sees a comment, which ``Collaboration.referrers`` uses too;
+``SeenComments`` reads what it judges.
 """
 
 from collections.abc import Mapping, Sequence
 
 from linkml_runtime.utils.schemaview import SchemaView
-from rdflib import Graph, URIRef
 
 from rdf_persistence.access.adapters.generated.callers.rp_access_callers import (
     CallerAccess,
     VerifiedCaller,
 )
-from rdf_persistence.access.domain.generated.rp_access import Action, RelationCondition
+from rdf_persistence.access.domain.generated.rp_access import Action
 from rdf_persistence.access.services.policy import AccessPolicy
-from rdf_persistence.access.services.relations import relations_to
 from rdf_persistence.core.domain.exceptions import (
     InvalidBody,
     InvalidIri,
@@ -30,11 +29,15 @@ from rdf_persistence.discussion.domain.generated.rp_discussion import (
     PostComment,
     PostReply,
 )
-from rdf_persistence.discussion.services.comment_checks import CommentChecks, collected_in
-from rdf_persistence.discussion.services.comment_fields import comment_class, with_fields
-from rdf_persistence.discussion.services.comment_visibility import in_threads, visible
+from rdf_persistence.discussion.services.comment_checks import (
+    CommentChecks,
+    collected_in,
+    graph_of,
+)
+from rdf_persistence.discussion.services.comment_fields import with_fields
+from rdf_persistence.discussion.services.seen_comments import COMMENT as COMMENT
+from rdf_persistence.discussion.services.seen_comments import SeenComments
 from rdf_persistence.iris.services.iris import Iris
-from rdf_persistence.persistence.services.generated.rows.rp_persistence_rows import ReferrerRow
 from rdf_persistence.persistence.services.generated_models import GeneratedModels
 from rdf_persistence.persistence.services.mapper import Mapper
 from rdf_persistence.persistence.services.referrers import DependentRecords
@@ -45,11 +48,8 @@ from rdf_persistence.persistence.services.toolkit_writes import (
     trusted_transaction,
 )
 from rdf_persistence.persistence.services.transaction import Transaction
-from rdf_persistence.persistence.services.typed_decoding import decode_typed
 from rdf_persistence.provenance.services.activity_ids import new_activity
 from rdf_persistence.schema.services import vocabulary as v
-
-COMMENT = "Comment"
 
 
 def dependent_records(view: SchemaView) -> DependentRecords:
@@ -60,7 +60,7 @@ def dependent_records(view: SchemaView) -> DependentRecords:
     return ((v.ANNOTATION, v.HAS_TARGET),) if view.get_class(COMMENT) else ()
 
 
-class Discussion:
+class Discussion(SeenComments):
     """What a caller may ask of the comments of a tenant."""
 
     def __init__(
@@ -75,14 +75,16 @@ class Discussion:
         caller: VerifiedCaller,
         access: CallerAccess,
     ) -> None:
-        self._session = session
-        self._comment = comment_class(view, models) if view.get_class(COMMENT) else Comment
-        self._view = view
-        self._policy = policy
-        self._iris = iris
-        self._mapper = mapper
-        self._caller = caller
-        self._access = access
+        super().__init__(
+            session,
+            view=view,
+            policy=policy,
+            iris=iris,
+            mapper=mapper,
+            models=models,
+            caller=caller,
+            access=access,
+        )
         self._checks = CommentChecks(session, view=view, policy=policy, decode=self._decode)
 
     async def comment(
@@ -127,8 +129,9 @@ class Discussion:
             LookupError: The schema does not import the module rp_discussion.
             InvalidIri: ``iri`` is the tenant, or a comment (an annotation the application wrote is none); or a reference is not an aggregate of the tenant.
             NotFound: The caller can see nothing of ``iri``, ``iri`` has no graph (neither stored
-                nor collected in ``transaction``), ``transaction`` removes ``iri``, or ``reply_to``
-                is not in the thread as this caller sees it.
+                nor collected in ``transaction``) or is a comment that no thread shows the caller,
+                ``transaction`` removes ``iri``, or ``reply_to`` is not in the thread as this
+                caller sees it.
             Forbidden: The caller may see ``iri`` but not annotate it.
             InvalidBody: ``text`` is blank, or ``command`` is a ``PostReply`` without ``reply_to``
                 or a post that is no reply with one; or ``anchor`` is on a reply, has a source that
@@ -154,7 +157,12 @@ class Discussion:
             relations=await self._relations(iri),
         )
         collected = collected_in(transaction, iri)
-        await self._checks.require_commentable(iri, collected)
+        if collected is not None:  # what the caller's transaction holds, read instead of the store
+            graph = graph_of(collected)
+        else:
+            graph, named, _ = await self._session.stored_graph(iri)
+            await self._require_shown(iri, graph, f"no graph {named}")
+        self._checks.require_commentable(iri, graph)
         self._checks.require_valid(text, audience, references)
         if reply_to is not None and reply_to not in {c.id for c in await self.thread(iri)}:
             raise NotFound(f"no comment {reply_to} in the thread of {iri}")
@@ -164,12 +172,6 @@ class Discussion:
         if transaction is not None:
             return await self._join(transaction, model, collected is not None)
         return await self._store(model, command)
-
-    async def _relations(self, iri: str) -> frozenset[RelationCondition]:
-        """The relations the caller has to ``iri``: read only when a grant of the caller names a relation role (D-9)."""
-        return await relations_to(
-            self._policy, self._caller, self._access, iri, self._session.assignees
-        )
 
     async def thread(self, iri: str) -> list[Comment]:
         """The comments on the aggregate ``iri`` that the caller sees, oldest first, ties by IRI.
@@ -185,38 +187,7 @@ class Discussion:
         """
         self._require_module()
         self._policy.decide(self._caller, self._access, iri, Action.READ)
-        found = await self._session.graphs_with(v.HAS_TARGET, URIRef(iri))
-        decoded = (self._decode(root, graph) for root, graph in found.items())
-        comments = [c for c in decoded if c is not None]
-        relations = await self._relations(iri)
-        roles = self._policy.roles(self._caller, self._access, iri, relations=relations)
-        return visible(comments, roles)
-
-    async def judged(self, iri: str, rows: Sequence[ReferrerRow]) -> dict[str, bool]:
-        """Of the referrers of ``iri`` in ``rows`` that are comments, whether this caller sees each
-        (PD-3 step 4, PD-30 item 2).
-
-        Every referrer typed ``oa:Annotation`` is read, by whatever link it refers; one that decodes
-        as a comment is seen when the caller may read the aggregate it is on and it is in that
-        aggregate's thread as the caller sees it. One that does not decode is not in the answer,
-        and one removed since ``rows`` were read is not either.
-        """
-        if self._view.get_class(COMMENT) is None:
-            return {}
-        links = sorted({row.predicate for row in rows if row.referrer_class == str(v.ANNOTATION)})
-        # one read per link: the comments that refer to ``iri`` by it
-        comments = [c for link in links for c in await self._referring(iri, link)]
-        return await in_threads(
-            comments,
-            thread=self.thread,
-            may_read=lambda on: self._policy.may(self._caller, self._access, on, Action.READ),
-        )
-
-    async def _referring(self, iri: str, link: str) -> list[Comment]:
-        """The comments whose root refers to ``iri`` by the predicate ``link``."""
-        found = await self._session.graphs_with(URIRef(link), URIRef(iri))
-        decoded = (self._decode(root, graph) for root, graph in found.items())
-        return [c for c in decoded if c is not None]
+        return await self._seen(iri, self._decode)
 
     def _require_module(self) -> None:
         if self._view.get_class(COMMENT) is None:
@@ -276,8 +247,3 @@ class Discussion:
             transaction._require_present(iri)
             await transaction.add_graph(model.id, self._mapper.to_triples(model))
         return model.id
-
-    def _decode(self, iri: str, graph: Graph) -> Comment | None:
-        """The comment at ``iri``, or None for a root that is not one: not typed as a web annotation,
-        or another's annotation that the comment class refuses (no text, no motivation; PD-29)."""
-        return decode_typed(self._mapper, self._comment, v.ANNOTATION, iri, graph)

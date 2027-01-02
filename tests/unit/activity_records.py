@@ -118,15 +118,32 @@ def nested_node(name: str) -> URIRef:
     return URIRef(f"{PROVENANCE}/.well-known/genid/{name}")
 
 
+def comment_slots_name_comments(records: Mapping[str, Record]) -> bool:
+    """Whether no comment slot names a nested value in a record with a part that is not of the class
+    ``oa:Annotation``. No command has such a value: the slot names a comment. The step from 3 to 4
+    takes such a record for a mixed one and parts the value from the slot, so the next cannot tell
+    whose it is."""
+    slots, links = (v.REPLIES_TO, v.TRANSITION_COMMENT), (v.HAS_GENERATION, v.HAS_INVALIDATION)
+    for triples in records.values():
+        known = {s for s, p, o in triples if (p, o) == (v.ENTITY_CLASS, v.ANNOTATION)}
+        if any(p in slots and "/genid/" in o for _, p, o in triples) and any(
+            p in links and o not in known for _, p, o in triples
+        ):
+            return False
+    return True
+
+
 @st.composite
-def small_records(draw) -> dict[str, Record]:
+def small_records(draw, *more: str) -> dict[str, Record]:
     """One to three records over the same few entities, whose class may differ from one record to
     the next and between the two parts of one record, with equal and missing starts, slots that
-    name any entity and a nested value."""
+    name any entity and a nested value. ``more`` are classes beside those of ``CLASSES``."""
+    any_class = CLASSES | st.sampled_from(more) if more else CLASSES
     found = {}
     for n, iri in enumerate((ADD, MOVE, REPLY)[: draw(st.integers(1, 3))]):
         node = nested_node(str(n))
-        classes = draw(st.dictionaries(st.sampled_from(ENTITIES), CLASSES, min_size=1, max_size=3))
+        entities = st.sampled_from(ENTITIES)
+        classes = draw(st.dictionaries(entities, any_class, min_size=1, max_size=3))
         kinds = {e: draw(st.sampled_from(["made", "ended", "both"])) for e in classes}
         named = st.tuples(
             st.sampled_from([v.USED, v.REPLIES_TO, v.TRANSITION_COMMENT, NOTE]),
@@ -142,7 +159,7 @@ def small_records(draw) -> dict[str, Record]:
             own=own,
             agent=draw(st.sampled_from([None, SERVICE])),
             classes=classes,
-            was={e: draw(CLASSES) for e in classes},
+            was={e: draw(any_class) for e in classes},
         )
         if any(o == str(node) for _, o in own):  # a nested value is one that the record names
             triples += [(node, NOTE, URIRef(C1)), (node, NOTE, Literal("x"))]

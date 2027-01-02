@@ -199,7 +199,8 @@ None.
 - `rp-graphql-surface`: "GraphQL serves a file's document" leaves the filled slots out of the
   update.
 - `rp-generation`: a new requirement, the exception that lets `rp_derived` sit on a file class
-  (found at planning: the hard check refuses it today, `design.md` C-7).
+  (found at planning: the hard check refuses it today, `design.md` C-7), which "A class names the
+  slots its writes derive" now names.
 
 ## Impact
 

@@ -62,6 +62,7 @@ class TenantSessions:
         removals: RemovalRefusal | None,
         dependence: Sequence[DependenceLink],
         limits: LimitSettings | None,
+        comment_classes: frozenset[URIRef],
     ) -> None:
         """``system`` is the name of the system database, whose sessions record no activity and take no ``on_commit``."""
         self._mapper = mapper
@@ -76,6 +77,7 @@ class TenantSessions:
         self._removals = removals
         self._dependence = tuple(dependence)
         self._limits = limits
+        self._comment_classes = comment_classes
 
     def open(
         self,
@@ -111,6 +113,7 @@ class TenantSessions:
             dependence=self._dependence,
             limits=self._limits,
             guard=guard,
+            comment_classes=self._comment_classes,
         )
 
     async def add_root(

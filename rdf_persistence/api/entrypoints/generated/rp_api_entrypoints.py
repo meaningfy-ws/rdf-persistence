@@ -142,13 +142,15 @@ from rdf_persistence.core.domain.base import RpModel as ConfiguredBaseModel
 linkml_meta = None
 
 class FileChange(str, _Enum):
-    "The change of a stored file that an ``after_commit`` callback is told of."
+    "The change of a stored file that an ``after_commit`` or ``after_removal`` callback is told of."
     UPLOAD = "upload"
     "A new file aggregate was created from a multipart body."
     REPLACE = "replace"
     "The bytes and the document of a file aggregate were replaced."
     DOCUMENT = "document"
     "The document of a file aggregate was changed, its bytes kept."
+    REMOVE = "remove"
+    "The file aggregate was removed. Given to ``after_removal`` callbacks only."
 
 
 class BodyMediaType(str, _Enum):
@@ -241,12 +243,13 @@ class LabelUpdate(TenantLabelled):
 
 
 class FileCommit(ConfiguredBaseModel):
-    "What a file commit tells an ``after_commit`` callback: the tenant, the IRI and the version the aggregate was committed at, the principal that stored it, and which change it was."
+    "What a file commit tells an ``after_commit`` or ``after_removal`` callback: the tenant, the IRI and the version of the aggregate, the principal that stored or removed it, which change it was, and the aggregate as it was before."
     tenant: str = _Field(default=..., title="Tenant", description="The id of the tenant the file was stored in.")
     aggregate: str = _Field(default=..., title="Aggregate", description="The IRI of the file aggregate.")
-    version: str = _Field(default=..., title="Version", description="The version token the aggregate was committed at, as the answer\u0027s ``ETag`` holds it.")
-    principal: str = _Field(default=..., title="Principal", description="The id of the principal that stored the file.")
+    version: str = _Field(default=..., title="Version", description="The version token the aggregate was committed at, as the answer\u0027s ``ETag`` holds it; for a removal, the version the aggregate was removed at.")
+    principal: str = _Field(default=..., title="Principal", description="The id of the principal that stored or removed the file.")
     change: FileChange = _Field(default=..., title="Change", description="Which change was committed.")
+    previous: _Optional[_Any] = _Field(default=None, title="Previous", description="The file aggregate as it was before the change, as the model of its stored class; absent after an upload, and when the earlier aggregate does not decode.")
 
 
 class Authorised(ConfiguredBaseModel):

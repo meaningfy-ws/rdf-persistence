@@ -10,12 +10,54 @@ What each version asks of you beyond regenerating is in the upgrade notes,
 
 ## [Unreleased]
 
+### Added
+- **A file callback learns what the change left behind, and a removal calls its own**
+  (`file-hooks`). `FileCommit.previous` is the file aggregate as it was before a replacement or a
+  document change. `install_service` takes `after_removal`, keyed as `after_commit`, whose callbacks
+  are called once a file's removal is committed, with the new change `remove` (`FileChange.REMOVE`)
+  and the removed aggregate as `previous`. See `howto/serve-collaboration-routes.adoc`.
+- **A fill hook fills a file's fields from its bytes** (`file-hooks`). `rp_derived` on a file class
+  names the filled slots, and `install_service` takes `file_fills`, one `FileFill` for each such
+  class, whose answer is stored in the upload's own commit. A document that names a filled slot is
+  refused with `422`, so a client that sends back a whole document must drop these slots first; the
+  typed client does not say so. A served file class that already inherits `rp_derived` from an
+  ancestor it shares with a client-written root does not start until it has a hook; the error names
+  the class and the slots. See `howto/serve-collaboration-routes.adoc` and the upgrade notes.
+
 ### Fixed
 - **The event stream goes on while the message broker is down** (#125). A commit reaches the open
   streams of the process, over `rp-events` and the GraphQL subscription, though it cannot be published
   yet; the broker gets it when it is back, and the stream does not get it again.
 - **Open event streams end when a signal stops the service** (#125). At SIGINT or SIGTERM the service ends them
   before the server's own handler runs, so uvicorn no longer waits for each stream's lifetime.
+
+## [0.45.0] - 2027-01-02
+
+### Changed
+- **BREAKING: the activity of a comment is kept with the comment activities whatever its class**
+  (`comment-activity-graph`): `oa:Annotation`, or the class IRI of any class of your schema below the
+  toolkit's `Comment`. A part of a record that names no class, or one the running schema does not
+  know, counts as the part of a comment. The layout version is 5, and the service migrates each database at its first start, and an older dump
+  when it restores it. Stop every old instance before you start a new one, and do not upgrade by a
+  rolling deployment. An earlier version refuses a dump made at 5. `open_session` and `Session` take
+  the optional keyword `comment_classes`, for an application that opens a session itself. See
+  `reference/upgrade-notes.adoc`, also for the way back.
+- **The event stream, the history and the referrers know a comment by what its record says**, whether
+  the record names a class below `Comment` with a class IRI of its own, no class, one the schema does
+  not know, or several. See `reference/upgrade-notes.adoc`.
+- **A client of the event stream or of a history can receive a plain `Activity`** in place of a
+  command, over the HTTP API and GraphQL. It does when the command posted, changed, answered or names a
+  comment that the caller's thread does not show, or that is deleted. The plain `Activity` tells of the
+  other aggregates the commit changed. See `reference/upgrade-notes.adoc`.
+- **A client can receive a workflow move with no `transition_comment`**, in the list of moves, the
+  history and the event stream, over the HTTP API and GraphQL: when the caller's thread does not show
+  the move's comment, or it is removed.
+- **`Collaboration.history`, `transitions` and `comment` raise `NotFound`** for the IRI of a comment
+  that the caller's thread does not show.
+- **Gated SPARQL offers a record's own graph**: a second graph that an import lists for a record is in
+  no dataset. See the upgrade notes and `howto/gated-sparql.adoc`.
+
+Every commit: [the GitHub release](https://github.com/meaningfy-ws/rdf-persistence/releases/tag/v0.45.0).
 
 ## [0.44.0] - 2026-12-30
 
@@ -3345,7 +3387,8 @@ capabilities in `openspec/specs/`.
 
 <!-- Release process: docs/modules/ROOT/pages/develop/index.adoc#release -->
 
-[Unreleased]: https://github.com/meaningfy-ws/rdf-persistence/compare/v0.44.0...HEAD
+[Unreleased]: https://github.com/meaningfy-ws/rdf-persistence/compare/v0.45.0...HEAD
+[0.45.0]: https://github.com/meaningfy-ws/rdf-persistence/compare/v0.44.0...v0.45.0
 [0.44.0]: https://github.com/meaningfy-ws/rdf-persistence/compare/v0.43.0...v0.44.0
 [0.43.0]: https://github.com/meaningfy-ws/rdf-persistence/compare/v0.42.1...v0.43.0
 [0.42.1]: https://github.com/meaningfy-ws/rdf-persistence/compare/v0.42.0...v0.42.1

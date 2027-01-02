@@ -20,7 +20,7 @@ from rdf_persistence.api.entrypoints.openapi import install_openapi
 from rdf_persistence.api.entrypoints.problems import install_problem_handlers
 from rdf_persistence.api.entrypoints.route_assembly import build_router, checked_families
 from rdf_persistence.api.entrypoints.service_startup import _run_at_startup
-from rdf_persistence.api.services.file_hooks import FileHooks, FileValidator
+from rdf_persistence.api.services.file_hooks import FileFill, FileHooks, FileValidator
 from rdf_persistence.collaboration.services.referrer_naming import located
 from rdf_persistence.collaboration.services.rule_types import (
     AggregateValidator,
@@ -71,6 +71,8 @@ def install_service(
     declined_file_classes: Iterable[str] = (),
     file_validators: Mapping[str, Sequence[FileValidator]] = {},
     after_commit: Mapping[str, Sequence[AfterCommit]] = {},
+    after_removal: Mapping[str, Sequence[AfterCommit]] = {},
+    file_fills: Mapping[str, FileFill] = {},
     publish_behaviour: bool = True,
 ) -> ServiceKit:
     """Serve the application's schema on ``app``: its routes, its problem responses, its start-up.
@@ -165,26 +167,21 @@ def install_service(
     no OpenAPI operation. A repeated route of a family points at it in the start-up error.
 
     ``declined_file_classes`` names the served root classes with the ``StoredFile`` mixin whose file
-    routes (upload, content read, content replace, delete) the toolkit does not mount, so the consumer
-    serves its own: no route and no OpenAPI operation for them, while the read, listing, referrers and
-    collections routes stay, and every other file class keeps its file routes. A consumer route added
-    after this call that repeats a file route the toolkit mounted stops the start-up (``ValueError``),
-    naming ``declined_file_classes`` and ``declined_routes``. The family ``files`` of ``declined_routes``
-    declines the file routes of every class.
+    routes (upload, content read, content replace, delete) the consumer serves itself: the toolkit
+    mounts and describes none for them, while their other routes stay. The family ``files`` of
+    ``declined_routes`` declines the file routes of every class.
 
     ``file_validators`` maps a file class (``StoredFile``, or a class derived from it, that is or is an
-    ancestor of a served root class) to ``FileValidator`` rules, called with ``(file_name, media_type,
-    content)`` on every upload and bytes replacement, the most general class's first, before the bytes
-    are put. A rule only refuses: ``InvalidBody`` is 422, ``RuleRefusal`` its own problem, any other
-    error 500; a result other than ``None`` is a ``TypeError``. A key that is no such class is a
-    ``ValueError`` naming it; a rule that is not callable, a ``TypeError``.
+    ancestor of a served root class) to ``FileValidator`` rules, called on every upload and bytes
+    replacement, the most general class's first, before the bytes are put. A rule only refuses:
+    ``InvalidBody`` is 422, ``RuleRefusal`` its own problem, any other error or a result 500.
 
-    ``after_commit`` maps a file class, keyed as ``file_validators`` (same errors), to ``AfterCommit``
-    callbacks, called with a ``FileCommit`` (tenant, aggregate IRI, version, principal and ``change``:
-    ``upload``, ``replace`` or ``document``) once an upload, a bytes replacement or a document change
-    is committed, the most general class's first, before the answer. A callback that raises is logged
-    at ``warning`` (step ``after-commit-failed``) and the answer and the next callback are unchanged;
-    a removal calls none.
+    ``after_commit``, keyed as ``file_validators``, holds ``AfterCommit`` callbacks called with a
+    ``FileCommit`` once an upload, a bytes replacement or a document change is committed; one that raises
+    is logged, the answer unchanged. A removal calls those of ``after_removal`` alone, keyed the same.
+
+    ``file_fills`` maps each served file class that names filled slots (``rp_derived``) to its one
+    ``FileFill``, called after the validators; its answer is stored in the upload's own commit.
 
     ``publish_behaviour`` (default true) serves ``GET /shapes.ttl`` and ``GET /workflows.json``,
     public, beside the context; false mounts and describes neither.
@@ -210,6 +207,7 @@ def install_service(
         ValueError: ``declined_file_classes`` names a class that is no served root class with the
             ``StoredFile`` mixin (the message names the first, sorted), or any class while
             ``declined_routes`` holds ``files``.
+        ValueError: A key of a file argument is no such class, or a filled slot or its hook is wrong.
         ValueError: ``event_bus`` is given and ``settings.deployment`` is empty: the deployments
             could not tell their own messages from the others'.
         ValueError: (at start-up) a route added after this call has the method and path (parameter
@@ -264,6 +262,8 @@ def install_service(
         file_validators,
         served=(cls.name for cls in kit.documents.aggregates.values()),
         after_commit=after_commit,
+        after_removal=after_removal,
+        fills=file_fills,
     )
     require_same_principals(kit, kit.verifier)
     install_problem_handlers(

@@ -220,10 +220,11 @@ on a `urn:uuid:` string constant outside the iris domain, docstrings and generat
 
 ### Requirement: The record of a commit is kept across the provenance graph and the comment activity graph
 
-A record's *comment statements* SHALL be kept in the *comment activity graph*, the tenant's second
-graph of records, and the others in the provenance graph. They are those about or linking a part
-whose entity a part gives the class `oa:Annotation`, those naming that entity, every `rp:replies_to`
-and `rp:transition_comment` and, of a comment command, its types and own slots. A record's *home graph* holds `a rp:Activity` and the relay mark.
+A record's *comment statements* SHALL be kept in the *comment activity graph*, the others in the
+provenance graph: those about or linking a part whose entity a part gives no class, one the schema
+does not know or a comment's (`oa:Annotation`, or the IRI of a class below `Comment`), those naming
+that entity or an earlier comment, every `rp:replies_to` and `rp:transition_comment`, and a comment
+command's types and own slots. Its *home graph* holds `a rp:Activity` and the relay mark.
 
 #### Scenario: a comment-only record
 - **GIVEN** a book in the library
@@ -254,6 +255,25 @@ and `rp:transition_comment` and, of a comment command, its types and own slots. 
 - **AND** the comment activity graph holds the `rp:replies_to` and `rp:used_resource` statements and
   the type `rp:PostReply`
 
+#### Scenario: a command that names an aggregate of an earlier commit
+- **GIVEN** a book in the library, and <aggregate> that an earlier commit stored
+- **WHEN** a command that names that aggregate, in `rp:used_resource` or a slot of its own, replaces
+  the book
+- **THEN** the <graph> holds the statement that names it, and the provenance graph holds the
+  activity, its type and the book's parts
+
+  Examples:
+    | aggregate                             | graph                  |
+    | a comment                             | comment activity graph |
+    | a comment that a later commit removed | comment activity graph |
+    | another book                          | provenance graph       |
+
+#### Scenario: the read of what a command names fails
+- **GIVEN** a command that replaces a book and names a comment that an earlier commit stored
+- **WHEN** the store does not answer the read that tells what the command names
+- **THEN** the commit is refused as an unavailable store and nothing of it is stored
+- **AND** the same command can be sent again
+
 #### Scenario: an entity that becomes or stops being a comment
 - **GIVEN** an aggregate of another class and a book
 - **WHEN** Ada replaces both in one transaction and the aggregate's class changes to `oa:Annotation`
@@ -279,10 +299,11 @@ and `rp:transition_comment` and, of a comment command, its types and own slots. 
 - **THEN** the part is <treatment>, whichever graph the aggregate is stored in
 
   Examples:
-    | aggregate                                                        | treatment          |
-    | a comment of an application class that extends the comment class | a comment part     |
-    | an application's own aggregate typed `oa:Annotation`             | a comment part     |
-    | an aggregate with no class                                       | not a comment part |
+    | aggregate                                                                             | treatment      |
+    | a comment of an application class below the comment class, whatever its class IRI     | a comment part |
+    | an application's own aggregate typed `oa:Annotation`                                  | a comment part |
+    | an aggregate with no class                                                            | a comment part |
+    | an aggregate of a class the running schema does not know                              | a comment part |
 
 #### Scenario: the comment activity graph is kept
 - **GIVEN** a comment activity that names a book
@@ -293,17 +314,18 @@ and `rp:transition_comment` and, of a comment command, its types and own slots. 
 ### Requirement: A record reads the same wherever its statements are kept
 
 The event stream, the subscription, the history and the message bus SHALL read the provenance graph
-and the comment activity graph as one record and give its activities whole. An activity IRI SHALL
+and the comment activity graph as one record. The message bus SHALL give its activities whole; the
+others SHALL give each caller what `rp-events` and `rp-service-api` state. An activity IRI SHALL
 identify one record across the two graphs. A record SHALL have at most one relay mark, in its home
-graph, except that one offered to the event stream before the bus took it SHALL have and keep
-`relayedAt` beside its other mark.
+graph, but one offered to the stream before the bus took it SHALL keep `relayedAt` beside the other.
 
 #### Scenario: the same activities for a consumer
 - **GIVEN** a comment-only record, a mixed record and a record with no comment
 - **WHEN** they are read from the event stream, the subscription, the history and the message bus
-- **THEN** each gives every activity with all its generations, invalidations and statements,
+- **THEN** each reads every activity with all its generations, invalidations and statements,
   whichever graph holds each statement
-- **AND** who receives each activity is decided as `rp-events` states
+- **AND** who is given each activity, and how much of it, is decided as `rp-events` and
+  `rp-service-api` state
 
 #### Scenario: an id taken in the comment activity graph
 - **GIVEN** a comment-only record with activity IRI A
