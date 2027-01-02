@@ -552,6 +552,11 @@ statement. The archived changes keep their text; this table is the record.
 |The contract is `entrypoints \| adapters > services > domain`.
 |`module-size-and-layers` DEC-6 (and DEC-14 for the composition-root clause)
 |The owner's order, `entrypoints > services > adapters > domain`: only services import adapters. The toolkit's entrypoints import no adapter code but an adapters layer's generated models and `core.adapters.telemetry`; a consumer's composition root wires the adapters.
+
+|`comment-activity-graph` D-22
+|A `Tenancy` built without `ServiceKit` runs only the comment-graph part of the root check.
+|Pull request 1422, issue 1389
+|It also refuses a root class whose record addresses read as activities both for the application and for its tenants.
 |===
 
 [#platform-fit]
