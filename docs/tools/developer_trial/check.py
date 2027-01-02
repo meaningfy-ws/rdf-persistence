@@ -42,6 +42,10 @@ ROLES = {DANA: "keeper", SAM: "inspector", KIM: "visitor"}  # of task 4
 DAY = "2026-05-14"
 # What a record of task 4 has beside its label and description.
 FIELDS = {"apiaries": (), "hives": ("apiary",), "treatments": ("hive", "given_on")}
+# What the text of task 4 names in an answer; a right application may show more, and that may change.
+LISTS = ("items", "comments", "grants")
+NAMES = ("id", "label", "description", "apiary", "hive", "given_on")
+NAMES += ("body_value", "creator", "assignee", "target", "role")
 
 
 class NotDoneError(Exception):
@@ -85,7 +89,7 @@ class Left:
     branch: str = ""
     depots: list[Stored] = field(default_factory=list)
     tools: list[Stored] = field(default_factory=list)
-    other_association: str = ""  # in task 4, `branch` is the address of the first one
+    other_association: str = ""  # only in task 4, where `branch` is the address of the first one
     records: list[Records] = field(default_factory=list)
 
     def start(self, *command: str, stdout: int) -> subprocess.Popen:
@@ -191,11 +195,38 @@ def listed(left: Left, collection: str, user: str = ADA) -> list[str]:
     return [item.get("id") for item in items]
 
 
+def named(entry: object) -> object:
+    return {n: entry.get(n) for n in NAMES} if isinstance(entry, dict) else entry
+
+
+def only_named(reply: Reply) -> Reply:
+    """The answer with no more than the text of task 4 names, in itself and in its list."""
+    lists = {name: [named(entry) for entry in entries] for name, entries in lists_of(reply).items()}
+    return Reply(reply.status, body={**named(reply.body), **lists} if lists else named(reply.body))
+
+
+def in_our_order(reply: Reply) -> Reply:
+    """The answer with its list sorted: no text of a task promises an order."""
+    lists = {
+        name: sorted(entries, key=lambda entry: json.dumps(entry, sort_keys=True))
+        for name, entries in lists_of(reply).items()
+    }
+    return replace(reply, body={**reply.body, **lists}) if lists else reply
+
+
+def lists_of(reply: Reply) -> dict[str, list]:
+    body = reply.body if isinstance(reply.body, dict) else {}
+    return {name: body[name] for name in LISTS if isinstance(body.get(name), list)}
+
+
 def require_refused(left: Left, watched: list[str], method: str, path: str, **call: object) -> None:
     """Any 4xx will do, as long as what ada reads at the ``watched`` addresses stays as it was."""
 
     def seen() -> list[Reply]:
-        return [request("GET", address, left.tokens[ADA]) for address in watched]
+        replies = [request("GET", address, left.tokens[ADA]) for address in watched]
+        if left.other_association:
+            replies = [only_named(reply) for reply in replies]
+        return [in_our_order(reply) for reply in replies]
 
     before = seen()
     status = request(method, path, **call).status
@@ -227,10 +258,13 @@ def print_tokens(*users: str) -> Callable[[Left], None]:
     return token_is_printed
 
 
-def create_tenant(left: Left, collection: str) -> str:
+def new_tenant() -> dict:
     body = texts()
-    tenant = {"label": body["label"], "root": {"description": body["description"]}}
-    created = request("POST", collection, left.tokens[ADA], tenant)
+    return {"label": body["label"], "root": {"description": body["description"]}}
+
+
+def create_tenant(left: Left, collection: str) -> str:
+    created = request("POST", collection, left.tokens[ADA], new_tenant())
     require(created.ok and created.location)
     return created.location
 
@@ -328,7 +362,7 @@ def store_records(left: Left, user: str) -> Records:
 
     def add(collection: str, **more: str) -> str:
         stored = records[collection] = store(left, user, collection, **more)
-        require(holds_texts(stored.document, stored.document | more, *more))
+        require(all(stored.document.get(name) == value for name, value in more.items()))
         return stored.document["id"]
 
     add("treatments", hive=add("hives", apiary=add("apiaries")), given_on=DAY)
@@ -341,9 +375,8 @@ def require_hidden(left: Left, user: str, address: str, name: str) -> None:
     require(reply.status in CLIENT_ERROR or document(reply).get(name) == [])
 
 
-def require_writes_refused(left: Left, user: str, records: Records) -> None:
-    """``user`` can neither create a record like one of the ``records`` nor change one of them."""
-    token = left.tokens[user]
+def require_writes_refused(left: Left, token: str | None, records: Records) -> None:
+    """``token`` can neither create a record like one of the ``records`` nor change one of them."""
     for collection, record in records.items():
         address = f"{left.branch}/{collection}"
         body = texts() | {name: record.document[name] for name in FIELDS[collection]}
@@ -399,7 +432,7 @@ def stranger_is_refused(left: Left) -> None:
         require(listed(left, collection) == [record.document["id"]])
         require_refused(left, [], "GET", record.address, token=token)
         require_hidden(left, KIM, f"{left.branch}/{collection}", "items")
-    require_writes_refused(left, KIM, records)
+    require_writes_refused(left, token, records)
     require_hidden(left, KIM, comments, "comments")
     body = {"body_value": "From a stranger"}
     require_refused(left, [comments], "POST", comments, token=token, body=body)
@@ -422,23 +455,28 @@ def role_ends_at_its_association(left: Left) -> None:
     require_refused(there, [apiaries], "POST", apiaries, token=token, body=texts())
 
 
-def only_ada_gives_roles(left: Left) -> None:
+def require_raise_refused(left: Left, user: str, token: str | None) -> None:
+    """``token`` cannot give ``user`` the role that ada has."""
     address = f"{left.branch}/grants"
     read, grants, held = read_grants(left)
+    raised = [
+        grant | {"role": held[0]["role"]} if grant.get("assignee") == USER_IRI + user else grant
+        for grant in grants
+    ]
+    require_refused(
+        left,
+        [address],
+        "PUT",
+        address,
+        token=token,
+        body={**document(read), "grants": raised},
+        if_match=read.etag,
+    )
+
+
+def only_ada_gives_roles(left: Left) -> None:
     for user in ROLES:
-        raised = [
-            grant | {"role": held[0]["role"]} if grant.get("assignee") == USER_IRI + user else grant
-            for grant in grants
-        ]
-        require_refused(
-            left,
-            [address],
-            "PUT",
-            address,
-            token=left.tokens[user],
-            body={**document(read), "grants": raised},
-            if_match=read.etag,
-        )
+        require_raise_refused(left, user, left.tokens[user])
 
 
 def keeper_writes_records(left: Left) -> None:
@@ -461,17 +499,24 @@ def incomplete_record_is_refused(left: Left) -> None:
         ("treatments", {"given_on": DAY}),
         ("treatments", {"hive": hive}),
         ("treatments", {"hive": hive, "given_on": "soon"}),
+        ("treatments", {"hive": hive, "given_on": "2026-02-30"}),
     ):
         address, token = f"{left.branch}/{collection}", left.tokens[DANA]
         require_refused(left, [address], "POST", address, token=token, body=texts() | more)
 
 
-def no_token_is_refused_for_hives(left: Left) -> None:
-    hives, hive = f"{left.branch}/hives", left.records[0]["hives"]
-    for address in (hive.address, hives, f"{hive.address}/comments"):
-        require_refused(left, [], "GET", address)
-    body = texts() | {"apiary": hive.document["apiary"]}
-    require_refused(left, [hives], "POST", hives, body=body)
+def no_token_is_refused_anywhere(left: Left) -> None:
+    records = left.records[0]
+    comments = f"{records['hives'].address}/comments"
+    for collection, record in records.items():
+        require_refused(left, [], "GET", f"{left.branch}/{collection}")
+        require_refused(left, [], "GET", record.address)
+    require_writes_refused(left, None, records)
+    require_refused(left, [], "GET", comments)
+    require_refused(left, [comments], "POST", comments, body={"body_value": "From nobody"})
+    require_refused(left, [], "GET", f"{left.branch}/grants")
+    require_raise_refused(left, KIM, None)
+    require_refused(left, [], "POST", "/associations", body=new_tenant())
 
 
 def readers_write_is_refused(left: Left) -> None:
@@ -480,17 +525,17 @@ def readers_write_is_refused(left: Left) -> None:
             read = document(request("GET", record.address, left.tokens[user]))
             require(holds_texts(read, record.document, *FIELDS[collection]))
         require_lists(left, user)
-        require_writes_refused(left, user, left.records[0])
+        require_writes_refused(left, left.tokens[user], left.records[0])
 
 
 def comments_are_kept(left: Left) -> None:
     hive, other = (records["hives"] for records in left.records)
-    before = document(request("GET", hive.address, left.tokens[DANA]))
     written = [comment(left, user, hive) for user in (DANA, SAM)]
     for user in ROLES:
         require_comments(left, user, hive, written)
     require_comments(left, DANA, other, [])
-    require(document(request("GET", hive.address, left.tokens[DANA])) == before)
+    after = document(request("GET", hive.address, left.tokens[DANA]))
+    require(holds_texts(after, hive.document, "id", *FIELDS["hives"]))
 
 
 def visitors_comment_is_refused(left: Left) -> None:
@@ -539,7 +584,7 @@ STEPS: dict[str, tuple[Step, ...]] = {
         ("keeper writes records", keeper_writes_records),
         ("lists are exact", lists_are_exact),
         ("incomplete record is refused", incomplete_record_is_refused),
-        ("no token is refused", no_token_is_refused_for_hives),
+        ("no token is refused", no_token_is_refused_anywhere),
         ("reader's write is refused", readers_write_is_refused),
         ("comments are kept", comments_are_kept),
         ("visitor's comment is refused", visitors_comment_is_refused),

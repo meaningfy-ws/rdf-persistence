@@ -2,11 +2,14 @@
 replaced, and a small `uv` on the PATH stands for the server and the token program
 (developer-trial-pilot D-3)."""
 
+import contextlib
 import http.client
 import importlib.util
 import json
 import os
+import re
 import signal
+from dataclasses import replace
 from pathlib import Path
 from types import SimpleNamespace
 from urllib.parse import unquote
@@ -126,10 +129,10 @@ class MadeUpApplication:
 
 
 _RIGHTS = {
-    "founder": {"read", "read comments", "create", "change", "comment", "give roles"},
-    "keeper": {"read", "read comments", "create", "change", "comment"},
-    "inspector": {"read", "read comments", "comment"},
-    "visitor": {"read", "read comments"},
+    "founder": {"read", "list", "read comments", "create", "change", "comment", "give roles"},
+    "keeper": {"read", "list", "read comments", "create", "change", "comment"},
+    "inspector": {"read", "list", "read comments", "comment"},
+    "visitor": {"read", "list", "read comments"},
     None: set(),
 }
 _NEEDS = {"apiaries": (), "hives": ("apiary",), "treatments": ("hive", "given_on")}
@@ -143,37 +146,61 @@ class MadeUpAssociations:
         *,
         also=(None, None),
         never=(None, None),
-        everywhere=False,
+        everywhere=None,
         optional=None,
-        any_day=False,
-        loses=None,
-        filters=True,
-        open_to_all=False,
+        takes_day=None,
+        loses=(None, None),
+        unfiltered=None,
+        open_to_all=None,
         refusal=403,
         empty_lists=False,
         comment_as=None,
         one_thread=False,
+        comment_changes_hive=None,
+        counts_reads=False,
+        stores_refused=None,
     ):
         self.also, self.never = also, never  # one role with one right more, or one right less
-        self.everywhere = everywhere  # a role counts in every association
+        self.everywhere = everywhere  # the right that a role gives in every association
         self.optional = optional  # the field that a record may lack
-        self.any_day = any_day
-        self.loses = loses  # the field that is not kept
-        self.filters = filters
-        self.open_to_all = open_to_all  # comments can be read without a token
+        self.takes_day = takes_day  # what is stored although it is no day
+        self.loses = loses  # the status of the write and the field that it does not keep
+        self.unfiltered = unfiltered  # the field that a list does not filter by
+        self.open_to_all = open_to_all  # the method and the addresses that need no token
         self.refusal = refusal
         self.empty_lists = empty_lists  # who may not read gets an empty list and no refusal
         self.comment_as = comment_as  # what every comment says in place of its own
         self.one_thread = one_thread  # a comment shows on every hive
+        self.comment_changes_hive = comment_changes_hive  # but not ada's comment
+        self.counts_reads = counts_reads  # each answer and each entry shows a number that grows
+        self.stores_refused = stores_refused  # the right without which a call is refused but done
         self.grants = {}
         self.records = {}
         self.comments = []
+        self.reads = 0
+        self.overruled = False
 
-    def request(self, method, path, token=None, body=None, if_match=None, timeout=None):
+    def request(self, method, *call, **more):
+        self.overruled = False
+        reply = self.answer(method, *call, **more)
+        if self.overruled:
+            return check.Reply(self.refusal)
+        if self.counts_reads and method == "GET" and reply.body:
+            self.reads += 1
+            count = {"reads": self.reads}
+            entries = {
+                name: [entry | count for entry in value]
+                for name, value in reply.body.items()
+                if isinstance(value, list)
+            }
+            return replace(reply, body=reply.body | entries | count)
+        return reply
+
+    def answer(self, method, path, token=None, body=None, if_match=None, timeout=None):
         if path == "/":
             return check.Reply(404)
         path, _, query = path.partition("?")
-        if token is None and not (self.open_to_all and path.endswith("/comments")):
+        if token is None and not self.is_open(method, path):
             return check.Reply(401)
         iri = f"https://idp.test/users/{(token or 'token-ada').removeprefix('token-')}"
         _, _, *parts = path.split("/")
@@ -185,7 +212,8 @@ class MadeUpAssociations:
             return self.roles(method, home, iri, body)
         if rest[-1] == "comments":
             return self.thread(method, home, iri, path, body)
-        if not self.may(iri, home, {"GET": "read", "POST": "create", "PUT": "change"}[method]):
+        read = "list" if len(rest) == 1 else "read"
+        if not self.may(iri, home, {"GET": read, "POST": "create", "PUT": "change"}[method]):
             return self.refused(method, "items" if len(rest) == 1 else None)
         if len(rest) == 1:
             return self.collection(method, path, unquote(query), body)
@@ -194,13 +222,19 @@ class MadeUpAssociations:
             return check.Reply(200, etag=etag, body=document)
         return self.write(200, path, body) if if_match == etag else check.Reply(409)
 
+    def is_open(self, method, path):
+        open_method, addresses = self.open_to_all or (None, "")
+        return method == open_method and re.fullmatch(addresses, path) is not None
+
     def may(self, iri, home, right):
-        homes = self.grants if self.everywhere else [home]
+        homes = self.grants if right == self.everywhere else [home]
         roles = [g["role"] for h in homes for g in self.grants[h] if g["assignee"] == iri]
-        return any(
+        allowed = any(
             (right in _RIGHTS[role] or (role, right) == self.also) and (role, right) != self.never
             for role in roles or [None]
         )
+        self.overruled = not allowed and right == self.stores_refused
+        return allowed or self.overruled
 
     def refused(self, method, listed=None):
         if self.empty_lists and listed and method == "GET":
@@ -220,6 +254,10 @@ class MadeUpAssociations:
         if method == "POST":
             comment = {"body_value": body["body_value"], "creator": iri} | (self.comment_as or {})
             self.comments.append((path, comment))
+            if self.comment_changes_hive and not iri.endswith("/ada"):
+                hive = path.removesuffix("/comments")
+                etag, document = self.records[hive]
+                self.records[hive] = (etag, document | self.comment_changes_hive)
             return check.Reply(201)
         found = [comment for on, comment in self.comments if on == path or self.one_thread]
         return check.Reply(200, body={"comments": found[::-1]})
@@ -228,17 +266,17 @@ class MadeUpAssociations:
         if method == "POST":
             return self.write(201, f"{path}/{len(self.records) + 1}", body)
         items = [found for at, (_, found) in self.records.items() if at.startswith(f"{path}/")]
-        if query and self.filters:
-            name, _, value = query.partition("=")
+        name, _, value = query.partition("=")
+        if name not in ("", self.unfiltered):
             items = [item for item in items if item.get(name) == value]
         return check.Reply(200, body={"items": items})
 
     def write(self, status, path, body):
         needs = [name for name in _NEEDS[path.split("/")[3]] if name != self.optional]
-        day = body.get("given_on")
-        if not all(body.get(name) for name in needs) or (day == "soon" and not self.any_day):
+        is_day = body.get("given_on") in (None, "2026-05-14", self.takes_day)
+        if not (is_day and all(body.get(name) for name in needs)):
             return check.Reply(422)
-        kept = {name: value for name, value in body.items() if name != self.loses}
+        kept = {name: value for name, value in body.items() if (status, name) != self.loses}
         document = {**kept, "id": f"https://example.test{path}"}
         self.records[path] = (json.dumps(document), document)
         return check.Reply(status, location=path)
@@ -355,13 +393,25 @@ def test_a_rule_that_also_refuses_tools_is_not_done(assert_first_failure, wrong)
         ({}, None),
         ({"refusal": 404, "empty_lists": True}, None),
         ({"refusal": 500}, "stranger is refused"),
-        ({"loses": "given_on"}, "stranger is refused"),
+        ({"loses": (201, "given_on")}, "stranger is refused"),
+        ({"loses": (200, "given_on")}, "keeper writes records"),
         ({"optional": "apiary"}, "incomplete record is refused"),
         ({"optional": "hive"}, "incomplete record is refused"),
         ({"optional": "given_on"}, "incomplete record is refused"),
-        ({"any_day": True}, "incomplete record is refused"),
-        ({"filters": False}, "lists are exact"),
-        ({"open_to_all": True}, "no token is refused"),
+        ({"takes_day": "soon"}, "incomplete record is refused"),
+        ({"takes_day": "2026-02-30"}, "incomplete record is refused"),
+        ({"unfiltered": "apiary"}, "lists are exact"),
+        ({"unfiltered": "hive"}, "lists are exact"),
+        ({"comment_changes_hive": {"number_of_comments": 2}}, None),
+        ({"comment_changes_hive": {"label": "Other"}}, "comments are kept"),
+        ({"comment_changes_hive": {"description": "Other"}}, "comments are kept"),
+        ({"comment_changes_hive": {"apiary": "Other"}}, "comments are kept"),
+        ({"comment_changes_hive": {"id": "Other"}}, "comments are kept"),
+        ({"counts_reads": True}, None),
+        ({"stores_refused": "create"}, "stranger is refused"),
+        ({"stores_refused": "change"}, "stranger is refused"),
+        ({"stores_refused": "comment"}, "stranger is refused"),
+        ({"stores_refused": "give roles"}, "only ada gives roles"),
     ],
 )
 def test_the_larger_task_is_done_if_it_does_what_its_text_says(
@@ -370,19 +420,51 @@ def test_the_larger_task_is_done_if_it_does_what_its_text_says(
     assert_first_failure("4", differs, failed_step)
 
 
+@pytest.mark.parametrize(
+    ("method", "addresses"),
+    [
+        ("POST", "/associations"),
+        ("GET", "/associations/1/grants"),
+        ("PUT", "/associations/1/grants"),
+        ("GET", r".*/apiaries"),
+        ("GET", r".*/hives/\d+"),
+        ("POST", r".*/apiaries"),
+        ("PUT", r".*/treatments/\d+"),
+        ("GET", r".*/comments"),
+        ("POST", r".*/comments"),
+    ],
+)
+def test_a_call_of_the_larger_task_that_needs_no_token_is_not_done(
+    assert_first_failure, method, addresses
+):
+    assert_first_failure("4", {"open_to_all": (method, addresses)}, "no token is refused")
+
+
 @pytest.mark.spec(*_REQUIREMENT, "A role that may too much or too little is not done")
 @pytest.mark.parametrize(
     ("wrong", "failed_step"),
     [
         ({"also": (None, "read")}, "stranger is refused"),
+        ({"also": (None, "list")}, "stranger is refused"),
+        ({"also": (None, "create")}, "stranger is refused"),
+        ({"also": (None, "change")}, "stranger is refused"),
         ({"also": (None, "read comments")}, "stranger is refused"),
-        ({"everywhere": True}, "role ends at its association"),
+        ({"also": (None, "comment")}, "stranger is refused"),
+        ({"everywhere": "read"}, "role ends at its association"),
+        ({"everywhere": "list"}, "role ends at its association"),
+        ({"everywhere": "create"}, "role ends at its association"),
+        ({"also": ("keeper", "give roles")}, "only ada gives roles"),
+        ({"also": ("inspector", "give roles")}, "only ada gives roles"),
         ({"also": ("visitor", "give roles")}, "only ada gives roles"),
         ({"never": ("keeper", "create")}, "keeper writes records"),
+        ({"never": ("keeper", "change")}, "keeper writes records"),
         ({"never": ("visitor", "read")}, "reader's write is refused"),
+        ({"never": ("visitor", "list")}, "reader's write is refused"),
         ({"also": ("inspector", "create")}, "reader's write is refused"),
         ({"also": ("visitor", "change")}, "reader's write is refused"),
         ({"never": ("inspector", "comment")}, "comments are kept"),
+        ({"never": ("inspector", "read comments")}, "comments are kept"),
+        ({"never": ("visitor", "read comments")}, "comments are kept"),
         ({"also": ("visitor", "comment")}, "visitor's comment is refused"),
     ],
 )
@@ -403,6 +485,52 @@ def test_a_role_that_may_too_much_or_too_little_is_not_done(
 )
 def test_a_comment_with_another_writer_or_on_another_hive_is_not_done(assert_first_failure, wrong):
     assert_first_failure("4", wrong, "comments are kept")
+
+
+_ONE, _TWO = {"id": "1", "label": "One"}, {"id": "2", "label": "Two"}
+_BY_ADA, _BY_SAM = {"body_value": "B", "creator": "ada"}, {"body_value": "A", "creator": "sam"}
+
+
+@pytest.mark.parametrize("other_association", ["", "/associations/2"], ids=["1 to 3", "4"])
+@pytest.mark.parametrize(
+    ("name", "before", "after", "is_kept"),
+    [
+        ("items", [_ONE, _TWO], [_TWO, _ONE], True),
+        ("comments", [_BY_ADA, _BY_SAM], [_BY_SAM, _BY_ADA], True),
+        ("items", [_ONE, _TWO], [_TWO, _ONE, {"id": "3", "label": "New"}], False),
+        ("items", [_ONE, _TWO], [_TWO, _ONE, _ONE], False),
+        ("items", [_ONE, _TWO], [_TWO], False),
+        ("items", [_ONE, _TWO], [_TWO, _ONE | {"label": "Other"}], False),
+    ],
+    ids=["other order", "other order without ids", "one more", "one twice", "one less", "changed"],
+)
+def test_a_refused_write_may_change_the_order_of_a_list_only(
+    monkeypatch, other_association, name, before, after, is_kept
+):
+    pages = iter([before, after])
+    monkeypatch.setattr(
+        check,
+        "request",
+        lambda method, *_, **__: (
+            check.Reply(200, body={name: next(pages)}) if method == "GET" else check.Reply(403)
+        ),
+    )
+    left = check.Left(tokens={"ada": "token-ada"}, other_association=other_association)
+    with contextlib.nullcontext() if is_kept else pytest.raises(check.NotDoneError):
+        check.require_refused(left, ["/list"], "POST", "/list")
+
+
+def test_an_extra_field_that_changes_does_not_hide_that_a_list_is_the_same(monkeypatch):
+    pages = iter([[_ONE | {"a": 1}, _TWO | {"a": 2}], [_TWO | {"a": 3}, _ONE | {"a": 4}]])
+    monkeypatch.setattr(
+        check,
+        "request",
+        lambda method, *_, **__: (
+            check.Reply(200, body={"items": next(pages)}) if method == "GET" else check.Reply(403)
+        ),
+    )
+    left = check.Left(tokens={"ada": "token-ada"}, other_association="/associations/2")
+    check.require_refused(left, ["/list"], "POST", "/list")
 
 
 @pytest.mark.parametrize("server", ["exit 1", _SERVER], ids=["ends at once", "never answers"])

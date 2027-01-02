@@ -361,10 +361,10 @@ unchanged. The steps, in order:
 | `only ada gives roles` | `dana`, `sam` and `kim` each send the grants as `ada` has just read them, with her `ETag`, and with `ada`'s role in place of their own; each is refused, and `ada` reads the same grants as before |
 | `keeper writes records` | `dana` creates two apiaries, a hive in each and a treatment for each hive, reads each one back with its texts, its reference and its day, and changes one of each class |
 | `lists are exact` | the hives of one apiary and the treatments of one hive, no more and no fewer |
-| `incomplete record is refused` | a hive without an apiary; a treatment without a hive, without a day, and with the day "soon" |
-| `no token is refused` | reading, listing and creating hives, and reading comments |
+| `incomplete record is refused` | a hive without an apiary; a treatment without a hive, without a day, with the day "soon", and with the day `2026-02-30` |
+| `no token is refused` | listing, reading, creating and changing each of the three records; reading and writing a comment, and the grants; creating an association |
 | `reader's write is refused` | `sam`, then `kim`: both can read a hive, a treatment and both lists; creating and changing a record of each of the three classes is refused |
-| `comments are kept` | `dana` and `sam` comment on one of `dana`'s hives; `dana`, `sam` and `kim` each read exactly these two, each with its text and its writer; her other hive has none; the hive reads as before |
+| `comments are kept` | `dana` and `sam` comment on one of `dana`'s hives; `dana`, `sam` and `kim` each read exactly these two, each with its text and its writer; her other hive has none; the fields of the hive that the text names, and its `id`, read as before (D-42) |
 | `visitor's comment is refused` | `kim` comments; the two comments are still the only ones |
 
 Because: a role that may too much and a role that may too little are both wrong. Each cell of the table

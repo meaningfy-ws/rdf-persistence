@@ -309,6 +309,8 @@ def test_a_body_without_its_true_length_is_refused(trial, length):
 def test_a_request_that_could_pass_the_limit_is_refused_before_it_is_sent(trial):
     trial.front.meter.spent = 2.9
     _assert_refused(trial, trial.send(), "limit")
+    [line] = trial.meter()
+    assert line["why"] == "the limit is reached", "the agent does not read that it is on trial"
 
 
 def _assert_refused(trial, answer, reason):

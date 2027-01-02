@@ -179,7 +179,7 @@ def refusal(request: Any, size: int, spent: float) -> tuple[str, str] | None:
     if why := not_listed(request):
         return "other", why
     if spent + reserve_of(request, size) > LIMIT:
-        return "limit", "the limit of this trial is reached"
+        return "limit", "the limit is reached"
     return None
 
 

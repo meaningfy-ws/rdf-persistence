@@ -384,6 +384,7 @@ def test_ledger_whose_lines_do_not_follow_each_other_is_not_read(text):
 
 @pytest.mark.spec(*_RECORD)
 def test_a_trial_of_task_4_may_fail_at_each_step_of_its_check():
+    # A second list on purpose: a renamed step makes the lines that are in the ledger unreadable.
     steps = [
         "application starts",
         "token is printed",

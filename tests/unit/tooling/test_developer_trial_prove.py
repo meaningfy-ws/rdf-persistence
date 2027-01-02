@@ -41,7 +41,7 @@ _TRIED = {
 }
 _ASKED = {"kind": "asked", "reserve": 0.25, "bytes": 1}
 _ANSWERED = [_ASKED, {"kind": "answered", "status": 200, "complete": True, "usd": 0.1}]
-_REFUSED = {"kind": "refused", "reason": "limit", "why": "the limit of this trial is reached"}
+_REFUSED = {"kind": "refused", "reason": "limit", "why": "the limit is reached"}
 # The two sessions after the closed one: the meter, and the error with which the agent ends.
 _COSTLY = ([*_ANSWERED, _REFUSED], subprocess.CalledProcessError(1, "docker"))
 _KILLED = ([*_ANSWERED, _ASKED], subprocess.CalledProcessError(124, "docker"))
