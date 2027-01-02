@@ -192,6 +192,22 @@ async def test_a_tenancy_whose_tenants_can_store_the_root_starts(rp_path, templa
     assert title in graph, "the committed book reads back"
 
 
+@pytest.mark.spec("rp-iri-policy", "The activity template is checked")
+async def test_a_root_that_collides_only_for_tenants_is_refused_at_use():
+    policy = IriPolicy(
+        tenant_template="{base}t/{tenant_id}", activity_template="{base}t/{tenant_id}/activity/{id}"
+    )
+    tenancy = built_with_a_book_path("activity", policy, supplied=False)
+    await tenancy.ensure_system_database()
+    tenant = (await tenancy.create("Ghent", library_slots(), CREATOR)).id
+    iris = Iris(SETTINGS.model_copy(update={"iri_policy": policy}))
+    book = str(iris.mint_aggregate(tenant, "book", "activity"))
+
+    async with tenancy.tenant_session(tenant, CREATOR) as session:
+        with pytest.raises(InvalidIri, match="is not an aggregate IRI of the tenant"):
+            await session.add_graph(book, [])
+
+
 @pytest.mark.spec(
     "rp-iri-policy", "Each kind of IRI follows its configured template", "the consumer's tenant"
 )

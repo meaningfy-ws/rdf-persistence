@@ -143,7 +143,7 @@ Keep the activity segment apart from every `rp_path` and every class type. With
 `InvalidIri`, by `ServiceKit` and by a `Tenancy` built without it. That `Tenancy` refuses less: only a
 root whose IRIs are activities both for the application and for a tenant. A collision that exists only
 for tenants, or only for the application, is not found at its start and is refused at use. `ServiceKit`
-does not find one that exists only for tenants either.
+does not find every collision that exists only for tenants either.
 
 An `Iris` alone does not know the model's roots: code that uses one with neither calls
 `iris.require_roots_apart(roots)` itself, with the (type, `rp_path`) pairs of the concrete aggregate

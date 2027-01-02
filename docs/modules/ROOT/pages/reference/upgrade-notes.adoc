@@ -38,7 +38,8 @@ root was refused. Now the constructor raises `InvalidIri` with
   under. The template was changed after the data was stored, which is not supported
   (xref:howto/iri-policy.adoc#policy-cannot-change[The policy cannot change]); only `install_service`
   checks that, so a `Tenancy` of your own did not tell you. With a new `rp_path` the application would
-  start and no longer find the data.
+  start and no longer find the data. The exception: if your code stores the root under another path than
+  its `rp_path`, set `rp_path` to that path.
 * *If the root holds no data,* which is so when the template was set before the first data, as its writes
   were refused, give the class another `rp_path` (another `rp_iri_type`, if your `aggregate_template`
   writes `{type}`) and regenerate.
@@ -1292,7 +1293,10 @@ The other old duration keywords (`interval`, `publish_timeout`, `keep_alive`) we
 
 Changed after 0.5.0: the modules moved into themes, so the paths above are the new ones
 (xref:architecture/index.adoc#themes[Where a module lives]; `CHANGELOG.md` lists the old paths).
-A name that `rdf_persistence` exports still imports from there, so only a deep import breaks.
+A deep import of an old path breaks. The classes and functions that remain import from `rdf_persistence`,
+but for these: `SseSettings` imports from `rdf_persistence.api` since 0.42.0, and `RedisEventBus`,
+`Relay`, `EventHub`, `add_events_route`, `Documents` and `ZitadelUserState` import from their own modules
+only.
 
 [#old-to-new]
 === Migrate your log queries
