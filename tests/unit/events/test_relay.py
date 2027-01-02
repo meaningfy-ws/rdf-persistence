@@ -493,6 +493,42 @@ async def test_a_hub_is_offered_each_published_tenant_activity_in_order(world):
     )
 
 
+# -- 125-h4: the hub is fed while the broker is down ---------------------------------------------
+
+
+class SwitchedBus(InMemoryEventBus):
+    """A bus whose every publish fails while ``down``."""
+
+    down = True
+
+    async def publish(self, envelope, body) -> None:
+        if self.down:
+            raise ConnectionError("the broker is down")
+        await super().publish(envelope, body)
+
+
+async def test_an_outage_holds_back_the_bus_only_and_each_side_gets_everything_once_in_order(world):
+    bus, hub = SwitchedBus(world.broker), RecordingOffer()
+    relay = world.relay(bus, hub)
+    await add_replace_remove(world, world.tenant)
+    await relay.run_once()
+    await add_one(world, world.tenant)
+    await relay.run_once()
+    committed = await pending(world, world.tenant)
+    assert len(committed) == 4, "all stay pending for the broker"
+    assert sent(world) == [], "nothing went out"
+    assert [i for _, i in hub.offered] == committed, "the hub got each once, in commit order"
+
+    bus.down = False
+    relay = world.relay(bus, hub)  # a restart: what was offered is known from the store
+    await add_one(world, world.tenant)
+    committed = await pending(world, world.tenant)
+    await relay.run_once()
+    assert [i for _, _, i in sent(world)] == committed, "the broker gets all of them, in order"
+    assert [i for _, i in hub.offered] == committed, "the hub gets the new one, no other again"
+    assert await pending(world, world.tenant) == [], "nothing is left pending"
+
+
 # -- TC-18a: wakes and rounds --------------------------------------------------------------------
 
 

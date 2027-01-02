@@ -32,6 +32,13 @@ What each version asks of you beyond regenerating is in the upgrade notes,
   collision that exists only for tenants, or only for the application, is not found at start and is
   refused at use, as before. `ServiceKit` refuses what it refused. See `reference/upgrade-notes.adoc`.
 
+### Fixed
+- **The event stream goes on while the message broker is down** (#125). A commit reaches the open
+  streams of the process, over `rp-events` and the GraphQL subscription, though it cannot be published
+  yet; the broker gets it when it is back, and the stream does not get it again.
+- **Open event streams end when a signal stops the service** (#125). At SIGINT or SIGTERM the service ends them
+  before the server's own handler runs, so uvicorn no longer waits for each stream's lifetime.
+
 ## [0.45.0] - 2027-01-02
 
 ### Changed

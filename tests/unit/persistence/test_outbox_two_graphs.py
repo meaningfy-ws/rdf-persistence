@@ -167,6 +167,44 @@ async def test_a_mark_is_replaced_in_the_home_graph_only(divided, iri, home, mar
     )
 
 
+@pytest.mark.spec(
+    "rp-messages",
+    "A record reads the same wherever its statements are kept",
+    "a record offered before it is relayed",
+)
+@LAYOUTS
+@pytest.mark.parametrize("iri", [REPLY, MOVE], ids=["comment-only", "mixed"])
+async def test_an_offered_activity_stays_pending_and_keeps_the_time_it_was_offered(divided, iri):
+    store = await seeded(divided=divided)
+    async with opened(store) as session:
+        outbox = session.outbox
+        assert await outbox.offered_activities() == set(), "none is offered yet"
+        await outbox.mark_offered(iri)
+        offered = await marks_of(store, iri)
+        await outbox.mark_offered(iri)
+        assert await marks_of(store, iri) == offered, "a second call changes nothing"
+        assert await outbox.offered_activities() == {iri}, "offered, and still pending"
+        assert iri in [i for i, _ in await outbox.pending_activities()], "the broker still waits"
+
+        await outbox.mark_relayed(iri)
+        assert await outbox.offered_activities() == set(), "no longer pending"
+
+    assert {p for _, p, _ in offered} == {v.PENDING_SINCE, v.RELAYED_AT}, "both marks"
+    assert await marks_of(store, iri) == {m for m in offered if m[1] == v.RELAYED_AT}, (
+        "the one mark left is the time it was offered, in its home graph"
+    )
+
+
+async def marks_of(store, iri: str) -> set:
+    """The relay marks of ``iri``: ``(graph, mark, value)``."""
+    return {
+        (graph, mark, value)
+        for graph in (PROVENANCE, COMMENTS)
+        for mark, value in (await stored_graph(store, graph)).predicate_objects(URIRef(iri))
+        if mark in v.RELAY_PLUMBING
+    }
+
+
 async def every_read(records: dict[str, Record], *, divided: bool) -> list:
     """What each read of ``Outbox`` gives of ``records``, the history in pages of one and of two."""
     found: list = []
