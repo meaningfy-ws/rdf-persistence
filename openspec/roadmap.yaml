@@ -137,8 +137,9 @@ initiatives:
     title: Further surfaces and stores
     group: backlog
     notes:
-      - "second-store is held by the owner: stage 1 is delivered (#1208), stage 2 waits on the draft PR #1211."
-      - "streamed-dump-restore and graphdb-store are parked since 2026-12-22, until the owner resumes them."
+      - "second-store (Oxigraph) is parked until further notice (owner, 2027-01-02): stage 1 is delivered (#1208) and stays, stage 2 rests on the draft PR #1211."
+      - "GraphDB comes first (owner, 2027-01-02): graphdb-store is being planned again, in a pull request of its own."
+      - "streamed-dump-restore is parked since 2026-12-22, until the owner resumes it."
     epics:
       - id: graphql-second-contract
         summary: The architecture record that makes GraphQL a full API beside REST, no longer a read-only backup; SMALL.
@@ -164,7 +165,8 @@ initiatives:
         summary: OpenFGA as a second source of a caller's roles behind the one access policy; planned; delivery waits for a consumer's request.
         starts_after: []
       - id: second-store
-        summary: Oxigraph, embedded through pyoxigraph, as the second store, one directory per database; MEDIUM, stage 1 delivered, stage 2 held by the owner.
+        group: deferred-epics
+        summary: Oxigraph, embedded through pyoxigraph, as a further store, one directory per database; MEDIUM, stage 1 delivered; parked 2027-01-02 until the owner resumes it.
         starts_after: []
       - id: comment-activity-graph
         summary: Comment activities are kept in a graph of their own, which gated SPARQL does not offer; LARGE, planned, three stages.
