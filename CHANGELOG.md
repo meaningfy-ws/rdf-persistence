@@ -10,6 +10,8 @@ What each version asks of you beyond regenerating is in the upgrade notes,
 
 ## [Unreleased]
 
+## [0.45.0] - 2027-01-02
+
 ### Changed
 - **BREAKING: the activity of a comment is kept with the comment activities whatever its class**
   (`comment-activity-graph`): `oa:Annotation`, or the class IRI of any class of your schema below the
@@ -33,6 +35,8 @@ What each version asks of you beyond regenerating is in the upgrade notes,
   that the caller's thread does not show.
 - **Gated SPARQL offers a record's own graph**: a second graph that an import lists for a record is in
   no dataset. See the upgrade notes and `howto/gated-sparql.adoc`.
+
+Every commit: [the GitHub release](https://github.com/meaningfy-ws/rdf-persistence/releases/tag/v0.45.0).
 
 ## [0.44.0] - 2026-12-30
 
@@ -3362,7 +3366,8 @@ capabilities in `openspec/specs/`.
 
 <!-- Release process: docs/modules/ROOT/pages/develop/index.adoc#release -->
 
-[Unreleased]: https://github.com/meaningfy-ws/rdf-persistence/compare/v0.44.0...HEAD
+[Unreleased]: https://github.com/meaningfy-ws/rdf-persistence/compare/v0.45.0...HEAD
+[0.45.0]: https://github.com/meaningfy-ws/rdf-persistence/compare/v0.44.0...v0.45.0
 [0.44.0]: https://github.com/meaningfy-ws/rdf-persistence/compare/v0.43.0...v0.44.0
 [0.43.0]: https://github.com/meaningfy-ws/rdf-persistence/compare/v0.42.1...v0.43.0
 [0.42.1]: https://github.com/meaningfy-ws/rdf-persistence/compare/v0.42.0...v0.42.1
