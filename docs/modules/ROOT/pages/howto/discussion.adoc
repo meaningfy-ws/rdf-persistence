@@ -1,7 +1,7 @@
 = Comment on a resource without editing it
 :description: How to let a caller comment on an aggregate with the annotate action, post a comment or a reply, read a thread, limit a comment to an audience of roles, what a delete takes with it, the errors, and the limits.
 :page-quadrant: how-to
-:page-checked: 2026-12-29
+:page-checked: 2026-12-30
 
 _Can a reviewer comment without editing? Who sees a comment? How do I reply? Can a comment point
 at another book? What happens to the comments when the book is deleted?_
@@ -313,9 +313,26 @@ To let followers learn of it, do not remove the comment: replace its text with "
 audience. That event reaches exactly the audience. When you narrow an audience, those who lose the
 comment get no event, and see it on the next read of the thread.
 
-What makes a comment is its type, `oa:Annotation`, with a target, a text and a motivation,
-wherever its IRI is. An aggregate of your own typed `oa:Annotation` that targets a resource but is
-not a valid comment is left out of the thread, and in `referrers` it is an ordinary referrer.
+[#any-class]
+=== What makes a comment
+
+What makes a comment of the thread is its type, `oa:Annotation`, with a target, a text and a
+motivation, wherever its IRI is.
+
+Your own code can store a comment under another type: a class of yours below `Comment` with a class
+IRI of its own, or no class at all. The thread does not list it, but it follows its audience, and
+those of the comments it answers, in the event stream, an aggregate's history and `referrers`.
+
+* A record with no class, or with one your schema does not know, is a comment when it has a target, a
+  text and a motivation.
+* A record that is not a valid comment and still names an audience or a parent is told to nobody.
+  In `referrers` it is counted in `hidden_count`.
+* Any other record, such as an `oa:Annotation` of yours with no text, is an ordinary aggregate.
+
+Give every aggregate a class of your schema. For a change of a record without one the service reads
+the record from the store, for each follower and each history. Once such a record is deleted nothing
+can say whether it was a comment, so its changes are told to nobody, and a command that also changed
+another aggregate is told as a plain `Activity`.
 
 == Errors
 
@@ -326,7 +343,7 @@ Of `comment`; a refused comment stores nothing:
 |Error |When
 |`LookupError` |The schema does not import `rp_discussion`.
 |`InvalidIri` |The target is the tenant root, a comment (an annotation your application wrote is none) or a transition record, or a reference has not the shape of an aggregate IRI of the tenant.
-|`NotFound` |The caller can see nothing of the target, the target is not stored, or `reply_to` is not in the thread as this caller sees it.
+|`NotFound` |The caller can see nothing of the target, the target is not stored or is a comment that no thread shows the caller, or `reply_to` is not in the thread as this caller sees it.
 |`Forbidden` |The caller may see the target but not annotate it.
 |`InvalidBody` |The text is blank, or the anchor is refused (<<anchor>>).
 |`ValueError` |`transaction` is of another session or has ended, or `command` is given with it (<<in-your-commit>>).
@@ -353,8 +370,8 @@ Of `thread`:
 * *A comment is final for callers.* No editing, no reactions, no attachments, no rich text: the
   body is plain text. See <<one-comment>>.
 * *No notifications.* Posting, replying and referencing tell nobody.
-* *The audience is not property-level access.* `thread`, `referrers` and the event
-  stream (`rp-events` and the GraphQL subscription) check it. It is not a general way to hide parts
+* *The audience is not property-level access.* `thread`, `referrers`, the event stream (`rp-events` and
+  the GraphQL subscription) and an aggregate's history check it. It is not a general way to hide parts
   of an aggregate.
 * *No comment on the tenant root, on a comment or on a transition record.* To answer a comment,
   reply to it. An annotation your application wrote does take comments.

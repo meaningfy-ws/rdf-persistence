@@ -1,8 +1,8 @@
 """Where the statements of an activity record are kept (comment-activity-graph D-2)."""
 
-from collections.abc import Sequence, Set
+from collections.abc import Container, Sequence, Set
 
-from rdflib import RDF
+from rdflib import RDF, URIRef
 from rdflib.namespace import PROV
 from rdflib.term import Node
 
@@ -23,6 +23,12 @@ class Placement:
         self.kept = kept
         self.apart = apart
         self.home_is_apart = home_is_apart
+
+    def moved(self, comments: Set[str]) -> "Placement":
+        """This with the statements that name one of ``comments``, by IRI or as a whole text, apart."""
+        kept = [t for t in self.kept if str(t[2]) not in comments]
+        goes = [t for t in self.kept if str(t[2]) in comments]
+        return Placement(kept, [*self.apart, *goes], self.home_is_apart)
 
 
 def _subjects(triples: Sequence[Triple], predicate: Node, objects: Set[Node]) -> Set[Node]:
@@ -69,16 +75,30 @@ def _comment_statements(
     }
 
 
-def placed(triples: Sequence[Triple]) -> Placement:
+def of_a_comment(named: str | None, comment_classes: Container[Node]) -> bool:
+    """Whether the class IRI ``named`` for an aggregate, None for none, counts as a comment's."""
+    return named is None or URIRef(named) == v.ANNOTATION or URIRef(named) in comment_classes
+
+
+def _comments(
+    triples: Sequence[Triple], parts: Set[Node], comment_classes: Container[Node]
+) -> Set[Node]:
+    """The entities a part gives a comment's class or no class."""
+    named = [(s, o) for s, p, o in triples if p == v.ENTITY_CLASS]
+    of_comments = {s for s, o in named if of_a_comment(str(o), comment_classes)}
+    classless = parts - {s for s, _ in named}
+    return _objects(triples, (parts & of_comments) | classless, v.ENTITY)
+
+
+def placed(triples: Sequence[Triple], comment_classes: Container[Node] = frozenset()) -> Placement:
     """Divide the ``triples`` of one record, before or after skolemisation (D-2).
 
-    A comment part is one whose entity a part gives the class ``oa:Annotation``. A record whose
-    parts are all comment parts goes apart whole; of any other, the statements about its comments
-    and what a comment command says of itself go apart.
+    A comment part is one whose entity a part gives the class ``oa:Annotation`` or one in
+    ``comment_classes``, or no class. A record whose parts are all comment parts goes apart whole; of
+    any other, the statements about its comments and what a comment command says of itself go apart.
     """
     parts = _parts(triples)
-    classed = parts & _subjects(triples, v.ENTITY_CLASS, {v.ANNOTATION})
-    comments = _objects(triples, classed, v.ENTITY)
+    comments = _comments(triples, parts, comment_classes)
     comment_parts = parts & _subjects(triples, v.ENTITY, comments)
     if parts and comment_parts == parts:
         return Placement([], list(triples), True)

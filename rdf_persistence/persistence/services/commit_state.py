@@ -275,6 +275,11 @@ class Ledger(LedgerGuards):
             for s, p, o in self.served.triples
         ]
 
+    def named_outside(self) -> set[str]:
+        """The aggregates the served command names, as an IRI or a whole text, with no change here."""
+        said = {str(o) for *_, o in self.own_triples()} - set(self.roots.values())
+        return {text for text in said if self.scope.iris.is_aggregate(self.scope.tenant, text)}
+
     def excluded(self) -> list[URIRef]:
         """The roots the transaction replaces or removes: their stored state is going away (PD-6)."""
         return [

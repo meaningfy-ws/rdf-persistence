@@ -62,6 +62,7 @@ async def commit_parts() -> CommitParts:
         removals=None,
         dependence=(),
         max_roots=10,
+        comment_classes=frozenset(),
     )
     ledger = Ledger(scope, rules, served=None, refusing=frozenset(), marker=new_marker(NOW))
     return CommitParts(fake, scope, rules, ledger)

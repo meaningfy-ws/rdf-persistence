@@ -90,11 +90,17 @@ the stream within `access_ttl_seconds`.
 
 ### Requirement: The event stream follows a comment's audience
 
-The part of an activity about a comment (the toolkit's `Comment` or a class below it) SHALL reach a
-follower only when the comment's thread shows it to them, over `rp-events` and the GraphQL
-subscription, live and on a resume. A comment no longer stored, or that no thread shows, SHALL reach
-nobody. The other parts SHALL be sent as usual. An activity that names no comment SHALL cost no store
-query for this.
+The part of an activity about a comment SHALL reach a follower only when the comment's thread shows it
+to them or, for one of another class (`rp-discussion`), its audience does, over `rp-events` and the
+GraphQL subscription, live and on a resume. A comment no longer stored SHALL reach nobody. The other
+parts SHALL be sent as usual. An activity whose parts all name a class of the schema that is no
+comment's, and that names no other aggregate, SHALL cost no store query for this.
+
+#### Scenario: a comment of any class
+- **GIVEN** a librarian and a reader following a tenant, and comments stored with a class of their own
+  below `Comment`, with no class, or with several
+- **WHEN** one for librarians, a reply to it and one for everyone are stored
+- **THEN** the librarian receives the three and the reader the last only, and nobody one deleted since
 
 #### Scenario: each follower and its thread
 - **GIVEN** a librarian and a reader following a tenant, live or on a resume
@@ -110,6 +116,43 @@ query for this.
 - **GIVEN** a comment for librarians, and a reader following the tenant
 - **WHEN** the comment is changed, then deleted, and then a book is replaced
 - **THEN** the first event the reader receives is the book's
+
+### Requirement: The event stream sends a command to its comment's audience
+
+When a command posted a comment that no thread shows the follower, or answers one, or a slot of it
+names one, whichever commit stored it, the other parts of the activity SHALL be sent as a plain
+`Activity` without the command's own slots. When its `used_resource` is such a comment, nothing SHALL
+be sent. A workflow move SHALL be sent as a move made without a comment when no thread shows the
+follower its comment. The thread SHALL be read when the event is sent.
+
+#### Scenario: a comment saved with a book
+- **GIVEN** a librarian and a reader following a tenant, live or on a resume
+- **WHEN** one commit replaces a book and posts a comment or a reply, or its command names a comment
+  it changes
+- **THEN** a follower whose thread shows the comment receives the command, and any other the book's
+  change as an `Activity`
+
+#### Scenario: a command that names a comment stored before
+- **GIVEN** a comment for librarians, and a librarian and a reader following a tenant, live or on a resume
+- **WHEN** a commit replaces a book, and its command names the comment in `used_resource` or a slot of its own
+- **THEN** the librarian receives the command
+- **AND** the reader receives nothing for `used_resource`, and the book's change as an `Activity` for the other slot
+
+#### Scenario: a command that names a record deleted since
+- **GIVEN** a commit that replaced a book, whose command names in a slot of its own a record deleted since
+- **WHEN** a follower resumes from before that commit
+- **THEN** it receives the book's change as an `Activity` when the record was a comment, else the command
+
+#### Scenario: a comment saved with a book, then deleted
+- **GIVEN** a commit that replaced a book and posted a comment for everyone, and the comment deleted since
+- **WHEN** a follower resumes from before that commit
+- **THEN** it receives the book's change as an `Activity`
+
+#### Scenario: a move whose comment is limited or removed since
+- **GIVEN** a book moved with a comment, and the comment since limited to librarians, or removed
+- **WHEN** the move is sent to a librarian and to a reader
+- **THEN** both receive the move, its states, its time and who made it
+- **AND** it names the comment to the librarian when the comment is limited, and to nobody when removed
 
 ### Requirement: The relay can be held still
 

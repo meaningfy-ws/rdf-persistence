@@ -92,11 +92,12 @@ class Session:
         limits: LimitSettings | None = None,
         guard: ScopeGuard | None = None,
         catalogue: Catalogue | None = None,
+        comment_classes: Iterable[URIRef] = (),
     ) -> None:
         """``dependence`` are the schema's links of dependence and ``limits`` the central limits, whose
         ``max_roots`` bounds the roots of one commit, cascades included (dependent-aggregates PD-2,
         PD-6, D-9); both are kept here. Without ``limits`` a fresh ``LimitSettings`` gives the
-        default, so a cascade is always bounded (A-8). ``guard``, ``catalogue``: as ``open_session``."""
+        default, so a cascade is always bounded (A-8). The others are as in ``open_session``."""
         self._scope = SessionScope.of(
             store,
             database=database,
@@ -119,6 +120,9 @@ class Session:
             removals=removals,
             dependence=tuple(dependence),
             max_roots=(limits or LimitSettings()).max_roots,
+            comment_classes=comment_classes  # kept as given: a schema's answer for any class
+            if isinstance(comment_classes, frozenset)
+            else frozenset(comment_classes),
         )
         self._parts = SessionParts.of(self._scope, self._rules, listings, log)  # its log: DD-9
         self._reads = self._parts.reads

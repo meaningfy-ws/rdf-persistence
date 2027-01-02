@@ -1,6 +1,6 @@
 """``open_session``: a ``Session`` on one tenant database, inside its span (oversized-modules D-4)."""
 
-from collections.abc import AsyncIterator, Callable, Sequence
+from collections.abc import AsyncIterator, Callable, Iterable, Sequence
 from contextlib import asynccontextmanager
 
 from rdflib import URIRef
@@ -52,6 +52,7 @@ async def open_session(
     limits: LimitSettings | None = None,
     guard: ScopeGuard | None = None,
     catalogue: Catalogue | None = None,
+    comment_classes: Iterable[URIRef] = (),
 ) -> AsyncIterator[Session]:
     """Open a session on the tenant database ``database`` for ``principal``; ``iris`` is the IRI policy
     (default: the default policy); ``listings`` lets the session ``find`` aggregates.
@@ -74,7 +75,10 @@ async def open_session(
     ``dependence`` are the links of dependence (``schema_structure.dependence_links``) and ``limits`` the central
     limits, whose ``max_roots`` bounds the roots of one commit (default: a fresh ``LimitSettings``). ``guard`` is
     the caller's check; none: system reach, every read and write allowed. ``catalogue`` is the reads of many
-    aggregates; none: a ``SparqlCatalogue`` over the store.
+    aggregates; none: a ``SparqlCatalogue`` over the store. ``comment_classes`` are the class IRIs below the
+    toolkit's ``Comment``: the activity of an aggregate of one is kept with the comment activities, as that of
+    an ``oa:Annotation`` always is. The sessions of ``Tenancy`` and ``open_schema_session`` take them from the
+    schema; an application with comment classes of its own that opens a session here passes them.
     """
     with session_span(database, guard):
         yield Session(
@@ -98,4 +102,5 @@ async def open_session(
             limits=limits,
             guard=guard,
             catalogue=catalogue,
+            comment_classes=comment_classes,
         )

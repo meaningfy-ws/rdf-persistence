@@ -35,10 +35,12 @@ from tests.unit.activity_records import (
     REMOVAL,
     REPLY,
     SERVICE,
+    comment_slots_name_comments,
     nested_node,
     small_records,
 )
 from tests.unit.migrations.comment_activity_fixture import (
+    B2,
     CLASSLESS,
     DEEP,
     EXTENDED,
@@ -108,7 +110,7 @@ async def test_in_a_store_each_stored_record_is_divided_as_a_new_one(store):  # 
 
 
 @pytest.mark.slow
-@given(small_records())
+@given(small_records().filter(comment_slots_name_comments))
 def test_any_stored_records_are_divided_as_new_ones(records):  # INV-2
     data = at_version_three(records)
     migrate_dataset(data, TOOLKIT, STAMPS, registry=REGISTRY)
@@ -191,8 +193,20 @@ def test_a_comment_is_recognised_by_the_class_in_its_part(after, iri):
     assert not types_in(after.graph(PROVENANCE), iri), "and is no activity where it was"
 
 
-def test_a_part_with_no_class_stays(after):
-    assert set(STORED[CLASSLESS]) <= set(after.graph(PROVENANCE)), "it is not a comment part"
+@pytest.mark.spec(
+    "rp-schema-migrations",
+    "The toolkit's migration to version 5 places stored comment activities by every class of a comment",
+    "a part with no class",
+)
+def test_a_part_with_no_class_is_a_comment_part(after):
+    kept, apart = after.graph(PROVENANCE), after.graph(COMMENTS)
+    part, subject = part_of(CLASSLESS, B2), URIRef(CLASSLESS)
+
+    assert apart.value(part, v.ENTITY) == URIRef(B2), "the part is apart"
+    assert set(apart.triples((subject, None, None))) == {(subject, v.HAS_GENERATION, part)}, (
+        "with its link, and the activity stays with the book's part"
+    )
+    assert not [*kept.triples((part, None, None)), *kept.triples((None, None, part))]
 
 
 def test_no_comment_part_is_left_in_the_provenance_graph(after):  # INV-6
@@ -264,8 +278,8 @@ async def test_a_dump_at_version_three_is_restored_divided_and_moves_on_so(store
     first = (await restored(new, await dumped(old))).id
     second = (await restored(new, await dumped(new, first))).id
 
-    assert (await stamps_held(new, first))[TOOLKIT_SCHEMA] == TOOLKIT_VERSION, "it is at version 4"
-    for tenant in (first, second):  # restored from version 3, then moved at version 4
+    assert (await stamps_held(new, first))[TOOLKIT_SCHEMA] == TOOLKIT_VERSION, "at the current one"
+    for tenant in (first, second):  # restored from version 3, then moved at the current one
         database = (await new.tenancy.records.get(tenant))[0].database_name
         found = renamed(await quads_held(new.store, database), (tenant, TENANT))
         assert in_the_two_graphs(found) == in_the_two_graphs(expected_quads(STORED)), (

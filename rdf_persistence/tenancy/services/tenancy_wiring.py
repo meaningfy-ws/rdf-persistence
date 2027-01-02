@@ -27,6 +27,7 @@ from rdf_persistence.persistence.services.mapper import Mapper
 from rdf_persistence.persistence.services.session import Session
 from rdf_persistence.persistence.services.session_scope import SessionInvariants
 from rdf_persistence.persistence.services.store import Store
+from rdf_persistence.schema.services.comment_classes import comment_class_iris
 from rdf_persistence.schema.services.served_structure import aggregate_keys, root_paths
 from rdf_persistence.tenancy.services.access_records import AccessRecords
 from rdf_persistence.tenancy.services.application_database import ApplicationDatabase
@@ -110,6 +111,7 @@ def wire_parts(  # the arguments of ``Tenancy.__init__``, passed on by name (D-9
         removals=invariants.removals,  # the refusal of removals, given to every session (PD-7)
         dependence=invariants.dependence,
         limits=sessions.limits,
+        comment_classes=comment_class_iris(mapper.view),
     )
     records = AccessRecords(
         store=store,

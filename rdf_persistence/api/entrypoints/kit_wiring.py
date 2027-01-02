@@ -60,7 +60,11 @@ from rdf_persistence.iris.domain.layout import system_database_name
 from rdf_persistence.iris.services.generated.rp_iris_services import ServiceSettings
 from rdf_persistence.iris.services.iri_policy import IdSource
 from rdf_persistence.iris.services.iris import Iris
-from rdf_persistence.migrations.services.migrations import chain_of, current_version
+from rdf_persistence.migrations.services.migrations import (
+    chain_of,
+    current_version,
+    with_classes,
+)
 from rdf_persistence.persistence.services.listing import Listings
 from rdf_persistence.persistence.services.mapper import (
     Mapper,
@@ -70,6 +74,8 @@ from rdf_persistence.persistence.services.session_scope import OnCommit
 from rdf_persistence.persistence.services.store import Store
 from rdf_persistence.provenance.domain.generated import rp_provenance
 from rdf_persistence.reference_collections.domain.generated import rp_collections
+from rdf_persistence.schema.services import vocabulary as v
+from rdf_persistence.schema.services.comment_classes import comment_class_iris
 from rdf_persistence.schema.services.schema_families import write_set
 from rdf_persistence.schema.services.served_structure import (
     iri_types,
@@ -129,7 +135,9 @@ def wire(
     view = service_view(schema)
     toolkit_settings = toolkit or ToolkitSettings()
     chains = (
-        chain_of(metamodel(), TOOLKIT_MIGRATIONS),
+        with_classes(
+            chain_of(metamodel(), TOOLKIT_MIGRATIONS), v.ANNOTATION, comment_class_iris(view)
+        ),
         chain_of(view, migrations),
     )
     listings = Listings(view)

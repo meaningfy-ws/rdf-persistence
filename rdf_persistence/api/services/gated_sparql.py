@@ -50,13 +50,13 @@ RESULTS_JSON = "application/sparql-results+json"
 _MEDIA = {SELECT: RESULTS_JSON, ASK: RESULTS_JSON, CONSTRUCT: TURTLE}
 # The registered aggregates whose root is of a served class, in the graphs the caller may read: the type
 # join keeps out the roots the toolkit writes (comments, threads), which REST shows only to their audience.
-# A root's own graph decides for every graph it owns: a hidden root's second graph stays out (#1193).
+# Only the graph that is its root's own (`layout.graph_iri`) is offered, whatever else the registry lists.
 _DATASET = """
 SELECT DISTINCT ?graph WHERE {
   GRAPH $registry { ?graph $p_kind $aggregate ; $p_owned_by ?root }
   GRAPH ?graph { ?root a ?type . VALUES ?type { $targets } }
-  FILTER (?graph != $comments && ?graph NOT IN ($hidden)
-    && IRI(CONCAT(STR(?root), $suffix)) NOT IN ($hidden)) }
+  FILTER (?graph = IRI(CONCAT(STR(?root), $suffix)) && ?graph != $comments
+    && ?graph NOT IN ($hidden)) }
 ORDER BY ?graph LIMIT $cap
 """
 _BUSY = "gated SPARQL is answering its most queries at once; retry"
@@ -171,7 +171,7 @@ class GatedSparql:
     async def dataset(self, tenant: str, visibility: Visibility) -> list[str]:
         """The graph IRIs ``visibility`` lets a query reach, sorted; ``[EMPTY_GRAPH]`` when none.
 
-        The aggregates' graphs, then the provenance graph when nothing is hidden (DEC-3); never the
+        The aggregates' own graphs, then the provenance graph when nothing is hidden (DEC-3); never the
         comment activity graph.
 
         Raises:

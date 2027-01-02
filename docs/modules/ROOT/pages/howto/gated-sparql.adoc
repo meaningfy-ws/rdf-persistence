@@ -105,8 +105,9 @@ no session and writes nothing.
 [#dataset]
 == 3. What a query reaches
 
-The dataset of a query is the graphs of the aggregates the caller may read, minus any a Prohibition
-of `read` hides. Only graphs whose root is of a served class are in it, so the registry, the tenant's
+The dataset of a query is the own graph of each aggregate the caller may read, minus any a Prohibition
+of `read` hides. An aggregate's own graph is its IRI followed by `/graph`, under every IRI policy. Only
+graphs whose root is of a served class are in it, so the registry, the tenant's
 own meta graph and the records the toolkit writes itself (comments and threads, which the HTTP API shows
 only to their audience) are not, and a `GRAPH <hidden graph>` pattern finds no row. The query sees
 the graphs merged: a pattern with no `GRAPH` clause matches in all of them.
@@ -122,15 +123,19 @@ SELECT ?activity ?user WHERE { GRAPH ?g { ?activity prov:wasAssociatedWith ?user
 ----
 
 A query on the provenance graph finds who created or moved a book. What an activity record says about
-comments (aggregates of the class `oa:Annotation`), whoever writes them, is kept in the *comment
-activity graph*, which gated SPARQL does not offer. So is the comment of a move. The event stream sends
-the activities on a comment to those who may see it, for the last 7 days, and never its removal.
+comments (aggregates of the class `oa:Annotation`, or of a class of your schema below the toolkit's
+`Comment`, whatever its class IRI), whoever writes them, is kept in the *comment activity graph*, which
+gated SPARQL does not offer. So is the comment of a move. The event stream sends the activities on a
+comment to those who may see it, for the last 7 days, and never its removal.
+
+An aggregate whose graph states no class counts as a comment here, so its activities are read from
+its history and the event stream, not by a query.
 
 If you build an application and a command of your own carries something about a comment, make it
 extend a comment command of the toolkit: what the record says of the command itself is then kept in
-the comment activity graph too. Otherwise a slot of your command that names a comment of another
-record, or repeats a comment's audience, references or text, stays in the provenance graph, where
-gated SPARQL shows it.
+the comment activity graph too. When a command is committed, a slot whose value is the IRI of a
+comment is kept there as well; one that repeats a comment's audience, references or text stays in the
+provenance graph, where gated SPARQL shows it.
 
 The statements the toolkit makes about each aggregate's own graph IRI (`dcterms:created`,
 `dcterms:modified`, `dcterms:creator`, `dcterms:contributor`) are in the dataset too. They say who
