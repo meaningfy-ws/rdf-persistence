@@ -33,7 +33,7 @@ only. Added for this change: **never run `trial.py run`, and never look for, rea
   Done when: the tests show: a 422, a 409 and a 403 that store nothing all count as refused; a 403
   that stores, and a 500, do not; a solution that also refuses tools from `sam` fails at `both write
   tools`; a list with one tool too many fails; a check out of time prints the step it was at.
-- [ ] 1.3 Build the image · D-4 · D-10 · error row 13
+- [x] 1.3 Build the image · D-4 · D-10 · error row 13
   Files: `T/Dockerfile`, `T/trial.py` (`prepare`)
   Steps: as D-4 and D-10, with the command line pinned to 2.1.358 and the build folder in `P/`.
   Done when: `trial.py prepare 0.44.0` ends well, and in the image with `--network none`
