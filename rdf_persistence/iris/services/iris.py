@@ -94,6 +94,10 @@ class Iris:
         """Refuse a root whose IRIs can be the comment activity graph, or fall inside the activity template (activity-iri-policy PD-3c)."""
         require_roots_apart(self._templates, self._reader, roots)
 
+    def _require_roots_usable(self, roots: Iterable[tuple[str, str]]) -> None:
+        """``require_roots_apart`` as a ``Tenancy`` runs it: a root that some session can store is not refused for the activity template."""
+        require_roots_apart(self._templates, self._reader, roots, only_unusable=True)
+
     def mint_tenant(self) -> URIRef:
         """A fresh tenant IRI. A clash with a stored tenant is the caller's to check (PD-5)."""
         return self._minter.mint_tenant()

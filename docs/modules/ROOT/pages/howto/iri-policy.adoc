@@ -135,15 +135,21 @@ A template other than the default is refused, naming `activity_template`, when:
   restore reads templates;
 * with an aggregate template that names no `{type}` or `{rp_path}` and UUID object ids
   (`{tenant}/{id}`), it would read an aggregate as an activity;
-* a root class of the model, minted with a UUID, falls inside it (`ServiceKit` and `Tenancy` refuse to
-  start).
+* a root class of the model, minted with a UUID for the application, falls inside it for any tenant
+  (`ServiceKit` refuses to start).
 
-Keep the activity segment apart from every `rp_path` and every class type. A root whose `rp_path`
-equals the segment (`activity`) is refused at start-up with `InvalidIri`, by `ServiceKit` and by a
-`Tenancy` built without it. An `Iris` alone does not know the model's roots: code that uses one with
-neither calls `iris.require_roots_apart(roots)` itself, or the writes to that root are refused
-instead. Under a flat part template such as `{base}{tenant_id}/{type}/{id}`, an owned
-class whose `{type}` equals the segment is not detected at all.
+Keep the activity segment apart from every `rp_path` and every class type. With
+`{tenant}/activity/{id}`, a root whose `rp_path` is `activity` is refused at start-up with
+`InvalidIri`, by `ServiceKit` and by a `Tenancy` built without it. That `Tenancy` refuses less: only a
+root whose IRIs are activities both for the application and for a tenant. A collision that exists only
+for tenants, or only for the application, is not found at its start and is refused at use. `ServiceKit`
+does not find one that exists only for tenants either.
+
+An `Iris` alone does not know the model's roots: code that uses one with neither calls
+`iris.require_roots_apart(roots)` itself, with the (type, `rp_path`) pairs of the concrete aggregate
+roots, or the writes to that root are refused instead. Under a flat part template such as
+`{base}{tenant_id}/{type}/{id}`, an owned class whose `{type}` equals the segment is not detected at
+all.
 
 *Choose it before the first start.* The template is part of the policy, so a deployment with data
 cannot change it: the start refuses with `IriPolicyChanged` naming `activity_template`, and a

@@ -9,7 +9,7 @@ from uuid import uuid4
 
 import pytest
 from linkml_runtime.linkml_model.meta import Annotation
-from rdflib import URIRef
+from rdflib import Literal, URIRef
 
 from rdf_persistence.access.domain.generated.rp_tenancy import TenantState
 from rdf_persistence.access.services.access import AccessRules
@@ -159,6 +159,37 @@ def test_a_tenancy_refuses_a_root_minted_inside_the_activity_template(supplied):
 )
 def test_a_tenancy_is_built_when_no_root_reads_as_an_activity(rp_path, policy):
     assert built_with_a_book_path(rp_path, policy, supplied=False), "a valid policy still starts"
+
+
+@pytest.mark.spec(
+    "rp-iri-policy",
+    "The activity template is checked",
+    "a tenancy whose tenants can store the root",
+)
+@pytest.mark.parametrize("supplied", [False, True], ids=["own-iris", "supplied-iris"])
+@pytest.mark.parametrize(
+    ("rp_path", "template"),
+    [
+        pytest.param("books", "{tenant}/{id}", id="flat-under-the-tenant"),
+        pytest.param("books", "{base}{tenant_id}/activity/{id}", id="written-with-the-tenant-id"),
+        # the application's books would be its activities; a tenant's are under projects/, apart
+        pytest.param("activity", "{base}{tenant_id}/activity/{id}", id="application-only"),
+    ],
+)
+async def test_a_tenancy_whose_tenants_can_store_the_root_starts(rp_path, template, supplied):
+    policy = IriPolicy(activity_template=template)
+    tenancy = built_with_a_book_path(rp_path, policy, supplied=supplied)
+    await tenancy.ensure_system_database()
+    tenant = (await tenancy.create("Ghent", library_slots(), CREATOR)).id
+    iris = Iris(SETTINGS.model_copy(update={"iri_policy": policy}))
+    book = str(iris.mint_aggregate(tenant, "book", rp_path))
+    title = (URIRef(book), URIRef("https://schema.org/name"), Literal("Dune"))
+
+    async with tenancy.tenant_session(tenant, CREATOR) as session:
+        await session.add_graph(book, [title])
+    async with tenancy.tenant_session(tenant, CREATOR) as session:
+        graph, _, _ = await session.get_graph(book)
+    assert title in graph, "the committed book reads back"
 
 
 @pytest.mark.spec(

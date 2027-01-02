@@ -156,13 +156,19 @@ def _require_activity_apart(templates: IriTemplates, reader: IriReader) -> None:
 
 
 def require_roots_apart(
-    templates: IriTemplates, reader: IriReader, roots: Iterable[tuple[str, str]]
+    templates: IriTemplates,
+    reader: IriReader,
+    roots: Iterable[tuple[str, str]],
+    *,
+    only_unusable: bool = False,
 ) -> None:
     """Refuse a schema root whose IRI is the comment activity graph's, or falls inside the activity template (activity-iri-policy PD-3c).
 
     ``roots`` are the (``{type}``, ``rp_path``) of the concrete aggregate roots (``schema_structure.root_paths``).
     For the activity template each is minted for the application with a UUID, as a UUID object id would be;
     random ids never read as one, so they are never refused. The default activity template checks no root.
+    With ``only_unusable`` a root is refused for the activity template only when no session could store it:
+    its IRI is the own activity of the application and, minted for a tenant, of that tenant too.
 
     Raises:
         InvalidIri: the IRI of a root is the comment activity graph's (``require_comment_graph_apart``) or
@@ -175,19 +181,34 @@ def require_roots_apart(
         or templates.object_spec.kind != IdKind.UUID4
     ):
         return
-    template = templates.template("aggregate_template")
-    for cls_type, rp_path in roots:
-        probe = templates.fill(
-            template,
-            tenant=str(templates.application),
+    application = str(templates.application)
+    # whose aggregate is probed, and whose activity it may not be (None: any tenant's)
+    readings: list[tuple[str, str | None]] = [(application, None)]
+    if only_unusable:
+        readings = [(owner, owner) for owner, _ in _comment_graphs(templates)]
+    for root in roots:
+        if all(
+            reader.is_activity(tenant, _root_probe(templates, owner, root))
+            for owner, tenant in readings
+        ):
+            raise InvalidIri(
+                f"the IRIs of {root[0]!r} fall inside the activity_template:"
+                f" {_root_probe(templates, application, root)!r}"
+            )
+
+
+def _root_probe(templates: IriTemplates, owner: str, root: tuple[str, str]) -> str:
+    """The IRI of an aggregate of ``root``, as ``require_roots_apart`` takes it, of ``owner`` with a UUID."""
+    cls_type, rp_path = root
+    return str(
+        templates.fill(
+            templates.template("aggregate_template"),
+            tenant=owner,
             type=cls_type,
             rp_path=_segment(rp_path),
             id=PROBE_UUID,
         )
-        if reader.is_activity(None, str(probe)):
-            raise InvalidIri(
-                f"the IRIs of {cls_type!r} fall inside the activity_template: {str(probe)!r}"
-            )
+    )
 
 
 def require_comment_graph_apart(

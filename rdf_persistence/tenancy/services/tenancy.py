@@ -53,9 +53,7 @@ log = logging.getLogger(__name__)
 # A consumer's rule on a tenant write: it refuses by raising ``InvalidBody`` (422, the message is the detail) and
 # returns otherwise. Run in order before the write; the first refusal stops it and nothing is written.
 GrantValidator = Callable[[GrantSet, GrantSet, Principal], None]  # old, new, who
-RootValidator = Callable[
-    [BaseModel | None, BaseModel, Principal], None
-]  # old (None on create), new, who
+RootValidator = Callable[[BaseModel | None, BaseModel, Principal], None]  # old: None on create
 
 
 class Tenancy:
@@ -87,8 +85,8 @@ class Tenancy:
         Raises:
             ValueError: A name is ``default`` or one a record's ``store_name`` refuses, or one ``Store`` object is wired
                 under two names (the default one included); or ``invariants`` has other keys than the mapper's.
-            InvalidIri: The IRIs of a root class can be the comment activity graph, or fall inside the
-                ``activity_template``.
+            InvalidIri: The IRIs of a root class can be the comment activity graph, or are activities under the
+                ``activity_template`` both for the application and for a tenant.
         """
         self._behind: frozenset[str] = frozenset()  # whose migration failed at start-up (PD-11)
         self._settings = settings

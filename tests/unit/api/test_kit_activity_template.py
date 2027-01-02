@@ -19,6 +19,18 @@ def test_a_kit_whose_schema_root_is_minted_inside_the_activity_template_does_not
         ToyService(iri_policy=IriPolicy(activity_template="{tenant}/books/{id}"))
 
 
+@pytest.mark.parametrize(
+    "template",
+    [
+        pytest.param("{tenant}/{id}", id="flat-under-the-tenant"),
+        pytest.param("{base}{tenant_id}/books/{id}", id="application-only"),
+    ],
+)
+def test_a_kit_refuses_what_a_tenancy_built_directly_accepts(template):
+    with pytest.raises(InvalidIri, match="fall inside the activity_template"):
+        ToyService(iri_policy=IriPolicy(activity_template=template))
+
+
 @pytest.mark.spec(
     "rp-iri-policy",
     "The comment activity graph is named from the provenance graph",
