@@ -86,7 +86,7 @@ KITS = 4
 KEPT_PER_KIT = 1 * 2**20  # bytes; a kit kept about 18 MB before #719
 
 
-@pytest.mark.timeout(300)  # tracemalloc records each allocation: over 120 s on a slow runner
+@pytest.mark.timeout(600)  # tracemalloc records each allocation: over 300 s on a slow runner
 def test_a_dropped_kit_keeps_no_memory_once_fastapi_caches_are_cleared() -> None:
     """FastAPI's bounded caches hold a kit until cleared (the plugin does it after each test); nothing else may (#719)."""
     ToyService()  # warm-up: imports, the shared view and first-call caches are not a kit's
