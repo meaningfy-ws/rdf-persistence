@@ -198,6 +198,7 @@ def assert_refused(run, place):
                 {"pilot_usd": 40},
                 {"model": "claude-opus-5-6"},
                 {"release": "latest"},
+                {"account": "an API key"},
             )
         ),
         pytest.param(_no_token, "no token file", id="no token file"),
@@ -387,6 +388,24 @@ def test_what_shows_a_login_is_not_kept_and_stops_the_round(run, place, where):
     kept = [path.name for path in (place.pilot / "trials" / "1").iterdir()]
     assert kept == ["meter.jsonl"], "neither record nor work is left"
     assert place.copy() == place.ledger(), "the repository has both lines"
+
+
+def test_a_login_that_an_interrupted_run_left_stops_the_next_one(run, place):
+    interrupted = Watching(place, [(_ANSWERED, KeyboardInterrupt())])
+    interrupted.record = _TOKEN.encode()
+    with pytest.raises(KeyboardInterrupt):
+        run(interrupted, "--rehearsal")
+    before = place.ledger()
+    docker = Watching(place)
+
+    stopped = str(run(docker, "--rehearsal"))
+
+    assert "the owner revokes the token" in stopped, "the message says what to do"
+    assert _TOKEN not in stopped, "and does not show it"
+    kept = [path.name for path in (place.pilot / "trials" / "1").iterdir()]
+    assert kept == ["meter.jsonl"], "neither record nor work is left"
+    assert not docker.runs, "no container started"
+    assert place.ledger() == before, "nothing more is charged"
 
 
 def test_a_file_without_a_token_breaks_the_trial_at_no_cost(run, place):

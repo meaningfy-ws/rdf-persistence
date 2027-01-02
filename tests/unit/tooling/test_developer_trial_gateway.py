@@ -438,6 +438,15 @@ def _head(body):
     return "\r\n".join((*lines, "", "")).encode()
 
 
+def test_a_request_with_two_logins_is_refused(trial):
+    body = json.dumps(_REQUEST).encode()
+    head = _head(body).removesuffix(b"\r\n") + b"Authorization: Bearer another\r\n\r\n"
+    with socket.create_connection(("127.0.0.1", trial.front.server_port), timeout=20) as client:
+        client.sendall(head + body)
+        status = client.makefile("rb").readline().split()[1]
+    _assert_refused(trial, SimpleNamespace(status=int(status)), "other")
+
+
 def test_an_answer_is_streamed_and_the_next_request_waits_for_its_cost(trial):
     second_sent = threading.Event()
     trial.service.answer = [_START, lambda: second_sent.wait(20), _DELTA, _STOP]

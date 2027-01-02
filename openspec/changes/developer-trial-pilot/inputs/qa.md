@@ -105,6 +105,16 @@ The owner found the three tasks too simple.
   round 2 on the account. 3 and 30 USD stay as a calculated measure
 - → Q-1 of `design.md`, option C; D-44 to D-50
 
+## Q: May the trial run on your Claude login, with its limits?
+- Told beforehand: the login stands for the whole plan until it is revoked; there is no second limit at Anthropic;
+  the allowance is shared with the owner's other work; our reading of the rules of Anthropic
+- Asked because: only the owner can lend their own login
+- Answer, 2027-01-02: "Yes, on my login"
+- Our reading: this is not yet the word to start. The first real session starts only after the owner has said that
+  their steps of task 3.1 are done. It is task 1 alone; tasks 2 and 3 follow only if it goes well; the rehearsal stays
+  within a calculated 9 USD
+- → D-52
+
 ## Assumed, for the owner to correct
 
 - Tasks 2 and 3 cost about three times a tutorial run, task 1 twice.

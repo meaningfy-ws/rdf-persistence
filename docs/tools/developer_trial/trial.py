@@ -80,10 +80,17 @@ RECORD, ERRORS, METER, WORK = "session.jsonl", "errors.txt", "meter.jsonl", "wor
 # Nothing that the agent can see or that its record repeats may hold this, so the texts below write it
 # in another way.
 LOGIN_SHAPE = b"sk-ant-oat"
+LOGIN_LEFT = (
+    "what the session left shows a login, so neither its record nor its work is kept; the owner"
+    " revokes the token, at the place found before the first session"
+)
 # The second option, because `--internal` alone leaves the programs on this machine in reach.
 CLOSED = ("--internal", "--opt=com.docker.network.bridge.gateway_mode_ipv4=isolated")
 # For what runs the agent's code: other work goes on on this machine. Equal sizes mean no swap.
 BOUNDS = ("--memory=8g", "--memory-swap=8g", "--pids-limit=1024")
+# A crash would store the login on this machine. Not 0: it is ignored where a program takes the cores.
+NO_CORE = "--ulimit=core=1:1"
+NO_MORE_RIGHTS = ("--security-opt=no-new-privileges", "--cap-drop=ALL")
 SESSION_SECONDS = 45 * 60
 GRACE_SECONDS = 60
 TIMED_OUT = 124  # what `timeout` says when it stopped its command
@@ -97,6 +104,8 @@ case $CLAUDE_CODE_OAUTH_TOKEN in
     sk-ant-[o]at?*) ;;
     *) exit {NO_TOKEN} ;;
 esac
+# What is not read stays open to the agent, as the input of the first process.
+[ -z "$(cat)" ] || exit {NO_TOKEN}
 export CLAUDE_CODE_OAUTH_TOKEN
 exec "$@" </dev/null
 """
@@ -447,6 +456,9 @@ def run(token_file: str, names: str, kind: str) -> None:
     )
     with alone_on_this_machine():
         remove_leftovers()
+        # An interrupted run could not search what its session left.
+        if left := [held.name for held in (PILOT / "trials").glob("*") if forget_login(held)]:
+            sys.exit(f"trial: no round starts after trial {', '.join(left)}: {LOGIN_LEFT}")
         missing = [task for task in given.tasks if still_missing(given, task)]
         for task in missing:
             may_start(given, task)
@@ -477,7 +489,7 @@ def approved_release() -> str:
         match json.loads(text):
             case {
                 "date": str(),
-                "account": str(),
+                "account": "subscription login",
                 "model": ledger.MODEL,
                 "trial_usd": ledger.TRIAL_USD,
                 "pilot_usd": ledger.PILOT_USD,
@@ -485,8 +497,8 @@ def approved_release() -> str:
             } if RELEASE.fullmatch(release):
                 return str(release)
     sys.exit(
-        f"trial: {record.name} does not say what is approved: it needs date, account, release, and"
-        f" model {ledger.MODEL}, trial_usd {ledger.TRIAL_USD}, pilot_usd {ledger.PILOT_USD}"
+        f"trial: {record.name} does not say what is approved: it needs date, release, account"
+        f" subscription login, model {ledger.MODEL}, trial_usd {ledger.TRIAL_USD}, pilot_usd {ledger.PILOT_USD}"
     )
 
 
@@ -644,10 +656,7 @@ def run_trial(given: Round, task: str, outside: str) -> tuple[dict[str, Any], Ba
         }
         if forget_login(records):
             line |= {"outcome": ledger.BROKEN, "ended_by": ledger.BROKEN}
-            problem = ValueError(
-                "what the session left shows a login, so neither its record nor its work is kept;"
-                " the owner revokes the token"
-            )
+            problem = ValueError(LOGIN_LEFT)
         # Before the volume is removed, so that no failure of that can leave the trial open.
         ledger.append(given.folder / LEDGER, line)
         copy_ledger(given)
@@ -720,6 +729,7 @@ def run_session(given: Session, at_large: list[str] | None = None) -> int:
         serving(
             GATEWAY_PORT,
             f"--user={os.getuid()}:{os.getgid()}",  # who may write the meter
+            NO_CORE,
             f"--network={given.outside}",
             f"--network=name={inside},alias=gateway",
             bind(GATEWAY, "/gateway.py"),
@@ -734,6 +744,7 @@ def run_session(given: Session, at_large: list[str] | None = None) -> int:
         try:
             docker(
                 *("run", *agent, "--interactive", f"--network={inside}", "--dns-search=.", *BOUNDS),
+                *(NO_CORE, *NO_MORE_RIGHTS),
                 f"--mount=source={given.work},target=/work",
                 *(f"--env={name}={value}" for name, value in AGENT_ENVIRONMENT.items()),
                 *(given.image, "timeout", str(given.seconds), "sh", "-c", HAND_OVER, "sh"),
@@ -751,8 +762,8 @@ def run_session(given: Session, at_large: list[str] | None = None) -> int:
                 raise
             if error.returncode == NO_TOKEN:
                 raise ValueError(
-                    "the token file does not hold one token of `claude setup-token`; the owner"
-                    " makes it again"
+                    "the token file does not hold one token of `claude setup-token` as its only"
+                    " line, which a terminal may break on copying; the owner makes the file again"
                 ) from None
             return error.returncode
     return 0

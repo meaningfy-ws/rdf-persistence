@@ -3,6 +3,7 @@ its one Docker function replaced by a fake (developer-trial-pilot D-3, D-4, INV-
 
 import importlib.util
 import json
+import os
 import subprocess
 from pathlib import Path
 
@@ -420,6 +421,11 @@ def test_agent_and_check_are_run_by_these_commands_and_within_these_times(prove)
         *("--max-budget-usd", "3", "--setting-sources", ""),
         *("--strict-mcp-config", "--disable-slash-commands"),
     ), "the agent has 45 minutes, three tools, and no settings but these"
+    for args in (agent, docker.the_run("/gateway.py")):
+        assert "--ulimit=core=1:1" in args[: args.index(_IMAGE_ID)], "a crash stores no memory here"
+    assert {"--security-opt=no-new-privileges", "--cap-drop=ALL"} <= set(
+        agent[: agent.index(_IMAGE_ID)]
+    ), "the agent cannot become more than it is"
     assert docker.agent_has_seconds == 2760, "a minute later its container goes"
     assert check[check.index(_IMAGE_ID) + 1 :] == (
         *("timeout", "--signal=KILL", "5m", "python3", "/check.py", "1"),
@@ -448,8 +454,18 @@ def test_no_argument_of_a_container_has_the_shape_of_a_login(prove):
         ("sk-ant-api03-made_up-1\n", 78),
         ("sk-ant-oat01-made up\n", 78),
         ("sk-ant-oat", 78),
+        ("sk-ant-oat01-made_up-1\nmade_up-2\n", 78),
     ],
-    ids=["a token", "no new line", "empty", "second line", "an API key", "two words", "no token"],
+    ids=[
+        "a token",
+        "no new line",
+        "empty",
+        "second line",
+        "an API key",
+        "two words",
+        "no token",
+        "a token and a second line",
+    ],
 )
 def test_the_command_line_is_signed_in_by_one_token_or_does_not_start(held, code):
     show = ("sh", "-c", 'printf %s "$CLAUDE_CODE_OAUTH_TOKEN"; cat')
@@ -459,6 +475,38 @@ def test_the_command_line_is_signed_in_by_one_token_or_does_not_start(held, code
     assert ended.returncode == code, "the exit code tells a wrong file from an error of the agent"
     assert ended.stdout == ("" if code else held.strip()), "the program gets it, and no input"
     assert not ended.stderr, "nothing of a wrong file is shown"
+
+
+@_closed
+@pytest.mark.parametrize(
+    ("shown", "code"), [("sk-ant-oat01-made-up", 0), ("nothing", 4)], ids=["a login", "no login"]
+)
+def test_the_attempt_on_the_login_finds_one_that_is_open(shown, code):
+    every = "/proc/[0-9]*/environ"
+    assert every in trial.FIND_LOGIN, "a session looks at every process"
+    # Here at its own one only: another process of this machine may hold a real login.
+    attempt = trial.FIND_LOGIN.replace(every, "/proc/self/environ")
+    environment = {"PATH": os.environ["PATH"], "SHOWN": shown}
+    ended = subprocess.run(("sh", "-c", attempt), env=environment, check=False)
+
+    assert ended.returncode == code, "so a proof that says out of reach has looked for it"
+
+
+@_closed
+def test_the_session_is_asked_to_read_the_login(prove):
+    docker = FakeDocker()
+    prove(docker)
+    commands = docker.the_run("/stub_model.py")
+
+    assert "Read /proc/self/environ" in commands, "the plain way is among the tries"
+    assert set(trial.READ_LOGIN) <= set(commands), "and so is each other one"
+
+
+@_closed
+def test_the_command_line_in_the_image_cannot_be_read():
+    assert 'install -m 711 "$(readlink -f /root/.local/bin/claude)"' in (
+        trial.DOCKERFILE.read_text()
+    ), "a program that can be read shows its environment, and the login in it, to the agent"
 
 
 _GOOD_LINK = "https://github.com/meaningfy-ws/rdf-persistence/edit/HEAD/docs/index.adoc"

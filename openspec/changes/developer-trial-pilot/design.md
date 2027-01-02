@@ -139,6 +139,11 @@ The agent runs as the same user as the command line, whose environment holds the
 process closed to the agent's shell. `prove` tries it every time (D-47). The command line's own way, to scrub the
 environment of each command, needs three protections of Docker switched off.
 
+If `claude` crashed, this computer would store its memory, with the login in it, in a folder that we do not search.
+So the containers of agent and gateway run with `--ulimit=core=1:1`. Not 0, which the kernel ignores where a program
+takes the cores, as here. The agent's container also runs with `--security-opt=no-new-privileges` and
+`--cap-drop=ALL`, because the image holds programs that could give it more rights (D-51).
+
 The toolkit sits in `/opt/venv`, owned by root, with `UV_PROJECT_ENVIRONMENT=/opt/venv`,
 `UV_OFFLINE=1` and `UV_NO_SYNC=1`. Only `/work` outlives the agent's container.
 
@@ -223,21 +228,22 @@ shortfall is spread, and the table says "3 of 4".
 No run may happen because someone typed a command. `run` needs both:
 
 - `evidence/approval.json`, committed: date, model, 3, 30, the release, and the **kind** of account
-  (Q-1), `subscription login`. It says "the owner" and no name. Written only after the owner has chosen the account.
+  (Q-1), `subscription login`, and no other text is accepted. It says "the owner" and no name. Written only after the owner has chosen the account.
 - `--token-file <path>`, a file that the owner makes, outside every repository and with mode 600. The runner
   refuses one inside a repository and one that others can open.
 
 The runner never reads the token (D-46). It opens the file and gives the open file to `docker run -i` as
 standard input. In the container a few lines of shell read it, check its form, put it into the
-environment of `claude` and start that with an empty input. A file without one token ends the trial as
+environment of `claude` and start that with an empty input. A file without one token, or with a second line, ends the trial as
 `broken` before any request, with a message that does not repeat what the file holds.
 
 Because: a token in an option or environment of Docker shows up in `docker inspect`, and the agent's record is
 kept. So neither the agent nor the session that runs the pilot sees it. After each session the runner
 searches the record, the error output, the meter and the archive of `/work` for the *shape* of a token. If one is
 there, it keeps neither record nor work, writes the trial as `broken`, stops the round and says that the
-owner should revoke the token. Known limits: an encoded or compressed token is not found, and a run
-that is interrupted or killed leaves its record unsearched.
+owner should revoke the token. A run that is interrupted or killed cannot search. So each `run` first searches the records
+of all trials in the same way, and starts nothing after a find; after the last run, task 3.4 searches once
+more. Known limit: an encoded or compressed token is not found.
 
 CI has neither a token file nor a job that calls `run`.
 
@@ -544,7 +550,7 @@ ledger into the repository.
 | 20 | A long session makes the command line send something the gateway does not know, such as a summary of its own conversation | as row 12: the meter shows `refused`, reason `other` | as row 12. The repair is free, but `gateway.py` is a shared file, so row 21 holds too |
 | 21 | A shared file of `T/` is repaired after any rehearsal | every setup mark changes | before D-35 is decided: tasks 1 to 3 are rehearsed again, within the 9 USD of D-29. After it: only the tasks still to be counted, so task 4 alone (about 1.40 USD) or all four (about 4.20, the small ones still within the 9 USD); the decision of D-35 stands. If the 9 USD do not allow a rehearsal that is needed, the owner is asked |
 | 22 | A repair renames or removes a step of `check.py` | the ledger reads old lines by today's step names, and stops at one it does not know | never done once a trial is in the ledger: a repair may add a step name or change what a step does, and leaves the old names |
-| 23 | What a session left shows a login | the search of D-7, after every session | neither record nor work is kept; `broken`; the round stops; the owner revokes the token, and the lead looks for the way it took before another trial |
+| 23 | What a session left shows a login | the search of D-7, after every session and before every round | neither record nor work is kept; `broken`, or still open if its run was interrupted; the round stops or does not start; the owner revokes the token, and the lead looks for the way it took before another trial |
 
 ## Risks / Trade-offs
 
@@ -559,7 +565,7 @@ one step is left (error row 6) · RISK-7 accepted: a finding · RISK-8 no option
 - **RISK-11** An agent reads the login or the check in a way that nobody tried. Low, but worse than with a key:
   the token stands for the owner's whole plan for a year, and no limit of ours holds outside the gateway. Answer:
   the agent reaches only the gateway, so it could not send the token elsewhere; the ways of D-4 and of "Algorithm", step 2, are tried at every
-  proof; the search of D-7; the owner revokes the token after the pilot (3.4).
+  proof; the search of D-7; a crash stores no memory on this computer (D-4); the owner revokes the token after the pilot (3.4).
 - **RISK-12** The model guesses well without the pages, so a gap stays hidden. Medium; accepted. The
   records show whether the pages were opened.
 - **RISK-13** The larger task does not fit 3 USD. Medium; it would measure our limit and not the pages.
