@@ -1,7 +1,7 @@
 = Upgrade notes
 :description: What each toolkit version asks of you beyond regenerating, newest first.
 :page-quadrant: reference
-:page-checked: 2026-12-30
+:page-checked: 2027-01-02
 
 _What must I do beyond regenerating when I upgrade the toolkit?_
 
@@ -26,6 +26,26 @@ the shared ancestor
 *Before you name filled slots on a file class, check its clients.* A document that names a filled slot
 is refused with `422`. A client that sends back the whole document it read must drop these slots first,
 and the typed client does not say so.
+
+*A `Tenancy` built without `ServiceKit` can refuse to start.* This concerns an application that builds
+`Tenancy` itself, sets its own `activity_template`, keeps UUID object ids, and has a root class whose
+IRIs that template would also produce, both for the application and for a tenant: for example
+`rp_path: activity` under `{tenant}/activity/{id}`. Until now it started, and each read or write of that
+root was refused. Now the constructor raises `InvalidIri` with
+`the IRIs of '<type>' fall inside the activity_template`.
+
+* *If the root holds data,* keep its `rp_path`, and put back the `activity_template` the data was written
+  under. The template was changed after the data was stored, which is not supported
+  (xref:howto/iri-policy.adoc#policy-cannot-change[The policy cannot change]); only `install_service`
+  checks that, so a `Tenancy` of your own did not tell you. With a new `rp_path` the application would
+  start and no longer find the data. The exception: if your code stores the root under another path than
+  its `rp_path`, set `rp_path` to that path.
+* *If the root holds no data,* which is so when the template was set before the first data, as its writes
+  were refused, give the class another `rp_path` (another `rp_iri_type`, if your `aggregate_template`
+  writes `{type}`) and regenerate.
+
+A collision that exists only for tenants, or only for the application, is not found at start and is
+refused at use, as before.
 
 [#v0-45-0]
 == 0.45.0
@@ -1273,7 +1293,10 @@ The other old duration keywords (`interval`, `publish_timeout`, `keep_alive`) we
 
 Changed after 0.5.0: the modules moved into themes, so the paths above are the new ones
 (xref:architecture/index.adoc#themes[Where a module lives]; `CHANGELOG.md` lists the old paths).
-Every name still imports from `rdf_persistence`, so only a deep import breaks.
+A deep import of an old path breaks. The classes and functions that remain import from `rdf_persistence`,
+but for these: `SseSettings` imports from `rdf_persistence.api` since 0.42.0, and `RedisEventBus`,
+`Relay`, `EventHub`, `add_events_route`, `Documents` and `ZitadelUserState` import from their own modules
+only.
 
 [#old-to-new]
 === Migrate your log queries

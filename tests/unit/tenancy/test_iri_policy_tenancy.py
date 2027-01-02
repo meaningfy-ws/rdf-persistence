@@ -9,7 +9,7 @@ from uuid import uuid4
 
 import pytest
 from linkml_runtime.linkml_model.meta import Annotation
-from rdflib import URIRef
+from rdflib import Literal, URIRef
 
 from rdf_persistence.access.domain.generated.rp_tenancy import TenantState
 from rdf_persistence.access.services.access import AccessRules
@@ -91,13 +91,13 @@ async def tenancy_of(store: FakeStore, iris: Iris) -> Tenancy:
     return made
 
 
-def built_with_a_provenance_path(
-    policy: IriPolicy | None, *, supplied: bool, iri_type: str | None = None
+def built_with_a_book_path(
+    rp_path: str, policy: IriPolicy | None, *, supplied: bool, iri_type: str | None = None
 ) -> Tenancy:
-    """A ``Tenancy`` built directly, over the toy schema with the books served at ``provenance``."""
+    """A ``Tenancy`` built directly, over the toy schema with the books served at ``rp_path``."""
     settings = SETTINGS.model_copy(update={"iri_policy": policy})
     view = load_schema(TOY_SCHEMA)
-    view.get_class("Book").annotations["rp_path"].value = "provenance"
+    view.get_class("Book").annotations["rp_path"].value = rp_path
     if iri_type:
         view.get_class("Book").annotations["rp_iri_type"] = Annotation("rp_iri_type", iri_type)
     view.set_modified()
@@ -119,12 +119,93 @@ def built_with_a_provenance_path(
 def test_a_tenancy_refuses_a_root_whose_iri_is_the_comment_activity_graph(supplied, iri_type):
     short = IriPolicy(object_id=IdSpec(kind=IdKind.RANDOM, length=8))
     with pytest.raises(InvalidIri, match="comment activity graph"):
-        built_with_a_provenance_path(short, supplied=supplied, iri_type=iri_type)
+        built_with_a_book_path("provenance", short, supplied=supplied, iri_type=iri_type)
 
 
 @pytest.mark.spec("rp-iri-policy", "The comment activity graph is named from the provenance graph")
 def test_a_tenancy_is_built_when_no_id_reads_as_the_suffix_word():
-    assert built_with_a_provenance_path(None, supplied=False), "the default ids"
+    assert built_with_a_book_path("provenance", None, supplied=False), "the default ids"
+
+
+@pytest.mark.spec(
+    "rp-iri-policy",
+    "The activity template is checked",
+    "a tenancy built without the service kit",
+)
+@pytest.mark.parametrize("supplied", [False, True], ids=["own-iris", "supplied-iris"])
+def test_a_tenancy_refuses_a_root_minted_inside_the_activity_template(supplied):
+    policy = IriPolicy(activity_template="{tenant}/activity/{id}")
+    with pytest.raises(InvalidIri, match=r"IRIs of 'book' fall inside the activity_template"):
+        built_with_a_book_path("activity", policy, supplied=supplied)
+
+
+@pytest.mark.spec("rp-iri-policy", "The activity template is checked")
+@pytest.mark.parametrize(
+    ("rp_path", "policy"),
+    [
+        pytest.param(
+            "books", IriPolicy(activity_template="{tenant}/activity/{id}"), id="another-segment"
+        ),
+        pytest.param(
+            "activity",
+            IriPolicy(
+                activity_template="{tenant}/activity/{id}",
+                object_id=IdSpec(kind=IdKind.RANDOM, length=13),
+            ),
+            id="random-ids-never-read-as-a-uuid",
+        ),
+        pytest.param("activity", None, id="default-template"),
+    ],
+)
+def test_a_tenancy_is_built_when_no_root_reads_as_an_activity(rp_path, policy):
+    assert built_with_a_book_path(rp_path, policy, supplied=False), "a valid policy still starts"
+
+
+@pytest.mark.spec(
+    "rp-iri-policy",
+    "The activity template is checked",
+    "a tenancy whose tenants can store the root",
+)
+@pytest.mark.parametrize("supplied", [False, True], ids=["own-iris", "supplied-iris"])
+@pytest.mark.parametrize(
+    ("rp_path", "template"),
+    [
+        pytest.param("books", "{tenant}/{id}", id="flat-under-the-tenant"),
+        pytest.param("books", "{base}{tenant_id}/activity/{id}", id="written-with-the-tenant-id"),
+        # the application's books would be its activities; a tenant's are under projects/, apart
+        pytest.param("activity", "{base}{tenant_id}/activity/{id}", id="application-only"),
+    ],
+)
+async def test_a_tenancy_whose_tenants_can_store_the_root_starts(rp_path, template, supplied):
+    policy = IriPolicy(activity_template=template)
+    tenancy = built_with_a_book_path(rp_path, policy, supplied=supplied)
+    await tenancy.ensure_system_database()
+    tenant = (await tenancy.create("Ghent", library_slots(), CREATOR)).id
+    iris = Iris(SETTINGS.model_copy(update={"iri_policy": policy}))
+    book = str(iris.mint_aggregate(tenant, "book", rp_path))
+    title = (URIRef(book), URIRef("https://schema.org/name"), Literal("Dune"))
+
+    async with tenancy.tenant_session(tenant, CREATOR) as session:
+        await session.add_graph(book, [title])
+    async with tenancy.tenant_session(tenant, CREATOR) as session:
+        graph, _, _ = await session.get_graph(book)
+    assert title in graph, "the committed book reads back"
+
+
+@pytest.mark.spec("rp-iri-policy", "The activity template is checked")
+async def test_a_root_that_collides_only_for_tenants_is_refused_at_use():
+    policy = IriPolicy(
+        tenant_template="{base}t/{tenant_id}", activity_template="{base}t/{tenant_id}/activity/{id}"
+    )
+    tenancy = built_with_a_book_path("activity", policy, supplied=False)
+    await tenancy.ensure_system_database()
+    tenant = (await tenancy.create("Ghent", library_slots(), CREATOR)).id
+    iris = Iris(SETTINGS.model_copy(update={"iri_policy": policy}))
+    book = str(iris.mint_aggregate(tenant, "book", "activity"))
+
+    async with tenancy.tenant_session(tenant, CREATOR) as session:
+        with pytest.raises(InvalidIri, match="is not an aggregate IRI of the tenant"):
+            await session.add_graph(book, [])
 
 
 @pytest.mark.spec(

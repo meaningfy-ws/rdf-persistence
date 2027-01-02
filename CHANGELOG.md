@@ -24,6 +24,14 @@ What each version asks of you beyond regenerating is in the upgrade notes,
   ancestor it shares with a client-written root does not start until it has a hook; the error names
   the class and the slots. See `howto/serve-collaboration-routes.adoc` and the upgrade notes.
 
+### Changed
+- **BREAKING: a `Tenancy` built without `ServiceKit` refuses a root class whose IRIs the
+  `activity_template` would also produce, both for the application and for a tenant**, with `InvalidIri`
+  at construction. Until now the application started, and each read or write of that root was refused.
+  It concerns only an application with an `activity_template` of its own and UUID object ids. A
+  collision that exists only for tenants, or only for the application, is not found at start and is
+  refused at use, as before. `ServiceKit` refuses what it refused. See `reference/upgrade-notes.adoc`.
+
 ### Fixed
 - **The event stream goes on while the message broker is down** (#125). A commit reaches the open
   streams of the process, over `rp-events` and the GraphQL subscription, though it cannot be published

@@ -301,8 +301,12 @@ activity template whose IRI is not absolute, does not start with the base, glues
 a letter, digit or variable, or equals what an aggregate template without `{type}` or `{rp_path}`
 mints under UUID object ids; the default template SHALL always be accepted. An IRI the
 activity template mints for a tenant or the application SHALL never be accepted as an aggregate,
-an aggregate's id or a loaded graph of it. Installing the service SHALL refuse a schema with an aggregate root whose IRIs the
-activity template would also mint. The default template's words SHALL NOT be reserved ids.
+an aggregate's id or a loaded graph of it. Installing the service SHALL refuse a schema with an
+aggregate root whose IRIs, minted for the application, the activity template would also mint for any
+tenant. Building a `Tenancy` without the service SHALL refuse a root only when its IRIs are
+activities both of the application, minted for it, and of a tenant, minted for that one. A collision
+that exists only for tenants, or only for the application, SHALL be refused at use. The default
+template's words SHALL NOT be reserved ids.
 
 #### Scenario: a tenant-less activity template
 - **WHEN** settings are made with activity template `{base}activity/{id}`
@@ -321,6 +325,19 @@ activity template would also mint. The default template's words SHALL NOT be res
   whose `rp_path` is `activity`
 - **WHEN** the service is installed
 - **THEN** installation fails with `InvalidIri` naming the class's type and `activity_template`
+
+#### Scenario: a tenancy built without the service kit
+- **GIVEN** activity template `{tenant}/activity/{id}`, UUID object ids and an aggregate root
+  whose `rp_path` is `activity`
+- **WHEN** a `Tenancy` is built directly, without `ServiceKit`
+- **THEN** it fails with `InvalidIri` naming the class's type and `activity_template`
+
+#### Scenario: a tenancy whose tenants can store the root
+- **GIVEN** UUID object ids and an activity template under which no tenant's own activity has the IRI
+  of one of its aggregates: `{tenant}/{id}`, or `{base}{tenant_id}/activity/{id}` with a tenant
+  template `{base}library/{tenant_id}` and a root whose `rp_path` is `activity`
+- **WHEN** a `Tenancy` is built directly, without `ServiceKit`, and a tenant commits that root
+- **THEN** it is built, and the root reads back
 
 #### Scenario: a hand-made aggregate at an activity IRI
 - **GIVEN** activity template `{tenant}/activity/{id}`

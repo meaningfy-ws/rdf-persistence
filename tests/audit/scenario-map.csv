@@ -3904,6 +3904,7 @@ tests/unit/api/test_iri_policy_wiring.py::test_start_up_names_a_changed_access_t
 tests/unit/api/test_iri_policy_wiring.py::test_start_up_refuses_a_changed_policy_over_the_same_store,requirement,rp-iri-policy,The policy is fixed once a deployment has data,,high,marker
 tests/unit/api/test_iri_policy_wiring.py::test_the_kit_hands_one_policy_to_every_service_it_wires,capability,rp-iri-policy,,,high,marker
 tests/unit/api/test_iri_policy_wiring.py::test_with_iris_keeps_the_permits_and_changes_the_policy,capability,rp-iri-policy,,,medium,marker
+tests/unit/api/test_kit_activity_template.py::test_a_kit_refuses_what_a_tenancy_built_directly_accepts,requirement,rp-iri-policy,The activity template is checked,,high,marker
 tests/unit/api/test_kit_activity_template.py::test_a_kit_whose_activity_segment_no_root_uses_starts,requirement,rp-iri-policy,The activity template is checked,,high,marker
 tests/unit/api/test_kit_activity_template.py::test_a_kit_whose_policy_meets_the_comment_activity_graph_does_not_start,scenario,rp-iri-policy,The comment activity graph is named from the provenance graph,a name that meets another graph,high,marker
 tests/unit/api/test_kit_activity_template.py::test_a_kit_whose_policy_meets_the_comment_activity_graph_does_not_start,scenario,rp-iri-policy,The comment activity graph is named from the provenance graph,a provenance template ending in the suffix,high,marker
@@ -8255,8 +8256,12 @@ tests/unit/tenancy/test_iri_policy_redraw_adversarial.py::test_five_clashes_fail
 tests/unit/tenancy/test_iri_policy_redraw_adversarial.py::test_reserved_words_do_not_use_up_the_draws_of_the_clash_budget,requirement,rp-iri-policy,"Ids are random, short when configured, and never reserved",,high,marker
 tests/unit/tenancy/test_iri_policy_redraw_adversarial.py::test_the_last_permitted_draw_may_be_the_free_one,requirement,rp-iri-policy,"Ids are random, short when configured, and never reserved",,high,marker
 tests/unit/tenancy/test_iri_policy_tenancy.py::test_a_callers_access_is_found_at_the_policys_access_iri,requirement,rp-iri-policy,Each kind of IRI follows its configured template,,high,marker
+tests/unit/tenancy/test_iri_policy_tenancy.py::test_a_root_that_collides_only_for_tenants_is_refused_at_use,requirement,rp-iri-policy,The activity template is checked,,high,marker
 tests/unit/tenancy/test_iri_policy_tenancy.py::test_a_tenancy_is_built_when_no_id_reads_as_the_suffix_word,requirement,rp-iri-policy,The comment activity graph is named from the provenance graph,,high,marker
+tests/unit/tenancy/test_iri_policy_tenancy.py::test_a_tenancy_is_built_when_no_root_reads_as_an_activity,requirement,rp-iri-policy,The activity template is checked,,high,marker
+tests/unit/tenancy/test_iri_policy_tenancy.py::test_a_tenancy_refuses_a_root_minted_inside_the_activity_template,scenario,rp-iri-policy,The activity template is checked,a tenancy built without the service kit,high,marker
 tests/unit/tenancy/test_iri_policy_tenancy.py::test_a_tenancy_refuses_a_root_whose_iri_is_the_comment_activity_graph,requirement,rp-iri-policy,The comment activity graph is named from the provenance graph,,high,marker
+tests/unit/tenancy/test_iri_policy_tenancy.py::test_a_tenancy_whose_tenants_can_store_the_root_starts,scenario,rp-iri-policy,The activity template is checked,a tenancy whose tenants can store the root,high,marker
 tests/unit/tenancy/test_iri_policy_tenancy.py::test_the_consumers_tenant_is_created_read_listed_and_deleted_by_the_policy,scenario,rp-iri-policy,Each kind of IRI follows its configured template,the consumer's tenant,high,marker
 tests/unit/tenancy/test_iri_policy_tenancy.py::test_the_root_and_the_registry_sit_in_the_graphs_the_policy_names,requirement,rp-iri-policy,Each kind of IRI follows its configured template,,high,marker
 tests/unit/tenancy/test_migrate_dataset.py::test_a_chain_of_two_pending_migrations_applies_both_in_order,requirement,rp-schema-migrations,A dump carries the version of its data and a restore migrates it,,high,marker
