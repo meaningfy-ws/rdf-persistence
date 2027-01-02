@@ -71,6 +71,7 @@ USABLE_KEY = re.compile(r"[\x21-\x7e]+")
 
 BETA_QUERY = "beta=true"
 START, DELTA, STOP = "message_start", "message_delta", "message_stop"
+ERROR_EVENT = re.compile(rb"event:\s*error\s*")
 HTTP_OK, HTTP_REFUSED, HTTP_ERROR, HTTP_NO_ANSWER = 200, 400, 400, 502
 
 
@@ -321,6 +322,10 @@ class Handler(BaseHTTPRequestHandler):
             status = answer.status
             self.start(status, answer.getheader("Content-Type"), answer.getheader("Retry-After"))
             for line in answer:
+                # After an error in an answer that has begun, so has counts, the command line asks
+                # again without a stream, which is refused here; after a cut one it streams again.
+                if usage and ERROR_EVENT.fullmatch(line):
+                    break
                 if complete := read_event(line, usage):
                     last = line + b"\n"
                     break

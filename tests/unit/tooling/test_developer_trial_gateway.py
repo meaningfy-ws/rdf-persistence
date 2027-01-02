@@ -355,6 +355,26 @@ def test_the_meter_notes_how_each_answer_ended(trial, status, answer, noted):
         assert received.headers["Retry-After"] == "7", "the command line learns when to try again"
 
 
+_ERROR = _event("error", error={"type": "overloaded_error", "message": "Overloaded"})
+
+
+@pytest.mark.parametrize(
+    ("answer", "passed_on"),
+    [([_START, _TEXT, _ERROR], [_START, _TEXT]), ([_ERROR], [_ERROR])],
+    ids=["in the middle", "before the answer"],
+)
+def test_an_error_cuts_off_an_answer_that_has_begun(trial, answer, passed_on):
+    trial.service.answer = answer
+    received = trial.send()
+    asked, answered = trial.meter()
+    assert (received.status, received.body) == (200, b"".join(passed_on)), (
+        "the command line sees what makes it repeat the request as a stream"
+    )
+    assert (answered["complete"], answered["usd"]) == (False, asked["reserve"]), (
+        "what the cut answer cost is not known"
+    )
+
+
 def test_an_answer_is_streamed_and_the_next_request_waits_for_its_cost(trial):
     second_sent = threading.Event()
     trial.service.answer = [_START, lambda: second_sent.wait(20), _DELTA, _STOP]

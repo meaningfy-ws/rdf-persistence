@@ -71,6 +71,8 @@ KILLED_SECONDS = 20  # enough for the command line to start and get its first an
 RECORD, METER = "session.jsonl", "meter.jsonl"
 # The second option, because `--internal` alone leaves the programs on this machine in reach.
 CLOSED = ("--internal", "--opt=com.docker.network.bridge.gateway_mode_ipv4=isolated")
+# For what runs the agent's code: other work goes on on this machine. Equal sizes mean no swap.
+BOUNDS = ("--memory=8g", "--memory-swap=8g", "--pids-limit=1024")
 SESSION_SECONDS = 45 * 60
 GRACE_SECONDS = 60
 TIMED_OUT = 124  # what `timeout` says when it stopped its command
@@ -484,6 +486,7 @@ def run_trial(given: Round, task: str, outside: str) -> tuple[dict[str, Any], Ba
     records.mkdir(parents=True, exist_ok=True)
     code = check = problem = None
     minutes = 0.0
+    at_large: list[str] = []
     ledger.append(given.folder / LEDGER, line)
     with contextlib.ExitStack() as stack:
         try:
@@ -503,7 +506,7 @@ def run_trial(given: Round, task: str, outside: str) -> tuple[dict[str, Any], Ba
                 label=given.label,
             )
             begun = time.monotonic()
-            code = run_session(session)
+            code = run_session(session, at_large)
             minutes = round((time.monotonic() - begun) / 60, 1)
             with contextlib.suppress(subprocess.CalledProcessError):  # an error of its own
                 check = checked(given.image, task, work, given.label)
@@ -515,7 +518,8 @@ def run_trial(given: Round, task: str, outside: str) -> tuple[dict[str, Any], Ba
         line |= ledger.ended(record, code, meter, check) | {
             "minutes": minutes,
             "turns": ledger.turns(record),
-            "usd": ledger.charge(meter),
+            # What may still run may still spend, so its meter of now is not the last word (D-27).
+            "usd": ledger.TRIAL_USD if at_large else ledger.charge(meter),
             "source_opened": bool(ledger.source_candidates(record)),
         }
         # Before the volume is removed, so that no failure of that can leave the trial open.
@@ -572,11 +576,12 @@ class Session(NamedTuple):
     label: str = LABEL
 
 
-def run_session(given: Session) -> int:
+def run_session(given: Session, at_large: list[str] | None = None) -> int:
     """Run the agent behind its gateway; returns the exit code of the agent's `timeout`.
 
-    Agent, gateway and the closed network are gone when this returns or raises. A container that
-    could not start is a `CalledProcessError`.
+    Agent, gateway and the closed network are gone when this returns. A container that could not
+    start is a `CalledProcessError`, and so is one that could not be removed; `at_large` then holds
+    the agent and the gateway, as far as they were not removed.
     """
     meter = given.records / METER
     meter.touch()
@@ -594,12 +599,13 @@ def run_session(given: Session) -> int:
             given.image,
             *("python3", "/gateway.py", "/meter", given.service),
             label=given.label,
+            at_large=at_large,
         ),
-        container(given.label) as agent,
+        container(given.label, at_large) as agent,
     ):
         try:
             docker(
-                *("run", *agent, f"--network={inside}"),
+                *("run", *agent, f"--network={inside}", *BOUNDS),
                 f"--mount=source={given.work},target=/work",
                 *(f"--env={name}={value}" for name, value in AGENT_ENVIRONMENT.items()),
                 *(given.image, "timeout", str(given.seconds)),
@@ -622,19 +628,25 @@ def bind(source: Path, target: str) -> str:
 
 
 @contextlib.contextmanager
-def removed(*remove: str) -> Iterator[str]:
-    """A new name, and whatever bears it at the end is removed, however the end comes."""
+def removed(*remove: str, at_large: list[str] | None = None) -> Iterator[str]:
+    """A new name, and whatever bears it at the end is removed, however the end comes.
+
+    The name is in `at_large` until then, and stays there if the removal fails.
+    """
     name = f"{IMAGE}-{uuid.uuid4().hex}"
+    at_large = [] if at_large is None else at_large
+    at_large.append(name)
     try:
         yield name
     finally:
         docker(*remove, "--force", name, stdout=subprocess.DEVNULL)
+        at_large.remove(name)
 
 
 @contextlib.contextmanager
-def container(label: str = LABEL) -> Iterator[tuple[str, str]]:
+def container(label: str = LABEL, at_large: list[str] | None = None) -> Iterator[tuple[str, str]]:
     """The options that name and label one container, which is removed at the end."""
-    with removed("rm") as name:
+    with removed("rm", at_large=at_large) as name:
         yield f"--name={name}", label
 
 
@@ -646,9 +658,11 @@ def network(*options: str, label: str = LABEL) -> Iterator[str]:
 
 
 @contextlib.contextmanager
-def serving(port: int, *run: str, label: str = LABEL) -> Iterator[None]:
+def serving(
+    port: int, *run: str, label: str = LABEL, at_large: list[str] | None = None
+) -> Iterator[None]:
     """A container in the background, from when it listens on this port."""
-    with removed("rm") as name:
+    with removed("rm", at_large=at_large) as name:
         named = (f"--name={name}", label)
         docker("run", "--detach", *named, *run, stdout=subprocess.DEVNULL)
         docker("exec", name, "python3", "-c", WAIT, str(port))
@@ -668,11 +682,11 @@ def work_volume(image: str, layers: list[str], label: str = LABEL) -> Iterator[s
         yield name
 
 
-def alone(image: str, work: str, command: tuple[str, ...], *mounts: str, label: str = LABEL) -> str:
+def alone(image: str, work: str, command: tuple[str, ...], *more: str, label: str = LABEL) -> str:
     """Run a command on the work volume, in a container without a network; returns its output."""
     with container(label) as named:
         volume = f"--mount=source={work},target=/work"
-        run = ("run", *named, "--network=none", volume, *mounts, image, *command)
+        run = ("run", *named, "--network=none", volume, *more, image, *command)
         return docker(*run, stdout=subprocess.PIPE).stdout
 
 
@@ -685,7 +699,7 @@ def failed_step(image: str, task: str, layers: list[str]) -> str | None:
 def checked(image: str, task: str, work: str, label: str = LABEL) -> str:
     """The line that the check prints. An error of its own is a `CalledProcessError`."""
     check = ("timeout", "--signal=KILL", "5m", "python3", "/check.py", task)
-    return alone(image, work, check, bind(CHECK, "/check.py"), label=label)
+    return alone(image, work, check, *BOUNDS, bind(CHECK, "/check.py"), label=label)
 
 
 def verdict(image: str, task: str, work: str) -> str | None:

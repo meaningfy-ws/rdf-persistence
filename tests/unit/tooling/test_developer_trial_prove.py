@@ -310,6 +310,18 @@ def test_containers_have_no_network_and_only_the_checks_hold_the_check(prove):
 
 
 @_closed
+def test_what_runs_the_agents_code_cannot_take_the_whole_machine(prove):
+    docker = FakeDocker()
+    prove(docker)
+    limits = {"--memory=8g", "--memory-swap=8g", "--pids-limit=1024"}
+
+    for word in ("claude", "/check.py"):
+        args = docker.the_run(word)
+        options = args[: args.index(_IMAGE_ID)]
+        assert limits <= set(options), f"{word} has a limit of memory, without swap, and processes"
+
+
+@_closed
 def test_the_agent_has_the_closed_network_and_the_work_volume_only(prove):
     docker = FakeDocker()
     prove(docker)

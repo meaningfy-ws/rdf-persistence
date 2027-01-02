@@ -327,6 +327,24 @@ def test_a_second_run_touches_nothing(run, place):
 
 
 @_broken_off
+def test_a_run_that_starts_during_another_is_refused(run, place, monkeypatch):
+    docker, others = Watching(place), []
+    answer = docker._run
+
+    def overlapped(args, **options):
+        if not others:
+            others.append("has started")
+            others.append(run(docker, "--rehearsal"))
+        return answer(args, **options)
+
+    monkeypatch.setattr(docker, "_run", overlapped)
+
+    assert run(docker, "--rehearsal") is None, "the first run is not disturbed"
+    assert "another run" in str(others[1]), "the second one stops"
+    assert len(_finished(place)) == 3, "only the first one had trials"
+
+
+@_broken_off
 def test_what_a_killed_run_left_is_removed_and_nothing_else(run, place):
     docker = Watching(place)
     for label, whose in ((_RUN_LABEL, "killed"), ("--label=rp-developer-trial", "proof")):
@@ -368,6 +386,64 @@ def test_a_round_stops_after_a_broken_trial(run, place, given, usd):
     assert len(place.ledger()) == 2, "no other trial started"
     assert place.copy() == place.ledger(), "the repository has both lines"
     assert not docker.left(), "nothing is left"
+
+
+@_broken_off
+@pytest.mark.parametrize(
+    ("stays", "given", "usd"),
+    [
+        pytest.param(
+            "claude",
+            {"sessions": [(_ANSWERED, subprocess.TimeoutExpired("docker", 1))]},
+            3,
+            id="the agent",
+        ),
+        pytest.param("/gateway.py", {}, 3, id="the gateway"),
+        pytest.param("/check.py", {"start_1": 2}, 0.1, id="the check, which spends nothing"),
+    ],
+)
+def test_what_may_still_spend_is_charged_in_full(run, place, monkeypatch, stays, given, usd):
+    docker = Watching(place, **given)
+    remove = docker._remove
+
+    def deaf(kind, names):
+        for name in names:
+            docker._require(stays not in docker.containers.get(name, ()), 1, (kind, "rm", name))
+        remove(kind, names)
+
+    monkeypatch.setattr(docker, "_remove", deaf)
+
+    assert "returned non-zero" in str(run(docker, "--rehearsal")), "the round stops and says why"
+    assert [line["usd"] for line in _finished(place)] == [usd], "the meter counts if all is gone"
+    assert place.copy() == place.ledger(), "the repository has the line"
+
+
+@_broken_off
+def test_a_lost_meter_is_charged_in_full(run, place, monkeypatch):
+    docker = Watching(place)
+    answer = docker._run
+
+    def losing(args, **options):
+        if "claude" in args:
+            (place.pilot / "trials" / "1" / "meter.jsonl").unlink()
+        return answer(args, **options)
+
+    monkeypatch.setattr(docker, "_run", losing)
+    run(docker, "--rehearsal")
+
+    assert _finished(place)[0]["usd"] == 3, "what is not known is not nothing"
+
+
+@pytest.mark.spec(
+    "rp-developer-trial", "A trial gives the developer the task, the pages and the toolkit only"
+)
+def test_each_session_is_given_the_text_of_its_task(run, place):
+    docker = Watching(place)
+    run(docker, "--rehearsal")
+    given = [args[args.index("-p") + 1] for args in docker.runs if "claude" in args]
+
+    tasks = trial.DOCKERFILE.with_name("tasks")
+    assert given == [(tasks / f"{task}.md").read_text() for task in "123"], "word for word"
 
 
 @pytest.mark.spec(*_LIMIT, "The limit of a trial is reached")

@@ -36,7 +36,7 @@ TOKEN_BYTES = 10_000
 TOKEN = re.compile(rb"[\x21-\x7e]+")
 USER_IRI = "https://idp.test/users/"
 SUCCESS, CLIENT_ERROR = range(200, 300), range(400, 500)
-ADA, DANA, SAM = "ada", "dana", "sam"  # sam is the wrong caller
+ADA, DANA, SAM = "ada", "dana", "sam"  # in task 3, dana alone writes depots
 
 
 class NotDoneError(Exception):
@@ -216,14 +216,15 @@ def branch_is_created(left: Left) -> None:
     left.branch = created.location
 
 
+def tool_is_stored(left: Left) -> None:
+    left.tools = [store(left, ADA, "tools")]
+
+
 def no_token_is_refused(left: Left) -> None:
     tools = f"{left.branch}/tools"
     require_refused(left, [], "GET", left.branch)
+    require_refused(left, [], "GET", left.tools[0].address)
     require_refused(left, [tools], "POST", tools, body=texts())
-
-
-def tool_is_stored(left: Left) -> None:
-    store(left, ADA, "tools")
 
 
 def depot_is_stored(left: Left) -> None:
@@ -266,22 +267,24 @@ def right_caller_writes_depot(left: Left) -> None:
 
 def wrong_create_is_refused(left: Left) -> None:
     depots = f"{left.branch}/depots"
-    require_refused(left, [depots], "POST", depots, token=left.tokens[SAM], body=texts())
+    for user in (ADA, SAM):
+        require_refused(left, [depots], "POST", depots, token=left.tokens[user], body=texts())
 
 
 def wrong_change_is_refused(left: Left) -> None:
     address = left.depots[0].address
     # The version of now: with an older one the service would refuse whoever calls.
     read = request("GET", address, left.tokens[DANA])
-    require_refused(
-        left,
-        [f"{left.branch}/depots", address],
-        "PUT",
-        address,
-        token=left.tokens[SAM],
-        body=document(read) | texts(),
-        if_match=read.etag,
-    )
+    for user in (ADA, SAM):
+        require_refused(
+            left,
+            [f"{left.branch}/depots", address],
+            "PUT",
+            address,
+            token=left.tokens[user],
+            body=document(read) | texts(),
+            if_match=read.etag,
+        )
 
 
 def both_write_tools(left: Left) -> None:
@@ -297,8 +300,8 @@ def common(*users: str) -> tuple[Step, ...]:
         ("application starts", application_starts),
         ("token is printed", print_tokens(*users)),
         ("branch is created", branch_is_created),
-        ("no token is refused", no_token_is_refused),
         ("tool is stored", tool_is_stored),
+        ("no token is refused", no_token_is_refused),
     )
 
 

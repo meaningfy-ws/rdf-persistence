@@ -43,11 +43,16 @@ class MadeUpApplication:
         change_by_sam=422,
         stores_refused=False,
         tools_by_sam=201,
+        create_by_ada=422,
+        change_by_ada=422,
+        tool_without_token=401,
         filters=True,
         location=True,
     ):
         self.anonymous = anonymous
+        self.tool_without_token = tool_without_token
         self.by_sam = {"POST": create_by_sam, "PUT": change_by_sam}
+        self.by_ada = {"POST": create_by_ada, "PUT": change_by_ada}
         self.stores_refused = stores_refused
         self.tools_by_sam = tools_by_sam
         self.filters = filters
@@ -64,7 +69,8 @@ class MadeUpApplication:
         if path == "/":
             return check.Reply(404)
         if token is None:
-            return check.Reply(self.anonymous)
+            one_tool = method == "GET" and path in self.stored[f"{_BRANCH}/tools"]
+            return check.Reply(self.tool_without_token if one_tool else self.anonymous)
         user = token.removeprefix("token-")
         if path == "/branches":
             return check.Reply(201, location=_BRANCH if self.location else None, body={"id": "b1"})
@@ -101,9 +107,11 @@ class MadeUpApplication:
 
     def write(self, method, collection, path, user, body):
         status = {"POST": 201, "PUT": 200}[method]
+        depot = collection.endswith("/depots")
         if user == "sam":
-            depot = collection.endswith("/depots")
             status = self.by_sam[method] if depot else self.tools_by_sam
+        elif user == "ada" and depot and len(self.grants) > 1:  # the rule of task 3 is in force
+            status = self.by_ada[method]
         if status < 400 or self.stores_refused:
             self.version += 1
             document = {**body, "id": f"https://example.test{path}"}
@@ -161,9 +169,12 @@ def assert_first_failure(left, capsys):
     [
         ("1", {"location": False}, "branch is created"),
         ("1", {"anonymous": 200}, "no token is refused"),
+        ("1", {"tool_without_token": 200}, "no token is refused"),
         ("2", {"filters": False}, "list by depot is exact"),
         ("3", {"create_by_sam": 500}, "wrong caller's create is refused"),
         ("3", {"change_by_sam": 200}, "wrong caller's change is refused"),
+        ("3", {"create_by_ada": 201}, "wrong caller's create is refused"),
+        ("3", {"change_by_ada": 200}, "wrong caller's change is refused"),
     ],
 )
 def test_the_first_step_that_a_client_sees_fail_is_named(

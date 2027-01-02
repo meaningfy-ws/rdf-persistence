@@ -29,6 +29,10 @@
 - 2027-01-02 · D-23 · the copy of the ledger in the repository is written after every line, not only at the end of a round (D-6) · a broken round then leaves both files equal; undo: one call in `trial.py`
 - 2027-01-02 · D-24 · the work of an agent is kept as an archive that is not unpacked · an agent wrote its content, so names and links in it are not trusted; undo: unpack by hand
 - 2027-01-02 · D-25 · the review reads the finished code before the full check, not after it · the full check waits for other work on the same computer; a later change of code is checked by that full check; undo: none needed
+- 2027-01-02 · D-26 · the review found nothing Critical, and still five of its points are fixed before the merge, which is more than the rule for SMALL asks: an overload in the middle of an answer (C-1), two wrong applications called `done` (C-2), a session that could not be removed (C-3), the three weakest tests (from C-4), and a limit of memory and processes (from C-5) · each can spoil a paid trial, a later change of the check costs a new rehearsal, and the full check has not run yet; the same reviewer reads the fixes; undo: revert the one commit
+- 2027-01-02 · D-27 · a trial is charged 3 USD in full when its agent or gateway could not be removed, and by its meter in every other case · what may still run may still spend, and a container that did not start has spent nothing; undo: one condition in `trial.py`
+- 2027-01-02 · D-28 · the gateway cuts an answer at an `error` event in its middle, so the command line repeats the request; an `error` event before the answer has begun is passed on. Two such errors in a row, in an answer and in its repeat, still end the trial as `broken` · the command line repeats once and then asks without a stream, which the gateway refuses; a broken trial is run again; undo: one condition in `gateway.py`
+- 2027-01-02 · under the floor: the other points of the review are in the one follow-up issue, #1416
 
 ## Gaps in the documentation met while building
 

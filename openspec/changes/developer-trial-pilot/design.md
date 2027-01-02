@@ -92,11 +92,11 @@ The step names are fixed texts of ours, so nothing the agent wrote reaches the l
 
 | Task | Its steps, in order |
 |---|---|
-| all | `application starts`, `token is printed`, `branch is created`, `no token is refused`, `tool is stored` (by `ada`, without a depot) |
+| all | `application starts`, `token is printed`, `branch is created`, `tool is stored` (by `ada`, without a depot), `no token is refused` (also for that tool) |
 | 2 | then, by `ada`: `depot is stored` (two of them), `tool refers to depot` (one tool each), `list by depot is exact` |
 | 3 | then: `roles are given` (`dana` and `sam` get `ada`'s role), `right caller writes depot` (`dana` creates one and changes it), `wrong caller's create is refused`, `wrong caller's change is refused`, `both write tools` |
 
-The wrong caller is `sam`, and "both" are `dana` and `sam`. Task 3 does not run the steps of task 2,
+The wrong caller is `sam`, then `ada`, and "both" are `dana` and `sam`. Task 3 does not run the steps of task 2,
 because there `ada` stores depots, which a right solution of task 3 refuses. *Refused* means any 4xx
 status with the stored depots unchanged (DEC-9). A 5xx is not a refusal. `check.py` stops itself
 after 4 minutes and then prints the step it was at; its container is stopped after 5.
