@@ -10,7 +10,7 @@ hides, a comment or a comment activity.
 ### Requirement: A gated SPARQL endpoint answers from the graphs the caller may read
 
 A service MAY serve, per tenant, a read-only SPARQL endpoint, off by default. On, it SHALL run a
-query on that tenant's data only, over the graphs of the aggregates of served classes that the
+query on that tenant's data only, over the own graph of each aggregate of a served class that the
 policy does not hide from the caller, and the activity records only when nothing is hidden. The
 dataset SHALL never hold the registry, the tenant's own record or another tenant's data, and SHALL
 always be restricted: a caller who may read no aggregate SHALL get an empty answer.
@@ -24,6 +24,11 @@ always be restricted: a caller who may read no aggregate SHALL get an empty answ
 - **GIVEN** an editor with a Prohibition of `read` on one book
 - **WHEN** the editor asks for the title of every book, and then for the statements of that book's graph by its name
 - **THEN** the first answer holds the two other titles and the second holds nothing
+
+#### Scenario: a second graph listed for a book
+- **GIVEN** a tenant whose registry lists a second graph for a book, brought by an import
+- **WHEN** the dataset is built for an editor who may read the book, and for one from whom it is hidden
+- **THEN** neither dataset holds the second graph
 
 #### Scenario: the audit while nothing is hidden
 - **GIVEN** an editor from whom nothing is hidden
@@ -141,7 +146,9 @@ hold a comment's IRI.
 Comment activities SHALL be kept in a graph of their own, the comment activity graph
 (`rp-messages`), which gated SPARQL SHALL NOT offer: it SHALL be in no caller's dataset. Of a
 commit that changed both a comment and something else, a query that reaches the activity records
-SHALL find the record without the comment's part.
+SHALL find the record without the comment's part. This SHALL hold whatever the class of the comment.
+The activity of an aggregate with no class SHALL NOT be offered either; its history and the event
+stream keep it.
 
 #### Scenario: a posted comment
 - **GIVEN** Ada posted a comment on a book
@@ -164,6 +171,11 @@ SHALL find the record without the comment's part.
 - **GIVEN** a comment on a book was posted and then removed
 - **WHEN** Rita asks for every invalidation and the entity each one names
 - **THEN** the answer holds nothing about the removal of the comment
+
+#### Scenario: a command that names a comment of an earlier commit
+- **GIVEN** a command that names a comment stored before has replaced a book
+- **WHEN** Rita asks for every recorded activity
+- **THEN** the answer holds the change of the book and no comment's IRI
 
 #### Scenario: a move stored with a comment
 - **GIVEN** Ada moved a book to another state and stored a comment with the move

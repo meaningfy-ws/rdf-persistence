@@ -110,6 +110,7 @@ LAYOUT: tuple[Move, ...] = (
     *_rows(
         "schema",
         "services",
+        "comment_classes",  # comment-activity-graph
         "schema",
         "schema_annotations",  # split-the-themes D-4
         "schema_families",
@@ -169,6 +170,7 @@ LAYOUT: tuple[Move, ...] = (
             "aggregate_reads",
             "outbox",
             "outbox_queries",  # comment-activity-graph D-30
+            "named_comments",  # comment-activity-graph
             "loaded_graphs",
             "commit_state",
             "ledger_guards",
@@ -279,6 +281,7 @@ LAYOUT: tuple[Move, ...] = (
             "comment_visibility",  # split-the-themes D-6
             "comment_checks",  # split-the-themes D-6
             "comment_fields",  # model-extension D-9
+            "seen_comments",  # comment-activity-graph
         ),
     ),
     *_rows("workflow", "domain", created=("generated",)),

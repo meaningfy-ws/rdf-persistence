@@ -264,8 +264,8 @@ insert into the graph it matched.
 
 ### Requirement: The toolkit's migration to version 4 moves stored comment activities
 
-The toolkit's metamodel SHALL be at version 4, with a migration from version 3 that moves every
-stored comment activity from the provenance graph into the comment activity graph, placed as
+The toolkit's metamodel SHALL have a step from version 3 to version 4 that moves every stored
+activity of an `oa:Annotation` from the provenance graph into the comment activity graph, placed as
 `rp-messages` states for a new record. The activities read after the migration SHALL be those read
 before it. Running the migration again SHALL change nothing. A restore of a dump at version 3 SHALL
 migrate the dump before its graphs are checked. The upgrade notes SHALL state the ways back to
@@ -316,14 +316,14 @@ version 3.
     | a comment of an application class that extends the comment class    |
 
 #### Scenario: a second run
-- **GIVEN** a tenant already at version 4
+- **GIVEN** a tenant already at the current version
 - **WHEN** the migration runs again
 - **THEN** nothing changes
 
 #### Scenario: a dump at version 3 is restored
 - **GIVEN** a dump of a tenant at version 3 with comment activities
-- **WHEN** the dump is restored on a service at version 4
-- **THEN** the new tenant is at version 4 with its comment activities in the comment activity graph
+- **WHEN** the dump is restored on a service at version 5
+- **THEN** the new tenant is at version 5 with its comment activities in the comment activity graph
 
 #### Scenario: the way back by restore
 - **GIVEN** the dumps of the tenants taken before the upgrade
@@ -338,3 +338,60 @@ version 3.
 - **THEN** every statement of each comment activity graph is in the provenance graph, the comment
   activity graph is gone and each stamped database is at 3
 - **AND** no record is lost, and the version tokens the migration rotated stay rotated
+
+### Requirement: The toolkit's migration to version 5 places stored comment activities by every class of a comment
+
+The toolkit's metamodel SHALL be at version 5, with a migration from version 4 that places every
+stored record by the comments it changed or answers, by the classes of the schema the service runs.
+The activities read after it SHALL be those read before it, under the same identifiers. Running it
+again SHALL change nothing. A restore of a dump at an earlier version SHALL migrate the dump. The
+upgrade notes SHALL state the way back to version 4.
+
+#### Scenario: a comment of a class with its own class IRI
+- **GIVEN** a tenant at version 4 holding the records of comments of an application class below
+  `Comment` that has a class IRI of its own
+- **WHEN** the migration runs
+- **THEN** each record is divided between the two graphs as a new one is
+
+#### Scenario: a part with no class
+- **GIVEN** a tenant at version 4 holding a record with a part that names no class
+- **WHEN** the migration runs
+- **THEN** that part and the link to it are in the comment activity graph
+
+#### Scenario: a class the schema does not know
+- **GIVEN** a tenant at version 4 holding a record with a part of a class that the running schema does not know
+- **WHEN** the migration runs
+- **THEN** that part and the link to it are in the comment activity graph
+
+#### Scenario: a stored statement that names a comment
+- **GIVEN** a tenant at version 4 and an aggregate for which some record in the provenance graph
+  names a comment's class, no class or one the running schema does not know
+- **WHEN** the migration runs
+- **THEN** each statement of any record whose object is the IRI of that aggregate is in the comment
+  activity graph
+
+#### Scenario: a second run of the step to version 5
+- **GIVEN** a tenant already at version 5
+- **WHEN** the migration runs again
+- **THEN** nothing changes
+
+#### Scenario: a dump at version 3 or 4 is restored
+- **GIVEN** a dump of a tenant at version <version> with activities on comments of any class
+- **WHEN** the dump is restored on a service at version 5
+- **THEN** the new tenant is at version 5 and its comment activities are in the comment activity graph
+
+  Examples:
+    | version |
+    | 3       |
+    | 4       |
+
+#### Scenario: a stream resumed across the step
+- **GIVEN** a client of the event stream that holds the id of an event sent before the upgrade
+- **WHEN** it resumes with that id after the migration
+- **THEN** it is sent the same events as before the migration
+
+#### Scenario: the way back to version 4 by update
+- **GIVEN** a deployment migrated to version 5, with the service stopped
+- **WHEN** the shipped update runs on every database the toolkit stamps (system, application and
+  each tenant)
+- **THEN** each of them is at version 4, and every record stays where the migration placed it

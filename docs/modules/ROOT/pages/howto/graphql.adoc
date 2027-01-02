@@ -1,7 +1,7 @@
 = Read and write over GraphQL
 :description: Switch on the GraphQL endpoint of a tenant, send queries and mutations, and know the schema built from the model, page by conditions, order and cursor, who may read and write, the limits and where each refusal appears.
 :page-quadrant: how-to
-:page-checked: 2026-12-29
+:page-checked: 2026-12-30
 
 _How do I read, change and follow aggregates over GraphQL?_
 
@@ -1410,8 +1410,9 @@ id: urn:uuid:d9a1e19e-...
   has gone since, it is `null` with a 404 problem in `errors`, and the stream goes on. The same holds
   for any other refusal inside your selection (<<errors>>).
 * Each message holds only what you may read at that moment, and a comment only when its thread shows
-  it to you. No thread shows a removed comment, or one of a class below `Comment` with a class IRI of
-  its own, so these reach nobody. A change with nothing left for you sends no message.
+  it to you, or, for a comment of any other class, when its audience lets you see it
+  (xref:howto/discussion.adoc#any-class[What makes a comment]). No thread shows a removed comment, so its
+  removal reaches nobody. A change with nothing left for you sends no message.
 * The depth limit counts `activities` as 1 (<<limits>>). With the default of 4, you can ask for the
   fields of `aggregate`, but not for the fields of what it refers to.
 

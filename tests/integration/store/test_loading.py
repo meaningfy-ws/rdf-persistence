@@ -14,7 +14,7 @@ from rdf_persistence.core.domain.exceptions import NotFound
 from rdf_persistence.core.domain.generated.rp_core import Principal
 from rdf_persistence.core.domain.sparql import fill, term
 from rdf_persistence.files.domain.generated.rp_files import RdfFormat
-from rdf_persistence.iris.domain.layout import graph_iri
+from rdf_persistence.iris.domain.layout import comment_activities, graph_iri
 from rdf_persistence.iris.services.iris import DEFAULT_IRIS
 from rdf_persistence.persistence.adapters.fuseki import FusekiStore
 from rdf_persistence.persistence.services.session import Session
@@ -31,6 +31,7 @@ pytestmark = pytest.mark.spec("rp-aggregate-store")
 
 TENANT = "https://example.org/libraries/6f1c0c1e"
 BOOK = f"{TENANT}/books/{UUID(int=1)}"
+RECORDS = str(comment_activities(DEFAULT_IRIS.provenance(TENANT)))  # BOOK has no class
 ADA = Principal(id="https://example.org/people/ada")
 SELECT_GRAPHS = "SELECT DISTINCT ?g WHERE { GRAPH ?g { ?s ?p ?o } }"
 CONSTRUCT = "CONSTRUCT { ?s ?p ?o } WHERE { GRAPH $g { ?s ?p ?o } }"
@@ -143,8 +144,8 @@ async def test_removing_the_aggregate_drops_the_triples_of_its_loaded_graphs(
     loaded = await session.load_graph(BOOK, TURTLE, rdf_format=RdfFormat.TURTLE)
     version = await session.add_graph(BOOK, [(URIRef(BOOK), TITLE, Literal("x"))], [loaded])
     await session.remove(BOOK, version)
-    assert await graphs_in(store, database) == {str(DEFAULT_IRIS.provenance(TENANT))}, (
-        "no graph, loaded or not, is left but the provenance graph: its records are kept"
+    assert await graphs_in(store, database) == {RECORDS}, (
+        "no graph, loaded or not, is left but the graph of its records, which are kept"
     )
 
 
@@ -159,7 +160,7 @@ async def test_replace_drops_the_triples_of_unlisted_loaded_graphs_and_keeps_lis
         str(kept),
         str(graph_iri(BOOK)),
         str(DEFAULT_IRIS.registry(TENANT)),
-        str(DEFAULT_IRIS.provenance(TENANT)),
+        RECORDS,
     }, "the dropped loaded graph is gone; the kept one, the aggregate and the records remain"
 
 

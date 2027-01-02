@@ -840,4 +840,6 @@ planned: its PLAN waits for the decisions listed in its `inputs/seed.md`.
 * *Detailed test profiling.* The check timings are rough; a profile of the slowest tests would show
   where the 5 minutes of unit and feature tests go.
 * *OpenFGA* as the decision engine, and property- or triple-level access.
-* *A second store* (Oxigraph, Virtuoso) with a capability descriptor.
+* *Another supported triple store* (`second-store`, on hold): an Oxigraph adapter exists in the code,
+  but the store is not supported yet.
+* *A capability descriptor* for the stores (`graphdb-store`).

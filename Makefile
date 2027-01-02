@@ -49,8 +49,9 @@ GENERATOR_COV_FLAGS = --cov=$(GENERATOR_NAME) \
 BASE ?= $(if $(shell git rev-parse --verify --quiet refs/remotes/origin/develop 2>/dev/null),origin/develop,develop)
 
 # Shared checks (Semgrep rules, ls-lint, checkmake) fetched from skillery at one pin.
-# Raise the pin by hand; the tool versions move together with scripts/quality/tools.sha256.
-QUALITY_VERSION   = v5.5.2
+# Raise the pin by hand; the tool versions move together with scripts/quality/semgrep.lock and
+# scripts/quality/tools.sha256.
+QUALITY_VERSION   = v6.0.1
 # scripts/quality/external_sources.py assumes QUALITY_DIR is .quality.
 QUALITY_DIR       = .quality
 SEMGREP_VERSION   = 1.185.0
@@ -61,7 +62,9 @@ OPENSPEC_VERSION  = 2.4.2
 
 QUALITY_OS   = $(shell uname -s | tr '[:upper:]' '[:lower:]')
 QUALITY_ARCH = $(shell uname -m | sed -e 's/x86_64/amd64/' -e 's/aarch64/arm64/')
-SEMGREP      = "$(QUALITY_DIR)/venv/bin/semgrep" scan --metrics=off --quiet
+# Outside git Semgrep takes each scanned folder as the root, so a rule that includes or excludes tests/
+# never matches it. In git, --project-root would make Semgrep scan the git-ignored files.
+SEMGREP      = "$(QUALITY_DIR)/venv/bin/semgrep" scan --metrics=off --quiet $(if $(shell git rev-parse --show-toplevel 2>/dev/null),,--project-root .)
 LS_LINT      = "$(QUALITY_DIR)/bin/ls-lint-$(LS_LINT_VERSION)-$(QUALITY_OS)-$(QUALITY_ARCH)"
 CHECKMAKE    = "$(QUALITY_DIR)/bin/checkmake-$(CHECKMAKE_VERSION)-$(QUALITY_OS)-$(QUALITY_ARCH)"
 # Semgrep fails on these; on tests/ it only reports, into the file, so its findings stay out of the output.
@@ -272,7 +275,7 @@ refresh-term-models-golden: ## Rewrite the term-models query-text golden (tests/
 	@ RP_REFRESH_GOLDEN=1 uv run pytest tests/unit/migrations/test_term_models.py -k test_the_query_text_is_what_it_was_before_the_term_models -q
 
 roadmap: ## Regenerate docs/development/roadmap.html from openspec/roadmap.yaml and the change folders (skillery-roadmap; needs network the first time)
-	@ uvx --from "git+https://github.com/meaningfy-ws/skillery.git@v5.5.2#egg=skillery-roadmap" skillery-roadmap
+	@ uvx --from "git+https://github.com/meaningfy-ws/skillery.git@v6.0.1#egg=skillery-roadmap" skillery-roadmap
 
 build: generate ## Build the package distribution (generates first)
 	@ echo -e "$(BUILD_PRINT)$(ICON_PROGRESS) Building package$(END_BUILD_PRINT)"
@@ -602,9 +605,13 @@ quality-fetch: ## Fetch the shared checks at the pinned skillery release
 
 quality-tools: quality-fetch ## Install Semgrep, ls-lint and checkmake into .quality/ (checksum-verified)
 	@ echo -e "$(BUILD_PRINT)$(ICON_PROGRESS) Installing the shared check tools$(END_BUILD_PRINT)"
-	@ [ "$$("$(QUALITY_DIR)/venv/bin/semgrep" --version 2>/dev/null)" = "$(SEMGREP_VERSION)" ] \
+	@ grep -q "^semgrep==$(SEMGREP_VERSION) " scripts/quality/semgrep.lock \
+	    || { echo "$(ICON_ERROR) scripts/quality/semgrep.lock does not hold semgrep $(SEMGREP_VERSION)"; exit 1; }
+	@ { cmp -s scripts/quality/semgrep.lock "$(QUALITY_DIR)/venv/semgrep.lock" \
+	    && [ "$$("$(QUALITY_DIR)/venv/bin/semgrep" --version 2>/dev/null)" = "$(SEMGREP_VERSION)" ]; } \
 	    || { rm -rf "$(QUALITY_DIR)/venv" && python3 -m venv "$(QUALITY_DIR)/venv" \
-	    && "$(QUALITY_DIR)/venv/bin/pip" install --quiet semgrep==$(SEMGREP_VERSION); }
+	    && "$(QUALITY_DIR)/venv/bin/pip" install --quiet --require-hashes --only-binary :all: -r scripts/quality/semgrep.lock \
+	    && cp scripts/quality/semgrep.lock "$(QUALITY_DIR)/venv/semgrep.lock"; }
 	@ mkdir -p "$(QUALITY_DIR)/bin"
 	@ $(call get-tool,ls-lint,$(LS_LINT_VERSION),https://github.com/loeffel-io/ls-lint/releases/download/v$(LS_LINT_VERSION)/ls-lint-$(QUALITY_OS)-$(QUALITY_ARCH))
 	@ $(call get-tool,checkmake,$(CHECKMAKE_VERSION),https://github.com/checkmake/checkmake/releases/download/v$(CHECKMAKE_VERSION)/checkmake-v$(CHECKMAKE_VERSION).$(QUALITY_OS).$(QUALITY_ARCH))
@@ -646,7 +653,7 @@ check-makefile: quality-tools ## Check Makefile hygiene and required targets (ch
 
 check-integrity: ## Check that no test, scenario, contract or gate was weakened without a decision
 	@ echo -e "$(BUILD_PRINT)$(ICON_PROGRESS) Checking test integrity$(END_BUILD_PRINT)"
-	@ python3 scripts/quality/check_test_integrity.py $(BASE)
+	@ python3 scripts/quality/check_test_integrity.py $(patsubst %,'%',$(subst ','\'',$(BASE)))$(if $(filter -%,$(BASE)),$(error BASE names a branch or commit, not an option: $(BASE)))
 	@ echo -e "$(BUILD_PRINT)$(ICON_DONE) No test, scenario, contract or gate was weakened$(END_BUILD_PRINT)"
 
 check-records: quality-fetch ## Check the architecture record tables against their schema
@@ -706,7 +713,7 @@ check-models: ## Check that $(MODEL_DIR)/generated/ is what the generators give 
 	    echo "$(ICON_DONE) The generated model files match the schema"; \
 	  fi
 
-check-profile: ## Check that the enforced checks are in CHECKS and the config floors hold (quality-profile.toml)
+check-profile: ## Check that the enforced checks are in CHECKS and the config floors hold (skillery-conf.toml)
 	@ echo -e "$(BUILD_PRINT)$(ICON_PROGRESS) Checking the quality profile$(END_BUILD_PRINT)"
 	@ python3 scripts/quality/check_profile.py
 	@ echo -e "$(BUILD_PRINT)$(ICON_DONE) The profile is honoured$(END_BUILD_PRINT)"
@@ -754,7 +761,7 @@ check-trials: ## Prove the checks of the developer trial on its prepared image, 
 	@ echo -e "$(BUILD_PRINT)$(ICON_DONE) The checks of the developer trial are proven$(END_BUILD_PRINT)"
 
 
-# The profile's checks (quality-profile.toml; `make check-profile` reads this one literal line), cheapest
+# The profile's checks (skillery-conf.toml; `make check-profile` reads this one literal line), cheapest
 # first, `test` last. -k reports every failure, -O keeps each target's output together.
 CHECKS = lint check-bindings check-profile check-architecture check-specs check-records check-integrity check-fit check-models check-layout check-makefile check-features validate-spine typecheck check-semgrep test
 ADVISORY =

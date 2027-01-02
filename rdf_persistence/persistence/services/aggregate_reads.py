@@ -105,7 +105,7 @@ class AggregateReads:
         return (
             str(rows[0].version),
             tracking_of(rows),
-            first_class(r.type for r in rows if r.type is not None),
+            first_class((r.type for r in rows if r.type is not None), self._rules.comment_classes),
         )
 
     async def get_graph(self, iri: str) -> Stored:
