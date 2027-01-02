@@ -117,7 +117,7 @@ traps:
 - The matrix key is `lane`, not `group`: `is_sharded` in `tests/unit/tooling/test_ci_workflows.py`
   takes a `group` for a shard that must restore and record durations.
 - `fail-fast: false`, no coverage upload, no durations upload. Node is set up as in the job
-  `test-generator`, and the time limit is that of the longest lane, 60 minutes.
+  `test-generator`, and the time limit is that of the longest lane, 90 minutes.
 - The browser, TypeScript client and example jobs are not repeated: they test our TypeScript, or
   already run on the newest libraries (C-8). Pull requests get neither run.
 
@@ -322,8 +322,8 @@ It does not touch `pyproject.toml`, the lock files, `s3.py`, the workflows, the 
    generator's tests, which planning did not run at either end;
 2. that `s3.py` is still the only module that imports `boto3` (C-4);
 3. that no new dependency or exact pin came in, and what is newest that day;
-4. the latest release: pull request 1414 proposes 0.45.0, so the tag in the examples here will
-   probably be another;
+4. the latest release: 0.45.0 came out on 2027-01-02, and a later one changes the tag in the
+   examples here;
 5. that Unreleased in the changelog and the upgrade notes is where our notes belong;
 6. that GitHub Pages is still off, and that no other open change edits the files of `tasks.md`.
 

@@ -93,7 +93,7 @@ itself is DEC-5. `check_example_pin` MEDIUM, 9 direct; not edited. `boto3` has n
      lanes are exactly `test-unit-ci GROUP=1` to `SPLITS`, `test-feature-ci GROUP=1` to
      `FEATURE_SPLITS` and `test-generator` (`makefile_number` reads both numbers); `UV_RESOLUTION`
      stands in the job's `env`, and on no step; `make lock-upgrade` comes after the set-up and before the
-     lane; no step restores the durations; `fail-fast` is false; it stops after 60 minutes; `ci.yaml` has no such job. Red.
+     lane; no step restores the durations; `fail-fast` is false; it stops after 90 minutes; `ci.yaml` has no such job. Red.
      Marks: the requirement of 1.1, "a new release of a library breaks the toolkit"; the test of the
      durations `rp-developer-checks`, "Shards are balanced on durations the nightly keeps fresh", "a
      version-set shard".

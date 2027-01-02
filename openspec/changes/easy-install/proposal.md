@@ -142,7 +142,7 @@ DEC-8 were about a package index and left the EPIC; their numbers are not used a
   Not: two runs per library; it costs many times more and still tests few of the pairs.
 - **DEC-10** An install from GitHub can name `develop`, the git tag of a release or the address of its
   wheel. Every page names the tag of the latest release:
-  `uv add "rdf-persistence @ git+https://github.com/meaningfy-ws/rdf-persistence@v0.44.0"`.
+  `uv add "rdf-persistence @ git+https://github.com/meaningfy-ws/rdf-persistence@v0.45.0"`.
   Because: a release already moves that tag in the first tutorial, `make check-docs` checks it
   there and a nightly job installs from it. So:
   - a developer gains over today: the same released version on every page instead of a daily

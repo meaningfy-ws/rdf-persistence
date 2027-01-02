@@ -37,7 +37,7 @@ shards), fail it naming it, and run the next test. A test marked `slow` MAY carr
 `pytest.mark.timeout`, set from its measured time and at most 600 s; no other test SHALL carry one,
 except a test the tooling test names with its reason (a race whose own watchdog must report before
 pytest stops it, or a test that traces every allocation). Every CI job SHALL stop after 30 minutes,
-except the nightly's generator job (45) and its unit, feature and version-set jobs (60).
+except the nightly's generator and version-set jobs (90) and its unit and feature jobs (60).
 
 #### Scenario: a test that never returns, in a parallel lane
 - **GIVEN** a unit test that awaits an event nobody sets
