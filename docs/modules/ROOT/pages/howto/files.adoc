@@ -1,7 +1,7 @@
 = Keep files
 :description: Keep files byte for byte per tenant, load RDF files into graphs and sweep unreferenced files.
 :page-quadrant: how-to
-:page-checked: 2026-12-30
+:page-checked: 2027-01-02
 :page-aliases: user-manual/files.adoc
 
 _How do I keep uploaded files?_
@@ -106,9 +106,12 @@ await kit.remove_with_files(
 *Changing the document alone.* Your own `PUT {member}` calls `kit.change_document(tenant, principal,
 cls, iri, document, if_version, guard=...)`, with the JSON `document` as bytes. It replaces the
 document at `if_version` and keeps the bytes and the values the service set (`sha256`, `byte_size`,
-`file_key`, `media_type`, `file_name`, `uploaded`, `uploaded_by`), in one tenant session. It raises
-`InvalidBody` when the document is not valid or names one of those values, `NotFound` when `iri` is
-no aggregate of `cls`, and `Conflict` when it is not at `if_version`.
+`file_key`, `media_type`, `file_name`, `uploaded`, `uploaded_by`), in one tenant session. It also
+keeps the stored values of the slots a fill hook fills
+(xref:howto/serve-collaboration-routes.adoc#file-checks[Fill fields from the bytes]). It raises
+`InvalidBody`, answered `422`, when the document is not valid or names one of those values or a
+filled slot, `NotFound` when `iri` is no aggregate of `cls`, and `Conflict` when it is not at
+`if_version`.
 
 A `StoredFile` root is always written through a session this way. Any other root can opt in with
 the class annotation `rp_writes: service`; there is no value that turns it off.

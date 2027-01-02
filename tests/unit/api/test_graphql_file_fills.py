@@ -26,9 +26,12 @@ UPDATE = (
 LOADS = "      rp_load_as_graph: true\n"
 
 
+FILLED = "dune.pdf: %PDF-1.7 a scan"  # the name and the bytes ``send`` uploads
+
+
 def named(name: str | None, media_type: str, content: bytes, graph: Graph | None) -> dict[str, Any]:
-    """The description of a scan is its file's name."""
-    return {"description": name}
+    """The description of a scan is its file's name and bytes; a scan has no graph and no validator."""
+    return {"description": f"{name}: {content.decode()}"}
 
 
 @pytest.fixture
@@ -61,7 +64,7 @@ async def test_an_update_keeps_the_filled_slot(described: dict[str, Any]) -> Non
         assert created.status_code == 201, created.text
         iri, version = created.json()["id"], created.headers["etag"].strip('"')
         answer = await post(scene, UPDATE, id=iri, v=version, set={"label": "Again"})
-        expected = {"label": "Again", "description": "dune.pdf"}
+        expected = {"label": "Again", "description": FILLED}
         assert answer == {"data": {"updateScan": expected}}, "the new label, the stored description"
         read = (await rest(scene, "scans", iri)).json()
         assert {slot: read[slot] for slot in expected} == expected, "as REST reads it"
@@ -109,4 +112,4 @@ async def test_a_hook_writes_a_protected_slot_only_for_a_caller_who_may(
         await grant_role(scene, "mia", "cataloguer")
         created = await send(scene, who="mia", doc=unfilled(scene))
         assert created.status_code == 201, created.text
-        assert created.json()["description"] == "dune.pdf", "the hook's value"
+        assert created.json()["description"] == FILLED, "the hook's value, from the file's bytes"

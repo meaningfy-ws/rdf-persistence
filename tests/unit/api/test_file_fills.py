@@ -9,11 +9,12 @@ import httpx
 import pytest
 from rdflib import Graph
 
-from rdf_persistence import InvalidBody
+from rdf_persistence import InvalidBody, RuleRefusal
 from rdf_persistence.api.services.file_hooks import FileHooks
 from rdf_persistence.schema.services.schema import load_schema
+from tests.fixtures.library.services.generated.library_problems import HeldKeyProblem
 from tests.scene import Scene
-from tests.toy_service import ToyService
+from tests.toy_service import FIXED_HOLDER, HELD, ToyService
 from tests.unit.api.file_scene import blobs, send, served
 from tests.unit.api.graphql_files import SCAN_TAG, scans_with
 
@@ -182,6 +183,9 @@ async def test_a_none_in_the_answer_leaves_its_slot_out(filled_schema: Path) -> 
 
 TWO = b"<urn:x:a> <urn:x:b> <urn:x:c> , <urn:x:d> ."
 THREE = b"<urn:x:a> <urn:x:b> <urn:x:c> , <urn:x:d> , <urn:x:e> ."
+HELD_KEY = HeldKeyProblem(
+    type=HELD, title="Key held", status=409, detail="the title is held", holder=FIXED_HOLDER
+)
 
 
 class Hook:
@@ -201,7 +205,8 @@ class Hook:
 
 
 def filled_by(schema: Path, hook: Any) -> Any:
-    return served(schema=schema, file_fills={"CatalogueFile": hook})
+    fills = {"CatalogueFile": hook}
+    return served(schema=schema, file_fills=fills, refusal_problems=(HeldKeyProblem,))
 
 
 async def catalogue(
@@ -291,11 +296,12 @@ async def test_a_document_that_names_a_filled_slot_is_refused(
     ("answer", "status", "detail"),
     [
         (InvalidBody("no"), 422, "no"),
+        (RuleRefusal(HELD_KEY), 409, "the title is held"),
         (KeyError("boom"), 500, ""),
         ({"title": "x"}, 500, ""),
         ({"description": "d"}, 422, "prefLabel"),  # the slot, by its property's name
     ],
-    ids=["refuses", "crashes", "another slot", "a required slot left out"],
+    ids=["refuses", "its own problem", "crashes", "another slot", "a required slot left out"],
 )
 async def test_a_hook_that_fails_stores_nothing(
     filled_schema: Path, answer: object, status: int, detail: str
