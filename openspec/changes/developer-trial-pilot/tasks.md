@@ -25,7 +25,7 @@ only. Added for this change: **never run `trial.py run`, and never look for, rea
   Files: `T/tasks/1.md`, `T/tasks/2.md`, `T/tasks/3.md`
   Done when: each text has the goal, "What we will call" with exactly the names of D-2 that its task
   needs, and the closing lines of D-2; none names a page, a setting or a class of the toolkit.
-- [ ] 1.2 Write the hidden checks · D-3 · DEC-9 · error rows 10, 14
+- [x] 1.2 Write the hidden checks · D-3 · DEC-9 · error rows 10, 14
   Files: `T/check.py`; test: `U/test_developer_trial_check.py`
   Steps: `check.py <task>` with the steps of D-3 in order, one JSON line at the end, exit 0 for yes
   and no alike, exit 2 for an error of its own. The requests go through one function that a test
