@@ -15,7 +15,8 @@ Feature: The generated write forms ask only what the client sends
     And a book body with neither is valid against the book's write form
     And the book itself still requires both
 
-  # rp-generation scenarios: a derived slot that is no slot of the class; on a service-written root
+  # rp-generation scenario: a derived slot that is no slot of the class. Scan is a file class, which
+  # may carry the annotation (file-hooks D-5), but not for its internal file key
   Scenario Outline: A derived-slot annotation that cannot hold fails generation
     Given a library schema whose <class> carries rp_derived "<value>"
     When the schema is generated
@@ -26,4 +27,10 @@ Feature: The generated write forms ask only what the client sends
       | Book  | lable        |
       | Book  | id           |
       | Book  | label  isbn  |
-      | Scan  | label        |
+      | Scan  | file_key     |
+
+  # rp-generation scenario: on a service-written root
+  Scenario: A derived slot on a service-written root that is no file class fails generation
+    Given a library schema whose service-written Book carries rp_derived "label"
+    When the schema is generated
+    Then generation fails with a problem naming Book

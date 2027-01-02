@@ -1,7 +1,7 @@
 = Keep files
 :description: Keep files byte for byte per tenant, load RDF files into graphs and sweep unreferenced files.
 :page-quadrant: how-to
-:page-checked: 2026-12-21
+:page-checked: 2027-01-02
 :page-aliases: user-manual/files.adoc
 
 _How do I keep uploaded files?_
@@ -30,7 +30,8 @@ xref:howto/serve-collaboration-routes.adoc#files[Files] in the collaboration rou
 the limit on a file's size (the class annotation `rp_max_file_bytes` under the setting
 `max_file_bytes`), and the checks and follow-up per class (validators, media type from the
 extension, graph load, `after_commit`: xref:howto/serve-collaboration-routes.adoc#file-checks[Check, load and follow a file per class]); use them unless you must write the record and the bytes yourself, which the rest
-of this section shows.
+of this section shows. The document of an upload may not name the slots a fill hook fills from the bytes
+(xref:howto/serve-collaboration-routes.adoc#file-checks[Fill fields from the bytes]).
 `file_key` is `internal`: no request body can set it and no response
 shows it, but a domain service can, since the mapper writes internal slots. Store the blob's key in
 `file_key` every time: the sweep (<<sweep-live-tenant>>) and `kit.remove_with_files` find a blob
@@ -105,9 +106,12 @@ await kit.remove_with_files(
 *Changing the document alone.* Your own `PUT {member}` calls `kit.change_document(tenant, principal,
 cls, iri, document, if_version, guard=...)`, with the JSON `document` as bytes. It replaces the
 document at `if_version` and keeps the bytes and the values the service set (`sha256`, `byte_size`,
-`file_key`, `media_type`, `file_name`, `uploaded`, `uploaded_by`), in one tenant session. It raises
-`InvalidBody` when the document is not valid or names one of those values, `NotFound` when `iri` is
-no aggregate of `cls`, and `Conflict` when it is not at `if_version`.
+`file_key`, `media_type`, `file_name`, `uploaded`, `uploaded_by`), in one tenant session. It also
+keeps the stored values of the slots a fill hook fills
+(xref:howto/serve-collaboration-routes.adoc#file-checks[Fill fields from the bytes]). It raises
+`InvalidBody`, answered `422`, when the document is not valid or names one of those values or a
+filled slot, `NotFound` when `iri` is no aggregate of `cls`, and `Conflict` when it is not at
+`if_version`.
 
 A `StoredFile` root is always written through a session this way. Any other root can opt in with
 the class annotation `rp_writes: service`; there is no value that turns it off.

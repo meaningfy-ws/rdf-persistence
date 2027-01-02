@@ -356,6 +356,7 @@ if TYPE_CHECKING:  # what the lazy names are, for type checkers and editors
     from rdf_persistence.api.entrypoints.generated.rp_api_entrypoints import (
         FileCommit as FileCommit,
     )
+    from rdf_persistence.api.services.file_hooks import FileFill as FileFill
     from rdf_persistence.api.services.file_hooks import FileValidator as FileValidator
     from rdf_persistence.collaboration.services.aggregate_validators import (
         aggregate_rules as aggregate_rules,
@@ -598,6 +599,7 @@ _LAZY_MODULES = {
     "sweep": f"{_TENANCY}.sweep",
     "sweep_tenant": f"{_TENANCY}.tenant_sweep",
     "AfterCommit": f"{_API_ENTRYPOINTS}.file_commit",
+    "FileFill": f"{_API_SERVICES}.file_hooks",
     "FileValidator": f"{_API_SERVICES}.file_hooks",
     "Tenancy": f"{_TENANCY}.tenancy",
     "GrantValidator": f"{_TENANCY}.tenancy",

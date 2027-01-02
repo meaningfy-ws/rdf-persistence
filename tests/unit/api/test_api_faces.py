@@ -355,6 +355,8 @@ INSTALL_SERVICE_FACE = {
             ("declined_file_classes", K, "()"),
             ("file_validators", K, "{}"),
             ("after_commit", K, "{}"),
+            ("after_removal", K, "{}"),
+            ("file_fills", K, "{}"),
             ("publish_behaviour", K, "True"),
         ),
     ),

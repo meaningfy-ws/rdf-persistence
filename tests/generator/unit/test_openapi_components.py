@@ -17,7 +17,7 @@ from rdf_persistence_generation.config import read_targets
 from rdf_persistence_generation.pipeline import Run
 from rdf_persistence_generation.steps.order import COMPONENTS_STEP
 
-from .golden import ROOT_SCHEMA, TOY, TOY_TARGET, assert_matches_toy, run_toy
+from .golden import ROOT_SCHEMA, TOY, TOY_TARGET, Breaker, assert_matches_toy, run_toy
 
 pytestmark = pytest.mark.spec(
     "rp-generation", "LinkML is the single source of every model artefact", confidence="medium"
@@ -199,16 +199,35 @@ def test_a_class_component_never_points_at_a_write_form(schemas: dict) -> None:
     assert classes["Book"]["properties"]["chapters"]["items"] == {"$ref": f"{COMPONENT_REF}Chapter"}
 
 
-@pytest.fixture
-def derived_copy(derived_toy: Path) -> dict:
-    """The components of a copy of the toy whose books and magazines derive their label."""
-    root = derived_toy
+def components_of(root: Path) -> dict:
+    """The components of the copy of the toy whose root schema is ``root``."""
     folder = root.parent
     targets = tuple(read_targets(folder / "pyproject.toml"))
     staging = folder / "staging"
     COMPONENTS_STEP.run(Run(TOY_TARGET, folder, staging, load_schema(root), targets=targets))
     text = (staging / str(TOY_TARGET.python) / COMPONENTS_FILE).read_text(encoding="utf-8")
     return json.loads(text)["schemas"]
+
+
+@pytest.fixture
+def derived_copy(derived_toy: Path) -> dict:
+    """The components of a copy of the toy whose books and magazines derive their label."""
+    return components_of(derived_toy)
+
+
+FILLED = "A file class names the slots its fill hook fills"
+
+
+@pytest.mark.spec("rp-generation", FILLED, "on a file class")
+@pytest.mark.spec("rp-generation", FILLED, "a client-written class keeps its component")
+def test_a_filled_slot_of_a_file_class_alone_is_read_only(
+    derived_toy: Path, break_toy: Breaker
+) -> None:
+    """file-hooks D-5: ``Scan`` declares its filled label read-only, ``Book`` its derived one as before."""
+    path = "      rp_path: scans\n"
+    schemas = components_of(break_toy("scans.yaml", path, f"{path}      rp_derived: label\n"))
+    assert schemas["Scan"]["properties"]["label"].get("readOnly") is True, "the hook fills it"
+    assert "readOnly" not in schemas["Book"]["properties"]["label"], "a client writes the class"
 
 
 @pytest.mark.spec("rp-generation", "A class names the slots its writes derive", "a derived label")

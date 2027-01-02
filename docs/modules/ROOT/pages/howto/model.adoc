@@ -1,7 +1,7 @@
 = Write the model
 :description: Write an application's domain as a LinkML schema on the toolkit's metamodel: modules, aggregate roots, owned parts, annotations and unique keys.
 :page-quadrant: how-to
-:page-checked: 2026-12-26
+:page-checked: 2026-12-30
 :page-aliases: user-manual/model.adoc
 
 _How do I model my domain?_
@@ -356,8 +356,13 @@ apart:
 
 *Where it may stand.* On a client-written served root, on any class of the family of such a root
 (an abstract class or a subclass included), or on an `is_a` ancestor of such a root. Not on a part
-(`Chapter`), and not on a service-written root. A class carries the annotation when it or an `is_a`
-ancestor does; a class that only mixes in an annotated class does not inherit it.
+(`Chapter`), and not on a service-written root, except a file class. A class carries the annotation when
+it or an `is_a` ancestor does; a class that only mixes in an annotated class does not inherit it.
+
+*On a file class.* On a served root with the `StoredFile` mixin, or a class derived from it, the
+annotation names the slots a fill hook fills from the file's bytes
+(xref:howto/serve-collaboration-routes.adoc#file-checks[Fill fields from the bytes]). The class has no
+write form: its component in the OpenAPI document marks these slots `readOnly`.
 
 *What it shapes.* For every class a client writes, the generator writes a write form, `<Class>Write`:
 the class's component in the OpenAPI document and an interface in the TypeScript types. In a write
@@ -390,8 +395,8 @@ which becomes the annotation above.
 |Rule |Message
 |`annotation`: the value is slot names one space apart
 |the value does not match the pattern of slot names (lower case, digits and underscores)
-|`annotation`: the class is a client-written served root, a class of its family, or an `is_a` ancestor of such a root
-|`rp_derived: '<value>' is on a class that is neither a client-written served root nor an ancestor of one`
+|`annotation`: the class is a client-written served root or a served file class, a class of its family, or an `is_a` ancestor of such a root
+|`rp_derived: '<value>' is on a class that is neither a client-written served root, a file class nor an ancestor of one`
 |`annotation`: each name is a slot of the class
 |`rp_derived: '<value>': '<slot>' is no slot of <class>`
 |`annotation`: no name is the identifier, an internal slot or a bookkeeping slot

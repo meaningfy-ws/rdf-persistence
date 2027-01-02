@@ -55,7 +55,7 @@
     },
     {
       "path": "rdf_persistence/model/rp_core.yaml",
-      "sha256": "483ff2d2e1142f585921476736ffff7fcbde0966b70093b2a9e8d7b80f89fa0f"
+      "sha256": "8157d93d6cfcff10f6fb31a74242ee7aefcc0f9d464e93affad3ac79ca438523"
     },
     {
       "path": "rdf_persistence/model/rp_discussion.yaml",
@@ -87,7 +87,7 @@
     },
     {
       "path": "rdf_persistence/model/technical/api/rp_api_entrypoints.yaml",
-      "sha256": "0ce10002b39ad0ae5e4657ec5c1b04267a1b6cc9aec71fe0d30fe8bc5f0aa9b6"
+      "sha256": "044cb64e00ad98097a394c9c6d9e76a113cb561ec131354c1d93d641d469907a"
     },
     {
       "path": "rdf_persistence/model/technical/collaboration/rp_collaboration_services.yaml",
@@ -235,7 +235,7 @@
     },
     {
       "path": "rdf_persistence_generation/checks/hard/classes.py",
-      "sha256": "6e1b0724743919ae5d8c10ac54ba8347d7a7c6e5e6a275fec57d47a81870176a"
+      "sha256": "690c8ce300bab0595a66dfc03369d1960a860c1be6e369d4bb064bf691bc2b0c"
     },
     {
       "path": "rdf_persistence_generation/checks/hard/elements.py",
@@ -287,7 +287,7 @@
     },
     {
       "path": "rdf_persistence_generation/components/properties.py",
-      "sha256": "1633edb524328224039d67fc177f4fa65b485ebfdde0410dd5bdd54399ba7622"
+      "sha256": "6e3746186bf77f343031f8e5fd7eb31a8071c3b3086130a13eae89f9d90b6829"
     },
     {
       "path": "rdf_persistence_generation/components/render.py",
@@ -1209,7 +1209,7 @@
     },
     {
       "path": "web/src/domain/generated/rp_core.ts",
-      "sha256": "d36476cbef4aa6ae58f127fdae1ec961e0ed98c2ed04569a90564c928ea55853"
+      "sha256": "1ed95c9dfd4e8a6c3c2b8539ee762433d84bfabd9c0091a5c0d54ab7cc5d3466"
     },
     {
       "path": "web/src/domain/generated/rp_discussion.ts",
@@ -1289,7 +1289,7 @@
     },
     {
       "path": "web/src/domain/generated/rp_service.ts",
-      "sha256": "4cc04a828c135a08b9b9993ac96d226897027a522c6939caed30130795782743"
+      "sha256": "7abd239563f86d5516c06070cf2e1b0f44468a8fb67a5d7a6fcf800368cdf5d9"
     },
     {
       "path": "web/src/domain/generated/rp_tenancy.ts",

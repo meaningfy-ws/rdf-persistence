@@ -8,6 +8,7 @@ from rdf_persistence.core.domain.exceptions import PersistenceError
 from rdf_persistence.core.domain.generated.rp_core import Principal
 from rdf_persistence.files.domain.generated.rp_files import DeleteFile
 from rdf_persistence.files.services.files import FileStore
+from rdf_persistence.persistence.services.aggregate_reads import Stored
 from rdf_persistence.persistence.services.decoding import traceable
 from rdf_persistence.persistence.services.mapper import Mapper
 from rdf_persistence.persistence.services.referrers import Readable
@@ -30,7 +31,7 @@ async def remove_with_files(
     *,
     readable: Readable | None = None,
     guard: ScopeGuard | None,
-) -> None:
+) -> Stored:
     """Remove the aggregate ``iri`` at ``if_version``, then delete from the tenant's bucket the blobs
     it named in ``rp:fileKey`` that no other graph names. A blob that cannot be deleted is logged and
     left for the live-tenant sweep. The removal's activity is a ``DeleteFile``, built with ``mapper``;
@@ -38,7 +39,8 @@ async def remove_with_files(
     consumer route passes its collaboration's ``readable_referrers`` to have the readable referrers
     of a refused removal named; without it the refusal is unfiltered and names nobody over HTTP.
     ``guard`` is the caller's check, so a delete rule's reader hides what the caller may not read
-    (``None``: system reach, said outright); a route passes ``ServiceKit.guard``.
+    (``None``: system reach, said outright); a route passes ``ServiceKit.guard``. Answers the removed
+    aggregate as it was read before the removal.
 
     Raises:
         NotFound: The aggregate has no graph, or the tenant has no access record.
@@ -47,8 +49,8 @@ async def remove_with_files(
     """
     access, _ = await tenancy.records.get(tenant)
     async with tenancy.tenant_session(tenant, principal, guard=guard) as session:
-        graph, _, _ = await session.stored_graph(iri)
-        keys = {str(k) for k in graph.objects(predicate=v.FILE_KEY)}
+        found = await session.stored_graph(iri)
+        keys = {str(k) for k in found[0].objects(predicate=v.FILE_KEY)}
         served = None
         if mapper is not None:
             served = mapper.served(new_activity(DeleteFile, used_resource=iri))
@@ -57,6 +59,7 @@ async def remove_with_files(
         orphans = keys - await session.named_file_keys(keys)
     for key in sorted(orphans):
         await delete_blob(files, access.database_name, tenant, key, log)
+    return found
 
 
 async def delete_blob(

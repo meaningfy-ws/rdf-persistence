@@ -33,7 +33,7 @@ export type RpAnnotation =
   | "rp_dependent_on"
   /** Slot annotation, `true` on a reference slot of a dependent class (one that names `rp_dependent_on`): deleting the root the slot points at removes the dependents that name it, in the same transaction and under the caller's access. The slot is not the pointer slot, is not owned and ranges over a served root. A subclass inherits it. */
   | "rp_delete_with_referenced"
-  /** Class annotation on a client-written aggregate root or an is_a ancestor of one: the names of the slots a write transformer fills on the generic writes, separated by one space. The create and replace bodies (the class's write form) leave them, and the identifier, optional. A subclass inherits them; mixins do not carry them. */
+  /** Class annotation on a client-written aggregate root or an is_a ancestor of one: the names of the slots a write transformer fills on the generic writes, separated by one space. The create and replace bodies (the class's write form) leave them, and the identifier, optional. A subclass inherits them; mixins do not carry them. On a file class (a served root that is or derives from `StoredFile`, or an is_a ancestor of one) it names the filled slots: the slots a fill hook answers on an upload and a replacement of the bytes; a document may not name them. */
   | "rp_derived"
   /** Class annotation on an aggregate root: the name of the workflow its instances follow, which follows the pattern of the url_segment slot; the root includes UnderWorkflow. A subclass inherits it. */
   | "workflow"
