@@ -13,8 +13,8 @@ Every version from 0.16.0 on that the changelog marks BREAKING, or whose entry a
 an import or a route of yours, has a note below; the changelog (`CHANGELOG.md`) has the full entry and the other
 changes. From 0.15.0 on, a version with no note needs nothing beyond regenerating.
 
-[#unreleased]
-== Unreleased
+[#v0-45-0]
+== 0.45.0
 
 *A client can receive a plain `Activity` in place of a command, and a workflow move with no
 `transition_comment`.* The activity of a comment of any class is kept in the comment activity graph.
