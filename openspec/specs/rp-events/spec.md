@@ -88,6 +88,46 @@ the stream within `access_ttl_seconds`.
 - **WHEN** its grant is removed and, 2 seconds later, a book is replaced
 - **THEN** the reader receives no event of the replace
 
+### Requirement: Open streams hear commits while the broker is down
+
+While publishing to the event bus fails, a stream open over `rp-events` or the GraphQL subscription
+SHALL receive each commit it may read, in order per aggregate. The activity SHALL stay pending and
+SHALL reach the bus, in the same order, once the bus takes it; the relay SHALL NOT offer it to the
+streams again then. A resume SHALL find an activity offered this way, in the order it was offered.
+
+#### Scenario: the commits of an outage
+- **GIVEN** a reader following the tenant's events, and a broker that refuses every message
+- **WHEN** a book is replaced three times, the broker comes back, and the book is replaced again
+- **THEN** the reader receives the four events, each once and in order
+- **AND** a reader that resumes after the first receives the other three in the same order
+
+#### Scenario: a resume during an outage
+- **GIVEN** a broker that refuses every message, and a reader that received the first of three events
+- **WHEN** the reader reconnects with that event's id while the broker is still down
+- **THEN** the reader receives the two later events, each once, then live events
+
+### Requirement: Open streams end when a signal stops the service
+
+When SIGINT or SIGTERM reaches a service that runs in the main thread, every open stream SHALL end,
+and one opened later SHALL end at once until the application starts again. The signal handler found
+at start-up SHALL still be called. The end of an application's lifespan SHALL by itself end no
+stream: a server stopped without a signal ends its streams by its own limit.
+
+#### Scenario: a signal
+- **GIVEN** a server with an open stream
+- **WHEN** it receives SIGTERM or SIGINT
+- **THEN** the stream ends, the handler found at start-up is called, and the server stops
+
+#### Scenario: a start after a stop
+- **GIVEN** a service that a signal stopped, which ended its streams
+- **WHEN** the application starts again and a reader follows the tenant's events
+- **THEN** the reader receives the next commit
+
+#### Scenario: another run of the application goes on
+- **GIVEN** one application run twice at once, as by two servers
+- **WHEN** one of the two ends and a reader follows the tenant's events on the other
+- **THEN** the reader receives the next commit
+
 ### Requirement: The event stream follows a comment's audience
 
 The part of an activity about a comment (the toolkit's `Comment` or a class below it) SHALL reach a

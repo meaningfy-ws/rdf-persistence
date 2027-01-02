@@ -4,7 +4,7 @@ import asyncio
 import signal
 import threading
 from collections.abc import AsyncIterator, Callable, Collection, Iterator, Sequence
-from contextlib import asynccontextmanager, contextmanager
+from contextlib import asynccontextmanager, contextmanager, suppress
 from types import FrameType
 from typing import Any
 
@@ -36,7 +36,9 @@ def _on_stop_signal(stop: Callable[[], None]) -> Iterator[None]:
     before = {n: handler for n in stops if callable(handler := signal.getsignal(n))}
 
     def handle(number: int, frame: FrameType | None) -> None:
-        loop.call_soon_threadsafe(stop)
+        # A step put back by a service that stopped after this one can outlive this one's loop.
+        with suppress(RuntimeError):
+            loop.call_soon_threadsafe(stop)
         before[signal.Signals(number)](number, frame)
 
     for number in before:
@@ -77,7 +79,7 @@ def _run_at_startup(
             await kit.release_assignees_everywhere()
         if kit.event_bus is not None:
             await kit.event_bus.start(kit.receive)
-        kit.hub.open()
+        kit.hub.open()  # a signal closed it; the end of a lifespan does not, as another may still run
         relay = asyncio.create_task(kit.relay.run())
         try:
             async with inner(scope_app) as state:
@@ -86,7 +88,6 @@ def _run_at_startup(
                     yield state
         finally:
             setattr(scope_app.state, LIFESPAN_STARTED, False)
-            kit.hub.close()
             relay.cancel()
             await asyncio.gather(relay, return_exceptions=True)
             if kit.event_bus is not None:

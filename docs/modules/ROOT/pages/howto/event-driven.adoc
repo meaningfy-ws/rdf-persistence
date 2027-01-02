@@ -400,7 +400,7 @@ Terms used below:
   offers the waiting activities to the hub, gives each its "relayed" time and leaves the pending mark,
   so the broker gets them when it is back and the stream does not get them again. A broker that hangs
   delays the stream: each database with waiting activities first waits `publish_timeout_seconds` (10)
-  for its publish.
+  for its publish, and these waits add up over the databases.
 * *Order.* The relay keeps one order, stated here once: *per aggregate*, the activities leave in
   the order the store applied the commits. Nothing is promised across aggregates, and a store clock
   stepped back can misorder one pair of changes.
@@ -695,11 +695,17 @@ data: {"id":"urn:uuid:3f2c0b6e-5a1d-4c7e-9b8a-1d2e3f4a5b6c",
   A resume through a history that is slow to read, or that starts with many activities the caller
   may not read, can last longer still: until its first visible activity.
 * *A slow reader* is closed when 1000 events are queued for it; it reconnects with `Last-Event-ID`.
-* *When the service stops*, the open streams end, and the client resumes with `Last-Event-ID` at the
-  next start. At start-up the service puts a step in front of the SIGINT and SIGTERM handlers your
-  server set, because uvicorn runs the application's shutdown only after every response has ended. A
-  server you stop without a signal, or run outside the main thread, ends them by its own limit
-  (uvicorn: `timeout_graceful_shutdown`).
+* *When SIGINT or SIGTERM stops the service*, the open streams end, and the client resumes with
+  `Last-Event-ID` at the next start. At start-up the service puts a step in front of the handlers your
+  server set for the two signals, because uvicorn runs the application's shutdown only after every
+  response has ended. A server stopped without a signal (uvicorn: `should_exit`, `limit_max_requests`),
+  or run outside the main thread, ends them by its own limit (uvicorn: `timeout_graceful_shutdown`). SIGQUIT has no such step either: a server that stops on it
+  still waits for the streams.
+* *A handler of your own that does not stop the service.* The service takes every SIGINT and SIGTERM as
+  a stop. If your handler ignores the signal or drains first, the open streams end all the same, and
+  each new one ends at once with an empty 200 answer, so clients reconnect in a loop. Such a handler
+  must open the hub again with `loop.call_soon_threadsafe(kit.hub.open)`, where `loop` is the service's
+  running event loop; if the service stops later without a signal, call `kit.hub.close()` on that loop first.
 * *Repeated ids.* A client can get an id twice (a replay overlapping live events, or the relay
   offering an activity again after a crash). It drops ids it has already handled.
 

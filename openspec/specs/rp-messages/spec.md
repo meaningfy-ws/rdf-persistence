@@ -295,7 +295,8 @@ and `rp:transition_comment` and, of a comment command, its types and own slots. 
 The event stream, the subscription, the history and the message bus SHALL read the provenance graph
 and the comment activity graph as one record and give its activities whole. An activity IRI SHALL
 identify one record across the two graphs. A record SHALL have at most one relay mark, in its home
-graph.
+graph, except that one offered to the event stream before the bus took it SHALL have and keep
+`relayedAt` beside its other mark.
 
 #### Scenario: the same activities for a consumer
 - **GIVEN** a comment-only record, a mixed record and a record with no comment
@@ -314,3 +315,9 @@ graph.
 - **WHEN** the record is marked as relayed, and then marked as relayed again
 - **THEN** the comment activity graph holds one relay mark for the record and the provenance graph
   holds none
+
+#### Scenario: a record offered before it is relayed
+- **GIVEN** a record that waits to be relayed
+- **WHEN** it is marked as offered, and later as relayed
+- **THEN** its home graph holds `pendingSince` and `relayedAt` in between, and afterwards only that
+  `relayedAt`, with the time it was offered

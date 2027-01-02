@@ -1,7 +1,8 @@
 """The event stream while the broker is down and when the service stops (issue 125, h4 and h5)."""
 
 import asyncio
-from collections.abc import AsyncIterator
+import signal
+from collections.abc import AsyncIterator, Iterator
 
 import pytest
 
@@ -9,6 +10,7 @@ from rdf_persistence.api.entrypoints.generated.settings.rp_api_settings import (
     GraphqlSettings,
     ToolkitSettings,
 )
+from rdf_persistence.events.services.event_hub import CLOSED
 from rdf_persistence.testkit import InMemoryBroker, InMemoryEventBus, OpenedStream
 from tests.events_follow import (
     another_book,
@@ -24,7 +26,11 @@ from tests.events_follow import (
 from tests.scene import Scene
 from tests.toy_service import ToyService
 
-pytestmark = pytest.mark.spec("rp-events", "Server-sent events respect access")
+pytestmark = pytest.mark.spec("rp-events", "Open streams hear commits while the broker is down")
+
+STOP = "Open streams end when a signal stops the service"
+SIGNAL = pytest.mark.spec("rp-events", STOP, "a signal")
+GOES_ON = pytest.mark.spec("rp-events", STOP, "another run of the application goes on")
 
 WITH_GRAPHQL = ToolkitSettings(graphql=GraphqlSettings(enabled=True))
 
@@ -69,6 +75,9 @@ def ids(opened: OpenedStream) -> list[str | None]:
     return [event.id for event in opened.events]
 
 
+@pytest.mark.spec(
+    "rp-events", "Open streams hear commits while the broker is down", "the commits of an outage"
+)
 async def test_a_follower_hears_each_commit_of_an_outage_once_and_resumes_among_them(
     outage: Scene, bus: SwitchedBus, streams: set[asyncio.Task]
 ) -> None:
@@ -85,6 +94,9 @@ async def test_a_follower_hears_each_commit_of_an_outage_once_and_resumes_among_
     assert ids(await resumed) == heard[1:], "a resume after the outage sends the same order"
 
 
+@pytest.mark.spec(
+    "rp-events", "Open streams hear commits while the broker is down", "a resume during an outage"
+)
 async def test_a_resume_during_the_outage_sends_what_was_offered_before_it(
     outage: Scene, bus: SwitchedBus, streams: set[asyncio.Task]
 ) -> None:
@@ -128,8 +140,9 @@ async def test_a_graphql_subscription_hears_a_commit_while_the_broker_is_down(
     assert [c["id"] for c in changes(body)] == [outage.book_iri], "the commit of the outage"
 
 
-async def test_open_streams_end_when_the_service_stops_and_a_new_start_serves_again(
-    streams: set[asyncio.Task],
+@pytest.mark.spec("rp-events", STOP, "a start after a stop")
+async def test_open_streams_end_at_a_signal_and_a_new_start_serves_again(
+    streams: set[asyncio.Task], handled: tuple[signal.Signals, list[int]]
 ) -> None:
     service = ToyService(toolkit=WITH_GRAPHQL)
     hub, lifespan = service.kit.hub, service.app.router.lifespan_context
@@ -140,7 +153,8 @@ async def test_open_streams_end_when_the_service_stops_and_a_new_start_serves_ag
             plain = opening(streams, scene, prefix="", events=1)
             await listening(hub, scene.tenant_iri)
             graphql = await follow(streams, scene)
-        ended = await asyncio.wait_for(asyncio.gather(plain, graphql), 5)
+            signal.raise_signal(handled[0])
+            ended = await asyncio.wait_for(asyncio.gather(plain, graphql), 5)
         assert [opened.events for opened in ended] == [[], []], "both ended, with nothing sent"
         assert hub.followers(scene.tenant_iri) == 0, "and nobody follows"
         async with lifespan(service.app):
@@ -148,3 +162,82 @@ async def test_open_streams_end_when_the_service_stops_and_a_new_start_serves_ag
             await listening(hub, scene.tenant_iri)
             await replace(scene, scene.book, scene.book_etag, "Dune Messiah")
             assert len((await again).events) == 1, "a service started again serves the stream"
+
+
+@GOES_ON
+async def test_a_stream_is_served_after_one_of_two_lifespans_of_an_app_ends() -> None:
+    """As with one app on two servers, the first of them stopped."""
+    service = ToyService()
+    first, second = (service.app.router.lifespan_context(service.app) for _ in range(2))
+    async with service.client() as http:
+        await first.__aenter__()
+        async with second:
+            scene = await Scene.set_up(service, http)
+            await service.kit.relay.run_once()
+            await first.__aexit__(None, None, None)
+            async with service.kit.hub.subscribe(scene.tenant_iri) as queue:
+                assert queue.empty(), "a new stream is not ended: the app still runs"
+                await replace(scene, scene.book, scene.book_etag, "Dune Messiah")
+                offered = await asyncio.wait_for(queue.get(), 5)
+                assert offered is not CLOSED, "and hears the next commit"
+
+
+@GOES_ON
+async def test_two_testkit_streams_at_once_each_hear_what_they_wait_for(
+    streams: set[asyncio.Task],
+) -> None:
+    """The first call runs the app's lifespan, which ends with it while the second still reads."""
+    service = ToyService()
+    async with service.client() as http:
+        async with service.app.router.lifespan_context(service.app):
+            scene = await Scene.set_up(service, http)
+            await service.kit.relay.run_once()
+        short = opening(streams, scene, prefix="", events=1)
+        long = opening(streams, scene, prefix="", events=2)
+        await listening(service.kit.hub, scene.tenant_iri, 2)
+        etag = await replace(scene, scene.book, scene.book_etag, "One")
+        assert len((await short).events) == 1
+        await replace(scene, scene.book, etag, "Two")
+        assert len((await long).events) == 2, "the stream outlives the lifespan of the other call"
+
+
+@pytest.fixture(params=[signal.SIGTERM, signal.SIGINT], ids=["SIGTERM", "SIGINT"])
+def handled(request: pytest.FixtureRequest) -> Iterator[tuple[signal.Signals, list[int]]]:
+    """A stop signal and the numbers the handler set for it before the service started was called with."""
+    called: list[int] = []
+    before = signal.signal(request.param, lambda number, _: called.append(number))
+    yield request.param, called
+    signal.signal(request.param, before)
+
+
+@SIGNAL
+async def test_a_signal_closes_the_hub_and_the_handler_is_called_and_put_back(
+    handled: tuple[signal.Signals, list[int]],
+) -> None:
+    number, called = handled
+    service, before = ToyService(), signal.getsignal(number)
+    async with service.app.router.lifespan_context(service.app):
+        assert signal.getsignal(number) is not before, "the service's step is in front"
+        signal.raise_signal(number)
+        await asyncio.sleep(0)
+        assert called == [number], "the handler set before is called"
+        async with service.kit.hub.subscribe("urn:t") as queue:
+            assert queue.get_nowait() is CLOSED, "and a late stream ends at once"
+    assert signal.getsignal(number) is before, "put back"
+
+
+@SIGNAL
+def test_the_handler_is_called_after_two_services_stop_in_the_order_they_started(
+    handled: tuple[signal.Signals, list[int]],
+) -> None:
+    async def both() -> None:
+        first, second = (s.app.router.lifespan_context(s.app) for s in (ToyService(), ToyService()))
+        await first.__aenter__()
+        await second.__aenter__()
+        await first.__aexit__(None, None, None)
+        await second.__aexit__(None, None, None)
+
+    number, called = handled
+    asyncio.run(both())
+    signal.raise_signal(number)
+    assert called == [number], "the signal is not lost, though the loop is closed"

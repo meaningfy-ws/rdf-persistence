@@ -167,7 +167,11 @@ async def test_a_mark_is_replaced_in_the_home_graph_only(divided, iri, home, mar
     )
 
 
-@pytest.mark.spec("rp-events", "Server-sent events respect access")
+@pytest.mark.spec(
+    "rp-messages",
+    "A record reads the same wherever its statements are kept",
+    "a record offered before it is relayed",
+)
 @LAYOUTS
 @pytest.mark.parametrize("iri", [REPLY, MOVE], ids=["comment-only", "mixed"])
 async def test_an_offered_activity_stays_pending_and_keeps_the_time_it_was_offered(divided, iri):

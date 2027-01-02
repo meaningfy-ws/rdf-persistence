@@ -22,16 +22,18 @@ pytestmark = pytest.mark.slow
 STOP_SECONDS = 10.0
 
 
-@pytest.fixture
-def harmless_sigterm() -> Iterator[None]:
+@pytest.fixture(params=[signal.SIGTERM, signal.SIGINT], ids=["SIGTERM", "SIGINT"])
+def stop_signal(request: pytest.FixtureRequest) -> Iterator[signal.Signals]:
     """uvicorn raises the signal again once it has stopped: here that must not end the test run."""
-    before = signal.signal(signal.SIGTERM, lambda *_: None)
-    yield
-    signal.signal(signal.SIGTERM, before)
+    before = signal.signal(request.param, lambda *_: None)
+    yield request.param
+    signal.signal(request.param, before)
 
 
-@pytest.mark.spec("rp-events", "Server-sent events respect access")
-async def test_sigterm_ends_an_open_stream_and_the_server_stops(harmless_sigterm: None) -> None:
+@pytest.mark.spec("rp-events", "Open streams end when a signal stops the service", "a signal")
+async def test_a_signal_ends_an_open_stream_and_the_server_stops(
+    stop_signal: signal.Signals,
+) -> None:
     service = ToyService()
     sock = socket.socket()
     sock.bind(("127.0.0.1", 0))
@@ -46,7 +48,7 @@ async def test_sigterm_ends_an_open_stream_and_the_server_stops(harmless_sigterm
             url = f"{scene.tenant}/rp-events"
             async with http.stream("GET", url, headers=scene.headers(RITA)) as stream:
                 await listening(service.kit.hub, scene.tenant_iri)
-                signal.raise_signal(signal.SIGTERM)
+                signal.raise_signal(stop_signal)
                 async with asyncio.timeout(STOP_SECONDS):
                     async for _ in stream.aiter_bytes():
                         pass
