@@ -3,6 +3,7 @@ place that tells of the commit names the comment to its audience only, and gated
 
 import asyncio
 import json
+from collections.abc import AsyncIterator
 from pathlib import Path
 
 import pytest
@@ -19,18 +20,31 @@ from tests.relay_helpers import triples
 from tests.scene import Scene, commenting_rules
 from tests.toy import toy_mapper
 from tests.toy_service import ADA, RITA, ToyService, principal_of
-from tests.unit.api.test_comment_class_followed import REMARK_IRI, library_with_remark
-from tests.unit.api.test_comment_classes import (
+from tests.unit.api.comment_scene import (
+    MOVE,
+    REMARK_IRI,
+    REVIEW,
     SURFACES,
+    answered,
+    first_id,
+    following,
+    last_of_the_history,
+    library_with_remark,
     minted,
     referrers,
-    said,
-    streams,  # noqa: F401 -- a fixture
+    said_as,
+    sent,
 )
-from tests.unit.api.test_comment_events import first_id, following, last_of_the_history, sent
-from tests.unit.api.test_gated_sparql_comment_classes import answered
-from tests.unit.api.test_move_comments import MOVE, REVIEW
 from tests.unit.api.transition_scene import REVIEW_FOR_REVIEWERS, written
+
+
+@pytest.fixture
+async def streams() -> AsyncIterator[set[asyncio.Task]]:
+    opened: set[asyncio.Task] = set()
+    yield opened
+    for task in opened:
+        task.cancel()
+    await asyncio.gather(*opened, return_exceptions=True)
 
 
 async def moves(scene: Scene, surface: str, who: str) -> str:
@@ -56,7 +70,7 @@ async def moved_with_a_remark(scene: Scene, other: str) -> str:
         to_state_iri=f"{REVIEW}/in_review",
         transition_comment=remark,
     )
-    about = said(scene, remark, (REMARK_IRI,), "librarian", comment_references=other)
+    about = said_as(scene, remark, (REMARK_IRI,), "librarian", comment_references=other)
     async with scene.service.kit.session(scene.tenant_iri, principal_of(ADA)) as session:
         _, _, version = await session.stored_graph(book)
         async with session.transaction(served=toy_mapper().served(move)) as transaction:
@@ -72,7 +86,7 @@ async def moved_with_a_remark(scene: Scene, other: str) -> str:
 @SURFACES
 async def test_a_comment_of_an_own_class_is_named_to_its_audience_only_wherever_it_is_read(
     tmp_path: Path,
-    streams: set[asyncio.Task],  # noqa: F811 -- the fixture
+    streams: set[asyncio.Task],
     surface: str,
 ) -> None:
     toy = ToyService(

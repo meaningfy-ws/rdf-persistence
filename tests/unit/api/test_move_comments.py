@@ -19,14 +19,15 @@ from tests.relay_helpers import triples
 from tests.scene import Scene, commenting_rules
 from tests.toy import toy_mapper
 from tests.toy_service import ADA, RITA, ToyService, principal_of
-from tests.unit.api.test_comment_events import (
+from tests.unit.api.comment_scene import (
+    MOVE,
+    REVIEW,
     SURFACES,
     first_id,
     following,
     last_of_the_history,
     minted,
     said,
-    streams,  # noqa: F401 -- a fixture
     thread,
 )
 from tests.unit.api.transition_scene import REVIEW_FOR_REVIEWERS, written
@@ -43,8 +44,15 @@ SINCE = pytest.mark.parametrize(
         ("removed", set()),
     ],
 )
-REVIEW = "https://example.org/ns/library/workflows/review"
-MOVE = "id from_state_iri to_state_iri started_at_time was_associated_with transition_comment"
+
+
+@pytest.fixture
+async def streams() -> AsyncIterator[set[asyncio.Task]]:
+    opened: set[asyncio.Task] = set()
+    yield opened
+    for task in opened:
+        task.cancel()
+    await asyncio.gather(*opened, return_exceptions=True)
 
 
 @pytest.fixture
@@ -155,7 +163,7 @@ async def test_the_history_gives_a_move_with_its_comment_to_whom_its_thread_show
 @SINCE
 async def test_a_follower_is_sent_a_move_with_its_comment_when_its_thread_shows_it(
     scene: Scene,
-    streams: set[asyncio.Task],  # noqa: F811 -- the fixture
+    streams: set[asyncio.Task],
     surface: str,
     since: str | None,
     told: set[str],

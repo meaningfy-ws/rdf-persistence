@@ -24,8 +24,18 @@ from tests.relay_helpers import triples
 from tests.scene import Scene, commenting_rules
 from tests.toy import toy_mapper
 from tests.toy_service import ADA, RITA, ToyService, principal_of
-from tests.unit.api.test_comment_class_followed import REMARK_IRI, library_with_remark
-from tests.unit.api.test_comment_events import first_id, following, last_of_the_history, sent
+from tests.unit.api.comment_scene import (
+    REMARK_IRI,
+    SURFACES,
+    first_id,
+    following,
+    last_of_the_history,
+    library_with_remark,
+    minted,
+    referrers,
+    said_as,
+    sent,
+)
 from tests.unit.collaboration.collaboration_data import OA, RP, annotation
 
 FOREIGN = URIRef("http://a.example/Note")  # sorts before every class of the schema
@@ -36,7 +46,6 @@ TYPES = {
     "a class of its own and a foreign one": (REMARK_IRI, FOREIGN),
 }
 KINDS = pytest.mark.parametrize("types", TYPES.values(), ids=TYPES.keys())
-SURFACES = pytest.mark.parametrize("surface", ["rest", "graphql"])
 
 
 @pytest.fixture
@@ -60,33 +69,13 @@ async def scene(tmp_path: Path) -> AsyncIterator[Scene]:
         yield made
 
 
-def minted(scene: Scene) -> str:
-    return str(scene.service.kit.iris.mint_aggregate(scene.tenant_iri, "comment", "comments"))
-
-
-def said(
-    scene: Scene, iri: str, types: tuple, *audience: str, parent: str | None = None, **links: str
-) -> list:
-    """The triples of a comment on the scene's book whose record names the classes ``types``."""
-    return annotation(
-        iri,
-        (v.HAS_TARGET, URIRef(scene.book_iri)),
-        (OA.bodyValue, Literal("noted")),
-        (OA.motivatedBy, OA.replying if parent else OA.commenting),
-        *((RP.audience, Literal(role)) for role in audience),
-        *([(v.REPLIES_TO, URIRef(parent))] if parent else []),
-        *((v.predicate(slot), URIRef(iri)) for slot, iri in links.items()),
-        types=types,
-    )
-
-
 async def stored(
     scene: Scene, types: tuple, *audience: str, parent: str | None = None, **links: str
 ) -> str:
     """The IRI of a comment on the scene's book, stored by a commit of its own."""
     new = minted(scene)
     async with scene.service.kit.session(scene.tenant_iri, principal_of(ADA)) as session:
-        await session.add_graph(new, said(scene, new, types, *audience, parent=parent, **links))
+        await session.add_graph(new, said_as(scene, new, types, *audience, parent=parent, **links))
     return new
 
 
@@ -158,24 +147,12 @@ async def test_the_history_tells_of_a_comment_of_any_class_to_its_audience(
         _, _, version = await session.stored_graph(book)
         async with session.transaction(served=toy_mapper().served(post)) as transaction:
             await transaction.replace_graph(book, triples(book), version)
-            await transaction.add_graph(new, said(scene, new, types, *audience, parent=parent))
+            await transaction.add_graph(new, said_as(scene, new, types, *audience, parent=parent))
     for who in (ADA, RITA):
         item = await last_of_the_history(scene, surface, who)
         assert book in item, f"the book's change is in the history {who} reads"
         found = {s for s in ("PostReply", "used_resource", "replies_to", parent) if s in item}
         assert bool(found) == (who == ADA), f"{who} is given {found}"
-
-
-async def referrers(scene: Scene, surface: str, who: str, path: str, iri: str) -> dict:
-    """The referrers of a book, as ``surface`` gives them to ``who``."""
-    headers = scene.headers(who)
-    if surface == "rest":
-        return (await scene.http.get(f"{path}/referrers", headers=headers)).json()
-    query = f'{{ rpReferrers(id: "{iri}") {{ referrers {{ referrer }} hidden_count }} }}'
-    page = await scene.http.post(
-        f"{scene.tenant}/rp-graphql", json={"query": query}, headers=headers
-    )
-    return page.json()["data"]["rpReferrers"]
 
 
 @pytest.mark.spec(

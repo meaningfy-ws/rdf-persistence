@@ -1,12 +1,10 @@
 """The activities of a comment are kept apart whatever class its root states (comment-activity-graph D-2, D-7)."""
 
-import json
 from collections.abc import AsyncIterator
 from datetime import UTC, datetime
 from io import BytesIO
 from pathlib import Path
 
-import httpx
 import pytest
 from rdflib import RDF, Dataset, Literal, URIRef
 
@@ -28,7 +26,7 @@ from tests.scene import Scene, ban_reading
 from tests.toy import ShelveBooks, dune, toy_mapper
 from tests.toy_service import ADA, RITA, ToyService, principal_of
 from tests.unit.activity_helpers import BOOK
-from tests.unit.api.test_comment_class_followed import REMARK_IRI, library_with_remark
+from tests.unit.api.comment_scene import REMARK_IRI, answered, library_with_remark
 from tests.unit.collaboration.collaboration_data import OA, RP, annotation, version
 from tests.unit.migrations.comment_activity_fixture import TO_VERSION_FOUR
 
@@ -115,22 +113,6 @@ async def _back_at_version_three(scene: Scene) -> None:
         f"DELETE WHERE {{ GRAPH <{stamps}> {{ {toolkit} ?any }} }} ; "
         f'INSERT DATA {{ GRAPH <{stamps}> {{ {toolkit} "3" }} }}',
     )
-
-
-async def answered(toy: ToyService, http: httpx.AsyncClient, tenant: str, who: str) -> set[str]:
-    """Every subject and object that ``who`` finds with a query over any one stored and served predicate."""
-    quads = Dataset()
-    database = toy.kit.tenancy.database_of(tenant)
-    quads.parse(data=await toy.store.export_quads(database), format="nquads")
-    path = f"/libraries/{tenant.rsplit('/', 1)[1]}/rp-sparql"
-    found = set()
-    for predicate in {str(p) for _, p, _, _ in quads.quads()} & toy.kit.sparql.served_predicates:
-        text = f"SELECT ?s ?o WHERE {{ ?s <{predicate}> ?o }}"
-        answer = await http.get(path, params={"query": text}, headers=toy.bearer(who))
-        assert answer.status_code == 200, answer.text
-        for row in json.loads(answer.text)["results"]["bindings"]:
-            found |= {row["s"]["value"], row["o"]["value"]}
-    return found
 
 
 @pytest.mark.spec("rp-sparql-surface", NO_ACTIVITY, "a posted comment")

@@ -22,7 +22,7 @@ from tests.toy import TENANT, TOY_SCHEMA
 from tests.toy_service import ADA, ToyService, principal_of
 from tests.unit.activity_helpers import PROVENANCE, stored_graph
 from tests.unit.activity_records import COMMENTS
-from tests.unit.api.test_comment_class_followed import REMARK_IRI, library_with_remark
+from tests.unit.api.comment_scene import REMARK_IRI, library_with_remark
 from tests.unit.collaboration.collaboration_data import annotation
 
 pytestmark = pytest.mark.spec(
@@ -76,7 +76,7 @@ async def test_the_sessions_of_the_kit_pass_the_classes_of_the_schema(tmp_path: 
     toy = ToyService(schema=library_with_remark(tmp_path))
     async with toy.app.router.lifespan_context(toy.app), toy.client() as http:
         tenant = (await Scene.set_up(toy, http)).tenant_iri
-        monkeypatch.setattr(tenant_sessions, "open_session", recording)
+        monkeypatch.setattr(tenant_sessions, "open_session", recording)  # X2
         async with toy.kit.session(tenant, principal_of(ADA)):
             pass
         async with toy.kit.application_session(principal_of(ADA)):

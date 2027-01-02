@@ -21,22 +21,29 @@ from rdf_persistence.iris.domain.layout import graph_iri
 from rdf_persistence.provenance.domain.generated.rp_provenance import Activity
 from rdf_persistence.provenance.services.activity_ids import new_activity_id
 from rdf_persistence.schema.services import vocabulary as v
-from rdf_persistence.testkit import OpenedStream
-from tests.events_follow import follow, listening, opening, replace
+from tests.events_follow import replace
 from tests.relay_helpers import triples
 from tests.scene import Scene, ban_reading, commenting_rules, grant_role
 from tests.toy import ShelveBooks, toy_mapper
 from tests.toy_service import ADA, RITA, ToyService, principal_of
-from tests.unit.collaboration.collaboration_data import OA, RP, annotation
+from tests.unit.api.comment_scene import (
+    SURFACES,
+    first_id,
+    following,
+    last_of_the_history,
+    minted,
+    said,
+    sent,
+    thread,
+)
+from tests.unit.collaboration.collaboration_data import RP, annotation
 
 RULE = "The event stream follows a comment's audience"
 COMMAND = "The event stream sends a command to its comment's audience"
 HISTORY = "An aggregate's history follows a comment's audience"
 pytestmark = pytest.mark.spec("rp-events", RULE)
 
-FOLLOW = "subscription { activities { kind changed { id aggregate { __typename id } } } }"
 PAT = "pat"  # a reviewer: reads and annotates
-SURFACES = pytest.mark.parametrize("surface", ["rest", "graphql"])
 
 
 @pytest.fixture
@@ -59,23 +66,6 @@ async def scene() -> AsyncIterator[Scene]:
         yield made
 
 
-async def following(
-    streams: set[asyncio.Task], scene: Scene, surface: str, who: str, events: int, **headers: str
-) -> "asyncio.Task[OpenedStream]":
-    """``who`` follows the tenant over ``surface`` until ``events`` came."""
-    if surface == "graphql":
-        return await follow(streams, scene, FOLLOW, who=who, events=events, **headers)
-    hub = scene.service.kit.hub
-    before = hub.followers(scene.tenant_iri)
-    task = opening(streams, scene, who, prefix="", events=events, **headers)
-    await listening(hub, scene.tenant_iri, before + 1)
-    return task
-
-
-def sent(opened: OpenedStream) -> list[str]:
-    return [event.data or "" for event in opened.events]
-
-
 async def comment(scene: Scene, who: str, *audience: str, reply_to: str | None = None) -> str:
     body: dict[str, Any] = {"body_value": "noted", "comment_audience": list(audience)}
     if reply_to:
@@ -83,33 +73,6 @@ async def comment(scene: Scene, who: str, *audience: str, reply_to: str | None =
     done = await scene.http.post(f"{scene.book}/comments", json=body, headers=scene.headers(who))
     assert done.status_code == 201, done.text
     return done.json()["id"]
-
-
-async def thread(scene: Scene, who: str) -> set[str]:
-    page = await scene.http.get(f"{scene.book}/comments", headers=scene.headers(who))
-    return {c["id"] for c in page.json()["comments"]}
-
-
-def minted(scene: Scene) -> str:
-    return str(scene.service.kit.iris.mint_aggregate(scene.tenant_iri, "comment", "comments"))
-
-
-def said(scene: Scene, iri: str, text: str, *audience: str) -> list:
-    """The triples of a comment on the scene's book, as the toolkit stores them."""
-    return annotation(
-        iri,
-        (v.HAS_TARGET, URIRef(scene.book_iri)),
-        (OA.bodyValue, Literal(text)),
-        (OA.motivatedBy, OA.commenting),
-        *((RP.audience, Literal(role)) for role in audience),
-    )
-
-
-async def first_id(streams: set[asyncio.Task], scene: Scene) -> str:
-    """The id of a change of the book, to resume from; the scene keeps the book's new ETag."""
-    task = await following(streams, scene, "rest", ADA, 1)
-    scene.book_etag = await replace(scene, scene.book, scene.book_etag, "Before")
-    return str((await task).events[0].id)
 
 
 @pytest.mark.spec("rp-events", RULE, "each follower and its thread")
@@ -184,19 +147,6 @@ async def with_the_book(scene: Scene, parent: str | None, *audience: str) -> set
             await transaction.add_graph(new, [*said(scene, new, "one", *audience), *answers])
     scene.book_etag = f'"{version}"'
     return {type(post).__name__, "used_resource", "replies_to", new, *([parent] if parent else [])}
-
-
-async def last_of_the_history(scene: Scene, surface: str, who: str) -> str:
-    """The newest activity of the book's history, as ``surface`` gives it to ``who``."""
-    headers = scene.headers(who)
-    if surface == "rest":
-        page = await scene.http.get(f"{scene.book}/history", headers=headers)
-        return json.dumps(page.json()["items"][-1])
-    query = f'{{ rpHistory(id: "{scene.book_iri}") {{ items {{ kind changed {{ id }} }} }} }}'
-    page = await scene.http.post(
-        f"{scene.tenant}/rp-graphql", json={"query": query}, headers=headers
-    )
-    return json.dumps(page.json()["data"]["rpHistory"]["items"][-1])
 
 
 # the audience of the comment answered, none for no reply; that of the new one; who is told of it

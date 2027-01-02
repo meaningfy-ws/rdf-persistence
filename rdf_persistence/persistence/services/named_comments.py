@@ -6,7 +6,7 @@ from datetime import UTC, datetime
 from functools import partial
 
 from rdflib import Literal, URIRef
-from rdflib.term import Node
+from rdflib.term import Identifier, Node
 
 from rdf_persistence.core.domain.generated.rp_core import RegistryKind
 from rdf_persistence.core.domain.sparql import fill, fill_terms, join, term
@@ -75,7 +75,7 @@ async def _last_classes(scope: SessionScope, gone: Set[str]) -> Classes:
         never=term(NEVER),
     )
     found: Classes = {}
-    newest: dict[str, Literal] = {}
+    newest: dict[str, Identifier] = {}
     for row in await scope.rows(text):
         iri, named = str(row.m), row["class"]
         if iri not in newest or row.last > newest[iri]:
