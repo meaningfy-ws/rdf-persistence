@@ -570,6 +570,7 @@ name = the discussion imports the comment fields, these the visibility and the c
 type = layers
 layers =
     rdf_persistence.discussion.services.discussion
+    rdf_persistence.discussion.services.seen_comments
     rdf_persistence.discussion.services.comment_fields
     rdf_persistence.discussion.services.comment_visibility | rdf_persistence.discussion.services.comment_checks
 exhaustive = false

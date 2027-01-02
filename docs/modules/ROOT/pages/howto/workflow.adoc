@@ -421,7 +421,9 @@ answers `400`. A caller who sees nothing of the aggregate, an IRI of another cla
 aggregate answers `404`; a caller who sees it but may not read it, `403`. Every reader of the
 aggregate sees every record, including who made each move and whom a transition released: say so
 to the members of a tenant if they expect moves to be private. A comment is named by its IRI in
-`transition_comment`; its text is in the thread.
+`transition_comment`; its text is in the thread. The slot is there only for a caller whose thread
+shows the comment when the moves are read: to anyone else, and to everyone once the comment is
+removed, the record reads as a move made without a comment.
 
 From your own code:
 
@@ -446,7 +448,7 @@ stored. Code that holds a session can read any activity of the tenant with
 |`from_state_iri`, `to_state_iri` |The IRIs of the two states.
 |`started_at_time` |The time of the transition.
 |`was_associated_with` |The IRI of the principal that made it, in a list.
-|`transition_comment` |The IRI of the comment the transition posted, or `None`. The text is in the thread: find the comment of that `id` in `collab.thread(iri)`.
+|`transition_comment` |The IRI of the comment the transition posted, or `None`; from `transitions`, also `None` when the thread does not show the caller the comment. The text is in the thread: find the comment of that `id` in `collab.thread(iri)`.
 |===
 
 * A record is read only these two ways: no other generic route serves it, and it is never a

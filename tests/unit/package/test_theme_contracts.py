@@ -804,6 +804,7 @@ TENANCY_PARTS_ORDERS = {
     ],
     "discussion-parts": [
         f"{DISCUSSION_SERVICES}.discussion",
+        f"{DISCUSSION_SERVICES}.seen_comments",
         f"{DISCUSSION_SERVICES}.comment_fields",
         f"{DISCUSSION_SERVICES}.comment_visibility | {DISCUSSION_SERVICES}.comment_checks",
     ],

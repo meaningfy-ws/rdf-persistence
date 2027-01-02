@@ -31,12 +31,13 @@ from rdf_persistence.migrations.services.generated.rp_migrations_services import
     RoleRename,
 )
 from rdf_persistence.migrations.services.migration_stamps import stamp_if_none, stamps
-from rdf_persistence.migrations.services.migrations import Chain, migration_request
+from rdf_persistence.migrations.services.migrations import Chain, migration_request, with_classes
 from rdf_persistence.migrations.services.migrations import chain_of as chain_of_schema
 from rdf_persistence.persistence.adapters.fuseki import FusekiStore
 from rdf_persistence.persistence.services.session_open import open_session
 from rdf_persistence.persistence.services.store import Store
 from rdf_persistence.schema.services import vocabulary as v
+from rdf_persistence.schema.services.comment_classes import CommentClasses
 from rdf_persistence.schema.services.vocabulary import TOOLKIT_MIGRATIONS, metamodel
 from rdf_persistence.tenancy.services.migration_runner import migrate_database
 from tests.dump_helpers import TOOLKIT_VERSION
@@ -60,10 +61,15 @@ from tests.migration_helpers import (
 )
 from tests.toy import ADA, BOB, SETTINGS
 from tests.toy import TENANT as ACCESS_TENANT
-from tests.unit.activity_helpers import ADA_PRINCIPAL, PROVENANCE
+from tests.unit.activity_helpers import ADA_PRINCIPAL, BOOK, PROVENANCE
 from tests.unit.migrations.comment_activity_fixture import REGISTRY as RECORDED_REGISTRY
 from tests.unit.migrations.comment_activity_fixture import (
+    REMARK,
+    REMARKS,
     STORED,
+    TOOLKIT,
+    WITH_REMARK,
+    at_version_four,
     at_version_three,
     every_activity,
     expected_quads,
@@ -74,6 +80,10 @@ from tests.unit.migrations.comment_activity_fixture import (
 
 pytestmark = pytest.mark.spec(
     "rp-schema-migrations", "Migrations run once, in order, and leave a tenant usable"
+)
+TO_FIVE = (
+    "rp-schema-migrations",
+    "The toolkit's migration to version 5 places stored comment activities by every class of a comment",
 )
 TO_FOUR = (
     "rp-schema-migrations",
@@ -465,10 +475,42 @@ async def test_the_two_shipped_updates_give_back_version_three(recorded, toolkit
 
     merge = shipped("merge-comment-activities.ru", "{PROVENANCE_GRAPH}", str(PROVENANCE))
     await recorded.store.update(recorded.database, merge)
-    stamp = shipped("stamp-toolkit-3.ru", "{BASE}", SETTINGS.base)
-    await recorded.store.update(recorded.database, stamp)
+    for name in ("stamp-toolkit-4.ru", "stamp-toolkit-3.ru"):  # one version at a time
+        await recorded.store.update(recorded.database, shipped(name, "{BASE}", SETTINGS.base))
 
     assert await quads_held(recorded.store, recorded.database) == before, "each statement is back"
+
+
+@pytest.fixture
+async def remarked(either_store: Store) -> AsyncIterator[SimpleNamespace]:
+    """The tenant at version 4, its comments of an application's own class."""
+    made = SimpleNamespace(store=either_store, database=f"t-{uuid.uuid4().hex}")
+    await made.store.create_dataset(made.database)
+    await put_dataset(made.store, made.database, at_version_four(REMARKS))
+    yield made
+    await made.store.drop_dataset(made.database)
+
+
+def knowing_the_book_only() -> tuple[str, Chain]:
+    """The toolkit's chain of a service whose schema knows the class of the book, not the remark's."""
+    known = CommentClasses([v.ANNOTATION])
+    known.others = frozenset({BOOK})
+    return with_classes(TOOLKIT[0], v.ANNOTATION, known)
+
+
+@pytest.mark.spec(*TO_FIVE, "a comment of a class with its own class IRI")
+@pytest.mark.spec(*TO_FIVE, "a class the schema does not know")
+@pytest.mark.spec(*TO_FIVE, "a second run of the step to version 5")
+@pytest.mark.parametrize(
+    "chain", [WITH_REMARK[0], knowing_the_book_only()], ids=["known", "not known"]
+)
+async def test_the_toolkits_four_to_five_divides_each_record_as_a_new_one(remarked, chain):
+    before = await activities_read(remarked)
+    for run in ("the first run", "a second run"):
+        await to_four(remarked, chain)
+        held = await quads_held(remarked.store, remarked.database)
+        assert held == expected_quads(REMARKS, REMARK), f"{run}: the two graphs, all else as it was"
+        assert await activities_read(remarked) == before, f"{run}: the same activities are read"
 
 
 # -- grant-roles T2, T3b on Fuseki: a migration renames or drops the roles of the stored grants -------------

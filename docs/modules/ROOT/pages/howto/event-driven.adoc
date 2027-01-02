@@ -49,9 +49,10 @@ without one is a plain `Add`, `Replace` or `Remove`, or an `Activity` when its c
 than one kind. A record is never removed, not even with the aggregate it names.
 
 The records are kept in the tenant's provenance graph and, for what they say about comments
-(aggregates of the class `oa:Annotation`), whoever writes them, in the comment activity graph (the
-provenance graph's IRI followed by `/comments`). A record of such comments only is kept whole in the latter; a reader of the
-records gets both (xref:howto/gated-sparql.adoc#dataset[What a query reaches]).
+(aggregates of the class `oa:Annotation` or of a class of your schema below the toolkit's `Comment`),
+whoever writes them, and about aggregates with no class or one your schema does not know, in the
+comment activity graph (the provenance graph's IRI followed by `/comments`). A record of such aggregates only is kept whole in the latter; a
+reader of the records gets both (xref:howto/gated-sparql.adoc#dataset[What a query reaches]).
 
 An *observer* is an async function called after the commit with the completed activity. It is
 registered for a class and also receives the activity of every subclass, so an observer of
@@ -671,8 +672,15 @@ data: {"id":"urn:uuid:3f2c0b6e-5a1d-4c7e-9b8a-1d2e3f4a5b6c",
   it is withdrawn.
 * *A comment follows its audience.* The reader gets the part about a comment only when the thread
   shows them that comment (xref:howto/discussion.adoc[Discuss an aggregate]). A comment deleted
-  since reaches nobody, as nothing says any more who might see it, and neither does one of a class
-  below `Comment` with a class IRI of its own, which no thread shows.
+  since reaches nobody, as nothing says any more who might see it. A comment whose record names another
+  class, or none, follows its audience too (xref:howto/discussion.adoc#any-class[What makes a
+  comment]). The command follows the same
+  audience: when it posted a comment the thread does not show the reader, answers one, or names one in
+  a slot, whenever that comment was stored, the rest of the commit is sent as a plain `Activity`,
+  without the command's own slots. For a command that names an aggregate it did not change, the
+  service reads the store once more for each reader, and once more if that aggregate is deleted. When that slot is `used_resource`, the activity is not sent, as for any
+  resource the reader cannot read. A workflow move stays a `Transition`, and is sent without
+  `transition_comment` to a reader whose thread does not show its comment when the event is sent.
 * *Resume with `Last-Event-ID`.* Send the `id` of the last event you got and the route sends what
   was relayed after it, then live events. The 7-day window is counted from the relay marks in the
   store (when the activity was relayed), so it holds with no broker and does not depend on the
@@ -765,6 +773,7 @@ process that committed is at most once, like the callback.
 * *What a message reveals.* It names the IRIs of the aggregates, their versions, the principal, the
   time and the command's own slots that are not `payload`. Every deployment on the broker sees all
   of it, so the broker is inside your trust boundary. On server-sent events the filter removes the
-  aggregates a reader may not see; an IRI that a slot names (a comment's) stays, as a reference.
+  aggregates a reader may not see, and a comment follows its audience (<<sse>>). Any
+  other IRI that a slot names stays, as a reference.
 * *No history before 0.4.0*, no replay of old records, and a restore never re-publishes the
   source's activities.

@@ -17,6 +17,7 @@ from rdf_persistence.access.services.policy import AccessPolicy
 from rdf_persistence.collaboration.services.aggregate_activities import (
     activity_decoder,
     aggregate_history,
+    moves_as_told,
 )
 from rdf_persistence.collaboration.services.generated.rp_collaboration_services import (
     History,
@@ -250,19 +251,21 @@ class Collaboration:
 
         Raises:
             InvalidBody: ``limit`` is not between 1 and 200, or ``offset`` is negative.
-            NotFound: The caller can see nothing of ``iri``, or ``iri`` has no graph.
+            NotFound: The caller can see nothing of ``iri``, ``iri`` has no graph, or it is a comment
+                that no thread shows the caller.
             Forbidden: The caller may see ``iri`` but not read it.
             DatabaseGone: The tenant database does not exist.
         """
         if not 1 <= limit <= PAGE or offset < 0:
             raise InvalidBody(f"limit is between 1 and {PAGE} and offset is not negative")
         self._policy.decide(self._caller, self._access, iri, Action.READ)
-        if not await self._session.heads([iri]):
+        if not (heads := await self._session.heads([iri])):
             raise NotFound(f"no graph for {iri}")
+        await self._discussion._require_shown_head(heads[0])
         graphs, selected = await self._session.outbox.history(iri, limit=limit, offset=offset)
         decode = activity_decoder(self._view, self._models, self._mapper)
         return History(
-            history_activities=aggregate_history(graphs, iri, decode),
+            history_activities=await aggregate_history(graphs, iri, decode, self._discussion),
             history_next_offset=offset + limit if selected == limit else None,
         )
 
@@ -286,11 +289,14 @@ class Collaboration:
         )
 
     async def transitions(self, iri: str) -> list[Transition]:
-        """The moves of ``iri``, oldest first.
+        """The moves of ``iri``, oldest first, each naming its comment when the thread shows it.
 
-        The ``Raises`` are those of ``Transitions.transitions``.
-        """
-        return await self._transitions.transitions(iri)
+        The ``Raises`` are those of ``Transitions.transitions``; ``NotFound`` too when ``iri`` is a
+        comment that no thread shows the caller."""
+        moves = await self._transitions.transitions(iri)
+        for head in await self._session.heads([iri]):
+            await self._discussion._require_shown_head(head)
+        return await moves_as_told(moves, self._discussion)
 
     async def assign(
         self,

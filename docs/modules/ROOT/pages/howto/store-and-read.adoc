@@ -78,7 +78,10 @@ are not derived from the schema: pass them with `guards=`. It enforces every inv
 schema decides: the keys, the refusal to remove a referenced aggregate, the records a remove drops
 and the links of dependence. Pass `without=frozenset({"keys"})` to switch one off by name
 (`schema_invariants(view)` lists what it derives). `open_session` is the low-level call under it,
-with every invariant off unless you pass it: use it only when you build the invariants yourself.
+with every invariant off unless you pass it: use it only when you build the invariants yourself. If
+your schema has classes below the toolkit's `Comment`, pass it their class IRIs in `comment_classes=`,
+so that their activities are kept with the comment activities; every session the toolkit opens passes
+them by itself.
 
 What a commit does:
 

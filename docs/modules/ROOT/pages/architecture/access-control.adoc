@@ -359,8 +359,8 @@ the caller may not read?_
 These calls are methods of `Collaboration` (`kit.collaboration(authorised)`), which asks the same
 `AccessPolicy` on every call, with the caller and the access the gate loaded, and opens its session
 with the caller's guard. The generic router
-serves `referrers`, `members`, `collections_of` and the transitions over them, and no route posts a
-comment.
+serves `referrers`, `members`, `collections_of` and the transitions over them, and posts a comment
+too, unless `declined_routes` names `comments`.
 
 *`annotate`* is the action that lets a caller comment on an aggregate without the right to change
 it. It is checked like any other action (`AccessRules.require` in `Discussion.comment`):

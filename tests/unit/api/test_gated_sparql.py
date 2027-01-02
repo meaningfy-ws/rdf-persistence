@@ -149,8 +149,9 @@ async def test_dataset_leaves_out_a_hidden_book_and_the_provenance(
 
 
 @pytest.mark.spec("rp-sparql-surface", ANSWERS, "a hidden book is not in the dataset")
+@pytest.mark.spec("rp-sparql-surface", ANSWERS, "a second graph listed for a book")
 async def test_dataset_leaves_out_the_second_graph_of_a_hidden_book(world: World) -> None:
-    """#1193: the own graph decides, as in a listing; an import can bring the second graph."""
+    """Only the own graph is offered, the book hidden or not; an import can bring the second graph."""
     kit, tenant = world.toy.kit, world.scene.tenant_iri
     book = URIRef(world.books[0])
     second = URIRef(graph_of(str(kit.iris.mint_aggregate(tenant, "book", "books"))))
@@ -165,7 +166,9 @@ async def test_dataset_leaves_out_the_second_graph_of_a_hidden_book(world: World
         kit.tenancy.database_of(tenant), quads.serialize(format="nquads").encode()
     )
     shown = await world.sparql.dataset(tenant, everything(world))
-    assert str(second) in shown, "the second graph is read while its book is"
+    assert shown == sorted([*world.graphs(*world.books), world.provenance]), (
+        "each book's own graph and the provenance graph"
+    )
     hidden = Visibility(tenant_readable=True, hidden=world.graphs(world.books[0]))
     graphs = await world.sparql.dataset(tenant, hidden)
     assert graphs == sorted(world.graphs(*world.books[1:])), "b2 and b3 only"
