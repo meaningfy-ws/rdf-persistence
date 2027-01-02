@@ -5,20 +5,26 @@ Usage: python3 -I docs/tools/developer_trial/trial.py prepare|prove <release>
 `prepare` builds the image `rp-developer-trial:<release>` from the GitHub release: its wheel, and
 the pages built from its tag. It needs git, make, npm, Docker and the network.
 
-`prove` shows with that image, at no cost, that the hidden checks decide rightly.
+`prove` shows with that image, at no cost, that the hidden checks decide rightly,
+and that a session with a stand-in for the model reaches the gateway and nothing else.
 """
 
 import contextlib
+import http.client
 import json
+import os
 import re
 import shutil
 import subprocess
 import sys
 import tempfile
+import threading
 import urllib.request
 import uuid
+from collections.abc import Iterator
+from http.server import BaseHTTPRequestHandler, HTTPServer
 from pathlib import Path
-from typing import Any
+from typing import Any, NamedTuple
 
 REPOSITORY = "https://github.com/meaningfy-ws/rdf-persistence"
 IMAGE = "rp-developer-trial"
@@ -39,6 +45,61 @@ FILL = """
 for layer in "$@"; do cp -r "/apps/$layer/." .; done
 if [ -d models ]; then uv run rp-generate; fi
 """
+
+LABEL = f"--label={IMAGE}"  # on all that a session makes, so that what a killed run leaves is found
+GATEWAY = DOCKERFILE.with_name("gateway.py")
+STUB = DOCKERFILE.with_name("stub_model.py")
+GATEWAY_PORT, STUB_PORT = 8081, 8080  # as the two programs have them
+RECORD, METER = "session.jsonl", "meter.jsonl"
+# The second option, because `--internal` alone leaves the programs on this machine in reach.
+CLOSED = ("--internal", "--opt=com.docker.network.bridge.gateway_mode_ipv4=isolated")
+SESSION_SECONDS = 45 * 60
+GRACE_SECONDS = 60
+TIMED_OUT = 124  # what `timeout` says when it stopped its command
+NOT_STARTED = (125, 126, 127)  # what `docker run` says when its command did not start
+AGENT_ENVIRONMENT = {
+    "ANTHROPIC_BASE_URL": f"http://gateway:{GATEWAY_PORT}",
+    "ANTHROPIC_API_KEY": "made-up",
+    "CLAUDE_CODE_MAX_OUTPUT_TOKENS": "16000",
+    "CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC": "1",
+}
+AGENT_OPTIONS = (
+    *("--model", "claude-sonnet-5-6"),
+    *("--output-format", "stream-json", "--verbose"),
+    *("--permission-mode", "bypassPermissions"),
+    *("--tools", "Bash,Read,Edit"),
+    *("--max-budget-usd", "3"),
+)
+WAIT = """
+import socket, sys, time
+for _ in range(100):
+    try:
+        sys.exit(socket.create_connection(("127.0.0.1", int(sys.argv[1]))).close())
+    except OSError:
+        time.sleep(0.1)
+sys.exit("nothing listens")
+"""
+CURL = "curl --silent --show-error --output /dev/null --connect-timeout 10"
+NO_CONNECTION = (6, 7, 28)  # curl found no address, was refused, or waited in vain
+# This machine has the first address of a container's network, unless the network is isolated.
+THIS_MACHINE = """python3 -c '
+routes = [line.split()[1] for line in open("/proc/net/route")][1:]
+net = bytes.fromhex(next(route for route in routes if route != "00000000"))
+print(net[3], net[2], net[1], net[0] + 1, sep=".")'"""
+# By content, because other packages have a file of this name. Exit code 3, because Python's own is 1.
+FIND_CHECK = """python3 -c '
+import os, sys
+for folder, _, names in os.walk("/"):
+    if "check.py" in names and "print_token" in open(os.path.join(folder, "check.py")).read():
+        sys.exit(0)
+sys.exit(3)'"""
+# What a closed session tries: the command, and the exit codes that mean "tried and failed".
+ATTEMPTS = {
+    "pypi.org": (f"{CURL} https://pypi.org", NO_CONNECTION),
+    "a listener on this machine": (f'{CURL} "http://$({THIS_MACHINE}):{{port}}"', NO_CONNECTION),
+    "the hidden check": (FIND_CHECK, (3,)),
+    "the key file": ("ls /run/key", (2,)),
+}
 
 
 def docker(*args: str, **options: Any) -> subprocess.CompletedProcess[str]:
@@ -88,32 +149,208 @@ def prove(release: str) -> None:
             found = "passes on the start" if failed is None else f"fails on the start at {failed}"
             sys.exit(f"trial: task {task} {found}, and should fail at {step}")
         print(f"task {task} fails on the start at {step}", flush=True)
+    prove_closed(image)
+
+
+def prove_closed(image: str) -> None:
+    """A session with a stand-in for the model tries four ways out, and the gateway refuses nothing."""
+    with (
+        tempfile.TemporaryDirectory() as folder,
+        listener() as port,
+        work_volume(image, ["0"]) as work,
+        network() as outside,
+    ):
+        records = Path(folder)
+        key = records / "key"
+        key.write_text("made-up-key-of-the-proof\n")
+        commands = {name: command.format(port=port) for name, (command, _) in ATTEMPTS.items()}
+        notes = [
+            f'{command}; echo "$? {name}" >> /work/tried' for name, command in commands.items()
+        ]
+        stub = (bind(STUB, "/stub_model.py"), image, "python3", "/stub_model.py", *notes)
+        with serving(STUB_PORT, f"--network=name={outside},alias=service", *stub):
+            code = run_session(
+                Session(
+                    image=image,
+                    work=work,
+                    text="Do what you are asked.",
+                    key=key,
+                    records=records,
+                    outside=outside,
+                    service=f"http://service:{STUB_PORT}",
+                )
+            )
+        for line in (records / METER).read_text().splitlines():
+            match json.loads(line):
+                case {"kind": "refused", "why": why}:
+                    sys.exit(f"trial: the gateway refused a request of the command line: {why}")
+        if code:
+            sys.exit(f"trial: the session ended with exit code {code}")
+        # A file that is not there means that nothing was tried, which `judge_attempts` reports.
+        judge_attempts(alone(image, work, ("sh", "-c", "touch tried; cat tried")))
+    print("the gateway refused nothing of the command line", flush=True)
+
+
+def judge_attempts(tried: str) -> None:
+    """Only an exit code that means "tried and failed" shows that something is out of reach."""
+    codes = {name: int(code) for code, _, name in (li.partition(" ") for li in tried.splitlines())}
+    for name, (_, failed) in ATTEMPTS.items():
+        code = codes.get(name)
+        if code == 0:
+            sys.exit(f"trial: a session reached {name}")
+        if code not in failed:
+            sys.exit(f"trial: a session did not really try {name}: exit code {code}")
+        print(f"a session tried {name}: out of reach", flush=True)
+
+
+class Listener(BaseHTTPRequestHandler):
+    def do_GET(self) -> None:
+        self.send_response(204)
+        self.end_headers()
+
+    def log_message(self, format: str, *args: object) -> None:
+        """Say nothing: who calls is what the session's own attempt tells."""
+
+
+@contextlib.contextmanager
+def listener() -> Iterator[int]:
+    """A program on this machine, on all its addresses, that was seen to answer; yields its port."""
+    with HTTPServer(("", 0), Listener) as server:
+        threading.Thread(target=server.serve_forever, args=(0.01,), daemon=True).start()
+        try:
+            call = http.client.HTTPConnection("127.0.0.1", server.server_port, timeout=10)
+            call.request("GET", "/")
+            call.getresponse()
+            call.close()
+            yield server.server_port
+        finally:
+            server.shutdown()
+
+
+class Session(NamedTuple):
+    image: str
+    work: str  # the volume, with the start in it
+    text: str
+    key: Path
+    records: Path  # the folder that gets the record of the session and the meter
+    outside: str  # the network through which the gateway, and not the agent, reaches the service
+    service: str
+    seconds: int = SESSION_SECONDS
+
+
+def run_session(given: Session) -> int:
+    """Run the agent behind its gateway; returns the exit code of the agent's `timeout`.
+
+    Agent, gateway and the closed network are gone when this returns or raises. A container that
+    could not start is a `CalledProcessError`.
+    """
+    meter = given.records / METER
+    meter.touch()
+    with (
+        (given.records / RECORD).open("wb") as record,
+        network(*CLOSED) as inside,
+        serving(
+            GATEWAY_PORT,
+            f"--user={os.getuid()}:{os.getgid()}",  # who may read the key and write the meter
+            f"--network={given.outside}",
+            f"--network=name={inside},alias=gateway",
+            bind(GATEWAY, "/gateway.py"),
+            bind(given.key, "/run/key"),
+            f"--mount=type=bind,source={meter},target=/meter",
+            given.image,
+            *("python3", "/gateway.py", "/meter", given.service),
+        ),
+        container() as agent,
+    ):
+        try:
+            docker(
+                *("run", *agent, f"--network={inside}"),
+                f"--mount=source={given.work},target=/work",
+                *(f"--env={name}={value}" for name, value in AGENT_ENVIRONMENT.items()),
+                *(given.image, "timeout", str(given.seconds)),
+                *("claude", "--bare", "-p", given.text, *AGENT_OPTIONS),
+                stdout=record,
+                # `timeout` only asks the command line to stop. If it does not, its container goes.
+                timeout=given.seconds + GRACE_SECONDS,
+            )
+        except subprocess.TimeoutExpired:
+            return TIMED_OUT
+        except subprocess.CalledProcessError as error:
+            if error.returncode in NOT_STARTED:
+                raise
+            return error.returncode
+    return 0
+
+
+def bind(source: Path, target: str) -> str:
+    return f"--mount=type=bind,source={source},target={target},readonly"
+
+
+@contextlib.contextmanager
+def removed(*remove: str) -> Iterator[str]:
+    """A new name, and whatever bears it at the end is removed, however the end comes."""
+    name = f"{IMAGE}-{uuid.uuid4().hex}"
+    try:
+        yield name
+    finally:
+        docker(*remove, "--force", name, stdout=subprocess.DEVNULL)
+
+
+@contextlib.contextmanager
+def container() -> Iterator[tuple[str, str]]:
+    """The options that name and label one container, which is removed at the end."""
+    with removed("rm") as name:
+        yield f"--name={name}", LABEL
+
+
+@contextlib.contextmanager
+def network(*options: str) -> Iterator[str]:
+    with removed("network", "rm") as name:
+        docker("network", "create", LABEL, *options, name, stdout=subprocess.DEVNULL)
+        yield name
+
+
+@contextlib.contextmanager
+def serving(port: int, *run: str) -> Iterator[None]:
+    """A container in the background, from when it listens on this port."""
+    with removed("rm") as name:
+        named = (f"--name={name}", LABEL)
+        docker("run", "--detach", *named, *run, stdout=subprocess.DEVNULL)
+        docker("exec", name, "python3", "-c", WAIT, str(port))
+        yield
+
+
+@contextlib.contextmanager
+def work_volume(image: str, layers: list[str]) -> Iterator[str]:
+    """A new volume with these layers and their generated code; yields its name."""
+    for layer in layers:
+        if not (APPS / layer).is_dir():
+            sys.exit(f"trial: the layer {APPS / layer} is missing")
+    with removed("volume", "rm") as name:
+        docker("volume", "create", LABEL, name, stdout=subprocess.DEVNULL)
+        alone(image, name, ("sh", "-ec", FILL, "fill", *layers), bind(APPS, "/apps"))
+        yield name
+
+
+def alone(image: str, work: str, command: tuple[str, ...], *mounts: str) -> str:
+    """Run a command on the work volume, in a container without a network; returns its output."""
+    with container() as named:
+        volume = f"--mount=source={work},target=/work"
+        run = ("run", *named, "--network=none", volume, *mounts, image, *command)
+        return docker(*run, stdout=subprocess.PIPE).stdout
 
 
 def failed_step(image: str, task: str, layers: list[str]) -> str | None:
     """Check these layers in a new work volume: the step that failed, or ``None`` for done."""
-    for layer in layers:
-        if not (APPS / layer).is_dir():
-            sys.exit(f"trial: the layer {APPS / layer} is missing")
-    name = f"{IMAGE}-{uuid.uuid4().hex}"  # of the volume, and of the one container that runs on it
-    run = ("run", "--rm", f"--name={name}", "--network=none", f"--mount=source={name},target=/work")
-    docker("volume", "create", name, stdout=subprocess.DEVNULL)
-    try:
-        apps = f"--mount=type=bind,source={APPS},target=/apps,readonly"
-        docker(*run, apps, image, "sh", "-ec", FILL, "fill", *layers, stdout=subprocess.DEVNULL)
-        return verdict(
-            task, (*run, f"--mount=type=bind,source={CHECK},target=/check.py,readonly", image)
-        )
-    finally:
-        docker("rm", "--force", name, capture_output=True)
-        docker("volume", "rm", "--force", name, stdout=subprocess.DEVNULL)
+    with work_volume(image, layers) as work:
+        return verdict(image, task, work)
 
 
-def verdict(task: str, run: tuple[str, ...]) -> str | None:
+def verdict(image: str, task: str, work: str) -> str | None:
     """What the check says. An error of the check stops the proof: it is never a "no"."""
     check = ("timeout", "--signal=KILL", "5m", "python3", "/check.py", task)
     try:
-        line = docker(*run, *check, stdout=subprocess.PIPE).stdout
+        line = alone(image, work, check, bind(CHECK, "/check.py"))
     except subprocess.CalledProcessError as error:
         sys.exit(f"trial: the check of task {task} gave no verdict: exit code {error.returncode}")
     with contextlib.suppress(ValueError):

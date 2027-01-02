@@ -96,7 +96,7 @@ only. Added for this change: **never run `trial.py run`, and never look for, rea
   of an answer (`not done`), one that ended with an error while a request had no answer (`broken`),
   an exit code 0 with `is_error: true` (an error) and one that ended normally after a refused request of its own (what the
   check says); a command with `/opt/venv` is a candidate, the same path in an error message is not.
-- [ ] 2.4 Run one session, closed · D-4 · INV-4 · error rows 11, 12
+- [x] 2.4 Run one session, closed · D-4 · INV-4 · error rows 11, 12
   Files: `T/trial.py`, `T/stub_model.py`; test: `U/test_developer_trial_prove.py`
   Steps: one function runs agent and gateway and always removes both; `prove` calls it with the stub
   as the real service (step 2 of "Algorithm").

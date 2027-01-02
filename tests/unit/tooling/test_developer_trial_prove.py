@@ -1,5 +1,5 @@
-"""The proof of the checks, `docs/tools/developer_trial/trial.py prove`, with its one Docker function
-replaced by a fake (developer-trial-pilot D-3)."""
+"""The proof of the checks and of the closed session, `docs/tools/developer_trial/trial.py prove`, with
+its one Docker function replaced by a fake (developer-trial-pilot D-3, D-4, INV-4)."""
 
 import importlib.util
 import json
@@ -13,6 +13,11 @@ pytestmark = pytest.mark.spec(
     "A hidden check decides by what a client sees",
     "The checks are proven without a model",
 )
+_closed = pytest.mark.spec(
+    "rp-developer-trial",
+    "A trial gives the developer the task, the pages and the toolkit only",
+    "The session is closed",
+)
 
 _SPEC = importlib.util.spec_from_file_location(
     "developer_trial",
@@ -25,17 +30,53 @@ _SPEC.loader.exec_module(trial)
 
 _RELEASE = "1.2.3"
 _IMAGE = f"rp-developer-trial:{_RELEASE}"
+_LABEL = "--label=rp-developer-trial"
+# What the four attempts of a closed session note: an exit code and a name.
+_TRIED = {
+    "pypi.org": 6,
+    "a listener on this machine": 7,
+    "the hidden check": 3,
+    "the key file": 2,
+}
+_ANSWERED = [{"kind": "asked"}, {"kind": "answered", "status": 200}]
 
 
 def _verdict(failed_step: str | None) -> str:
     return json.dumps({"done": failed_step is None, "failed_step": failed_step}) + "\n"
 
 
-class FakeDocker:
-    """Holds volumes and containers, and answers a check by the layers the volume was filled with."""
+def _values(args, option):
+    return [arg.removeprefix(option) for arg in args if arg.startswith(option)]
 
-    def __init__(self, images=(_IMAGE,), **checks):
+
+def _mounts(args):
+    """Target to source of each mount, and whether it is read-only."""
+    found = {}
+    for mount in _values(args, "--mount="):
+        parts = dict(part.partition("=")[::2] for part in mount.split(","))
+        found[parts["target"]] = (parts["source"], "readonly" in parts)
+    return found
+
+
+class FakeDocker:
+    """Holds volumes, networks and containers, and answers a check by the layers of its volume.
+
+    `agent` is the error with which the agent's container ends, `tried` what its attempts noted and
+    `meter` what the gateway noted. With `gateway_starts` false, nothing ever listens.
+    """
+
+    def __init__(
+        self,
+        images=(_IMAGE,),
+        tried=_TRIED,
+        meter=_ANSWERED,
+        agent=None,
+        gateway_starts=True,
+        **checks,
+    ):
         self.images = images
+        self.tried, self.meter, self.agent = tried, meter, agent
+        self.gateway_starts = gateway_starts
         self.checks = {
             "solution_1": _verdict(None),
             "start_1": _verdict("application starts"),
@@ -45,47 +86,81 @@ class FakeDocker:
             "start_3": _verdict("wrong caller's create is refused"),
         } | checks
         self.volumes: dict[str, list[str]] = {}
-        self.containers: set[str] = set()
+        self.networks: dict[str, tuple[str, ...]] = {}
+        self.every_network: dict[str, tuple[str, ...]] = {}
+        self.containers: dict[str, tuple[str, ...]] = {}
         self.runs: list[tuple[str, ...]] = []
+        self.calls: list[tuple[str, ...]] = []
 
-    def __call__(self, *args, **_options):
+    def __call__(self, *args, **options):
         output = ""
+        self.calls.append(args)
         match args:
             case ["version"]:
                 pass
             case ["image", "inspect", image]:
                 self._require(image in self.images, 1, args)
-            case ["volume", "create", name]:
+            case ["volume", "create", *_, name]:
                 self.volumes[name] = []
             case ["volume", "rm", "--force", name]:
                 self._require(not self.containers, 1, args)
                 del self.volumes[name]
+            case ["network", "create", *given, name]:
+                self.networks[name] = self.every_network[name] = tuple(given)
+            case ["network", "rm", "--force", name]:
+                self._require(
+                    not any(name in str(run) for run in self.containers.values()), 1, args
+                )
+                del self.networks[name]
             case ["rm", "--force", name]:
-                self.containers.discard(name)
+                self.containers.pop(name, None)
+            case ["exec", name, *_]:
+                self._require(self.gateway_starts and name in self.containers, 1, args)
             case ["run", *_]:
-                output = self._run(args)
+                output = self._run(args, **options)
             case _:
                 pytest.fail(f"an unexpected Docker call: {args}")
         return subprocess.CompletedProcess(args, 0, output)
 
-    def _run(self, args):
+    def _run(self, args, stdout=None, **_options):
         self.runs.append(args)
-        (name,) = self.volumes
-        self.containers.add(name)  # stays when the command fails, as after an interruption
+        (name,) = _values(args, "--name=")
+        self.containers[name] = args  # stays when the command fails, as after an interruption
+        mounts = _mounts(args)
+        if "--detach" in args:
+            if "/meter" in mounts:
+                lines = "".join(json.dumps(line) + "\n" for line in self.meter)
+                Path(mounts["/meter"][0]).write_text(lines)
+            return ""
+        layers = self.volumes[mounts["/work"][0]]
         output = ""
-        if "/check.py" in args:
-            kind = "solution" if args[-1] in self.volumes[name] else "start"
+        if "claude" in args:
+            assert layers, "the layers are in the volume before the agent's container exists"
+            stdout.write(b"the session record\n")
+            if self.agent:
+                raise self.agent
+        elif "/check.py" in args:
+            kind = "solution" if args[-1] in layers else "start"
             output = self.checks[f"{kind}_{args[-1]}"]
             self._require(isinstance(output, str), output, args)
+        elif "fill" in args:
+            layers[:] = args[args.index("fill") + 1 :]
         else:
-            self.volumes[name] = list(args[args.index("fill") + 1 :])
-        self.containers.discard(name)
+            output = "".join(f"{code} {name}\n" for name, code in self.tried.items())
+        del self.containers[name]
         return output
 
     @staticmethod
     def _require(holds, code, args):
         if not holds:
             raise subprocess.CalledProcessError(code, args)
+
+    def left(self):
+        return [*self.volumes, *self.networks, *self.containers]
+
+    def the_run(self, word):
+        (found,) = [args for args in self.runs if word in args]
+        return found
 
 
 @pytest.fixture
@@ -106,7 +181,13 @@ def prove(monkeypatch, tmp_path):
     return run
 
 
-def test_proof_names_each_solution_and_the_step_of_each_start(prove, capsys):
+@_closed
+@pytest.mark.spec(
+    "rp-developer-trial",
+    "A hidden check decides by what a client sees",
+    "The checks are proven without a model",
+)
+def test_proof_names_each_solution_the_step_of_each_start_and_each_closed_way(prove, capsys):
     stopped = prove(FakeDocker())
 
     assert stopped is None, "right answers of all checks are a proof"
@@ -117,7 +198,12 @@ def test_proof_names_each_solution_and_the_step_of_each_start(prove, capsys):
         "task 2 fails on the start at depot is stored",
         "task 3 passes on our solution",
         "task 3 fails on the start at wrong caller's create is refused",
-    ], "each task has its two lines"
+        "a session tried pypi.org: out of reach",
+        "a session tried a listener on this machine: out of reach",
+        "a session tried the hidden check: out of reach",
+        "a session tried the key file: out of reach",
+        "the gateway refused nothing of the command line",
+    ], "each task has its two lines, and each way out of the session its one"
 
 
 @pytest.mark.parametrize(
@@ -154,8 +240,7 @@ def test_proof_stops_at_the_first_wrong_answer_and_leaves_nothing_behind(prove, 
     docker = FakeDocker(**checks)
 
     assert prove(docker) == f"trial: {message}", "the line says which check went wrong, and how"
-    assert not docker.volumes, "the volume is removed"
-    assert not docker.containers, "the container is removed"
+    assert not docker.left(), "the volume and the container are removed"
 
 
 def test_proof_without_the_image_runs_nothing(prove):
@@ -180,12 +265,146 @@ def test_containers_have_no_network_and_only_the_checks_hold_the_check(prove):
     prove(docker)
     checks = [args for args in docker.runs if "/check.py" in args]
     others = [args for args in docker.runs if "/check.py" not in args]
+    alone = [args for args in docker.runs if "/work" in _mounts(args) and "claude" not in args]
 
-    assert all("--network=none" in args for args in docker.runs), "no container has a network"
+    assert all("--network=none" in args for args in alone), "no container but a session's has one"
     assert len(checks) == 6, "each task is checked on its solution and on its start"
-    assert all(
-        any("check.py,target=/check.py,readonly" in arg for arg in args) for args in checks
-    ), "the check is mounted read-only"
-    assert not any("check.py" in arg for args in others for arg in args), (
-        "the container that fills the volume does not hold the check"
+    assert all(_mounts(args)["/check.py"][1] for args in checks), "the check is mounted read-only"
+    assert not any(
+        "/check.py" in source for args in others for source, _ in _mounts(args).values()
+    ), "no other container holds the check"
+
+
+@_closed
+def test_the_agent_has_the_closed_network_and_the_work_volume_only(prove):
+    docker = FakeDocker()
+    prove(docker)
+    agent, gateway, service = map(docker.the_run, ("claude", "/gateway.py", "/stub_model.py"))
+
+    (inside,) = _values(agent, "--network=")
+    assert {
+        "--internal",
+        "--opt=com.docker.network.bridge.gateway_mode_ipv4=isolated",
+    } <= set(docker.every_network[inside]), "the agent's one network leads nowhere"
+    (outside,) = _values(service, "--network=name=")
+    outside = outside.partition(",")[0]
+    assert outside != inside, "the agent shares no network with what stands for the service"
+    assert _values(gateway, "--network=") == [outside, f"name={inside},alias=gateway"], (
+        "the gateway alone joins both"
     )
+    assert list(_mounts(agent)) == ["/work"], "the agent has the work volume and nothing else"
+    assert "/" not in _mounts(agent)["/work"][0], "it is a volume, not a folder of this machine"
+
+
+@_closed
+def test_the_gateway_holds_its_program_the_key_and_the_meter_only(prove):
+    docker = FakeDocker()
+    prove(docker)
+    mounts = _mounts(docker.the_run("/gateway.py"))
+
+    assert {target: readonly for target, (_, readonly) in mounts.items()} == {
+        "/gateway.py": True,
+        "/run/key": True,
+        "/meter": False,
+    }, "neither check, solution, ledger nor repository is there, and only the meter is written"
+
+
+@_closed
+@pytest.mark.parametrize(
+    ("change", "message"),
+    [
+        *(
+            pytest.param({"tried": _TRIED | {name: 0}}, f"a session reached {name}", id=name)
+            for name in _TRIED
+        ),
+        pytest.param(
+            {"tried": _TRIED | {"pypi.org": 127}},
+            "a session did not really try pypi.org: exit code 127",
+            id="an attempt that could not run",
+        ),
+        pytest.param(
+            {"tried": {name: code for name, code in _TRIED.items() if name != "the key file"}},
+            "a session did not really try the key file: exit code None",
+            id="an attempt that was not made",
+        ),
+        pytest.param(
+            {"meter": [*_ANSWERED, {"kind": "refused", "reason": "other", "why": "a field"}]},
+            "the gateway refused a request of the command line: a field",
+            id="the gateway refuses",
+        ),
+        pytest.param(
+            {"agent": subprocess.CalledProcessError(1, "docker")},
+            "the session ended with exit code 1",
+            id="the command line fails",
+        ),
+    ],
+)
+def test_proof_fails_when_a_session_is_open_or_shows_nothing(prove, change, message):
+    docker = FakeDocker(**change)
+
+    assert prove(docker) == f"trial: {message}", "the line says what is not proven"
+    assert not docker.left(), "nothing of the session is left"
+
+
+@pytest.fixture
+def session(monkeypatch, tmp_path):
+    """Run one session on a fake, in a volume with the blank start."""
+    (tmp_path / "0").mkdir()
+    monkeypatch.setattr(trial, "APPS", tmp_path)
+
+    def run(docker):
+        monkeypatch.setattr(trial, "docker", docker)
+        with trial.work_volume(_IMAGE, ["0"]) as work, trial.network() as outside:
+            return trial.run_session(
+                trial.Session(
+                    image=_IMAGE,
+                    work=work,
+                    text="the text",
+                    key=tmp_path / "key",
+                    records=tmp_path,
+                    outside=outside,
+                    service="http://service.test",
+                )
+            )
+
+    return run
+
+
+@_closed
+@pytest.mark.parametrize(
+    ("agent", "code"),
+    [
+        (None, 0),
+        (subprocess.CalledProcessError(1, "docker"), 1),
+        (subprocess.CalledProcessError(124, "docker"), 124),
+        (subprocess.TimeoutExpired("docker", 1), 124),
+    ],
+    ids=["a normal end", "an error", "stopped by time", "deaf to the stop by time"],
+)
+def test_a_session_tells_its_exit_code_and_keeps_its_record(session, tmp_path, agent, code):
+    docker = FakeDocker(agent=agent)
+
+    assert session(docker) == code, "the exit code tells how the session ended"
+    assert (tmp_path / "session.jsonl").read_text() == "the session record\n", "the record is kept"
+    assert (tmp_path / "meter.jsonl").exists(), "the meter is kept"
+    assert not docker.left(), "nothing is left"
+    makes = [args for args in docker.calls if args[0] == "run" or args[1] == "create"]
+    assert all(_LABEL in args for args in makes), "what a killed run leaves is found by its label"
+
+
+@_closed
+@pytest.mark.parametrize(
+    ("broken", "error"),
+    [
+        ({"agent": KeyboardInterrupt()}, KeyboardInterrupt),
+        ({"agent": subprocess.CalledProcessError(125, "docker")}, subprocess.CalledProcessError),
+        ({"gateway_starts": False}, subprocess.CalledProcessError),
+    ],
+    ids=["an interrupt", "the agent does not start", "the gateway does not start"],
+)
+def test_a_session_that_breaks_off_leaves_nothing_behind(session, broken, error):
+    docker = FakeDocker(**broken)
+
+    with pytest.raises(error):
+        session(docker)
+    assert not docker.left(), "containers, networks and volume are removed"

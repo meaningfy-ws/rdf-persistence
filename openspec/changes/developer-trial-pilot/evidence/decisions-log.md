@@ -23,6 +23,9 @@
 - 2027-01-02 · D-17 · the setup mark of a task covers the layers it starts from, 0 to N-1, and not our own solution of it · the scenario says "text, start, check"; undo: add layer N to the mark
 - 2027-01-02 · D-18 · inside `context_management` the gateway lets only the two clearing edits pass and refuses compaction, which runs the model once more · D-5 names the field but not its contents; undo: one list in `gateway.py`
 - 2027-01-02 · D-19 · before the paid runs, task 3.1 also checks that the workspace has no default that changes the price, such as inference in the US only (1.1 times the price; whether a workspace can set it was not checked) · the gateway cannot see such a default; undo: none needed
+- 2027-01-02 · D-20 · what `run` starts carries a label of its own, and its clean-up removes only that · `make check-trials` uses the same image on the same machine and may run at the same time; undo: one label for both
+- 2027-01-02 · D-21 · `timeout` ends the command line after 45 minutes, and one minute later the runner removes the container if it is still there; both read as 124 · `timeout` alone cannot end a command that ignores it and keep that code; undo: remove the extra minute in `trial.py`
+- 2027-01-02 · D-22 · the gateway and the service it calls share an ordinary network made for the session, not Docker's default one · no other container on the machine can then use the gateway; undo: one option in `trial.py`
 
 ## Gaps in the documentation met while building
 
