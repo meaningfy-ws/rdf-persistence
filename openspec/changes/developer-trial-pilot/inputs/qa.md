@@ -70,6 +70,19 @@ The answers stand in the owner's words. A line "Our reading" is ours, not the ow
 - Asked because: the table under "Risks" is ours
 - Answer: none given on 2027-01-02. Our table is taken as it stands, **not confirmed by the owner**
 
+## Round 2, for the owner (answered 2027-01-02)
+
+## Q: May I build stages 1 and 2 of the pilot now?
+- Asked because: the plan is gated at 8.8, and seven later corrections were checked only by their author
+- Answer, 2027-01-02: "Yes, build both now"
+- Our reading: the plan is accepted as it stands. Stage 3, the paid part, needs a word of its own
+
+## Q: Which account pays for the trials in stage 3?
+- Options: the four of `design.md`, Q-1 (recommended: a new Console workspace with a monthly limit)
+- Asked because: only the owner can choose who pays
+- Answer, 2027-01-02: "A new Console workspace, limited to 30 USD a month"
+- → Q-1 of `design.md`, option A. The owner creates it
+
 ## Assumed, for the owner to correct
 
 - Tasks 2 and 3 cost about three times a tutorial run, task 1 twice.

@@ -332,7 +332,9 @@ one step is left (error row 6) · RISK-7 accepted: a finding · RISK-8 no option
 
 ## Open Questions
 
-- **Q-1, for the owner: which account and key pay?** It blocks stage 3 only. No key was looked for.
+- **Q-1, for the owner: which account and key pay?** Answered on 2027-01-02, option A: "A new Console
+  workspace, limited to 30 USD a month". The owner creates the workspace and the key file. Stage 3
+  waits for both, and for the owner's word to start. No key was looked for.
 
   | Option | For | Against |
   |---|---|---|

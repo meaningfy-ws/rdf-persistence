@@ -9,10 +9,10 @@ Three stages, one pull request each into `develop`, in this order:
 |---|---|---|
 | 1 | three tasks whose checks are proven: pass on our solutions, fail on the starts | nothing |
 | 2 | a closed session with both limits, proven with a stand-in for the model | nothing |
-| 3 | the rehearsal, the counted trials, the table | at most 30 USD; needs the owner's choice of account |
+| 3 | the rehearsal, the counted trials, the table | at most 30 USD; needs the owner's workspace, key file and word |
 
-The riskiest task is 2.2 (it holds INV-1 to INV-3). Stages 1 and 2 do not wait for the owner. Stage 3
-waits for the answer to Q-1 of `design.md`.
+The riskiest task is 2.2 (it holds INV-1 to INV-3). The owner allowed stages 1 and 2 on
+2027-01-02. Stage 3 waits for the workspace and the key file of Q-1 in `design.md`, and for the owner's word.
 
 **Guards for builders** (`AGENTS.md`, pasted into each brief word for word by the lead): never run by
 hand `make test-fast`, `make test`, `make test-changed`, `make check-all`, `make test-seed` or
