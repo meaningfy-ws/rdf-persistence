@@ -13,7 +13,7 @@ built and merged before stage 3 begins.
 | third | 4 | the larger task, proven in the same way, and a runner that is told which tasks to pay for | nothing |
 | last | 3 | the rehearsals, the counted trials, the table | at most 30 USD; needs the owner's workspace, key file and word |
 
-Stages 1 and 2 share one pull request (D-11) and do not wait for stage 4, which has its own.
+Stages 1, 2 and 4 share one full check and one pull request (D-11, D-43).
 
 The riskiest task is 2.2 (it holds INV-1 to INV-3); in stage 4 it is 4.5, because only there text, check and
 solution meet. The owner allowed stages 1 and 2 on

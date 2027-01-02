@@ -44,6 +44,7 @@
 - 2027-01-02 · D-40 · the text of task 4 leaves open whether others than `ada` may create an association, and the check does not ask; what is refused is only what the lists of the text name · two good developers would otherwise build different things; undo: two sentences in `tasks/4.md` before the rehearsal
 - 2027-01-02 · D-41 · the review of stage 4 found nothing Critical, and its points are fixed before the merge all the same, as in D-26 · each changes the setup mark and would cost a new rehearsal later; the same reviewer reads the fixes; undo: revert the one commit
 - 2027-01-02 · D-42 · after a comment, the check compares only the fields of the hive that the text names, and its `id` · the text allows more fields, so a hive that also shows, for example, the number of its comments is right; undo: one comparison in `check.py`
+- 2027-01-02 · D-43 · stage 4 joins stages 1 and 2 in one full check and one pull request · it was built and reviewed before the turn at the full check came, so nothing waits for it, and other work waits for the same computer; undo: split the branch after the last commit of stage 2
 
 ## Gaps in the documentation met while building
 
