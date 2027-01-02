@@ -48,7 +48,7 @@ only. Added for this change: **never run `trial.py run`, and never look for, rea
   Done when: the test, marked with the scenario "The checks are proven without a model", shows that
   `prove` fails when a solution fails, when a start passes and when a start fails at another step;
   `make check-trials` runs and fails, because the layers are not there yet (red).
-- [ ] 1.5 Write the blank start and the first model · D-1 · DEC-8 · small 50
+- [x] 1.5 Write the blank start and the first model · D-1 · DEC-8 · small 50
   Files: `T/apps/0/pyproject.toml`, `T/apps/1/pyproject.toml`, `T/apps/1/models/hire.yaml`
   Steps: layer 0 has the dependencies `rdf-persistence` and `uvicorn` only; layer 1 adds the
   `[tool.rp-generate]` table. The model has `Tool`, `Branch` as tenant and `BranchAccess` as its

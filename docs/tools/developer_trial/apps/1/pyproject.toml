@@ -1,0 +1,10 @@
+[project]
+name = "hire"
+version = "0.1.0"
+requires-python = ">=3.12"
+dependencies = ["rdf-persistence", "uvicorn"]
+
+[tool.rp-generate]
+schema = "models/hire.yaml"
+package = "hire.domain.generated"
+migrations = "migrations"
