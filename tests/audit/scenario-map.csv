@@ -585,6 +585,7 @@ tests/generator/feature/test_uml_import.py::test_the_report_lists_every_root_wit
 tests/generator/feature/test_uml_import.py::test_three_roles,scenario,rp-uml-import,Role definitions drawn in UML convert to the schema's policy,three roles,high,marker
 tests/generator/feature/test_uml_import.py::test_two_owned_roles_and_a_reference_to_one_part_class,scenario,rp-uml-import,Aggregates are drawn as compositions,two roles to one part class,high,marker
 tests/generator/feature/test_write_forms_generation.py::test_a_derived_label_is_not_asked,scenario,rp-generation,A class names the slots its writes derive,a derived label,high,marker
+tests/generator/feature/test_write_forms_generation.py::test_a_derived_slot_on_a_servicewritten_root_that_is_no_file_class_fails_generation,scenario,rp-generation,A class names the slots its writes derive,on a service-written root,high,marker
 tests/generator/feature/test_write_forms_generation.py::test_a_derivedslot_annotation_that_cannot_hold_fails_generation,scenario,rp-generation,A class names the slots its writes derive,a derived slot that is no slot of the class,high,marker
 tests/generator/integration/test_check_reads_no_converter_side_files.py::test_a_check_passes_beside_a_roles_file_and_a_workflow_file_that_are_garbage,requirement,rp-generation,Stale or edited generated output is detected,,medium,marker
 tests/generator/integration/test_first_api_example.py::test_every_element_of_the_example_is_defined_identically_in_the_toy,capability,rp-generation,,,medium,marker
