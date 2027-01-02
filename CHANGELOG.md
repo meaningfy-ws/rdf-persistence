@@ -14,11 +14,11 @@ What each version asks of you beyond regenerating is in the upgrade notes,
 - **A grant read through the typed client is assignable to the generated `Grant` type** (#1261), and so
   is any class with `exactly_one_of`. In the OpenAPI components each `oneOf` branch now gives its slots
   their type and bars the slots only the other branches name, as the generated TypeScript does; a
-  subclass now carries its parent's rule. What the service accepts is unchanged. Reads of `.role`
-  or `.action` after `orThrow` keep compiling. Three things no longer do: such a read straight from
-  `result.data` or from the items of `offsetPages`, a typed grant body whose `role` may be `undefined`
-  or that has both `role` and `action`, and a generic wrapper that returns `orThrow(result)` as `T`
-  without a cast; see the upgrade notes.
+  subclass now carries its parent's rule. What the service accepts is unchanged. Two things no longer
+  compile, for a grant and for your own classes with `exactly_one_of`: a read of `.role` or `.action`
+  straight off an answer, also after `orThrow` and from paged items, and a typed body whose `role` may
+  be `undefined` or that has both `role` and `action`. Take the answer as the generated type first, or
+  test with `in`; see the upgrade notes.
 
 ## [0.44.0] - 2026-12-30
 
