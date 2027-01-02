@@ -250,7 +250,7 @@ and the hook `counts(name, media_type, content, graph)`, which answers
   clean.
   Impact: `shown_properties` has one caller, `G/components/forms.py:51`.
 
-- [ ] 2.3 Take `file_fills` at `install_service` and check it · D-6 · DEC-3 · small 60 · after 2.2
+- [x] 2.3 Take `file_fills` at `install_service` and check it · D-6 · DEC-3 · small 60 · after 2.2
   Files: `S/file_hooks.py`, `E/service.py`, `rdf_persistence/__init__.py`; tests:
   `T/test_file_fills.py` (new), `tests/toy_service.py`, `T/test_api_faces.py`,
   `tests/unit/package/test_public_surface.py`; generated: `tests/fixtures/public-surface.json`
@@ -309,7 +309,7 @@ and the hook `counts(name, media_type, content, graph)`, which answers
   Impact: as task 1.3. `S/file_hooks.py` imports `S/multipart_upload.py` (same package, no
   cycle: that module imports no hook).
 
-- [ ] 2.4 Call the fill hook in the upload and store its answer · D-7 · DEC-3 · DEC-4 · INV-1 · INV-2 · INV-3 · small 20 · after 2.3
+- [x] 2.4 Call the fill hook in the upload and store its answer · D-7 · DEC-3 · DEC-4 · INV-1 · INV-2 · INV-3 · small 20 · after 2.3
   Files: `S/multipart_upload.py`, `S/file_upload.py`; test: `T/test_file_fills.py`
   Steps:
   1. Add, each over `served(schema=filled_schema, file_fills={"CatalogueFile": counts})` unless
