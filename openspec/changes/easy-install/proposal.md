@@ -41,7 +41,8 @@ changes.
 
 - The libraries an application also uses accept a range of versions. Every other pin stays exact,
   with its reason beside it. The lock file keeps exact versions for our own work.
-- The toolkit is tested with the lowest and with the newest version of each range.
+- The toolkit is tested with all ranges at their lowest version together, and with all at their
+  newest together (DEC-9).
 - The S3 client becomes the extra `s3` (DEC-5, the owner's to confirm).
 - The package carries its description and its links, which 0.44.0 lacks: its page on the index
   would be empty today.
@@ -104,10 +105,14 @@ DEC-1, DEC-2, DEC-4, DEC-5 and DEC-6 are recommendations until the owner answers
   libraries an application also uses get a range: `fastapi`, `pydantic`, `httpx`, `anyio`,
   `boto3`, `python-multipart`, `pyyaml`, `rdflib`, and in the extras `pydantic-settings` and
   `uvicorn`. These stay as they are, each with its reason in `pyproject.toml`:
-  - `linkml` and `linkml-runtime`: the generator extends LinkML's internals, which can change in a
+  - `linkml` (the extra `generate`): the generator extends LinkML's internals, which can change in a
     minor release (`develop/generator.adoc`);
-  - `pyld`: the library reads its internals (`framing-and-context-fixes` RISK-7);
-  - `pyjwt`: ADR-004 rests on the exact pin (see No-gos);
+  - `linkml-runtime` (every install): it is pinned together with `linkml`, because "mismatched
+    versions fail at import" (`architecture/generation.adoc`; not tried again here). That reason
+    covers an install with the generator; for a service without it the repository records none;
+  - `pyld` (every install): the library reads its internals (`framing-and-context-fixes` RISK-7);
+  - `pyjwt` (every install): ADR-004 builds on the exact pin: a new signing algorithm comes with a
+    toolkit release that raises it. The repository records no reason for the pin itself;
   - `opentelemetry-api` and `pyoxigraph`: ranges with recorded reasons already; the PLAN checks
     whether the cap on the first can rise with the newest FastAPI;
   - any other: exact, unless the PLAN finds that applications use it.
@@ -137,6 +142,16 @@ DEC-1, DEC-2, DEC-4, DEC-5 and DEC-6 are recommendations until the owner answers
   own version, and its page installs it from git. Both are published together. Because: otherwise
   one page keeps a second install source, and the two cannot be resolved together. So: two names on
   the index, one release.
+- **DEC-9** Issue 1403 asks for a test of the lowest and the newest version of each library. We
+  choose two runs: every library at its lowest version together, and every library at its newest
+  together. Because: each end of each range is then tested once, in two runs of the suite instead
+  of two per library. So: three things go unseen, and the install page says which two sets are tested:
+  - an old version of one library beside a new one of another, which a real project often has. The
+    break of 2026-12-04 was such a pair: FastAPI 0.162.0 with OpenTelemetry 1.46.0;
+  - a version between the two ends;
+  - which library is at fault when a run fails; someone has to find out by hand.
+
+  Not: two runs per library; it costs many times more and still tests few of the pairs.
 
 ## No-gos
 
@@ -146,8 +161,10 @@ DEC-1, DEC-2, DEC-4, DEC-5 and DEC-6 are recommendations until the owner answers
   instruction needs.
 - No range for `pyjwt`: it needs a change to ADR-004, which is an architecture change of its own.
   Until then an application that needs another PyJWT is still refused.
+- No range for `linkml-runtime` or `pyld` (DEC-3). An application that needs another version of
+  either is still refused, also when it never runs the generator.
 - No support for a Python version below 3.12.
-- No test of every combination of versions: the lowest set and the newest set only.
+- No test of every combination of versions: the lowest set and the newest set only (DEC-9).
 - No other size reduction than the S3 client, and no split of the library and the generator.
 - No TypeScript package on npm, no container image, no deployment (issue 1404).
 - No signing or bill of materials beyond what Trusted Publishing brings by itself.
@@ -165,6 +182,9 @@ DEC-1, DEC-2, DEC-4, DEC-5 and DEC-6 are recommendations until the owner answers
 - Install instructions: `README.md`, `howto/install.adoc`, `howto/test.adoc`,
   `tutorials/first-api.adoc`, `tutorials/toy-service.adoc`, `questions.adoc`,
   `develop/index.adoc`, `examples/first-api/pyproject.toml`.
+- `howto/change-model.adoc`, "Upgrade the toolkit": it says the toolkit is installed from a git
+  branch and upgrades it with `uv lock --upgrade-package`. Both the sentence and the steps are
+  written again for a released version.
 - `docs/tools/check_docs.py`, `docs/tools/check_example.py` and `release-please-config.json`, which
   today expect a git tag in the first tutorial.
 - `reference/upgrade-notes.adoc` and `CHANGELOG.md`.
