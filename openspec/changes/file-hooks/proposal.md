@@ -210,4 +210,17 @@ None.
 - `confirm-stored-write` (archived 2026-12-30, in 0.44.0): a write whose commit stays unconfirmed
   raises `CommitUnconfirmed`, so its callbacks are not called (`design.md` row 23).
 - Size: two stages; about 85 added lines outside tests and docs for stage 1 and 115 for stage 2,
-  the PLAN's count from its tasks.
+  the PLAN's count from its tasks. Stage 2 came to 232 (D-26).
+
+## As delivered
+
+| Stage | PR | Delivered | Differs from the shape |
+|---|---|---|---|
+| 1 the callback learns the earlier state | #1420 | as shaped | none in behaviour; small review points left (D-16, D-19) |
+| 2 the fill hook | #1420 | as shaped | in one pull request with stage 1 (D-20); `rp-generation` also modifies "A class names the slots its writes derive" (D-28); internal names differ from the plan (D-24) |
+| close | the close's pull request | demo, acceptance report, acceptance and archive in one step (D-21) | taken by the lead on the owner's standing words; the owner has not answered the report |
+| docs | none | none owed (`evidence/docs-owed.md`) | none |
+
+The success measure is met (`evidence/acceptance-report.md`, sections 5 and 6). Left open: what
+section 7 of that report names. Each D-n from D-11 on is in `evidence/decisions-log.md`, the earlier
+ones in `design.md`.
