@@ -852,7 +852,7 @@ thread(iri: str) -> list[Comment]
 history(iri: str, *, limit: int = 50, offset: int = 0) -> History
 # Move the aggregate ``iri`` to the state named ``to`` and return its new version.
 transition(iri: str, to: str, *, if_version: str, comment: str | None = None, command: Transition | None = None) -> str
-# The moves of ``iri``, oldest first.
+# The moves of ``iri``, oldest first, each naming its comment when the thread shows it.
 transitions(iri: str) -> list[Transition]
 # Make ``principals`` the assignees of the aggregate ``iri`` and return its new version.
 assign(iri: str, principals: Sequence[str], *, if_version: str, command: Assignment | None = None) -> str
@@ -2656,6 +2656,7 @@ open_session(
     limits: LimitSettings | None = None,
     guard: ScopeGuard | None = None,
     catalogue: Catalogue | None = None,
+    comment_classes: Iterable[URIRef] = (),
 ) -> AsyncIterator[Session]
 ----
 
@@ -2681,7 +2682,10 @@ PD-4); with a ``guard`` the guard's is the predicate, and ``may_read`` given too
 ``dependence`` are the links of dependence (``schema_structure.dependence_links``) and ``limits`` the central
 limits, whose ``max_roots`` bounds the roots of one commit (default: a fresh ``LimitSettings``). ``guard`` is
 the caller's check; none: system reach, every read and write allowed. ``catalogue`` is the reads of many
-aggregates; none: a ``SparqlCatalogue`` over the store.
+aggregates; none: a ``SparqlCatalogue`` over the store. ``comment_classes`` are the class IRIs below the
+toolkit's ``Comment``: the activity of an aggregate of one is kept with the comment activities, as that of
+an ``oa:Annotation`` always is. The sessions of ``Tenancy`` and ``open_schema_session`` take them from the
+schema; an application with comment classes of its own that opens a session here passes them.
 ....
 
 [#api-Page]
@@ -2729,6 +2733,7 @@ Session(
     limits: LimitSettings | None = None,
     guard: ScopeGuard | None = None,
     catalogue: Catalogue | None = None,
+    comment_classes: Iterable[URIRef] = (),
 ) -> None
 ----
 .Methods

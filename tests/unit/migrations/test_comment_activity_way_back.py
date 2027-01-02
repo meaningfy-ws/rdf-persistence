@@ -1,6 +1,6 @@
-"""The two ways back from the toolkit's version 4 to 3 (comment-activity-graph D-8).
+"""The two ways back from the toolkit's version 5 to 3, through 4 (comment-activity-graph D-8).
 
-The updates are the two files the upgrade notes show, run as an operator runs them: the placeholders
+The updates are the three files the upgrade notes show, run as an operator runs them: the placeholders
 filled, on every database. No earlier version of the toolkit runs here; a service at version 3 is
 today's code with a chain that ends at 3.
 """
@@ -77,8 +77,8 @@ async def go_back(world: SimpleNamespace) -> None:
         merge = shipped("merge-comment-activities.ru", "{PROVENANCE_GRAPH}", graph)
         await world.store.update(database, merge)
     for database in world.databases:
-        stamp = shipped("stamp-toolkit-3.ru", "{BASE}", SETTINGS.base)
-        await world.store.update(database, stamp)
+        for name in ("stamp-toolkit-4.ru", "stamp-toolkit-3.ru"):  # one version at a time
+            await world.store.update(database, shipped(name, "{BASE}", SETTINGS.base))
 
 
 @pytest.mark.spec(*REQUIREMENT, "the way back by update")
@@ -87,7 +87,7 @@ async def test_the_two_updates_give_back_every_database_of_version_three(world):
     await migrate_shared(world.tenancy, world.store, TOY_CHAINS)
     assert not await migrate_tenants(world.tenancy, world.store, TOY_CHAINS), "none is set aside"
     new_tokens, migrated = await state(world)
-    assert await toolkit_stamps(world) == {"4"}, "the three databases are at 4"
+    assert await toolkit_stamps(world) == {"5"}, "the three databases are at 5"
     for database, owner in world.homes.items():
         apart = str(comment_activities(world.iris.provenance(owner)))
         assert apart in {q[0] for q in migrated[database]}, f"{database} has the second graph"
@@ -102,6 +102,24 @@ async def test_the_two_updates_give_back_every_database_of_version_three(world):
     rotated = [d for d in world.databases if old_tokens[d]]
     assert rotated, "some graphs have a token"
     assert all(not old_tokens[d] & new_tokens[d] for d in rotated), "the migration replaced each"
+
+
+@pytest.mark.spec(
+    "rp-schema-migrations",
+    "The toolkit's migration to version 5 places stored comment activities by every class of a comment",
+    "the way back to version 4 by update",
+)
+async def test_the_one_update_gives_back_version_four_and_leaves_every_record(world):
+    await migrate_shared(world.tenancy, world.store, TOY_CHAINS)
+    assert not await migrate_tenants(world.tenancy, world.store, TOY_CHAINS), "none is set aside"
+    placed = {d: in_the_two_graphs(await quads_held(world.store, d)) for d in world.homes}
+    for database in world.databases:
+        update = shipped("stamp-toolkit-4.ru", "{BASE}", SETTINGS.base)
+        await world.store.update(database, update)
+    assert await toolkit_stamps(world) == {"4"}, "the three databases are at 4"
+    for database, records in placed.items():
+        assert records, "the premise: it holds records"
+        assert in_the_two_graphs(await quads_held(world.store, database)) == records
 
 
 @pytest.mark.spec(*REQUIREMENT, "the way back by restore")

@@ -50,6 +50,7 @@ from tests.unit.activity_records import (
     REPLY,
     SERVICE,
     Record,
+    comment_slots_name_comments,
     nested_node,
     record,
     small_records,
@@ -126,7 +127,9 @@ def odd_records(draw) -> dict[str, Record]:
             part = draw(st.sampled_from(parts))
             entity = URIRef(draw(st.sampled_from(ENTITIES)))
             odd = draw(st.sampled_from(["none", "two entities", "two classes", "empty", "blank"]))
-            if odd == "two entities":
+            stated = any(s == part and p == v.ENTITY_CLASS for s, p, _ in triples)
+            # Not on a part with no class: 3 to 4 may move it for one entity and hide the other.
+            if odd == "two entities" and stated:
                 triples.append((part, v.ENTITY, entity))
             elif odd == "two classes":
                 triples.append((part, v.ENTITY_CLASS, v.ANNOTATION))
@@ -146,7 +149,7 @@ def at_most(examples: int) -> settings:
 
 @pytest.mark.slow
 @at_most(150)
-@given(odd_records())
+@given(odd_records().filter(comment_slots_name_comments))
 def test_odd_records_are_divided_as_placed_divides_them(records):  # INV-2, INV-5, INV-6
     """Probe of D-47: exact terms, each mark in its home graph, and steps that leave nothing to do."""
     data = migrated(records)

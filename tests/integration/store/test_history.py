@@ -7,6 +7,7 @@ import pytest
 from rdflib import URIRef
 
 from rdf_persistence.core.domain.sparql import fill, term
+from rdf_persistence.iris.domain.layout import comment_activities
 from rdf_persistence.iris.services.iris import DEFAULT_IRIS
 from rdf_persistence.persistence.adapters.fuseki import FusekiStore
 from rdf_persistence.persistence.services.session import Session
@@ -17,8 +18,9 @@ from tests.integration.store.sessions import TENANT, book, session_for, title
 pytestmark = pytest.mark.spec("rp-service-api", "An aggregate's history is served in PROV-O")
 
 B1 = book(1)
-STARTS = "SELECT ?a ?t WHERE { GRAPH $provenance { ?a $started ?t } }"
-MARKED = "ASK { GRAPH $provenance { ?a $pending ?since } }"
+RECORDS = comment_activities(DEFAULT_IRIS.provenance(TENANT))  # B1 has no class
+STARTS = "SELECT ?a ?t WHERE { GRAPH $records { ?a $started ?t } }"
+MARKED = "ASK { GRAPH $records { ?a $pending ?since } }"
 
 
 @pytest.fixture
@@ -40,9 +42,7 @@ async def by_start(session, store, database) -> list[str]:
     version = await session.add_graph(B1, title(B1, "one"))
     version = await session.replace_graph(B1, title(B1, "two"), version)
     await session.replace_graph(B1, title(B1, "three"), version)
-    text = fill(
-        STARTS, provenance=term(DEFAULT_IRIS.provenance(TENANT)), started=term(v.ACTIVITY_STARTED)
-    )
+    text = fill(STARTS, records=term(RECORDS), started=term(v.ACTIVITY_STARTED))
     rows = result_rows(await store.query(database, text))
     return [str(r.a) for r in sorted(rows, key=lambda r: r.t.toPython())]
 
@@ -63,9 +63,7 @@ async def test_history_pages_in_start_order(session, by_start):
 
 async def test_history_leaves_out_the_relay_marks(session, store, database, by_start):
     # TC-2.1-4: the commits left pending marks in the store; the history shows none
-    marked = fill(
-        MARKED, provenance=term(DEFAULT_IRIS.provenance(TENANT)), pending=term(v.PENDING_SINCE)
-    )
+    marked = fill(MARKED, records=term(RECORDS), pending=term(v.PENDING_SINCE))
     assert (await store.query(database, marked)).askAnswer, "the store holds relay marks"
     graphs, _ = await session.outbox.history(B1, limit=10, offset=0)
     predicates = {p for g in graphs.values() for p in g.predicates()}

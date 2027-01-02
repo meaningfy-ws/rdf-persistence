@@ -17,7 +17,7 @@ ROOT = TESTS_ROOT_DIR.parent
 # What scripts/quality/check_profile.py reads.
 PROFILE_INPUTS = (
     "Makefile",
-    "quality-profile.toml",
+    "skillery-conf.toml",
     "scripts/quality/assurance-tiers.tsv",
     "scripts/quality/assurance-limits.tsv",
     "mypy.ini",

@@ -6,6 +6,7 @@ while the database's stamp is still ``from_version``, so a second sender changes
 """
 
 import re
+from collections.abc import Iterable
 from pathlib import Path
 from typing import Any
 
@@ -15,6 +16,7 @@ from pyparsing import ParseBaseException
 from rdflib import URIRef
 
 from rdf_persistence.core.domain.exceptions import InvalidMigration, SparqlError
+from rdf_persistence.core.domain.sparql import term, term_list
 from rdf_persistence.core.domain.sparql_check import CODEPOINT_ESCAPE
 from rdf_persistence.core.domain.sparql_parsing import parse_update
 from rdf_persistence.core.services.yaml_files import SHOWN, problems_of, read_mapping, shown
@@ -38,6 +40,7 @@ from rdf_persistence.migrations.services.migration_stamps import (
     stamps as stamps,
 )
 from rdf_persistence.migrations.services.step_operations import operations, step_problem
+from rdf_persistence.schema.services.comment_classes import CommentClasses
 
 _CHECKED_STAMPS = URIRef("urn:stamps")  # any graph IRI will do to check the shape of the request
 
@@ -149,6 +152,32 @@ def chain_of(view: SchemaView, folder: Path) -> SchemaChain:
             f"the schema {schema_id} has no version: add version: to the root schema"
         )
     return schema_id, load_chain(folder, schema_id, str(view.schema.version))
+
+
+def with_classes(found: SchemaChain, cls: URIRef, more: Iterable[URIRef]) -> SchemaChain:
+    """``found`` where each ``IN (<cls>)`` of a step's where pattern asks for the classes ``more`` too.
+
+    A file of the toolkit's chain names a class of the toolkit there; the classes an application's
+    schema has below it are known only when the service builds its chains. With ``CommentClasses``
+    it asks for any class but their ``others``, so a class the schema does not know is asked for too.
+    """
+    schema_id, (ordered, migrations) = found
+    # sorted: the same schema gives the same request
+    if isinstance(more, CommentClasses):
+        listed = f"NOT IN ({term_list(sorted(more.others - {cls}))})"
+    else:
+        listed = f"IN ({term_list([cls, *sorted(set(more) - {cls})])})"
+
+    def filled(migration: Migration) -> Migration:
+        steps = [
+            step.replaced(where_pattern=step.where_pattern.replace(f"IN ({term(cls)})", listed))
+            if step.where_pattern
+            else step
+            for step in migration.steps or []
+        ]
+        return migration.replaced(steps=steps) if steps else migration
+
+    return schema_id, (ordered, tuple(filled(migration) for migration in migrations))
 
 
 def versions(chain: Chain) -> tuple[str, ...]:

@@ -190,7 +190,10 @@ tells you to decline the family: `declined_routes={"comments"}` (xref:howto/serv
 * `items` are the PROV-O activities that generated or invalidated a version of the aggregate,
   oldest first, ties by IRI. Each is dumped by its own class, so a slot a subclass of `Activity`
   adds (a `shelf_note`, say) is in the item. An activity that touched other aggregates in the same
-  commit shows only the part that is about this one.
+  commit shows only the part that is about this one. A command that posted, answers or names a comment
+  of the same commit is told to those whose thread shows them that comment; to anyone else, and to
+  everyone once the comment is deleted, the item is a plain `Activity`. A workflow move stays a
+  `Transition` for them, without `transition_comment`.
 * `next_offset` is present when the page was filled, and the `offset` for the next page; it is
   absent on the last page. A filled page that happens to end the history gives one more, empty page.
 * The query takes `limit` (1 to 200, 50 by default) and `offset` (from 0), nothing else.
