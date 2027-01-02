@@ -27,6 +27,18 @@ the shared ancestor
 is refused with `422`. A client that sends back the whole document it read must drop these slots first,
 and the typed client does not say so.
 
+*A `Tenancy` built without `ServiceKit` can refuse to start.* This concerns an application that builds
+`Tenancy` itself, sets its own `activity_template`, keeps UUID object ids, and has a root class whose
+IRIs that template would also produce: for example `rp_path: activity` under
+`{tenant}/activity/{id}`. Until now it started, and each read or write of that root was refused. Now the
+constructor raises `InvalidIri` with `the IRIs of '<type>' fall inside the activity_template`. Give the
+class another `rp_path` (another `rp_iri_type`, if your `aggregate_template` writes `{type}`) and
+regenerate. If the template was set before the first data, the root has nothing stored to move, because
+its writes were refused. If the root holds data from before you set the template, a new `rp_path` leaves
+that data behind: the template was changed on a deployment with data, which is not supported and which
+only `install_service` checks
+(xref:howto/iri-policy.adoc#policy-cannot-change[The policy cannot change]).
+
 [#v0-45-0]
 == 0.45.0
 

@@ -301,8 +301,8 @@ activity template whose IRI is not absolute, does not start with the base, glues
 a letter, digit or variable, or equals what an aggregate template without `{type}` or `{rp_path}`
 mints under UUID object ids; the default template SHALL always be accepted. An IRI the
 activity template mints for a tenant or the application SHALL never be accepted as an aggregate,
-an aggregate's id or a loaded graph of it. Installing the service SHALL refuse a schema with an aggregate root whose IRIs the
-activity template would also mint. The default template's words SHALL NOT be reserved ids.
+an aggregate's id or a loaded graph of it. Installing the service, and building a `Tenancy` without
+it, SHALL refuse a schema with an aggregate root whose IRIs the activity template would also mint. The default template's words SHALL NOT be reserved ids.
 
 #### Scenario: a tenant-less activity template
 - **WHEN** settings are made with activity template `{base}activity/{id}`
@@ -321,6 +321,12 @@ activity template would also mint. The default template's words SHALL NOT be res
   whose `rp_path` is `activity`
 - **WHEN** the service is installed
 - **THEN** installation fails with `InvalidIri` naming the class's type and `activity_template`
+
+#### Scenario: a tenancy built without the service kit
+- **GIVEN** activity template `{tenant}/activity/{id}`, UUID object ids and an aggregate root
+  whose `rp_path` is `activity`
+- **WHEN** a `Tenancy` is built directly, without `ServiceKit`
+- **THEN** it fails with `InvalidIri` naming the class's type and `activity_template`
 
 #### Scenario: a hand-made aggregate at an activity IRI
 - **GIVEN** activity template `{tenant}/activity/{id}`

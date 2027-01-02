@@ -87,6 +87,8 @@ class Tenancy:
         Raises:
             ValueError: A name is ``default`` or one a record's ``store_name`` refuses, or one ``Store`` object is wired
                 under two names (the default one included); or ``invariants`` has other keys than the mapper's.
+            InvalidIri: The IRIs of a root class can be the comment activity graph, or fall inside the
+                ``activity_template``.
         """
         self._behind: frozenset[str] = frozenset()  # whose migration failed at start-up (PD-11)
         self._settings = settings

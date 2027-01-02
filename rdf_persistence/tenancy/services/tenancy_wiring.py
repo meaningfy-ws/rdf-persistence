@@ -84,6 +84,7 @@ def wire_parts(  # the arguments of ``Tenancy.__init__``, passed on by name (D-9
     Raises:
         ValueError: ``invariants`` has keys other than the schema's own (they are derived from ``mapper``),
             or a store name is refused (``checked_stores``).
+        InvalidIri: a root's IRIs meet another IRI of the policy (``Iris.require_roots_apart``).
     """
     keys = aggregate_keys(mapper.view)
     if invariants.keys and list(invariants.keys) != keys:
@@ -93,7 +94,7 @@ def wire_parts(  # the arguments of ``Tenancy.__init__``, passed on by name (D-9
         )
     # not DEFAULT_IRIS: resource names need the settings' prefix, which DEFAULT_IRIS lacks (PD-12j)
     iris = iris or Iris(settings)
-    iris._require_comment_graph_apart(root_paths(mapper.view))
+    iris.require_roots_apart(root_paths(mapper.view))
     system = system_database_name(settings.prefix)
     toolkit = Principal(id=str(toolkit_principal_iri(settings.base)))
     stamps_graph = stamps_graph_iri(settings.base)

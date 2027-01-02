@@ -1,7 +1,7 @@
 = Configure the IRI policy
 :description: Choose how the toolkit mints the IRIs of tenants, aggregates, parts and graphs.
 :page-quadrant: how-to
-:page-checked: 2026-12-30
+:page-checked: 2027-01-02
 :page-aliases: user-manual/iri-policy.adoc
 
 _How do I make my own IRIs?_
@@ -135,12 +135,14 @@ A template other than the default is refused, naming `activity_template`, when:
   restore reads templates;
 * with an aggregate template that names no `{type}` or `{rp_path}` and UUID object ids
   (`{tenant}/{id}`), it would read an aggregate as an activity;
-* a root class of the model, minted with a UUID, falls inside it (the service refuses to start).
+* a root class of the model, minted with a UUID, falls inside it (`ServiceKit` and `Tenancy` refuse to
+  start).
 
 Keep the activity segment apart from every `rp_path` and every class type. A root whose `rp_path`
-equals the segment (`activity`) is refused at start-up when the kit builds the policy; a
-consumer that builds its own `Iris` without the kit gets no such check, and the writes to that root
-are refused instead. Under a flat part template such as `{base}{tenant_id}/{type}/{id}`, an owned
+equals the segment (`activity`) is refused at start-up with `InvalidIri`, by `ServiceKit` and by a
+`Tenancy` built without it. An `Iris` alone does not know the model's roots: code that uses one with
+neither calls `iris.require_roots_apart(roots)` itself, or the writes to that root are refused
+instead. Under a flat part template such as `{base}{tenant_id}/{type}/{id}`, an owned
 class whose `{type}` equals the segment is not detected at all.
 
 *Choose it before the first start.* The template is part of the policy, so a deployment with data
