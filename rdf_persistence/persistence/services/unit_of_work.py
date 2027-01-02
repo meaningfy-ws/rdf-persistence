@@ -2,6 +2,7 @@
 
 import asyncio
 from collections.abc import Awaitable, Callable, Iterable
+from contextlib import suppress
 from typing import cast
 
 from pydantic import BaseModel
@@ -11,6 +12,7 @@ from rdflib.compare import isomorphic
 from rdf_persistence.core.domain.exceptions import CommitTooLarge, NotFound, PersistenceError
 from rdf_persistence.core.domain.sparql import Triple
 from rdf_persistence.iris.domain.layout import unskolemised
+from rdf_persistence.persistence.services.aggregate_reads import Stored
 from rdf_persistence.persistence.services.mapper import Mapper
 from rdf_persistence.persistence.services.session import Session
 from rdf_persistence.persistence.services.stored_triples import without_bookkeeping
@@ -135,23 +137,23 @@ class UnitOfWork:
         **not atomic overall**: a failure leaves the earlier batches stored. The batch that fails
         raises its own exception, same type and fields, its message extended with how many batches
         were committed; the unit of work keeps the rest, so ``commit(batches=True)`` again (or a new
-        unit of work given the same roots) carries on, unless a change of the failed batch
-        is stored and is refused as below.
+        one with the same roots) carries on, unless a stored change of that batch is refused as below.
 
         After a ``StoreUnavailable``, ``CommitUnconfirmed`` included, the changes may be stored. If
         they are, committing again is refused against the caller's own write: ``NotFound`` for a
-        remove, ``Conflict`` for a replace or an add. With ``batches`` an add stored exactly as the
-        object says is skipped instead. With ``served`` the command is spent once its request is
+        remove, ``Conflict`` for a replace or an add. With ``batches`` an add stored as this commit
+        would write it is skipped instead. With ``served`` the command is spent once its request is
         sent, so ``RuntimeError`` takes the place of that ``Conflict``. Read the roots in a new unit
         of work first, and ``discard`` here those whose change is stored.
 
         A re-run converges for **adds** only: before a batch, a root to add whose stored graph already
-        equals the object is taken as committed and left out. Equal means the same triples, with the
-        stored skolem IRIs read as blank nodes, so it holds when the parts get the same IRIs on the
-        re-run: anonymous parts, or IRIs derived from the source. A part made with ``new_part`` has a
-        random IRI, and a root under a workflow added without its state is stored with the initial
-        one, so such a root conflicts on the re-run (safe: nothing is duplicated).
-        Replaces and removes are not idempotent; read the roots again.
+        equals what the commit would write (the object, with its workflow's initial state if it names
+        none) is taken as committed and left out. Equal means the same triples, with the stored skolem
+        IRIs read as blank nodes, so it holds when the parts get the same IRIs on the re-run: anonymous
+        parts, or IRIs derived from the source. A part made with ``new_part`` has a random IRI, so such
+        a root conflicts on the re-run (safe: nothing is duplicated). Replaces and removes are not
+        idempotent; read the roots again. A validator may run more than once for a batch. It still judges
+        a root without its state first, so a uniqueness rule must leave out the root itself (``new.id``).
 
         A mapper given ``expand_iri`` first replaces each added root by its ``expanded`` copy (compact
         IRIs in IRI slots become full IRIs), so an edit made after ``add`` is kept, every check sees
@@ -212,30 +214,43 @@ class UnitOfWork:
                 raise
 
     async def _write_batch(self, batch: list[str]) -> None:
-        stored = await asyncio.gather(*(self._stored_version_if_equal(iri) for iri in batch))
-        taken: dict[str, str] = {}
-        for iri, version in zip(batch, stored, strict=True):
-            if version is not None:
-                taken[iri] = version
-        self._versions.update(taken)
-        self._dirty.difference_update(taken)  # before the write, so a retry never rewrites them
-        await self._write([iri for iri in batch if iri not in taken])
+        """Commit ``batch`` without the roots to add that are stored as they would be written (PD-9):
+        as the object says, or as the write guards complete it (a workflow's initial state)."""
+        read = await asyncio.gather(*(self._stored_to_add(iri) for iri in batch))
+        found = {iri: stored for iri, stored in zip(batch, read, strict=True) if stored is not None}
+        self._take(found, lambda iri: self._mapper.to_triples(self._objects[iri]))
 
-    async def _stored_version_if_equal(self, iri: str) -> str | None:
-        """The stored version of the root ``iri`` if it is to be added and already stored as it
-        would be written (PD-9); else None."""
+        async def drop_if_stored(transaction: Transaction) -> None:
+            if self._take(found, lambda iri: transaction.collected_triples(iri) or ()):
+                raise _AlreadyStored  # nothing is sent; the rest is collected once more
+
+        with suppress(_AlreadyStored):
+            await self._write(batch, drop_if_stored)
+            return
+        await self._write(batch)
+
+    async def _stored_to_add(self, iri: str) -> Stored | None:
+        """What is stored of the root ``iri`` if it is to be added; None if nothing is."""
         if iri in self._removed or iri in self._versions:
             return None
         try:
-            stored, graph_iri, version = await self._session.stored_graph(iri)
+            return await self._session.stored_graph(iri)
         except NotFound:
             return None
-        written = self._mapper.to_graph(self._objects[iri])
-        return version if _same_triples(graph_iri, stored, written) else None
+
+    def _take(self, found: dict[str, Stored], written: Callable[[str], Iterable[Triple]]) -> bool:
+        """Count each root of ``found`` stored as ``written`` says as committed, and drop it from
+        ``found``; whether there was one. Done before the write, so a retry never rewrites them."""
+        equal = [i for i, (g, at, _) in found.items() if _same_triples(at, g, written(i))]
+        for iri in equal:
+            self._versions[iri] = found.pop(iri)[2]
+        self._dirty.difference_update(equal)
+        return bool(equal)
 
     async def _write(
         self, order: list[str], also: Callable[[Transaction], Awaitable[None]] | None = None
     ) -> None:
+        order = [iri for iri in order if iri in self._dirty or iri in self._removed]
         written: dict[str, str] = {}
         async with self._session.transaction(served=self._served) as transaction:
             for iri in order:
@@ -257,6 +272,10 @@ class UnitOfWork:
         self._dirty.difference_update(order)
 
 
+class _AlreadyStored(Exception):  # noqa: N818 -- leaves a transaction unsent, no error
+    """A batch collected a root that is stored already as the library would write it."""
+
+
 def _add_count(error: Exception, count: str) -> None:
     """Say ``count`` on ``error`` and keep its type, fields and arguments (PD-20d): a toolkit error
     gets it appended to its first argument; any other error gets it as a note."""
@@ -268,14 +287,14 @@ def _add_count(error: Exception, count: str) -> None:
         error.add_note(count)
 
 
-def _same_triples(graph_iri: URIRef, stored: Graph, written: Graph) -> bool:
+def _same_triples(graph_iri: URIRef, stored: Graph, written: Iterable[Triple]) -> bool:
     """Whether ``stored`` holds what ``written`` says: the statements about the graph IRI that the
     session adds are left out, and the skolem IRIs of the graph read as blank nodes."""
 
-    def comparable(graph: Graph) -> Graph:
+    def comparable(triples: Iterable[Triple]) -> Graph:
         copy = Graph()
-        for s, p, o in without_bookkeeping(graph_iri, cast(Iterable[Triple], graph)):
+        for s, p, o in without_bookkeeping(graph_iri, triples):
             copy.add((unskolemised(graph_iri, s), p, unskolemised(graph_iri, o)))
         return copy
 
-    return isomorphic(comparable(stored), comparable(written))
+    return isomorphic(comparable(cast(Iterable[Triple], stored)), comparable(written))
