@@ -9,7 +9,6 @@ from pathlib import Path
 
 from linkml_runtime.utils.schemaview import SchemaView
 
-from rdf_persistence.schema.services.schema import LOAD_ERRORS, load_schema
 from rdf_persistence_generation import manifest
 from rdf_persistence_generation.config import is_plain_name, python_folder
 from rdf_persistence_generation.exceptions import SchemaGenerationError, StepError
@@ -20,6 +19,7 @@ from rdf_persistence_generation.generated.rp_generation import (
     ManifestEntry,
 )
 from rdf_persistence_generation.schema_cache import cached_schema_loads
+from rdf_persistence_generation.schema_reading import load_target
 
 STAGING_PREFIX = ".rp-generate-"
 ProjectCheck = Callable[[Sequence[SchemaView], Path], list[CheckProblem]]
@@ -155,12 +155,9 @@ def _run_target(
     batch: _Batch, target: GenerationTarget, staging: Path
 ) -> tuple[list[CheckProblem], SchemaView | None]:
     """The problems found in one target, and its loaded view (``None`` when it did not load)."""
-    try:
-        view = load_schema(batch.base / target.schema_file)
-        view.imports_closure()
-    except LOAD_ERRORS as error:
-        problem = CheckProblem(schema_file=target.schema_file, step="load", message=str(error))
-        return [problem], None
+    problems, view = load_target(batch.base, target.schema_file)
+    if view is None:
+        return problems, None
     run = Run(target, batch.base, staging, view, tuple(batch.targets), batch.reset_lock)
     for step in batch.steps:
         try:

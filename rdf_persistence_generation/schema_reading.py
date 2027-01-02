@@ -8,6 +8,9 @@ no ``linkml`` package: ``exceptions.py`` imports it and works without the ``gene
 """
 
 import keyword
+import os
+from collections.abc import Iterator
+from difflib import get_close_matches
 from enum import Enum
 from pathlib import Path
 
@@ -21,11 +24,17 @@ from linkml_runtime.linkml_model.meta import (
 )
 from linkml_runtime.utils.schemaview import SchemaView
 
-from rdf_persistence.schema.services.schema import PYTHON_PACKAGE
+from rdf_persistence.schema.services.schema import (
+    LOAD_ERRORS,
+    PYTHON_PACKAGE,
+    load_schema,
+    metamodel_importmap,
+)
 from rdf_persistence.schema.services.schema_annotations import TRUE_TEXT, annotation_text
 from rdf_persistence.schema.services.schema_families import own_pointer
 from rdf_persistence.schema.services.schema_roots import is_scoped, owned_classes, unique_keys_of
 from rdf_persistence.schema.services.schema_slots import own_classes, own_schemas
+from rdf_persistence_generation.generated.rp_generation import CheckProblem
 
 UNDER_WORKFLOW = "UnderWorkflow"
 EXACTLY_ONE_OF = "exactly_one_of"
@@ -65,6 +74,75 @@ def generated_schemas(view: SchemaView, folder: Path) -> list[SchemaDefinition]:
     return [
         schema for schema in own_schemas(view, folder) if is_generated_with(schema, root_package)
     ]
+
+
+def load_target(base: Path, schema_file: str) -> tuple[list[CheckProblem], SchemaView | None]:
+    """The target's loaded view, or the ``load`` problems that stop it and no view.
+
+    The names are checked first: ``load_schema`` walks the ancestors and stops at the first wrong
+    one with a line that names neither the file nor the user (#1407).
+    """
+    try:
+        undefined = [
+            CheckProblem(
+                schema_file=os.path.relpath(Path(file).resolve(), base.resolve()),
+                step="load",
+                element=element,
+                message=message,
+            )
+            for file, element, message in undefined_names(base / schema_file)
+        ]
+        if undefined:
+            return undefined, None
+        view = load_schema(base / schema_file)
+        view.imports_closure()
+    except LOAD_ERRORS as error:
+        return [CheckProblem(schema_file=schema_file, step="load", message=str(error))], None
+    return [], view
+
+
+def _slot_definitions(module: SchemaDefinition) -> list[tuple[str, SlotDefinition]]:
+    """The slots and the class attributes of ``module``, by name."""
+    attributes = [item for cls in module.classes.values() for item in cls.attributes.items()]
+    return [*module.slots.items(), *attributes]
+
+
+def _parents(element: ClassDefinition | SlotDefinition) -> list[tuple[str, str]]:
+    """``(kind, name)`` of each ``is_a`` and ``mixins`` name of a class or slot."""
+    is_a = [("is_a", str(element.is_a))] if element.is_a else []
+    return [*is_a, *(("mixin", str(mixin)) for mixin in element.mixins)]
+
+
+def _name_uses(module: SchemaDefinition) -> Iterator[tuple[str, str, str, bool]]:
+    """``(class or slot, kind, used name, whether it names a class)`` for each name ``module`` uses."""
+    for name, cls in module.classes.items():
+        yield from ((name, kind, used, True) for kind, used in _parents(cls))
+        yield from ((name, "slot", str(used), False) for used in cls.slots)
+    for name, slot in _slot_definitions(module):
+        yield from ((name, kind, used, False) for kind, used in _parents(slot))
+
+
+def _not_defined(kind: str, used: str, defined: set[str]) -> str:
+    near = get_close_matches(used, sorted(defined), n=1)
+    hint = f" Did you mean '{near[0]}'?" if near else ""
+    return f"{kind} '{used}' is not defined.{hint}"
+
+
+def undefined_names(path: Path) -> Iterator[tuple[str, str, str]]:
+    """``(module file, class or slot, message)`` for each ``is_a``, ``mixins`` or ``slots`` name nothing defines.
+
+    ``slot_usage`` is not read: a model with a wrong ``is_a`` there generates.
+    """
+    view = SchemaView(str(path), importmap=metamodel_importmap())
+    view.imports_closure()
+    modules = list(view.schema_map.values())
+    classes = {str(name) for module in modules for name in module.classes}
+    slots = {str(name) for module in modules for name, _ in _slot_definitions(module)}
+    for module in modules:
+        for element, kind, used, is_class in _name_uses(module):
+            defined = classes if is_class else slots
+            if used not in defined:
+                yield str(module.source_file), str(element), _not_defined(kind, used, defined)
 
 
 def python_package_of(schema: SchemaDefinition) -> str | None:
