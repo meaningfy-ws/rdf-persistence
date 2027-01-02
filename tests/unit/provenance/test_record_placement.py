@@ -29,6 +29,7 @@ ADA, SERVICE = "https://example.org/ada", "https://example.org/service"
 BOOK = "https://example.org/book/1"
 C1, C2 = URIRef("https://example.org/comment/1"), URIRef("https://example.org/comment/2")
 BOOK_CLASS, ANNOTATION = "https://example.org/ns/library#Book", str(v.ANNOTATION)
+OWN_CLASS = "https://example.org/ns/library#Remark"
 NOTE = URIRef("https://example.org/ns/note")
 T0 = datetime(2026, 11, 14, 10, tzinfo=UTC)
 SUBJECT = URIRef(ACT)
@@ -214,15 +215,27 @@ def test_a_nested_value_goes_only_with_a_comment_only_record(other, goes):
 
 @pytest.mark.spec("rp-messages", REQUIREMENT, "the class in the part decides")
 @pytest.mark.parametrize(
-    ("cls", "apart"),
-    [(None, False), (ANNOTATION, True)],
-    ids=["no-class", "an-application-aggregate-typed-annotation"],
+    ("cls", "given", "apart"),
+    [
+        (None, (), True),
+        (ANNOTATION, (), True),
+        (OWN_CLASS, (OWN_CLASS,), True),
+        (OWN_CLASS, (), False),
+        (ANNOTATION, (OWN_CLASS,), True),
+    ],
+    ids=[
+        "no-class",
+        "an-application-aggregate-typed-annotation",
+        "a-comment-class-of-the-application",
+        "a-class-not-given",
+        "an-annotation-beside-a-given-class",
+    ],
 )
-def test_the_class_in_the_part_decides(cls, apart):
+def test_the_class_in_the_part_decides(cls, given, apart):
     triples = record([(BOOK, BOOK_CLASS), ("https://example.org/own/1", cls)])
     [node] = part_of(triples, "https://example.org/own/1")
 
-    found = placed(triples)
+    found = placed(triples, {URIRef(c) for c in given})
 
     assert any(s == node for s, _, _ in found.apart) is apart, "placed by the class in the part"
     assert any(s == node for s, _, _ in found.kept) is not apart, "and in one graph only"
@@ -259,8 +272,8 @@ def records(draw) -> list[Triple]:
 def test_the_two_halves_partition_the_record(triples):  # INV-2
     links = (v.HAS_GENERATION, v.HAS_INVALIDATION)
     parts = {o for _, p, o in triples if p in links}
-    classed = {s for s, p, o in triples if (p, o) == (v.ENTITY_CLASS, v.ANNOTATION)}
-    comments = {o for s, p, o in triples if s in classed and p == v.ENTITY}
+    others = {s for s, p, o in triples if p == v.ENTITY_CLASS and o != v.ANNOTATION}
+    comments = {o for s, p, o in triples if p == v.ENTITY and s not in others}
     comment_parts = {s for s, p, o in triples if p == v.ENTITY and o in comments}
 
     found = placed(triples)

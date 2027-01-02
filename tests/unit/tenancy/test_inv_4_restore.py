@@ -131,7 +131,7 @@ async def test_a_restore_accepts_the_comment_activity_graph_and_drops_its_relay_
     database = (await world.tenancy.records.get(summary.id))[0].database_name
     new_graph = comment_activities(world.iris.provenance(summary.id))
     rows = await world.store.query(
-        database, f"SELECT ?p ?o WHERE {{ GRAPH <{new_graph}> {{ ?s ?p ?o }} }}"
+        database, f"SELECT ?p ?o WHERE {{ GRAPH <{new_graph}> {{ <urn:uuid:a> ?p ?o }} }}"
     )
     assert {(row.p, str(row.o)) for row in rows} == {
         (v.ENTITY, moved(world, world.book, summary.id))

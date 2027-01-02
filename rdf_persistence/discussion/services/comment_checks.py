@@ -74,14 +74,9 @@ class CommentChecks:
         if command is not None:
             raise ValueError("a comment in a transaction is served by the transaction's command")
 
-    async def require_commentable(self, iri: str, collected: Sequence[Triple] | None) -> None:
-        """The aggregate exists and is not a comment or another toolkit-written aggregate (a transition
-        record): an annotation the application wrote takes one. ``collected`` are the triples the
-        caller's transaction holds for it, read instead of the store (D-14)."""
-        if collected is not None:
-            graph = graph_of(collected)
-        else:
-            graph, _, _ = await self._session.stored_graph(iri)
+    def require_commentable(self, iri: str, graph: Graph) -> None:
+        """The aggregate ``iri``, which holds ``graph``, is not a comment or another toolkit-written
+        aggregate (a transition record): an annotation the application wrote takes one."""
         if self._decode(iri, graph) is not None or self.toolkit_written(iri, graph):
             raise InvalidIri(f"{iri} is written by the toolkit; it takes no comment")
 

@@ -71,16 +71,26 @@ Event = tuple[str, str | None, str]
 Change = tuple[Event | None, Event | None]
 
 
-def first_class(types: Iterable[Node]) -> str | None:
+def first_class(
+    types: Iterable[Node], comment_classes: frozenset[URIRef] = frozenset()
+) -> str | None:
     """The class IRI an event names for a root with these ``types``: that of a web annotation when it is
-    among them, so a comment is known as one, else the first in sorted order."""
-    named = set(map(str, types))
-    return str(v.ANNOTATION) if str(v.ANNOTATION) in named else min(named, default=None)
+    among them, so a comment is known as one, else one of ``comment_classes``, else one the schema
+    knows (``CommentClasses.others``), else any; of several, the first in sorted order."""
+    named = {URIRef(str(t)) for t in types}
+    known = getattr(comment_classes, "others", ())
+    for rank in ((v.ANNOTATION,), comment_classes, known, named):
+        if found := [iri for iri in rank if iri in named]:
+            return str(min(found))
+    return None
 
 
-def class_in(root: str, triples: Iterable[Triple]) -> str | None:
-    """The class IRI of ``root`` among the ``triples`` a commit writes."""
-    return first_class(o for s, p, o in triples if s == URIRef(root) and p == RDF.type)
+def class_in(
+    root: str, triples: Iterable[Triple], comment_classes: frozenset[URIRef] = frozenset()
+) -> str | None:
+    """The class IRI of ``root`` among the ``triples`` a commit writes (``first_class``)."""
+    types = (o for s, p, o in triples if s == URIRef(root) and p == RDF.type)
+    return first_class(types, comment_classes)
 
 
 class ClassFinder(Protocol):

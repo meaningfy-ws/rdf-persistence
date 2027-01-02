@@ -10,6 +10,30 @@ What each version asks of you beyond regenerating is in the upgrade notes,
 
 ## [Unreleased]
 
+### Changed
+- **BREAKING: the activity of a comment is kept with the comment activities whatever its class**
+  (`comment-activity-graph`): `oa:Annotation`, or the class IRI of any class of your schema below the
+  toolkit's `Comment`. A part of a record that names no class, or one the running schema does not
+  know, counts as the part of a comment. The layout version is 5, and the service migrates each database at its first start, and an older dump
+  when it restores it. Stop every old instance before you start a new one, and do not upgrade by a
+  rolling deployment. An earlier version refuses a dump made at 5. `open_session` and `Session` take
+  the optional keyword `comment_classes`, for an application that opens a session itself. See
+  `reference/upgrade-notes.adoc`, also for the way back.
+- **The event stream, the history and the referrers know a comment by what its record says**, whether
+  the record names a class below `Comment` with a class IRI of its own, no class, one the schema does
+  not know, or several. See `reference/upgrade-notes.adoc`.
+- **A client of the event stream or of a history can receive a plain `Activity`** in place of a
+  command, over the HTTP API and GraphQL. It does when the command posted, changed, answered or names a
+  comment that the caller's thread does not show, or that is deleted. The plain `Activity` tells of the
+  other aggregates the commit changed. See `reference/upgrade-notes.adoc`.
+- **A client can receive a workflow move with no `transition_comment`**, in the list of moves, the
+  history and the event stream, over the HTTP API and GraphQL: when the caller's thread does not show
+  the move's comment, or it is removed.
+- **`Collaboration.history`, `transitions` and `comment` raise `NotFound`** for the IRI of a comment
+  that the caller's thread does not show.
+- **Gated SPARQL offers a record's own graph**: a second graph that an import lists for a record is in
+  no dataset. See the upgrade notes and `howto/gated-sparql.adoc`.
+
 ## [0.44.0] - 2026-12-30
 
 ### Added

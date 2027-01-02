@@ -31,6 +31,7 @@ from rdf_persistence.persistence.services.session_scope import (
     utc_now,
 )
 from rdf_persistence.persistence.services.store import Store
+from rdf_persistence.schema.services.comment_classes import comment_class_iris
 from rdf_persistence.schema.services.schema_families import dependence_links
 from rdf_persistence.schema.services.served_structure import aggregate_keys
 
@@ -109,6 +110,7 @@ def open_schema_session(  # noqa: PLR0913 -- open_session's own arguments, passe
         on_commit=on_commit,
         may_read=may_read,
         guard=guard,
+        comment_classes=comment_class_iris(view),
     )
 
 
@@ -131,6 +133,7 @@ async def _opened(  # noqa: PLR0913 -- open_session's own arguments, passed by n
     on_commit: OnCommit | None,
     may_read: Callable[[str], bool] | None,
     guard: ScopeGuard | None,
+    comment_classes: frozenset[URIRef],
 ) -> AsyncIterator[Session]:
     async with open_session(
         store,
@@ -152,5 +155,6 @@ async def _opened(  # noqa: PLR0913 -- open_session's own arguments, passed by n
         dependence=invariants.dependence,
         limits=limits,
         guard=guard,
+        comment_classes=comment_classes,
     ) as session:
         yield session

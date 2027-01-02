@@ -107,8 +107,8 @@ async def test_the_bundle_passes_the_keywords_the_eight_keywords_did(monkeypatch
     got = await _recorded(monkeypatch, tenancy)
     keys = got.pop("keys")
     expected = {**RECORDED, "database": got["database"]}
-    # the recorded run also passed these three, whose values the tenancy derives
-    for derived in ("tenant_iri", "principal", "iris"):
+    # the values the tenancy derives; the recorded run had no ``comment_classes``
+    for derived in ("tenant_iri", "principal", "iris", "comment_classes"):
         got.pop(derived)
     assert got == expected, (
         "the session keywords differ from the ones recorded from the old constructor"
