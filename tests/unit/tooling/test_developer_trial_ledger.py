@@ -420,6 +420,16 @@ _OPEN = _GOOD + _meter(_asked(0.3))
 _IS_BROKEN = ("broken", "broken", None)
 
 
+def _assert_ended(end, exit_code, meter, check, expected):
+    session = _meter({"type": "system"}, *([] if end is None else [end]))
+
+    ended = ledger.ended(session, exit_code, meter, check)
+
+    assert ended == dict(zip(("outcome", "ended_by", "failed_step"), expected, strict=True)), (
+        "the rows of D-8 are tried in their order"
+    )
+
+
 @pytest.mark.parametrize(
     ("end", "exit_code", "meter", "check", "expected"),
     [
@@ -438,27 +448,9 @@ _IS_BROKEN = ("broken", "broken", None)
         pytest.param(
             _NORMAL, 0, _LIMITED, _YES, ("done", "agent", None), id="1 comes before the limit"
         ),
-        pytest.param(
-            _ERROR,
-            1,
-            _LIMITED,
-            _YES,
-            ("not done", "limit", None),
-            id="2 refused for the limit",
-            marks=pytest.mark.spec(*_LIMIT, "The limit of a trial is reached"),
-        ),
         pytest.param(_OWN_CAP, 1, _GOOD, _YES, ("not done", "limit", None), id="2 its own cap"),
         pytest.param(
             None, 124, _LIMITED, _YES, ("not done", "limit", None), id="2 comes before the time"
-        ),
-        pytest.param(
-            None,
-            124,
-            _OPEN,
-            _NO,
-            ("not done", "time", "tool is stored"),
-            id="3 in the middle of an answer",
-            marks=pytest.mark.spec(*_RECORD, "A trial stopped by time is not dropped"),
         ),
         pytest.param(_ERROR, 1, _OPEN, _YES, _IS_BROKEN, id="4 a request without an answer"),
         pytest.param(
@@ -515,13 +507,17 @@ _IS_BROKEN = ("broken", "broken", None)
 )
 @pytest.mark.spec(*_RECORD)
 def test_first_row_that_fits_says_how_a_trial_ended(end, exit_code, meter, check, expected):
-    session = _meter({"type": "system"}, *([] if end is None else [end]))
+    _assert_ended(end, exit_code, meter, check, expected)
 
-    ended = ledger.ended(session, exit_code, meter, check)
 
-    assert ended == dict(zip(("outcome", "ended_by", "failed_step"), expected, strict=True)), (
-        "the rows of D-8 are tried in their order"
-    )
+@pytest.mark.spec(*_LIMIT, "The limit of a trial is reached")
+def test_row_2_a_session_refused_for_the_limit_is_not_done():
+    _assert_ended(_ERROR, 1, _LIMITED, _YES, ("not done", "limit", None))
+
+
+@pytest.mark.spec(*_RECORD, "A trial stopped by time is not dropped")
+def test_row_3_a_session_stopped_in_the_middle_of_an_answer_is_not_done():
+    _assert_ended(None, 124, _OPEN, _NO, ("not done", "time", "tool is stored"))
 
 
 def _asks(name, **given):

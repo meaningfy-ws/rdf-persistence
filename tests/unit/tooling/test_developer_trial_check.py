@@ -145,42 +145,66 @@ def _all_ended(children):
     return all(child.returncode is not None for child in children)
 
 
-_PROVEN = pytest.mark.spec(*_REQUIREMENT, "The checks are proven without a model")
-_ANY_REFUSAL = pytest.mark.spec(*_REQUIREMENT, "Any refusal that stores nothing is right")
-_TOO_MUCH = pytest.mark.spec(*_REQUIREMENT, "A rule that blocks too much is not done")
+@pytest.fixture
+def assert_first_failure(left, capsys):
+    def judge(task, wrong, failed_step):
+        left(MadeUpApplication(**wrong).request)
+        assert _verdict(capsys, task) == (0, _line(failed_step)), (
+            "yes and no both exit 0, with one line that holds our own step name only"
+        )
+
+    return judge
 
 
 @pytest.mark.parametrize(
     ("task", "wrong", "failed_step"),
     [
-        pytest.param("1", {"depots": False}, None, marks=_PROVEN),
-        pytest.param("1", {"location": False}, "branch is created"),
-        pytest.param("1", {"anonymous": 200}, "no token is refused"),
-        pytest.param("2", {}, None, marks=_PROVEN),
-        pytest.param("2", {"depots": False}, "depot is stored", marks=_PROVEN),
-        pytest.param("2", {"filters": False}, "list by depot is exact"),
-        pytest.param("3", {}, None, marks=_ANY_REFUSAL),
-        pytest.param("3", {"create_by_sam": 409, "change_by_sam": 409}, None, marks=_ANY_REFUSAL),
-        pytest.param("3", {"create_by_sam": 403, "change_by_sam": 403}, None, marks=_ANY_REFUSAL),
-        pytest.param(
-            "3", {"create_by_sam": 201}, "wrong caller's create is refused", marks=_PROVEN
-        ),
-        pytest.param(
-            "3",
-            {"create_by_sam": 403, "stores_refused": True},
-            "wrong caller's create is refused",
-            marks=_ANY_REFUSAL,
-        ),
-        pytest.param("3", {"create_by_sam": 500}, "wrong caller's create is refused"),
-        pytest.param("3", {"change_by_sam": 200}, "wrong caller's change is refused"),
-        pytest.param("3", {"tools_by_sam": 422}, "both write tools", marks=_TOO_MUCH),
+        ("1", {"location": False}, "branch is created"),
+        ("1", {"anonymous": 200}, "no token is refused"),
+        ("2", {"filters": False}, "list by depot is exact"),
+        ("3", {"create_by_sam": 500}, "wrong caller's create is refused"),
+        ("3", {"change_by_sam": 200}, "wrong caller's change is refused"),
     ],
 )
-def test_the_first_step_that_a_client_sees_fail_is_named(left, capsys, task, wrong, failed_step):
-    left(MadeUpApplication(**wrong).request)
-    assert _verdict(capsys, task) == (0, _line(failed_step)), (
-        "yes and no both exit 0, with one line that holds our own step name only"
-    )
+def test_the_first_step_that_a_client_sees_fail_is_named(
+    assert_first_failure, task, wrong, failed_step
+):
+    assert_first_failure(task, wrong, failed_step)
+
+
+@pytest.mark.spec(*_REQUIREMENT, "The checks are proven without a model")
+@pytest.mark.parametrize(
+    ("task", "wrong", "failed_step"),
+    [
+        ("1", {"depots": False}, None),
+        ("2", {}, None),
+        ("2", {"depots": False}, "depot is stored"),
+        ("3", {"create_by_sam": 201}, "wrong caller's create is refused"),
+    ],
+)
+def test_a_solution_passes_and_a_start_fails_at_the_step_of_its_task(
+    assert_first_failure, task, wrong, failed_step
+):
+    assert_first_failure(task, wrong, failed_step)
+
+
+@pytest.mark.spec(*_REQUIREMENT, "Any refusal that stores nothing is right")
+@pytest.mark.parametrize(
+    ("wrong", "failed_step"),
+    [
+        ({}, None),
+        ({"create_by_sam": 409, "change_by_sam": 409}, None),
+        ({"create_by_sam": 403, "change_by_sam": 403}, None),
+        ({"create_by_sam": 403, "stores_refused": True}, "wrong caller's create is refused"),
+    ],
+)
+def test_any_refusal_is_right_if_it_stores_nothing(assert_first_failure, wrong, failed_step):
+    assert_first_failure("3", wrong, failed_step)
+
+
+@pytest.mark.spec(*_REQUIREMENT, "A rule that blocks too much is not done")
+def test_a_rule_that_also_refuses_tools_is_not_done(assert_first_failure):
+    assert_first_failure("3", {"tools_by_sam": 422}, "both write tools")
 
 
 @pytest.mark.parametrize("server", ["exit 1", _SERVER], ids=["ends at once", "never answers"])

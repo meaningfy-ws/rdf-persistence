@@ -21,6 +21,7 @@ from tests.unit.tooling.test_developer_trial_prove import (
 )
 
 _LIMIT = ("rp-developer-trial", "No trial passes an approved limit")
+_RECORD = ("rp-developer-trial", "Every trial is recorded with fixed fields")
 pytestmark = pytest.mark.spec(*_LIMIT, "Nothing starts without approval")
 _broken_off = pytest.mark.spec(*_LIMIT, "A run breaks off without a cost")
 
@@ -161,6 +162,24 @@ def _records_of_a_lost_ledger(place):
     (place.pilot / "trials" / "1" / "meter.jsonl").touch()
 
 
+@pytest.fixture
+def assert_refused(run, place):
+    def refused(prepare, says):
+        prepare(place)
+        before = place.ledger(), place.copy()
+        docker = Watching(place)
+
+        stopped = run(docker, "--rehearsal")
+
+        assert says in str(stopped), "the message says what is wrong"
+        assert "\n" not in str(stopped), "it is one plain line"
+        assert _KEY not in str(stopped), "it does not hold the key"
+        assert not docker.runs, "no container started"
+        assert (place.ledger(), place.copy()) == before, "nothing is charged"
+
+    return refused
+
+
 @pytest.mark.parametrize(
     ("prepare", "says"),
     [
@@ -189,37 +208,24 @@ def _records_of_a_lost_ledger(place):
             "`trial.py prepare 9.9.9` builds it",
             id="no image of the approved release",
         ),
-        pytest.param(
-            lambda place: place.charge(*[3] * 9, 0.1),
-            "27.1 of 30 USD are charged, and a trial needs 3; 3 rehearsal trials are missing",
-            id="27.10 is charged",
-            marks=pytest.mark.spec(*_LIMIT, "Too little is left"),
-        ),
-        pytest.param(
-            _another_ledger,
-            "tell the owner, and edit neither",
-            id="a copy that disagrees",
-            marks=pytest.mark.spec(
-                "rp-developer-trial",
-                "Every trial is recorded with fixed fields",
-                "A shortened record stops the pilot",
-            ),
-        ),
         pytest.param(_records_of_a_lost_ledger, "already has records", id="a lost ledger"),
     ],
 )
-def test_a_refused_round_starts_and_charges_nothing(run, place, prepare, says):
-    prepare(place)
-    before = place.ledger(), place.copy()
-    docker = Watching(place)
+def test_a_refused_round_starts_and_charges_nothing(assert_refused, prepare, says):
+    assert_refused(prepare, says)
 
-    stopped = run(docker, "--rehearsal")
 
-    assert says in str(stopped), "the message says what is wrong"
-    assert "\n" not in str(stopped), "it is one plain line"
-    assert _KEY not in str(stopped), "it does not hold the key"
-    assert not docker.runs, "no container started"
-    assert (place.ledger(), place.copy()) == before, "nothing is charged"
+@pytest.mark.spec(*_LIMIT, "Too little is left")
+def test_a_round_is_refused_at_27_10_charged(assert_refused):
+    assert_refused(
+        lambda place: place.charge(*[3] * 9, 0.1),
+        "27.1 of 30 USD are charged, and a trial needs 3; 3 rehearsal trials are missing",
+    )
+
+
+@pytest.mark.spec(*_RECORD, "A shortened record stops the pilot")
+def test_a_round_is_refused_if_the_copy_disagrees(assert_refused):
+    assert_refused(_another_ledger, "tell the owner, and edit neither")
 
 
 @pytest.mark.parametrize("typed", [_KEY, _KEY * 20], ids=["short", "too long for a file name"])
@@ -228,11 +234,7 @@ def test_a_key_typed_in_the_place_of_its_path_is_not_repeated(run, place, typed,
     assert _KEY not in "".join(capsys.readouterr()), "neither does the output"
 
 
-@pytest.mark.spec(
-    "rp-developer-trial",
-    "Every trial is recorded with fixed fields",
-    "A changed task needs a new rehearsal",
-)
+@pytest.mark.spec(*_RECORD, "A changed task needs a new rehearsal")
 def test_a_counted_round_needs_a_rehearsal_first(run, place):
     docker = Watching(place)
 
@@ -368,28 +370,17 @@ def test_a_round_stops_after_a_broken_trial(run, place, given, usd):
     assert not docker.left(), "nothing is left"
 
 
-@pytest.mark.parametrize(
-    ("session", "ended_by"),
-    [
-        pytest.param(
-            _COSTLY,
-            "limit",
-            id="limit",
-            marks=pytest.mark.spec(*_LIMIT, "The limit of a trial is reached"),
-        ),
-        pytest.param(
-            (_ANSWERED, subprocess.TimeoutExpired("docker", 1)),
-            "time",
-            id="time",
-            marks=pytest.mark.spec(
-                "rp-developer-trial",
-                "Every trial is recorded with fixed fields",
-                "A trial stopped by time is not dropped",
-            ),
-        ),
-    ],
-)
-def test_a_round_goes_on_after_a_trial_that_was_not_done(run, place, session, ended_by):
+@pytest.mark.spec(*_LIMIT, "The limit of a trial is reached")
+def test_a_round_goes_on_after_a_trial_that_reached_its_limit(run, place):
+    _assert_goes_on(run, place, _COSTLY, "limit")
+
+
+@pytest.mark.spec(*_RECORD, "A trial stopped by time is not dropped")
+def test_a_round_goes_on_after_a_trial_stopped_by_time(run, place):
+    _assert_goes_on(run, place, (_ANSWERED, subprocess.TimeoutExpired("docker", 1)), "time")
+
+
+def _assert_goes_on(run, place, session, ended_by):
     assert run(Watching(place, [session, _GOOD, _GOOD]), "--rehearsal") is None, "not an error"
     first, *_ = trials = _finished(place)
 
