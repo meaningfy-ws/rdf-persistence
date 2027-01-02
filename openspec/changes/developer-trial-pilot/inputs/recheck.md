@@ -133,7 +133,11 @@ So one real answer through the gateway is the only part not seen. Only a paid ru
 | The session killed in the middle of an answer | no end record, so no cost |
 | `CLAUDE_CODE_MAX_OUTPUT_TOKENS=16000` | every request asks for at most 16,000 tokens; without it 128,000, which is up to 1.28 USD for one answer |
 | The fields of the requests, in a session of three | `model`, `messages`, `system`, `tools`, `metadata`, `max_tokens`, `thinking`, `context_management`, `output_config`, `stream`; tools carry `name`, `description`, `input_schema`; the cache is the five-minute one |
-| A gateway that reserves the highest price of an answer before it forwards the request, limit 1.00 | six answers, 0.912 USD; the seventh was refused before it was sent; the command line ended with the gateway's message |
+| A gateway that reserves the highest price of an answer before it forwards the request, limit 1.00 | six answers, 0.912 USD; the seventh was refused before it was sent |
+| How the command line ends after such a refusal (400) | three quick repeats, then exit 1 with `is_error: true`, within about a second; a normal end is exit 0 with `is_error: false`; `subtype` says "success" in both |
+| Headers and address of a request | sign-in in `x-api-key`; also `anthropic-version`, `anthropic-beta`, and some about the client; the address is `/v1/messages?beta=true` |
+| Names in `anthropic-beta` | `claude-code-20250219`, `interleaved-thinking-2025-05-14`, `context-management-2025-06-27`, `per-turn-control-2026-07-01`, `thinking-token-count-2026-05-13`, `effort-2025-11-24`, `thinking-display-updates-2026-08-18` |
+| Images in the built pages of 0.44.0 | none |
 
 ## Which accounts can pay
 

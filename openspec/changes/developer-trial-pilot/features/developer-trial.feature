@@ -26,7 +26,7 @@ Feature: Find where a fresh developer fails with the documentation alone
 
   # spec: rp-developer-trial / A hidden check decides by what a client sees / A rule that blocks too much is not done
   Scenario: A rule that blocks too much is not done
-    Given an application that refuses depots and tools from everyone but dana
+    Given an application that refuses both depots and tools from sam
     When the hidden check of task 3 runs
     Then it says "not done" at the step "both write tools"
 

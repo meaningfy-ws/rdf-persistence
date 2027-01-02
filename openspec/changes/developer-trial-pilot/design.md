@@ -87,7 +87,7 @@ because deletes have rules of their own.
 An agent could read or bend a check that lies in reach. So `check.py` is mounted in a **second**
 container, without any network, after the agent's container is removed. It starts the left
 application, waits at most 30 seconds, makes a branch with a random name, and works through named
-steps. It prints one line of JSON: `{"done": false, "failed_step": "wrong caller's depot was stored"}`.
+steps. It prints one line of JSON: `{"done": false, "failed_step": "wrong caller's create is refused"}`.
 The step names are fixed texts of ours, so nothing the agent wrote reaches the ledger.
 
 | Task | Its steps, in order |
@@ -96,9 +96,10 @@ The step names are fixed texts of ours, so nothing the agent wrote reaches the l
 | 2 | then, by `ada`: `depot is stored` (two of them), `tool refers to depot` (one tool each), `list by depot is exact` |
 | 3 | then: `roles are given` (`dana` and `sam` get `ada`'s role), `right caller writes depot` (`dana` creates one and changes it), `wrong caller's create is refused`, `wrong caller's change is refused`, `both write tools` |
 
-Task 3 does not run the steps of task 2, because there `ada` stores depots, which a right solution of
-task 3 refuses. *Refused* means any 4xx status with the stored depots unchanged (DEC-9). A 5xx is
-not a refusal.
+The wrong caller is `sam`, and "both" are `dana` and `sam`. Task 3 does not run the steps of task 2,
+because there `ada` stores depots, which a right solution of task 3 refuses. *Refused* means any 4xx
+status with the stored depots unchanged (DEC-9). A 5xx is not a refusal. `check.py` stops itself
+after 4 minutes and then prints the step it was at; its container is stopped after 5.
 
 Each start must fail at the step that its task adds: task 1 at `application starts`, task 2 at
 `depot is stored`, task 3 at `wrong caller's create is refused`. Because: a check that fails for
@@ -144,13 +145,23 @@ what the command line was seen to send, and refuses the rest:
   `context_management`, `output_config`, `stream`, and no other;
 - tools with the keys `name`, `description` and `input_schema` only, so none that Anthropic runs
   itself, such as web search;
-- an image or document only with its content inside (`base64` or `text`), never by address or file;
+- content blocks of the types `text`, `thinking`, `redacted_thinking`, `tool_use` and `tool_result`, and inside
+  a `tool_result` only `text`. No
+  image and no document: they are not charged by their bytes, so the reserve would not hold, and a
+  document can be fetched by its address. The built pages hold no image;
 - a cache of five minutes only.
+
+A refusal is a 400 with the reason as its message. The command line then ends within a second or two
+(measured: three quick repeats, exit 1). The query string is dropped but for `beta=true`, which the
+command line sends. Forwarded headers are `content-type`, `anthropic-version` and `anthropic-beta`, and
+of the last only the names listed in `inputs/recheck.md`; the made-up `x-api-key` is replaced by the key;
+nothing else is passed on.
 
 The key is read once with the white space at its ends removed. The gateway never logs a header or the
 text of an error, because Python's HTTP client can name a bad header value, so the key, in its error.
 
-The meter gets a line `asked` with the reserve before sending and `answered` with the cost after. The
+The meter has three kinds of line: `asked` with the reserve, before sending; `answered` with the HTTP
+status, whether the answer was complete, and the cost; `refused` with the reason `limit` or `other`. The
 cost comes from the token counts in the answer. An answer that broke off costs its reserve. An
 HTTP error costs 0 (assumed: errors are not charged).
 
@@ -171,7 +182,8 @@ After it has the lock, `run` removes containers that a broken run left behind, t
 The limit is the pilot's, not a checkout's. So the ledger has one fixed place on the machine, and
 `run` has no option for it. At the end of a round `run` copies it to `evidence/runs.jsonl`. At the start
 that copy must be the beginning of the ledger, line by line; if not (a lost, shortened or edited
-ledger, another machine), nothing starts.
+ledger, another machine), nothing starts. This covers the lines already copied; inside a round
+nobody touches the ledger.
 
 Worked example: 9 trials finished at 11.20 USD; the tenth is killed with the computer: charged 3,
 so 14.20. The eleventh may start (14.20 + 3 ≤ 30). At 27.10 no trial starts, though 2.90 is left.
@@ -194,12 +206,16 @@ neither a key file nor a job that calls `run`.
 
 ### D-8 How a trial ended follows from fixed rules, in this order
 
+*Ended normally* means exit code 0 **and** an end record with `is_error: false`. Everything else *ended
+with an error*. (Its `subtype` says "success" in both cases, so it is not used.) The first row that
+fits decides:
+
 | If | Ended by | Outcome |
 |---|---|---|
 | the command line ended normally | agent | what the check says: `done` or `not done` |
 | it ended with an error, and the gateway had refused a request for the limit, or the command line reports its own cap | limit | `not done` |
-| `timeout` stopped it | time | `not done` |
-| it ended with an error, and the last request in the meter failed at Anthropic or was refused by the gateway for another reason | broken | `broken` |
+| `timeout` stopped it (exit code 124) | time | `not done` |
+| it ended with an error, and the last request in the meter got an error from Anthropic, got no full answer, or was refused by the gateway for another reason | broken | `broken` |
 | a container could not start, the runner died, or the check failed with an error of its own | broken | `broken` |
 | it ended with any other error | agent | `not done` |
 
@@ -235,9 +251,11 @@ searched for home paths, mail addresses and key-like text (the *leak search* of 
 ### D-10 The release of the day, built once
 
 `prepare <release>` downloads the wheel of the GitHub release, clones its tag, builds the pages
-there and builds the image, tagged with the release. `prove` and `run` never build. Because: an image
-built again between two trials would change what is measured. The release is the latest on the day
-of the rehearsal (DEC-5).
+there and builds the image, tagged with the release. `prove <release>` and `run` never build, and stop
+if that image is missing. `make check-trials RELEASE=<release>` passes the release on; without it, the
+number in `VERSION` is used. `run` has no such option: it takes the release from the approval record.
+Because: an image built again, or an older one, would change what is measured. The release is the
+latest on the day of the rehearsal (DEC-5).
 
 ## Algorithm / approach
 
@@ -263,32 +281,36 @@ Estimated size: about 500 lines of Python in `T/`, 120 lines of small applicatio
 Ours, from `inputs/qa.md` (I-1 to I-5). **Not confirmed by the owner**, who was asked and gave no
 answer; taken as they stand, with INV-1 made stricter because the gateway allows it.
 
-| Id | Invariant | Kind | Example (holds; breaks) | Write paths that can break it | Home | Test |
+What is written here is the ledger, the meter and the files of `evidence/`. "Create" is a new line or
+file, "replace" is the `finished` line taking the place of the 3 USD charge, "bulk" is the copy of the
+ledger into the repository.
+
+| Id | Invariant | Kind | Example (holds; breaks) | Write paths | Home | Test per path |
 |---|---|---|---|---|---|---|
-| INV-1 | The sum charged never passes 30 USD, and a trial never passes 3 USD | history | 27.10 charged, no trial starts; a 3 USD trial starts at 28 | create (`started`), replace (`finished`), internal (the gateway's sum) | `ledger.py`, `gateway.py` | property tests in 2.1 and 2.2; `prove` step 3 |
-| INV-2 | The counted trials of a task in the table carry one setup mark | history | five on one image and text, two older ones set aside; a clearer text from the third on, all five counted | create | `ledger.py` | 2.2 |
-| INV-3 | Every trial that started has a line, and no line is changed or removed | history | a killed trial keeps its `started` line; a bad trial is left out | create, replace, delete (by hand) | `ledger.py` (append only; the copy must be its beginning) | 2.2; `prove` step 4 |
-| INV-4 | The hidden check is never in reach of the agent | state | mounted after the agent is gone; copied into the image | internal (`Dockerfile`, `trial.py`) | `trial.py` | `prove` step 2 |
-| INV-5 | No key, mail address, name or home path enters the repository | state | the ledger has fixed fields; a record is committed | create, bulk (a commit) | `ledger.py`, the leak search | 2.1 (no key in a log); 2.2 (fields); the search in 3.1 to 3.4 |
+| INV-1 | The sum charged never passes 30 USD, and a trial never passes 3 USD | history | 27.10 charged, no trial starts; a 3 USD trial starts at 28 | create: `started`; update: a line edited by hand; replace: `finished`; delete: a line removed by hand; bulk: none; internal: the gateway's sum | `ledger.py`, `gateway.py` | create, replace: property test of 2.2; update, delete: the copy test of 2.2; internal: property test of 2.1, `prove` step 3 |
+| INV-2 | The counted trials of a task in the table carry one setup mark | history | five on one image and text, two older ones set aside; a clearer text from the third on, all five counted | create: `started`; update: a line edited by hand; replace: none (`finished` keeps the mark); delete: none (fewer trials, still one mark); bulk: none; internal: none | `ledger.py` | create: the mark tests of 2.2; update: the copy test of 2.2 |
+| INV-3 | Every trial that started has a line, and no line is changed or removed | history | a killed trial keeps its `started` line; a bad trial is left out | create: `started`; update: a line edited by hand; replace: `finished` (a new line, the old one stays); delete: by hand; bulk: the copy; internal: none | `ledger.py` (append only; the copy must be its beginning) | create: 2.5, `prove` step 4; replace: 2.2; update, delete, bulk: the copy test of 2.2 |
+| INV-4 | The hidden check is never in reach of the agent | state | mounted after the agent is gone; copied into the image | create, update, replace, delete, bulk: none (no data is written); internal: what `Dockerfile` copies and `trial.py` mounts | `trial.py` | internal: `prove` step 2 |
+| INV-5 | No key, mail address, name or home path enters the repository | state | the ledger has fixed fields; a record is committed | create: a ledger line, `results.md`; update: an edit of them; replace: `finished`; delete: none; bulk: the copy; internal: none | `ledger.py`, the leak search | create, replace (lines): the field test of 2.2; bulk, update, `results.md`: the leak search of 3.1 to 3.4 |
 
 ## Error matrix
 
 | # | Failure mode | How it is detected | Expected handling |
 |---|---|---|---|
 | 1 | No approval record, or its figures or model differ from 3, 30 and Sonnet 5.6 | `run` reads it first | stop; nothing started or charged |
-| 2 | Key file missing, or inside the repository | `run` checks the path | stop, as 1 |
+| 2 | Key file missing or inside the repository, or no image of the approved release | `run` checks both | stop, as 1 |
 | 3 | Too little left | D-6 | stop, and say how many trials are missing |
 | 4 | Anthropic refuses the key (401) or the account has no money left | last request got no good answer | `broken`; the round stops after one broken trial |
 | 5 | Anthropic is overloaded (429, 529) and the command line recovers | a later good answer | not broken; goes on |
 | 6 | The first real answer does not get through the gateway | first rehearsal is `broken` | **stop the pilot's paid part**; repair and prove without cost; if it then fails again, back to the owner |
-| 7 | The session is killed, or the computer stops | no `finished` line | 3 USD stay charged; the next `run` removes what is left |
+| 7 | The runner is killed, or the computer stops | no `finished` line | 3 USD stay charged; the next `run` removes what is left |
 | 8 | The meter cannot be read | while finishing | charge 3 USD |
 | 9 | Anthropic's answer has no token counts, or breaks off | the gateway sees no end of message | charge the reserve |
-| 10 | The left application hangs or floods its output | the check's container has a time limit of 5 minutes | `not done` at the step reached, or at `application starts` |
+| 10 | The left application hangs or floods its output | `check.py` stops itself after 4 minutes (D-3) | `not done` at the step it was at |
 | 11 | The agent works outside `/work` | the check finds no application | `not done`; the text says to work in `/work` |
 | 12 | The gateway refuses a request of the command line itself, such as another model or a new field | `prove` step 2 shows it at no cost; in a paid trial, the meter | `broken` only if the session ended by it (D-8); the rehearsal's meter is read for refusals, and a repair goes before the counted trials |
 | 13 | The disk is full, or Docker is not running | the first Docker command fails | stop before `started`; after it, as 7 |
-| 14 | The check itself fails with an error of its own | exit code 2, or no JSON line though its time was not up | `broken`, never `not done` |
+| 14 | The check itself fails with an error of its own | exit code 2, or no JSON line | `broken`, never `not done` |
 | 15 | The ledger and its copy in the repository disagree | D-6, at the start | stop, as 1; the owner is told, and nobody edits either file |
 | 16 | The key file ends in a new line, or holds no key | the gateway trims it; an empty one ends the gateway at its start | trimmed: goes on; empty: `broken`, the round stops |
 | 17 | `T/` must be repaired after counted trials | the setup mark changes | a new rehearsal and a new five, as far as the money lasts; the older ones are set aside (D-8) |
@@ -300,7 +322,7 @@ RISK-1 D-2 and D-3, and a person reads every "no" (3.4) · RISK-2 rehearsal and 
 RISK-4 accepted: the text and checks become public with stage 1 · RISK-5 accepted (DEC-4) · RISK-6 tried,
 one step is left (error row 6) · RISK-7 accepted: a finding · RISK-8 no option or command beyond D-1.
 
-- **RISK-9** A request has more tokens than half its bytes. Low; the limit would be passed by cents.
+- **RISK-9** A request has more tokens than half its bytes. Low: the gateway lets only text through (D-5).
   The meter notes bytes and tokens, and the rehearsal shows the real ratio (3.2).
 - **RISK-10** The price list changes before the runs. Low. Task 3.1 reads it again.
 - **RISK-11** An agent reads the key or the check in a way we did not think of. Low. The gateway alone

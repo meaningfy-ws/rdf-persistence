@@ -27,3 +27,28 @@ Fifteen counterexamples, each folded into the PLAN before run 1:
 Surplus cut: the test file for the layers, the options `--evidence` and `--records`, the cost forecast
 in `run`. Kept: a mark per task, because one hash for all would pay for three rehearsals after a change
 to one text; the capability `rp-developer-trial`, because the proposal names it.
+
+## Gate
+
+run 1, 2027-01-02, 8.3/10, fail
+gaps: (1) invariant rows without all six write paths; (2) the scenario "blocks too much" could not
+end at its step, and the wrong caller was not named; (3) "ended normally" was not defined, nor the
+status of a refusal; (4) `prove` and `run` did not know their release; (5) the reserve does not hold
+for images and documents; (6) two scenarios without a marked test; (7) headers and query string not
+ruled; (8) task 1.5 could be read as impossible; (9) a check out of time reported no step.
+fixes: (1) Invariants; (2) D-3, the scenario, task 1.2; (3) D-8, D-5, task 2.3, measured at no cost;
+(4) D-10, error row 2, tasks 1.4, 2.5 and 3.1; (5) D-5 refuses both, the built pages hold no image;
+(6) tasks 1.4 and 2.4, `make check-map`; (7) D-5, measured; (8) task 1.5; (9) D-3, error row 10.
+The leak search also covers `inputs/qa.md`.
+
+run 1, 2027-01-02, gap check of 8.3/10: 9 of 9 gaps closed, pass
+The same independent reader made the gap check, scored the revised PLAN 8.8/10 and named seven further
+points. The reader's own verdict was "fail" until the first three were corrected, and said that an
+inline check of the changed lines is then enough, without a second run:
+N1 hand edits missing in two rows of Invariants; N2 error row 7 against `prove` step 4; N3 no meter line
+for a refusal; N4 images inside a `tool_result`; N5 the release missing in task 3.2; N6 error row 14 too
+narrow; N7 an example that used no real step name.
+All seven are corrected in `design.md` and `tasks.md`. The planner checked those lines inline; the
+independent reader has not read them again. 8.8 is above the 8.7 the owner accepts for this change
+(rule R-0005 names 8.8), so the PLAN is not scored again. "Pass" above is the planner's record on that
+ground.

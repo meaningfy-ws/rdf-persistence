@@ -31,8 +31,8 @@ only. Added for this change: **never run `trial.py run`, and never look for, rea
   and no alike, exit 2 for an error of its own. The requests go through one function that a test
   can replace.
   Done when: the tests show: a 422, a 409 and a 403 that store nothing all count as refused; a 403
-  that stores, and a 500, do not; a solution that also blocks tools fails at `both write tools`; a
-  list with one tool too many fails.
+  that stores, and a 500, do not; a solution that also refuses tools from `sam` fails at `both write
+  tools`; a list with one tool too many fails; a check out of time prints the step it was at.
 - [ ] 1.3 Build the image · D-4 · D-10 · error row 13
   Files: `T/Dockerfile`, `T/trial.py` (`prepare`)
   Steps: as D-4 and D-10, with the command line pinned to 2.1.358 and the build folder in `P/`.
@@ -40,17 +40,20 @@ only. Added for this change: **never run `trial.py run`, and never look for, rea
   `claude --version` says 2.1.358, `uv run rp-generate --help` answers, and `/docs` holds the first
   tutorial.
 - [ ] 1.4 Write the proof of the checks · D-1 · D-3 · DEC-10
-  Files: `T/trial.py` (`prove`), `Makefile` (`check-trials`)
+  Files: `T/trial.py` (`prove`), `Makefile` (`check-trials`); test: `U/test_developer_trial_prove.py`
   Steps: for each task copy the layers, generate if they hold a model, and run the check on the
-  solution and on the start, each in a container with no network. `make check-trials` runs `prove`; it
-  is not in `CHECKS`, because it needs the image.
-  Done when: `make check-trials` runs and fails, because the layers are not there yet (red).
+  solution and on the start, each in a container with no network. The Docker calls go through one
+  function that a test can replace. `make check-trials RELEASE=<release>` runs `prove <release>`
+  (D-10); it is not in `CHECKS`, because it needs the image.
+  Done when: the test, marked with the scenario "The checks are proven without a model", shows that
+  `prove` fails when a solution fails, when a start passes and when a start fails at another step;
+  `make check-trials` runs and fails, because the layers are not there yet (red).
 - [ ] 1.5 Write the blank start and the first model · D-1 · DEC-8 · small 50
   Files: `T/apps/0/pyproject.toml`, `T/apps/1/pyproject.toml`, `T/apps/1/models/hire.yaml`
   Steps: layer 0 has the dependencies `rdf-persistence` and `uvicorn` only; layer 1 adds the
   `[tool.rp-generate]` table. The model has `Tool`, `Branch` as tenant and `BranchAccess` as its
   access record. Use only what the pages show.
-  Done when: in the image without a network, `uv run rp-generate` ends well on layers 0 and 1.
+  Done when: in the image without a network, `uv run rp-generate` ends well on layer 1 copied over layer 0.
 - [ ] 1.6 Serve the first solution · D-1 · D-2 · small 45
   Files: `T/apps/1/app.py`, `T/apps/1/print_token.py`
   Steps: on the toolkit's in-memory test doubles, as `tutorials/first-api.adoc` shows.
@@ -71,7 +74,9 @@ only. Added for this change: **never run `trial.py run`, and never look for, rea
   reserve)`, and a handler of `http.server` around them. The key comes from `/run/key`. The address
   of the real service is an argument with `api.anthropic.com` as default.
   Done when: the tests show: a request with the fields of `inputs/recheck.md` passes; each refusal of
-  D-5 has its own case, a document by address and an unknown field included; a property test: for any
+  D-5 has its own case, an image inside a `tool_result`, a document and an unknown field
+  included, answers 400 and leaves a `refused` line with its reason; only
+  the headers of D-5 are passed on, with the key in place of the made-up one; a property test: for any
   order of requests and answers within the reserve, the sum never passes 3; an answer that broke
   off costs its reserve; an HTTP error costs 0; with a made-up key that holds a line break, neither
   the log nor an answer contains the key.
@@ -88,13 +93,16 @@ only. Added for this change: **never run `trial.py run`, and never look for, rea
   Steps: two pure functions, the outcome from the session's end, the meter and the check, and the
   source candidates from a session record.
   Done when: each row of D-8's table has a test, and so has a session stopped by time in the middle
-  of an answer (`not done`) and one that ended normally after a refused request of its own (what the
+  of an answer (`not done`), one that ended with an error while a request had no answer (`broken`),
+  an exit code 0 with `is_error: true` (an error) and one that ended normally after a refused request of its own (what the
   check says); a command with `/opt/venv` is a candidate, the same path in an error message is not.
 - [ ] 2.4 Run one session, closed · D-4 · INV-4 · error rows 11, 12
-  Files: `T/trial.py`, `T/stub_model.py`
+  Files: `T/trial.py`, `T/stub_model.py`; test: `U/test_developer_trial_prove.py`
   Steps: one function runs agent and gateway and always removes both; `prove` calls it with the stub
   as the real service (step 2 of "Algorithm").
-  Done when: `make check-trials` also prints that `pypi.org`, a listener on this machine, the hidden
+  Done when: the test, marked with the scenario "The session is closed", shows that the agent's
+  container joins the isolated network only and mounts only the work volume, and that `prove` fails
+  when one of the four is reached; `make check-trials` also prints that `pypi.org`, a listener on this machine, the hidden
   check and the key file were out of reach, and that the gateway refused nothing. Without the
   `isolated` option the step fails.
 - [ ] 2.5 Put the limits around a session · D-6 · D-7 · error rows 1, 2, 3, 4, 7, 8, 13, 15
@@ -103,28 +111,27 @@ only. Added for this change: **never run `trial.py run`, and never look for, rea
   folder. In the tests the Docker calls go through one function that is replaced, and `P/` is a
   temporary folder.
   Done when: the tests show that without an approval record, with another figure in it, without a key
-  file, with a key file inside the repository, with 27.10 charged, or with a copy that disagrees, no
+  file, with a key file inside the repository, without an image of the approved release, with 27.10 charged, or with a copy that disagrees, no
   trial starts and nothing is charged; that `started` is on disk before the first container; that a
   round stops after a broken trial. `make check-trials` shows steps 3 and 4.
 
 ## 3. The pilot (paid; the lead runs it, no builder)
 
-**Leak search**, before each commit of this stage, over the files of `evidence/` that exist. It must
-find nothing:
-`grep -nE '/home/|/Users/|sk-ant|[A-Za-z0-9._-]+@[A-Za-z0-9-]+\.[A-Za-z]' evidence/approval.json evidence/runs.jsonl evidence/results.md`.
+**Leak search**, before each commit of this stage, over the files that exist. It must find nothing:
+`grep -nE '/home/|/Users/|sk-ant|[A-Za-z0-9._-]+@[A-Za-z0-9-]+\.[A-Za-z]' evidence/approval.json evidence/runs.jsonl evidence/results.md inputs/qa.md`.
 Names of people are looked for by reading.
 
 - [ ] 3.1 Record the approval and prepare the release of the day · DEC-1 · DEC-5 · D-7 · D-10
   Files: `evidence/approval.json`
   Steps: after the owner has answered Q-1 and made the key file, read the price list again (RISK-10),
-  run `prepare` with the latest release, then `make check-trials`. Leak search.
+  run `prepare` with the latest release, then `make check-trials RELEASE=<that release>`. Leak search.
   Done when: the record is committed with the owner's words in `inputs/qa.md`, and `make check-trials`
   passes on that release. If the documented way no longer solves a task, stop.
 - [ ] 3.2 Rehearse · DEC-1 · RISK-1 · RISK-2 · RISK-9 · error rows 6, 12
   Files: `evidence/runs.jsonl`
   Steps: one rehearsal round. The first trial is also the first real answer through the gateway; if
   it breaks, stop (error row 6). Read the three records and meters for faults of ours. A repair is
-  committed, proven with `make check-trials`, and rehearsed again. Leak search.
+  committed, proven with `make check-trials RELEASE=<the approved release>`, and rehearsed again. Leak search.
   Done when: each task has a rehearsal that did not break; the owner has been shown its real cost and
   what the counted trials would cost (five times the round). If that passes 30 USD in all, the owner
   decides first.
@@ -145,7 +152,8 @@ Names of people are looked for by reading.
 
 - Each task: `uv run pytest <its test file>` where it has one, `make lint`, `make check-quality`.
 - Stages 1 and 2, by the lead: `make check-trials`; `make scenario-map` after the tests have their
-  markers; `make check-all` once before the pull request.
+  markers; `make check-all` once before the pull request. At the end of stage 2, the last with code:
+  `make check-map CHANGE=developer-trial-pilot`, so that every scenario of the spec has a marked test.
 - Stage 3: `make check-spec`. No trial runs in CI.
 - The scenarios of `features/developer-trial.feature` are shown by the tests and by `make check-trials`
   as the comments there say; the last one is by hand.
