@@ -178,14 +178,15 @@ Names of people are looked for by reading.
 - [ ] 3.1 Record the approval and prepare the release of the day · DEC-1 · DEC-5 · D-7 · D-10
   Files: `evidence/approval.json`
   Steps: the owner has switched extra usage ("usage credits") off or capped it, because work beyond the allowance is
-  otherwise billed, has made the token with `claude setup-token`, and has put it in the file `~/.config/rp-developer-trial/token`, in this way:
+  otherwise billed, has made the token with `claude setup-token` in a terminal outside Orca, because agents can read the
+  terminals of Orca, and has put it in the file `~/.config/rp-developer-trial/token`, in this way:
   1. make the file, empty and closed to others:
      `mkdir -p -m 700 ~/.config/rp-developer-trial && install -m 600 /dev/null ~/.config/rp-developer-trial/token`
-  2. open it in an editor and paste the token, so that the token is never part of a command;
+  2. open it with plain `nano`, which keeps no copy, and paste the token, so that the token is never part of a command;
   3. check it: `stat -c '%a %U' ~/.config/rp-developer-trial/token` must print `600` and the owner's user name.
 
   The token is the only line of the file: a terminal may break the long line on copying, and a file with a second
-  line is refused. The owner clears the terminal afterwards, because the command prints the token there. The owner also finds the place where such a
+  line is refused. The owner closes that terminal window afterwards, because the command prints the token there. The owner also finds the place where such a
   token is revoked, before the first session: the documentation that we read does not name it, and we know of none to name here. The lead asks for
   the owner's word on each of these points and opens nothing; this takes the place of the workspace check of D-19.
   Read the price list again (RISK-10),
@@ -218,7 +219,8 @@ Names of people are looked for by reading.
 - [ ] 3.4 Write the table and the difficulties · DEC-6 · DEC-10 · DEC-11 · D-9 · INV-5 · RISK-14
   Files: `evidence/results.md`
   Steps: first search all records once more, because the last run may have been interrupted: `grep -rl 'sk-ant-oat' P/trials`, with the
-  folder that `P/` stands for, must name no file; if it does, error row 23. Read each counted record once, and the rehearsal of each small task that was not repeated: confirm or drop each source candidate, and look for a reading
+  folder that `P/` stands for, must name no file; if it does, error row 23. Look with `ls /var/lib/systemd/coredump` for a core
+  of `claude` from the days of the trials; if there is one, the owner deletes it as root (D-53). Read each counted record once, and the rehearsal of each small task that was not repeated: confirm or drop each source candidate, and look for a reading
   of the source that has no mark; read every "no" against the application left. If a "no" was our
   fault, say so beside the figure and change no figure. For each "yes" of task 4, look whether the application
   left uses the toolkit, and say how many do not. Name each difficulty met in two or more

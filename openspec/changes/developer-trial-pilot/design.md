@@ -143,6 +143,8 @@ If `claude` crashed, this computer would store its memory, with the login in it,
 So the containers of agent and gateway run with `--ulimit=core=1:1`. Not 0, which the kernel ignores where a program
 takes the cores, as here. The agent's container also runs with `--security-opt=no-new-privileges` and
 `--cap-drop=ALL`, because the image holds programs that could give it more rights (D-51).
+Known limit: this holds for a crash, not for a deliberate act. The agent can set the limit of the running `claude`
+to 0 and then end it, which would probably store its memory; only root could read that, and the agent gains nothing (D-53).
 
 The toolkit sits in `/opt/venv`, owned by root, with `UV_PROJECT_ENVIRONMENT=/opt/venv`,
 `UV_OFFLINE=1` and `UV_NO_SYNC=1`. Only `/work` outlives the agent's container.
@@ -565,7 +567,8 @@ one step is left (error row 6) · RISK-7 accepted: a finding · RISK-8 no option
 - **RISK-11** An agent reads the login or the check in a way that nobody tried. Low, but worse than with a key:
   the token stands for the owner's whole plan for a year, and no limit of ours holds outside the gateway. Answer:
   the agent reaches only the gateway, so it could not send the token elsewhere; the ways of D-4 and of "Algorithm", step 2, are tried at every
-  proof; the search of D-7; a crash stores no memory on this computer (D-4); the owner revokes the token after the pilot (3.4).
+  proof; the search of D-7; a crash stores no memory on this computer (D-4, with its
+  known limit, for which 3.4 looks); the owner revokes the token after the pilot (3.4).
 - **RISK-12** The model guesses well without the pages, so a gap stays hidden. Medium; accepted. The
   records show whether the pages were opened.
 - **RISK-13** The larger task does not fit 3 USD. Medium; it would measure our limit and not the pages.
