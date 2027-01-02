@@ -47,8 +47,9 @@
 |<<api-EventBus,`EventBus`>> |events |class |
 |<<api-EventEnvelope,`EventEnvelope`>> |events |class |What travels beside an activity on the event bus: the tenant it happened in, the deployment that published it, the class of its body and where to find the JSON-LD context that reads it.
 |<<api-EventSettings,`EventSettings`>> |events |class |The event bus, the relay that publishes from the outbox, and the hub that fans events out.
-|<<api-FileChange,`FileChange`>> |api |class |The change of a stored file that an ``after_commit`` callback is told of.
-|<<api-FileCommit,`FileCommit`>> |api |class |What a file commit tells an ``after_commit`` callback: the tenant, the IRI and the version the aggregate was committed at, the principal that stored it, and which change it was.
+|<<api-FileChange,`FileChange`>> |api |class |The change of a stored file that an ``after_commit`` or ``after_removal`` callback is told of.
+|<<api-FileCommit,`FileCommit`>> |api |class |What a file commit tells an ``after_commit`` or ``after_removal`` callback: the tenant, the IRI and the version of the aggregate, the principal that stored or removed it, which change it was, and the aggregate as it was before.
+|<<api-FileFill,`FileFill`>> |api |type alias |
 |<<api-FileStore,`FileStore`>> |files |class |An object store with buckets, over S3 or in memory.
 |<<api-FileValidator,`FileValidator`>> |api |type alias |
 |<<api-Forbidden,`Forbidden`>> |core |class |The caller may see the thing but is not allowed the action (403).

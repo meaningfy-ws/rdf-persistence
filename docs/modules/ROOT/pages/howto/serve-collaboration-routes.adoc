@@ -1,7 +1,7 @@
 = Serve the collaboration routes
 :description: Which routes the service mounts for the comments, the assignees and the files of an aggregate and for the dump and restore of a tenant, what each takes and answers, and how a consumer declines a family of them to serve its own.
 :page-quadrant: how-to
-:page-checked: 2026-12-29
+:page-checked: 2027-01-02
 
 _Which routes does the service serve for comments, assignees, files and the dump of a tenant? What
 do they take and answer? How do I decline one and serve my own?_
@@ -190,7 +190,10 @@ tells you to decline the family: `declined_routes={"comments"}` (xref:howto/serv
 * `items` are the PROV-O activities that generated or invalidated a version of the aggregate,
   oldest first, ties by IRI. Each is dumped by its own class, so a slot a subclass of `Activity`
   adds (a `shelf_note`, say) is in the item. An activity that touched other aggregates in the same
-  commit shows only the part that is about this one.
+  commit shows only the part that is about this one. A command that posted, answers or names a comment
+  of the same commit is told to those whose thread shows them that comment; to anyone else, and to
+  everyone once the comment is deleted, the item is a plain `Activity`. A workflow move stays a
+  `Transition` for them, without `transition_comment`.
 * `next_offset` is present when the page was filled, and the `offset` for the next page; it is
   absent on the last page. A filled page that happens to end the history gives one more, empty page.
 * The query takes `limit` (1 to 200, 50 by default) and `offset` (from 0), nothing else.
@@ -456,7 +459,7 @@ same answer, but with a JSON body (<<change-document>>).
 |`409` |The `If-Match` version is stale, or a key is already taken.
 |`413` |The `file` part is larger than the class's file limit, the `document` part larger than `max_body_bytes` (1 MiB by default), or the body larger than both together. On `PUT {member}`, the body is larger than `max_body_bytes`.
 |`415` |The body is not `multipart/form-data` (on `PUT {member}`: not `application/json`).
-|`422` |The body is not valid multipart, does not hold exactly the two parts, the `document` is not valid for the class or names a slot the service sets, the file name holds a control character or is longer than 255 bytes in UTF-8, or the media type of the `file` part holds a control character or one above U+00FF. On `PUT {member}`: the body is not a valid document of the class or names a slot the service sets.
+|`422` |The body is not valid multipart, does not hold exactly the two parts, the `document` is not valid for the class or names a slot the service sets or a filled slot (<<file-checks>>), the file name holds a control character or is longer than 255 bytes in UTF-8, or the media type of the `file` part holds a control character or one above U+00FF. On `PUT {member}`: the body is not a valid document of the class or names a slot the service sets or a filled slot; the change keeps a filled slot's stored value.
 |`428` |`If-Match` is missing (`PUT`, `DELETE`).
 |===
 
@@ -532,8 +535,9 @@ it and its class refuses deletion, it answers `409` naming the referrers the cal
 [#file-checks]
 === Check, load and follow a file per class
 
-Three settings of a file class, and two arguments of `install_service`, shape what happens to a file
-beyond storing it. Each applies to the file routes of the class and of the classes derived from it.
+Four settings of a file class, and four arguments of `install_service`, shape what happens to a file
+beyond storing it. Each applies to the file routes of the class and of the classes derived from it,
+but a fill hook is given for each served class.
 
 *Validators.* `file_validators` maps a file class (`StoredFile`, or a class derived from it, that
 is or is an ancestor of a served root class) to rules called with `(file_name, media_type, content)`
@@ -589,11 +593,80 @@ graph as the aggregate's only loaded graph. A document change keeps the loaded g
 
 `rp-generate` refuses the two annotations on a class that is not a `StoredFile`.
 
+*Fill fields from the bytes.* The class annotation `rp_derived` on a file class names its _filled
+slots_: the slots your code fills from the file's bytes, one space apart. `file_fills` maps the class
+to its one fill hook, a function or a coroutine called with `(file_name, media_type, content, graph)`.
+`graph` is the parsed file when the class has `rp_load_as_graph`, else `None`.
+
+[source,yaml]
+----
+  CatalogueFile:
+    annotations:
+      rp_load_as_graph: true
+      rp_derived: label description
+----
+
+[source,python]
+----
+from rdflib import Graph
+
+def count_statements(
+    name: str | None, media_type: str, content: bytes, graph: Graph | None
+) -> dict[str, object]:
+    return {"label": f"{len(graph)} statements", "description": name}
+
+kit = install_service(app, ..., file_fills={"CatalogueFile": count_statements})
+----
+
+The hook runs on every upload and bytes replacement, after the validators and before the bytes are
+put. Its answer is stored in the same commit as the file. It answers JSON values by the slots' JSON
+names, as a client's document would hold them: a date is its ISO text. A filled slot that the answer
+leaves out, or gives as `None`, is empty after the write. A document change sends no bytes, so no hook
+runs and the filled slots keep their values.
+
+A `document` may not name a filled slot: an upload, a replacement and a document change are refused
+with `422`, naming it.
+
+WARNING: A client that reads a document and sends the whole of it back must drop the filled slots
+first. The OpenAPI component marks them `readOnly`, but the typed client sends an untyped document and
+does not say so. GraphQL's `update<T>` has no field for them.
+
+When the hook does not answer well, neither a blob nor an aggregate is stored, and a replacement
+leaves the earlier file as it was:
+
+[cols="3,2",options="header"]
+|===
+|The hook |The answer
+|raises `InvalidBody` |`422`
+|raises `RuleRefusal` |the refusal's own problem
+|raises anything else, or answers no mapping, a slot that is not filled or a value JSON cannot hold |`500`
+|answers a value the shapes refuse, or leaves out a required slot |`422`, naming the slot, though the client did not send it
+|answers so much that the document passes the limit on objects and values |`413`
+|answers a slot that a slot rule of the access policy does not let the uploader write |`403`
+|===
+
+The hook's values are written with the uploader's rights, which is why the last row is a refusal. An
+error of the hook is logged with its text, so that text must quote no content of the file.
+
+`install_service` raises `ValueError`, naming the class, when:
+
+* a served file class names filled slots and has no hook. A class inherits `rp_derived` from its `is_a`
+  ancestors, and a served file class derived from another one needs a hook under its own key;
+* a key of `file_fills` is no served file class that names filled slots;
+* a filled slot is one the service sets (`sha256`, for example) or holds its values (an owned or
+  inlined slot);
+* a class derived from a served file class has other filled slots than it.
+
+A hook that is not callable is a `TypeError`. Files stored before the class named its filled slots
+keep their values until their bytes are replaced.
+
 *After a commit.* `after_commit` maps a file class, keyed as `file_validators`, to callbacks called
 with a `FileCommit` once an upload, a bytes replacement or a document change is committed, the
 most general class's first, before the answer. `FileCommit` holds `tenant`, `aggregate` (the IRI),
-`version`, `principal` and `change`, a `FileChange`: `UPLOAD`, `REPLACE` or `DOCUMENT`. A removal
-calls none.
+`version`, `principal`, `change`, a `FileChange`: `UPLOAD`, `REPLACE` or `DOCUMENT`, and `previous`.
+`previous` is the file aggregate as it was before the change, as the model of its stored class. It is
+`None` after an upload, and when the earlier aggregate does not decode, which is logged at `warning`
+(step `previous-undecoded`).
 
 [source,python]
 ----
@@ -602,14 +675,41 @@ from rdf_persistence import FileChange, FileCommit
 async def tell_the_librarian(commit: FileCommit) -> None:
     if commit.change is FileChange.UPLOAD:
         ...  # for example, send a notice about commit.aggregate
+    elif commit.previous is not None:
+        ...  # a file moved to another edition: commit.previous.edition is the one it left
 
 kit = install_service(app, ..., after_commit={"CatalogueFile": [tell_the_librarian]})
 ----
 
-A callback that raises is logged at `warning` (step `after-commit-failed`) and changes nothing: the
-file is committed, the answer is the same and the next callback runs. It runs in the process that
-committed and is lost if that process stops first, so work that must not be lost goes through the
-relay (xref:howto/event-driven.adoc#file-follow-up[Follow a file commit]).
+*After a removal.* A removal calls no `after_commit` callback. `after_removal`, keyed the same, maps
+a file class to callbacks called with a `FileCommit` once a file's removal through the kit is
+committed and its blobs are deleted, before the answer. `change` is `FileChange.REMOVE`, `version`
+the version the file was removed at, `principal` who removed it and `previous` the removed aggregate.
+
+[source,python]
+----
+async def tell_the_edition(commit: FileCommit) -> None:
+    ...  # for example, mark the edition commit.previous.edition as having no file
+
+kit = install_service(app, ..., after_removal={"CatalogueFile": [tell_the_edition]})
+----
+
+A file that is removed with its referenced root (a cascade), with its tenant or through a session
+used directly calls no callback. `after_removal` differs from `after_commit` in two ways:
+
+* The callbacks are those of the most specific served class the removed file is of, while
+  `after_commit` uses the class of the route. They differ only for a served file class derived from
+  another served file class and written through the parent's route.
+* A callback runs while the session of the request is still open, so a slow one holds that session.
+  Hand long work on instead of doing it in the callback.
+
+*When a callback fails or is not called.* A callback of either kind that raises is logged at
+`warning` (step `after-commit-failed`) and changes nothing: the change is committed, the answer is
+the same and the next callback runs. The error is logged with its text, so that text must quote no
+value of the file or of `previous`. A callback runs in the process that committed and is lost if that
+process stops first, so work that must not be lost goes through the relay
+(xref:howto/event-driven.adoc#file-follow-up[Follow a file commit]). A write or a removal answered
+`503` because the store did not confirm its commit calls no callback, though the change may be stored.
 
 [#tenant-dump]
 == Dump and restore a tenant

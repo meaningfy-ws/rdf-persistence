@@ -10,8 +10,8 @@ from rdf_persistence.schema.services.schema_annotations import (
     is_internal,
     json_name,
 )
-from rdf_persistence.schema.services.schema_families import held_members
-from rdf_persistence.schema.services.schema_roots import is_toolkit_written
+from rdf_persistence.schema.services.schema_families import derived_slots, held_members
+from rdf_persistence.schema.services.schema_roots import is_stored_file, is_toolkit_written
 from rdf_persistence.schema.services.schema_slots import is_lang_range
 
 # One JSON Schema definition: JSON data of a library, not a model of ours.
@@ -128,8 +128,12 @@ def _rewrites(view: SchemaView, class_name: str) -> dict[str, JsonSchema]:
 def shown_properties(
     view: SchemaView, name: str, definition: JsonSchema, hidden: set[str]
 ) -> dict[str, JsonSchema]:
-    """The properties the API shows, but the ``hidden`` ones: strings where a read gives text, the identifier read-only."""
+    """The properties the API shows, but the ``hidden`` ones: strings where a read gives text, the identifier and a file class's filled slots read-only."""
     read_only = identifier_properties(view, name) | _shown_tracking(view, name)
+    if is_stored_file(view, view.get_class(name)):  # a fill hook fills these from the bytes
+        read_only |= {
+            json_name(view.induced_slot(slot, name)) for slot in derived_slots(view, name)
+        }
     rewrites = _rewrites(view, name)
     shown = {}
     for prop, body in definition["properties"].items():

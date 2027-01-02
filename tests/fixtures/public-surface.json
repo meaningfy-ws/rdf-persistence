@@ -36,6 +36,7 @@
   "EventSettings": "rdf_persistence.services.generated.settings.rp_settings",
   "FileChange": "rdf_persistence.api.entrypoints.generated.rp_api_entrypoints",
   "FileCommit": "rdf_persistence.api.entrypoints.generated.rp_api_entrypoints",
+  "FileFill": "rdf_persistence.api.services.file_hooks",
   "FileStore": "rdf_persistence.services.files",
   "FileValidator": "rdf_persistence.api.services.file_hooks",
   "Forbidden": "rdf_persistence.domain.exceptions",

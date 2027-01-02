@@ -20,7 +20,7 @@ id: https://example.org/ns/hinted
 name: hinted
 title: Hinted
 description: One class with slots in groups, filled by the toolkit and with widgets.
-prefixes: {s: "https://example.org/ns/s#", linkml: "https://w3id.org/linkml/"}
+prefixes: {s: "https://example.org/ns/s#", linkml: "https://w3id.org/linkml/", rp: "https://meaningfy.ws/ns/rdf-persistence#"}
 default_prefix: s
 default_range: string
 imports: [linkml:types]
@@ -34,6 +34,17 @@ classes:
     title: Ebook
     description: A book read on a screen; its derived slot comes from Book.
     is_a: Book
+  StoredFile:
+    title: Stored file
+    description: The mixin of a file class.
+    class_uri: rp:StoredFile
+    mixin: true
+  Paper:
+    title: Paper
+    description: A file class that names a filled slot.
+    mixins: [StoredFile]
+    slots: [plain]
+    annotations: {rp_derived: plain}
 slots:
   identity:
     title: Identity
@@ -172,8 +183,16 @@ def test_a_group_without_a_rank_has_no_order(hinted: Graph) -> None:
         ("Book", "stamp", True),
         ("Book", "plain", False),
         ("Ebook", "audit", True),
+        ("Paper", "plain", True),
     ],
-    ids=["derived", "toolkit-filled", "bookkeeping", "neither", "derived through an is_a ancestor"],
+    ids=[
+        "derived",
+        "toolkit-filled",
+        "bookkeeping",
+        "neither",
+        "derived through an is_a ancestor",
+        "filled of a file class",
+    ],
 )
 def test_a_derived_toolkit_filled_or_bookkeeping_slot_is_read_only(
     hinted: Graph, klass: str, slot: str, read_only: bool

@@ -1023,8 +1023,24 @@ DERIVED = (
         "isbn",
         "internal",
     ),
+    Derived(  # file-hooks D-5: on a file class the slots are those a fill hook fills
+        "scans.yaml", SCAN_PATH, SCAN_PATH + "      rp_derived: label\n", "Scan", "label", None
+    ),
     Derived(
-        "scans.yaml", SCAN_PATH, SCAN_PATH + "      rp_derived: label\n", "Scan", "label", "neither"
+        "scans.yaml",
+        SCAN_PATH,
+        SCAN_PATH + "      rp_derived: file_key\n",
+        "Scan",
+        "file_key",
+        "internal",
+    ),
+    Derived(
+        "books.yaml",
+        BOOK_PATH,
+        BOOK_PATH + "      rp_writes: service\n      rp_derived: label\n",
+        "Book",
+        "label",
+        "neither",
     ),
     Derived(  # D-19: a served subclass is a client-written root, with a write form of its own
         "books.yaml",
@@ -1052,6 +1068,11 @@ DERIVED = (
     "rp-generation",
     "A class names the slots its writes derive",
     "a derived slot that is no slot of the class",
+)
+@pytest.mark.spec(
+    "rp-generation",
+    "A file class names the slots its fill hook fills",
+    "the file key cannot be filled",
 )
 @pytest.mark.parametrize("case", DERIVED, ids=lambda case: f"{case.element}-{case.value}")
 def test_rp_derived_names_slots_a_client_written_root_lets_the_service_fill(

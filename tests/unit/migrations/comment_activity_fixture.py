@@ -14,12 +14,13 @@ from rdflib.namespace import PROV
 from rdf_persistence.core.domain.generated.rp_core import RegistryKind
 from rdf_persistence.core.domain.sparql import Triple
 from rdf_persistence.iris.services.iris import DEFAULT_IRIS
-from rdf_persistence.migrations.services.migrations import chain_of
+from rdf_persistence.migrations.services.migrations import chain_of, with_classes
 from rdf_persistence.persistence.services.session import Session
 from rdf_persistence.persistence.services.store import Store
 from rdf_persistence.provenance.services.record_placement import placed
 from rdf_persistence.schema.services import vocabulary as v
 from rdf_persistence.schema.services.vocabulary import TOOLKIT_MIGRATIONS, metamodel
+from rdf_persistence.tenancy.services.migration_runner import migrate_dataset
 from tests.migration_helpers import ALL, RP, STAMPS, stamp
 from tests.toy import TENANT
 from tests.unit.activity_helpers import B1, BOOK, PROVENANCE
@@ -106,6 +107,16 @@ STORED: dict[str, Record] = {
 }
 RELAYED = tuple(STORED)[::2]  # the others are pending
 
+# An application's own class below Comment, the chain of a service whose schema has it, the chain of
+# version 4, and the records where every comment states that class.
+REMARK = URIRef("https://example.org/ns/library#Remark")
+WITH_REMARK = [with_classes(TOOLKIT[0], v.ANNOTATION, [REMARK])]
+TO_VERSION_FOUR = [(TOOLKIT[0][0], tuple(part[:-1] for part in TOOLKIT[0][1]))]
+REMARKS: dict[str, Record] = {
+    iri: [(s, p, REMARK if (p, o) == (v.ENTITY_CLASS, v.ANNOTATION) else o) for s, p, o in triples]
+    for iri, triples in STORED.items()
+}
+
 type Quads = frozenset[tuple]
 
 
@@ -128,17 +139,29 @@ def at_version_three(records: dict[str, Record]) -> Dataset:
     return data
 
 
-def divided(records: dict[str, Record]) -> tuple[set[Triple], set[Triple]]:
-    """What the two graphs hold of ``records`` at version 4: the halves of ``placed`` with the mark in
+def at_version_four(records: dict[str, Record]) -> Dataset:
+    """The same database as the step from 3 to 4 leaves it."""
+    data = at_version_three(records)
+    migrate_dataset(data, TO_VERSION_FOUR, STAMPS, registry=REGISTRY)
+    return data
+
+
+def divided(records: dict[str, Record], *classes: URIRef) -> tuple[set[Triple], set[Triple]]:
+    """What the two graphs hold of ``records`` once migrated: the halves of ``placed`` with the mark in
     the home graph, but for what D-7 names: a statement naming a comment of another record goes,
-    ``prov:actedOnBehalfOf`` stays, and so does a value nested two levels deep."""
+    ``prov:actedOnBehalfOf`` stays, and so does a value nested two levels deep. ``classes`` are the
+    application's own comment classes."""
     stored, apart, comments = set(), set(), set()
+    known = {v.ANNOTATION, *classes}
     for iri, triples in records.items():
-        halves = placed(triples)
+        halves = placed(triples, frozenset(classes))
         stored |= {*triples, _mark(records, iri)}
         apart |= {*halves.apart, *([_mark(records, iri)] if halves.home_is_apart else [])}
-        classed = {s for s, p, o in triples if (p, o) == (v.ENTITY_CLASS, v.ANNOTATION)}
-        comments |= {o for s, p, o in triples if p == v.ENTITY and s in classed}
+        stating = {s for s, p, _ in triples if p == v.ENTITY_CLASS}
+        classed = {s for s, p, o in triples if p == v.ENTITY_CLASS and o in known}
+        comments |= {
+            o for s, p, o in triples if p == v.ENTITY and (s in classed or s not in stating)
+        }
     apart |= {t for t in stored if t[2] in comments and t[1] != v.ENTITY}
     apart -= {t for t in stored if t[1] == PROV.actedOnBehalfOf or t == DEEP}
     return stored - apart, apart
@@ -154,10 +177,10 @@ def quads_of(data: Dataset) -> Quads:
     return frozenset(comparable(g, (s, p, o)) for s, p, o, g in data.quads())
 
 
-def expected_quads(records: dict[str, Record]) -> Quads:
-    """The whole database at version 4: the two graphs, and all else but the stamp as it was."""
+def expected_quads(records: dict[str, Record], *classes: URIRef) -> Quads:
+    """The whole database once migrated: the two graphs, and all else but the stamp as it was."""
     before = at_version_three(records)
-    kept, apart = divided(records)
+    kept, apart = divided(records, *classes)
     return frozenset(
         [
             *(q for q in quads_of(before) if q[0] in (str(COPY), str(REGISTRY))),

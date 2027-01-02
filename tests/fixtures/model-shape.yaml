@@ -1241,6 +1241,10 @@
     required: true
     multivalued: false
     range: FileChange
+  - name: previous
+    required: false
+    multivalued: false
+    range: Any
   - name: principal
     required: true
     multivalued: false

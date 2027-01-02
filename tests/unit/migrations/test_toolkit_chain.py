@@ -2,6 +2,7 @@
 (collection-has-part TC-1, comment-activity-graph D-7)."""
 
 import pytest
+from rdflib import URIRef
 
 from rdf_persistence.iris.domain.layout import stamps_graph_iri
 from rdf_persistence.migrations.services.migrations import (
@@ -9,7 +10,9 @@ from rdf_persistence.migrations.services.migrations import (
     load_migration,
     migration_request,
     versions,
+    with_classes,
 )
+from rdf_persistence.schema.services import vocabulary as v
 from rdf_persistence.schema.services.vocabulary import TOOLKIT_MIGRATIONS, metamodel
 
 pytestmark = pytest.mark.spec(
@@ -25,11 +28,33 @@ STAMPS = stamps_graph_iri("https://example.org/")
 
 @pytest.mark.spec(
     "rp-schema-migrations",
-    "The toolkit's migration to version 4 moves stored comment activities",
+    "The toolkit's migration to version 5 places stored comment activities by every class of a comment",
 )
-def test_the_toolkits_chain_runs_from_version_one_to_four():
+def test_the_toolkits_chain_runs_from_version_one_to_five():
     _, chain = chain_of(metamodel(), TOOLKIT_MIGRATIONS)
-    assert versions(chain) == ("1", "2", "3", "4"), "version 4 follows version 3"
+    assert versions(chain) == ("1", "2", "3", "4", "5"), "version 5 follows version 4"
+
+
+@pytest.mark.spec(
+    "rp-schema-migrations",
+    "The toolkit's migration to version 5 places stored comment activities by every class of a comment",
+)
+def test_the_step_from_four_to_five_lists_the_classes_it_is_given():
+    found = chain_of(metamodel(), TOOLKIT_MIGRATIONS)
+    own = [URIRef(f"https://example.org/ns/{name}") for name in ("Remark", "Note")]
+    of_one, of_all = f"IN (<{v.ANNOTATION}>)", f"IN (<{v.ANNOTATION}>, <{own[1]}>, <{own[0]}>)"
+
+    _, (_, filled) = with_classes(found, v.ANNOTATION, own)
+
+    _, (_, before) = found
+    assert filled[:-1] == before[:-1], "the published steps stay as they are"
+    for old, new in zip(before[-1].steps, filled[-1].steps, strict=True):
+        assert of_one in old.where_pattern, f"{old.title}: it names the toolkit's class"
+        assert new.where_pattern == old.where_pattern.replace(of_one, of_all), old.title
+        assert new.insert_into_sibling == "/comments", f"{old.title}: into the sibling"
+        assert new.insert_pattern == new.delete_pattern, f"{old.title}: what it takes, it keeps"
+    assert migration_request(filled[-1], STAMPS), "each step passes the check of its patterns"
+    assert with_classes(found, v.ANNOTATION, ()) == found, "none given: the toolkit's class alone"
 
 
 @pytest.mark.spec(

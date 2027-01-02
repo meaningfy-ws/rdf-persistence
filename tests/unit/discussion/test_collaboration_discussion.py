@@ -74,7 +74,7 @@ from tests.toy import (
     toy_mapper,
 )
 from tests.unit.activity_helpers import stored_graph, stored_records
-from tests.unit.collaboration.collaboration_data import has_entry
+from tests.unit.collaboration.collaboration_data import OA, RP, annotation, has_entry
 
 pytestmark = pytest.mark.spec("rp-discussion", "A comment can be posted on any aggregate")
 
@@ -375,6 +375,125 @@ async def test_there_is_no_comment_on_a_comment_or_on_the_tenant(ada, books):  #
     for target in (c2, TENANT):
         with pytest.raises(InvalidIri):
             await ada.comment(target, "no")
+
+
+ASKED = {
+    "history": lambda who, iri: who.history(iri),
+    "transitions": lambda who, iri: who.transitions(iri),
+    "comment": lambda who, iri: who.comment(iri, "a remark on it"),
+}
+
+
+@pytest.mark.spec(
+    "rp-discussion",
+    "A comment asked for by its IRI follows its thread",
+    "a comment asked for by its IRI",
+)
+@pytest.mark.parametrize("asked", ASKED.values(), ids=ASKED)
+@pytest.mark.parametrize("typed", [v.ANNOTATION, URIRef("http://a.example/Note")])
+async def test_a_comment_a_thread_does_not_show_the_caller_is_not_found_as_one_never_stored(
+    session, ada, bob, books, asked, typed
+):
+    limited = await ada.comment(B1, "for librarians", audience=["librarian"])
+    below = await ada.comment(B1, "a reply for all", reply_to=limited)
+    if typed != v.ANNOTATION:  # the class is known by none: a comment by what it says
+        for iri in (limited, below):
+            graph, named, held_version = await session.stored_graph(iri)
+            graph.remove((named, None, None))  # the tracking statements are the session's
+            graph.set((URIRef(iri), RDF.type, typed))
+            await session.replace_graph(iri, list(graph), held_version)
+    with pytest.raises(NotFound) as absent:
+        await asked(bob, book_iri(9))
+    for iri in (limited, below):
+        with pytest.raises(NotFound) as refused:
+            await asked(bob, iri)
+        assert str(refused.value) == str(absent.value).replace(book_iri(9), iri)
+
+
+@pytest.mark.spec(
+    "rp-discussion",
+    "A comment asked for by its IRI follows its thread",
+    "a comment asked for by its IRI",
+)
+async def test_a_comment_a_thread_shows_the_caller_answers_for_its_iri(ada, bob, books):
+    limited = await ada.comment(B1, "for librarians", audience=["librarian"])
+    for_all = await ada.comment(B1, "for all")
+    for who, iri in ((ada, limited), (ada, for_all), (bob, for_all)):
+        assert len((await who.history(iri)).history_activities) == 1, "its post"
+        assert await who.transitions(iri) == []
+        with pytest.raises(InvalidIri, match="takes no comment"):
+            await who.comment(iri, "a remark on it")
+
+
+PAGE = "https://pages.example/1"
+
+
+async def annotated(session: Session, target: str, *more: tuple) -> str:
+    """The IRI of an ``oa:Annotation`` on ``target`` that the application stored itself."""
+    iri = str(DEFAULT_IRIS.mint_aggregate(TENANT, "remark", "remarks"))
+    said = annotation(
+        iri,
+        (v.HAS_TARGET, URIRef(target)),
+        (OA.bodyValue, Literal("noted")),
+        (OA.motivatedBy, OA.commenting),
+        *more,
+    )
+    await session.add_graph(iri, said)
+    return iri
+
+
+@pytest.mark.spec(
+    "rp-discussion",
+    "A comment asked for by its IRI follows its thread",
+    "an annotation on what is no aggregate of the tenant",
+)
+async def test_an_annotation_on_what_is_no_aggregate_answers_every_reader(session, ada, bob, books):
+    iri = await annotated(session, PAGE)
+    for who in (ada, bob):
+        assert len((await who.history(iri)).history_activities) == 1, "its add"
+        assert await who.transitions(iri) == []
+        with pytest.raises(InvalidIri, match="takes no comment"):
+            await who.comment(iri, "a remark on it")
+
+
+@pytest.mark.spec(
+    "rp-discussion",
+    "A comment asked for by its IRI follows its thread",
+    "a comment asked for by its IRI",
+)
+@pytest.mark.parametrize("asked", ASKED.values(), ids=ASKED)
+async def test_an_annotation_no_thread_can_show_is_not_found(session, ada, bob, books, asked):
+    elsewhere = await ada.comment(B2, "on another book")
+    refused = {
+        "for librarians": await annotated(session, PAGE, (RP.audience, Literal("librarian"))),
+        "a reply": await annotated(session, PAGE, (v.REPLIES_TO, URIRef(elsewhere))),
+        "on a passage of a book": await annotated(session, f"{B1}#page=2"),
+        "on a part of one not stored": await annotated(session, f"{book_iri(9)}/parts/1"),
+        "a reply to a comment on another book": await annotated(
+            session, B1, (v.REPLIES_TO, URIRef(elsewhere))
+        ),
+    }
+    for case, iri in refused.items():
+        with pytest.raises(NotFound):
+            await asked(bob, iri)
+            pytest.fail(case)
+
+
+@pytest.mark.spec(
+    "rp-discussion",
+    "A comment asked for by its IRI follows its thread",
+    "a comment asked for by its IRI",
+)
+@pytest.mark.parametrize("asked", ASKED.values(), ids=ASKED)
+@pytest.mark.parametrize("target", [B1, book_iri(9)], ids=["stored", "not stored"])
+async def test_an_annotation_on_a_book_the_caller_may_not_read_is_not_found(
+    rules, session, books, asked, target
+):
+    iri = await annotated(session, target)
+    denied = [ban(Action.READ, graph_of(target), who=BOB)]
+    who = collab(rules, session, BOB, grants=[role("commenter", who=BOB)], bans=denied)
+    with pytest.raises(NotFound):
+        await asked(who, iri)
 
 
 async def test_a_reference_is_checked_for_its_shape_and_not_for_existence(ada, books):

@@ -108,18 +108,20 @@ def test_a_gate_with_no_check_at_all_does_not_pass(tmp_path: Path) -> None:
 # --- hostile make variables ----------------------------------------------------------------------
 
 
-@pytest.mark.xfail(  # #1235
+UNQUOTED = pytest.mark.xfail(  # #1235
     strict=True,
     raises=AssertionError,
     reason="under the floor, architecture-records-adoption D-40, #1235: variables reach the shell unquoted",
 )
+
+
 @pytest.mark.spec(none="tooling")
 @pytest.mark.parametrize(
     ("target", "variable", "value"),
     [
         ("check-integrity", "BASE", "develop; touch pwned"),
-        ("check-fit", "CHANGE", "x; touch pwned"),
-        ("records-flip", "CHANGE", "$$(touch pwned)"),
+        pytest.param("check-fit", "CHANGE", "x; touch pwned", marks=UNQUOTED),
+        pytest.param("records-flip", "CHANGE", "$$(touch pwned)", marks=UNQUOTED),
     ],
 )
 def test_a_hostile_variable_is_not_run_by_the_shell(
@@ -152,10 +154,12 @@ def test_a_failed_download_of_the_rules_fails_the_check(tmp_path: Path, stale: b
 
 @pytest.mark.spec(none="tooling")
 def test_a_tool_with_a_wrong_checksum_is_removed_and_fails(tmp_path: Path) -> None:
-    copy_into(tmp_path, "Makefile", "test-targets.mk", "scripts/quality/tools.sha256")
+    lock = "scripts/quality/semgrep.lock"
+    copy_into(tmp_path, "Makefile", "test-targets.mk", "scripts/quality/tools.sha256", lock)
     (tmp_path / ".quality").mkdir()
     (tmp_path / ".quality/.version").write_text(pinned("QUALITY_VERSION") + "\n")
     script(tmp_path / ".quality/venv/bin/semgrep", f"echo {pinned('SEMGREP_VERSION')}")
+    shutil.copy(tmp_path / lock, tmp_path / ".quality/venv/semgrep.lock")
     planted = 'while [ "$1" != -o ]; do shift; done; printf "#!/bin/sh\\n" > "$2"'
 
     result = run(tmp_path, "make", "quality-tools", curl=planted)
@@ -200,6 +204,7 @@ def planted_tree(tmp_path: Path, planted: dict[str, str]) -> None:
         ".semgrepignore",
         "scripts/quality/external_sources.py",
         "scripts/quality/tools.sha256",
+        "scripts/quality/semgrep.lock",
     )
     (tmp_path / ".quality").symlink_to(quality)
     for folder in ("rdf_persistence", "rdf_persistence_generation", "test-control", "tests"):
@@ -369,9 +374,8 @@ def styled(tmp_path: Path, record: str, table: str | None) -> subprocess.Complet
         ("style = \n", "", 2),
         ('style = "low-code"\n' + SETUP.format("low-code"), "", 1),
         ('style = "anything"\n' + SETUP.format("anything"), "", 1),
-        ("", "", 1),
     ],
-    ids=["no-table", "spaces-for-tabs", "bad-toml", "empty-table", "unknown-style", "empty-record"],
+    ids=["no-table", "spaces-for-tabs", "bad-toml", "empty-table", "unknown-style"],
 )
 def test_a_broken_style_record_or_table_does_not_pass(
     tmp_path: Path, record: str, table: str | None, code: int

@@ -32,7 +32,14 @@ SPEC_SCENARIOS = {
         "rp-generation",
         "A class names the slots its writes derive",
         "a derived slot that is no slot of the class",
-    )
+    ),
+    "A derived slot on a service-written root that is no file class fails generation": (
+        pytest.mark.spec(
+            "rp-generation",
+            "A class names the slots its writes derive",
+            "on a service-written root",
+        )
+    ),
 }
 
 scenarios("write_forms_generation.feature")
@@ -72,6 +79,11 @@ def _books_derive(world: World) -> None:
 @given(parsers.re(r'a library schema whose (?P<cls>\w+) carries rp_derived "(?P<value>[^"]*)"$'))
 def _class_carries(world: World, cls: str, value: str) -> None:
     plant(world, cls, value)
+
+
+@given('a library schema whose service-written Book carries rp_derived "label"')
+def _service_written_book(world: World) -> None:
+    plant(world, "Book", "label\n      rp_writes: service")
 
 
 @when("the schema is generated")
@@ -127,5 +139,5 @@ def _book_requires_both(world: World) -> None:
 
 @then(parsers.re(r"generation fails with a problem naming (?P<cls>\w+)$"))
 def _fails(world: World, cls: str) -> None:
-    named = [line for line in world.refusal.splitlines() if f"{cls}: " in line]
+    named = [line for line in world.refusal.splitlines() if f"{cls}: rp_derived" in line]
     assert named, f"generation fails with a problem naming {cls}: {world.refusal!r}"

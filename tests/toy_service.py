@@ -14,6 +14,7 @@ from pydantic import BaseModel
 from rdf_persistence import (
     AccessRules,
     AfterCommit,
+    FileFill,
     FileValidator,
     IdSource,
     JwksTokenVerifier,
@@ -254,6 +255,8 @@ class ToyService:
         declined_file_classes: Iterable[str] = (),
         file_validators: Mapping[str, Sequence[FileValidator]] = {},
         after_commit: Mapping[str, Sequence[AfterCommit]] = {},
+        after_removal: Mapping[str, Sequence[AfterCommit]] = {},
+        file_fills: Mapping[str, FileFill] = {},
         rules: AccessRules | AccessPolicy | Path | None = None,
         publish_behaviour: bool = True,
     ) -> None:
@@ -312,6 +315,8 @@ class ToyService:
             declined_file_classes=declined_file_classes,
             file_validators=file_validators,
             after_commit=after_commit,
+            after_removal=after_removal,
+            file_fills=file_fills,
             publish_behaviour=publish_behaviour,
         )
 

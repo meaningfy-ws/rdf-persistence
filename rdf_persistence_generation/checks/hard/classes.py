@@ -33,6 +33,7 @@ from rdf_persistence.schema.services.schema_families import (
 from rdf_persistence.schema.services.schema_roots import (
     aggregate_roots,
     iri_type_of,
+    is_stored_file,
     keyed_roots,
     owned_classes,
     served_roots,
@@ -193,19 +194,19 @@ def _first_reason(reasons: tuple[tuple[object, str], ...]) -> str | None:
 
 
 def _derived_problems(
-    view: SchemaView, cls: ClassDefinition, written: set[str]
+    view: SchemaView, cls: ClassDefinition, derivable: set[str]
 ) -> Iterator[CheckProblem]:
-    """D-5: ``rp_derived`` names induced, client-sendable slots, on a client-written served root or its ``is_a`` ancestor."""
+    """D-5: ``rp_derived`` names induced, client-sendable slots, on a class ``_derivable`` answers."""
     tag = RpAnnotation.RP_DERIVED
     text = annotation_text(cls, tag)
     if text is None or not re.fullmatch(SLOT_NAMES_PATTERN, text):
         return  # a value that breaks the pattern is refused by `annotation_problems`
-    if cls.name not in written:
+    if cls.name not in derivable:
         yield rule_problem(
             HardRule.ANNOTATION,
             cls.name,
-            f"{tag.value}: {text!r} is on a class that is neither a client-written served root "
-            "nor an ancestor of one",
+            f"{tag.value}: {text!r} is on a class that is neither a client-written served root, "
+            "a file class nor an ancestor of one",
         )
     yield from _derived_slot_problems(view, cls, text)
 
@@ -219,9 +220,10 @@ def _derived_slot_problems(
             yield rule_problem(HardRule.ANNOTATION, cls.name, f"{tag.value}: {text!r}: {reason}")
 
 
-def _client_written(view: SchemaView) -> set[str]:
-    """The classes of the family of a client-written served root, and that root's ``is_a`` ancestors (D-19)."""
-    roots = [root.name for root in client_written_roots(view)]
+def _derivable(view: SchemaView) -> set[str]:
+    """The classes of the family of a client-written served root or a served file class, and that root's ``is_a`` ancestors (D-19, file-hooks D-5)."""
+    files = [root for root in served_roots(view) if is_stored_file(view, root)]
+    roots = [root.name for root in (*client_written_roots(view), *files)]
     return {*_family_names(view, roots), *_ancestor_names(view, roots)}
 
 
@@ -272,13 +274,13 @@ def class_problems(
 ) -> Iterator[CheckProblem]:
     roots = aggregate_roots(view, classes)
     keyed = keyed_roots(view, classes)
-    written = _client_written(view)
+    derivable = _derivable(view)
     yield from toolkit_filled_problems(view, classes)
     yield from extension_problems(view)
     if classes:
         yield from _write_form_problems(view, folder, classes)
     for cls in classes:
-        yield from _derived_problems(view, cls, written)
+        yield from _derived_problems(view, cls, derivable)
         yield from key_problems(view, cls, keyed)
         yield from _reserved_segment_problems(cls)
         yield from _workflow_problems(view, cls, roots)

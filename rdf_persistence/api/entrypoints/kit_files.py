@@ -4,18 +4,24 @@
 """
 
 import logging
-from collections.abc import AsyncIterable
+from collections.abc import AsyncIterable, Callable, Sequence
 from typing import TYPE_CHECKING, BinaryIO
 
 from linkml_runtime.linkml_model.meta import ClassDefinition
+from pydantic import BaseModel
+from rdflib import RDF, URIRef
 
 from rdf_persistence.api.entrypoints.file_commit import tell_committed
 from rdf_persistence.api.entrypoints.generated.rp_api_entrypoints import FileChange, FileCommit
 from rdf_persistence.api.services import file_removal
 from rdf_persistence.api.services.file_upload import FileUpload
+from rdf_persistence.core.adapters.generated.rp_core_adapters import LogContext
+from rdf_persistence.core.adapters.telemetry import error_type, log_extra
+from rdf_persistence.core.domain.exceptions import StoredDataInvalid
 from rdf_persistence.core.domain.generated.rp_core import Principal
 from rdf_persistence.core.domain.media import JSON
 from rdf_persistence.persistence.services.aggregate_reads import Stored
+from rdf_persistence.persistence.services.decoding import traceable
 from rdf_persistence.persistence.services.referrers import Readable
 from rdf_persistence.persistence.services.scope_guard import ScopeGuard
 
@@ -53,20 +59,50 @@ class KitFiles:
         self,
         tenant: str,
         principal: str,
-        cls: ClassDefinition,
+        callbacks: Sequence[Callable[..., object]],
+        kind: ClassDefinition,
         iri: str,
-        stored: Stored,
+        version: str,
         change: FileChange,
+        earlier: Stored | None,
     ) -> None:
-        """Tell the ``after_commit`` callbacks of ``cls`` of the commit, once the file is stored."""
+        """Tell ``callbacks`` of the committed ``change``; ``earlier``, the aggregate of ``kind`` before it, is decoded only when there is one to tell."""
+        if not callbacks:
+            return
         commit = FileCommit(
             tenant=tenant,
             aggregate=iri,
-            version=stored[2],
+            version=version,
             principal=principal,
             change=change,
+            previous=None if earlier is None else self._previous(tenant, iri, kind, earlier),
         )
-        await tell_committed(self._kit.file_hooks, str(cls.name), commit, self._log)
+        await tell_committed(callbacks, commit, self._log)
+
+    def _previous(
+        self, tenant: str, iri: str, kind: ClassDefinition, earlier: Stored
+    ) -> BaseModel | None:
+        """The earlier aggregate as the model of its stored class; None when it does not decode (logged)."""
+        graph, tracked_in, _ = earlier
+        kit = self._kit
+        try:
+            types = [str(t) for t in graph.objects(URIRef(iri), RDF.type)]
+            name = str(kit.documents.stored_class(kind, types).name)
+            return kit.mapper.from_graph(kit.models.named(name), iri, graph, tracked_in)
+        except Exception as error:  # noqa: BLE001 -- the write is committed; a callback still runs (RISK-5)
+            self._log.warning(
+                "the earlier aggregate does not decode",
+                exc_info=traceable(error),
+                extra=log_extra(
+                    LogContext(
+                        step="previous-undecoded",
+                        tenant_id=tenant,
+                        resource=iri,
+                        error_type=error_type(error),
+                    )
+                ),
+            )
+            return None
 
     async def upload(
         self,
@@ -100,7 +136,7 @@ class KitFiles:
             Conflict: ``replacing`` is not at ``if_version``; nothing changed.
             StoreUnavailable: The object store failed; nothing was created.
         """
-        iri, stored = await self._uploads(self._kit.file_classes.limit_of(cls)).upload(
+        iri, stored, earlier = await self._uploads(self._kit.file_classes.limit_of(cls)).upload(
             tenant,
             Principal(id=principal),
             cls,
@@ -113,7 +149,8 @@ class KitFiles:
             guard=guard,
         )
         change = FileChange.UPLOAD if replacing is None else FileChange.REPLACE
-        await self._committed(tenant, principal, cls, iri, stored, change)
+        callbacks = self._kit.file_hooks.callbacks_of(str(cls.name))
+        await self._committed(tenant, principal, callbacks, cls, iri, stored[2], change, earlier)
         return iri, stored
 
     async def change_document(
@@ -141,7 +178,7 @@ class KitFiles:
             Conflict: ``iri`` is not at ``if_version``; nothing changed.
         """
         # no bytes are read or stored, so no file limit applies: 0 is never compared
-        stored = await self._uploads(0).change_document(
+        stored, earlier = await self._uploads(0).change_document(
             tenant,
             Principal(id=principal),
             cls,
@@ -151,7 +188,10 @@ class KitFiles:
             represented_as=represented_as,
             guard=guard,
         )
-        await self._committed(tenant, principal, cls, iri, stored, FileChange.DOCUMENT)
+        callbacks = self._kit.file_hooks.callbacks_of(str(cls.name))
+        await self._committed(
+            tenant, principal, callbacks, cls, iri, stored[2], FileChange.DOCUMENT, earlier
+        )
         return stored
 
     async def content(
@@ -194,12 +234,14 @@ class KitFiles:
         aggregate template names neither the type nor the path, check the type of what is stored
         there before calling it with an id from a request.
 
+        The ``after_removal`` callbacks of a file's class run once it is removed and its blobs are deleted.
+
         Raises:
             NotFound: The tenant or the aggregate does not exist.
             Conflict: The aggregate is not at ``if_version``; nothing changed.
         """
         kit = self._kit
-        await file_removal.remove_with_files(
+        removed = await file_removal.remove_with_files(
             kit.tenancy,
             kit.files,
             tenant,
@@ -209,4 +251,14 @@ class KitFiles:
             kit.mapper,
             readable=readable,
             guard=guard,
+        )
+        try:
+            served = kit.documents.served_class(
+                str(t) for t in removed[0].objects(URIRef(iri), RDF.type)
+            )
+        except StoredDataInvalid:  # of no served class, so no callback is registered for it
+            return
+        callbacks = kit.file_hooks.removal_callbacks_of(str(served.name))
+        await self._committed(
+            tenant, principal, callbacks, served, iri, if_version, FileChange.REMOVE, removed
         )

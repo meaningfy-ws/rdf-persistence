@@ -17,29 +17,10 @@ from rdf_persistence.schema.services import vocabulary as v
 from tests.events_follow import WEEK, bodies, changes, follow, listening, opening, replace
 from tests.scene import Scene
 from tests.toy_service import ADA, RITA, ToyService
-from tests.unit.api.transition_scene import library_with
+from tests.unit.api.comment_scene import REMARK_IRI, library_with_remark
 from tests.unit.collaboration.collaboration_data import OA, RP, SECRET, annotation
 
-REMARK = """
-classes:
-  Remark:
-    title: Remark
-    description: A comment with a class IRI of its own and no path.
-    is_a: Comment
-    class_uri: lib:Remark
-    annotations:
-      database: tenant
-"""
-REMARK_IRI = URIRef("https://example.org/ns/library#Remark")
 FOLLOW = "subscription { activities { changed { id aggregate { __typename id } } } }"
-
-
-def library_with_remark(tmp_path: Path) -> Path:
-    schema = library_with(tmp_path)
-    text = schema.read_text()
-    assert "\nclasses:\n" in text, "the fixture still declares its classes"
-    schema.write_text(text.replace("\nclasses:\n", REMARK, 1))
-    return schema
 
 
 @pytest.fixture

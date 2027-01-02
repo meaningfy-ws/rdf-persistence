@@ -6,6 +6,7 @@ it and the upload share: the part names, ``checked_file_name`` and ``refuse_serv
 
 import json
 import re
+from collections.abc import Iterable
 
 from rdf_persistence.core.domain.exceptions import InvalidBody
 from rdf_persistence.files.domain.blob_keys import DELETE_CHARACTER
@@ -44,11 +45,11 @@ def checked_file_name(name: str) -> str | None:
     return bare or None
 
 
-def refuse_service_slots(document: bytes) -> None:
-    """Raise unless the JSON ``document`` names none of the slots the service sets.
+def refuse_service_slots(document: bytes, filled: Iterable[str] = ()) -> None:
+    """Raise unless the JSON ``document`` names none of the slots the service sets and none of the ``filled`` ones, by JSON name.
 
     Raises:
-        InvalidBody: A key names one of ``SERVICE_SLOTS``; the message names it.
+        InvalidBody: A key names one of ``SERVICE_SLOTS`` or of ``filled``; the message names it.
     """
     try:
         body = json.loads(document)
@@ -58,3 +59,8 @@ def refuse_service_slots(document: bytes) -> None:
         for slot in SERVICE_SLOTS:
             if slot in body:
                 raise InvalidBody(f"{slot} is set by the service and may not be in the document")
+        for slot in filled:
+            if slot in body:
+                raise InvalidBody(
+                    f"{slot} is filled from the file's bytes and may not be in the document"
+                )

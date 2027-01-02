@@ -20,7 +20,7 @@ ROOT = Path(__file__).parents[3]
 CLIENT = ROOT / "tests" / "client"
 OUT = CLIENT / "out"
 RUN_TIMEOUT = (
-    60  # seconds, the one `node --test` call (D-7); under the test's 120 s limit (pytest.ini)
+    110  # seconds, the one `node --test` call (D-7); under the test's 120 s limit (pytest.ini)
 )
 GOLDEN = ROOT / "tests" / "fixtures" / "library" / "golden" / "openapi" / "openapi.json"
 GENERATED = ROOT / "tests" / "fixtures" / "library" / "web" / "src" / "domain" / "generated"

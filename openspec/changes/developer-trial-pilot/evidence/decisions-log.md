@@ -1,0 +1,18 @@
+# Decisions log of developer-trial-pilot
+
+## Shaping and planning
+
+- 2027-01-02 · DEC-1 to DEC-5 · proposed while shaping, now decided by the owner · the owner's words: `inputs/qa.md`, round 1
+- 2027-01-02 · DEC-4 · the proposal to bring people in after the pilot is removed · the owner said "Nope" to people in the pilot and nothing about later
+- 2027-01-02 · DEC-6 to DEC-10, the invariants, the risks and the list of what to prove · ours; the owner gave no answer on the lists, so they are marked as not confirmed
+- 2027-01-02 · INV-1 · stricter than I-1 of the shaping ("by more than one model answer") · a gateway can refuse before the money is spent, which the free checks showed
+- 2027-01-02 · gate · 8.8/10 after the corrections, not scored again · the owner accepts 8.7
+- 2027-01-02 · Q-1 · which account and key pay stays open and blocks stage 3 only · only the owner can choose
+- 2027-01-02 · task 3 · names a user, not a role · the documented rule receives who the caller is, not their roles
+- 2027-01-02 · Q-1 · answered: option A, a new Console workspace limited to 30 USD a month, which the owner creates · the owner's words: `inputs/qa.md`, round 2
+- 2027-01-02 · the plan is accepted and stages 1 and 2 may be built; stage 3 waits for a word of its own · the owner's words: `inputs/qa.md`, round 2
+
+## Delivery decisions
+
+- 2027-01-02 · D-11 · stages 1 and 2 are built one after the other, and share one full check and one pull request · other work waits for the full check on the same computer; undo: split the branch after the last commit of stage 1
+- 2027-01-02 · D-12 · inside a stage, tasks that touch different files are built at the same time in one worktree · nothing overlaps; undo: build them one by one

@@ -50,7 +50,7 @@ once, whatever its slots) as a hidden count, without their IRIs, classes or slot
 count SHALL be the same whatever class or slot the call narrows by, so that narrowing cannot
 reveal the class or slot of a hidden referrer. A comment is
 readable as a referrer only when the caller may read its target and would see it in the
-target's thread.
+target's thread or, for one of another class (`rp-discussion`), by its audience.
 
 #### Scenario: a hidden referrer
 - **GIVEN** two books on shelf s, and a principal holding `read` on only one of them

@@ -63,7 +63,7 @@ PD-8a). Any other slot whose range is a class refers to another aggregate root, 
 |`rp_writes: service` (class annotation) |An aggregate root the consumer writes through a session: the API serves its `GET` and listing but no `POST`, `PUT` or `DELETE`. A root that includes `StoredFile` is service-written without it. There is no value that turns this off.
 |`rp_writes: toolkit` (class annotation) |An aggregate root the toolkit writes and reads itself: a `Comment`. No route serves it (`served_roots` in `schema_roots.py` leaves it out) and the consumer does not write it, because who may see or make one is decided by rules a generic route does not know. The two values are the enum `WritesKind`.
 |`workflow` (class annotation) |On an aggregate root that includes `UnderWorkflow`: the name of the workflow its instances follow. A subclass inherits it along `is_a` (`workflow_name_of` in `schema_annotations.py`). The workflow itself is the `rp_workflows` annotation, which `rp-generate` writes as a file given to the service (step 5a of <<toolchain>>); see xref:howto/workflow.adoc[Give a resource a workflow]. A target that sets `docs` also reads the annotation, to document it (step 7b).
-|`rp_derived` (class annotation) |On a client-written served root, a class of its family or an `is_a` ancestor of such a root: the slots a write transformer fills, separated by one space. A subclass inherits them (`derived_slots` in `schema_families.py`); mixins do not carry them. The write forms leave them optional (xref:howto/model.adoc#derived-slots[Slots a write transformer fills]).
+|`rp_derived` (class annotation) |On a client-written served root, a class of its family or an `is_a` ancestor of such a root: the slots a write transformer fills, separated by one space; or on a file class, where the slots are those a fill hook fills. A subclass inherits them (`derived_slots` in `schema_families.py`); mixins do not carry them. The write forms leave them optional (xref:howto/model.adoc#derived-slots[Slots a write transformer fills]).
 |`rp_unlabelled` (class annotation) |An owned value class whose instances need no label of their own.
 |`rp_summary` (slot annotation) |`true` on a slot, or in a class's `slot_usage`, that a summary of the class carries; a subclass inherits it (`summary_slots` in `served_structure.py`). A class that marks none has its identifier (shown as `iri`) and its label slots (`slot_uri` `skos:prefLabel` or `rdfs:label`). The slot must be one the class's listing takes and not named `iri`, `type`, `rp_path`, `id` or `label` (a label slot may be `label`); generation refuses it otherwise. The annotations of a `slot_usage` are merged over the slot's own: a key the usage gives overrides the slot's, and every other key stays (`merge_slot_usage_annotations` in `schema.py`), so a slot marked `owned` stays owned.
 |`rp_lookup` (slot annotation) |`true` on a text or language-string slot that the class's lookup matches besides its label slots (`lookup_slots`); a mark adds and never replaces. The identifier is always matched exactly and is never marked; generation refuses a slot the listing does not take or one of another range.
@@ -168,11 +168,12 @@ An arrow is an import; an import a module already gets through another one is no
 `rp.yaml` imports all ten modules (`rp_core`, `rp_annotations`, `rp_provenance`, `rp_access`,
 `rp_tenancy`, `rp_files`, `rp_collections`, `rp_discussion`, `rp_prefixes` and `rp_workflow`; the
 diagram leaves out `rp_prefixes`, which imports `rp_core` only); an application
-imports `rp.yaml`, or only the modules it uses. The toolkit's own schema is at version `"4"`;
+imports `rp.yaml`, or only the modules it uses. The toolkit's own schema is at version `"5"`;
 `rdf_persistence/model/migrations/1__2.yaml` is the step from version 1 and has no operations,
 `2__3.yaml` restates the members of every reference collection with `dcterms:hasPart` instead of
-`prov:hadMember` (collection-has-part), and `3__4.yaml` moves the stored comment activities to the
-comment activity graph (comment-activity-graph).
+`prov:hadMember` (collection-has-part), `3__4.yaml` moves the stored comment activities to the
+comment activity graph (comment-activity-graph), and `4__5.yaml` does so for every class of a comment:
+the service adds the classes its schema has below `Comment` when it builds the chain.
 
 `rp_provenance` holds the activity classes (`Activity`, `Generation`, `Invalidation`, `Add`,
 `Replace`, `Remove`). `rp_discussion` (`PostComment`, `PostReply`) and `rp_files` (`DeleteFile`)
