@@ -60,6 +60,15 @@ The answers came through the coordinator. Five of the six questions were put to 
 - Answer: "GitHub Pages, at meaningfy-ws.github.io/rdf-persistence"
 - → DEC-6
 
+## Round 2, the owner's answer to the PLAN on 2027-01-02
+
+The answer came through the coordinator, after the PLAN was gated. The wording of the question was not
+passed on; it was about the two stages.
+
+- Answer: "Yes both stages, but there is one important change. I'm not sure i want this on pipy yet. So the installs are from the github repos"
+- This replaces the answer "Not before version 1.0" above: an index is undecided, and no longer planned for 1.0. The answer on approving each upload holds only if the owner decides for an index.
+- → DEC-1, DEC-10, No-gos
+
 ## What the answers change below
 
 With no upload before 1.0, these leave the EPIC and wait for the change that uploads: I-1, I-4,

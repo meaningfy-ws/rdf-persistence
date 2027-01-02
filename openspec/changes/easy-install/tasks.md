@@ -176,10 +176,12 @@ itself is DEC-5. `check_example_pin` MEDIUM, 9 direct; not edited. `boto3` has n
   3. `howto/install.adoc`, "Add the dependency": the first sentence and the whole `pyproject.toml`
      block go. In their place: `uv init` for a reader without a project, `uv add` of the tag, then
      `uv add --dev "rdf-persistence[generate,testkit]" hypothesis pytest`, one sentence on what each
-     adds, and one on the wheel of the GitHub Release. The paragraphs after the block stay. `howto/test.adoc`: `vX.Y.Z` and `X.Y.Z` become the
-     attribute. `tutorials/toy-service.adoc`: the source table names the tag, and the paragraph on
-     pinning goes. `questions.adoc` and the last paragraph of the release section: the tag, not
-     `develop`.
+     adds, and one on the wheel of the GitHub Release. The paragraphs after the block stay.
+     `howto/test.adoc`: `vX.Y.Z` and `X.Y.Z` become the attribute. `tutorials/toy-service.adoc`: the
+     source table names the tag, and the paragraph on pinning goes. `questions.adoc` and the last
+     paragraph of the release section: the tag, not `develop`. The GitHub install is the way to
+     install, so three sentences lose their mention of PyPI: the warning at the top of `README.md`, the
+     last paragraph of the release section, and "Install it" in `howto/test.adoc`.
   4. `howto/change-model.adoc`, "Upgrade the toolkit": the first command again with the new tag,
      because `uv lock --upgrade-package` does not move a tag; then regenerate, as today.
   5. `make install-antora build-docs`; read the six built pages for the version and for an unresolved
@@ -217,8 +219,8 @@ itself is DEC-5. `check_example_pin` MEDIUM, 9 direct; not edited. `boto3` has n
      two permissions and the environment `github-pages`, and its one step deploys. No other job has
      `pages` or `id-token`, and `build` needs neither. Red.
      Marks: `rp-release`, "Each release publishes its documentation", "a push that releases nothing".
-  2. Add the jobs. Correct the head comment: consumers pin a release tag, there is no PyPI before
-     1.0, and the two jobs publish the documentation.
+  2. Add the jobs. Correct the head comment: consumers install a release tag from GitHub, and the two
+     jobs publish the documentation. Its sentence on PyPI goes.
   Reuses: the Node and Antora steps of `.github/workflows/docs.yaml`; the tag output of
   `release-please`.
   Keep: `release-please` and `build` unedited; no `workflow_dispatch`. Done when:

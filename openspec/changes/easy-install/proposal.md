@@ -18,19 +18,16 @@ code (release 0.44.0, `develop` at `ac12ac7db`; measurements in `inputs/recheck.
 2. **The pages disagree.** The first tutorial installs a release tag; the install page and the
    second tutorial install `develop`, which changes daily.
 3. **The documentation is not online.** On GitHub the pages lose their code samples and many links.
-4. **It is on no package index.** The dependency is a git address, which some companies do not
-   allow (the issue's statement; no such company is named).
 
-This EPIC removes the first three. The fourth stays until version 1.0, by the owner's decision
-(DEC-1).
+This EPIC removes all three. The toolkit installs from its GitHub repository (DEC-1).
 
 Why now: the owner chose it as the next EPIC on 2027-01-02.
 
-### What issue 1403 does not get before 1.0
+### What issue 1403 asks for and does not get here
 
-- The package is on no index: `uv add rdf-persistence` alone finds nothing.
-- A company that does not allow git addresses is still blocked, unless it allows the download of a
-  wheel from the GitHub Release (DEC-10).
+Issue 1403 also asks for the package on an index. Whether it ever goes to one is an open decision of
+the owner, outside this EPIC (DEC-1). A company that does not allow git addresses (the issue's
+statement; no such company is named) can install the wheel of the GitHub Release (DEC-10).
 
 ## Appetite
 
@@ -41,8 +38,8 @@ application on S3 without the extra (DEC-5).
 ## Kind
 
 development. Use case: an application developer installs the toolkit in a new project or an existing
-one. Scenarios, proposed invariants and risks: `inputs/qa.md`, which also says which of them left
-with the upload. No model changes.
+one. Scenarios, proposed invariants and risks: `inputs/qa.md`, which also says which of them no
+longer apply. No model changes.
 
 ## Solution outline
 
@@ -87,11 +84,13 @@ link to the documentation online and sees the same version number.
 ## Key decisions
 
 DEC-1, DEC-4, DEC-5 and DEC-6 are the owner's answers of 2027-01-02 (`inputs/qa.md`). DEC-2 and
-DEC-8 were about the upload and left with it; their numbers are not used again.
+DEC-8 were about a package index and left the EPIC; their numbers are not used again.
 
-- **DEC-1** (the owner, 2027-01-02) The toolkit could go to PyPI now, marked alpha, or later. It is
-  not published on PyPI before version 1.0. So: `release-pipeline` DEC-8 stands, this EPIC uploads
-  and reserves nothing, and the upload is a change of its own (No-gos).
+- **DEC-1** (the owner, 2027-01-02, the second answer of that day) The toolkit could be installed from
+  its GitHub repository or from a package index. It installs from the GitHub repository. Whether it
+  also goes to an index, such as PyPI, is an open decision of the owner, tied to no version and outside
+  this EPIC. So: every page presents the GitHub install as the way to install, and nothing in the two
+  stages prepares for an index.
 - **DEC-3** The exact pins come from one general rule, "the latest release on the day", for
   reproducible builds (`toolkit-v1-foundation` PD-2); only some have a reason of their own. The
   libraries an application also uses get a range: `fastapi`, `pydantic`, `httpx`, `anyio`,
@@ -119,8 +118,7 @@ DEC-8 were about the upload and left with it; their numbers are not used again.
   D-14), and the application gets the fix by moving to the new tag. Not: an upper end at the newest
   tested version.
 - **DEC-5** (the owner, 2027-01-02) Every install brings the S3 client, also for an application that
-  stores no files. It becomes the extra `s3`. The owner said "before the first upload"; it is done in
-  stage 1 and does not wait for 1.0. Because: it takes about 31 of 146 MB, the library already loads
+  stores no files. It becomes the extra `s3`, in stage 1. Because: it takes about 31 of 146 MB, the library already loads
   it only when `S3FileStore` is used, and waiting would spare today's S3 applications nothing. So: an
   application on S3 adds `[s3]` once, and without it the error names the extra. **BREAKING** for
   applications on S3.
@@ -142,8 +140,8 @@ DEC-8 were about the upload and left with it; their numbers are not used again.
   - which library is at fault when a run fails; someone has to find out by hand.
 
   Not: two runs per library; it costs many times more and still tests few of the pairs.
-- **DEC-10** Without an index the install instruction can name `develop`, the git tag of a release
-  or the address of its wheel. Until 1.0 every page names the tag of the latest release:
+- **DEC-10** An install from GitHub can name `develop`, the git tag of a release or the address of its
+  wheel. Every page names the tag of the latest release:
   `uv add "rdf-persistence @ git+https://github.com/meaningfy-ws/rdf-persistence@v0.44.0"`.
   Because: a release already moves that tag in the first tutorial, `make check-docs` checks it
   there and a nightly job installs from it. So:
@@ -157,17 +155,9 @@ DEC-8 were about the upload and left with it; their numbers are not used again.
 
 ## No-gos
 
-- **No upload to PyPI or TestPyPI, no name reservation, no account or trusted publisher.** It is a
-  change of its own, started on the owner's word at version 1.0; inside this EPIC it would hold it
-  open until then. That change starts from what is known today:
-  - a person approves every release before it is uploaded (the owner, 2027-01-02);
-  - open: which account owns the packages. Recommended: an organisation account of Meaningfy, so
-    that it does not hang on one person; whether one exists is not known;
-  - recommended, not decided: Trusted Publishing instead of a stored token (`release-pipeline`
-    DEC-3), a rehearsal on TestPyPI, and the toolkit and its test-control tools published together,
-    because the tools accept only the toolkit of their own version;
-  - the package's long description and links, which 0.44.0 lacks. Cut from this EPIC: only a page
-    on an index shows them.
+- **No package index, and nothing that prepares for one:** no upload, no name reservation, no account,
+  no long description or links in the package's metadata. Whether the toolkit goes to an index is an
+  open decision of the owner (DEC-1); `inputs/` keeps what was found out about it.
 - No change of a repository setting by the builder; the owner's step is in the table above.
 - No 1.0.0 and no promise of a stable interface; that is issue 1405.
 - No older versions of the documentation online, and no new pages beyond what the install

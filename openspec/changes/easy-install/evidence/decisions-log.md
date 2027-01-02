@@ -10,6 +10,10 @@
   to independent readers, as the brief asks.
 - 2027-01-02, the start of the build: after `file-hooks` is merged, by the coordinator's brief. It is
   task 0.1, not a `Starts after:` line, because the PLAN itself did not have to wait.
+- 2027-01-02, after the gate, DEC-1 rewritten from the owner's second answer (`inputs/qa.md`, Round 2):
+  the toolkit installs from its GitHub repository, and a package index is an open decision, no longer
+  planned for 1.0. DEC-5, DEC-10 and the No-gos follow in wording. No task was added or removed; 2.1 and
+  2.3 also take the mention of PyPI out of three sentences and one comment. Not gated again.
 - 2027-01-02, D-13 added after the gate, from the newest test run: with FastAPI 0.170 or later a service
   answers `HEAD`. The proposal says that no runtime behaviour changes but the missing client's error;
   this is the second exception, brought by the application's FastAPI and not by a change of ours. The

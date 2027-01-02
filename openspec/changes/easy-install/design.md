@@ -10,7 +10,7 @@
   durations the nightly keeps fresh" now name the version-set jobs of D-4. That clause is the only
   change of meaning; the wording is also tightened, because `make check-spec` refuses a changed
   requirement that is above 500 characters and longer than before. "The first tutorial names the current release" stays as it is and stays true.
-- Read, not changed: ADR-004 (the `pyjwt` pin), `release-pipeline` DEC-8 (no PyPI),
+- Read, not changed: ADR-004 (the `pyjwt` pin), `release-pipeline` DEC-8 (the install from git),
   `safe-defaults-and-green-nightly` D-14 (the OpenTelemetry cap).
 - Architecture rows: none. No component and no interface is added or removed; `S3FileStore` keeps
   its name, its module and its place behind the `FileStore` port.
@@ -236,7 +236,7 @@ come, stage 2 stays unmerged and stage 1 loses nothing. The address answers 404 
 release after the merge (RISK-6).
 
 ### D-12 The invariants
-`inputs/qa.md` proposed four and asked the PLAN to confirm them. I-1 and I-4 left with the upload.
+`inputs/qa.md` proposed four and asked the PLAN to confirm them. I-1 and I-4 were about a package index and do not apply (DEC-1).
 I-3 becomes INV-1 and I-2 becomes INV-2, as worded below. Because: both are facts kept in two places.
 
 ### D-13 A `HEAD` request is answered as the application's FastAPI answers it
@@ -353,7 +353,8 @@ It does not touch `pyproject.toml`, the lock files, `s3.py`, the workflows, the 
   them. Answer: the unit test of their shape and the same `make` targets in `docs.yaml`.
 - **RISK-8** On GitHub, a page shows the attribute's name instead of a number. Certain; low. Accepted
   (D-7); the README and the first tutorial's example carry the literal tag.
-- **RISK-9** Scope trap: preparing for PyPI on the way (metadata, links, names). Out by DEC-1.
+- **RISK-9** Scope trap: preparing for a package index on the way (metadata, links, names), or a page that
+  calls the GitHub install provisional. Both are out by DEC-1.
 
 ## Open Questions
 
