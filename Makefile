@@ -746,6 +746,13 @@ check-example-release: ## The first-api example runs against its pinned release,
 	@ python3 -I docs/tools/check_example.py examples/first-api --against=release
 	@ echo -e "$(BUILD_PRINT)$(ICON_DONE) The first-api example passed against its release$(END_BUILD_PRINT)"
 
+# Never in CHECKS: it needs Docker and the image that `trial.py prepare <release>` builds.
+.PHONY: check-trials
+check-trials: ## Prove the checks of the developer trial on its prepared image, at no cost; RELEASE=<release> (default: VERSION)
+	@ echo -e "$(BUILD_PRINT)$(ICON_PROGRESS) Proving the checks of the developer trial$(END_BUILD_PRINT)"
+	@ python3 -I docs/tools/developer_trial/trial.py prove $(or $(RELEASE),$(VERSION))
+	@ echo -e "$(BUILD_PRINT)$(ICON_DONE) The checks of the developer trial are proven$(END_BUILD_PRINT)"
+
 
 # The profile's checks (quality-profile.toml; `make check-profile` reads this one literal line), cheapest
 # first, `test` last. -k reports every failure, -O keeps each target's output together.

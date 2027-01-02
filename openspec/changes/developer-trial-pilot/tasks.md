@@ -39,7 +39,7 @@ only. Added for this change: **never run `trial.py run`, and never look for, rea
   Done when: `trial.py prepare 0.44.0` ends well, and in the image with `--network none`
   `claude --version` says 2.1.358, `uv run rp-generate --help` answers, and `/docs` holds the first
   tutorial.
-- [ ] 1.4 Write the proof of the checks · D-1 · D-3 · DEC-10
+- [x] 1.4 Write the proof of the checks · D-1 · D-3 · DEC-10
   Files: `T/trial.py` (`prove`), `Makefile` (`check-trials`); test: `U/test_developer_trial_prove.py`
   Steps: for each task copy the layers, generate if they hold a model, and run the check on the
   solution and on the start, each in a container with no network. The Docker calls go through one
